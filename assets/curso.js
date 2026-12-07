@@ -12,10 +12,11 @@
 // =========================================================
 
 // ---- 0. Donaciones: CAMBIA AQUÍ el enlace (un solo sitio) ----
-// Pon tu usuario real de Ko-fi (o la URL de PayPal.me, GitHub
-// Sponsors, etc.). Si lo dejas vacío (''), el botón no aparece.
+// Mientras esté vacío (''), el pie con el botón no aparece.
+// Cuando tengas cuenta de Ko-fi, pon tu enlace, por ejemplo:
+//   url: 'https://ko-fi.com/tu_usuario',
 const DONACIONES = {
-  url: 'https://ko-fi.com/TU_USUARIO',
+  url: '',
   texto: 'Invítame a un café'
 }
 

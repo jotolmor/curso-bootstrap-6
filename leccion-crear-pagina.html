@@ -162,14 +162,14 @@
   &lt;footer&gt;…&lt;/footer&gt;
 
   &lt;script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"&gt;&lt;/script&gt;
-  &lt;script type="module" src="js/main.js"&gt;&lt;/script&gt;
+  &lt;script defer src="js/main.js"&gt;&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
           <ul>
             <li><code>lang="es"</code>: los lectores de pantalla pronuncian bien y el traductor sabe qué idioma es.</li>
             <li><code>viewport</code>: sin esta línea el móvil finge ser un monitor y todo se ve diminuto.</li>
             <li>Tu CSS va <strong>después</strong> del de Bootstrap.</li>
-            <li><code>type="module"</code> es obligatorio: el bundle de v6 es un módulo ES. Sin él verás un error en la consola y el menú no abrirá.</li>
+            <li><code>type="module"</code> es obligatorio en el bundle de Bootstrap: en v6 es un módulo ES. Sin él verás un error en la consola y el menú no abrirá. Tu <code>main.js</code>, en cambio, va con <code>defer</code>: así también funciona si abres el archivo con doble clic (los módulos locales solo cargan desde un servidor).</li>
             <li><code>header</code>, <code>main</code>, <code>footer</code> y <code>section</code> dan significado: ayudan a la accesibilidad, al buscador y a ti dentro de seis meses.</li>
           </ul>
         </section>

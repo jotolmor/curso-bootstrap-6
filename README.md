@@ -60,6 +60,7 @@ El curso es gratis y lo seguiré actualizando a medida que Bootstrap 6 avance. P
 - **¿Echas en falta una lección?** Propónla también como issue.
 - **¿Quieres corregir algo tú?** Los *pull requests* son bienvenidos.
 - **Compártelo** con quien esté aprendiendo diseño web.
+- **Apóyalo en [GitHub Sponsors](https://github.com/sponsors/jotolmor)** para que siga siendo gratis y actualizado.
 
 ## Licencia
 

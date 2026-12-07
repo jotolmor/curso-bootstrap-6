@@ -28,7 +28,7 @@ window.alternarTema = () => {
 // ---- 1b. Progreso: recuerda qué lecciones has abierto ----
 try {
   const pagina = location.pathname.split('/').pop() || 'index.html'
-  if (pagina !== 'index.html') {
+  if (pagina !== 'index.html' && pagina !== 'acerca.html') {
     const vistas = JSON.parse(localStorage.getItem('curso-vistas') || '[]')
     if (!vistas.includes(pagina)) {
       vistas.push(pagina)

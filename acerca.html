@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acerca del curso · Cómo colaborar</title>
+  <meta name="description" content="Qué es el curso gratuito Aprender Bootstrap 6 de cero a experto, su licencia y cómo puedes colaborar.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+  <style>
+    .tarjeta-modulo { transition: transform .25s ease, box-shadow .25s ease; color: inherit; }
+    .tarjeta-modulo:hover { transform: translateY(-6px); box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / .14); }
+    .icono-grande {
+      width: 3rem; height: 3rem; display: grid; place-items: center;
+      border-radius: 1rem; font-size: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar entre modo claro y oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-accent mb-4">Acerca del curso</span>
+      <h1 class="fs-5xl fw-bold lh-1">Gratis, en español y para siempre 💜</h1>
+      <p class="fs-lg fw-light fg-2 mb-0" style="max-width: 46rem">
+        Este curso nació para aprender Bootstrap 6 tocando código, sin rodeos. Es gratuito y quiero que siga así.
+        Aquí tienes qué es, qué puedes hacer con él y cómo echar una mano.
+      </p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+
+    <section class="mb-12" id="que-es">
+      <h2 class="fs-3xl fw-bold mb-4">📘 Qué es este curso</h2>
+      <div class="row row-cols-1 md:row-cols-3 g-6">
+        <div class="col">
+          <div class="card h-100"><div class="card-body">
+            <div class="icono-grande bg-subtle-primary mb-4">🧪</div>
+            <h3 class="fs-xl fw-bold">45 lecciones prácticas</h3>
+            <p class="fg-2 mb-0">De los fundamentos a crear una web completa y convertirla en tema de WordPress y plantilla de Joomla. Cada ejemplo trae su código listo para copiar.</p>
+          </div></div>
+        </div>
+        <div class="col">
+          <div class="card h-100"><div class="card-body">
+            <div class="icono-grande bg-subtle-success mb-4">🆓</div>
+            <h3 class="fs-xl fw-bold">Sin registro ni pagos</h3>
+            <p class="fg-2 mb-0">Abres una página y aprendes. Tu progreso se guarda solo en tu navegador: no recojo datos ni uso cookies de seguimiento.</p>
+          </div></div>
+        </div>
+        <div class="col">
+          <div class="card h-100"><div class="card-body">
+            <div class="icono-grande bg-subtle-warning mb-4">🔄</div>
+            <h3 class="fs-xl fw-bold">Vivo y actualizado</h3>
+            <p class="fg-2 mb-0">Bootstrap 6 está en <em>alpha</em> y cambia. Iré actualizando las lecciones a medida que avance hasta la versión estable.</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-12" id="colaborar">
+      <h2 class="fs-3xl fw-bold mb-1">🤝 Cómo colaborar</h2>
+      <p class="fg-3 mb-6">No hace falta saber mucho para ayudar. Todo suma.</p>
+      <div class="row row-cols-1 md:row-cols-2 g-6">
+        <div class="col">
+          <a href="https://github.com/jotolmor/curso-bootstrap-6/issues" class="card h-100 tarjeta-modulo text-decoration-none" target="_blank" rel="noopener">
+            <div class="card-body">
+              <div class="icono-grande bg-subtle-danger mb-4">🐞</div>
+              <h3 class="fs-xl fw-bold">Avisa de un error</h3>
+              <p class="fg-2 mb-0">¿Un ejemplo que no funciona, una errata, algo que no se entiende? Abre un <em>issue</em> en GitHub y di en qué lección está.</p>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="https://github.com/jotolmor/curso-bootstrap-6/issues" class="card h-100 tarjeta-modulo text-decoration-none" target="_blank" rel="noopener">
+            <div class="card-body">
+              <div class="icono-grande bg-subtle-info mb-4">💡</div>
+              <h3 class="fs-xl fw-bold">Propón una lección</h3>
+              <p class="fg-2 mb-0">¿Echas en falta un componente, un truco o un proyecto? Cuéntamelo también en un <em>issue</em>.</p>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="https://github.com/jotolmor/curso-bootstrap-6/pulls" class="card h-100 tarjeta-modulo text-decoration-none" target="_blank" rel="noopener">
+            <div class="card-body">
+              <div class="icono-grande bg-subtle-success mb-4">🛠️</div>
+              <h3 class="fs-xl fw-bold">Corrígelo tú</h3>
+              <p class="fg-2 mb-0">Si sabes usar Git, haz un <em>fork</em>, arregla lo que veas y envía un <em>pull request</em>. Lo reviso y lo incorporo.</p>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="icono-grande bg-subtle-accent mb-4">📣</div>
+              <h3 class="fs-xl fw-bold">Compártelo</h3>
+              <p class="fg-2 mb-0">Pásalo a quien esté aprendiendo diseño web, en clase, en tu comunidad o en redes. Es la ayuda que más llega.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-12" id="donar">
+      <div class="card bg-inverse fg-contrast-inverse">
+        <div class="card-body d-flex flex-column md:flex-row gap-5 md:align-items-center">
+          <div class="icono-grande bg-warning flex-shrink-0">☕</div>
+          <div class="flex-grow-1">
+            <h2 class="fs-2xl fw-bold">Apoya el curso con una donación</h2>
+            <p class="fg-contrast-inverse mb-0" style="opacity:.8">
+              Mantener el curso al día lleva muchas horas. Si te ha servido, una pequeña donación en Ko-fi ayuda a que siga siendo gratis para todo el mundo.
+              Nada es obligatorio: el curso es y será gratuito.
+            </p>
+          </div>
+          <!-- El href se mantiene sincronizado con la constante DONACIONES de assets/curso.js -->
+          <a class="btn-solid theme-warning flex-shrink-0" data-donar href="https://ko-fi.com/jotolmor45" target="_blank" rel="noopener">☕ Apoyar en Ko-fi</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-12" id="licencia">
+      <h2 class="fs-3xl fw-bold mb-4">⚖️ Licencia: qué puedes hacer</h2>
+      <div class="row row-cols-1 md:row-cols-2 g-6">
+        <div class="col">
+          <div class="card h-100"><div class="card-body">
+            <span class="badge badge-subtle theme-primary align-self-start mb-3">Textos · CC BY-NC-SA 4.0</span>
+            <p class="fg-2">Las lecciones, sus explicaciones y el manual.</p>
+            <ul class="mb-0">
+              <li>✅ Compartirlos y adaptarlos (por ejemplo, para tus clases).</li>
+              <li>✅ Siempre citando al autor y enlazando el curso.</li>
+              <li>❌ No se pueden vender ni usar con fines comerciales.</li>
+              <li>🔁 Si los modificas, comparte tu versión con la misma licencia.</li>
+            </ul>
+          </div></div>
+        </div>
+        <div class="col">
+          <div class="card h-100"><div class="card-body">
+            <span class="badge badge-subtle theme-success align-self-start mb-3">Código · MIT</span>
+            <p class="fg-2">Los fragmentos de código de los ejemplos, <code>assets/</code> y los proyectos (web base, tema de WordPress y plantilla de Joomla).</p>
+            <ul class="mb-0">
+              <li>✅ Úsalo en tus webs y en las de tus clientes.</li>
+              <li>✅ También en proyectos comerciales.</li>
+              <li>📄 Si copias archivos enteros o partes importantes, conserva el aviso de copyright y el de la licencia MIT.</li>
+            </ul>
+          </div></div>
+        </div>
+      </div>
+      <p class="fs-sm fg-3 mt-5 mb-0">
+        Texto legal completo en los archivos <a href="https://github.com/jotolmor/curso-bootstrap-6/blob/main/LICENSE">LICENSE</a> y
+        <a href="https://github.com/jotolmor/curso-bootstrap-6/blob/main/LICENSE-CODE">LICENSE-CODE</a>.
+        Bootstrap es un proyecto independiente con licencia MIT; este curso no está afiliado al equipo de Bootstrap.
+      </p>
+    </section>
+
+    <div class="nota theme-info">
+      <p class="fw-semibold mb-2">👋 Quién está detrás</p>
+      <p>Soy Jorge, y escribo este curso para que aprender Bootstrap 6 sea práctico y en español. Puedes encontrarme en GitHub como <a href="https://github.com/jotolmor">@jotolmor</a>.</p>
+    </div>
+
+    <p class="text-center mt-12 mb-0"><a href="index.html" class="btn-solid theme-primary">← Volver al campus</a></p>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+</body>
+</html>

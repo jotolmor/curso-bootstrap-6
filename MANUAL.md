@@ -18,7 +18,7 @@
 | 4 | Colores, temas y modo oscuro | `leccion-03-colores-y-temas.html` (L9) |
 | 5 | Tipografía y fuentes personalizadas | `leccion-04-tipografia.html` (L12) |
 | 6 | Efectos: sombras, hover, transiciones, animaciones | `leccion-05-efectos.html` (L13) |
-| 7 | Personalización avanzada (variables, capas, Sass) | `leccion-personalizacion.html` (L39) |
+| 7 | Personalización avanzada (variables, capas, Sass) | `leccion-personalizacion.html` (L41) |
 | 8 | Proyecto final: landing page completa | `proyecto-final.html` |
 | 9 | Chuleta (cheat sheet) y retos | este manual |
 | 10 | Grid a fondo | `leccion-grid.html` (L3) |
@@ -26,7 +26,7 @@
 | 12 | Formularios a fondo | `leccion-formularios.html` (L6) |
 | 13 | Navegación y contenido | `leccion-navegacion-contenido.html` (L7) |
 | 14 | Componentes interactivos y JavaScript | `leccion-javascript.html` (L8) |
-| 15 | Accesibilidad, rendimiento y buenas prácticas | `leccion-accesibilidad.html` (L40) |
+| 15 | Accesibilidad, rendimiento y buenas prácticas | `leccion-accesibilidad.html` (L42) |
 | 16 | Hero profesional | `leccion-hero.html` (L14) |
 | 17 | Carrusel de imágenes | `leccion-carrusel.html` (L15) |
 | 18 | Sliders de imágenes | `leccion-sliders.html` (L16) |
@@ -44,9 +44,9 @@
 | 30 | Ventanas modales | `leccion-modales.html` (L26) |
 | 31 | Acordeones y desplegables | `leccion-acordeones.html` (L27) |
 | 32 | Pestañas | `leccion-pestanas.html` (L28) |
-| 33 | Crear una web completa | `leccion-crear-pagina.html` (L41) |
-| 34 | Convertir a WordPress | `leccion-wordpress.html` (L42) |
-| 35 | Convertir a Joomla | `leccion-joomla.html` (L43) |
+| 33 | Crear una web completa | `leccion-crear-pagina.html` (L43) |
+| 34 | Convertir a WordPress | `leccion-wordpress.html` (L44) |
+| 35 | Convertir a Joomla | `leccion-joomla.html` (L45) |
 | 36 | Alertas y avisos | `leccion-alertas.html` (L29) |
 | 37 | Barras de progreso | `leccion-progreso.html` (L30) |
 | 38 | Migas de pan (breadcrumbs) | `leccion-breadcrumbs.html` (L31) |
@@ -57,8 +57,10 @@
 | 43 | Notificaciones toast | `leccion-toasts.html` (L36) |
 | 44 | Listas | `leccion-listas.html` (L37) |
 | 45 | Badges | `leccion-badges.html` (L38) |
+| 46 | Offcanvas | `leccion-offcanvas.html` (L39) |
+| 47 | Scrollspy | `leccion-scrollspy.html` (L40) |
 
-> 🗺️ **Orden recomendado de estudio** (el mismo que el campus `index.html`): L1 → L2 Flexbox → L3 Grid → L4 Utilidades → L5 Componentes → L6 Formularios → L7 Navegación → L8 JavaScript → L9 Colores → L10 Combinar colores → L11 Degradados → L12 Tipografía → L13 Efectos → L14 Hero → L15 Carrusel → L16 Sliders → L17 3D → L18 Iconos y redes → L19 Menús → L20 Footers → L21 Formularios pro → L22 Tarjetas → L23 Tablas → L24 Galerías → L25 Botones → L26 Modales → L27 Acordeones → L28 Pestañas → L29 Alertas → L30 Progreso → L31 Migas de pan → L32 Paginación → L33 Tooltips → L34 Popovers → L35 Spinners → L36 Toasts → L37 Listas → L38 Badges → L39 Personalización → L40 Accesibilidad → L41 Crear web → L42 WordPress → L43 Joomla → 🏆 Proyecto final. Los módulos 10–45 del manual amplían los temas con lección propia.
+> 🗺️ **Orden recomendado de estudio** (el mismo que el campus `index.html`): L1 → L2 Flexbox → L3 Grid → L4 Utilidades → L5 Componentes → L6 Formularios → L7 Navegación → L8 JavaScript → L9 Colores → L10 Combinar colores → L11 Degradados → L12 Tipografía → L13 Efectos → L14 Hero → L15 Carrusel → L16 Sliders → L17 3D → L18 Iconos y redes → L19 Menús → L20 Footers → L21 Formularios pro → L22 Tarjetas → L23 Tablas → L24 Galerías → L25 Botones → L26 Modales → L27 Acordeones → L28 Pestañas → L29 Alertas → L30 Progreso → L31 Migas de pan → L32 Paginación → L33 Tooltips → L34 Popovers → L35 Spinners → L36 Toasts → L37 Listas → L38 Badges → L39 Offcanvas → L40 Scrollspy → L41 Personalización → L42 Accesibilidad → L43 Crear web → L44 WordPress → L45 Joomla → 🏆 Proyecto final. Los módulos 10–47 del manual amplían los temas con lección propia.
 
 Empieza abriendo **`index.html`**: es el campus del curso con enlaces a todo.
 
@@ -717,7 +719,7 @@ Una rejilla de tarjetas de producto que se elevan, con zoom en la imagen, botón
 
 Cuando quieres cambiar Bootstrap **de raíz** (y quitar lo que no usas), compilas tú el Sass.
 
-### 7.0 Los 3 niveles de personalización (ampliación, Lección 39)
+### 7.0 Los 3 niveles de personalización (ampliación, Lección 41)
 
 > 👉 Lección práctica: `leccion-personalizacion.html` (con el laboratorio “diseña tu Bootstrap”).
 
@@ -1206,7 +1208,7 @@ el.addEventListener('hide.bs.dialog', e => { if (sinGuardar) e.preventDefault() 
 
 ## Módulo 15 — Accesibilidad, rendimiento y buenas prácticas ♿
 
-> 👉 Lección práctica: `leccion-accesibilidad.html` (Lección 40, con comprobador de contraste, auditor y checklist).
+> 👉 Lección práctica: `leccion-accesibilidad.html` (Lección 42, con comprobador de contraste, auditor y checklist).
 
 Una web está terminada cuando la puede usar todo el mundo, carga rápido y se puede mantener.
 
@@ -1961,7 +1963,7 @@ Un panel cada vez en el mismo hueco. Si cambias de página, es navegación.
 
 ## Módulo 33 — Crear una web completa 🏗️
 
-> 👉 Lección práctica: `leccion-crear-pagina.html` (Lección 41). Web terminada: `proyectos/web-base/index.html`.
+> 👉 Lección práctica: `leccion-crear-pagina.html` (Lección 43). Web terminada: `proyectos/web-base/index.html`.
 
 1. **Planificar**: quién la visita y qué quieres que haga.
 2. **Boceto**, primero en móvil.
@@ -1984,7 +1986,7 @@ Una web estática no envía correos sola. Prueba a 360, 768, 1024 y 1440 px y co
 
 ## Módulo 34 — Convertir a WordPress 🔵
 
-> 👉 Lección práctica: `leccion-wordpress.html` (Lección 42). Tema: `proyectos/wordpress-tema/mi-tema-bootstrap/`.
+> 👉 Lección práctica: `leccion-wordpress.html` (Lección 44). Tema: `proyectos/wordpress-tema/mi-tema-bootstrap/`.
 
 | HTML | Tema |
 |---|---|
@@ -2006,7 +2008,7 @@ wp_enqueue_script_module( 'mtb-bootstrap', MTB_BS_JS, array(), null ); // type="
 
 ## Módulo 35 — Convertir a Joomla 🟠
 
-> 👉 Lección práctica: `leccion-joomla.html` (Lección 43). Plantilla: `proyectos/joomla-plantilla/`.
+> 👉 Lección práctica: `leccion-joomla.html` (Lección 45). Plantilla: `proyectos/joomla-plantilla/`.
 
 | Concepto | Qué es |
 |---|---|
@@ -2304,6 +2306,73 @@ Un badge es un dato muy corto (estado, categoría o cantidad) pegado a otra cosa
 - Con tema, el fondo lo manda `--bs-theme-bg` (no `--bs-badge-bg`).
 - Contraste: sólidos `primary`, `success` y `danger` no llegan a AA (usa tonos 600/700), y varios suaves y con borde fallan en modo claro.
 - No informes solo con color: añade texto o icono. Las animaciones, solo con `prefers-reduced-motion: no-preference`.
+
+---
+
+## Módulo 46 — Offcanvas (Drawer) 🗄️
+
+> 👉 Lección práctica: `leccion-offcanvas.html` (Lección 39, Intermedio)
+
+En Bootstrap 6 el *offcanvas* se llama **Drawer** y usa `<dialog>`. Sirve para menús, carritos, filtros y formularios sin salir de la página.
+
+```html
+<button type="button" data-bs-toggle="drawer" data-bs-target="#panel">Abrir</button>
+<dialog class="drawer drawer-end" id="panel" aria-labelledby="t">
+  <div class="drawer-header"><h2 class="drawer-title" id="t">Título</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button></div>
+  <div class="drawer-body">…</div>
+  <div class="drawer-footer">…</div>
+</dialog>
+```
+
+| Qué | Cómo |
+|---|---|
+| Posición (obligatoria) | `drawer-start`, `-end`, `-top`, `-bottom`, `-fullscreen` |
+| Variantes | `drawer-sheet`, `drawer-fit-content`, `drawer-translucent`, `drawer-instant` |
+| Tamaño | `--bs-drawer-width` (400px), `--bs-drawer-height` (30vh) |
+| Opciones | `data-bs-backdrop` (`static`/`false`), `data-bs-scroll`, `data-bs-keyboard` |
+| No modal | `backdrop="false"` **y** `scroll="true"` |
+| Responsive | `lg:drawer drawer-start` + `lg:flex-column` en el cuerpo + botón `lg:d-none` |
+| API y eventos | `Drawer.getOrCreateInstance()`, `show/hide/toggle/dispose`; `show, shown, hide, hidden, hidePrevented.bs.drawer` |
+| Migración | `offcanvas-*` → `drawer-*`; `offcanvas-lg` → `lg:drawer`; `.show` → `[open]` |
+
+- Un disparador de drawer pulsado con otro abierto lo sustituye; un Dialog se apila encima.
+- Para enlaces internos: `await drawer.hide()` y después navegar.
+
+---
+
+## Módulo 47 — Scrollspy 🧭
+
+> 👉 Lección práctica: `leccion-scrollspy.html` (Lección 40, franja de lectura, cabecera fija, índice automático y laboratorio)
+
+Scrollspy solo pone `active` en el enlace de la sección que estás leyendo y lanza un evento. No crea índices ni dibuja nada.
+
+```html
+<nav id="indice" class="nav flex-column" aria-label="Índice">
+  <a class="nav-link" href="#uno">Uno</a>
+</nav>
+<div class="overflow-auto" style="height:16rem" tabindex="0"
+     data-bs-spy="scroll" data-bs-target="#indice">
+  <section id="uno">…</section>
+</div>
+```
+
+| Opción / API | Detalle |
+|---|---|
+| `data-bs-top-margin` | Franja superior, `12%` por defecto; admite `96px` (siempre con unidad) |
+| `data-bs-root-margin`, `data-bs-threshold` | Ajustes del IntersectionObserver |
+| `data-bs-smooth-scroll` | Respeta movimiento reducido, pero ignora `scroll-margin-top` |
+| `refresh()` / `dispose()` | Tras cambiar o mostrar contenido / dejar de vigilar |
+| `activate.bs.scrollspy` | En el elemento espiado; enlace en `relatedTarget` |
+
+- Gana la última sección que toca la franja; al final del scroll, la última.
+- Pon el `id` en la `<section>`, no solo en el título.
+- Cabecera fija: alto ≤ `scroll-margin-top` < `topMargin`.
+- `body { overflow-x: hidden }` rompe el espiado de la página.
+- Un enlace por sección e instancia: un segundo índice se sincroniza con el evento.
+- No añade `aria-current`: ponlo tú (`location`).
+- Índice automático: `createElement` + `textContent`, nunca `innerHTML`.
+- En un drawer, cierra por JS y desplaza en `hidden.bs.drawer`.
 
 ---
 

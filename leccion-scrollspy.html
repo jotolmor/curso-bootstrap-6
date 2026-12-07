@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 40 · Scrollspy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+<style data-efecto="caja">
+  /* La zona que se desplaza: altura fija + overflow */
+  .caja-spy {
+    height: 16rem;
+    overflow-y: auto;
+    border: 1px solid var(--bs-border-color);
+    border-radius: .75rem;
+    padding: 0 1rem;
+  }
+  /* Cada sección, alta para que haya algo que recorrer */
+  .caja-spy section {
+    min-height: 11rem;
+    padding-block: 1rem;
+    scroll-margin-top: 0;
+  }
+</style>
+
+<style data-efecto="cabecera">
+  .cab-fija {
+    position: sticky;
+    top: 0;
+    height: 3rem;
+    background: var(--bs-bg-2);
+    z-index: 2;
+  }
+  /* Al saltar, deja 3rem libres para la cabecera */
+  .con-cabecera section[id] { scroll-margin-top: 3rem; }
+</style>
+
+<style data-efecto="puntos">
+  .puntos { gap: .25rem; }
+  .puntos .nav-link {
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    justify-content: center;
+    align-items: center;
+    background: none;
+  }
+  .puntos .nav-link::before {
+    content: "";
+    width: .75rem;
+    height: .75rem;
+    border-radius: 50%;
+    border: 2px solid currentcolor;
+  }
+  .puntos .nav-link.active::before {
+    background: currentcolor;
+    transform: scale(1.3);
+  }
+</style>
+
+<style data-efecto="nativo">
+  .indice-css { scroll-target-group: auto; }
+  .indice-css a:target-current {
+    font-weight: 800;
+    background: var(--bs-primary-bg-subtle);
+  }
+  .barra-css {
+    position: sticky;
+    top: 0;
+    height: .4rem;
+    background: var(--bs-primary-base);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  @supports (animation-timeline: scroll()) {
+    .barra-css {
+      animation: crecer linear both;
+      animation-timeline: scroll(nearest);
+    }
+  }
+  @keyframes crecer { to { transform: scaleX(1); } }
+</style>
+
+  <style>
+    /* SOLO DECORACIÓN y estilos del índice de esta lección */
+    .indice { max-height: calc(100vh - 6rem); overflow-y: auto; flex-wrap: nowrap; }
+    .indice > * { flex-shrink: 0; }
+    .indice a.active { font-weight: 700; text-decoration: underline; text-underline-offset: .3em; }
+    .consola { font-family: var(--bs-font-mono, monospace); font-size: .8rem; height: 7rem; overflow-y: auto; }
+    #labCodigo { white-space: pre; }
+  </style>
+</head>
+<body data-bs-spy="scroll" data-bs-target="#indiceLeccion" data-bs-top-margin="96px">
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar tema">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 40 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Scrollspy 🧭</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">El índice que sabe por dónde vas leyendo: cómo funciona de verdad en Bootstrap 6, cómo afinarlo y qué hacer cuando se niega a funcionar.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav id="indiceLeccion" class="indice sticky-top vstack gap-2" style="top: 5rem" aria-label="En esta lección">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. El problema</a>
+          <a href="#requisitos">2. Requisitos</a>
+          <a href="#linea">3. Cómo decide</a>
+          <a href="#caja">4. Caja o página</a>
+          <a href="#tipos">5. Tipos de índice</a>
+          <a href="#cabecera">6. Cabecera fija</a>
+          <a href="#suave">7. Scroll suave</a>
+          <a href="#eventos">8. Eventos</a>
+          <a href="#dinamico">9. refresh y dispose</a>
+          <a href="#auto">10. Índice automático</a>
+          <a href="#progreso">11. Barra de lectura</a>
+          <a href="#onepage">12. One-page y puntos</a>
+          <a href="#movil">13. Menú móvil</a>
+          <a href="#alternativas">14. Sin Bootstrap</a>
+          <a href="#depurar">15. No funciona</a>
+          <a href="#accesibilidad">16. Accesibilidad</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>👀 <strong>Mira el índice de la izquierda</strong> (en pantallas anchas): esta misma página usa Scrollspy y va subrayando el apartado que estás leyendo. Casi todos los ejemplos viven en <strong>cajas con su propio scroll</strong>, así no se molestan entre sí. Haz scroll <em>dentro</em> de ellas.</p>
+        </div>
+
+        <!-- 1 -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. Qué problema resuelve</h2>
+          <p>En una página larga es fácil perderse: ¿por dónde voy?, ¿cuánto queda?, ¿qué hay después? Scrollspy (“espía del scroll”) es como el punto <strong>“Usted está aquí”</strong> de un mapa del metro: mira qué sección tienes delante y marca su enlace con la clase <code>active</code>.</p>
+          <p>Fíjate en lo que <strong>no</strong> hace: no crea el índice, no mueve la página y no dibuja nada. Solo <strong>pone y quita <code>active</code></strong> y avisa con un evento. Todo lo demás es HTML, CSS y (si quieres) tu JavaScript.</p>
+          <div class="row g-4">
+            <div class="md:col-6"><div class="card h-100 border-success"><div class="card-body">
+              <strong>✅ Úsalo en</strong>
+              <p class="mb-0">Documentación, artículos largos, páginas de una sola pantalla (one-page), términos legales, cartas de restaurante.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100 border-danger"><div class="card-body">
+              <strong>🚫 No lo uses si</strong>
+              <p class="mb-0">La página cabe casi entera en la pantalla, o cada enlace lleva a <em>otra</em> página (eso es una navbar normal con <code>aria-current="page"</code>), o quieres ocultar y mostrar paneles (eso son <a href="leccion-navegacion-contenido.html">pestañas</a>).</p>
+            </div></div></div>
+          </div>
+          <p class="mt-5">Ya viste lo básico en <a href="leccion-navegacion-contenido.html#scrollspy">Navegación y contenido</a>, y cómo se manejan instancias y eventos en <a href="leccion-javascript.html">JavaScript a fondo</a>. Aquí vamos a abrir el capó.</p>
+        </section>
+
+        <!-- 2 -->
+        <section id="requisitos">
+          <h2 class="fs-3xl fw-bold">2. Los requisitos para que funcione</h2>
+          <ol>
+            <li><strong>Un índice</strong> con enlaces <code>href="#algo"</code>, dentro de un elemento que puedas señalar (normalmente con <code>id</code>).</li>
+            <li><strong>Un elemento espiado</strong> con <code>data-bs-spy="scroll"</code> y <code>data-bs-target="#id-del-índice"</code>.</li>
+            <li><strong>Los destinos, dentro del elemento espiado</strong>, con un <code>id</code> que coincida exactamente (mayúsculas incluidas).</li>
+            <li><strong>Los destinos, visibles</strong> en el momento de iniciar (nada de <code>d-none</code>, pestaña oculta o <code>&lt;details&gt;</code> cerrado).</li>
+            <li><strong>Algo que desplazar</strong>: la página, o una caja con altura limitada y <code>overflow-y: auto</code>.</li>
+          </ol>
+          <div class="demo resultado" data-abierto data-css="caja">
+            <div class="row g-4">
+              <div class="sm:col-4">
+                <nav id="reqIndice" class="nav flex-column" aria-label="Índice del huerto">
+                  <a class="nav-link" href="#reqSembrar">Sembrar</a>
+                  <a class="nav-link" href="#reqRegar">Regar</a>
+                  <a class="nav-link" href="#reqCosechar">Cosechar</a>
+                </nav>
+              </div>
+              <div class="sm:col-8">
+                <div class="caja-spy" data-bs-spy="scroll" data-bs-target="#reqIndice" tabindex="0">
+                  <section id="reqSembrar"><h3 class="fs-lg">🌱 Sembrar</h3><p>Tierra suelta, semilla a poca profundidad y paciencia.</p></section>
+                  <section id="reqRegar"><h3 class="fs-lg">💧 Regar</h3><p>Mejor poco y a menudo, por la mañana temprano.</p></section>
+                  <section id="reqCosechar"><h3 class="fs-lg">🍅 Cosechar</h3><p>Cuando el tomate cede un poco al apretarlo.</p></section>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Un enlace que no cumple las condiciones <strong>se ignora en silencio</strong>: no hay error en la consola. También se ignoran los enlaces con <code>.disabled</code> o <code>disabled</code>, y los <code>href="#"</code> a secas.</p>
+          </div>
+          <div class="nota theme-info mt-4">
+            <p>🧱 Pon el <code>id</code> en la <code>&lt;section&gt;</code> entera, no solo en el título. La razón está en el apartado siguiente.</p>
+          </div>
+        </section>
+
+        <!-- 3 -->
+        <section id="linea">
+          <h2 class="fs-3xl fw-bold">3. Cómo decide cuál está activa: la “franja de lectura”</h2>
+          <p>Bootstrap 6 no calcula posiciones en cada píxel de scroll. Usa <code>IntersectionObserver</code>, una función del navegador que <strong>avisa cuando un elemento entra o sale de una zona</strong>. Es como un portero que solo te llama cuando alguien cruza la puerta, en vez de que tú mires la puerta sin parar.</p>
+          <p>La zona vigilada es una <strong>franja en la parte de arriba</strong> del contenedor. Por defecto mide el <strong>12 %</strong> de su alto (opción <code>topMargin</code>). Las reglas, en orden:</p>
+          <ol>
+            <li>Si has llegado <strong>al final del scroll</strong>, gana la última sección (aunque sea tan corta que nunca toque la franja).</li>
+            <li>Si no, gana <strong>la última sección (de arriba abajo) que toca la franja</strong>.</li>
+            <li>Si ninguna la toca, <strong>se queda la anterior</strong> (al cargar, la primera).</li>
+          </ol>
+          <div class="demo" data-sin-codigo>
+            <svg class="w-100" viewBox="0 0 320 210" role="img" aria-label="La franja superior de la caja decide qué sección está activa" style="max-width: 30rem">
+              <rect x="20" y="10" width="280" height="190" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>
+              <rect x="21" y="11" width="278" height="38" fill="oklch(65% 0.2 300 / .3)"/>
+              <text x="160" y="34" text-anchor="middle" font-size="13" fill="currentColor">franja de lectura (topMargin)</text>
+              <rect x="40" y="25" width="240" height="14" rx="4" fill="none" stroke="currentColor" stroke-dasharray="4 3" opacity=".25"/>
+              <line x1="30" y1="42" x2="290" y2="42" stroke="oklch(62% 0.2 330)" stroke-width="3"/>
+              <text x="160" y="80" text-anchor="middle" font-size="12" fill="currentColor">⬆ la sección B acaba de cruzar la línea rosa</text>
+              <text x="160" y="100" text-anchor="middle" font-size="12" fill="currentColor">→ B pasa a ser la activa</text>
+            </svg>
+          </div>
+          <p class="mt-5">Puedes mover la línea:</p>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>Atributo</th><th>Por defecto</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>data-bs-top-margin</code></td><td><code>12%</code></td><td>Alto de la franja, en <code>%</code> o <code>px</code>. Con <code>px</code> se recalcula al cambiar el tamaño de la ventana.</td></tr>
+                <tr><td><code>data-bs-root-margin</code></td><td><code>null</code></td><td>El <code>rootMargin</code> crudo del observador. Si lo pones, <code>topMargin</code> se ignora.</td></tr>
+                <tr><td><code>data-bs-threshold</code></td><td><code>[0]</code></td><td>Qué fracción de la sección debe verse en la franja. Casi nunca hay que tocarlo.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-danger">
+            <p>🪤 <strong>Dos trampas de tipos:</strong> <code>data-bs-top-margin="96"</code> (sin unidad) lanza un <code>TypeError</code> porque llega como número y se espera texto: escribe <code>96px</code>. Y <code>data-bs-threshold="0.5"</code> también falla (se espera una lista): escribe <code>[0.5]</code> o <code>0,0.5</code>.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>📌 <strong>Por qué el <code>id</code> va en la sección:</strong> si lo pones solo en el título, al <em>subir</em> ocurre algo raro. El título de la sección actual sale por debajo de la franja, el de la anterior aún no ha entrado y, por la regla 3, sigue marcada la de abajo aunque ya estés leyendo la anterior.</p>
+          </div>
+          <div class="nota theme-info mt-4">
+            <p>🔄 <strong>Si vienes de v5:</strong> aquí no existen <code>data-bs-offset</code> ni <code>data-bs-method</code>. Su papel lo hacen <code>topMargin</code> y el CSS <code>scroll-margin-top</code>.</p>
+          </div>
+        </section>
+
+        <!-- 4 -->
+        <section id="caja">
+          <h2 class="fs-3xl fw-bold">4. En una caja con scroll o en toda la página</h2>
+          <p>Bootstrap lo decide solo: mira el <code>overflow-y</code> calculado del elemento espiado. Si es <code>visible</code>, vigila <strong>la ventana</strong>; si es cualquier otra cosa (<code>auto</code>, <code>scroll</code>, <code>hidden</code>), vigila <strong>el propio elemento</strong>.</p>
+          <div class="row g-4">
+            <div class="md:col-6">
+              <strong>📦 Caja</strong>
+<pre class="bloque mb-0"><code>&lt;nav id="indice"&gt;…&lt;/nav&gt;
+&lt;div style="height: 20rem"
+     class="overflow-auto"
+     data-bs-spy="scroll"
+     data-bs-target="#indice"
+     tabindex="0"&gt;
+  &lt;section id="a"&gt;…&lt;/section&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+            <div class="md:col-6">
+              <strong>📄 Página entera</strong>
+<pre class="bloque mb-0"><code>&lt;body data-bs-spy="scroll"
+      data-bs-target="#indice"&gt;
+
+  &lt;nav id="indice"
+       class="sticky-top"&gt;…&lt;/nav&gt;
+
+  &lt;section id="a"&gt;…&lt;/section&gt;
+&lt;/body&gt;</code></pre>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🕵️ <strong>El fallo más desconcertante:</strong> si en tu CSS hay <code>body { overflow-x: hidden }</code> (un parche muy común contra el scroll horizontal), el navegador convierte también <code>overflow-y</code> en <code>auto</code>. Bootstrap cree entonces que el <code>body</code> es una caja con scroll, y el índice de la página deja de seguirte. Quita esa regla (o usa <code>overflow-x: clip</code>).</p>
+          </div>
+          <div class="nota mt-4">
+            <p>💡 Un elemento espiado tiene <strong>una sola instancia y un solo índice</strong>. Para varias cajas, un índice distinto para cada una.</p>
+          </div>
+        </section>
+
+        <!-- 5 -->
+        <section id="tipos">
+          <h2 class="fs-3xl fw-bold">5. Tipos de índice: navbar, nav anidada y list group</h2>
+          <p>Cualquier enlace con <code>href="#id"</code> recibe <code>active</code>. Pero los componentes que ya tienen estilo para <code>.active</code> te ahorran el CSS.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">Navbar con menú desplegable</h3>
+          <p>Si la sección activa corresponde a un <code>.menu-item</code>, Bootstrap marca <strong>también el botón que abre el menú</strong> (debe ser el hermano justo anterior al <code>.menu</code>).</p>
+          <div class="demo resultado" data-abierto data-css="caja">
+            <nav id="navBarra" class="navbar navbar-expand bg-1 rounded-5 mb-3" aria-label="Secciones de la cafetería">
+              <div class="container-fluid flex-wrap">
+                <span class="navbar-brand">☕</span>
+                <ul class="nav navbar-nav flex-row flex-wrap">
+                  <li class="nav-item"><a class="nav-link" href="#barCafes">Cafés</a></li>
+                  <li class="nav-item">
+                    <button class="nav-link" type="button" data-bs-toggle="menu" aria-expanded="false">Dulces ▾</button>
+                    <div class="menu">
+                      <a class="menu-item" href="#barTartas">Tartas</a>
+                      <a class="menu-item" href="#barGalletas">Galletas</a>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </nav>
+            <div class="caja-spy" data-bs-spy="scroll" data-bs-target="#navBarra" tabindex="0">
+              <section id="barCafes"><h3 class="fs-lg">Cafés</h3><p>Solo, cortado, con leche y de filtro.</p></section>
+              <section id="barTartas"><h3 class="fs-lg">Tartas</h3><p>De queso y de zanahoria.</p></section>
+              <section id="barGalletas"><h3 class="fs-lg">Galletas</h3><p>De avena, recién horneadas.</p></section>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Nav vertical anidada</h3>
+          <p>Cuando se activa un enlace de un <code>.nav</code> interior, Bootstrap busca el <code>.nav-link</code> (o <code>.list-group-item</code>) que está <strong>justo antes</strong> de ese bloque y lo activa también. Así se ilumina el capítulo y el subapartado.</p>
+          <div class="demo resultado" data-abierto data-css="caja">
+            <div class="row g-4">
+              <div class="sm:col-4">
+                <nav id="navAnidada" class="nav nav-pills nav-pills-vertical flex-nowrap" aria-label="Índice del manual">
+                  <a class="nav-link" href="#anCamara">Cámara</a>
+                  <nav class="nav flex-column ms-5" aria-label="Apartados de Cámara">
+                    <a class="nav-link" href="#anLuz">Luz</a>
+                    <a class="nav-link" href="#anFoco">Enfoque</a>
+                  </nav>
+                  <a class="nav-link" href="#anEdicion">Edición</a>
+                </nav>
+              </div>
+              <div class="sm:col-8">
+                <div class="caja-spy" data-bs-spy="scroll" data-bs-target="#navAnidada" tabindex="0">
+                  <section id="anCamara"><h3 class="fs-lg">📷 Cámara</h3><p>Antes de tocar ajustes, aprende a mirar.</p></section>
+                  <section id="anLuz"><h4 class="fs-md">Luz</h4><p>La luz de la primera hora es suave y cálida.</p></section>
+                  <section id="anFoco"><h4 class="fs-md">Enfoque</h4><p>En retratos, enfoca siempre a los ojos.</p></section>
+                  <section id="anEdicion"><h3 class="fs-lg">🎨 Edición</h3><p>Primero exposición, después color.</p></section>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">List group</h3>
+          <div class="demo resultado" data-abierto data-css="caja">
+            <div class="row g-4">
+              <div class="sm:col-4">
+                <div id="listaSpy" class="list-group">
+                  <a class="list-group-item list-group-item-action" href="#lsLunes">Lunes</a>
+                  <a class="list-group-item list-group-item-action" href="#lsMartes">Martes</a>
+                  <a class="list-group-item list-group-item-action" href="#lsViernes">Viernes</a>
+                </div>
+              </div>
+              <div class="sm:col-8">
+                <div class="caja-spy" data-bs-spy="scroll" data-bs-target="#listaSpy" tabindex="0">
+                  <section id="lsLunes"><h3 class="fs-lg">Lunes</h3><p>Lentejas y fruta.</p></section>
+                  <section id="lsMartes"><h3 class="fs-lg">Martes</h3><p>Arroz con verduras.</p></section>
+                  <section id="lsViernes"><h3 class="fs-lg">Viernes</h3><p>¡Pizza!</p></section>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6 -->
+        <section id="cabecera">
+          <h2 class="fs-3xl fw-bold">6. Cabecera fija: el título que se esconde debajo</h2>
+          <p>Con una cabecera <code>sticky-top</code>, al pulsar un enlace el navegador coloca la sección en el borde superior… <strong>justo debajo de la cabecera</strong>, que la tapa. Se arregla en CSS con <code>scroll-margin-top</code>: “cuando saltes a mí, deja este hueco arriba”.</p>
+          <p>Y hay que mover también la franja de Scrollspy. La regla de oro:</p>
+          <p class="fs-lg fw-bold text-center">alto de la cabecera ≤ <code>scroll-margin-top</code> &lt; <code>topMargin</code></p>
+          <p>Si el <code>scroll-margin-top</code> fuese mayor que la franja, tras el clic la sección quedaría por debajo de la línea y se marcaría la <em>anterior</em>.</p>
+          <div class="demo resultado" data-abierto data-css="caja cabecera">
+            <div class="caja-spy con-cabecera" data-bs-spy="scroll" data-bs-target="#cabIndice" data-bs-top-margin="64px" tabindex="0">
+              <nav id="cabIndice" class="cab-fija nav align-items-center flex-nowrap" aria-label="Secciones del viaje">
+                <a class="nav-link" href="#viajeIda">Ida</a>
+                <a class="nav-link" href="#viajeHotel">Hotel</a>
+                <a class="nav-link" href="#viajeVuelta">Vuelta</a>
+              </nav>
+              <section id="viajeIda"><h3 class="fs-lg">✈️ Ida</h3><p>Salida a las 9:40.</p></section>
+              <section id="viajeHotel"><h3 class="fs-lg">🏨 Hotel</h3><p>Entrada a partir de las 15:00.</p></section>
+              <section id="viajeVuelta"><h3 class="fs-lg">🏠 Vuelta</h3><p>Salida a las 18:10.</p></section>
+            </div>
+          </div>
+          <p class="mt-5">Si prefieres no tocar cada sección, pon <code>scroll-padding-top</code> <strong>en el contenedor que se desplaza</strong> (<code>html</code> para la página). Hace lo mismo desde el otro lado: no pongas los dos, porque se suman.</p>
+<pre class="bloque"><code>html { scroll-padding-top: 5rem; }          /* una vez, en quien hace scroll */
+section[id] { scroll-margin-top: 5rem; }    /* o bien, en cada destino */</code></pre>
+          <div class="nota theme-danger">
+            <p>⚠️ <strong>Importante:</strong> <code>data-bs-smooth-scroll="true"</code> <strong>no respeta</strong> ni <code>scroll-margin-top</code> ni <code>scroll-padding-top</code>: calcula la posición con <code>offsetTop</code> y deja la sección pegada arriba. Con cabecera fija, quita esa opción y usa <code>scroll-behavior</code> de CSS (apartado siguiente).</p>
+          </div>
+        </section>
+
+        <!-- 7 -->
+        <section id="suave">
+          <h2 class="fs-3xl fw-bold">7. Scroll suave y movimiento reducido</h2>
+          <p>Un salto instantáneo desorienta un poco; un deslizamiento muestra <em>hacia dónde</em> has ido. Pero a algunas personas el movimiento les provoca mareo, y por eso activan “reducir movimiento” en su sistema. Hay que respetarlo.</p>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th></th><th><code>data-bs-smooth-scroll="true"</code></th><th>CSS <code>scroll-behavior: smooth</code></th></tr></thead>
+              <tbody>
+                <tr><td>Movimiento reducido</td><td>Lo respeta solo</td><td>Tienes que envolverlo en <code>@media</code></td></tr>
+                <tr><td>Cabecera fija</td><td>Ignora <code>scroll-margin-top</code></td><td>Lo respeta</td></tr>
+                <tr><td>Foco</td><td>Lo lleva a la sección</td><td>El navegador mueve el punto de partida del Tab</td></tr>
+                <tr><td>URL</td><td><code>replaceState</code> (no añade historial)</td><td>Añade entrada (“atrás” vuelve)</td></tr>
+              </tbody>
+            </table>
+          </div>
+<pre class="bloque"><code>@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}</code></pre>
+          <div class="nota theme-warning mb-5">
+            <p>🎬 Si tu sistema tiene “reducir movimiento”, el ejemplo de abajo <strong>saltará</strong>. Es lo correcto. Para ver la animación en esta lección, activa el interruptor.</p>
+          </div>
+          <div class="form-field mb-4">
+            <div class="switch"><input type="checkbox" role="switch" switch id="verAnim"></div>
+            <label for="verAnim">Ver animaciones aunque tenga movimiento reducido</label>
+          </div>
+          <div class="demo resultado" data-abierto data-css="caja">
+            <nav id="suaveIndice" class="nav mb-3" aria-label="Planetas">
+              <a class="nav-link" href="#plMercurio">Mercurio</a>
+              <a class="nav-link" href="#plMarte">Marte</a>
+              <a class="nav-link" href="#plSaturno">Saturno</a>
+            </nav>
+            <div class="caja-spy" data-bs-spy="scroll" data-bs-target="#suaveIndice" data-bs-smooth-scroll="true" tabindex="0">
+              <section id="plMercurio"><h3 class="fs-lg">Mercurio</h3><p>El más cercano al Sol.</p></section>
+              <section id="plMarte"><h3 class="fs-lg">Marte</h3><p>El planeta rojo.</p></section>
+              <section id="plSaturno"><h3 class="fs-lg">Saturno</h3><p>El de los anillos más vistosos.</p></section>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 El interruptor es un apaño didáctico: anima el desplazamiento con mi propio JavaScript. En una web real, <strong>no</strong> ignores la preferencia de la persona.</p>
+          </div>
+        </section>
+
+        <!-- 8 -->
+        <section id="eventos">
+          <h2 class="fs-3xl fw-bold">8. El evento <code>activate.bs.scrollspy</code></h2>
+          <p>Scrollspy tiene <strong>un único evento</strong>. Salta en el <strong>elemento espiado</strong> (no en el índice) cada vez que cambia la sección activa, también la primera vez. El enlace recién activado viene en <code>event.relatedTarget</code>. No se puede cancelar.</p>
+          <div class="demo resultado" data-abierto data-css="caja">
+            <nav id="evIndice" class="nav mb-3" aria-label="Estaciones">
+              <a class="nav-link" href="#evPrimavera">Primavera</a>
+              <a class="nav-link" href="#evVerano">Verano</a>
+              <a class="nav-link" href="#evOtono">Otoño</a>
+            </nav>
+            <div class="caja-spy" id="evCaja" data-bs-spy="scroll" data-bs-target="#evIndice" tabindex="0">
+              <section id="evPrimavera"><h3 class="fs-lg">🌸 Primavera</h3><p>Todo brota.</p></section>
+              <section id="evVerano"><h3 class="fs-lg">☀️ Verano</h3><p>Días largos.</p></section>
+              <section id="evOtono"><h3 class="fs-lg">🍂 Otoño</h3><p>Hojas al suelo.</p></section>
+            </div>
+            <div class="consola bg-2 rounded-5 p-3 mt-3" id="evConsola" aria-label="Registro de eventos"></div>
+          </div>
+<pre class="bloque mt-4"><code>const caja = document.getElementById('evCaja')
+
+caja.addEventListener('activate.bs.scrollspy', event =&gt; {
+  const enlace = event.relatedTarget
+  console.log('Ahora toca:', enlace.textContent)
+})</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ El evento <strong>burbujea</strong>. Si espías el <code>body</code> y además hay cajas con Scrollspy dentro, tu escuchador del <code>body</code> recibirá los de todas. Filtra con <code>if (event.target !== document.body) return</code>.</p>
+          </div>
+        </section>
+
+        <!-- 9 -->
+        <section id="dinamico">
+          <h2 class="fs-3xl fw-bold">9. Contenido dinámico: <code>refresh()</code> y <code>dispose()</code></h2>
+          <p>Scrollspy hace una <strong>foto</strong> de enlaces y secciones al iniciarse. Si después añades capítulos (una petición al servidor, un “cargar más”) o muestras algo que estaba oculto, tienes que pedirle otra foto con <code>refresh()</code>.</p>
+          <p>Además, para detectar el final del scroll añade un <code>&lt;div&gt;</code> invisible al fondo del elemento espiado. Si tú añades contenido detrás de él, ese centinela queda en medio hasta que llamas a <code>refresh()</code>.</p>
+          <div class="demo resultado" data-abierto data-css="caja">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button type="button" class="btn-solid theme-inverse btn-sm" id="dinAdd">➕ Añadir capítulo</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="dinRefresh">refresh()</button>
+              <button type="button" class="btn-outline theme-danger btn-sm" id="dinDispose">dispose()</button>
+              <button type="button" class="btn-outline theme-success btn-sm" id="dinCrear">Volver a crear</button>
+            </div>
+            <p class="fs-sm fg-2" id="dinEstado" role="status">Instancia activa. Añade un capítulo y baja hasta él.</p>
+            <nav id="dinIndice" class="nav mb-3" aria-label="Capítulos">
+              <a class="nav-link" href="#dinCap1">Cap. 1</a>
+              <a class="nav-link" href="#dinCap2">Cap. 2</a>
+            </nav>
+            <div class="caja-spy" id="dinCaja" data-bs-spy="scroll" data-bs-target="#dinIndice" tabindex="0">
+              <section id="dinCap1"><h3 class="fs-lg">Capítulo 1</h3><p>El comienzo.</p></section>
+              <section id="dinCap2"><h3 class="fs-lg">Capítulo 2</h3><p>El nudo.</p></section>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>import { ScrollSpy } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+// Crear a mano (target admite selector o elemento)
+const spy = new ScrollSpy(caja, { target: '#indice', topMargin: '15%' })
+
+caja.append(nuevaSeccion)          // 1. cambia el contenido
+indice.append(nuevoEnlace)         // 2. y su enlace
+spy.refresh()                      // 3. avisa
+
+ScrollSpy.getInstance(caja)        // la instancia, o null
+ScrollSpy.getOrCreateInstance(caja)
+spy.dispose()                      // deja de vigilar</code></pre>
+          <div class="nota theme-info">
+            <p>🧹 <code>dispose()</code> desconecta los observadores y los escuchadores, pero <strong>no borra</strong> la clase <code>active</code> que ya estuviera puesta: límpiala tú si hace falta. Y <code>getOrCreateInstance(caja, opciones)</code> <strong>ignora las opciones</strong> si la instancia ya existía: para cambiarlas, <code>dispose()</code> y crea otra.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>🙈 <strong>Pestañas, diálogos, acordeones:</strong> lo oculto no cuenta. Llama a <code>refresh()</code> cuando ya se vea, por ejemplo en <code>shown.bs.tab</code> o <code>shown.bs.dialog</code>.</p>
+          </div>
+        </section>
+
+        <!-- 10 -->
+        <section id="auto">
+          <h2 class="fs-3xl fw-bold">10. Índice automático a partir de los <code>h2</code></h2>
+          <p>Escribir el índice a mano es pedir que se desincronice. Mejor generarlo: recorres los títulos, les inventas un <code>id</code> y creas los enlaces.</p>
+          <p>Un detalle de seguridad: usa <code>createElement</code> y <code>textContent</code>. Si pegas el título dentro de <code>innerHTML</code> y ese texto viene de un usuario, un <code>&lt;img onerror=…&gt;</code> se ejecutaría (ataque XSS).</p>
+          <div class="demo resultado" data-abierto data-css="caja">
+            <div class="row g-4">
+              <div class="sm:col-4">
+                <nav id="autoIndice" class="nav flex-column" aria-label="Índice generado"></nav>
+              </div>
+              <div class="sm:col-8">
+                <div class="caja-spy" id="autoCaja" tabindex="0">
+                  <section><h2 class="fs-lg">¿Qué es el pan?</h2><p>Harina, agua, sal y tiempo.</p></section>
+                  <section><h2 class="fs-lg">Amasado</h2><p>Hasta que la masa esté lisa.</p></section>
+                  <section><h2 class="fs-lg">Usar &lt;masa madre&gt;</h2><p>Los signos &lt; &gt; salen como texto, no como etiqueta.</p></section>
+                  <section><h2 class="fs-lg">Amasado</h2><p>Título repetido: recibe un id distinto.</p></section>
+                </div>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>const slug = texto =&gt; texto.toLowerCase()
+  .normalize('NFD').replace(/\p{Diacritic}/gu, '')   // sin tildes
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'seccion'
+
+for (const titulo of caja.querySelectorAll('h2')) {
+  const destino = titulo.closest('section') ?? titulo
+  if (!destino.id) {
+    const base = slug(titulo.textContent)
+    let id = base, n = 2
+    while (document.getElementById(id)) id = `${base}-${n++}`   // sin repetidos
+    destino.id = id
+  }
+  const enlace = document.createElement('a')
+  enlace.className = 'nav-link'
+  enlace.href = `#${destino.id}`
+  enlace.textContent = titulo.textContent          // nunca innerHTML
+  indice.append(enlace)
+}
+
+new ScrollSpy(caja, { target: indice })            // DESPUÉS de crear el índice</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Si creas el índice por JavaScript, <strong>no pongas <code>data-bs-spy</code></strong> y créalo tú al terminar. Así no hay carreras entre tu código y el arranque automático (que ocurre en el evento <code>load</code> de la ventana).</p>
+          </div>
+        </section>
+
+        <!-- 11 -->
+        <section id="progreso">
+          <h2 class="fs-3xl fw-bold">11. Barra de progreso de lectura</h2>
+          <p>Scrollspy dice <em>en qué sección</em> estás, no <em>cuánto</em> llevas. Para eso basta una cuenta: lo que has bajado dividido entre lo que se puede bajar.</p>
+          <div class="demo resultado" data-abierto data-css="caja">
+            <label class="fs-sm fg-2" for="progBarra">Leído: <span id="progTexto">0 %</span></label>
+            <progress class="w-100" id="progBarra" max="100" value="0"></progress>
+            <div class="caja-spy" id="progCaja" tabindex="0">
+              <section><h3 class="fs-lg">Parte I</h3><p>Había una vez un faro que solo se encendía los martes.</p></section>
+              <section><h3 class="fs-lg">Parte II</h3><p>Los barcos aprendieron a llegar ese día.</p></section>
+              <section><h3 class="fs-lg">Fin</h3><p>Y colorín colorado.</p></section>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>caja.addEventListener('scroll', () =&gt; {
+  const total = caja.scrollHeight - caja.clientHeight
+  barra.value = total &gt; 0 ? 100 * caja.scrollTop / total : 100
+}, { passive: true })
+
+// Para la página entera, usa document.documentElement en lugar de caja
+// y escucha el scroll en window</code></pre>
+        </section>
+
+        <!-- 12 -->
+        <section id="onepage">
+          <h2 class="fs-3xl fw-bold">12. Web de una sola página y puntos laterales</h2>
+          <p>Quieres dos índices a la vez: el menú de arriba y los puntitos laterales. Cuidado: una instancia marca <strong>un solo enlace por sección</strong>. Si metes los dos dentro del mismo <code>target</code>, solo se encenderá uno. La solución: Scrollspy gobierna el menú, y tú copias el estado a los puntos con el evento.</p>
+          <div class="demo resultado" data-abierto data-css="caja puntos">
+            <nav id="opMenu" class="nav justify-content-center mb-3" aria-label="Menú del estudio">
+              <a class="nav-link" href="#opInicio">Inicio</a>
+              <a class="nav-link" href="#opTrabajo">Trabajo</a>
+              <a class="nav-link" href="#opContacto">Contacto</a>
+            </nav>
+            <div class="d-flex gap-2 align-items-center">
+              <div class="caja-spy flex-grow-1" id="opCaja" data-bs-spy="scroll" data-bs-target="#opMenu" data-bs-smooth-scroll="true" data-bs-top-margin="40%" tabindex="0">
+                <section id="opInicio" class="text-center" style="min-height: 16rem"><h3 class="fs-2xl">👋 Estudio Lima</h3><p>Diseñamos cosas bonitas.</p></section>
+                <section id="opTrabajo" class="text-center bg-subtle-primary" style="min-height: 16rem"><h3 class="fs-2xl">💼 Trabajo</h3><p>Carteles, webs y envases.</p></section>
+                <section id="opContacto" class="text-center" style="min-height: 16rem"><h3 class="fs-2xl">✉️ Contacto</h3><p>hola@ejemplo.com</p></section>
+              </div>
+              <nav id="opPuntos" class="nav flex-column puntos" aria-label="Ir a sección">
+                <a class="nav-link" href="#opInicio"><span class="visually-hidden">Inicio</span></a>
+                <a class="nav-link" href="#opTrabajo"><span class="visually-hidden">Trabajo</span></a>
+                <a class="nav-link" href="#opContacto"><span class="visually-hidden">Contacto</span></a>
+              </nav>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>caja.addEventListener('activate.bs.scrollspy', ({ relatedTarget }) =&gt; {
+  for (const punto of document.querySelectorAll('#opPuntos a')) {
+    const activo = punto.hash === relatedTarget.hash
+    punto.classList.toggle('active', activo)
+    if (activo) punto.setAttribute('aria-current', 'location')
+    else punto.removeAttribute('aria-current')
+  }
+})</code></pre>
+          <div class="nota">
+            <p>💡 En secciones a “pantalla completa” una franja más alta (<code>40%</code>) se siente mejor: el menú cambia cuando la sección nueva ya domina la vista, no cuando toca el borde.</p>
+          </div>
+        </section>
+
+        <!-- 13 -->
+        <section id="movil">
+          <h2 class="fs-3xl fw-bold">13. El índice en móvil: dentro de un drawer</h2>
+          <p>En el móvil no cabe una columna lateral. Se mete el índice en un <a href="leccion-offcanvas.html">drawer (offcanvas)</a>. Scrollspy sigue marcando los enlaces aunque el drawer esté cerrado.</p>
+          <p>La trampa está al pulsar: lo natural es añadir <code>data-bs-dismiss="drawer"</code> al enlace, pero en un <code>&lt;a&gt;</code> Bootstrap hace <code>preventDefault()</code> y <strong>no se navega</strong>. Cierra por JavaScript y desplázate cuando ya esté cerrado.</p>
+          <div class="demo resultado" data-abierto data-css="caja">
+            <button type="button" class="btn-outline theme-secondary btn-sm mb-3" data-bs-toggle="drawer" data-bs-target="#movilDrawer" aria-controls="movilDrawer">☰ Índice</button>
+            <dialog class="drawer drawer-start" id="movilDrawer" aria-labelledby="movilDrawerT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="movilDrawerT">Índice</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">
+                <nav id="movilIndice" class="nav flex-column" aria-label="Índice de la receta">
+                  <a class="nav-link" href="#mvCompra">Compra</a>
+                  <a class="nav-link" href="#mvPrepara">Preparación</a>
+                  <a class="nav-link" href="#mvSirve">Servir</a>
+                </nav>
+              </div>
+            </dialog>
+            <div class="caja-spy" id="movilCaja" data-bs-spy="scroll" data-bs-target="#movilIndice" tabindex="0">
+              <section id="mvCompra"><h3 class="fs-lg">🛒 Compra</h3><p>Garbanzos, limón y tahini.</p></section>
+              <section id="mvPrepara"><h3 class="fs-lg">🥣 Preparación</h3><p>Tritura hasta que quede cremoso.</p></section>
+              <section id="mvSirve"><h3 class="fs-lg">🍽️ Servir</h3><p>Con aceite y pimentón.</p></section>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>import { Drawer } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+indice.addEventListener('click', event =&gt; {
+  const enlace = event.target.closest('a[href^="#"]')
+  if (!enlace) return
+  event.preventDefault()
+  const destino = document.querySelector(enlace.hash)
+
+  drawer.addEventListener('hidden.bs.drawer', () =&gt; {
+    destino.setAttribute('tabindex', '-1')
+    destino.focus({ preventScroll: true })
+    destino.scrollIntoView()               // respeta scroll-margin-top
+  }, { once: true })
+
+  Drawer.getOrCreateInstance(drawer).hide()
+})</code></pre>
+        </section>
+
+        <!-- 14 -->
+        <section id="alternativas">
+          <h2 class="fs-3xl fw-bold">14. ¿Y sin Bootstrap? IntersectionObserver y CSS nativo</h2>
+          <p>Como ya sabes qué hace por dentro, puedes escribir una versión mínima en pocas líneas:</p>
+<pre class="bloque"><code>const enlaces = [...document.querySelectorAll('#propioIndice a')]
+const observador = new IntersectionObserver(entradas =&gt; {
+  for (const { target, isIntersecting } of entradas) {
+    if (!isIntersecting) continue
+    for (const a of enlaces) {
+      const activo = a.hash === `#${target.id}`
+      a.classList.toggle('active', activo)
+      if (activo) a.setAttribute('aria-current', 'location')
+      else a.removeAttribute('aria-current')
+    }
+  }
+}, { root: caja, rootMargin: '0px 0px -80% 0px' })   // franja = 20 % superior
+
+caja.querySelectorAll('section').forEach(s =&gt; observador.observe(s))</code></pre>
+          <div class="demo resultado" data-sin-codigo>
+            <nav id="propioIndice" class="nav mb-3" aria-label="Índice con observador propio">
+              <a class="nav-link" href="#propioUno">Uno</a>
+              <a class="nav-link" href="#propioDos">Dos</a>
+              <a class="nav-link" href="#propioTres">Tres</a>
+            </nav>
+            <div class="caja-spy" id="propioCaja" tabindex="0">
+              <section id="propioUno"><h3 class="fs-lg">Uno</h3><p>Hecho a mano.</p></section>
+              <section id="propioDos"><h3 class="fs-lg">Dos</h3><p>Sube desde “Tres” y fíjate en cuándo cambia.</p></section>
+              <section id="propioTres"><h3 class="fs-lg">Tres</h3><p>Si esta fuera muy corta, nunca se activaría.</p></section>
+            </div>
+          </div>
+          <p class="mt-5">A esta versión le faltan cosas que Bootstrap ya resuelve: la última sección corta, el índice anidado, los menús, el recálculo al redimensionar y la limpieza.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">Solo CSS (lo más nuevo)</h3>
+          <p><code>scroll-target-group</code> + <code>:target-current</code> marca el enlace actual, y <code>animation-timeline: scroll()</code> mueve una barra de lectura, todo sin JavaScript. <strong>Aún no funciona en todos los navegadores</strong> (compruébalo en caniuse.com antes de usarlo). Si el tuyo no lo entiende, verás enlaces normales.</p>
+          <div class="demo resultado" data-abierto data-css="caja nativo">
+            <nav class="indice-css nav mb-3" aria-label="Índice solo CSS">
+              <a class="nav-link" href="#cssSol">Sol</a>
+              <a class="nav-link" href="#cssLuna">Luna</a>
+              <a class="nav-link" href="#cssMar">Mar</a>
+            </nav>
+            <div class="caja-spy" tabindex="0">
+              <div class="barra-css"></div>
+              <section id="cssSol"><h3 class="fs-lg">☀️ Sol</h3><p>Sin una línea de JavaScript.</p></section>
+              <section id="cssLuna"><h3 class="fs-lg">🌙 Luna</h3><p>El navegador hace el trabajo.</p></section>
+              <section id="cssMar"><h3 class="fs-lg">🌊 Mar</h3><p>Si tiene soporte, claro.</p></section>
+            </div>
+          </div>
+          <p class="mt-3 fs-sm fg-2" id="soporteCss"></p>
+          <div class="table-responsive mt-4">
+            <table class="table table-sm">
+              <thead><tr><th>Opción</th><th>Elígela si…</th></tr></thead>
+              <tbody>
+                <tr><td>Scrollspy de Bootstrap</td><td>Ya cargas Bootstrap. Es la opción normal.</td></tr>
+                <tr><td>Tu propio observador</td><td>Quieres otra lógica (por ejemplo, “la que ocupa más pantalla”) o no usas Bootstrap.</td></tr>
+                <tr><td>CSS nativo</td><td>Es un extra que puede faltar sin que pase nada.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 15 -->
+        <section id="depurar">
+          <h2 class="fs-3xl fw-bold">15. 🔧 “¿Por qué no funciona?”</h2>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>Síntoma</th><th>Causa probable</th><th>Arreglo</th></tr></thead>
+              <tbody>
+                <tr><td>No se marca nada</td><td><code>data-bs-target</code> mal escrito (sin <code>#</code>, id distinto). Si no lo encuentra, usa el <code>body</code> entero sin avisar.</td><td>Revisa el selector.</td></tr>
+                <tr><td>Un enlace nunca se marca</td><td>Su <code>id</code> no existe, está fuera del elemento espiado u oculto.</td><td>Corrige, o <code>refresh()</code> al mostrarlo.</td></tr>
+                <tr><td>El índice no cambia en una caja</td><td>La caja no tiene altura limitada y crece con el contenido.</td><td><code>height</code> + <code>overflow-y: auto</code>.</td></tr>
+                <tr><td>En la página no sigue el scroll</td><td><code>body</code> con <code>overflow</code> distinto de <code>visible</code>, o <code>height: 100%</code> con scroll en otro elemento.</td><td>Quita la regla o espía el elemento que de verdad se desplaza.</td></tr>
+                <tr><td>Al pulsar se marca la anterior</td><td><code>scroll-margin-top</code> ≥ <code>topMargin</code>.</td><td>Sube <code>data-bs-top-margin</code>.</td></tr>
+                <tr><td>El título queda tapado</td><td>Cabecera fija.</td><td><code>scroll-margin-top</code> y sin <code>data-bs-smooth-scroll</code>.</td></tr>
+                <tr><td>El scroll suave cae en un sitio raro</td><td>Hay un elemento posicionado (<code>position: relative</code>…) entre la sección y la caja, o es la propia caja.</td><td>Quítalo o usa <code>scroll-behavior</code> de CSS.</td></tr>
+                <tr><td>Al subir tarda en cambiar</td><td>El <code>id</code> está en el título.</td><td>Ponlo en la <code>section</code>.</td></tr>
+                <tr><td><code>TypeError</code> en consola</td><td><code>top-margin</code> sin unidad o <code>threshold</code> con un solo número.</td><td><code>"96px"</code>, <code>"[0.5]"</code>.</td></tr>
+                <tr><td>Falla tras añadir contenido</td><td>La “foto” es antigua.</td><td><code>refresh()</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Pega esto en la consola (cambia los selectores) para cazar enlaces rotos:</p>
+<pre class="bloque"><code>const zona = document.querySelector('[data-bs-spy="scroll"]:not(body)')
+const indice = document.querySelector(zona.dataset.bsTarget)
+for (const a of indice.querySelectorAll('a[href^="#"]')) {
+  const s = document.getElementById(a.hash.slice(1))
+  console.log(a.hash, !s ? '❌ no existe' : !zona.contains(s) ? '❌ fuera de la zona'
+    : !s.getClientRects().length ? '❌ oculta' : '✅')
+}</code></pre>
+        </section>
+
+        <!-- 16 -->
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">16. Accesibilidad: que no sea solo un color</h2>
+          <ul>
+            <li><strong><code>aria-current="location"</code>:</strong> Scrollspy solo pone una clase, y un lector de pantalla no “ve” clases. Añádelo tú en el evento. <code>"location"</code> = “el punto donde estás”; <code>"page"</code> es para la página actual.</li>
+            <li><strong>Más que color:</strong> marca el activo también con negrita, subrayado o una barra.</li>
+            <li><strong>Etiqueta tu índice:</strong> <code>&lt;nav aria-label="Índice del artículo"&gt;</code>.</li>
+            <li><strong><code>tabindex="0"</code></strong> en las cajas con scroll, para poder desplazarlas con el teclado.</li>
+            <li><strong>No anuncies cada cambio</strong> con <code>aria-live</code>: sería un loro repitiendo secciones.</li>
+            <li><strong>Puntos laterales:</strong> cada uno necesita texto (<code>visually-hidden</code>) y un área pulsable de al menos 24×24 px.</li>
+          </ul>
+<pre class="bloque"><code>zona.addEventListener('activate.bs.scrollspy', ({ relatedTarget }) =&gt; {
+  indice.querySelector('[aria-current]')?.removeAttribute('aria-current')
+  relatedTarget.setAttribute('aria-current', 'location')
+})</code></pre>
+          <div class="nota theme-info">
+            <p>♿ El índice de esta lección usa justo este código. Inspecciónalo con las herramientas del navegador mientras haces scroll.</p>
+          </div>
+        </section>
+
+        <!-- LAB -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: construye tu Scrollspy</h2>
+          <p>Elige, prueba haciendo scroll y copia el código.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-5">
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labTipo">Tipo de índice</label>
+                <select class="form-control" id="labTipo">
+                  <option value="nav">Nav vertical</option>
+                  <option value="pills">Píldoras verticales</option>
+                  <option value="lista">List group</option>
+                  <option value="underline">Subrayado horizontal</option>
+                </select>
+              </div>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labMargen">Franja de lectura: <strong id="labMargenValor">12%</strong></label>
+                <input type="range" class="w-100" id="labMargen" min="5" max="90" step="1" value="12">
+              </div>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labNum">Secciones</label>
+                <select class="form-control" id="labNum"><option>3</option><option selected>4</option><option>6</option></select>
+              </div>
+              <div class="sm:col-6 vstack gap-2">
+                <div class="form-field"><input type="checkbox" class="check" id="labSuave"><label for="labSuave">smoothScroll</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labAria" checked><label for="labAria">aria-current</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labLinea" checked><label for="labLinea">Dibujar la franja</label></div>
+              </div>
+            </div>
+            <p class="fs-sm fg-2">Sección activa: <strong id="labActiva">—</strong></p>
+            <div class="row g-3">
+              <div id="labColIndice" class="sm:col-4"><nav id="labIndice" aria-label="Índice del laboratorio"></nav></div>
+              <div id="labColCaja" class="sm:col-8">
+                <div class="position-relative">
+                  <div id="labCaja" class="caja-spy" tabindex="0"></div>
+                  <div id="labFranja" class="position-absolute top-0 start-0 w-100 bg-primary opacity-25 pe-none" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-5">
+              <strong>Tu código</strong>
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="labCopiar">📋 Copiar</button>
+            </div>
+            <pre class="bloque mb-0"><code id="labCodigo"></code></pre>
+          </div>
+        </section>
+
+        <!-- RECETAS -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas</h2>
+
+          <h3 class="fs-xl fw-bold mt-4">1. Documentación con índice pegajoso (página completa)</h3>
+<pre class="bloque"><code>&lt;body data-bs-spy="scroll" data-bs-target="#toc" data-bs-top-margin="96px"&gt;
+  &lt;header class="navbar sticky-top bg-1"&gt;…&lt;/header&gt;
+  &lt;div class="container"&gt;
+    &lt;div class="row"&gt;
+      &lt;aside class="d-none lg:d-block lg:col-3"&gt;
+        &lt;nav id="toc" class="nav flex-column sticky-top" style="top: 5rem" aria-label="Índice"&gt;
+          &lt;a class="nav-link" href="#instalar"&gt;Instalar&lt;/a&gt;
+          &lt;a class="nav-link" href="#usar"&gt;Usar&lt;/a&gt;
+        &lt;/nav&gt;
+      &lt;/aside&gt;
+      &lt;main class="lg:col-9"&gt;
+        &lt;section id="instalar"&gt;…&lt;/section&gt;
+        &lt;section id="usar"&gt;…&lt;/section&gt;
+      &lt;/main&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/body&gt;
+
+&lt;style&gt;
+  section[id] { scroll-margin-top: 5rem; }   /* menor que los 96px */
+&lt;/style&gt;</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-6">2. Índice dentro de pestañas</h3>
+<pre class="bloque"><code>import { ScrollSpy } from '…/bootstrap.bundle.min.js'
+
+botonPestana.addEventListener('shown.bs.tab', () =&gt; {
+  ScrollSpy.getOrCreateInstance(zona, { target: '#indice' }).refresh()
+})</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-6">3. “Paso 2 de 5” en un formulario largo o tutorial</h3>
+<pre class="bloque"><code>const enlaces = [...indice.querySelectorAll('a')]
+
+zona.addEventListener('activate.bs.scrollspy', ({ relatedTarget }) =&gt; {
+  estado.textContent = `Paso ${enlaces.indexOf(relatedTarget) + 1} de ${enlaces.length}`
+})</code></pre>
+          <p>Otra versión de esta idea, con barra incluida, en <a href="leccion-menus.html#spy">la lección de menús</a>.</p>
+        </section>
+
+        <!-- CHULETA -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>Qué</th><th>Cómo</th></tr></thead>
+              <tbody>
+                <tr><td>Activar</td><td><code>data-bs-spy="scroll"</code> en la zona</td></tr>
+                <tr><td>Índice</td><td><code>data-bs-target="#id"</code> (opción <code>target</code>)</td></tr>
+                <tr><td>Franja</td><td><code>data-bs-top-margin="12%"</code> o <code>"96px"</code></td></tr>
+                <tr><td>Avanzado</td><td><code>data-bs-root-margin</code>, <code>data-bs-threshold="[0]"</code></td></tr>
+                <tr><td>Suave</td><td><code>data-bs-smooth-scroll="true"</code> (por defecto <code>false</code>)</td></tr>
+                <tr><td>Métodos</td><td><code>refresh()</code>, <code>dispose()</code></td></tr>
+                <tr><td>Estáticos</td><td><code>ScrollSpy.getInstance(el)</code>, <code>ScrollSpy.getOrCreateInstance(el, opciones)</code></td></tr>
+                <tr><td>Evento</td><td><code>activate.bs.scrollspy</code> → <code>event.relatedTarget</code></td></tr>
+                <tr><td>Resultado</td><td>Clase <code>active</code> en el enlace (y en sus “padres”)</td></tr>
+                <tr><td>CSS amigo</td><td><code>scroll-margin-top</code>, <code>scroll-padding-top</code>, <code>scroll-behavior</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TEST -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">1. Hay dos secciones tocando la franja. ¿Cuál gana?</summary>
+              <p class="mt-3 mb-0">La que está más abajo en el documento: es la que acaba de entrar.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">2. La última sección es muy corta y nunca llega arriba. ¿Se activará?</summary>
+              <p class="mt-3 mb-0">Sí. Al llegar al final del scroll, un centinela invisible hace que gane la última.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">3. Cabecera de 64px. ¿Qué valores pondrías?</summary>
+              <p class="mt-3 mb-0">Por ejemplo <code>scroll-margin-top: 5rem</code> (80px) y <code>data-bs-top-margin="96px"</code>, sin <code>data-bs-smooth-scroll</code>.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">4. Cargas tres capítulos más por AJAX y no se marcan. ¿Por qué?</summary>
+              <p class="mt-3 mb-0">La instancia no sabe que existen: añade también sus enlaces y llama a <code>refresh()</code>.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">5. ¿Scrollspy añade <code>aria-current</code>?</summary>
+              <p class="mt-3 mb-0">No. Solo la clase <code>active</code>. Añádelo en <code>activate.bs.scrollspy</code>.</p>
+            </details>
+          </div>
+        </section>
+
+        <!-- RETO -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: la guía de tu ciudad</h2>
+              <p>Crea una página con 5 barrios y consigue:</p>
+              <ul>
+                <li>Navbar <code>sticky-top</code> y ningún título tapado al saltar.</li>
+                <li>Índice lateral en escritorio y drawer en móvil.</li>
+                <li>Índice <strong>generado desde los <code>h2</code></strong> con <code>textContent</code>.</li>
+                <li><code>aria-current="location"</code> y un activo que se distinga sin depender del color.</li>
+                <li>Barra de progreso de lectura.</li>
+                <li>Un botón “Añadir barrio” que funcione a la primera (pista: apartado 9).</li>
+              </ul>
+              <p class="mb-0">Extra ⭐: scroll suave con CSS solo para quien no haya pedido reducir el movimiento.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-offcanvas.html" class="btn-outline theme-secondary">← Lección 39: Offcanvas</a>
+            <a href="leccion-personalizacion.html" class="btn-solid theme-inverse">Lección 41: Personalización avanzada →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+    import { ScrollSpy, Drawer } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const $ = id => document.getElementById(id)
+    const crear = (etiqueta, clase, texto) => {
+      const el = document.createElement(etiqueta)
+      if (clase) el.className = clase
+      if (texto !== undefined) el.textContent = texto
+      return el
+    }
+    const marcarActual = (indice, enlace) => {
+      indice.querySelector('[aria-current]')?.removeAttribute('aria-current')
+      enlace.setAttribute('aria-current', 'location')
+    }
+
+    // ---- Índice de la propia lección ----
+    document.body.addEventListener('activate.bs.scrollspy', e => {
+      if (e.target !== document.body) return
+      const indice = $('indiceLeccion')
+      marcarActual(indice, e.relatedTarget)
+      // mantener visible el enlace sin mover la página
+      const a = e.relatedTarget
+      const fuera = a.getBoundingClientRect().top - indice.getBoundingClientRect().top
+      if (fuera < 0 || fuera > indice.clientHeight - a.offsetHeight) indice.scrollTop += fuera - indice.clientHeight / 2
+    })
+
+    // ---- 7. Animar aunque haya movimiento reducido (solo didáctico) ----
+    document.addEventListener('click', e => {
+      if (!$('verAnim').checked) return
+      const enlace = e.target.closest('a[href^="#"]')
+      const indice = enlace?.closest('nav[id]')
+      if (!indice) return
+      const caja = document.querySelector(`.caja-spy[data-bs-target="#${indice.id}"][data-bs-smooth-scroll="true"]`)
+      const destino = caja && $(enlace.hash.slice(1))
+      if (!destino) return
+      e.preventDefault()
+      e.stopPropagation()
+      const inicio = caja.scrollTop
+      const fin = Math.min(destino.offsetTop - caja.offsetTop, caja.scrollHeight - caja.clientHeight)
+      const t0 = performance.now()
+      const paso = ahora => {
+        const t = Math.max(0, Math.min((ahora - t0) / 600, 1))
+        caja.scrollTop = inicio + (fin - inicio) * (1 - (1 - t) ** 3)
+        if (t < 1) requestAnimationFrame(paso)
+      }
+      requestAnimationFrame(paso)
+    }, true)
+
+    // ---- 8. Registro de eventos ----
+    $('evCaja').addEventListener('activate.bs.scrollspy', e => {
+      $('evConsola').prepend(crear('div', '', `activate.bs.scrollspy → ${e.relatedTarget.textContent}`))
+    })
+
+    // ---- 9. refresh y dispose ----
+    const dinCaja = $('dinCaja')
+    let capitulos = 2
+    const estado = texto => { $('dinEstado').textContent = texto }
+    $('dinAdd').addEventListener('click', () => {
+      capitulos++
+      const seccion = crear('section')
+      seccion.id = `dinCap${capitulos}`
+      seccion.append(crear('h3', 'fs-lg', `Capítulo ${capitulos}`), crear('p', '', 'Recién añadido.'))
+      dinCaja.append(seccion)
+      const enlace = crear('a', 'nav-link', `Cap. ${capitulos}`)
+      enlace.href = `#${seccion.id}`
+      $('dinIndice').append(enlace)
+      estado(`Añadido el capítulo ${capitulos}. Sin refresh() no se marcará.`)
+    })
+    $('dinRefresh').addEventListener('click', () => {
+      const spy = ScrollSpy.getInstance(dinCaja)
+      if (!spy) return estado('No hay instancia: pulsa “Volver a crear”.')
+      spy.refresh()
+      estado('refresh() hecho: ya conoce todos los capítulos.')
+    })
+    $('dinDispose').addEventListener('click', () => {
+      ScrollSpy.getInstance(dinCaja)?.dispose()
+      estado('dispose() hecho: haz scroll, el índice ya no cambia.')
+    })
+    $('dinCrear').addEventListener('click', () => {
+      ScrollSpy.getOrCreateInstance(dinCaja, { target: '#dinIndice' })
+      estado('Instancia activa.')
+    })
+
+    // ---- 10. Índice automático ----
+    const slug = texto => texto.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'seccion'
+    for (const titulo of $('autoCaja').querySelectorAll('h2')) {
+      const destino = titulo.closest('section') ?? titulo
+      if (!destino.id) {
+        const base = 'auto-' + slug(titulo.textContent)
+        let id = base
+        let n = 2
+        while ($(id)) id = `${base}-${n++}`
+        destino.id = id
+      }
+      const enlace = crear('a', 'nav-link', titulo.textContent)
+      enlace.href = `#${destino.id}`
+      $('autoIndice').append(enlace)
+    }
+    new ScrollSpy($('autoCaja'), { target: $('autoIndice') })
+
+    // ---- 11. Progreso ----
+    const progCaja = $('progCaja')
+    progCaja.addEventListener('scroll', () => {
+      const total = progCaja.scrollHeight - progCaja.clientHeight
+      const valor = total > 0 ? 100 * progCaja.scrollTop / total : 100
+      $('progBarra').value = valor
+      $('progTexto').textContent = `${Math.round(valor)} %`
+    }, { passive: true })
+
+    // ---- 12. Puntos laterales ----
+    $('opCaja').addEventListener('activate.bs.scrollspy', ({ relatedTarget }) => {
+      marcarActual($('opMenu'), relatedTarget)
+      for (const punto of $('opPuntos').querySelectorAll('a')) {
+        const activo = punto.hash === relatedTarget.hash
+        punto.classList.toggle('active', activo)
+        if (activo) punto.setAttribute('aria-current', 'location')
+        else punto.removeAttribute('aria-current')
+      }
+    })
+
+    // ---- 13. Drawer ----
+    $('movilIndice').addEventListener('click', e => {
+      const enlace = e.target.closest('a[href^="#"]')
+      if (!enlace) return
+      e.preventDefault()
+      const destino = $(enlace.hash.slice(1))
+      const caja = $('movilCaja')
+      $('movilDrawer').addEventListener('hidden.bs.drawer', () => {
+        // en el ejemplo movemos solo la caja
+        caja.scrollTop = destino.offsetTop - caja.offsetTop
+        destino.setAttribute('tabindex', '-1')
+        destino.focus({ preventScroll: true })
+      }, { once: true })
+      Drawer.getOrCreateInstance($('movilDrawer')).hide()
+    })
+
+    // ---- 14. Observador propio y soporte CSS ----
+    const enlacesPropios = [...$('propioIndice').querySelectorAll('a')]
+    const observador = new IntersectionObserver(entradas => {
+      for (const { target, isIntersecting } of entradas) {
+        if (!isIntersecting) continue
+        for (const a of enlacesPropios) {
+          const activo = a.hash === `#${target.id}`
+          a.classList.toggle('active', activo)
+          if (activo) a.setAttribute('aria-current', 'location')
+          else a.removeAttribute('aria-current')
+        }
+      }
+    }, { root: $('propioCaja'), rootMargin: '0px 0px -80% 0px' })
+    $('propioCaja').querySelectorAll('section').forEach(s => observador.observe(s))
+
+    const si = regla => CSS.supports(regla) ? '✅' : '❌'
+    $('soporteCss').textContent = `Tu navegador → scroll-target-group: ${si('scroll-target-group: auto')} · animation-timeline: ${si('animation-timeline: scroll()')}`
+
+    // ---- Laboratorio ----
+    const TIPOS = {
+      nav: { cont: 'nav flex-column', item: 'nav-link' },
+      pills: { cont: 'nav nav-pills nav-pills-vertical', item: 'nav-link' },
+      lista: { cont: 'list-group', item: 'list-group-item list-group-item-action' },
+      underline: { cont: 'nav nav-underline', item: 'nav-link' }
+    }
+    const NOMBRES = ['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis']
+    const labCaja = $('labCaja')
+
+    labCaja.addEventListener('activate.bs.scrollspy', ({ relatedTarget }) => {
+      $('labActiva').textContent = relatedTarget.textContent
+      if ($('labAria').checked) marcarActual($('labIndice'), relatedTarget)
+    })
+
+    function dibujarFranja () {
+      $('labFranja').style.height = `${labCaja.clientHeight * $('labMargen').value / 100}px`
+      $('labFranja').classList.toggle('d-none', !$('labLinea').checked)
+    }
+
+    function montar () {
+      ScrollSpy.getInstance(labCaja)?.dispose()
+      const tipo = TIPOS[$('labTipo').value]
+      const margen = `${$('labMargen').value}%`
+      const num = +$('labNum').value
+      const suave = $('labSuave').checked
+      const horizontal = $('labTipo').value === 'underline'
+      $('labMargenValor').textContent = margen
+      $('labColIndice').className = horizontal ? 'col-12' : 'sm:col-4'
+      $('labColCaja').className = horizontal ? 'col-12' : 'sm:col-8'
+
+      const indice = $('labIndice')
+      indice.className = tipo.cont
+      indice.replaceChildren()
+      labCaja.replaceChildren()
+      labCaja.scrollTop = 0
+      for (let i = 0; i < num; i++) {
+        const seccion = crear('section')
+        seccion.id = `lab-s${i + 1}`
+        seccion.append(crear('h3', 'fs-lg', `Sección ${NOMBRES[i]}`), crear('p', '', 'Haz scroll y observa el índice.'))
+        labCaja.append(seccion)
+        const enlace = crear('a', tipo.item, NOMBRES[i])
+        enlace.href = `#${seccion.id}`
+        indice.append(enlace)
+      }
+      new ScrollSpy(labCaja, { target: indice, topMargin: margen, smoothScroll: suave })
+      dibujarFranja()
+
+      const ids = NOMBRES.slice(0, num).map((_, i) => `s${i + 1}`)
+      let codigo = `<nav id="indice" class="${tipo.cont}" aria-label="Índice">\n` +
+        ids.map((id, i) => `  <a class="${tipo.item}" href="#${id}">${NOMBRES[i]}</a>`).join('\n') +
+        `\n</nav>\n\n<div class="overflow-auto" style="height: 16rem" tabindex="0"\n     data-bs-spy="scroll" data-bs-target="#indice"\n     data-bs-top-margin="${margen}"${suave ? ' data-bs-smooth-scroll="true"' : ''}>\n` +
+        ids.map((id, i) => `  <section id="${id}">\n    <h3>Sección ${NOMBRES[i]}</h3>\n    <p>…</p>\n  </section>`).join('\n') +
+        '\n</div>'
+      if ($('labAria').checked) {
+        codigo += `\n\n<script>\n  const indice = document.getElementById('indice')\n  document.querySelector('[data-bs-target="#indice"]')\n    .addEventListener('activate.bs.scrollspy', ({ relatedTarget }) => {\n      indice.querySelector('[aria-current]')?.removeAttribute('aria-current')\n      relatedTarget.setAttribute('aria-current', 'location')\n    })\n<\/script>`
+      }
+      $('labCodigo').textContent = codigo
+    }
+
+    ;['labTipo', 'labNum', 'labSuave', 'labAria'].forEach(id => $(id).addEventListener('change', montar))
+    $('labMargen').addEventListener('input', montar)
+    $('labLinea').addEventListener('change', dibujarFranja)
+    montar()
+
+    $('labCopiar').addEventListener('click', async e => {
+      const boton = e.currentTarget
+      try {
+        await navigator.clipboard.writeText($('labCodigo').textContent)
+        boton.textContent = '✅ ¡Copiado!'
+      } catch {
+        boton.textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { boton.textContent = '📋 Copiar' }, 1800)
+    })
+  </script>
+</body>
+</html>

@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 39 · Offcanvas (Drawer)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="marca">
+    /* Un drawer "de marca": solo cambiamos sus variables */
+    .drawer-marca {
+      --bs-drawer-width: 22rem;
+      --bs-drawer-bg: light-dark(oklch(97% 0.03 300), oklch(24% 0.06 300));
+      --bs-drawer-border-color: oklch(65% 0.18 300);
+      --bs-drawer-border-radius: 1.5rem;
+      --bs-drawer-backdrop-bg: oklch(35% 0.15 300);
+      --bs-drawer-backdrop-opacity: 45%;
+      --bs-drawer-backdrop-blur: 2px;
+    }
+    /* Pegado al borde, como el offcanvas de v5 */
+    .drawer-pegado {
+      --bs-drawer-inset: 0px;
+      --bs-drawer-border-radius: 0;
+    }
+  </style>
+
+  <style data-efecto="lento">
+    /* Cambiar la velocidad y la curva con variables */
+    .drawer-lento {
+      --bs-drawer-transition-duration: 0.9s;
+      --bs-drawer-transition-timing: cubic-bezier(.34, 1.4, .64, 1);
+    }
+  </style>
+
+  <style>
+    /* Interruptor de la lección: "ver animaciones aunque tenga movimiento reducido".
+       Es solo para estudiar; en tu web respeta la preferencia del usuario. */
+    html.forzar-animaciones .drawer:not(.drawer-instant) {
+      transition-property: var(--bs-drawer-transition-property);
+      transition-duration: var(--bs-drawer-transition-duration);
+      transition-timing-function: var(--bs-drawer-transition-timing);
+    }
+    html.forzar-animaciones .drawer::backdrop {
+      transition:
+        background-color var(--bs-drawer-transition-duration),
+        backdrop-filter var(--bs-drawer-transition-duration),
+        display var(--bs-drawer-transition-duration) allow-discrete,
+        overlay var(--bs-drawer-transition-duration) allow-discrete;
+    }
+    /* Decoración */
+    .anatomia-svg text { font: 600 13px Inter, sans-serif; }
+    .registro { max-height: 11rem; overflow: auto; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-warning mb-4">Lección 39 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Offcanvas (Drawer) 🗄️</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Paneles que viven fuera de la pantalla y entran cuando los llamas: menús, carritos, filtros y formularios sin cambiar de página.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. Qué es (y su nombre)</a>
+          <a href="#cuando">2. Cuándo usarlo</a>
+          <a href="#anatomia">3. Anatomía</a>
+          <a href="#abrir">4. Abrir y cerrar</a>
+          <a href="#posiciones">5. Posiciones</a>
+          <a href="#tamanos">6. Tamaños</a>
+          <a href="#fondo">7. Fondo y scroll</a>
+          <a href="#cierre">8. Escape y clic fuera</a>
+          <a href="#responsive">9. Responsive</a>
+          <a href="#menu-movil">10. Menú móvil</a>
+          <a href="#carrito">11. Carrito</a>
+          <a href="#filtros">12. Filtros</a>
+          <a href="#formulario">13. Formularios</a>
+          <a href="#encadenados">14. Encadenados y apilados</a>
+          <a href="#estilos">15. Estilos y temas</a>
+          <a href="#animacion">16. Animación</a>
+          <a href="#api">17. Eventos y API</a>
+          <a href="#migracion">18. Migrar desde v5</a>
+          <a href="#accesibilidad">19. Accesibilidad</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. Qué es (y por qué ya no se llama offcanvas)</h2>
+          <p>Piensa en un <strong>cajón de escritorio</strong>. Lo que guardas dentro no ocupa sitio en la mesa, pero lo tienes a un tirón de distancia. Cuando terminas, lo empujas y la mesa sigue como estaba: no te has levantado ni has cambiado de habitación.</p>
+          <p>Eso es un <em>offcanvas</em> (“fuera del lienzo”): un panel escondido fuera de la pantalla que <strong>se desliza desde un borde</strong>. Resuelve un problema muy concreto: hay contenido útil (un menú, un carrito, unos filtros) que no merece ocupar espacio todo el rato ni tampoco una página propia.</p>
+
+          <div class="nota theme-warning">
+            <p>📛 <strong>Cambio de nombre importante:</strong> en Bootstrap 5 este componente se llamaba <em>Offcanvas</em>. En Bootstrap 6 se llama <strong>Drawer</strong> (“cajón”) y está construido sobre la etiqueta nativa <code>&lt;dialog&gt;</code>. Las clases <code>offcanvas-*</code> <strong>ya no existen</strong>: si copias un ejemplo de v5, no hará nada. Tienes la tabla de equivalencias en el <a href="#migracion">punto 18</a>.</p>
+          </div>
+
+          <p><strong>¿Y por qué importa que sea un <code>&lt;dialog&gt;</code>?</strong> Porque el navegador regala cosas que antes había que programar con JavaScript:</p>
+          <ul>
+            <li>Se dibuja en la <em>capa superior</em> (<em>top layer</em>): nada de peleas con <code>z-index</code>.</li>
+            <li>Cuando es modal, el resto de la página queda <strong>inerte</strong>: ni clics ni tabulador.</li>
+            <li>El fondo oscurecido es un pseudo-elemento propio, <code>::backdrop</code>; no se añade ningún <code>div</code> extra.</li>
+          </ul>
+
+          <div class="demo resultado" data-abierto>
+            <button class="btn-solid theme-inverse" type="button" data-bs-toggle="drawer" data-bs-target="#drHola">Abre tu primer drawer</button>
+
+            <dialog class="drawer drawer-start" id="drHola" aria-labelledby="drHolaTitulo">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drHolaTitulo">¡Hola desde el cajón!</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">
+                <p class="mb-0">Ciérrame con la ✕, con <kbd>Esc</kbd> o pulsando fuera. No he necesitado ni una línea de JavaScript propia.</p>
+              </div>
+            </dialog>
+          </div>
+          <p class="mt-5">Lo básico ya lo viste en <a href="leccion-javascript.html#drawer">JavaScript · Drawer</a> y en <a href="leccion-menus.html#sidebar">Menús</a>. Aquí vamos hasta el fondo del cajón.</p>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="cuando">
+          <h2 class="fs-3xl fw-bold">2. ¿Drawer, modal, acordeón o menú?</h2>
+          <p>Los cuatro “esconden cosas”, así que es fácil confundirlos. La pregunta correcta es: <strong>¿qué va a hacer el usuario con lo escondido y cuánto contexto necesita ver?</strong></p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Componente</th><th>Úsalo para…</th><th>No lo uses para…</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Drawer</strong></td><td>Tareas secundarias <em>largas o en lista</em>: navegación, carrito, filtros, detalle de un elemento. Mantiene la sensación de “sigo en la misma página”.</td><td>Un simple “¿seguro?” o el contenido principal de la web.</td></tr>
+                <tr><td><a href="leccion-modales.html">Modal (Dialog)</a></td><td>Exigir una decisión o una tarea corta y centrada: confirmar, avisar, iniciar sesión.</td><td>Menús de navegación o listas muy largas.</td></tr>
+                <tr><td><a href="leccion-acordeones.html">Acordeón</a></td><td>Contenido que forma parte del documento y se lee en su sitio: preguntas frecuentes, especificaciones.</td><td>Herramientas que deben flotar sobre la página.</td></tr>
+                <tr><td><a href="leccion-menus.html">Menú</a></td><td>Pocas acciones (3 a 8) pegadas al botón que las abre.</td><td>Formularios, filtros con muchas opciones.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-info">
+            <p>💡 <strong>Regla del profe:</strong> si el contenido es tan importante que el usuario lo necesita siempre, <em>no lo escondas</em>. Un drawer oculta, y lo oculto se usa menos. En escritorio suele sobrar sitio: por eso existe el <a href="#responsive">drawer responsive</a>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">3. Anatomía del drawer</h2>
+          <p>Un contenedor (<code>&lt;dialog class="drawer drawer-…"&gt;</code>) y tres pisos. La cabecera y el pie se quedan quietos; <strong>solo el cuerpo hace scroll</strong>.</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="anatomia-svg w-100" viewBox="0 0 340 260" role="img" aria-label="Esquema de un drawer: cabecera, cuerpo con scroll y pie">
+              <rect x="2" y="2" width="336" height="256" rx="10" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="6 5"/>
+              <rect x="14" y="14" width="200" height="232" rx="14" fill="none" stroke="oklch(60% 0.2 300)" stroke-width="3"/>
+              <rect x="24" y="24" width="180" height="42" rx="8" fill="oklch(55% 0.2 260)"/>
+              <text x="114" y="50" text-anchor="middle" fill="#fff">.drawer-header</text>
+              <rect x="24" y="74" width="180" height="118" rx="8" fill="oklch(52% 0.14 160)"/>
+              <text x="114" y="128" text-anchor="middle" fill="#fff">.drawer-body</text>
+              <text x="114" y="148" text-anchor="middle" fill="#fff">(scroll ↕)</text>
+              <rect x="24" y="200" width="180" height="36" rx="8" fill="oklch(55% 0.2 25)"/>
+              <text x="114" y="223" text-anchor="middle" fill="#fff">.drawer-footer</text>
+              <text x="274" y="125" text-anchor="middle" fill="currentColor">::backdrop</text>
+              <text x="274" y="145" text-anchor="middle" fill="currentColor">(fondo)</text>
+            </svg>
+          </div>
+
+          <div class="demo resultado mt-5" data-abierto>
+            <button class="btn-solid theme-inverse" type="button" data-bs-toggle="drawer" data-bs-target="#drAnatomia">Ver las tres zonas</button>
+
+            <dialog class="drawer drawer-end" id="drAnatomia" aria-labelledby="drAnatomiaTitulo">
+              <div class="drawer-header border-bottom">
+                <h2 class="drawer-title fs-lg" id="drAnatomiaTitulo">Términos del servicio</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">
+                <p>1. Haz scroll aquí dentro.</p>
+                <p>2. La cabecera no se mueve.</p>
+                <p>3. El pie tampoco.</p>
+                <p>4. El cuerpo es una columna flex con separación (<code>gap</code>) incluida.</p>
+                <p>5. Más texto para que haya scroll.</p>
+                <p>6. Y un poco más.</p>
+                <p>7. Casi.</p>
+                <p>8. Ya.</p>
+                <p>9. De verdad.</p>
+                <p>10. Fin.</p>
+              </div>
+              <div class="drawer-footer">
+                <button type="button" class="btn-outline theme-secondary" data-bs-dismiss="drawer">Cancelar</button>
+                <button type="button" class="btn-solid theme-inverse" data-bs-dismiss="drawer">Acepto</button>
+              </div>
+            </dialog>
+          </div>
+          <ul class="mt-5">
+            <li><code>drawer-header</code>: título (<code>drawer-title</code>) y la <code>btn-close</code>, que se va sola al extremo.</li>
+            <li><code>drawer-body</code>: ocupa lo que sobra. Es <code>flex</code> en columna: sus hijos ya salen separados y no necesitas <code>vstack</code>.</li>
+            <li><code>drawer-footer</code> (nuevo respecto a v5): botones alineados a la derecha, siempre visibles.</li>
+          </ul>
+          <div class="nota theme-danger">
+            <p>⚠️ <strong>Errores típicos:</strong> (1) usar un <code>&lt;div&gt;</code> en lugar de <code>&lt;dialog&gt;</code>: el JavaScript lo ignora sin avisar; (2) olvidar la clase de posición (<code>drawer-start</code>, etc.): el panel queda sin colocar; (3) escribir <code>open</code> en el HTML “para probar”: se abre sin fondo y sin comportamiento modal.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="abrir">
+          <h2 class="fs-3xl fw-bold">4. Abrir y cerrar: atributos y JavaScript</h2>
+          <h3 class="fs-xl fw-bold mt-6">Con atributos (lo normal)</h3>
+          <ul>
+            <li><code>data-bs-toggle="drawer"</code> + <code>data-bs-target="#id"</code> en el botón. En un enlace puedes usar <code>href="#id"</code> como destino.</li>
+            <li><code>data-bs-dismiss="drawer"</code> en cualquier botón <em>de dentro</em>: cierra el drawer que lo contiene.</li>
+          </ul>
+          <h3 class="fs-xl fw-bold mt-6">Con JavaScript</h3>
+          <p>Cuando la decisión la toma tu código (por ejemplo, abrir el carrito <em>después</em> de añadir un producto):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-solid theme-inverse" type="button" id="btnJsAbrir">Abrir desde JavaScript</button>
+              <a class="btn-outline theme-secondary" href="#drJs" data-bs-toggle="drawer" role="button">Abrir con un enlace</a>
+            </div>
+
+            <dialog class="drawer drawer-start" id="drJs" aria-labelledby="drJsTitulo">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drJsTitulo">Abierto</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">
+                <p>Este botón se cierra solo a los 2 segundos, desde código:</p>
+                <button type="button" class="btn-outline theme-secondary" id="btnJsTemporizador">Cerrar en 2 s</button>
+              </div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>&lt;script type="module"&gt;
+  import { Drawer } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+  const drawer = Drawer.getOrCreateInstance('#drJs')
+
+  document.querySelector('#btnJsAbrir').addEventListener('click', () =&gt; drawer.show())
+  document.querySelector('#btnJsTemporizador').addEventListener('click', () =&gt; {
+    setTimeout(() =&gt; drawer.hide(), 2000)
+  })
+&lt;/script&gt;</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ No uses <code>miDialog.showModal()</code> o <code>close()</code> “a pelo” si puedes usar <code>drawer.show()</code> y <code>drawer.hide()</code>. Los métodos nativos abren y cierran, pero se saltan los eventos <code>show</code>/<code>hide</code>, la animación de salida y el bloqueo de scroll.</p>
+          </div>
+          <div class="nota theme-danger">
+            <p>🪤 <strong>La trampa de los enlaces:</strong> si pones <code>data-bs-dismiss="drawer"</code> en un <code>&lt;a href="#seccion"&gt;</code>, Bootstrap cierra el panel <strong>pero cancela la navegación</strong> (hace <code>preventDefault()</code> en los enlaces). La solución está en el <a href="#menu-movil">punto 10</a>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="posiciones">
+          <h2 class="fs-3xl fw-bold">5. Las posiciones</h2>
+          <p>La posición es obligatoria y la decide una clase. No es solo estética: cada lado “promete” algo al usuario.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Clase</th><th>Sale desde</th><th>Uso natural</th><th>Gesto táctil para cerrar</th></tr></thead>
+              <tbody>
+                <tr><td><code>drawer-start</code></td><td>Inicio (izquierda; derecha en RTL)</td><td>Menú de navegación</td><td>Deslizar hacia el inicio</td></tr>
+                <tr><td><code>drawer-end</code></td><td>Final (derecha)</td><td>Carrito, ajustes, detalle</td><td>Deslizar hacia el final</td></tr>
+                <tr><td><code>drawer-top</code></td><td>Arriba</td><td>Buscador, avisos</td><td>Deslizar hacia arriba</td></tr>
+                <tr><td><code>drawer-bottom</code></td><td>Abajo</td><td>Acciones en móvil (cerca del pulgar)</td><td>Deslizar hacia abajo</td></tr>
+                <tr><td><code>drawer-fullscreen</code></td><td>Toda la pantalla (entra desde abajo)</td><td>Menú o editor inmersivo</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>El gesto de deslizar solo existe en pantallas táctiles y se hace <strong>sobre la cabecera</strong> (si no hay <code>drawer-header</code>, sobre todo el panel). Así el cuerpo puede hacer scroll sin cerrarse por accidente.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drTop">drawer-top</button>
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drSheet">drawer-bottom drawer-sheet</button>
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drFull">drawer-fullscreen</button>
+            </div>
+
+            <dialog class="drawer drawer-top" id="drTop" aria-label="Buscador">
+              <div class="drawer-header">
+                <input type="search" class="form-control me-3" placeholder="Buscar en la tienda…" aria-label="Buscar" autofocus>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body"><p class="fg-2 mb-0">Sugerencias: zapatillas · mochilas · gorras</p></div>
+            </dialog>
+
+            <dialog class="drawer drawer-bottom drawer-sheet drawer-fit-content" id="drSheet" aria-labelledby="drSheetTitulo">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drSheetTitulo">Compartir</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">
+                <button class="btn-outline theme-secondary" type="button"><i class="bi bi-link-45deg" aria-hidden="true"></i> Copiar enlace</button>
+                <button class="btn-outline theme-secondary" type="button"><i class="bi bi-envelope" aria-hidden="true"></i> Enviar por correo</button>
+              </div>
+            </dialog>
+
+            <dialog class="drawer drawer-fullscreen" id="drFull" aria-labelledby="drFullTitulo">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drFullTitulo">Pantalla completa</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body"><p class="mb-0">Aquí no hay “fuera” donde pulsar: la ✕ es imprescindible.</p></div>
+            </dialog>
+          </div>
+          <p class="mt-5"><code>drawer-sheet</code> convierte el panel inferior en una <strong>hoja</strong> como las de las apps: pegada abajo, a todo el ancho en móvil y centrada con un máximo de 760 px a partir de 1024 px. Se usa siempre junto a <code>drawer-bottom</code>.</p>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="tamanos">
+          <h2 class="fs-3xl fw-bold">6. Tamaños: mandan las variables CSS</h2>
+          <p>No existen clases tipo <code>drawer-sm</code> o <code>drawer-lg</code>. El tamaño se controla con dos variables:</p>
+          <ul>
+            <li><code>--bs-drawer-width</code> (por defecto <code>400px</code>) para <code>start</code> y <code>end</code>.</li>
+            <li><code>--bs-drawer-height</code> (por defecto <code>30vh</code>) para <code>top</code> y <code>bottom</code>.</li>
+          </ul>
+          <p>Y tranquilo en móvil: Bootstrap limita el panel a la pantalla menos un margen, así que 400 px nunca se saldrán de un teléfono de 375 px.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drEstrecho">Estrecho (16rem)</button>
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drAncho">Ancho (40rem)</button>
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drAlto">Inferior alto (70vh)</button>
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drAjustado">Ajustado al contenido</button>
+            </div>
+
+            <dialog class="drawer drawer-start" style="--bs-drawer-width: 16rem" id="drEstrecho" aria-labelledby="drEstrechoT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drEstrechoT">16rem</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">Suficiente para un menú.</div>
+            </dialog>
+
+            <dialog class="drawer drawer-end" style="--bs-drawer-width: 40rem" id="drAncho" aria-labelledby="drAnchoT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drAnchoT">40rem</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">Bueno para el detalle de un pedido o una tabla.</div>
+            </dialog>
+
+            <dialog class="drawer drawer-bottom" style="--bs-drawer-height: 70vh" id="drAlto" aria-labelledby="drAltoT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drAltoT">70vh</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">El 70 % del alto de la ventana.</div>
+            </dialog>
+
+            <dialog class="drawer drawer-end drawer-fit-content" id="drAjustado" aria-labelledby="drAjustadoT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drAjustadoT">Compacto</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">drawer-fit-content: solo mide lo que necesita, no llega hasta abajo.</div>
+            </dialog>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 ¿Un ancho distinto según la pantalla? Las utilidades <code>md:w-50</code> pelean con la regla del componente y confunden. Es más claro cambiar la variable en tu CSS: <code>@media (width &gt;= 768px) { #miDrawer { --bs-drawer-width: 32rem; } }</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="fondo">
+          <h2 class="fs-3xl fw-bold">7. Fondo (backdrop) y scroll de la página</h2>
+          <p>Son <strong>dos preguntas distintas</strong>:</p>
+          <ul>
+            <li><code>backdrop</code>: ¿hay un velo detrás? (<code>true</code> por defecto, <code>false</code> o <code>"static"</code>).</li>
+            <li><code>scroll</code>: ¿la página de detrás puede seguir haciendo scroll? (<code>false</code> por defecto).</li>
+          </ul>
+          <p>Por defecto el velo es suave y desenfocado, y la página queda bloqueada (Bootstrap pone la clase <code>dialog-open</code> en <code>&lt;html&gt;</code> y compensa el hueco de la barra de scroll para que nada “salte”). La combinación decide además si el drawer es <strong>modal</strong>:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>backdrop</th><th>scroll</th><th>¿Modal?</th><th>Resultado</th></tr></thead>
+              <tbody>
+                <tr><td><code>true</code></td><td><code>false</code></td><td>Sí</td><td>Lo normal: velo, página quieta e inerte.</td></tr>
+                <tr><td><code>true</code></td><td><code>true</code></td><td>Sí</td><td>Velo; la página puede desplazarse pero no se puede tocar.</td></tr>
+                <tr><td><code>false</code></td><td><code>false</code></td><td>Sí</td><td>Velo invisible: parece libre, pero la página no responde. Clic fuera no cierra.</td></tr>
+                <tr><td><code>false</code></td><td><code>true</code></td><td><strong>No</strong></td><td>Panel lateral “compañero”: puedes seguir usando la página.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drScroll">Con velo y scroll</button>
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drNotas">Bloc de notas (no modal)</button>
+            </div>
+
+            <dialog class="drawer drawer-end" id="drScroll" data-bs-scroll="true" aria-labelledby="drScrollT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drScrollT">Velo + scroll</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">Gira la rueda fuera del panel: la lección se mueve.</div>
+            </dialog>
+
+            <dialog class="drawer drawer-end drawer-fit-content" id="drNotas" data-bs-scroll="true" data-bs-backdrop="false" aria-labelledby="drNotasT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drNotasT">Mis apuntes</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">
+                <textarea class="form-control" rows="5" aria-label="Apuntes" placeholder="Escribe mientras sigues leyendo…"></textarea>
+              </div>
+            </dialog>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Las opciones se leen <strong>al crear la instancia</strong> (la primera vez que se abre). Puedes ponerlas como <code>data-bs-*</code> en el <code>&lt;dialog&gt;</code> o en el botón, pero si dos botones piden opciones distintas para el mismo panel, gana el primero que se pulsó. Ponlas en el <code>&lt;dialog&gt;</code> y evitas sorpresas.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="cierre">
+          <h2 class="fs-3xl fw-bold">8. Cerrar con Escape y pulsando fuera</h2>
+          <p>Por defecto hay cuatro salidas: la ✕, <kbd>Esc</kbd>, un clic en el fondo y el gesto táctil. Puedes restringir dos de ellas:</p>
+          <ul>
+            <li><code>data-bs-backdrop="static"</code>: el clic fuera ya no cierra; el panel da un pequeño “rebote”.</li>
+            <li><code>data-bs-keyboard="false"</code>: <kbd>Esc</kbd> tampoco cierra (también rebota).</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <button class="btn-outline theme-danger" type="button" data-bs-toggle="drawer" data-bs-target="#drFirme">Panel que se resiste</button>
+
+            <dialog class="drawer drawer-end" id="drFirme" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="drFirmeT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drFirmeT">Antes de continuar</h2>
+              </div>
+              <div class="drawer-body">Prueba a pulsar fuera o <kbd>Esc</kbd>. Solo sales con el botón.</div>
+              <div class="drawer-footer">
+                <button type="button" class="btn-solid theme-inverse" data-bs-dismiss="drawer">Entendido</button>
+              </div>
+            </dialog>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🚨 Si desactivas las dos, <strong>tienes que ofrecer un botón de salida visible</strong>. Un panel sin salida es una trampa, especialmente para quien navega con teclado. Y piensa dos veces si de verdad lo necesitas: casi siempre es mejor dejar cerrar y avisar solo si hay cambios sin guardar (<a href="#formulario">punto 13</a>).</p>
+          </div>
+          <p>En un drawer <strong>no modal</strong> (sin velo y con scroll) no hay “clic fuera” que cierre, y <kbd>Esc</kbd> solo funciona si el foco está dentro del panel.</p>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="responsive">
+          <h2 class="fs-3xl fw-bold">9. Responsive: panel en móvil, columna en escritorio</h2>
+          <p>Un solo HTML para dos diseños. Sustituyes <code>drawer</code> por <code>sm:drawer</code>, <code>md:drawer</code>, <code>lg:drawer</code>, <code>xl:drawer</code> o <code>2xl:drawer</code>:</p>
+          <ul>
+            <li><strong>Por debajo</strong> del breakpoint: es un drawer normal.</li>
+            <li><strong>Desde</strong> el breakpoint (con <code>lg</code>, 1024 px): deja de flotar y es un bloque más de la página, sin fondo ni sombra, y su cabecera se oculta.</li>
+          </ul>
+          <p>Encoge la ventana por debajo de 1024 px (o ábrelo en el móvil) para ver el botón:</p>
+          <div class="demo resultado" data-abierto>
+            <button class="btn-solid theme-inverse lg:d-none mb-4" type="button" data-bs-toggle="drawer" data-bs-target="#drColumna" aria-controls="drColumna"><i class="bi bi-layout-sidebar" aria-hidden="true"></i> Secciones</button>
+
+            <div class="row g-4">
+              <div class="lg:col-4">
+                <dialog class="lg:drawer drawer-start" id="drColumna" aria-labelledby="drColumnaT">
+                  <div class="drawer-header">
+                    <h2 class="drawer-title fs-lg" id="drColumnaT">Secciones</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                  </div>
+                  <div class="drawer-body lg:flex-column">
+                    <nav class="nav nav-pills nav-pills-vertical" aria-label="Secciones del panel">
+                      <a class="nav-link active" aria-current="page" href="#responsive">Resumen</a>
+                      <a class="nav-link" href="#responsive">Pedidos</a>
+                      <a class="nav-link" href="#responsive">Clientes</a>
+                    </nav>
+                  </div>
+                </dialog>
+              </div>
+              <div class="lg:col-8">
+                <div class="p-6 rounded-5 bg-2 h-100">📊 Contenido principal</div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Cuatro detalles que casi todos olvidan:</strong></p>
+            <ol class="mb-0">
+              <li>No pongas <code>drawer</code> <em>y además</em> <code>lg:drawer</code>. Solo la prefijada (más la posición).</li>
+              <li>Desde el breakpoint, el <code>drawer-body</code> pasa a ser una <strong>fila</strong>. Para una columna lateral añade <code>lg:flex-column</code>.</li>
+              <li>La cabecera desaparece en escritorio: si quieres un título visible allí, ponlo dentro del cuerpo con <code>d-none lg:d-block</code>.</li>
+              <li>Oculta el botón disparador con <code>lg:d-none</code>. No llames a <code>show()</code> en escritorio.</li>
+            </ol>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Un fallo de la versión alpha.2 que conviene conocer</h3>
+          <p>El JavaScript intenta detectar que el panel está “en modo columna” leyendo la variable <code>--drawer-inline</code>, pero el CSS la define como <code>--bs-drawer-inline</code>. Consecuencia (según el código fuente): en escritorio no quita al <code>&lt;dialog&gt;</code> su papel de “diálogo” para los lectores de pantalla, ni impide un <code>show()</code> accidental. Puede corregirse en versiones futuras; mientras tanto, este pequeño parche es suficiente:</p>
+<pre class="bloque"><code>const panel = document.querySelector('#drColumna')
+const escritorio = matchMedia('(width &gt;= 1024px)')   // el mismo corte que lg:
+const ajustar = () =&gt; {
+  if (escritorio.matches) panel.setAttribute('role', 'presentation')
+  else panel.removeAttribute('role')
+}
+escritorio.addEventListener('change', ajustar)
+ajustar()</code></pre>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="menu-movil">
+          <h2 class="fs-3xl fw-bold">10. Receta: menú móvil</h2>
+          <p>Dentro de una navbar no necesitas <code>lg:drawer</code>: pones un <code>drawer</code> normal y la clase <code>lg:navbar-expand</code> de la barra lo “aplana” cuando hay sitio. Ojo: en v6 la navbar mide <strong>su propio ancho</strong> (container queries), así que dentro de esta caja puede salir plegada aunque tu monitor sea grande. Más variantes en <a href="leccion-menus.html">la lección de menús</a>.</p>
+          <div class="demo resultado" data-abierto>
+            <nav class="navbar lg:navbar-expand bg-1 rounded-7" aria-label="Principal de la panadería">
+              <div class="container-fluid">
+                <span class="navbar-brand">🥐 Migas</span>
+                <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#drNav" aria-controls="drNav" aria-label="Abrir menú">
+                  <i class="bi bi-list" aria-hidden="true"></i>
+                </button>
+                <dialog class="drawer drawer-end" id="drNav" aria-labelledby="drNavT">
+                  <div class="drawer-header">
+                    <h2 class="drawer-title fs-lg" id="drNavT">Menú</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                  </div>
+                  <div class="drawer-body">
+                    <ul class="navbar-nav">
+                      <li class="nav-item"><a class="nav-link" href="#carrito" data-ir>Carrito</a></li>
+                      <li class="nav-item"><a class="nav-link" href="#filtros" data-ir>Filtros</a></li>
+                      <li class="nav-item"><a class="nav-link" href="#formulario" data-ir>Contacto</a></li>
+                    </ul>
+                  </div>
+                </dialog>
+              </div>
+            </nav>
+          </div>
+          <p class="mt-5">El detalle fino: al tocar un enlace a una sección de <em>la misma página</em>, el menú debe cerrarse <strong>y</strong> llevarte allí. Como <code>data-bs-dismiss</code> cancelaría el enlace, lo hacemos así:</p>
+<pre class="bloque"><code>import { Drawer } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+document.querySelectorAll('#drNav a[data-ir]').forEach(enlace =&gt; {
+  enlace.addEventListener('click', async event =&gt; {
+    const menu = enlace.closest('dialog')
+    if (!menu.open) return              // en escritorio: enlace normal
+    event.preventDefault()
+    await Drawer.getOrCreateInstance(menu).hide()   // espera al cierre
+    location.hash = enlace.hash         // y ahora sí, navega
+  })
+})</code></pre>
+          <p>(<code>data-ir</code> es un atributo nuestro para marcar esos enlaces, no de Bootstrap.)</p>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="carrito">
+          <h2 class="fs-3xl fw-bold">11. Receta: carrito de compra</h2>
+          <p>El ejemplo perfecto de drawer: consultas la cesta <strong>sin perder el producto que estabas mirando</strong>. Lista en el cuerpo (con scroll) y total + botón en el pie (siempre a la vista).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-outline theme-secondary" type="button" data-anadir="Taza|9">+ Taza (9 €)</button>
+              <button class="btn-outline theme-secondary" type="button" data-anadir="Camiseta|18">+ Camiseta (18 €)</button>
+              <button class="btn-solid theme-inverse" type="button" data-bs-toggle="drawer" data-bs-target="#drCarrito" aria-controls="drCarrito">
+                <i class="bi bi-cart3" aria-hidden="true"></i> Carrito <span class="badge theme-danger" id="carritoNum">0</span>
+              </button>
+            </div>
+            <p class="visually-hidden" role="status" id="carritoAviso"></p>
+
+            <dialog class="drawer drawer-end" id="drCarrito" aria-labelledby="drCarritoT">
+              <div class="drawer-header border-bottom">
+                <h2 class="drawer-title fs-lg" id="drCarritoT">Tu carrito</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar carrito"></button>
+              </div>
+              <div class="drawer-body">
+                <p class="fg-2 mb-0" id="carritoVacio">Aún no hay nada. Cierra y añade algo.</p>
+                <ul class="list-group" id="carritoLista"></ul>
+              </div>
+              <div class="drawer-footer justify-content-between">
+                <strong>Total: <span id="carritoTotal">0</span> €</strong>
+                <button type="button" class="btn-solid theme-inverse" id="carritoPagar" disabled>Pagar</button>
+              </div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>const cesta = []
+const $ = s =&gt; document.querySelector(s)
+
+function pintar () {
+  $('#carritoLista').replaceChildren(...cesta.map((p, i) =&gt; {
+    const li = document.createElement('li')
+    li.className = 'list-group-item d-flex justify-content-between align-items-center gap-3'
+    li.append(`${p.nombre} · ${p.precio} €`)
+    const quitar = document.createElement('button')
+    quitar.type = 'button'
+    quitar.className = 'btn-close'
+    quitar.setAttribute('aria-label', `Quitar ${p.nombre}`)
+    quitar.onclick = () =&gt; { cesta.splice(i, 1); pintar() }
+    li.append(quitar)
+    return li
+  }))
+  $('#carritoNum').textContent = cesta.length
+  $('#carritoTotal').textContent = cesta.reduce((s, p) =&gt; s + p.precio, 0)
+  $('#carritoVacio').hidden = cesta.length &gt; 0
+  $('#carritoPagar').disabled = cesta.length === 0
+}
+
+document.querySelectorAll('[data-anadir]').forEach(boton =&gt; boton.addEventListener('click', () =&gt; {
+  const [nombre, precio] = boton.dataset.anadir.split('|')
+  cesta.push({ nombre, precio: Number(precio) })
+  $('#carritoAviso').textContent = `${nombre} añadido al carrito`
+  pintar()
+}))</code></pre>
+          <div class="nota theme-info">
+            <p>💡 ¿Abrir el carrito automáticamente al añadir? Es un <code>drawer.show()</code>. Pero interrumpe a quien quiere comprar varias cosas: muchas tiendas prefieren actualizar el número y mostrar un <a href="leccion-toasts.html">toast</a>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="filtros">
+          <h2 class="fs-3xl fw-bold">12. Receta: filtros de una tienda</h2>
+          <p>En móvil los filtros comen media pantalla; en un drawer inferior quedan a mano del pulgar. Dos reglas de buena experiencia: <strong>enseña cuántos filtros hay puestos</strong> y ofrece <strong>“Limpiar”</strong>.</p>
+          <div class="demo resultado" data-abierto>
+            <button class="btn-solid theme-inverse" type="button" data-bs-toggle="drawer" data-bs-target="#drFiltros">
+              <i class="bi bi-sliders" aria-hidden="true"></i> Filtros <span class="badge theme-primary" id="filtrosNum">0</span>
+            </button>
+
+            <dialog class="drawer drawer-bottom drawer-sheet" style="--bs-drawer-height: 60vh" id="drFiltros" aria-labelledby="drFiltrosT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drFiltrosT">Filtros</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <form class="drawer-body" id="formFiltros">
+                <fieldset class="vstack gap-2">
+                  <legend class="fs-sm fw-bold">Disponibilidad</legend>
+                  <div class="form-field"><input type="checkbox" class="check" id="fStock" name="stock"><label for="fStock">En stock</label></div>
+                  <div class="form-field"><input type="checkbox" class="check" id="fOferta" name="oferta"><label for="fOferta">En oferta</label></div>
+                  <div class="form-field"><input type="checkbox" class="check" id="fEnvio" name="envio"><label for="fEnvio">Envío gratis</label></div>
+                </fieldset>
+                <div class="form-field">
+                  <label class="form-label" for="fOrden">Ordenar por</label>
+                  <select class="form-control" id="fOrden">
+                    <option>Novedades</option>
+                    <option>Precio: de menor a mayor</option>
+                  </select>
+                </div>
+              </form>
+              <div class="drawer-footer justify-content-between">
+                <button type="reset" form="formFiltros" class="btn-text theme-secondary">Limpiar</button>
+                <button type="button" class="btn-solid theme-inverse" data-bs-dismiss="drawer">Ver resultados</button>
+              </div>
+            </dialog>
+          </div>
+          <p class="mt-5">Fíjate en <code>form="formFiltros"</code>: un botón del pie puede controlar un formulario que está en el cuerpo. El contador se actualiza escuchando <code>change</code> y <code>reset</code> del formulario. ¿Quieres que en escritorio los filtros sean una columna? Combina esto con el <a href="#responsive">punto 9</a>.</p>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="formulario">
+          <h2 class="fs-3xl fw-bold">13. Formularios dentro de un drawer</h2>
+          <p>Ideal para “crear” o “editar” sin salir de un listado. Tres cuidados:</p>
+          <ul>
+            <li><code>autofocus</code> en el primer campo para empezar a escribir ya.</li>
+            <li>El botón de enviar en el pie, unido con <code>form="…"</code>.</li>
+            <li><strong>No cerrar hasta que los datos sean válidos</strong>, y avisar si se van a perder cambios.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <button class="btn-solid theme-inverse" type="button" data-bs-toggle="drawer" data-bs-target="#drForm">Nuevo contacto</button>
+            <p class="mt-3 mb-0 fg-2" role="status" id="formResultado"></p>
+
+            <dialog class="drawer drawer-end" id="drForm" aria-labelledby="drFormT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drFormT">Nuevo contacto</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <form class="drawer-body" id="formContacto" data-bs-validate novalidate>
+                <div class="form-field">
+                  <label class="form-label" for="cNombre">Nombre</label>
+                  <input class="form-control" id="cNombre" name="nombre" required autofocus>
+                  <div class="invalid-feedback">Escribe un nombre.</div>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="cEmail">Email</label>
+                  <input type="email" class="form-control" id="cEmail" name="email" required>
+                  <div class="invalid-feedback">Escribe un email como ana@ejemplo.com.</div>
+                </div>
+              </form>
+              <div class="drawer-footer">
+                <button type="button" class="btn-outline theme-secondary" data-bs-dismiss="drawer">Cancelar</button>
+                <button type="submit" form="formContacto" class="btn-solid theme-inverse">Guardar</button>
+              </div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>const panel = document.querySelector('#drForm')
+const form = document.querySelector('#formContacto')
+const drawer = Drawer.getOrCreateInstance(panel)
+
+form.addEventListener('submit', event =&gt; {
+  event.preventDefault()
+  if (!form.checkValidity()) {
+    form.querySelector(':invalid').focus()
+    return
+  }
+  // aquí enviarías los datos al servidor
+  form.reset()
+  drawer.hide()
+})
+
+// Aviso si se intenta cerrar con cambios sin guardar
+panel.addEventListener('hide.bs.drawer', event =&gt; {
+  const hayTexto = [...new FormData(form).values()].some(v =&gt; v.trim())
+  if (hayTexto &amp;&amp; !confirm('¿Descartar los cambios?')) event.preventDefault()
+  else form.reset()
+})</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ <code>&lt;form method="dialog"&gt;</code> es HTML nativo y también cierra el panel, pero sin animación de salida y sin <code>hide.bs.drawer</code> (así que tu aviso de cambios no saltaría).</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="encadenados">
+          <h2 class="fs-3xl fw-bold">14. Paneles encadenados y apilados</h2>
+          <h3 class="fs-xl fw-bold mt-6">Encadenar: uno sustituye a otro</h3>
+          <p>Si pulsas un disparador de drawer mientras hay otro abierto, Bootstrap <strong>abre el nuevo y cierra el anterior</strong>. Así se hace un flujo de pasos (carrito → envío → volver). Al cerrar, el foco regresa al botón que inició todo.</p>
+          <div class="demo resultado" data-abierto>
+            <button class="btn-solid theme-inverse" type="button" data-bs-toggle="drawer" data-bs-target="#drPaso1">Empezar pedido</button>
+
+            <dialog class="drawer drawer-end" id="drPaso1" aria-labelledby="drPaso1T">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drPaso1T">Paso 1 de 2: cesta</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">1 × Taza</div>
+              <div class="drawer-footer">
+                <button type="button" class="btn-solid theme-inverse" data-bs-toggle="drawer" data-bs-target="#drPaso2">Continuar →</button>
+              </div>
+            </dialog>
+
+            <dialog class="drawer drawer-end" id="drPaso2" aria-labelledby="drPaso2T">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drPaso2T">Paso 2 de 2: envío</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">Recogida en tienda.</div>
+              <div class="drawer-footer">
+                <button type="button" class="btn-outline theme-secondary" data-bs-toggle="drawer" data-bs-target="#drPaso1">← Volver</button>
+              </div>
+            </dialog>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Apilar: algo encima del drawer</h3>
+          <p>Para una confirmación breve, abre un <strong>Dialog</strong> encima: <code>data-bs-toggle="dialog"</code> desde dentro del drawer lo apila y al cerrarlo sigues donde estabas. (Si de verdad quieres dos drawers a la vez, llama a <code>show()</code> desde JavaScript: la sustitución automática solo la hacen los atributos.)</p>
+          <div class="demo resultado" data-abierto>
+            <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drBase">Abrir ajustes</button>
+
+            <dialog class="drawer drawer-start" id="drBase" aria-labelledby="drBaseT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drBaseT">Ajustes</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">
+                <button type="button" class="btn-outline theme-danger" data-bs-toggle="dialog" data-bs-target="#dlgBorrar">Borrar cuenta…</button>
+              </div>
+            </dialog>
+
+            <dialog class="dialog" id="dlgBorrar" aria-labelledby="dlgBorrarT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="dlgBorrarT">¿Seguro?</h2>
+              </div>
+              <div class="dialog-body">Es solo una demo: no se borra nada.</div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-solid theme-inverse" data-bs-dismiss="dialog">Volver</button>
+              </div>
+            </dialog>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Dos niveles ya son muchos. Si necesitas tres paneles apilados, probablemente eso pide una página propia.</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="estilos">
+          <h2 class="fs-3xl fw-bold">15. Estilos y temas</h2>
+          <h3 class="fs-xl fw-bold mt-6">Oscuro, translúcido y con tu marca</h3>
+          <ul>
+            <li><code>data-bs-theme="dark"</code> en el <code>&lt;dialog&gt;</code>: panel oscuro aunque la página sea clara.</li>
+            <li><code>drawer-translucent</code>: fondo al 80 % con desenfoque (efecto cristal).</li>
+            <li>Variables <code>--bs-drawer-*</code>: color, borde, radio, margen (<code>inset</code>) y velo.</li>
+          </ul>
+          <div class="demo resultado" data-abierto data-css="marca">
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drOscuro">Oscuro</button>
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drCristal">Cristal</button>
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drMarca">De marca</button>
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drPegado">Pegado al borde</button>
+            </div>
+
+            <dialog class="drawer drawer-start" data-bs-theme="dark" id="drOscuro" aria-labelledby="drOscuroT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drOscuroT">Siempre oscuro</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">Los textos, botones y la ✕ se adaptan solos.</div>
+            </dialog>
+
+            <dialog class="drawer drawer-end drawer-translucent" id="drCristal" aria-labelledby="drCristalT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drCristalT">Cristal</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">La página se intuye por detrás.</div>
+            </dialog>
+
+            <dialog class="drawer drawer-start drawer-marca" id="drMarca" aria-labelledby="drMarcaT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drMarcaT">Lila de la casa</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">Solo variables CSS.</div>
+            </dialog>
+
+            <dialog class="drawer drawer-end drawer-pegado" id="drPegado" aria-labelledby="drPegadoT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drPegadoT">Estilo clásico</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">Sin margen ni esquinas redondeadas.</div>
+            </dialog>
+          </div>
+          <p class="mt-5">En v6 el drawer “flota” separado del borde y con esquinas redondeadas. Si echas de menos el aspecto de v5, la última receta lo recupera en dos líneas.</p>
+          <div class="nota theme-info">
+            <p>💡 Usa <code>light-dark(claro, oscuro)</code> en tus colores, como en <code>.drawer-marca</code>: así tu panel también funciona en modo oscuro.</p>
+          </div>
+        </section>
+
+        <!-- ============ 16 ============ -->
+        <section id="animacion">
+          <h2 class="fs-3xl fw-bold">16. Animación y movimiento reducido</h2>
+          <p>La animación no es adorno: el deslizamiento le dice al usuario <strong>de dónde ha salido el panel y hacia dónde volverá</strong>. Dura 0,3 s por defecto.</p>
+          <p>Algunas personas se marean con el movimiento y activan “reducir movimiento” en su sistema. Bootstrap solo aplica la transición dentro de <code>@media (prefers-reduced-motion: no-preference)</code>: a ellas el panel les aparece al instante. No tienes que hacer nada.</p>
+          <div class="nota theme-info">
+            <p>👀 <strong>¿No ves animaciones en esta lección?</strong> Seguramente tienes activada esa preferencia (en Windows: Configuración → Accesibilidad → Efectos visuales → Efectos de animación). Para verlas solo aquí, activa este interruptor:</p>
+            <div class="form-field mt-3">
+              <div class="switch"><input type="checkbox" role="switch" switch id="verAnimaciones"></div>
+              <label for="verAnimaciones">Ver animaciones aunque tenga movimiento reducido</label>
+            </div>
+          </div>
+          <div class="demo resultado" data-abierto data-css="lento">
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drLento">Lento y con rebote</button>
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drYa">Sin animación (drawer-instant)</button>
+            </div>
+
+            <dialog class="drawer drawer-start drawer-lento" id="drLento" aria-labelledby="drLentoT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drLentoT">Boing</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">0,9 s: divertido una vez, desesperante a la décima.</div>
+            </dialog>
+
+            <dialog class="drawer drawer-start drawer-instant" id="drYa" aria-labelledby="drYaT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drYaT">Al instante</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">Para herramientas que se abren cientos de veces al día.</div>
+            </dialog>
+          </div>
+          <p class="mt-5">Si creas tus propias animaciones para el contenido del panel, envuélvelas también en <code>prefers-reduced-motion: no-preference</code>.</p>
+        </section>
+
+        <!-- ============ 17 ============ -->
+        <section id="api">
+          <h2 class="fs-3xl fw-bold">17. Eventos y API</h2>
+          <h3 class="fs-xl fw-bold mt-6">Opciones</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Opción</th><th>Atributo</th><th>Valores</th><th>Por defecto</th></tr></thead>
+              <tbody>
+                <tr><td><code>backdrop</code></td><td><code>data-bs-backdrop</code></td><td>true, false, "static"</td><td>true</td></tr>
+                <tr><td><code>keyboard</code></td><td><code>data-bs-keyboard</code></td><td>true, false</td><td>true</td></tr>
+                <tr><td><code>scroll</code></td><td><code>data-bs-scroll</code></td><td>true, false</td><td>false</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 class="fs-xl fw-bold mt-6">Métodos</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>new Drawer(el, opciones)</code></td><td>Crea una instancia.</td></tr>
+                <tr><td><code>Drawer.getOrCreateInstance(el, opciones)</code></td><td>La recupera o la crea (lo más seguro).</td></tr>
+                <tr><td><code>Drawer.getInstance(el)</code></td><td>La recupera, o <code>null</code>.</td></tr>
+                <tr><td><code>show(relatedTarget)</code>, <code>hide()</code>, <code>toggle(relatedTarget)</code></td><td>Abrir, cerrar, alternar. Devuelven una promesa: puedes usar <code>await</code>.</td></tr>
+                <tr><td><code>dispose()</code></td><td>Destruye la instancia (útil para cambiar opciones o al desmontar en una SPA).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 class="fs-xl fw-bold mt-6">Eventos (sobre el <code>&lt;dialog&gt;</code>)</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Evento</th><th>Cuándo</th><th>Truco</th></tr></thead>
+              <tbody>
+                <tr><td><code>show.bs.drawer</code></td><td>Va a abrirse</td><td><code>event.relatedTarget</code> es el botón; <code>preventDefault()</code> lo cancela.</td></tr>
+                <tr><td><code>shown.bs.drawer</code></td><td>Ya abierto y animado</td><td>Cargar datos pesados, medir.</td></tr>
+                <tr><td><code>hide.bs.drawer</code></td><td>Va a cerrarse</td><td><code>preventDefault()</code> lo mantiene abierto.</td></tr>
+                <tr><td><code>hidden.bs.drawer</code></td><td>Ya cerrado</td><td>Limpiar o resetear.</td></tr>
+                <tr><td><code>hidePrevented.bs.drawer</code></td><td>Intento bloqueado (static o keyboard false)</td><td>Explicar por qué no se cierra.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Un panel, muchos productos: el evento <code>show</code> rellena el contenido según el botón pulsado. Mira el registro mientras abres y cierras:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drEventos" data-producto="Mochila">Ver mochila</button>
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drEventos" data-producto="Gorra">Ver gorra</button>
+            </div>
+            <pre class="bloque registro mt-3 mb-0" role="log" id="registro">(sin eventos todavía)</pre>
+
+            <dialog class="drawer drawer-end" id="drEventos" aria-labelledby="drEventosT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drEventosT">Producto</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">Ficha del producto elegido.</div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>const panel = document.querySelector('#drEventos')
+
+panel.addEventListener('show.bs.drawer', event =&gt; {
+  const nombre = event.relatedTarget?.dataset.producto ?? 'Producto'
+  panel.querySelector('.drawer-title').textContent = nombre
+})</code></pre>
+        </section>
+
+        <!-- ============ 18 ============ -->
+        <section id="migracion">
+          <h2 class="fs-3xl fw-bold">18. Migrar desde v5</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Bootstrap 5</th><th>Bootstrap 6</th></tr></thead>
+              <tbody>
+                <tr><td><code>&lt;div class="offcanvas" tabindex="-1"&gt;</code></td><td><code>&lt;dialog class="drawer drawer-start"&gt;</code> (sin <code>tabindex</code>)</td></tr>
+                <tr><td><code>offcanvas-start|end|top|bottom</code></td><td><code>drawer-start|end|top|bottom</code></td></tr>
+                <tr><td><code>offcanvas-header|title|body</code></td><td><code>drawer-header|title|body</code> (+ <code>drawer-footer</code>)</td></tr>
+                <tr><td><code>offcanvas-lg</code></td><td><code>lg:drawer</code> (el corte lg pasa de 992 a 1024 px)</td></tr>
+                <tr><td><code>data-bs-toggle="offcanvas"</code></td><td><code>data-bs-toggle="drawer"</code></td></tr>
+                <tr><td><code>data-bs-dismiss="offcanvas"</code></td><td><code>data-bs-dismiss="drawer"</code></td></tr>
+                <tr><td><code>*.bs.offcanvas</code></td><td><code>*.bs.drawer</code></td></tr>
+                <tr><td><code>new bootstrap.Offcanvas(el)</code></td><td><code>import { Drawer } …; new Drawer(el)</code></td></tr>
+                <tr><td><code>--bs-offcanvas-width</code></td><td><code>--bs-drawer-width</code></td></tr>
+                <tr><td>Estado <code>.show</code></td><td>Atributo <code>[open]</code></td></tr>
+                <tr><td><code>text-bg-dark</code> + <code>btn-close-white</code></td><td><code>data-bs-theme="dark"</code></td></tr>
+                <tr><td><code>data-bs-backdrop|scroll|keyboard</code></td><td>Igual</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning">
+            <p>⚠️ Si tu CSS o tus pruebas buscaban <code>.offcanvas.show</code> o <code>.offcanvas-backdrop</code>, ya no existen: usa <code>.drawer[open]</code> y <code>.drawer::backdrop</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 19 ============ -->
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">19. Accesibilidad</h2>
+          <p>El <code>&lt;dialog&gt;</code> hace gran parte del trabajo (inerte fuera, <kbd>Esc</kbd>) y Bootstrap devuelve el foco al botón al cerrar. Lo que queda de tu lado:</p>
+          <ul>
+            <li><strong>Nombre del panel:</strong> <code>aria-labelledby</code> apuntando al título, o <code>aria-label</code> si no hay título.</li>
+            <li><strong>Botón de cierre con texto:</strong> <code>aria-label="Cerrar"</code> en la <code>btn-close</code>.</li>
+            <li><strong>Disparador real:</strong> un <code>&lt;button type="button"&gt;</code>, con <code>aria-label</code> si es solo un icono. <code>aria-controls</code> ayuda a relacionarlos.</li>
+            <li><strong>Foco inicial:</strong> <code>autofocus</code> en el campo principal si es un formulario; si no, déjalo en la cabecera.</li>
+            <li><strong>Navegación dentro:</strong> envuélvela en <code>&lt;nav aria-label="…"&gt;</code> y marca la página actual con <code>aria-current="page"</code>.</li>
+            <li><strong>Gestos:</strong> deslizar es un atajo, nunca la única forma de cerrar.</li>
+            <li><strong>Cambios fuera del panel:</strong> anúncialos con <code>role="status"</code> (como el “añadido al carrito”).</li>
+          </ul>
+          <div class="nota theme-success">
+            <p>✅ <strong>Prueba de 30 segundos:</strong> suelta el ratón. Llega al botón con <kbd>Tab</kbd>, ábrelo con <kbd>Enter</kbd>, recorre el panel, ciérralo con <kbd>Esc</kbd>. ¿El foco volvió al botón? Aprobado.</p>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: construye tu drawer</h2>
+          <p>Elige, pulsa “Probar” y copia el código resultante.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-5">
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labPos">Posición</label>
+                <select class="form-control" id="labPos">
+                  <option value="drawer-start">drawer-start</option>
+                  <option value="drawer-end" selected>drawer-end</option>
+                  <option value="drawer-top">drawer-top</option>
+                  <option value="drawer-bottom">drawer-bottom</option>
+                  <option value="drawer-bottom drawer-sheet">drawer-bottom drawer-sheet</option>
+                  <option value="drawer-fullscreen">drawer-fullscreen</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTam">Tamaño</label>
+                <select class="form-control" id="labTam">
+                  <option value="">Por defecto</option>
+                  <option value="s">Pequeño</option>
+                  <option value="l">Grande</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labFondo">backdrop</label>
+                <select class="form-control" id="labFondo">
+                  <option value="">true (por defecto)</option>
+                  <option value="static">static</option>
+                  <option value="false">false</option>
+                </select>
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-5">
+                <div class="form-field"><input type="checkbox" class="check" id="labScroll"><label for="labScroll">scroll</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labTeclado" checked><label for="labTeclado">Cerrar con Esc</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labPie" checked><label for="labPie">Pie</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labCristal"><label for="labCristal">Translúcido</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labFit"><label for="labFit">Ajustar al contenido</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labInstant"><label for="labInstant">Sin animación</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labOscuro"><label for="labOscuro">Tema oscuro</label></div>
+              </div>
+            </div>
+            <button type="button" class="btn-solid theme-inverse" id="labProbar">Probar mi drawer</button>
+
+            <div class="d-flex justify-content-between align-items-center mt-5 mb-2">
+              <strong>Tu código</strong>
+              <button type="button" class="btn-text theme-secondary btn-sm" id="labCopiar">📋 Copiar</button>
+            </div>
+            <pre class="bloque mb-0 overflow-auto"><code id="labCodigo"></code></pre>
+
+            <dialog class="drawer drawer-end" id="labDrawer" aria-labelledby="labDrawerT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="labDrawerT">Mi drawer</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body"><p class="mb-0">Contenido del panel.</p></div>
+              <div class="drawer-footer">
+                <button type="button" class="btn-solid theme-inverse" data-bs-dismiss="drawer">Listo</button>
+              </div>
+            </dialog>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Dos recetas más</h2>
+          <h3 class="fs-xl fw-bold mt-6">Detalle de un pedido desde una lista</h3>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-group">
+              <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                <span>Pedido #1042 · Ana</span>
+                <button type="button" class="btn-outline theme-secondary btn-sm" data-bs-toggle="drawer" data-bs-target="#drPedido">Ver</button>
+              </li>
+            </ul>
+
+            <dialog class="drawer drawer-end" id="drPedido" aria-labelledby="drPedidoT">
+              <div class="drawer-header border-bottom">
+                <h2 class="drawer-title fs-lg" id="drPedidoT">Pedido #1042</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">
+                <div><span class="badge badge-subtle theme-success">Pagado</span></div>
+                <dl class="mb-0">
+                  <dt>Cliente</dt><dd>Ana García</dd>
+                  <dt>Artículos</dt><dd>2 tazas, 1 camiseta</dd>
+                  <dt>Total</dt><dd>36 €</dd>
+                </dl>
+              </div>
+              <div class="drawer-footer">
+                <button type="button" class="btn-solid theme-inverse">Marcar enviado</button>
+              </div>
+            </dialog>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Menú de acciones tipo app</h3>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-icon btn-outline theme-secondary" data-bs-toggle="drawer" data-bs-target="#drAcciones" aria-label="Acciones de la foto"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
+
+            <dialog class="drawer drawer-bottom drawer-sheet drawer-fit-content" id="drAcciones" aria-label="Acciones de la foto">
+              <div class="drawer-body">
+                <button type="button" class="btn-text theme-secondary justify-content-start" data-bs-dismiss="drawer"><i class="bi bi-download" aria-hidden="true"></i> Descargar</button>
+                <button type="button" class="btn-text theme-secondary justify-content-start" data-bs-dismiss="drawer"><i class="bi bi-star" aria-hidden="true"></i> Favorita</button>
+                <button type="button" class="btn-text theme-danger justify-content-start" data-bs-dismiss="drawer"><i class="bi bi-trash" aria-hidden="true"></i> Eliminar</button>
+                <button type="button" class="btn-outline theme-secondary" data-bs-dismiss="drawer">Cancelar</button>
+              </div>
+            </dialog>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Qué</th><th>Cómo</th></tr></thead>
+              <tbody>
+                <tr><td>Estructura</td><td><code>&lt;dialog class="drawer drawer-start"&gt;</code> › <code>drawer-header</code>, <code>drawer-title</code>, <code>drawer-body</code>, <code>drawer-footer</code></td></tr>
+                <tr><td>Abrir / cerrar</td><td><code>data-bs-toggle="drawer"</code> + <code>data-bs-target</code> · <code>data-bs-dismiss="drawer"</code></td></tr>
+                <tr><td>Posiciones</td><td><code>drawer-start|end|top|bottom|fullscreen</code></td></tr>
+                <tr><td>Variantes</td><td><code>drawer-sheet</code>, <code>drawer-fit-content</code>, <code>drawer-translucent</code>, <code>drawer-instant</code></td></tr>
+                <tr><td>Responsive</td><td><code>sm:|md:|lg:|xl:|2xl:drawer</code></td></tr>
+                <tr><td>Tamaño</td><td><code>--bs-drawer-width</code>, <code>--bs-drawer-height</code></td></tr>
+                <tr><td>Aspecto</td><td><code>--bs-drawer-bg</code>, <code>-border-color</code>, <code>-border-radius</code>, <code>-inset</code>, <code>-backdrop-opacity</code>, <code>-transition-duration</code></td></tr>
+                <tr><td>Opciones</td><td><code>data-bs-backdrop</code>, <code>data-bs-scroll</code>, <code>data-bs-keyboard</code></td></tr>
+                <tr><td>API</td><td><code>Drawer.getOrCreateInstance(el)</code> · <code>show</code>, <code>hide</code>, <code>toggle</code>, <code>dispose</code></td></tr>
+                <tr><td>Eventos</td><td><code>show|shown|hide|hidden|hidePrevented.bs.drawer</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="border rounded-5 p-4"><summary class="fw-bold">1. ¿Cómo se llama el offcanvas en Bootstrap 6 y qué etiqueta usa?</summary><p class="mb-0 mt-2">Drawer, sobre <code>&lt;dialog&gt;</code>.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-bold">2. ¿Qué combinación deja usar la página con el panel abierto?</summary><p class="mb-0 mt-2"><code>data-bs-backdrop="false"</code> y <code>data-bs-scroll="true"</code> a la vez. Con solo una de las dos sigue siendo modal.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-bold">3. Tu enlace <code>&lt;a href="#precios" data-bs-dismiss="drawer"&gt;</code> cierra pero no navega. ¿Por qué?</summary><p class="mb-0 mt-2">Bootstrap cancela la acción por defecto de los enlaces con <code>data-bs-dismiss</code>. Hay que cerrar con <code>await hide()</code> y navegar después.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-bold">4. ¿Cómo haces un drawer de 30rem?</summary><p class="mb-0 mt-2">Con la variable <code>--bs-drawer-width: 30rem</code>. No hay clases de tamaño.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-bold">5. En <code>lg:drawer</code>, tu columna de escritorio muestra los elementos en fila. ¿Arreglo?</summary><p class="mb-0 mt-2">Añade <code>lg:flex-column</code> al <code>drawer-body</code>.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-bold">6. ¿Qué evento usas para impedir que se cierre con cambios sin guardar?</summary><p class="mb-0 mt-2"><code>hide.bs.drawer</code> con <code>event.preventDefault()</code>. En <code>hidden</code> ya es tarde.</p></details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: la tienda de plantas 🪴</h2>
+              <ul>
+                <li>Navbar con menú en <code>drawer-start</code> que, al tocar una sección, se cierre y te lleve a ella.</li>
+                <li>Filtros que sean hoja inferior en móvil… y como segundo intento, columna con <code>lg:drawer</code>.</li>
+                <li>Carrito en <code>drawer-end</code> con contador, total en el pie y botón “Vaciar” que pida confirmación en un Dialog encima.</li>
+                <li>El botón “Pagar” encadena un segundo drawer con un formulario validado.</li>
+                <li>Comprueba todo a 375 px, en modo oscuro y solo con teclado.</li>
+              </ul>
+              <p class="mb-0">Pista: monta primero cada panel en el 🧪 laboratorio.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-badges.html" class="btn-outline theme-secondary">← Lección 38: Badges</a>
+            <a href="leccion-scrollspy.html" class="btn-solid theme-inverse">Lección 40: Scrollspy →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+    import { Drawer } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const $ = s => document.querySelector(s)
+
+    // ---- Interruptor de animaciones ----
+    $('#verAnimaciones').addEventListener('change', e => {
+      document.documentElement.classList.toggle('forzar-animaciones', e.target.checked)
+    })
+
+    // ---- 4. Abrir y cerrar desde código ----
+    $('#btnJsAbrir').addEventListener('click', () => Drawer.getOrCreateInstance($('#drJs')).show($('#btnJsAbrir')))
+    $('#btnJsTemporizador').addEventListener('click', () => {
+      setTimeout(() => Drawer.getOrCreateInstance($('#drJs')).hide(), 2000)
+    })
+
+    // ---- 9. Parche de semántica para el drawer responsive ----
+    const columna = $('#drColumna')
+    const escritorio = matchMedia('(width >= 1024px)')
+    const ajustar = () => {
+      if (escritorio.matches) columna.setAttribute('role', 'presentation')
+      else columna.removeAttribute('role')
+    }
+    escritorio.addEventListener('change', ajustar)
+    ajustar()
+
+    // ---- 10. Menú móvil: cerrar y luego navegar ----
+    document.querySelectorAll('#drNav a[data-ir]').forEach(enlace => {
+      enlace.addEventListener('click', async event => {
+        const menu = enlace.closest('dialog')
+        if (!menu.open) return
+        event.preventDefault()
+        await Drawer.getOrCreateInstance(menu).hide()
+        location.hash = enlace.hash
+      })
+    })
+
+    // ---- 11. Carrito ----
+    const cesta = []
+    function pintarCarrito () {
+      $('#carritoLista').replaceChildren(...cesta.map((p, i) => {
+        const li = document.createElement('li')
+        li.className = 'list-group-item d-flex justify-content-between align-items-center gap-3'
+        li.append(`${p.nombre} · ${p.precio} €`)
+        const quitar = document.createElement('button')
+        quitar.type = 'button'
+        quitar.className = 'btn-close'
+        quitar.setAttribute('aria-label', `Quitar ${p.nombre}`)
+        quitar.onclick = () => { cesta.splice(i, 1); pintarCarrito() }
+        li.append(quitar)
+        return li
+      }))
+      $('#carritoLista').hidden = cesta.length === 0
+      $('#carritoNum').textContent = cesta.length
+      $('#carritoTotal').textContent = cesta.reduce((s, p) => s + p.precio, 0)
+      $('#carritoVacio').hidden = cesta.length > 0
+      $('#carritoPagar').disabled = cesta.length === 0
+    }
+    document.querySelectorAll('[data-anadir]').forEach(boton => boton.addEventListener('click', () => {
+      const [nombre, precio] = boton.dataset.anadir.split('|')
+      cesta.push({ nombre, precio: Number(precio) })
+      $('#carritoAviso').textContent = `${nombre} añadido al carrito`
+      pintarCarrito()
+    }))
+    pintarCarrito()
+
+    // ---- 12. Contador de filtros ----
+    const formFiltros = $('#formFiltros')
+    const contarFiltros = () => {
+      $('#filtrosNum').textContent = formFiltros.querySelectorAll('input:checked').length
+    }
+    formFiltros.addEventListener('change', contarFiltros)
+    formFiltros.addEventListener('reset', () => setTimeout(contarFiltros))
+    formFiltros.addEventListener('submit', e => e.preventDefault())
+
+    // ---- 13. Formulario ----
+    const panelForm = $('#drForm')
+    const form = $('#formContacto')
+    form.addEventListener('submit', event => {
+      event.preventDefault()
+      if (!form.checkValidity()) {
+        form.querySelector(':invalid').focus()
+        return
+      }
+      $('#formResultado').textContent = `Contacto "${form.elements.nombre.value}" guardado (de mentira).`
+      form.reset()
+      Drawer.getOrCreateInstance(panelForm).hide()
+    })
+    panelForm.addEventListener('hide.bs.drawer', event => {
+      const hayTexto = [...new FormData(form).values()].some(v => v.trim())
+      if (hayTexto && !confirm('¿Descartar los cambios?')) event.preventDefault()
+      else form.reset()
+    })
+
+    // ---- 17. Registro de eventos ----
+    const panelEventos = $('#drEventos')
+    const lineas = []
+    for (const nombre of ['show', 'shown', 'hide', 'hidden']) {
+      panelEventos.addEventListener(`${nombre}.bs.drawer`, event => {
+        if (nombre === 'show') {
+          panelEventos.querySelector('.drawer-title').textContent = event.relatedTarget?.dataset.producto ?? 'Producto'
+        }
+        lineas.unshift(`${nombre}.bs.drawer`)
+        $('#registro').textContent = lineas.slice(0, 12).join('\n')
+      })
+    }
+
+    // ---- Laboratorio ----
+    const labPanel = $('#labDrawer')
+
+    function leerLab () {
+      const pos = $('#labPos').value
+      const clases = ['drawer', pos]
+      if ($('#labCristal').checked) clases.push('drawer-translucent')
+      if ($('#labFit').checked) clases.push('drawer-fit-content')
+      if ($('#labInstant').checked) clases.push('drawer-instant')
+
+      const tam = $('#labTam').value
+      const vertical = pos.includes('top') || pos.includes('bottom')
+      let estilo = ''
+      if (tam && pos !== 'drawer-fullscreen') {
+        estilo = vertical
+          ? `--bs-drawer-height: ${tam === 's' ? '20vh' : '70vh'}`
+          : `--bs-drawer-width: ${tam === 's' ? '16rem' : '40rem'}`
+      }
+      return {
+        clases: clases.join(' '),
+        estilo,
+        backdrop: $('#labFondo').value,
+        scroll: $('#labScroll').checked,
+        keyboard: $('#labTeclado').checked,
+        pie: $('#labPie').checked,
+        oscuro: $('#labOscuro').checked
+      }
+    }
+
+    function pintarCodigo () {
+      const o = leerLab()
+      const attrs = [`class="${o.clases}"`, 'id="miDrawer"', 'aria-labelledby="miDrawerTitulo"']
+      if (o.estilo) attrs.push(`style="${o.estilo}"`)
+      if (o.backdrop) attrs.push(`data-bs-backdrop="${o.backdrop}"`)
+      if (o.scroll) attrs.push('data-bs-scroll="true"')
+      if (!o.keyboard) attrs.push('data-bs-keyboard="false"')
+      if (o.oscuro) attrs.push('data-bs-theme="dark"')
+
+      const lineasCodigo = [
+        '<button type="button" class="btn-solid theme-inverse" data-bs-toggle="drawer" data-bs-target="#miDrawer">Abrir</button>',
+        '',
+        `<dialog ${attrs.join(' ')}>`,
+        '  <div class="drawer-header">',
+        '    <h2 class="drawer-title fs-lg" id="miDrawerTitulo">Mi drawer</h2>',
+        '    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>',
+        '  </div>',
+        '  <div class="drawer-body">',
+        '    <p class="mb-0">Contenido del panel.</p>',
+        '  </div>'
+      ]
+      if (o.pie) {
+        lineasCodigo.push(
+          '  <div class="drawer-footer">',
+          '    <button type="button" class="btn-solid theme-inverse" data-bs-dismiss="drawer">Listo</button>',
+          '  </div>'
+        )
+      }
+      lineasCodigo.push('</dialog>')
+      $('#labCodigo').textContent = lineasCodigo.join('\n')
+    }
+
+    $('#laboratorio').addEventListener('change', pintarCodigo)
+    pintarCodigo()
+
+    $('#labProbar').addEventListener('click', async () => {
+      const o = leerLab()
+      // Las opciones se leen al crear la instancia: destruimos la anterior
+      const anterior = Drawer.getInstance(labPanel)
+      if (labPanel.open) await anterior?.hide()
+      Drawer.getInstance(labPanel)?.dispose()
+
+      labPanel.className = o.clases
+      labPanel.style.cssText = o.estilo
+      if (o.oscuro) labPanel.dataset.bsTheme = 'dark'
+      else delete labPanel.dataset.bsTheme
+      labPanel.querySelector('.drawer-footer').classList.toggle('d-none', !o.pie)
+
+      const backdrop = o.backdrop === 'static' ? 'static' : o.backdrop !== 'false'
+      new Drawer(labPanel, { backdrop, scroll: o.scroll, keyboard: o.keyboard }).show($('#labProbar'))
+    })
+
+    $('#labCopiar').addEventListener('click', async () => {
+      const boton = $('#labCopiar')
+      try {
+        await navigator.clipboard.writeText($('#labCodigo').textContent)
+        boton.textContent = '✅ ¡Copiado!'
+      } catch {
+        boton.textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { boton.textContent = '📋 Copiar' }, 1800)
+    })
+  </script>
+</body>
+</html>

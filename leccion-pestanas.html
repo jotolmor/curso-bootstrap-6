@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="assets/curso.css" rel="stylesheet">
 
   <style>
@@ -1351,7 +1351,7 @@ function pintar () {
   let extraCss = '/* No necesitas CSS propio: todo es Bootstrap */'
   if (estilo === 'segmentado') extraCss = css('segmentado')
   if (estilo === 'raya') extraCss = `${css('raya')}\n\n/* JavaScript */\n${colocarRaya}\n${activarRaya}\ndocument.querySelectorAll('.con-raya').forEach(activarRaya)`
-  if ($('labIconos').checked) extraCss += '\n\n/* Iconos: añade en el <head> la hoja bootstrap-icons@1.13.1/font/bootstrap-icons.min.css (jsDelivr) */'
+  if ($('labIconos').checked) extraCss += '\n\n/* Iconos: añade en el <head> la hoja bootstrap-icons@1.13.2/font/bootstrap-icons.min.css (jsDelivr) */'
   $('labCss').textContent = extraCss
 
   const lista = $('labVista').querySelector('[role="tablist"]')

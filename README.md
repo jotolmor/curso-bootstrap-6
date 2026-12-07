@@ -45,7 +45,7 @@ y abre <http://localhost:5510>.
 ├── leccion-*.html        Las 45 lecciones
 ├── proyecto-final.html   Proyecto final: landing page completa
 ├── MANUAL.md             Manual con la teoría de cada módulo
-├── assets/               CSS y JS compartidos del campus (modo oscuro, código automático)
+├── assets/               CSS y JS compartidos del campus (modo oscuro, código automático, pie con donación)
 └── proyectos/
     ├── web-base/         La web de ejemplo que se construye en el curso
     ├── wordpress-tema/   La misma web convertida en tema de WordPress (+ .zip)
@@ -60,7 +60,15 @@ El curso es gratis y lo seguiré actualizando a medida que Bootstrap 6 avance. P
 - **¿Echas en falta una lección?** Propónla también como issue.
 - **¿Quieres corregir algo tú?** Los *pull requests* son bienvenidos.
 - **Compártelo** con quien esté aprendiendo diseño web.
-- **Apóyalo con una donación** para que siga siendo gratis y actualizado (más detalles en la página [Acerca de](acerca.html)).
+- **Apóyalo con una donación** en [Ko-fi](https://ko-fi.com/jotolmor45) para que siga siendo gratis y actualizado (más detalles en la página [Acerca de](acerca.html)).
+
+## Apoya el curso
+
+El curso es gratuito. Si te resulta útil, puedes ayudar a mantenerlo actualizado con una donación:
+
+[![Invítame a un café en Ko-fi](https://img.shields.io/badge/Ko--fi-Inv%C3%ADtame%20a%20un%20caf%C3%A9-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/jotolmor45)
+
+> Para cambiar el enlace de donación en todas las páginas, edita la constante `DONACIONES` al principio de `assets/curso.js` (y los enlaces de este README).
 
 ## Licencia
 

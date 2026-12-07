@@ -12,11 +12,11 @@
 // =========================================================
 
 // ---- 0. Donaciones: CAMBIA AQUÍ el enlace (un solo sitio) ----
-// Si lo dejas vacío (''), el pie con el botón no aparece.
-// Cualquier <a data-donar> de una página (p. ej. acerca.html)
-// también toma este enlace.
+// Si lo dejas vacío (''), no aparece nada de donaciones: ni el
+// pie ni las secciones marcadas con [data-donar-seccion] (que
+// llevan el atributo hidden). Los <a data-donar> toman este enlace.
 const DONACIONES = {
-  url: 'https://ko-fi.com/jotolmor45',
+  url: '',
   texto: 'Invítame a un café'
 }
 
@@ -113,6 +113,7 @@ document.querySelectorAll('.demo').forEach(demo => {
 // ---- 3. Pie de página con donación ----------------------
 if (DONACIONES.url) {
   document.querySelectorAll('a[data-donar]').forEach(a => { a.href = DONACIONES.url })
+  document.querySelectorAll('[data-donar-seccion]').forEach(el => { el.hidden = false })
 
   const pie = document.createElement('footer')
   pie.className = 'pie-curso border-top'

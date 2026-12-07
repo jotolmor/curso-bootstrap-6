@@ -12,11 +12,11 @@
 // =========================================================
 
 // ---- 0. Donaciones: CAMBIA AQUÍ el enlace (un solo sitio) ----
-// Mientras esté vacío (''), el pie con el botón no aparece.
-// Cuando tengas cuenta de Ko-fi, pon tu enlace, por ejemplo:
-//   url: 'https://ko-fi.com/tu_usuario',
+// Si lo dejas vacío (''), el pie con el botón no aparece.
+// Cualquier <a data-donar> de una página (p. ej. acerca.html)
+// también toma este enlace.
 const DONACIONES = {
-  url: '',
+  url: 'https://ko-fi.com/jotolmor45',
   texto: 'Invítame a un café'
 }
 
@@ -112,6 +112,8 @@ document.querySelectorAll('.demo').forEach(demo => {
 
 // ---- 3. Pie de página con donación ----------------------
 if (DONACIONES.url) {
+  document.querySelectorAll('a[data-donar]').forEach(a => { a.href = DONACIONES.url })
+
   const pie = document.createElement('footer')
   pie.className = 'pie-curso border-top'
   pie.innerHTML = `

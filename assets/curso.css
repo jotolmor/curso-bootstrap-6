@@ -128,3 +128,7 @@ code { font-size: .875em; }
 
 /* Títulos enormes con palabras largas ("Personalización"): que partan con guion en móvil */
 .cabecera-leccion h1 { overflow-wrap: break-word; hyphens: auto; }
+
+/* Pie de página del curso con el botón de donación (lo crea curso.js) */
+.pie-curso { margin-top: 3rem; }
+.pie-curso .pie-donar { white-space: nowrap; }

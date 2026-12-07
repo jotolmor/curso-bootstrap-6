@@ -928,13 +928,13 @@ todos.indeterminate = marcadas &gt; 0 &amp;&amp; marcadas &lt; frutas.length</co
             <div class="row g-5">
               <div class="md:col-6 form-field">
                 <label for="dpCita" class="form-label">Fecha de la cita</label>
-                <input type="text" class="form-control" id="dpCita" name="cita" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-invalid-date-message="Escribe una fecha válida del calendario." autocomplete="off" placeholder="DD/MM/AAAA">
+                <input type="text" class="form-control" id="dpCita" name="cita" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-date-format='{"day":"2-digit","month":"2-digit","year":"numeric"}' data-bs-invalid-date-message="Escribe una fecha válida del calendario." autocomplete="off" placeholder="DD/MM/AAAA">
                 <small class="form-text">Escríbela o elígela en el calendario.</small>
               </div>
               <div class="md:col-6 form-field">
                 <label for="dpSalida" class="form-label">Salida (con botón)</label>
                 <div class="form-control form-adorn">
-                  <input type="text" class="form-ghost" id="dpSalida" name="salida" data-bs-toggle="datepicker" data-bs-toggle-element="#dpSalidaBtn" data-bs-show-on-focus="false" data-bs-locale="es-ES" autocomplete="off" placeholder="DD/MM/AAAA">
+                  <input type="text" class="form-ghost" id="dpSalida" name="salida" data-bs-toggle="datepicker" data-bs-toggle-element="#dpSalidaBtn" data-bs-show-on-focus="false" data-bs-locale="es-ES" data-bs-date-format='{"day":"2-digit","month":"2-digit","year":"numeric"}' autocomplete="off" placeholder="DD/MM/AAAA">
                   <button type="button" class="btn-icon" id="dpSalidaBtn" aria-label="Abrir calendario de salida">📅</button>
                 </div>
               </div>

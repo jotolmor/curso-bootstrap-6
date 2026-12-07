@@ -18,7 +18,7 @@
 | 4 | Colores, temas y modo oscuro | `leccion-03-colores-y-temas.html` (L9) |
 | 5 | Tipografía y fuentes personalizadas | `leccion-04-tipografia.html` (L12) |
 | 6 | Efectos: sombras, hover, transiciones, animaciones | `leccion-05-efectos.html` (L13) |
-| 7 | Personalización avanzada (variables, capas, Sass) | `leccion-personalizacion.html` (L41) |
+| 7 | Personalización avanzada (variables, capas, Sass) | `leccion-personalizacion.html` (L43) |
 | 8 | Proyecto final: landing page completa | `proyecto-final.html` |
 | 9 | Chuleta (cheat sheet) y retos | este manual |
 | 10 | Grid a fondo | `leccion-grid.html` (L3) |
@@ -26,7 +26,7 @@
 | 12 | Formularios a fondo | `leccion-formularios.html` (L6) |
 | 13 | Navegación y contenido | `leccion-navegacion-contenido.html` (L7) |
 | 14 | Componentes interactivos y JavaScript | `leccion-javascript.html` (L8) |
-| 15 | Accesibilidad, rendimiento y buenas prácticas | `leccion-accesibilidad.html` (L42) |
+| 15 | Accesibilidad, rendimiento y buenas prácticas | `leccion-accesibilidad.html` (L44) |
 | 16 | Hero profesional | `leccion-hero.html` (L14) |
 | 17 | Carrusel de imágenes | `leccion-carrusel.html` (L15) |
 | 18 | Sliders de imágenes | `leccion-sliders.html` (L16) |
@@ -44,9 +44,9 @@
 | 30 | Ventanas modales | `leccion-modales.html` (L26) |
 | 31 | Acordeones y desplegables | `leccion-acordeones.html` (L27) |
 | 32 | Pestañas | `leccion-pestanas.html` (L28) |
-| 33 | Crear una web completa | `leccion-crear-pagina.html` (L43) |
-| 34 | Convertir a WordPress | `leccion-wordpress.html` (L44) |
-| 35 | Convertir a Joomla | `leccion-joomla.html` (L45) |
+| 33 | Crear una web completa | `leccion-crear-pagina.html` (L45) |
+| 34 | Convertir a WordPress | `leccion-wordpress.html` (L46) |
+| 35 | Convertir a Joomla | `leccion-joomla.html` (L47) |
 | 36 | Alertas y avisos | `leccion-alertas.html` (L29) |
 | 37 | Barras de progreso | `leccion-progreso.html` (L30) |
 | 38 | Migas de pan (breadcrumbs) | `leccion-breadcrumbs.html` (L31) |
@@ -59,8 +59,10 @@
 | 45 | Badges | `leccion-badges.html` (L38) |
 | 46 | Offcanvas | `leccion-offcanvas.html` (L39) |
 | 47 | Scrollspy | `leccion-scrollspy.html` (L40) |
+| 48 | Combobox | `leccion-combobox.html` (L41) |
+| 49 | Datepicker | `leccion-datepicker.html` (L42) |
 
-> 🗺️ **Orden recomendado de estudio** (el mismo que el campus `index.html`): L1 → L2 Flexbox → L3 Grid → L4 Utilidades → L5 Componentes → L6 Formularios → L7 Navegación → L8 JavaScript → L9 Colores → L10 Combinar colores → L11 Degradados → L12 Tipografía → L13 Efectos → L14 Hero → L15 Carrusel → L16 Sliders → L17 3D → L18 Iconos y redes → L19 Menús → L20 Footers → L21 Formularios pro → L22 Tarjetas → L23 Tablas → L24 Galerías → L25 Botones → L26 Modales → L27 Acordeones → L28 Pestañas → L29 Alertas → L30 Progreso → L31 Migas de pan → L32 Paginación → L33 Tooltips → L34 Popovers → L35 Spinners → L36 Toasts → L37 Listas → L38 Badges → L39 Offcanvas → L40 Scrollspy → L41 Personalización → L42 Accesibilidad → L43 Crear web → L44 WordPress → L45 Joomla → 🏆 Proyecto final. Los módulos 10–47 del manual amplían los temas con lección propia.
+> 🗺️ **Orden recomendado de estudio** (el mismo que el campus `index.html`): L1 → L2 Flexbox → L3 Grid → L4 Utilidades → L5 Componentes → L6 Formularios → L7 Navegación → L8 JavaScript → L9 Colores → L10 Combinar colores → L11 Degradados → L12 Tipografía → L13 Efectos → L14 Hero → L15 Carrusel → L16 Sliders → L17 3D → L18 Iconos y redes → L19 Menús → L20 Footers → L21 Formularios pro → L22 Tarjetas → L23 Tablas → L24 Galerías → L25 Botones → L26 Modales → L27 Acordeones → L28 Pestañas → L29 Alertas → L30 Progreso → L31 Migas de pan → L32 Paginación → L33 Tooltips → L34 Popovers → L35 Spinners → L36 Toasts → L37 Listas → L38 Badges → L39 Offcanvas → L40 Scrollspy → L41 Combobox → L42 Datepicker → L43 Personalización → L44 Accesibilidad → L45 Crear web → L46 WordPress → L47 Joomla → 🏆 Proyecto final. Los módulos 10–49 del manual amplían los temas con lección propia.
 
 Empieza abriendo **`index.html`**: es el campus del curso con enlaces a todo.
 
@@ -719,7 +721,7 @@ Una rejilla de tarjetas de producto que se elevan, con zoom en la imagen, botón
 
 Cuando quieres cambiar Bootstrap **de raíz** (y quitar lo que no usas), compilas tú el Sass.
 
-### 7.0 Los 3 niveles de personalización (ampliación, Lección 41)
+### 7.0 Los 3 niveles de personalización (ampliación, Lección 43)
 
 > 👉 Lección práctica: `leccion-personalizacion.html` (con el laboratorio “diseña tu Bootstrap”).
 
@@ -1208,7 +1210,7 @@ el.addEventListener('hide.bs.dialog', e => { if (sinGuardar) e.preventDefault() 
 
 ## Módulo 15 — Accesibilidad, rendimiento y buenas prácticas ♿
 
-> 👉 Lección práctica: `leccion-accesibilidad.html` (Lección 42, con comprobador de contraste, auditor y checklist).
+> 👉 Lección práctica: `leccion-accesibilidad.html` (Lección 44, con comprobador de contraste, auditor y checklist).
 
 Una web está terminada cuando la puede usar todo el mundo, carga rápido y se puede mantener.
 
@@ -1963,7 +1965,7 @@ Un panel cada vez en el mismo hueco. Si cambias de página, es navegación.
 
 ## Módulo 33 — Crear una web completa 🏗️
 
-> 👉 Lección práctica: `leccion-crear-pagina.html` (Lección 43). Web terminada: `proyectos/web-base/index.html`.
+> 👉 Lección práctica: `leccion-crear-pagina.html` (Lección 45). Web terminada: `proyectos/web-base/index.html`.
 
 1. **Planificar**: quién la visita y qué quieres que haga.
 2. **Boceto**, primero en móvil.
@@ -1986,7 +1988,7 @@ Una web estática no envía correos sola. Prueba a 360, 768, 1024 y 1440 px y co
 
 ## Módulo 34 — Convertir a WordPress 🔵
 
-> 👉 Lección práctica: `leccion-wordpress.html` (Lección 44). Tema: `proyectos/wordpress-tema/mi-tema-bootstrap/`.
+> 👉 Lección práctica: `leccion-wordpress.html` (Lección 46). Tema: `proyectos/wordpress-tema/mi-tema-bootstrap/`.
 
 | HTML | Tema |
 |---|---|
@@ -2008,7 +2010,7 @@ wp_enqueue_script_module( 'mtb-bootstrap', MTB_BS_JS, array(), null ); // type="
 
 ## Módulo 35 — Convertir a Joomla 🟠
 
-> 👉 Lección práctica: `leccion-joomla.html` (Lección 45). Plantilla: `proyectos/joomla-plantilla/`.
+> 👉 Lección práctica: `leccion-joomla.html` (Lección 47). Plantilla: `proyectos/joomla-plantilla/`.
 
 | Concepto | Qué es |
 |---|---|
@@ -2373,6 +2375,72 @@ Scrollspy solo pone `active` en el enlace de la sección que estás leyendo y la
 - No añade `aria-current`: ponlo tú (`location`).
 - Índice automático: `createElement` + `textContent`, nunca `innerHTML`.
 - En un drawer, cierra por JS y desplaza en `hidden.bs.drawer`.
+
+---
+
+## Módulo 48 — Combobox 🔽
+
+> 👉 Lección práctica: `leccion-combobox.html` (Lección 41, Combobox)
+
+Nuevo en Bootstrap 6 (alpha.2): un campo o botón más un `.menu` hermano, con búsqueda, chips y envío en formularios. Si basta un `<select>` nativo, úsalo.
+
+### Marcado básico
+```html
+<div class="combobox" data-bs-toggle="combobox" data-bs-name="idioma">
+  <input class="form-control combobox-input" aria-label="Idioma">
+</div>
+<div class="menu">
+  <button class="menu-item" type="button" data-bs-value="es">Español</button>
+</div>
+```
+
+### Variantes
+| Variante | Clases |
+|---|---|
+| Editable | `.combobox` + `.combobox-input` |
+| Múltiple | `.combobox-control` + `.form-ghost` + `data-bs-multiple="true"` |
+| Botón | `.combobox-toggle` + `.combobox-value` |
+
+### Opciones y API
+- `data-bs-search-normalize="true"` para ignorar acentos; `data-bs-allow-custom`, `data-bs-max-items`, `data-bs-placement`.
+- Evento `change.bs.combobox`; métodos `getValues()`, `add()`, `remove()`, `clear()`, `update()`.
+- Opciones dinámicas: créalas con `textContent` y llama a `update()`.
+
+### Cuidado con
+- `required` no sirve: valida con `getValues().length`.
+- `add()` y `clear()` en selección simple mueven el foco.
+- Textos fijos en inglés ("2 selected", "Remove …").
+
+---
+
+## Módulo 49 — Datepicker 📅
+
+> 👉 Lección práctica: `leccion-datepicker.html` (Lección 42, con laboratorio constructor, reservas y recetas)
+
+Calendario nuevo de Bootstrap 6 (usa Vanilla Calendar Pro, incluido en el bundle). Para una sola fecha sencilla, mejor `<input type="date">`.
+
+```html
+<input type="text" class="form-control" data-bs-toggle="datepicker"
+       data-bs-locale="es-ES" data-bs-date-min="today" autocomplete="off">
+```
+
+| Necesito | Cómo |
+|---|---|
+| Siempre visible | `data-bs-inline="true"` en un `div` |
+| Rango o varios días | `data-bs-selection-mode="multiple-ranged\|multiple"` |
+| Límites | `data-bs-date-min/max` (ISO o `today`) |
+| Fecha inicial | `data-bs-selected-dates='["2027-06-05"]'` |
+| Bloquear días | `vcpOptions: { disableDates, disableWeekdays }` (solo JS) |
+
+### API
+`getSelectedDates()` (ISO), `setSelectedDates()`, `show/hide/toggle`, `dispose`. Evento `change.bs.datepicker` (`event.dates`).
+
+### Trampas
+- Con `name`, envía ISO mediante un campo oculto.
+- Sin `dateMin`, el mínimo es 1970.
+- Al teclear, el formato debe ser exacto (`5/6/2027`, no `05/06/2027`); los rangos no se pueden teclear.
+- `setSelectedDates()` no valida, no cambia de mes ni lanza `change`.
+- No uses `toISOString()` para obtener la fecha local.
 
 ---
 

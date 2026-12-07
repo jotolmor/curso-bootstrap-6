@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 41 · Combobox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* SOLO DECORACIÓN de la lección (no forma parte del combobox) */
+    .ancho-demo { max-width: 22rem; }
+    .registro { min-height: 7rem; max-height: 12rem; overflow: auto; white-space: pre-wrap; }
+    /* Interruptor del laboratorio: ver animaciones con "movimiento reducido" activado */
+    .ver-animaciones .menu {
+      transition: opacity .15s, transform .15s, display .15s allow-discrete;
+    }
+    .ver-animaciones .combobox-caret { transition: transform .2s ease-in-out; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar entre modo claro y oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 41 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Combobox 🔽</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">El desplegable que Bootstrap 5 no tenía: con buscador, selección múltiple, chips y contenido rico.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem; max-height: calc(100dvh - 6rem); overflow: auto">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. Qué es y cuándo</a>
+          <a href="#anatomia">2. Anatomía</a>
+          <a href="#inicio">3. Inicialización</a>
+          <a href="#busqueda">4. Búsqueda</a>
+          <a href="#multiple">5. Selección múltiple</a>
+          <a href="#grupos">6. Grupos y deshabilitadas</a>
+          <a href="#rico">7. Contenido rico</a>
+          <a href="#formularios">8. Valor en formularios</a>
+          <a href="#validacion">9. Validación</a>
+          <a href="#dinamico">10. Opciones dinámicas</a>
+          <a href="#dependientes">11. País → ciudad</a>
+          <a href="#temas">12. Tamaños y temas</a>
+          <a href="#posiciones">13. Posiciones</a>
+          <a href="#api">14. Eventos y API</a>
+          <a href="#teclado">15. Teclado y accesibilidad</a>
+          <a href="#alpha">16. Limitaciones y fallos</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-warning">
+          <p><strong>Aviso del profe:</strong> <code>Combobox</code> es <strong>nuevo en Bootstrap 6</strong> y estamos en la versión <strong>6.0.0-alpha.2</strong>. Todo lo que verás está comprobado contra el código de esa versión, pero puede cambiar antes de la versión final. Todos los ejemplos funcionan: pruébalos.</p>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. Qué es y cuándo usarlo</h2>
+          <p>Imagina una carta de restaurante con 200 platos. Un <code>&lt;select&gt;</code> es el camarero que te los lee uno a uno. Un <strong>combobox</strong> es el camarero al que le dices “algo con queso” y te enseña solo esos.</p>
+          <p>Técnicamente es la unión de dos piezas que ya conoces: un <strong>control</strong> (un campo de texto o un botón) y un <strong><code>.menu</code></strong> flotante con opciones. El JavaScript de Bootstrap las conecta: filtra, mueve el resaltado con el teclado, guarda lo elegido y lo envía con el formulario.</p>
+          <p>¿Por qué existe? Porque el <code>&lt;select&gt;</code> nativo no se puede buscar escribiendo trozos de palabra, su lista casi no se puede estilar y su modo <code>multiple</code> es incomodísimo (¿quién sabe que hay que mantener Ctrl?).</p>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Herramienta</th><th>Úsala cuando…</th><th>No la uses cuando…</th></tr></thead>
+              <tbody>
+                <tr><td><code>&lt;select class="form-control"&gt;</code></td><td>Hay pocas opciones (hasta unas 10 o 15) y se elige una. Funciona sin JS y en móvil abre el selector del sistema.</td><td>Hay que buscar entre muchas o elegir varias.</td></tr>
+                <tr><td><code>&lt;input list&gt;</code> + <code>&lt;datalist&gt;</code></td><td>Quieres <em>sugerencias</em> para un texto libre.</td><td>El valor tiene que ser obligatoriamente de la lista, o quieres controlar el diseño.</td></tr>
+                <tr><td><strong>Combobox</strong></td><td>Hay que elegir un <em>dato</em> de una lista larga, varias etiquetas, u opciones con icono y descripción.</td><td>Son 3 opciones: usa <code>radio</code>. Sin JavaScript no funciona.</td></tr>
+                <tr><td><a href="leccion-menus.html">Menú</a></td><td>Cada elemento es una <em>acción</em> (“Editar”, “Cerrar sesión”).</td><td>Quieres guardar un valor en un formulario.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-info">
+            <p>💡 Los selects nativos y <code>datalist</code> los tienes explicados en <a href="leccion-formularios.html#select">la lección de Formularios</a>, y los formularios completos en <a href="leccion-formularios-pro.html">Formularios profesionales</a>. Regla de oro: <strong>si un select nativo basta, usa el select nativo</strong>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">2. Anatomía: control + menú hermano</h2>
+          <p>Hay dos “sabores”. El primero es el <strong>editable</strong>: escribes directamente en el campo.</p>
+
+          <div class="demo resultado" data-abierto>
+            <div class="ancho-demo">
+              <label class="form-label" for="anaIdioma">Idioma (editable)</label>
+              <div class="combobox" data-bs-toggle="combobox" data-bs-name="idioma">
+                <input class="form-control combobox-input" id="anaIdioma" placeholder="Escribe o elige…">
+              </div>
+              <div class="menu" aria-label="Idiomas">
+                <button class="menu-item" type="button" data-bs-value="es">Español</button>
+                <button class="menu-item" type="button" data-bs-value="en">Inglés</button>
+                <button class="menu-item" type="button" data-bs-value="fr">Francés</button>
+                <button class="menu-item" type="button" data-bs-value="ja">Japonés</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="mt-5">El segundo es el de <strong>botón</strong>: se parece a un select. Se pulsa, se abre la lista y (si quieres) dentro hay un buscador.</p>
+
+          <div class="demo resultado" data-abierto>
+            <div class="ancho-demo">
+              <label class="form-label" id="anaFrutaEtiqueta" for="anaFruta">Fruta (botón)</label>
+              <button class="form-control combobox-toggle" type="button" id="anaFruta"
+                      aria-labelledby="anaFrutaEtiqueta anaFruta" aria-expanded="false"
+                      data-bs-toggle="combobox" data-bs-name="fruta"
+                      data-bs-placeholder="Elige una fruta…">
+                <span class="combobox-value">Elige una fruta…</span>
+                <i class="bi bi-chevron-down combobox-caret" aria-hidden="true"></i>
+              </button>
+              <div class="menu">
+                <button class="menu-item" type="button" data-bs-value="manzana">Manzana</button>
+                <button class="menu-item selected" type="button" data-bs-value="pera" aria-selected="true">Pera (preseleccionada)</button>
+                <button class="menu-item" type="button" data-bs-value="kiwi">Kiwi</button>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Las piezas, una a una</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Pieza</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>data-bs-toggle="combobox"</code></td><td>Marca el elemento que Bootstrap convierte en combobox (el envoltorio, el botón o el propio input).</td></tr>
+                <tr><td><code>.combobox</code> + <code>.combobox-input</code></td><td>Variante editable de un solo valor.</td></tr>
+                <tr><td><code>.combobox-toggle</code> + <code>.combobox-value</code></td><td>Variante botón. En <code>.combobox-value</code> se escribe lo elegido.</td></tr>
+                <tr><td><code>.combobox-caret</code></td><td>La flechita; gira sola al abrir.</td></tr>
+                <tr><td><code>.menu</code></td><td>La lista. Debe ser un <strong>hermano que viene después</strong> del control, no un hijo.</td></tr>
+                <tr><td><code>.menu-item</code> + <code>data-bs-value</code></td><td>Cada opción. El texto es lo que se ve; <code>data-bs-value</code> es lo que se guarda. <strong>Sin <code>data-bs-value</code> no es una opción.</strong></td></tr>
+                <tr><td><code>.selected</code></td><td>Preselección: añade la clase y <code>aria-selected="true"</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-danger">
+            <p>⚠️ <strong>Tres errores que lo rompen todo:</strong> (1) meter el <code>.menu</code> dentro del envoltorio; (2) en la variante botón, olvidar <code>.combobox-value</code> (da un error de JavaScript); (3) olvidar un <code>.menu</code>: Bootstrap busca el siguiente hermano con esa clase y podría “robar” el de otro combobox. Pon cada combobox en su propio <code>&lt;div&gt;</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="inicio">
+          <h2 class="fs-3xl fw-bold">3. Inicialización y opciones</h2>
+          <p>A diferencia de los tooltips, <strong>no tienes que escribir JavaScript</strong>: al cargar la página, Bootstrap busca todos los <code>[data-bs-toggle="combobox"]</code> y los activa. Solo necesitas el bundle:</p>
+<pre class="bloque"><code>&lt;script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;</code></pre>
+          <p>Si creas el HTML <em>después</em> de cargar la página (con JavaScript), actívalo tú. Es lo mismo que debes hacer para usar la API:</p>
+<pre class="bloque"><code>&lt;script type="module"&gt;
+  import { Combobox } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+  const elemento = document.querySelector('#miCombobox') // el que tiene data-bs-toggle
+  const combo = Combobox.getOrCreateInstance(elemento, { search: true, searchNormalize: true })
+&lt;/script&gt;</code></pre>
+          <p>Cada opción se puede escribir en JavaScript (<code>searchNormalize</code>) o como atributo en el elemento (<code>data-bs-search-normalize</code>):</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Opción</th><th>Por defecto</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>name</code></td><td><code>null</code></td><td>Crea un <code>input hidden</code> con ese nombre para el formulario.</td></tr>
+                <tr><td><code>input</code></td><td><code>null</code></td><td>Usa un <code>input hidden</code> que ya existe (selector o elemento).</td></tr>
+                <tr><td><code>placeholder</code></td><td><code>''</code></td><td>Texto cuando no hay nada elegido.</td></tr>
+                <tr><td><code>search</code></td><td><code>false</code></td><td>Anuncia buscador dentro del menú (variante botón; ver punto 4).</td></tr>
+                <tr><td><code>searchNormalize</code></td><td><code>false</code></td><td>Ignora acentos al buscar.</td></tr>
+                <tr><td><code>multiple</code></td><td><code>false</code></td><td>Permite elegir varias.</td></tr>
+                <tr><td><code>maxItems</code></td><td><code>null</code></td><td>Tope de elecciones (entero positivo).</td></tr>
+                <tr><td><code>allowCustom</code></td><td><code>false</code></td><td>Permite valores que no están en la lista.</td></tr>
+                <tr><td><code>separator</code></td><td><code>null</code></td><td>Carácter que “corta” valores al escribir o pegar.</td></tr>
+                <tr><td><code>createOnBlur</code></td><td><code>false</code></td><td>Crea el valor escrito al salir del campo.</td></tr>
+                <tr><td><code>placement</code></td><td><code>'bottom-start'</code></td><td>Dónde se abre el menú.</td></tr>
+                <tr><td><code>offset</code></td><td><code>[0, 2]</code></td><td>Desplazamiento y separación en píxeles.</td></tr>
+                <tr><td><code>boundary</code></td><td><code>'clippingParents'</code></td><td>Zona de la que el menú intenta no salirse.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="busqueda">
+          <h2 class="fs-3xl fw-bold">4. Búsqueda</h2>
+          <p>El filtro busca el texto escrito <strong>en cualquier parte</strong> de la opción (no solo al principio), sin distinguir mayúsculas. En la variante botón, añade dentro del menú un <code>.combobox-search</code> con un <code>.combobox-search-input</code> y, al final, un <code>.combobox-no-results</code> oculto con <code>d-none</code>.</p>
+          <p>En español hay un detalle clave: sin <code>data-bs-search-normalize="true"</code>, quien escriba <em>“mexico”</em> no encontrará <em>“México”</em>. Pruébalo:</p>
+
+          <div class="demo resultado" data-abierto>
+            <div class="ancho-demo">
+              <label class="form-label" id="busPaisEtiqueta" for="busPais">País</label>
+              <button class="form-control combobox-toggle" type="button" id="busPais"
+                      aria-labelledby="busPaisEtiqueta busPais" aria-expanded="false"
+                      data-bs-toggle="combobox" data-bs-name="pais"
+                      data-bs-placeholder="Elige un país…"
+                      data-bs-search="true" data-bs-search-normalize="true">
+                <span class="combobox-value">Elige un país…</span>
+                <i class="bi bi-chevron-down combobox-caret" aria-hidden="true"></i>
+              </button>
+              <div class="menu">
+                <div class="combobox-search">
+                  <input type="text" class="form-control combobox-search-input" placeholder="Buscar…" autocomplete="off" aria-label="Buscar país">
+                </div>
+                <button class="menu-item" type="button" data-bs-value="ar">Argentina</button>
+                <button class="menu-item" type="button" data-bs-value="co">Colombia</button>
+                <button class="menu-item" type="button" data-bs-value="es">España</button>
+                <button class="menu-item" type="button" data-bs-value="mx">México</button>
+                <button class="menu-item" type="button" data-bs-value="pe">Perú</button>
+                <button class="menu-item" type="button" data-bs-value="uy">Uruguay</button>
+                <div class="combobox-no-results d-none">No hay resultados</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Dos cosas que he visto en el código:</p>
+            <ul class="mb-0">
+              <li>En realidad lo que activa el buscador es <strong>que exista <code>.combobox-search-input</code></strong>; el atributo <code>data-bs-search</code> se acepta, pero el código de la alpha.2 no lo consulta. Ponlo igual: documenta la intención.</li>
+              <li>En la variante <strong>editable</strong>, si nada coincide el menú <strong>se cierra</strong>, así que ahí <code>.combobox-no-results</code> nunca se llega a ver. Si el mensaje de “no hay resultados” te importa, usa la variante botón.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="multiple">
+          <h2 class="fs-3xl fw-bold">5. Selección múltiple y chips</h2>
+          <p>Para escribir y elegir varias, el envoltorio es <code>.combobox-control</code> (dibuja la caja) y el input es <code>.form-ghost</code> (invisible, sin borde). Cada elección aparece como un <strong>chip</strong> con su ✕. El envoltorio es obligatorio: poner <code>data-bs-multiple</code> directamente en un input lanza un error.</p>
+
+          <div class="demo resultado" data-abierto>
+            <div class="ancho-demo">
+              <label class="form-label" for="mulGustos">Tus intereses (máximo 3)</label>
+              <div class="combobox-control" data-bs-toggle="combobox" data-bs-name="intereses"
+                   data-bs-multiple="true" data-bs-max-items="3" data-bs-search-normalize="true">
+                <input class="form-ghost combobox-input" id="mulGustos" placeholder="Añade…" aria-describedby="mulGustosAyuda">
+              </div>
+              <div class="menu" aria-label="Intereses">
+                <button class="menu-item selected" type="button" data-bs-value="diseno" aria-selected="true">Diseño</button>
+                <button class="menu-item" type="button" data-bs-value="foto">Fotografía</button>
+                <button class="menu-item" type="button" data-bs-value="musica">Música</button>
+                <button class="menu-item" type="button" data-bs-value="cocina">Cocina</button>
+                <button class="menu-item" type="button" data-bs-value="viajes">Viajes</button>
+              </div>
+              <small class="form-text" id="mulGustosAyuda">Hasta 3. La cuarta se ignora sin avisar, así que avisa tú.</small>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Etiquetas libres</h3>
+          <p>Con <code>allow-custom</code> el usuario inventa valores (Enter para confirmar). <code>separator=","</code> los corta al teclear una coma o al pegar <em>“rojo, verde, azul”</em>, y <code>create-on-blur</code> no pierde lo escrito si sale del campo.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="ancho-demo">
+              <label class="form-label" for="mulTags">Etiquetas del artículo</label>
+              <div class="combobox-control" data-bs-toggle="combobox" data-bs-name="etiquetas"
+                   data-bs-multiple="true" data-bs-allow-custom="true"
+                   data-bs-separator="," data-bs-create-on-blur="true">
+                <input class="form-ghost combobox-input" id="mulTags" placeholder="Escribe y pulsa Enter">
+              </div>
+              <div class="menu" aria-label="Etiquetas sugeridas">
+                <button class="menu-item" type="button" data-bs-value="css">css</button>
+                <button class="menu-item" type="button" data-bs-value="bootstrap">bootstrap</button>
+                <button class="menu-item" type="button" data-bs-value="tutorial">tutorial</button>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Múltiple con botón</h3>
+          <p>También vale la variante botón. El menú se queda abierto mientras marcas. Añade <code>.menu-item-check</code> para que se vea qué está marcado.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="ancho-demo">
+              <label class="form-label" id="mulDiasEtiqueta" for="mulDias">Días de entrega</label>
+              <button class="form-control combobox-toggle" type="button" id="mulDias"
+                      aria-labelledby="mulDiasEtiqueta mulDias" aria-expanded="false"
+                      data-bs-toggle="combobox" data-bs-name="dias" data-bs-multiple="true"
+                      data-bs-placeholder="Elige días…">
+                <span class="combobox-value">Elige días…</span>
+                <i class="bi bi-chevron-down combobox-caret" aria-hidden="true"></i>
+              </button>
+              <div class="menu">
+                <button class="menu-item" type="button" data-bs-value="lu">
+                  <span class="menu-item-content"><span>Lunes</span></span>
+                  <i class="bi bi-check-lg menu-item-check" aria-hidden="true"></i>
+                </button>
+                <button class="menu-item" type="button" data-bs-value="mi">
+                  <span class="menu-item-content"><span>Miércoles</span></span>
+                  <i class="bi bi-check-lg menu-item-check" aria-hidden="true"></i>
+                </button>
+                <button class="menu-item" type="button" data-bs-value="vi">
+                  <span class="menu-item-content"><span>Viernes</span></span>
+                  <i class="bi bi-check-lg menu-item-check" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Con dos o más elegidas, el botón dice <strong>“2 selected” en inglés</strong>: está escrito a fuego en el código. En <a href="#recetas">las recetas</a> tienes el arreglo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="grupos">
+          <h2 class="fs-3xl fw-bold">6. Grupos y opciones deshabilitadas</h2>
+          <p>Se agrupa con las piezas del menú: <code>.menu-header</code> (título) y <code>.menu-divider</code> (línea). Envolver cada grupo en un <code>div role="group"</code> ayuda a los lectores de pantalla y permite ocultar el grupo entero. Para desactivar una opción usa <code>disabled</code>: no se puede pulsar y el teclado la salta.</p>
+
+          <div class="demo resultado" data-abierto>
+            <div class="ancho-demo">
+              <label class="form-label" id="grpZonaEtiqueta" for="grpZona">Aeropuerto</label>
+              <button class="form-control combobox-toggle" type="button" id="grpZona"
+                      aria-labelledby="grpZonaEtiqueta grpZona" aria-expanded="false"
+                      data-bs-toggle="combobox" data-bs-name="aeropuerto"
+                      data-bs-placeholder="Elige destino…" data-bs-search="true" data-bs-search-normalize="true">
+                <span class="combobox-value">Elige destino…</span>
+                <i class="bi bi-chevron-down combobox-caret" aria-hidden="true"></i>
+              </button>
+              <div class="menu">
+                <div class="combobox-search">
+                  <input type="text" class="form-control combobox-search-input" placeholder="Buscar…" autocomplete="off" aria-label="Buscar aeropuerto">
+                </div>
+                <div role="group" aria-label="Europa" data-grupo>
+                  <div class="menu-header" aria-hidden="true">Europa</div>
+                  <button class="menu-item" type="button" data-bs-value="MAD">Madrid</button>
+                  <button class="menu-item" type="button" data-bs-value="CDG">París</button>
+                  <button class="menu-item" type="button" data-bs-value="LHR" disabled>Londres (completo)</button>
+                </div>
+                <div role="group" aria-label="América" data-grupo>
+                  <div class="menu-divider"></div>
+                  <div class="menu-header" aria-hidden="true">América</div>
+                  <button class="menu-item" type="button" data-bs-value="BOG">Bogotá</button>
+                  <button class="menu-item" type="button" data-bs-value="EZE">Buenos Aires</button>
+                </div>
+                <div class="combobox-no-results d-none">No hay resultados</div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">El filtro solo oculta opciones: <strong>los títulos de grupo se quedan “huérfanos”</strong>. Este pequeño script los esconde cuando su grupo se queda vacío (está activo en el ejemplo de arriba):</p>
+<pre class="bloque"><code>document.querySelectorAll('.combobox-search-input').forEach(buscador =&gt; {
+  const menu = buscador.closest('.menu')
+  buscador.addEventListener('input', () =&gt; {
+    menu.querySelectorAll('[data-grupo]').forEach(grupo =&gt; {
+      const hay = [...grupo.querySelectorAll('.menu-item')].some(op =&gt; op.style.display !== 'none')
+      grupo.classList.toggle('d-none', !hay)
+    })
+  })
+  // al reabrir, Bootstrap vacía el buscador: volvemos a mostrar los grupos
+  menu.previousElementSibling.addEventListener('shown.bs.combobox', () =&gt; {
+    menu.querySelectorAll('[data-grupo]').forEach(grupo =&gt; grupo.classList.remove('d-none'))
+  })
+})</code></pre>
+          <div class="nota theme-info">
+            <p>💡 Para desactivar <strong>todo</strong> el combobox, pon <code>disabled</code> en el botón o en el input (o en un <code>&lt;fieldset&gt;</code> que lo contenga). Su valor no se enviará. Una opción preseleccionada y deshabilitada tampoco se envía.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="rico">
+          <h2 class="fs-3xl fw-bold">7. Contenido rico en las opciones</h2>
+          <p>Un <code>&lt;option&gt;</code> clásico solo admite texto. Aquí cada opción es un botón, así que caben icono (<code>.menu-item-icon</code>), título y descripción (<code>.menu-item-content</code> + <code>.menu-item-description</code>) y marca de elegido (<code>.menu-item-check</code>).</p>
+
+          <div class="demo resultado" data-abierto>
+            <div class="ancho-demo">
+              <label class="form-label" id="ricPlanEtiqueta" for="ricPlan">Plan</label>
+              <button class="form-control combobox-toggle" type="button" id="ricPlan"
+                      aria-labelledby="ricPlanEtiqueta ricPlan" aria-expanded="false"
+                      data-bs-toggle="combobox" data-bs-name="plan" data-bs-placeholder="Elige un plan…">
+                <span class="combobox-value">Elige un plan…</span>
+                <i class="bi bi-chevron-down combobox-caret" aria-hidden="true"></i>
+              </button>
+              <div class="menu">
+                <button class="menu-item" type="button" data-bs-value="free">
+                  <i class="bi bi-person menu-item-icon" aria-hidden="true"></i>
+                  <span class="menu-item-content">
+                    <span>Gratis</span>
+                    <span class="menu-item-description">1 proyecto, sin tarjeta</span>
+                  </span>
+                  <i class="bi bi-check-lg menu-item-check" aria-hidden="true"></i>
+                </button>
+                <button class="menu-item" type="button" data-bs-value="pro">
+                  <i class="bi bi-rocket-takeoff menu-item-icon" aria-hidden="true"></i>
+                  <span class="menu-item-content">
+                    <span>Profesional</span>
+                    <span class="menu-item-description">Proyectos ilimitados</span>
+                  </span>
+                  <i class="bi bi-check-lg menu-item-check" aria-hidden="true"></i>
+                </button>
+                <button class="menu-item" type="button" data-bs-value="team">
+                  <i class="bi bi-people menu-item-icon" aria-hidden="true"></i>
+                  <span class="menu-item-content">
+                    <span>Equipo</span>
+                    <span class="menu-item-description">Colabora con tu empresa</span>
+                  </span>
+                  <i class="bi bi-check-lg menu-item-check" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><strong>¿Qué texto aparece en el control?</strong> El del <strong>primer <code>&lt;span&gt;</code></strong> dentro de <code>.menu-item-content</code>. Si pones ahí un <code>&lt;strong&gt;</code> o no usas <code>.menu-item-content</code>, se copia <em>todo</em> el texto de la opción, descripción incluida.</li>
+            <li><strong>¿Dónde busca el filtro?</strong> En todo el texto, descripción incluida. Truco: buscar “tarjeta” encontraría el plan Gratis.</li>
+            <li><strong>No metas</strong> enlaces, botones ni inputs dentro de una opción: un botón no puede contener otros elementos interactivos.</li>
+          </ul>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="formularios">
+          <h2 class="fs-3xl fw-bold">8. El valor en un formulario</h2>
+          <p>El navegador no sabe qué es un combobox. Para enviar el dato, Bootstrap usa un <code>&lt;input type="hidden"&gt;</code>:</p>
+          <ul>
+            <li>Con <code>data-bs-name="pais"</code> lo crea él. En múltiple crea <strong>uno por valor</strong>, todos con el mismo nombre (<code>dias=lu&amp;dias=vi</code>).</li>
+            <li>Con <code>data-bs-input="#miOculto"</code> usa uno tuyo (debe ser <code>type="hidden"</code>).</li>
+            <li><strong>Sin ninguno de los dos, no se envía nada.</strong></li>
+          </ul>
+
+          <div class="demo resultado" data-abierto>
+            <form id="frmEnvio" class="vstack gap-4 ancho-demo">
+              <div>
+                <label class="form-label" for="envColor">Color</label>
+                <div class="combobox" data-bs-toggle="combobox" data-bs-name="color">
+                  <input class="form-control combobox-input" id="envColor" placeholder="Elige…">
+                </div>
+                <div class="menu" aria-label="Colores">
+                  <button class="menu-item selected" type="button" data-bs-value="rojo" aria-selected="true">Rojo</button>
+                  <button class="menu-item" type="button" data-bs-value="verde">Verde</button>
+                  <button class="menu-item" type="button" data-bs-value="azul">Azul</button>
+                </div>
+              </div>
+              <div>
+                <label class="form-label" for="envExtras">Extras</label>
+                <div class="combobox-control" data-bs-toggle="combobox" data-bs-name="extras" data-bs-multiple="true">
+                  <input class="form-ghost combobox-input" id="envExtras" placeholder="Añade…">
+                </div>
+                <div class="menu" aria-label="Extras">
+                  <button class="menu-item" type="button" data-bs-value="funda">Funda</button>
+                  <button class="menu-item" type="button" data-bs-value="cargador">Cargador</button>
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn-solid theme-inverse" type="submit">Ver lo que se envía</button>
+                <button class="btn-outline theme-secondary" type="reset">Restablecer</button>
+              </div>
+              <output class="d-block fg-2 text-break" id="envSalida"></output>
+            </form>
+          </div>
+          <p class="mt-5">Para leerlo con JavaScript:</p>
+<pre class="bloque"><code>formulario.addEventListener('submit', evento =&gt; {
+  evento.preventDefault()
+  const datos = new FormData(formulario)
+  datos.get('color')      // 'rojo'
+  datos.getAll('extras')  // ['funda', 'cargador']
+})</code></pre>
+          <div class="nota theme-success">
+            <p>✅ El botón <code>type="reset"</code> funciona: se recupera la selección que había al iniciar. Ojo: al restablecer <strong>no se dispara ningún evento <code>change</code></strong>.</p>
+          </div>
+          <div class="nota theme-danger mt-4">
+            <p>⚠️ No pongas <code>name</code> en el input visible: enviarías el <em>texto</em> (“Rojo”, o cualquier cosa a medio escribir), no el valor.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="validacion">
+          <h2 class="fs-3xl fw-bold">9. Validación</h2>
+          <p>Aquí está la trampa más grande de la lección. El atributo <code>required</code> <strong>no sirve</strong> en un combobox:</p>
+          <ul>
+            <li>En el editable de un valor, <code>required</code> solo comprueba que haya <em>texto</em>. Alguien escribe “asdf”, pulsa Tab y el formulario lo da por bueno… con el valor vacío.</li>
+            <li>En el múltiple, al elegir, el input se vacía y quedan los chips: <code>required</code> dice que falta, aunque haya tres elegidas.</li>
+            <li>Los <code>input hidden</code> y los botones no participan en la validación del navegador.</li>
+          </ul>
+          <p>La solución: preguntar a <code>getValues()</code> y poner <code>is-invalid</code> tú. Para que se vea el mensaje, <code>.invalid-feedback</code> tiene que ser <strong>hermano posterior</strong> de un elemento con <code>is-invalid</code>; en el editable simple pon la clase en el input (borde rojo) <em>y</em> en el envoltorio (mensaje).</p>
+
+          <div class="demo resultado" data-abierto>
+            <form id="frmValida" class="vstack gap-4 ancho-demo" novalidate>
+              <div>
+                <label class="form-label" for="valCiudad">Ciudad</label>
+                <div class="combobox" data-bs-toggle="combobox" data-bs-name="ciudad">
+                  <input class="form-control combobox-input" id="valCiudad" aria-describedby="valCiudadError">
+                </div>
+                <div class="menu" aria-label="Ciudades">
+                  <button class="menu-item" type="button" data-bs-value="sev">Sevilla</button>
+                  <button class="menu-item" type="button" data-bs-value="vlc">Valencia</button>
+                </div>
+                <div class="invalid-feedback" id="valCiudadError">Elige una ciudad de la lista.</div>
+              </div>
+              <div>
+                <label class="form-label" for="valDias">Disponibilidad</label>
+                <div class="combobox-control" data-bs-toggle="combobox" data-bs-name="turno" data-bs-multiple="true">
+                  <input class="form-ghost combobox-input" id="valDias" aria-describedby="valDiasError">
+                </div>
+                <div class="menu" aria-label="Turnos">
+                  <button class="menu-item" type="button" data-bs-value="m">Mañana</button>
+                  <button class="menu-item" type="button" data-bs-value="t">Tarde</button>
+                </div>
+                <div class="invalid-feedback" id="valDiasError">Marca al menos un turno.</div>
+              </div>
+              <button class="btn-solid theme-inverse align-self-start" type="submit">Enviar</button>
+              <output class="d-block fg-success" id="valSalida"></output>
+            </form>
+          </div>
+<pre class="bloque mt-5"><code>import { Combobox } from '…/bootstrap.bundle.min.js'
+
+function validar (control) {          // el elemento con data-bs-toggle
+  const vacio = Combobox.getOrCreateInstance(control).getValues().length === 0
+  const input = control.querySelector('.combobox-input')
+  input.classList.toggle('is-invalid', vacio)
+  input.setAttribute('aria-invalid', vacio)
+  if (control.classList.contains('combobox')) control.classList.toggle('is-invalid', vacio)
+  return !vacio
+}
+
+formulario.addEventListener('submit', evento =&gt; {
+  evento.preventDefault()
+  const controles = [...formulario.querySelectorAll('[data-bs-toggle="combobox"]')]
+  const correcto = controles.map(validar).every(Boolean)
+})</code></pre>
+          <div class="nota theme-info">
+            <p>💡 La validación del navegador es comodidad para el usuario. <strong>El servidor debe comprobar siempre</strong> que el valor recibido está en la lista permitida.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="dinamico">
+          <h2 class="fs-3xl fw-bold">10. Opciones cargadas dinámicamente</h2>
+          <p>Con 8.000 municipios no los vas a escribir en el HTML: pides al servidor los que coinciden. Bootstrap no trae una opción para esto, pero se monta así:</p>
+          <ol>
+            <li>Escuchas <code>input</code> en el campo y esperas un momento (<em>debounce</em>) para no pedir en cada tecla.</li>
+            <li>Descartas las respuestas antiguas (pueden llegar desordenadas).</li>
+            <li>Sustituyes los <code>.menu-item</code> creando elementos con <code>textContent</code>.</li>
+            <li>Llamas a <code>update()</code> (prepara las opciones nuevas) y a <code>show()</code>.</li>
+          </ol>
+          <p>Aquí el servidor es <strong>simulado</strong> con <code>setTimeout</code>. Escribe “an” o “ma”:</p>
+
+          <div class="demo resultado" data-abierto>
+            <div class="ancho-demo">
+              <label class="form-label" for="dinMunicipio">Municipio</label>
+              <div class="combobox" id="dinCombo" data-bs-toggle="combobox" data-bs-name="municipio">
+                <input class="form-control combobox-input" id="dinMunicipio" placeholder="Mínimo 2 letras" aria-describedby="dinEstado">
+              </div>
+              <div class="menu" aria-label="Municipios"></div>
+              <div class="form-text" id="dinEstado" role="status">Escribe para buscar.</div>
+            </div>
+          </div>
+<pre class="bloque mt-5"><code>const combo = Combobox.getOrCreateInstance(control)
+const menu = control.nextElementSibling   // guárdalo: es el .menu
+let temporizador, turno = 0
+
+input.addEventListener('input', () =&gt; {
+  clearTimeout(temporizador)
+  const miTurno = ++turno
+  const texto = input.value.trim()
+  if (texto.length &lt; 2) return pintar([])
+
+  temporizador = setTimeout(async () =&gt; {
+    const datos = await buscarEnServidor(texto)   // tu fetch()
+    if (miTurno === turno) pintar(datos)          // ignora respuestas viejas
+  }, 300)
+})
+
+function pintar (datos) {
+  menu.replaceChildren(...datos.map(({ id, nombre }) =&gt; {
+    const boton = document.createElement('button')
+    boton.type = 'button'
+    boton.className = 'menu-item'
+    boton.dataset.bsValue = id
+    boton.textContent = nombre        // ✅ texto, nunca HTML
+    return boton
+  }))
+  combo.update()
+  if (datos.length &amp;&amp; document.activeElement === input) combo.show()
+  else combo.hide()
+}</code></pre>
+          <div class="nota theme-danger">
+            <p>🔒 <strong>Nunca</strong> hagas <code>menu.innerHTML += `&lt;button&gt;${nombre}&lt;/button&gt;`</code>. Si <code>nombre</code> contiene algo como <code>&lt;img src=x onerror=…&gt;</code>, se ejecutará en el navegador de tus usuarios (ataque XSS). <code>textContent</code> lo pinta como texto inofensivo.</p>
+          </div>
+          <p class="mt-4">El mensaje “Buscando…” va <em>fuera</em> del menú: en la variante editable un menú sin opciones se cierra. Y en múltiple, no borres las opciones ya elegidas (al desaparecer, desaparece su chip).</p>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="dependientes">
+          <h2 class="fs-3xl fw-bold">11. Selects dependientes: país → ciudad</h2>
+          <p>El segundo combobox está deshabilitado hasta que eliges país. Al cambiar el primero (<code>change.bs.combobox</code>), se reemplazan las ciudades y se llama a <code>update()</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <form id="frmDep" class="row g-4">
+              <div class="sm:col-6">
+                <label class="form-label" id="depPaisEtiqueta" for="depPais">País</label>
+                <button class="form-control combobox-toggle" type="button" id="depPais"
+                        aria-labelledby="depPaisEtiqueta depPais" aria-expanded="false"
+                        data-bs-toggle="combobox" data-bs-name="pais" data-bs-placeholder="Elige país…">
+                  <span class="combobox-value">Elige país…</span>
+                  <i class="bi bi-chevron-down combobox-caret" aria-hidden="true"></i>
+                </button>
+                <div class="menu">
+                  <button class="menu-item" type="button" data-bs-value="es">España</button>
+                  <button class="menu-item" type="button" data-bs-value="mx">México</button>
+                  <button class="menu-item" type="button" data-bs-value="ar">Argentina</button>
+                </div>
+              </div>
+              <div class="sm:col-6">
+                <label class="form-label" id="depCiudadEtiqueta" for="depCiudad">Ciudad</label>
+                <button class="form-control combobox-toggle" type="button" id="depCiudad" disabled
+                        aria-labelledby="depCiudadEtiqueta depCiudad" aria-expanded="false"
+                        data-bs-toggle="combobox" data-bs-name="ciudad" data-bs-placeholder="Elige ciudad…">
+                  <span class="combobox-value">Elige ciudad…</span>
+                  <i class="bi bi-chevron-down combobox-caret" aria-hidden="true"></i>
+                </button>
+                <div class="menu"></div>
+              </div>
+              <div class="col-12"><button class="btn-outline theme-secondary btn-sm" type="reset">Restablecer</button></div>
+            </form>
+          </div>
+<pre class="bloque mt-5"><code>const ciudades = { es: ['Madrid', 'Sevilla'], mx: ['Puebla', 'Mérida'], ar: ['Rosario', 'Salta'] }
+const comboCiudad = Combobox.getOrCreateInstance(botonCiudad)
+const menuCiudad = botonCiudad.nextElementSibling
+
+function cargarCiudades (pais) {
+  menuCiudad.replaceChildren(...(ciudades[pais] ?? []).map(nombre =&gt; crearOpcion(nombre, nombre)))
+  botonCiudad.disabled = !pais
+  comboCiudad.update()   // olvida la ciudad anterior, sin eventos ni robar el foco
+}
+
+botonPais.addEventListener('change.bs.combobox', evento =&gt; cargarCiudades(evento.value))
+// reset no dispara change: lo tratamos aparte
+formulario.addEventListener('reset', () =&gt; setTimeout(() =&gt; cargarCiudades('')))</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ ¿Por qué no <code>comboCiudad.clear()</code>? Porque en selección simple <code>clear()</code> y <code>add()</code> <strong>llevan el foco</strong> a ese control: el usuario está en “País” y de repente salta a “Ciudad”. Quitar las opciones y llamar a <code>update()</code> es silencioso.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="temas">
+          <h2 class="fs-3xl fw-bold">12. Tamaños, temas y modo oscuro</h2>
+          <p>En los controles <code>.form-control</code> (editable simple y botón) usa <code>form-control-sm</code> y <code>form-control-lg</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-3 ancho-demo">
+              <div>
+                <div class="combobox" data-bs-toggle="combobox">
+                  <input class="form-control form-control-sm combobox-input" placeholder="Pequeño" aria-label="Talla, pequeño">
+                </div>
+                <div class="menu"><button class="menu-item" type="button" data-bs-value="s">Talla S</button><button class="menu-item" type="button" data-bs-value="m">Talla M</button></div>
+              </div>
+              <div>
+                <div class="combobox" data-bs-toggle="combobox">
+                  <input class="form-control form-control-lg combobox-input" placeholder="Grande" aria-label="Talla, grande">
+                </div>
+                <div class="menu"><button class="menu-item" type="button" data-bs-value="s">Talla S</button><button class="menu-item" type="button" data-bs-value="m">Talla M</button></div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ En <code>.combobox-control</code> (múltiple), <code>form-control-sm/lg</code> <strong>no tiene efecto</strong>: el componente fija sus propias medidas a partir de las variables <code>--bs-btn-input-*</code>. Cámbialas:</p>
+          </div>
+          <div class="demo resultado" data-abierto>
+            <div class="ancho-demo">
+              <div class="combobox-control" data-bs-toggle="combobox" data-bs-multiple="true"
+                   style="--bs-btn-input-min-height: var(--bs-btn-input-sm-min-height);
+                          --bs-btn-input-padding-y: var(--bs-btn-input-sm-padding-y);
+                          --bs-btn-input-font-size: var(--bs-btn-input-sm-font-size);
+                          --bs-btn-input-line-height: var(--bs-btn-input-sm-line-height)">
+                <input class="form-ghost combobox-input" placeholder="Múltiple pequeño" aria-label="Tallas">
+              </div>
+              <div class="menu"><button class="menu-item selected" type="button" data-bs-value="s" aria-selected="true">S</button><button class="menu-item" type="button" data-bs-value="m">M</button></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Temas</h3>
+          <p>Un <code>theme-*</code> en <code>.combobox-control</code> tiñe los <strong>chips</strong>. Para las opciones ponlo en el <code>.menu</code> (son dos elementos hermanos, uno no hereda del otro). Y para oscurecer una zona, <code>data-bs-theme="dark"</code> en un contenedor:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="p-4 rounded-7 bg-body fg-body" data-bs-theme="dark">
+              <div class="ancho-demo">
+                <label class="form-label" for="temaFrutas">Frutas (tema success, zona oscura)</label>
+                <div class="combobox-control theme-success" data-bs-toggle="combobox" data-bs-multiple="true">
+                  <input class="form-ghost combobox-input" id="temaFrutas" placeholder="Añade…">
+                </div>
+                <div class="menu theme-success">
+                  <button class="menu-item selected" type="button" data-bs-value="kiwi" aria-selected="true">Kiwi</button>
+                  <button class="menu-item" type="button" data-bs-value="lima">Lima</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">El menú abre con una pequeña animación que Bootstrap desactiva si tienes “reducir movimiento” en el sistema. En el <a href="#laboratorio">laboratorio</a> hay un interruptor para verla igualmente.</p>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="posiciones">
+          <h2 class="fs-3xl fw-bold">13. Posiciones del menú</h2>
+          <p><code>data-bs-placement</code> admite <code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code> (con <code>-start</code> o <code>-end</code>) y los lógicos <code>start</code> / <code>end</code>, que se invierten en idiomas de derecha a izquierda. Por debajo trabaja Floating UI: <strong>si no cabe, le da la vuelta</strong>, así que la posición es una preferencia, no una orden.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-4 justify-content-center py-12">
+              <div>
+                <div class="combobox" data-bs-toggle="combobox" data-bs-placement="top-start">
+                  <input class="form-control combobox-input" placeholder="Arriba" aria-label="Menú arriba">
+                </div>
+                <div class="menu"><button class="menu-item" type="button" data-bs-value="1">Uno</button><button class="menu-item" type="button" data-bs-value="2">Dos</button></div>
+              </div>
+              <div>
+                <div class="combobox" data-bs-toggle="combobox" data-bs-placement="bottom-end" data-bs-offset="0,10">
+                  <input class="form-control combobox-input" placeholder="Abajo, separado" aria-label="Menú abajo">
+                </div>
+                <div class="menu"><button class="menu-item" type="button" data-bs-value="1">Uno</button><button class="menu-item" type="button" data-bs-value="2">Dos</button></div>
+              </div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li>También acepta breakpoints: <code>data-bs-placement="bottom-start md:right-start"</code>.</li>
+            <li>La lista mide como máximo <code>300px</code> y se desplaza. Cámbialo con <code>style="--bs-menu-max-height: 12rem"</code> en el <code>.menu</code>.</li>
+            <li>En la variante editable, el menú es al menos tan ancho como el control.</li>
+            <li>Si un contenedor con <code>overflow-hidden</code> lo recorta, sácalo de ahí o dale más espacio.</li>
+          </ul>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="api">
+          <h2 class="fs-3xl fw-bold">14. Eventos y API</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Evento</th><th>Cuándo</th><th>¿Cancelable?</th></tr></thead>
+              <tbody>
+                <tr><td><code>add.bs.combobox</code></td><td>Antes de elegir (<code>evento.value</code>, <code>evento.item</code>)</td><td>Sí</td></tr>
+                <tr><td><code>remove.bs.combobox</code></td><td>Antes de quitar (<code>value</code>, <code>item</code>)</td><td>Sí</td></tr>
+                <tr><td><code>change.bs.combobox</code></td><td>Después de cambiar. <code>value</code> es texto, o un array en múltiple</td><td>No</td></tr>
+                <tr><td><code>show.bs.combobox</code> / <code>hide.bs.combobox</code></td><td>Antes de abrir o cerrar</td><td>Sí</td></tr>
+                <tr><td><code>shown.bs.combobox</code> / <code>hidden.bs.combobox</code></td><td>Ya abierto o cerrado</td><td>No</td></tr>
+                <tr><td><code>select.bs.combobox</code></td><td>Resaltas chips para borrarlos (<code>selected</code>, <code>items</code>); no cambia el valor</td><td>No</td></tr>
+                <tr><td><code>input</code> / <code>change</code></td><td>Nativos, desde el campo oculto (o el envoltorio si no hay)</td><td>No</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>getValues()</code></td><td>Array de valores elegidos, <strong>en el orden del menú</strong> (no en el que pulsaste).</td></tr>
+                <tr><td><code>add(valor)</code></td><td>Elige (o crea, con <code>allowCustom</code>). Devuelve el chip u opción, o <code>null</code>.</td></tr>
+                <tr><td><code>remove(valorOElemento)</code></td><td>Quita una elección. Devuelve <code>true</code> o <code>false</code>.</td></tr>
+                <tr><td><code>clear()</code></td><td>Quita todas las que no estén deshabilitadas.</td></tr>
+                <tr><td><code>show()</code>, <code>hide()</code>, <code>toggle()</code>, <code>focus()</code></td><td>Controlan el menú y el foco.</td></tr>
+                <tr><td><code>update()</code></td><td>Resincroniza tras tocar el HTML. Sin eventos de cambio.</td></tr>
+                <tr><td><code>getSelectedValues()</code>, <code>selectChip(chip, opciones)</code>, <code>clearSelection()</code>, <code>removeSelected()</code></td><td>Manejan los chips <em>resaltados</em> (no confundir con los elegidos).</td></tr>
+                <tr><td><code>dispose()</code></td><td>Desmonta el componente y borra lo que creó.</td></tr>
+                <tr><td><code>Combobox.getInstance(el)</code>, <code>getOrCreateInstance(el, opciones)</code></td><td>Obtener la instancia.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Juega con ellos. Este ejemplo además <strong>veta</strong> la opción “Piña” cancelando <code>add.bs.combobox</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="ancho-demo">
+              <label class="form-label" for="apiInput">Ingredientes de tu pizza</label>
+              <div class="combobox-control" id="apiCombo" data-bs-toggle="combobox" data-bs-multiple="true">
+                <input class="form-ghost combobox-input" id="apiInput" placeholder="Añade…">
+              </div>
+              <div class="menu">
+                <button class="menu-item" type="button" data-bs-value="queso">Queso</button>
+                <button class="menu-item" type="button" data-bs-value="seta">Setas</button>
+                <button class="menu-item" type="button" data-bs-value="pina">Piña</button>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <button class="btn-outline theme-secondary btn-sm" type="button" data-api="add">add('queso')</button>
+              <button class="btn-outline theme-secondary btn-sm" type="button" data-api="remove">remove('queso')</button>
+              <button class="btn-outline theme-secondary btn-sm" type="button" data-api="clear">clear()</button>
+              <button class="btn-outline theme-secondary btn-sm" type="button" data-api="show">show()</button>
+              <button class="btn-outline theme-secondary btn-sm" type="button" data-api="values">getValues()</button>
+            </div>
+            <pre class="bloque registro mt-4 mb-0" id="apiRegistro" aria-live="polite">Aquí verás los eventos.</pre>
+            <template class="fuente">
+<div class="combobox-control" id="apiCombo" data-bs-toggle="combobox" data-bs-multiple="true">
+  <input class="form-ghost combobox-input" aria-label="Ingredientes">
+</div>
+<div class="menu">
+  <button class="menu-item" type="button" data-bs-value="queso">Queso</button>
+  <button class="menu-item" type="button" data-bs-value="pina">Piña</button>
+</div>
+
+<script type="module">
+  import { Combobox } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+  const control = document.getElementById('apiCombo')
+  const combo = Combobox.getOrCreateInstance(control)
+
+  control.addEventListener('add.bs.combobox', evento => {
+    if (evento.value === 'pina') evento.preventDefault()   // vetado
+  })
+  control.addEventListener('change.bs.combobox', evento => console.log(evento.value))
+
+  combo.add('queso')
+</script>
+            </template>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Si llamas a <code>show()</code> desde un botón, añade <code>evento.stopPropagation()</code>. Si no, ese mismo clic llega al documento, Bootstrap lo considera “clic fuera” y cierra el menú al instante.</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="teclado">
+          <h2 class="fs-3xl fw-bold">15. Teclado y accesibilidad</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Tecla</th><th>Editable</th><th>Botón</th></tr></thead>
+              <tbody>
+                <tr><td><kbd>↓</kbd> <kbd>↑</kbd></td><td>Abren y mueven el resaltado (el foco sigue en el input)</td><td>Abren y mueven el foco por las opciones</td></tr>
+                <tr><td><kbd>Enter</kbd></td><td>Confirma la resaltada</td><td>Abre, o elige la enfocada (también <kbd>Espacio</kbd>)</td></tr>
+                <tr><td><kbd>Esc</kbd></td><td>Cierra</td><td>Cierra y vuelve al botón</td></tr>
+                <tr><td><kbd>Tab</kbd></td><td colspan="2">Cierra y sale, sin elegir nada</td></tr>
+                <tr><td><kbd>Inicio</kbd> <kbd>Fin</kbd></td><td>Mueven el cursor del texto</td><td>Primera y última opción</td></tr>
+                <tr><td><kbd>Retroceso</kbd> con el input vacío</td><td colspan="2">Múltiple: primero resalta el último chip; otra pulsación lo borra</td></tr>
+                <tr><td><kbd>←</kbd> <kbd>→</kbd>, <kbd>Mayús</kbd>, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>A</kbd></td><td colspan="2">Múltiple: moverse y resaltar varios chips</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Lo que hace Bootstrap por ti:</strong> añade <code>role="combobox"</code>, <code>aria-expanded</code>, <code>aria-controls</code>, <code>aria-activedescendant</code>, <code>role="listbox"</code> y <code>role="option"</code> con <code>aria-selected</code>, y anuncia los cambios en una región oculta.</p>
+          <p><strong>Lo que te toca a ti:</strong></p>
+          <ul>
+            <li>Etiqueta visible: <code>&lt;label for&gt;</code> apuntando al input. El <code>placeholder</code> no es una etiqueta.</li>
+            <li>En la variante botón, usa <code>aria-labelledby="idEtiqueta idBoton"</code>. Con solo <code>label for</code>, el lector de pantalla leería la etiqueta pero no el valor elegido.</li>
+            <li>El buscador del menú necesita su <code>aria-label</code>.</li>
+            <li>Enlaza ayuda y errores con <code>aria-describedby</code>.</li>
+            <li>Los iconos decorativos, con <code>aria-hidden="true"</code>.</li>
+          </ul>
+          <div class="nota theme-warning">
+            <p>⚠️ Los textos que genera el componente están <strong>en inglés y no son configurables</strong>: “Remove …” en la ✕ de cada chip, “2 selected”, “1 chip selected for removal”. Tenlo presente si tu web es en español.</p>
+          </div>
+        </section>
+
+        <!-- ============ 16 ============ -->
+        <section id="alpha">
+          <h2 class="fs-3xl fw-bold">16. Limitaciones de la alpha y fallos que conviene conocer</h2>
+          <p>Todo esto sale de leer el código de la 6.0.0-alpha.2. Antes de usarlo en producción, vuelve a comprobarlo en tu versión.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Qué pasa</th><th>Cómo protegerte</th></tr></thead>
+              <tbody>
+                <tr><td>En el editable puede quedar texto escrito sin ningún valor detrás.</td><td>Valida con <code>getValues()</code>.</td></tr>
+                <tr><td>Sin resaltar nada, <kbd>Enter</kbd> no elige la primera coincidencia: <strong>envía el formulario</strong> (si no hay <code>allowCustom</code>).</td><td>Valida en <code>submit</code>.</td></tr>
+                <tr><td>En simple, al retocar el texto se borra la elección en la primera tecla (y se dispara <code>change</code> con <code>''</code>).</td><td>Cuenta con el valor vacío en tu código.</td></tr>
+                <tr><td>Si cancelas <code>add.bs.combobox</code> sobre un valor <em>nuevo</em> (<code>allowCustom</code>), la opción creada se queda en la lista.</td><td>Borra <code>evento.item</code> tras cancelar.</td></tr>
+                <tr><td>Con <code>allowCustom</code> se compara con <code>data-bs-value</code>, no con el texto visible: teclear “Francés” puede crear un duplicado de <code>fr</code>.</td><td>Haz que valor y texto coincidan.</td></tr>
+                <tr><td><code>add()</code> y <code>clear()</code> en simple mueven el foco.</td><td>Para cambios silenciosos: clase <code>.selected</code> + <code>update()</code>.</td></tr>
+                <tr><td><code>maxItems</code> ignora el exceso sin evento ni aviso.</td><td>Muestra un texto de ayuda.</td></tr>
+                <tr><td>“No hay resultados” no se ve en la variante editable.</td><td>Usa la de botón.</td></tr>
+                <tr><td>Los títulos de grupo no se filtran.</td><td>Script del punto 6.</td></tr>
+                <tr><td>Textos en inglés fijos.</td><td>Receta 2.</td></tr>
+                <tr><td>Sin carga remota, paginación ni listas virtuales: miles de opciones irán lentas.</td><td>Filtra en el servidor (punto 10).</td></tr>
+                <tr><td>En la variante botón sin buscador, teclear una letra no salta a la opción (el <code>select</code> nativo sí).</td><td>Añade buscador o usa <code>select</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: construye tu combobox</h2>
+          <p>Marca opciones, pruébalo y copia el código. Algunas casillas se desactivan cuando no tienen sentido para la variante elegida.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-6">
+              <div class="sm:col-6 lg:col-4">
+                <label class="form-label" for="labTipo">Variante</label>
+                <select class="form-control" id="labTipo">
+                  <option value="editable">Editable</option>
+                  <option value="boton">Botón</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4">
+                <label class="form-label" for="labTam">Tamaño</label>
+                <select class="form-control" id="labTam">
+                  <option value="">Normal</option>
+                  <option value="sm">Pequeño</option>
+                  <option value="lg">Grande</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4">
+                <label class="form-label" for="labTema">Tema (chips y opciones)</label>
+                <select class="form-control" id="labTema">
+                  <option value="">Ninguno</option>
+                  <option>theme-primary</option>
+                  <option>theme-accent</option>
+                  <option>theme-success</option>
+                  <option>theme-danger</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4">
+                <label class="form-label" for="labPos">Posición</label>
+                <select class="form-control" id="labPos">
+                  <option>bottom-start</option>
+                  <option>bottom-end</option>
+                  <option>top-start</option>
+                  <option>top-end</option>
+                </select>
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-5">
+                <div class="form-field"><input type="checkbox" class="check" id="labMultiple"><label for="labMultiple">Múltiple</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labBuscar" checked><label for="labBuscar">Buscador (botón)</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labNormaliza" checked><label for="labNormaliza">Ignorar acentos</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labLibre"><label for="labLibre">Valores libres (editable)</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labMax"><label for="labMax">Máximo 2 (múltiple)</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labRico"><label for="labRico">Contenido rico</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labOff"><label for="labOff">Una deshabilitada</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labAnim"><label for="labAnim">Ver animaciones aunque tenga movimiento reducido</label></div>
+              </div>
+            </div>
+            <div class="p-4 rounded-7 bg-1"><div class="ancho-demo" id="labZona"></div></div>
+            <p class="fs-sm fg-2 mt-3" role="status">Valores: <code id="labValores">[]</code></p>
+            <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+              <strong>Tu código</strong>
+              <button class="btn-text theme-primary btn-sm" type="button" id="labCopiar">📋 Copiar</button>
+            </div>
+            <pre class="bloque mb-0"><code id="labCodigo"></code></pre>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Buscador de personas con icono</h3>
+          <p>El envoltorio puede ser un <code>.form-adorn</code> (campo con adorno), siempre que el input lleve <code>.form-ghost</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="ancho-demo">
+              <label class="form-label" for="recPersona">Asignar tarea a</label>
+              <div class="combobox form-control form-adorn" data-bs-toggle="combobox" data-bs-name="responsable" data-bs-search-normalize="true">
+                <span class="form-adorn-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+                <input class="form-ghost combobox-input" id="recPersona" placeholder="Nombre o puesto…">
+              </div>
+              <div class="menu" aria-label="Equipo">
+                <button class="menu-item" type="button" data-bs-value="7">
+                  <span class="menu-item-content"><span>Lucía Martín</span><span class="menu-item-description">Diseñadora</span></span>
+                </button>
+                <button class="menu-item" type="button" data-bs-value="9">
+                  <span class="menu-item-content"><span>Andrés Gómez</span><span class="menu-item-description">Programador</span></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. “2 seleccionados” en español</h3>
+          <p>Bootstrap reescribe el texto del botón en varios momentos, así que un <code>MutationObserver</code> es más fiable que un evento:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="ancho-demo">
+              <label class="form-label" id="recFiltroEtiqueta" for="recFiltro">Filtrar por talla</label>
+              <button class="form-control combobox-toggle" type="button" id="recFiltro"
+                      aria-labelledby="recFiltroEtiqueta recFiltro" aria-expanded="false"
+                      data-bs-toggle="combobox" data-bs-multiple="true" data-bs-placeholder="Todas las tallas">
+                <span class="combobox-value">Todas las tallas</span>
+                <i class="bi bi-chevron-down combobox-caret" aria-hidden="true"></i>
+              </button>
+              <div class="menu">
+                <button class="menu-item selected" type="button" data-bs-value="s" aria-selected="true">S</button>
+                <button class="menu-item selected" type="button" data-bs-value="m" aria-selected="true">M</button>
+                <button class="menu-item" type="button" data-bs-value="l">L</button>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-5"><code>const texto = document.querySelector('#recFiltro .combobox-value')
+const traducir = () =&gt; {
+  const m = texto.textContent.match(/^(\d+) selected$/)
+  if (m) texto.textContent = `${m[1]} seleccionadas`
+}
+new MutationObserver(traducir).observe(texto, { childList: true })
+traducir()</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Prefijo telefónico + número</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex gap-2 ancho-demo">
+              <div class="flex-shrink-0" style="width: 7rem">
+                <button class="form-control combobox-toggle" type="button" aria-label="Prefijo del país" aria-expanded="false"
+                        data-bs-toggle="combobox" data-bs-name="prefijo">
+                  <span class="combobox-value"></span>
+                  <i class="bi bi-chevron-down combobox-caret" aria-hidden="true"></i>
+                </button>
+                <div class="menu">
+                  <button class="menu-item selected" type="button" data-bs-value="+34" aria-selected="true">+34</button>
+                  <button class="menu-item" type="button" data-bs-value="+52">+52</button>
+                  <button class="menu-item" type="button" data-bs-value="+54">+54</button>
+                </div>
+              </div>
+              <input type="tel" class="form-control flex-grow-1" name="telefono" autocomplete="tel-national" aria-label="Número de teléfono" placeholder="600 123 456">
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Clase / atributo</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>data-bs-toggle="combobox"</code></td><td>Activar el componente</td></tr>
+                <tr><td><code>.combobox</code> + <code>.form-control.combobox-input</code></td><td>Editable, un valor</td></tr>
+                <tr><td><code>.combobox-control</code> + <code>.form-ghost.combobox-input</code></td><td>Editable, múltiple con chips</td></tr>
+                <tr><td><code>.form-control.combobox-toggle</code> + <code>.combobox-value</code> + <code>.combobox-caret</code></td><td>Botón</td></tr>
+                <tr><td><code>.menu</code> (hermano) + <code>.menu-item[data-bs-value]</code></td><td>Lista y opciones</td></tr>
+                <tr><td><code>.selected</code>, <code>disabled</code></td><td>Preselección y desactivada</td></tr>
+                <tr><td><code>.combobox-search</code> + <code>.combobox-search-input</code>, <code>.combobox-no-results.d-none</code></td><td>Buscador y vacío</td></tr>
+                <tr><td><code>.menu-header</code>, <code>.menu-divider</code></td><td>Grupos</td></tr>
+                <tr><td><code>.menu-item-icon</code>, <code>-content</code>, <code>-description</code>, <code>-check</code></td><td>Contenido rico</td></tr>
+                <tr><td><code>data-bs-name</code>, <code>data-bs-input</code></td><td>Envío en formulario</td></tr>
+                <tr><td><code>data-bs-multiple</code>, <code>data-bs-max-items</code></td><td>Varias</td></tr>
+                <tr><td><code>data-bs-allow-custom</code>, <code>data-bs-separator</code>, <code>data-bs-create-on-blur</code></td><td>Valores libres</td></tr>
+                <tr><td><code>data-bs-placeholder</code>, <code>data-bs-search-normalize</code></td><td>Texto vacío, acentos</td></tr>
+                <tr><td><code>data-bs-placement</code>, <code>data-bs-offset</code></td><td>Posición</td></tr>
+                <tr><td><code>change.bs.combobox</code>, <code>getValues()</code>, <code>update()</code></td><td>Lo que más usarás en JS</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <details class="border rounded-5 p-4 mb-3">
+            <summary class="fw-semibold">1. Tienes 4 formas de pago y se elige una. ¿Combobox?</summary>
+            <p class="mt-3 mb-0">No. Con tan pocas, unos <code>radio</code> (se ven todas) o un <code>select</code> nativo son mejores y no dependen de JavaScript.</p>
+          </details>
+          <details class="border rounded-5 p-4 mb-3">
+            <summary class="fw-semibold">2. ¿Dónde se coloca el <code>.menu</code>?</summary>
+            <p class="mt-3 mb-0">Como hermano <em>posterior</em> del control (envoltorio o botón), nunca dentro.</p>
+          </details>
+          <details class="border rounded-5 p-4 mb-3">
+            <summary class="fw-semibold">3. El formulario se envía y falta el valor del combobox. ¿Qué has olvidado?</summary>
+            <p class="mt-3 mb-0"><code>data-bs-name</code> (o <code>data-bs-input</code>). O el usuario escribió sin elegir ninguna opción.</p>
+          </details>
+          <details class="border rounded-5 p-4 mb-3">
+            <summary class="fw-semibold">4. Escribes “bogota” y no aparece “Bogotá”. ¿Solución?</summary>
+            <p class="mt-3 mb-0"><code>data-bs-search-normalize="true"</code>.</p>
+          </details>
+          <details class="border rounded-5 p-4 mb-3">
+            <summary class="fw-semibold">5. ¿Por qué <code>required</code> no sirve en el múltiple?</summary>
+            <p class="mt-3 mb-0">Porque mira el texto del input, que queda vacío aunque haya chips. Usa <code>getValues().length</code>.</p>
+          </details>
+          <details class="border rounded-5 p-4">
+            <summary class="fw-semibold">6. Has cambiado las opciones con JavaScript. ¿Qué método llamas?</summary>
+            <p class="mt-3 mb-0"><code>update()</code>. Y crea las opciones con <code>textContent</code>, no con <code>innerHTML</code>.</p>
+          </details>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: formulario de reserva de viaje</h2>
+              <ul>
+                <li>Un <strong>destino</strong>: combobox de botón con buscador sin acentos, agrupado por continente, con icono y descripción, y una opción agotada.</li>
+                <li>Un <strong>hotel</strong> que dependa del destino y empiece deshabilitado.</li>
+                <li><strong>Actividades</strong>: múltiple con chips, máximo 3, con texto de ayuda.</li>
+                <li>Al enviar, valida los tres y muestra el resultado de <code>FormData</code>.</li>
+                <li>Un botón “Restablecer” que deje también el hotel como al principio.</li>
+                <li>Pruébalo solo con teclado y en una ventana de 375 px.</li>
+              </ul>
+              <p class="mb-0">Pista: puntos 6, 9 y 11, más el 🧪 laboratorio para el marcado.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-scrollspy.html" class="btn-outline theme-secondary">← Lección 40: Scrollspy</a>
+            <a href="leccion-datepicker.html" class="btn-solid theme-inverse">Lección 42: Datepicker →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+    import { Combobox } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const $ = id => document.getElementById(id)
+    const instancia = el => Combobox.getOrCreateInstance(el)
+
+    // Crea una opción de forma segura (solo texto, nunca HTML)
+    function crearOpcion (valor, texto) {
+      const boton = document.createElement('button')
+      boton.type = 'button'
+      boton.className = 'menu-item'
+      boton.dataset.bsValue = valor
+      boton.textContent = texto
+      return boton
+    }
+
+    // ---- 6. Ocultar grupos vacíos al buscar ----
+    document.querySelectorAll('.combobox-search-input').forEach(buscador => {
+      const menu = buscador.closest('.menu')
+      const grupos = menu.querySelectorAll('[data-grupo]')
+      if (!grupos.length) return
+      const control = menu.previousElementSibling.matches('[data-bs-toggle="combobox"]')
+        ? menu.previousElementSibling
+        : menu.parentElement.querySelector('[data-bs-toggle="combobox"]')
+      buscador.addEventListener('input', () => {
+        grupos.forEach(grupo => {
+          const hay = [...grupo.querySelectorAll('.menu-item')].some(op => op.style.display !== 'none')
+          grupo.classList.toggle('d-none', !hay)
+        })
+      })
+      control.addEventListener('shown.bs.combobox', () => grupos.forEach(g => g.classList.remove('d-none')))
+    })
+
+    // ---- 8. Qué se envía ----
+    $('frmEnvio').addEventListener('submit', evento => {
+      evento.preventDefault()
+      const texto = new URLSearchParams(new FormData(evento.target)).toString()
+      $('envSalida').textContent = texto || '(nada)'
+    })
+    $('frmEnvio').addEventListener('reset', () => { $('envSalida').textContent = '' })
+
+    // ---- 9. Validación ----
+    function validar (control) {
+      const vacio = instancia(control).getValues().length === 0
+      const input = control.querySelector('.combobox-input')
+      input.classList.toggle('is-invalid', vacio)
+      input.setAttribute('aria-invalid', vacio)
+      if (control.classList.contains('combobox')) control.classList.toggle('is-invalid', vacio)
+      return !vacio
+    }
+    const frmValida = $('frmValida')
+    const controlesValida = [...frmValida.querySelectorAll('[data-bs-toggle="combobox"]')]
+    let intentado = false
+    frmValida.addEventListener('submit', evento => {
+      evento.preventDefault()
+      intentado = true
+      const correcto = controlesValida.map(validar).every(Boolean)
+      $('valSalida').textContent = correcto ? '✅ ¡Todo correcto!' : ''
+    })
+    controlesValida.forEach(control => control.addEventListener('change.bs.combobox', () => {
+      $('valSalida').textContent = ''
+      if (intentado) validar(control)
+    }))
+
+    // ---- 10. Carga simulada ----
+    const municipios = ['Almería', 'Alicante', 'Antequera', 'Aranjuez', 'Badalona', 'Cartagena', 'Granada', 'Majadahonda', 'Málaga', 'Manresa', 'Marbella', 'Mataró', 'Salamanca', 'Santander', 'Santiago de Compostela']
+    const sinTildes = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    const buscarEnServidor = texto => new Promise(resolve => {
+      setTimeout(() => resolve(municipios.filter(m => sinTildes(m).includes(sinTildes(texto)))), 600)
+    })
+    const dinControl = $('dinCombo')
+    const dinMenu = dinControl.nextElementSibling
+    const dinInput = $('dinMunicipio')
+    const dinCombo = instancia(dinControl)
+    let temporizador
+    let turno = 0
+
+    function pintarMunicipios (datos) {
+      dinMenu.replaceChildren(...datos.map(nombre => crearOpcion(nombre, nombre)))
+      dinCombo.update()
+      if (datos.length && document.activeElement === dinInput) dinCombo.show()
+      else dinCombo.hide()
+    }
+    dinInput.addEventListener('input', () => {
+      clearTimeout(temporizador)
+      const miTurno = ++turno
+      const texto = dinInput.value.trim()
+      if (texto.length < 2) {
+        $('dinEstado').textContent = 'Escribe para buscar.'
+        pintarMunicipios([])
+        return
+      }
+      $('dinEstado').textContent = 'Buscando…'
+      temporizador = setTimeout(async () => {
+        const datos = await buscarEnServidor(texto)
+        if (miTurno !== turno) return
+        $('dinEstado').textContent = datos.length ? `${datos.length} resultados` : 'No hay resultados.'
+        pintarMunicipios(datos)
+      }, 300)
+    })
+    dinControl.addEventListener('change.bs.combobox', evento => {
+      if (!evento.value) return
+      clearTimeout(temporizador)
+      turno++
+      $('dinEstado').textContent = 'Elegido: ' + evento.value
+    })
+
+    // ---- 11. País → ciudad ----
+    const ciudades = {
+      es: ['Madrid', 'Sevilla', 'Bilbao'],
+      mx: ['Ciudad de México', 'Puebla', 'Mérida'],
+      ar: ['Buenos Aires', 'Rosario', 'Salta']
+    }
+    const botonCiudad = $('depCiudad')
+    const menuCiudad = botonCiudad.nextElementSibling
+    const comboCiudad = instancia(botonCiudad)
+    function cargarCiudades (pais) {
+      menuCiudad.replaceChildren(...(ciudades[pais] ?? []).map(nombre => crearOpcion(nombre, nombre)))
+      botonCiudad.disabled = !pais
+      comboCiudad.update()
+    }
+    $('depPais').addEventListener('change.bs.combobox', evento => cargarCiudades(evento.value))
+    $('frmDep').addEventListener('reset', () => setTimeout(() => cargarCiudades('')))
+
+    // ---- 14. Eventos y API ----
+    const apiControl = $('apiCombo')
+    const apiCombo = instancia(apiControl)
+    const registro = $('apiRegistro')
+    let lineas = []
+    function anotar (texto) {
+      lineas = [texto, ...lineas].slice(0, 20)
+      registro.textContent = lineas.join('\n')
+    }
+    apiControl.addEventListener('add.bs.combobox', evento => {
+      if (evento.value === 'pina') {
+        evento.preventDefault()
+        anotar('add → 🍍 vetada (preventDefault)')
+        return
+      }
+      anotar('add → ' + evento.value)
+    })
+    apiControl.addEventListener('remove.bs.combobox', e => anotar('remove → ' + e.value))
+    apiControl.addEventListener('change.bs.combobox', e => anotar('change → ' + JSON.stringify(e.value)))
+    apiControl.addEventListener('shown.bs.combobox', () => anotar('shown'))
+    apiControl.addEventListener('hidden.bs.combobox', () => anotar('hidden'))
+    document.querySelectorAll('[data-api]').forEach(boton => boton.addEventListener('click', evento => {
+      evento.stopPropagation()
+      const accion = boton.dataset.api
+      if (accion === 'add') apiCombo.add('queso')
+      if (accion === 'remove') apiCombo.remove('queso')
+      if (accion === 'clear') apiCombo.clear()
+      if (accion === 'show') { apiCombo.focus(); apiCombo.show() }
+      if (accion === 'values') anotar('getValues() → ' + JSON.stringify(apiCombo.getValues()))
+    }))
+
+    // ---- Receta 2: "N selected" en español ----
+    const textoFiltro = document.querySelector('#recFiltro .combobox-value')
+    const traducir = () => {
+      const m = textoFiltro.textContent.match(/^(\d+) selected$/)
+      if (m) textoFiltro.textContent = `${m[1]} seleccionadas`
+    }
+    new MutationObserver(traducir).observe(textoFiltro, { childList: true })
+    traducir()
+
+    // ---- Laboratorio ----
+    const labDatos = [
+      ['cafe', 'Café', 'cup-hot', 'Solo o con leche'],
+      ['te', 'Té', 'cup', 'Verde, negro o rojo'],
+      ['limon', 'Limonada', 'cup-straw', 'Muy fría'],
+      ['agua', 'Agua', 'droplet', 'Con o sin gas']
+    ]
+    const labIds = ['labTipo', 'labTam', 'labTema', 'labPos', 'labMultiple', 'labBuscar', 'labNormaliza', 'labLibre', 'labMax', 'labRico', 'labOff']
+    let labCombo = null
+
+    function marcadoLab () {
+      const boton = $('labTipo').value === 'boton'
+      const multiple = $('labMultiple').checked
+      const buscar = boton && $('labBuscar').checked
+      const libre = !boton && $('labLibre').checked
+      const rico = $('labRico').checked
+      const tam = $('labTam').value
+      const tema = $('labTema').value
+
+      $('labBuscar').disabled = !boton
+      $('labNormaliza').disabled = boton && !buscar
+      $('labLibre').disabled = boton
+      $('labMax').disabled = !multiple
+
+      const attrs = ['data-bs-toggle="combobox"', 'data-bs-name="bebida"']
+      if (multiple) attrs.push('data-bs-multiple="true"')
+      if (multiple && $('labMax').checked) attrs.push('data-bs-max-items="2"')
+      if (libre) attrs.push('data-bs-allow-custom="true"')
+      if (buscar) attrs.push('data-bs-search="true"')
+      if ($('labNormaliza').checked && !$('labNormaliza').disabled) attrs.push('data-bs-search-normalize="true"')
+      if (boton) attrs.push('data-bs-placeholder="Elige bebida…"')
+      if ($('labPos').value !== 'bottom-start') attrs.push(`data-bs-placement="${$('labPos').value}"`)
+
+      const claseTam = tam ? ` form-control-${tam}` : ''
+      const claseTema = tema ? ` ${tema}` : ''
+      const lineas = ['<label class="form-label" id="bebidaEtiqueta" for="bebida">Bebida</label>']
+
+      if (boton) {
+        lineas.push(
+          `<button class="form-control combobox-toggle${claseTam}" type="button" id="bebida"`,
+          '        aria-labelledby="bebidaEtiqueta bebida" aria-expanded="false"',
+          ...attrs.map((a, i) => `        ${a}${i === attrs.length - 1 ? '>' : ''}`),
+          '  <span class="combobox-value">Elige bebida…</span>',
+          '  <i class="bi bi-chevron-down combobox-caret" aria-hidden="true"></i>',
+          '</button>'
+        )
+      } else if (multiple) {
+        const estilo = tam
+          ? `\n     style="--bs-btn-input-min-height: var(--bs-btn-input-${tam}-min-height); --bs-btn-input-padding-y: var(--bs-btn-input-${tam}-padding-y); --bs-btn-input-font-size: var(--bs-btn-input-${tam}-font-size); --bs-btn-input-line-height: var(--bs-btn-input-${tam}-line-height)"`
+          : ''
+        lineas.push(
+          `<div class="combobox-control${claseTema}"${estilo}`,
+          `     ${attrs.join('\n     ')}>`,
+          '  <input class="form-ghost combobox-input" id="bebida" placeholder="Añade…">',
+          '</div>'
+        )
+      } else {
+        lineas.push(
+          `<div class="combobox" ${attrs.join('\n     ')}>`,
+          `  <input class="form-control combobox-input${claseTam}" id="bebida" placeholder="Elige bebida…">`,
+          '</div>'
+        )
+      }
+
+      lineas.push(`<div class="menu${claseTema}">`)
+      if (buscar) {
+        lineas.push(
+          '  <div class="combobox-search">',
+          '    <input type="text" class="form-control combobox-search-input" placeholder="Buscar…" autocomplete="off" aria-label="Buscar bebida">',
+          '  </div>'
+        )
+      }
+      for (const [valor, texto, icono, desc] of labDatos) {
+        const off = $('labOff').checked && valor === 'agua' ? ' disabled' : ''
+        const apertura = `  <button class="menu-item" type="button" data-bs-value="${valor}"${off}>`
+        if (rico) {
+          lineas.push(
+            apertura,
+            `    <i class="bi bi-${icono} menu-item-icon" aria-hidden="true"></i>`,
+            `    <span class="menu-item-content"><span>${texto}</span><span class="menu-item-description">${desc}</span></span>`,
+            '    <i class="bi bi-check-lg menu-item-check" aria-hidden="true"></i>',
+            '  </button>'
+          )
+        } else {
+          lineas.push(`${apertura}${texto}</button>`)
+        }
+      }
+      if (buscar) lineas.push('  <div class="combobox-no-results d-none">No hay resultados</div>')
+      lineas.push('</div>')
+      return lineas.join('\n')
+    }
+
+    function pintarLab () {
+      const codigo = marcadoLab()
+      labCombo?.dispose()
+      // El marcado se compone solo con textos fijos de este script (nada escrito por el usuario)
+      const plantilla = document.createElement('template')
+      // ids propios del laboratorio, para no chocar con otros de la página
+      plantilla.innerHTML = codigo.replace(/ (id|for|aria-labelledby)="[^"]*"/g, atributo => atributo.replace(/bebida/g, 'labBebida'))
+      $('labZona').replaceChildren(plantilla.content)
+      const control = $('labZona').querySelector('[data-bs-toggle="combobox"]')
+      labCombo = new Combobox(control)
+      $('labValores').textContent = '[]'
+      control.addEventListener('change.bs.combobox', () => {
+        $('labValores').textContent = JSON.stringify(labCombo.getValues())
+      })
+      $('labCodigo').textContent = codigo
+    }
+    labIds.forEach(id => $(id).addEventListener('change', pintarLab))
+    $('labAnim').addEventListener('change', e => document.body.classList.toggle('ver-animaciones', e.target.checked))
+    $('labCopiar').addEventListener('click', async evento => {
+      const boton = evento.currentTarget
+      try {
+        await navigator.clipboard.writeText($('labCodigo').textContent)
+        boton.textContent = '✅ ¡Copiado!'
+      } catch {
+        boton.textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { boton.textContent = '📋 Copiar' }, 1800)
+    })
+    pintarLab()
+  </script>
+</body>
+</html>

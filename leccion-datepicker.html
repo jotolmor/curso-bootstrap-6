@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 42 · Datepicker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="festivos">
+    /* El componente marca los festivos, pero Bootstrap no les da estilo */
+    [data-vc-date-holiday] [data-vc-date-btn] {
+      text-decoration: underline wavy var(--bs-danger-base);
+      text-underline-offset: 3px;
+    }
+  </style>
+  <style data-efecto="contraste">
+    /* Día elegido con más contraste (el azul por defecto se queda corto) */
+    [data-vc=calendar] {
+      --bs-datepicker-day-selected-bg: var(--bs-theme-bg, var(--bs-blue-700));
+    }
+  </style>
+  <style>
+    /* Solo para esta lección: ver la animación con "movimiento reducido" activo */
+    body.ver-animacion [data-vc=calendar][data-vc-input] { transition: opacity .15s, transform .15s; }
+    .estrecho { max-width: 24rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-warning mb-4">Lección 42 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Datepicker 📅</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">El calendario nuevo de Bootstrap 6: fechas, rangos, reservas… y las trampas que conviene conocer antes de usarlo en una web de verdad.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. Qué es y cuándo</a>
+          <a href="#primero">2. Tu primer datepicker</a>
+          <a href="#dentro">3. Cómo funciona por dentro</a>
+          <a href="#linea">4. Calendario en línea</a>
+          <a href="#idioma">5. Español y lunes</a>
+          <a href="#formato">6. Formato</a>
+          <a href="#inicial">7. Fecha inicial</a>
+          <a href="#limites">8. Mínimo y máximo</a>
+          <a href="#bloqueadas">9. Fechas bloqueadas</a>
+          <a href="#rangos">10. Múltiple y rangos</a>
+          <a href="#meses">11. Meses y posición</a>
+          <a href="#temas">12. Temas y modo oscuro</a>
+          <a href="#formularios">13. Formularios</a>
+          <a href="#zonas">14. Zonas horarias</a>
+          <a href="#reservas">15. Reservas</a>
+          <a href="#api">16. Eventos y API</a>
+          <a href="#accesibilidad">17. Accesibilidad y móvil</a>
+          <a href="#limitaciones">18. Limitaciones y fallos</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>Ya viste el Datepicker de pasada en <a href="leccion-formularios.html">Formularios a fondo</a> y en una reserva de <a href="leccion-formularios-pro.html">Formularios pro</a>. Aquí lo desmontamos entero. Pertenece a una versión <strong>alpha</strong> (6.0.0-alpha.2): lo que leas aquí puede cambiar en versiones posteriores.</p>
+        </div>
+
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. Qué es y cuándo usarlo</h2>
+          <p>Un <strong>datepicker</strong> es un calendario para elegir fechas. Piensa en el calendario de pared de una casa rural: ves de un vistazo qué días caen en fin de semana, cuáles están tachados y desde cuándo hasta cuándo te quedas. Escribir “12/06/2027” no te da nada de eso.</p>
+          <p>El de Bootstrap 6 es nuevo (Bootstrap 5 no traía ninguno). Por dentro usa la librería <strong>Vanilla Calendar Pro</strong>, ya incluida en <code>bootstrap.bundle.min.js</code>: no instalas nada más.</p>
+          <p>Pero antes de usarlo, recuerda que el navegador ya trae uno:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="form-field estrecho">
+              <label class="form-label" for="nativo">Fecha (nativo del navegador)</label>
+              <input type="date" class="form-control" id="nativo" min="2027-01-01" max="2027-12-31">
+            </div>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table">
+              <thead><tr><th>Necesitas…</th><th><code>type="date"</code></th><th>Datepicker</th></tr></thead>
+              <tbody>
+                <tr><td>Una fecha simple</td><td>✅ La mejor opción</td><td>Sobra</td></tr>
+                <tr><td>Funcionar sin JavaScript</td><td>✅</td><td>❌ (queda un campo de texto)</td></tr>
+                <tr><td>El selector propio del móvil</td><td>✅</td><td>❌</td></tr>
+                <tr><td>Rango (entrada y salida) o varias fechas</td><td>❌</td><td>✅</td></tr>
+                <tr><td>Tachar días sueltos o fines de semana</td><td>❌ (solo <code>min</code>/<code>max</code>)</td><td>✅</td></tr>
+                <tr><td>Dos meses a la vez o calendario siempre visible</td><td>❌</td><td>✅</td></tr>
+                <tr><td>El mismo aspecto en todos los navegadores</td><td>❌</td><td>✅</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>🧠 <strong>Regla del profe:</strong> empieza por <code>type="date"</code>. Cambia al Datepicker solo cuando puedas nombrar la función que te falta.</p>
+          </div>
+        </section>
+
+        <section id="primero">
+          <h2 class="fs-3xl fw-bold">2. Tu primer datepicker</h2>
+          <p>Un atributo basta: <code>data-bs-toggle="datepicker"</code>. Ojo, el input es <code>type="text"</code> (con <code>type="date"</code> tendrías dos calendarios peleándose).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="form-field estrecho">
+              <label class="form-label" for="p1">Fecha de la cita</label>
+              <input type="text" class="form-control" id="p1" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-invalid-date-message="Escribe una fecha como 5/6/2027." placeholder="D/M/AAAA" autocomplete="off">
+            </div>
+          </div>
+          <p class="mt-5">Hay otras dos formas de “disparar” el calendario. Con un <strong>botón</strong>, el elemento con <code>data-bs-datepicker-display</code> muestra la fecha elegida. Va muy bien en móvil, porque no salta el teclado:</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-outline theme-secondary" id="p2" data-bs-toggle="datepicker" data-bs-locale="es-ES" aria-labelledby="p2Etiqueta p2Valor">
+              <span class="visually-hidden" id="p2Etiqueta">Fecha de recogida</span>
+              <i class="bi bi-calendar-week" aria-hidden="true"></i>
+              <span id="p2Valor" data-bs-datepicker-display>Elige una fecha…</span>
+            </button>
+          </div>
+          <p class="mt-5">Y con <strong>input + botón</strong>: se puede escribir tranquilamente y el calendario se abre al pulsar el icono. <code>data-bs-toggle-element</code> señala el botón y <code>data-bs-show-on-focus="false"</code> evita que se abra al entrar en el campo con el teclado. Dentro de <code>.form-adorn</code>, el calendario se alinea con la caja entera (y un clic en la caja también lo abre).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="form-field estrecho">
+              <label class="form-label" for="p3">Fecha de salida</label>
+              <div class="form-control form-adorn form-adorn-end">
+                <input type="text" class="form-ghost" id="p3" data-bs-toggle="datepicker" data-bs-toggle-element="#p3Boton" data-bs-show-on-focus="false" data-bs-locale="es-ES" placeholder="D/M/AAAA" autocomplete="off">
+                <button type="button" class="btn-icon btn-text theme-secondary btn-sm" id="p3Boton" aria-label="Abrir calendario de salida"><i class="bi bi-calendar3" aria-hidden="true"></i></button>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Pon <code>autocomplete="off"</code>: si no, la lista de autocompletado del navegador puede tapar el calendario.</p>
+          </div>
+        </section>
+
+        <section id="dentro">
+          <h2 class="fs-3xl fw-bold">3. Cómo funciona por dentro</h2>
+          <p>Saber esto te ahorra horas de “¿por qué no me hace caso?”.</p>
+          <ul>
+            <li><strong>Se crea cuando hace falta.</strong> Un input o botón vacío no tiene calendario hasta que recibe el foco (input) o un clic (botón). Al cargar la página solo se crean los que son en línea, los que traen fecha inicial y los que usan <code>data-bs-toggle-element</code>.</li>
+            <li><strong>El popup se añade al final del <code>&lt;body&gt;</code></strong> (o dentro del <code>&lt;dialog&gt;</code> abierto), no junto a tu input. Por eso un contenedor con <code>overflow: hidden</code> no lo recorta, y por eso un CSS como <code>.mi-caja [data-vc]</code> no le llega.</li>
+            <li><strong>Las opciones</strong> se leen de los atributos <code>data-bs-*</code> (<code>dateMin</code> → <code>data-bs-date-min</code>) o del objeto que pases por JavaScript, que <strong>tiene prioridad</strong>.</li>
+          </ul>
+<pre class="bloque"><code>&lt;script type="module"&gt;
+  import { Datepicker } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+  const campo = document.querySelector('#fecha')
+  Datepicker.getOrCreateInstance(campo, { locale: 'es-ES', dateMin: 'today' })
+&lt;/script&gt;</code></pre>
+          <div class="nota theme-danger mt-5">
+            <p>🪤 <code>getOrCreateInstance(el, opciones)</code> <strong>ignora las opciones si el calendario ya existe</strong>. Créalo con tus opciones nada más cargar la página. Para cambiarlas después: <code>dispose()</code> y crear de nuevo.</p>
+          </div>
+        </section>
+
+        <section id="linea">
+          <h2 class="fs-3xl fw-bold">4. Calendario en línea (siempre visible)</h2>
+          <p>Cuando la fecha es lo principal de la pantalla (pedir cita, ver disponibilidad), no la escondas. Usa un <code>&lt;div&gt;</code> con <code>data-bs-inline="true"</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <div data-bs-toggle="datepicker" data-bs-inline="true" data-bs-locale="es-ES"></div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 En línea no tiene borde ni sombra: envuélvelo en una <code>card</code> si quieres enmarcarlo. Tampoco hay nada que abrir o cerrar, así que <code>show()</code> y <code>hide()</code> no hacen nada.</p>
+          </div>
+        </section>
+
+        <section id="idioma">
+          <h2 class="fs-3xl fw-bold">5. Español y primer día de la semana</h2>
+          <p><code>locale</code> decide los nombres de meses y días y el orden día/mes/año. Su valor por defecto es <code>"default"</code>: <strong>el idioma del navegador de cada visitante</strong>. No mira el <code>&lt;html lang="es"&gt;</code> de tu página, así que ponlo siempre.</p>
+          <p><code>firstWeekday</code> ya vale <code>1</code> (lunes), perfecto para España. Con <code>0</code> la semana empieza en domingo, como en EE. UU.:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-8">
+              <div data-bs-toggle="datepicker" data-bs-inline="true" data-bs-locale="es-ES"></div>
+              <div data-bs-toggle="datepicker" data-bs-inline="true" data-bs-locale="en-US" data-bs-first-weekday="0"></div>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">La letra pequeña: lo que <code>locale</code> no traduce</h3>
+          <p>Los textos que oye un lector de pantalla (“Next month”, “Calendar”…) y los dos mensajes del componente siguen en inglés. Se traducen así:</p>
+<pre class="bloque"><code>const etiquetas = {
+  application: 'Calendario',
+  navigation: 'Navegación del calendario',
+  arrowNext: { month: 'Mes siguiente', year: 'Años siguientes' },
+  arrowPrev: { month: 'Mes anterior', year: 'Años anteriores' },
+  month: 'Elegir mes. Mes actual:',
+  months: 'Lista de meses',
+  year: 'Elegir año. Año actual:',
+  years: 'Lista de años',
+  week: 'Días de la semana',
+  dates: 'Días del mes'
+}
+
+Datepicker.getOrCreateInstance(campo, {
+  locale: 'es-ES',
+  invalidDateMessage: 'Escribe una fecha disponible del calendario.',
+  rangeEndMessage: 'Elige la fecha final.',
+  vcpOptions: { labels: etiquetas }      // solo funciona por JavaScript
+})</code></pre>
+          <div class="nota">
+            <p>💡 En esta página, los calendarios creados por JavaScript (secciones 9, 15 y 16) usan esas etiquetas; los de solo HTML las conservan en inglés.</p>
+          </div>
+        </section>
+
+        <section id="formato">
+          <h2 class="fs-3xl fw-bold">6. Formato de la fecha</h2>
+          <p>Hay dos fechas distintas que conviene no mezclar: la que <strong>ve la persona</strong> (como tú quieras) y la que <strong>usa el programa</strong> (siempre ISO, año-mes-día: <code>2027-06-05</code>). <code>dateFormat</code> solo cambia la primera. Admite las opciones de <code>Intl.DateTimeFormat</code>, el formateador de fechas del navegador:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-4 form-field">
+                <label class="form-label" for="f1">Sin dateFormat</label>
+                <input class="form-control" id="f1" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-selected-dates='["2027-06-05"]' autocomplete="off">
+              </div>
+              <div class="md:col-4 form-field">
+                <label class="form-label" for="f2">Con ceros</label>
+                <input class="form-control" id="f2" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-date-format='{"day":"2-digit","month":"2-digit","year":"numeric"}' data-bs-selected-dates='["2027-06-05"]' autocomplete="off">
+              </div>
+              <div class="md:col-4 form-field">
+                <label class="form-label" for="f3">Larga (solo lectura)</label>
+                <input class="form-control" id="f3" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-date-format='{"day":"numeric","month":"long","year":"numeric"}' data-bs-selected-dates='["2027-06-05"]' readonly>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Por JavaScript también puedes pasar una función, que recibe un <code>Date</code> y el idioma:</p>
+<pre class="bloque"><code>dateFormat: (fecha, locale) =&gt;
+  fecha.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })</code></pre>
+          <div class="nota theme-danger mt-5">
+            <p>🪤 <strong>La gran trampa al escribir a mano:</strong> el texto debe ser <strong>idéntico</strong> al que produciría el formato. Sin <code>dateFormat</code>, en <code>es-ES</code> vale <code>5/6/2027</code> pero <strong>no</strong> <code>05/06/2027</code> ni <code>5-6-2027</code>. Con el formato “con ceros” pasa al revés. El formato ISO <code>2027-06-05</code> se acepta siempre.</p>
+            <p class="mb-0">Por tanto: haz que el <code>placeholder</code> coincida con tu formato, y con meses en letras o con función usa <code>readonly</code> o un botón.</p>
+          </div>
+        </section>
+
+        <section id="inicial">
+          <h2 class="fs-3xl fw-bold">7. Fecha inicial</h2>
+          <p><code>data-bs-selected-dates</code> es una <strong>lista JSON</strong> de fechas ISO, aunque solo pongas una. Fíjate en las comillas: simples por fuera, dobles por dentro. El calendario se abre además en el mes de la primera fecha.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="form-field estrecho">
+              <label class="form-label" for="i1">Entrega prevista</label>
+              <input class="form-control" id="i1" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-selected-dates='["2027-09-15"]' autocomplete="off">
+            </div>
+          </div>
+          <p class="mt-5">En un input también vale <code>value="2027-09-15"</code>: al cargar se convierte a tu formato.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ En <code>selectedDates</code> usa siempre fechas ISO reales: algo como <code>today</code> o <code>2027-02-30</code> lanza el error <code>Invalid ISO date</code>. Para preseleccionar hoy, calcula su ISO con la función de la sección 14.</p>
+          </div>
+        </section>
+
+        <section id="limites">
+          <h2 class="fs-3xl fw-bold">8. Fecha mínima y máxima</h2>
+          <p>Nadie puede reservar para ayer. <code>data-bs-date-min</code> y <code>data-bs-date-max</code> admiten una fecha ISO o la palabra mágica <code>today</code> (hoy, según el reloj del visitante). Lo que queda fuera no se puede elegir, y las flechas desaparecen al llegar al límite.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-6 form-field">
+                <label class="form-label" for="l1">Cita (de hoy en adelante)</label>
+                <input class="form-control" id="l1" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-date-min="today" autocomplete="off">
+              </div>
+              <div class="md:col-6 form-field">
+                <label class="form-label" for="l2">Fecha de nacimiento</label>
+                <input class="form-control" id="l2" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-date-min="1900-01-01" data-bs-date-max="today" autocomplete="off" placeholder="D/M/AAAA">
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🪤 <strong>Sin <code>dateMin</code>, la fecha mínima es el 1 de enero de 1970</strong> (lo trae la librería). Quien naciera antes no podría elegir su fecha de nacimiento ni escribirla. Pon <code>data-bs-date-min="1900-01-01"</code>.</p>
+          </div>
+          <div class="nota mt-4">
+            <p>💡 Para viajar lejos no hace falta pulsar la flecha 400 veces: en la cabecera del calendario, el mes y el año son botones.</p>
+          </div>
+        </section>
+
+        <section id="bloqueadas">
+          <h2 class="fs-3xl fw-bold">9. Fechas bloqueadas</h2>
+          <p>Vacaciones, domingos, días completos… Bootstrap no tiene una opción propia: se la pides a Vanilla Calendar Pro mediante <code>vcpOptions</code>, y <strong>solo por JavaScript</strong>.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Dentro de <code>vcpOptions</code></th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>disableDates: ['2027-12-25', '2027-08-09:2027-08-22']</code></td><td>Días sueltos o tramos <code>inicio:fin</code></td></tr>
+                <tr><td><code>disableWeekdays: [0, 6]</code></td><td>Días de la semana (0 = domingo … 6 = sábado)</td></tr>
+                <tr><td><code>disableDatesPast: true</code></td><td>Todo lo anterior a hoy</td></tr>
+                <tr><td><code>enableDates: ['2027-08-10']</code></td><td>Excepciones que reabren días</td></tr>
+                <tr><td><code>disableDatesGaps: true</code></td><td>Un rango no puede saltar por encima de un día de <code>disableDates</code></td></tr>
+                <tr><td><code>selectedHolidays: ['2027-08-16']</code></td><td>Marca festivos (no bloquea ni pinta)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Agosto de 2027: fines de semana cerrados, vacaciones del 23 al 31 y un festivo (subrayado) el 16.</p>
+          <div class="demo resultado" data-abierto data-css="festivos">
+            <div id="b1"></div>
+          </div>
+<pre class="bloque mt-4"><code>Datepicker.getOrCreateInstance(document.querySelector('#b1'), {
+  inline: true,
+  locale: 'es-ES',
+  dateMin: '2027-08-01',
+  dateMax: '2027-09-30',
+  vcpOptions: {
+    disableWeekdays: [0, 6],
+    disableDates: ['2027-08-23:2027-08-31'],
+    selectedHolidays: ['2027-08-16']
+  }
+})</code></pre>
+          <div class="nota theme-danger">
+            <p>🪤 <strong>La documentación oficial se contradice:</strong> en un sitio usa el atributo <code>data-bs-vcp-options</code> y en otro dice que se ignora. Lo cierto es lo segundo: el código lo sobrescribe con un objeto vacío. Además, su ejemplo pide <code>disableDatesFuture</code>, una opción que no aparece en la librería incluida. Usa JavaScript, y <code>dateMax: 'today'</code> para cerrar el futuro.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ Bloquear en el calendario es <strong>comodidad, no seguridad</strong>. Cualquiera puede enviar la fecha que quiera: el servidor tiene que comprobarlo otra vez.</p>
+          </div>
+        </section>
+
+        <section id="rangos">
+          <h2 class="fs-3xl fw-bold">10. Selección múltiple y rangos</h2>
+          <p><code>data-bs-selection-mode</code> tiene tres valores: <code>single</code> (por defecto), <code>multiple</code> (días sueltos: turnos, clases) y <code>multiple-ranged</code> (de… hasta: hoteles, vacaciones).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-4 align-items-start">
+              <button type="button" class="btn-outline theme-secondary" id="r1" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-selection-mode="multiple">
+                <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                <span data-bs-datepicker-display>Elige tus días de clase</span>
+              </button>
+              <button type="button" class="btn-outline theme-secondary" id="r2" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-selection-mode="multiple-ranged" data-bs-display-months-count="2">
+                <i class="bi bi-calendar-range" aria-hidden="true"></i>
+                <span data-bs-datepicker-display data-bs-datepicker-end-placeholder="¿hasta cuándo?">Fechas del viaje</span>
+              </button>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li>En <code>multiple</code> el calendario sigue abierto; se cierra al pulsar fuera o con Escape. Otro clic sobre un día lo quita.</li>
+            <li>En un rango, el primer clic es el inicio y el segundo el final (y se cierra). Si cierras a medias, vuelve el rango anterior.</li>
+            <li><code>getSelectedDates()</code> devuelve en un rango <strong>solo los dos extremos</strong>: <code>['2027-06-10', '2027-06-14']</code>, no los cinco días.</li>
+            <li><code>data-bs-datepicker-end-placeholder</code> (en el elemento que muestra la fecha) escribe ese texto mientras falta el final.</li>
+          </ul>
+          <div class="nota theme-danger">
+            <p>🪤 En un <strong>input editable</strong>, teclear un rango o varias fechas <strong>no funciona</strong>: se borra la selección y el campo queda inválido. Para estos modos usa un botón, un calendario en línea o un input <code>readonly</code>.</p>
+          </div>
+        </section>
+
+        <section id="meses">
+          <h2 class="fs-3xl fw-bold">11. Varios meses y posiciones</h2>
+          <p><code>data-bs-display-months-count="2"</code> evita ir y volver cuando una estancia cruza de un mes a otro. En un popup, por debajo de 576 px de ancho se queda en un mes automáticamente (en línea no: los meses se apilan).</p>
+          <p><code>data-bs-placement</code> alinea el popup con su disparador: <code>left</code> (por defecto), <code>center</code> o <code>right</code>. Si no cabe debajo, sale arriba él solo.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap justify-content-between gap-3">
+              <button type="button" class="btn-outline theme-secondary" id="m1" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-placement="left"><span data-bs-datepicker-display>left</span></button>
+              <button type="button" class="btn-outline theme-secondary" id="m2" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-placement="center"><span data-bs-datepicker-display>center</span></button>
+              <button type="button" class="btn-outline theme-secondary" id="m3" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-placement="right"><span data-bs-datepicker-display>right</span></button>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 La documentación menciona también <code>auto</code>, pero en esta versión se comporta igual que <code>left</code>. Con <code>data-bs-position-element="#selector"</code> puedes anclar el popup a otro elemento.</p>
+          </div>
+        </section>
+
+        <section id="temas">
+          <h2 class="fs-3xl fw-bold">12. Temas y modo oscuro</h2>
+          <p>El calendario <strong>hereda</strong> el <code>data-bs-theme</code> del antepasado más cercano (prueba el botón 🌓 de arriba) y los colores <code>theme-*</code>, aunque el popup viva en el <code>body</code>: el componente se los copia. Con <code>data-bs-datepicker-theme="light|dark|auto"</code> lo fuerzas en un popup.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-4">
+              <div class="theme-success p-3 border rounded-7">
+                <div data-bs-toggle="datepicker" data-bs-inline="true" data-bs-locale="es-ES" data-bs-selected-dates='["2027-04-14"]'></div>
+              </div>
+              <div class="p-3 border rounded-7 bg-body fg-body" data-bs-theme="dark">
+                <div data-bs-toggle="datepicker" data-bs-inline="true" data-bs-locale="es-ES" data-bs-selected-dates='["2027-04-14"]'></div>
+              </div>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Tus propios colores</h3>
+          <p>Todo sale de variables <code>--bs-datepicker-*</code> definidas en <code>[data-vc=calendar]</code>. Redefínelas con ese mismo selector. Muy recomendable: el número blanco sobre el azul por defecto no llega al contraste AA (esta regla ya está aplicada en toda la página).</p>
+          <div class="demo resultado" data-abierto data-css="contraste">
+            <button type="button" class="btn-solid theme-inverse" id="t1" data-bs-toggle="datepicker" data-bs-locale="es-ES"><span data-bs-datepicker-display>Abrir y elegir un día</span></button>
+          </div>
+          <p class="mt-5">Otras útiles: <code>--bs-datepicker-bg</code>, <code>--bs-datepicker-border-radius</code>, <code>--bs-datepicker-font-size</code>, <code>--bs-datepicker-min-width</code> (280 px) y <code>--bs-datepicker-zindex</code>.</p>
+        </section>
+
+        <section id="formularios">
+          <h2 class="fs-3xl fw-bold">13. Formularios: envío y validación</h2>
+          <p>Aquí el componente hace algo muy listo. Si el input tiene <code>name</code>, al crearse le quita ese nombre, añade un campo oculto y <strong>envía la fecha en ISO</strong>, aunque la persona vea <code>5/6/2027</code>. Rangos y varias fechas viajan separados por comas: <code>2027-06-10,2027-06-14</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-4 estrecho" id="formCita" novalidate>
+              <div class="form-field">
+                <label class="form-label" for="c1">Fecha de la cita (obligatoria)</label>
+                <input class="form-control" id="c1" name="cita" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-date-min="today" data-bs-invalid-date-message="Elige una fecha de hoy en adelante." placeholder="D/M/AAAA" autocomplete="off" required aria-describedby="c1Error">
+                <div class="invalid-feedback" id="c1Error">Elige una fecha de hoy en adelante.</div>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn-solid theme-inverse">Enviar</button>
+                <button type="reset" class="btn-text theme-secondary">Restablecer</button>
+              </div>
+              <output class="fs-sm" id="c1Salida">Aquí verás lo que recibiría el servidor.</output>
+            </form>
+          </div>
+<pre class="bloque mt-4"><code>form.addEventListener('submit', event =&gt; {
+  event.preventDefault()
+  const valido = campo.checkValidity()      // required + fecha mal escrita
+  campo.classList.toggle('is-invalid', !valido)
+  if (valido) console.log(new FormData(form).get('cita'))   // '2027-06-05'
+})
+// Al elegir en el calendario NO se dispara 'input': quita el error aquí
+campo.addEventListener('change.bs.datepicker', () =&gt; campo.classList.remove('is-invalid'))</code></pre>
+          <ul>
+            <li>Si se escribe una fecha imposible o bloqueada, el componente usa <code>setCustomValidity()</code> con tu <code>invalidDateMessage</code> y, al salir del campo, añade un aviso rojo debajo.</li>
+            <li><code>type="reset"</code> recupera la fecha que había al crearse el calendario.</li>
+            <li>En línea, mete dentro del div un <code>&lt;input type="hidden" name="viaje"&gt;</code>: se rellena solo.</li>
+          </ul>
+          <div class="nota theme-danger">
+            <p>🪤 Dos trampas. <strong>Una:</strong> una vez creado, <code>input[name="cita"]</code> ya no encuentra tu campo (el nombre lo tiene el oculto): búscalo por <code>id</code>. <strong>Dos:</strong> <code>readonly</code> + <code>required</code> <strong>no valida nada</strong>, porque el navegador se salta los campos de solo lectura. Compruébalo tú con <code>getSelectedDates().length</code>.</p>
+          </div>
+        </section>
+
+        <section id="zonas">
+          <h2 class="fs-3xl fw-bold">14. Cuidado con las zonas horarias 🌍</h2>
+          <p>Una fecha de calendario (“el 5 de junio”) no tiene hora. Un <code>Date</code> de JavaScript sí: es un <strong>instante</strong>. Al convertir entre los dos es facilísimo perder un día.</p>
+<pre class="bloque"><code>// ❌ Se interpreta como medianoche UTC: en América sale el día 4
+new Date('2027-06-05')
+
+// ❌ Convierte a UTC: en España, la medianoche del 5 es todavía el día 4
+new Date(2027, 5, 5).toISOString().slice(0, 10)   // '2027-06-04'
+
+// ✅ De ISO a Date en hora local (para mostrar o saber el día de la semana)
+const aFecha = iso =&gt; new Date(iso + 'T00:00:00')
+
+// ✅ De Date a ISO en hora local (ojo: los meses empiezan en 0)
+const aIso = f =&gt; [f.getFullYear(), f.getMonth() + 1, f.getDate()]
+  .map(n =&gt; String(n).padStart(2, '0')).join('-')</code></pre>
+          <div class="nota theme-success">
+            <p>🧠 <strong>Regla:</strong> guarda y envía el texto ISO tal cual (<code>getSelectedDates()</code>). Convierte a <code>Date</code> solo para calcular o mostrar. Y recuerda que <code>today</code> es el hoy del visitante, que puede no ser el de tu negocio: el servidor decide.</p>
+          </div>
+        </section>
+
+        <section id="reservas">
+          <h2 class="fs-3xl fw-bold">15. Reservas: noches y precio 🏡</h2>
+          <p>El caso estrella. Contamos <strong>noches</strong>, no días: del 10 al 14 hay 4 noches (10, 11, 12 y 13). Para recorrer las fechas usamos <code>Date.UTC</code>, que no sufre los cambios de hora (en hora local hay días de 23 y de 25 horas). En el ejemplo hay tres días ocupados dentro de poco más de una semana.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="card estrecho">
+              <div class="card-body vstack gap-3">
+                <strong>Casa rural “El Nogal”</strong>
+                <span class="fs-sm fg-2">80 € por noche · viernes y sábado 110 €</span>
+                <button type="button" class="btn-outline theme-secondary" id="reserva">
+                  <i class="bi bi-calendar-range" aria-hidden="true"></i>
+                  <span data-bs-datepicker-display data-bs-datepicker-end-placeholder="Salida">Entrada – Salida</span>
+                </button>
+                <p class="mb-0" id="resumen" role="status">Elige tus fechas para ver el precio.</p>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>const boton = document.querySelector('#reserva')
+const resumen = document.querySelector('#resumen')
+const calendario = Datepicker.getOrCreateInstance(boton, {
+  locale: 'es-ES',
+  selectionMode: 'multiple-ranged',
+  dateMin: 'today',
+  displayMonthsCount: 2,
+  vcpOptions: { disableDatesGaps: true, disableDates: ocupadas }   // tu lista ISO
+})
+// Sin data-bs-toggle, el componente abre el calendario al hacer clic en el botón
+
+const utc = iso =&gt; {
+  const [a, m, d] = iso.split('-').map(Number)
+  return Date.UTC(a, m - 1, d)
+}
+
+boton.addEventListener('change.bs.datepicker', () =&gt; {
+  const [entrada, salida] = calendario.getSelectedDates()
+  if (!salida) return
+  let total = 0, noches = 0
+  for (let t = utc(entrada); t &lt; utc(salida); t += 86400000) {
+    const dia = new Date(t).getUTCDay()            // 5 = viernes, 6 = sábado
+    total += dia === 5 || dia === 6 ? 110 : 80
+    noches++
+  }
+  resumen.textContent = `${noches} noches · ${total} €`
+})</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ El precio del navegador es <strong>orientativo</strong>: el definitivo y la disponibilidad los calcula el servidor. Además, en un hotel real puedes <em>salir</em> el día en que otro entra; este calendario bloquea el día completo y no distingue entradas de salidas.</p>
+          </div>
+        </section>
+
+        <section id="api">
+          <h2 class="fs-3xl fw-bold">16. Eventos y API</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Método</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>Datepicker.getOrCreateInstance(el, opciones)</code></td><td>Crear o recuperar</td></tr>
+                <tr><td><code>Datepicker.getInstance(el)</code></td><td>Recuperar (o <code>null</code>)</td></tr>
+                <tr><td><code>show()</code> · <code>hide()</code> · <code>toggle()</code></td><td>Abrir y cerrar (devuelven una promesa)</td></tr>
+                <tr><td><code>getSelectedDates()</code></td><td>Lista de fechas ISO</td></tr>
+                <tr><td><code>setSelectedDates(lista)</code></td><td>Cambiar la selección (<code>[]</code> la limpia)</td></tr>
+                <tr><td><code>dispose()</code></td><td>Desmontar el componente</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Evento (en tu elemento)</th><th>Cuándo</th></tr></thead>
+              <tbody>
+                <tr><td><code>show.bs.datepicker</code> / <code>hide.bs.datepicker</code></td><td>Antes de abrir o cerrar (se cancelan con <code>preventDefault()</code>)</td></tr>
+                <tr><td><code>shown.bs.datepicker</code> / <code>hidden.bs.datepicker</code></td><td>Ya abierto o cerrado</td></tr>
+                <tr><td><code>change.bs.datepicker</code></td><td>Al elegir <em>en el calendario</em>; trae <code>event.dates</code>. En rangos, solo al completarlo</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Juega con él y mira el registro (lo más reciente, arriba):</p>
+          <div class="demo" data-sin-codigo>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="apiPoner">Poner 14/4/2027</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="apiLeer">Leer</button>
+              <button type="button" class="btn-text theme-secondary btn-sm" id="apiLimpiar">Limpiar</button>
+            </div>
+            <input class="form-control estrecho" id="apiCampo" aria-label="Fecha de prueba" autocomplete="off">
+            <pre class="bloque mt-3 mb-0" aria-live="polite"><code id="apiLog">Registro de eventos…</code></pre>
+          </div>
+<pre class="bloque mt-4"><code>campo.addEventListener('change.bs.datepicker', event =&gt; console.log(event.dates))
+calendario.setSelectedDates(['2027-04-14'])
+console.log(calendario.getSelectedDates())     // ['2027-04-14']
+calendario.setSelectedDates([])                // limpiar</code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Ni <strong>escribir</strong> ni <code>setSelectedDates()</code> disparan <code>change.bs.datepicker</code>. Si te importa lo tecleado, escucha también <code>input</code>. Además, <code>setSelectedDates()</code> <strong>no respeta</strong> mínimos ni días bloqueados y <strong>no cambia el mes que se está viendo</strong>.</p>
+          </div>
+        </section>
+
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">17. Accesibilidad y móvil ♿📱</h2>
+          <p>Todo se puede hacer sin ratón. Pruébalo en cualquier ejemplo:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Tecla</th><th>Acción</th></tr></thead>
+              <tbody>
+                <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Día anterior o siguiente, semana arriba o abajo</td></tr>
+                <tr><td><kbd>Inicio</kbd> / <kbd>Fin</kbd></td><td>Principio o final de la semana</td></tr>
+                <tr><td><kbd>Re Pág</kbd> / <kbd>Av Pág</kbd> (con <kbd>Mayús</kbd>)</td><td>Cambiar de mes (de año)</td></tr>
+                <tr><td><kbd>Intro</kbd> o <kbd>Espacio</kbd></td><td>Elegir</td></tr>
+                <tr><td><kbd>Esc</kbd></td><td>Cerrar y volver al disparador</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li>Pon siempre <code>&lt;label&gt;</code>. En un botón, usa <code>aria-labelledby</code> con la etiqueta y el valor (ejemplo de la sección 2).</li>
+            <li>Traduce <code>labels</code> (sección 5), o el lector de pantalla mezclará idiomas.</li>
+            <li>No comuniques “ocupado” o “festivo” solo con el aspecto: explícalo también con texto.</li>
+            <li>En móvil, un input puede abrir <em>a la vez</em> teclado y calendario. Prefiere un botón. En pantallas táctiles los días crecen a 2,5rem de alto.</li>
+            <li>Funciona dentro de un <code>&lt;dialog&gt;</code> (<a href="leccion-modales.html">modales</a>): el popup se mete dentro para no quedar detrás.</li>
+          </ul>
+          <p>La apertura tiene una animación breve que se desactiva si tienes “reducir movimiento”. Para verla de todas formas:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="form-field">
+              <input type="checkbox" class="check" id="verAnimacion">
+              <label for="verAnimacion">Ver animaciones aunque tenga movimiento reducido</label>
+            </div>
+          </div>
+        </section>
+
+        <section id="limitaciones">
+          <h2 class="fs-3xl fw-bold">18. Limitaciones de la alpha y fallos a vigilar 🔍</h2>
+          <p>Comprobado en el código de la 6.0.0-alpha.2:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Qué pasa</th><th>Qué hacer</th></tr></thead>
+              <tbody>
+                <tr><td><code>data-bs-vcp-options</code> se ignora</td><td>Pasar <code>vcpOptions</code> por JavaScript</td></tr>
+                <tr><td>Escribir a mano exige el formato exacto</td><td>Placeholder coherente, o botón</td></tr>
+                <tr><td>Rangos y múltiples no se pueden teclear</td><td>Botón, en línea o <code>readonly</code></td></tr>
+                <tr><td>Mínimo implícito: 1970</td><td>Poner <code>dateMin</code></td></tr>
+                <tr><td><code>setSelectedDates()</code> no valida ni salta de mes</td><td>Validar tú; para saltar, <code>dispose()</code> y crear con <code>selectedDates</code></td></tr>
+                <tr><td><code>placement: 'auto'</code> equivale a <code>left</code></td><td>Elegir <code>left</code>, <code>center</code> o <code>right</code></td></tr>
+                <tr><td>Textos en inglés por defecto</td><td><code>labels</code> y los dos mensajes</td></tr>
+                <tr><td>No hay método para cambiar mínimo o máximo</td><td><code>dispose()</code> y volver a crear</td></tr>
+                <tr><td>Bootstrap no ofrece selector de hora</td><td>Otro campo: <code>type="time"</code> o radios</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: construye tu datepicker</h2>
+          <p>Elige opciones, pruébalo y copia el código.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-5">
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTipo">Disparador</label>
+                <select class="form-control" id="labTipo"><option value="input">Input</option><option value="boton">Botón</option><option value="linea">En línea</option></select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labModo">Selección</label>
+                <select class="form-control" id="labModo"><option value="single">single</option><option value="multiple">multiple</option><option value="multiple-ranged">multiple-ranged</option></select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labIdioma">Idioma</label>
+                <select class="form-control" id="labIdioma"><option>es-ES</option><option>ca-ES</option><option>en-US</option><option>fr-FR</option></select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labDia">Primer día</label>
+                <select class="form-control" id="labDia"><option value="1">Lunes</option><option value="0">Domingo</option></select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labFormato">Formato</label>
+                <select class="form-control" id="labFormato"><option value="">Por defecto</option><option value='{"day":"2-digit","month":"2-digit","year":"numeric"}'>Con ceros</option><option value='{"day":"numeric","month":"short","year":"numeric"}'>Mes con letras</option></select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labMeses">Meses</label>
+                <select class="form-control" id="labMeses"><option>1</option><option>2</option></select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labPos">Posición (popup)</label>
+                <select class="form-control" id="labPos"><option>left</option><option>center</option><option>right</option></select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTema">Tema (popup)</label>
+                <select class="form-control" id="labTema"><option value="">Heredado</option><option>light</option><option>dark</option></select>
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-5">
+                <div class="form-field"><input type="checkbox" class="check" id="labMin"><label for="labMin">Desde hoy</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labFinde"><label for="labFinde">Sin fines de semana</label></div>
+              </div>
+            </div>
+            <div class="p-4 border rounded-7 bg-1" id="labZona"></div>
+            <p class="fs-sm mt-3 mb-2" id="labValor" role="status"></p>
+            <div class="d-flex justify-content-between align-items-center gap-2">
+              <strong>Código</strong>
+              <button type="button" class="btn-text theme-primary btn-sm" id="labCopiar">📋 Copiar</button>
+            </div>
+            <pre class="bloque mb-0"><code id="labCodigo"></code></pre>
+          </div>
+        </section>
+
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+          <h3 class="fs-xl fw-bold mt-6">1. Pedir cita en la peluquería</h3>
+          <p>Calendario en línea con campo oculto. Domingos y lunes cerrados.</p>
+          <div class="demo resultado" data-abierto>
+            <form class="card estrecho">
+              <div class="card-body vstack gap-3 align-items-start">
+                <strong>¿Qué día te viene bien?</strong>
+                <div id="peluqueria">
+                  <input type="hidden" name="dia">
+                </div>
+                <span class="fs-sm fg-2">Domingos y lunes cerramos.</span>
+              </div>
+            </form>
+          </div>
+<pre class="bloque mt-4"><code>Datepicker.getOrCreateInstance(document.querySelector('#peluqueria'), {
+  inline: true, locale: 'es-ES', dateMin: 'today',
+  vcpOptions: { disableWeekdays: [0, 1] }
+})</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Filtro de informes por periodo</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn-outline theme-secondary" id="informe" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-selection-mode="multiple-ranged" data-bs-date-max="today" data-bs-display-months-count="2" aria-label="Periodo del informe">
+                <i class="bi bi-funnel" aria-hidden="true"></i>
+                <span data-bs-datepicker-display data-bs-datepicker-end-placeholder="…">Periodo</span>
+              </button>
+              <button type="button" class="btn-solid theme-inverse">Filtrar</button>
+            </div>
+          </div>
+          <div class="nota mt-4">
+            <p>💡 Un botón disparador no envía nada por sí solo. Si va dentro de un formulario, copia <code>getSelectedDates().join(',')</code> a un input oculto en <code>change.bs.datepicker</code>.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Fecha que viene del servidor</h3>
+          <p>El servidor escribe ISO, la persona ve <code>15/9/2027</code> y se vuelve a enviar ISO.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="form-field estrecho">
+              <label class="form-label" for="entrega">Entrega</label>
+              <input class="form-control" id="entrega" name="entrega" value="2027-09-15" data-bs-toggle="datepicker" data-bs-locale="es-ES" autocomplete="off">
+            </div>
+          </div>
+        </section>
+
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Atributo</th><th>Valores (por defecto en negrita)</th></tr></thead>
+              <tbody>
+                <tr><td><code>data-bs-toggle="datepicker"</code></td><td>Activa el componente</td></tr>
+                <tr><td><code>data-bs-inline</code></td><td><strong>false</strong> · true</td></tr>
+                <tr><td><code>data-bs-locale</code></td><td><strong>default</strong> (navegador) · <code>es-ES</code>…</td></tr>
+                <tr><td><code>data-bs-first-weekday</code></td><td><strong>1</strong> lunes · 0 domingo</td></tr>
+                <tr><td><code>data-bs-date-format</code></td><td>JSON de <code>Intl.DateTimeFormat</code></td></tr>
+                <tr><td><code>data-bs-selected-dates</code></td><td><code>'["2027-06-05"]'</code></td></tr>
+                <tr><td><code>data-bs-date-min</code> / <code>data-bs-date-max</code></td><td>ISO o <code>today</code> (mínimo implícito 1970)</td></tr>
+                <tr><td><code>data-bs-selection-mode</code></td><td><strong>single</strong> · multiple · multiple-ranged</td></tr>
+                <tr><td><code>data-bs-display-months-count</code></td><td><strong>1</strong>, 2…</td></tr>
+                <tr><td><code>data-bs-placement</code></td><td><strong>left</strong> · center · right</td></tr>
+                <tr><td><code>data-bs-datepicker-theme</code></td><td>light · dark · auto</td></tr>
+                <tr><td><code>data-bs-toggle-element</code></td><td>Selector del botón que abre (para inputs)</td></tr>
+                <tr><td><code>data-bs-show-on-focus</code></td><td><strong>true</strong> · false</td></tr>
+                <tr><td><code>data-bs-position-element</code></td><td>Selector donde anclar el popup</td></tr>
+                <tr><td><code>data-bs-display-element</code></td><td>Selector donde escribir la fecha</td></tr>
+                <tr><td><code>data-bs-datepicker-display</code></td><td>Marca el texto dentro del botón</td></tr>
+                <tr><td><code>data-bs-datepicker-end-placeholder</code></td><td>Texto mientras falta el fin del rango</td></tr>
+                <tr><td><code>data-bs-invalid-date-message</code></td><td>Mensaje de fecha mal escrita</td></tr>
+                <tr><td><code>data-bs-range-end-message</code></td><td>Aviso (lector de pantalla) para elegir el fin</td></tr>
+                <tr><td><code>vcpOptions</code> (solo JS)</td><td><code>disableDates</code>, <code>disableWeekdays</code>, <code>disableDatesGaps</code>, <code>labels</code>…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="border rounded-7 p-4"><summary>1. Solo necesitas una fecha de entrega. ¿Datepicker?</summary><p class="mt-3 mb-0">Probablemente no: <code>&lt;input type="date"&gt;</code> funciona sin JavaScript y usa el selector del móvil.</p></details>
+            <details class="border rounded-7 p-4"><summary>2. La persona ve 5/6/2027. ¿Qué recibe el servidor?</summary><p class="mt-3 mb-0"><code>2027-06-05</code>, gracias al campo oculto que crea el componente (si el input tenía <code>name</code>).</p></details>
+            <details class="border rounded-7 p-4"><summary>3. Has puesto <code>data-bs-vcp-options</code> para cerrar los domingos y no pasa nada. ¿Por qué?</summary><p class="mt-3 mb-0">Ese atributo se ignora. <code>vcpOptions</code> hay que pasarlo por JavaScript.</p></details>
+            <details class="border rounded-7 p-4"><summary>4. En un rango del 10 al 14, ¿cuántas fechas devuelve y cuántas noches son?</summary><p class="mt-3 mb-0">Devuelve 2 (los extremos) y son 4 noches.</p></details>
+            <details class="border rounded-7 p-4"><summary>5. ¿Por qué <code>toISOString()</code> puede darte “ayer”?</summary><p class="mt-3 mb-0">Porque convierte a UTC. En zonas adelantadas, como España, la medianoche local aún es el día anterior en UTC.</p></details>
+            <details class="border rounded-7 p-4"><summary>6. Alguien nacido en 1965 no puede poner su fecha. ¿Qué falta?</summary><p class="mt-3 mb-0"><code>data-bs-date-min="1900-01-01"</code>: sin mínimo, el calendario empieza en 1970.</p></details>
+          </div>
+        </section>
+
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: alquiler de bicicletas</h2>
+              <ul>
+                <li>Un botón que abra un rango en español, desde hoy y como mucho hasta dentro de 90 días.</li>
+                <li>Un par de días de taller bloqueados, sin que el rango pueda saltárselos (<code>disableDatesGaps</code>).</li>
+                <li>Muestra los días de alquiler (aquí sí: del 10 al 12 son <strong>3 días</strong>) y el precio: 15 € al día, con un 10 % de descuento a partir de 3.</li>
+                <li>Un formulario que envíe las dos fechas en un campo oculto y muestre un error si no hay rango.</li>
+                <li>Etiquetas traducidas. Pruébalo solo con teclado y a 375 px de ancho.</li>
+              </ul>
+              <p class="mb-0">Pista: para “dentro de 90 días”, <code>f.setDate(f.getDate() + 90)</code> y después tu función <code>aIso(f)</code>.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-combobox.html" class="btn-outline theme-secondary">← Lección 41: Combobox</a>
+            <a href="leccion-personalizacion.html" class="btn-solid theme-inverse">Lección 43: Personalización avanzada →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+    import { Datepicker } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const $ = id => document.getElementById(id)
+    const etiquetas = {
+      application: 'Calendario', navigation: 'Navegación del calendario',
+      arrowNext: { month: 'Mes siguiente', year: 'Años siguientes' },
+      arrowPrev: { month: 'Mes anterior', year: 'Años anteriores' },
+      month: 'Elegir mes. Mes actual:', months: 'Lista de meses',
+      year: 'Elegir año. Año actual:', years: 'Lista de años',
+      week: 'Días de la semana', dates: 'Días del mes'
+    }
+    const base = {
+      locale: 'es-ES',
+      invalidDateMessage: 'Escribe una fecha disponible del calendario.',
+      rangeEndMessage: 'Elige la fecha final.'
+    }
+    const aIso = f => [f.getFullYear(), f.getMonth() + 1, f.getDate()].map(n => String(n).padStart(2, '0')).join('-')
+
+    // ---- 9. Bloqueadas y receta de la peluquería ----
+    Datepicker.getOrCreateInstance($('b1'), {
+      ...base, inline: true, dateMin: '2027-08-01', dateMax: '2027-09-30',
+      vcpOptions: { labels: etiquetas, disableWeekdays: [0, 6], disableDates: ['2027-08-23:2027-08-31'], selectedHolidays: ['2027-08-16'] }
+    })
+    // El calendario en línea abre en el mes actual (o en el del mínimo si es posterior)
+    Datepicker.getOrCreateInstance($('peluqueria'), {
+      ...base, inline: true, dateMin: 'today', vcpOptions: { labels: etiquetas, disableWeekdays: [0, 1] }
+    })
+
+    // ---- 13. Formulario ----
+    const campoCita = $('c1')
+    Datepicker.getOrCreateInstance(campoCita)
+    $('formCita').addEventListener('submit', event => {
+      event.preventDefault()
+      const valido = campoCita.checkValidity()
+      campoCita.classList.toggle('is-invalid', !valido)
+      $('c1Salida').textContent = valido ? 'cita=' + new FormData(event.target).get('cita') : 'No se envía: revisa la fecha.'
+    })
+    $('formCita').addEventListener('reset', () => {
+      campoCita.classList.remove('is-invalid')
+      $('c1Salida').textContent = 'Formulario restablecido.'
+    })
+    campoCita.addEventListener('change.bs.datepicker', () => campoCita.classList.remove('is-invalid'))
+
+    // ---- 15. Reserva (días ocupados de ejemplo: dentro de 10 a 12 días) ----
+    const dentroDe = n => { const f = new Date(); f.setDate(f.getDate() + n); return aIso(f) }
+    const boton = $('reserva')
+    const reserva = Datepicker.getOrCreateInstance(boton, {
+      ...base, selectionMode: 'multiple-ranged', dateMin: 'today', displayMonthsCount: 2,
+      vcpOptions: { labels: etiquetas, disableDatesGaps: true, disableDates: [dentroDe(10) + ':' + dentroDe(12)] }
+    })
+    const utc = iso => {
+      const [a, m, d] = iso.split('-').map(Number)
+      return Date.UTC(a, m - 1, d)
+    }
+    boton.addEventListener('change.bs.datepicker', () => {
+      const [entrada, salida] = reserva.getSelectedDates()
+      if (!salida) return
+      let total = 0
+      let noches = 0
+      for (let t = utc(entrada); t < utc(salida); t += 86400000) {
+        const dia = new Date(t).getUTCDay()
+        total += dia === 5 || dia === 6 ? 110 : 80
+        noches++
+      }
+      $('resumen').textContent = `${noches} ${noches === 1 ? 'noche' : 'noches'} · ${total} €`
+    })
+
+    // ---- 16. API y eventos ----
+    const apiCampo = $('apiCampo')
+    const api = Datepicker.getOrCreateInstance(apiCampo, { ...base, vcpOptions: { labels: etiquetas } })
+    const lineas = []
+    const anotar = texto => { lineas.unshift(texto); $('apiLog').textContent = lineas.slice(0, 6).join('\n') }
+    for (const nombre of ['show', 'shown', 'hide', 'hidden', 'change']) {
+      apiCampo.addEventListener(nombre + '.bs.datepicker', e => anotar(nombre + '.bs.datepicker' + (e.dates ? ' → ' + JSON.stringify(e.dates) : '')))
+    }
+    $('apiPoner').addEventListener('click', () => { api.setSelectedDates(['2027-04-14']); anotar('setSelectedDates (sin evento change)') })
+    $('apiLeer').addEventListener('click', () => anotar('getSelectedDates() → ' + JSON.stringify(api.getSelectedDates())))
+    $('apiLimpiar').addEventListener('click', () => { api.setSelectedDates([]); anotar('Selección borrada') })
+
+    // ---- 17. Animación ----
+    $('verAnimacion').addEventListener('change', e => document.body.classList.toggle('ver-animacion', e.target.checked))
+
+    // ---- Laboratorio ----
+    const controles = ['labTipo', 'labModo', 'labIdioma', 'labDia', 'labFormato', 'labMeses', 'labPos', 'labTema', 'labMin', 'labFinde']
+    let instancia = null
+
+    function pintar () {
+      instancia?.dispose()
+      const tipo = $('labTipo').value
+      const modo = $('labModo').value
+      const formato = $('labFormato').value
+      const finde = $('labFinde').checked
+      const popup = tipo !== 'linea'
+
+      const atributos = ['data-bs-toggle="datepicker"', `data-bs-locale="${$('labIdioma').value}"`]
+      if (!popup) atributos.push('data-bs-inline="true"')
+      if (modo !== 'single') atributos.push(`data-bs-selection-mode="${modo}"`)
+      if ($('labDia').value !== '1') atributos.push(`data-bs-first-weekday="${$('labDia').value}"`)
+      if (formato && popup) atributos.push(`data-bs-date-format='${formato}'`)
+      if ($('labMeses').value !== '1') atributos.push(`data-bs-display-months-count="${$('labMeses').value}"`)
+      if (popup && $('labPos').value !== 'left') atributos.push(`data-bs-placement="${$('labPos').value}"`)
+      if (popup && $('labTema').value) atributos.push(`data-bs-datepicker-theme="${$('labTema').value}"`)
+      if ($('labMin').checked) atributos.push('data-bs-date-min="today"')
+      const attr = atributos.join('\n  ')
+
+      // Solo se puede teclear una fecha única con formato numérico
+      const soloLectura = modo !== 'single' || formato.includes('short') ? ' readonly' : ''
+      let html
+      if (tipo === 'input') {
+        html = `<label class="form-label" for="miFecha">Fecha</label>\n<input type="text" class="form-control" id="miFecha" name="fecha" autocomplete="off"${soloLectura}\n  ${attr}>`
+      } else if (tipo === 'boton') {
+        html = `<button type="button" class="btn-outline theme-secondary" id="miFecha"\n  ${attr}>\n  <span data-bs-datepicker-display>Elige fecha</span>\n</button>`
+      } else {
+        html = `<div id="miFecha"\n  ${attr}></div>`
+      }
+      $('labZona').innerHTML = html
+      const el = $('miFecha')
+
+      instancia = Datepicker.getOrCreateInstance(el, finde ? { vcpOptions: { disableWeekdays: [0, 6] } } : {})
+      $('labValor').textContent = 'getSelectedDates() → []'
+      el.addEventListener('change.bs.datepicker', event => {
+        $('labValor').textContent = 'getSelectedDates() → ' + JSON.stringify(event.dates)
+      })
+
+      const js = finde
+        ? `\n\n<script type="module">\n  import { Datepicker } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'\n\n  Datepicker.getOrCreateInstance(document.querySelector('#miFecha'), {\n    vcpOptions: { disableWeekdays: [0, 6] }\n  })\n<\/script>`
+        : ''
+      $('labCodigo').textContent = html + js
+    }
+
+    controles.forEach(id => $(id).addEventListener('change', pintar))
+    pintar()
+
+    $('labCopiar').addEventListener('click', async event => {
+      const b = event.currentTarget
+      try {
+        await navigator.clipboard.writeText($('labCodigo').textContent)
+        b.textContent = '✅ ¡Copiado!'
+      } catch {
+        b.textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { b.textContent = '📋 Copiar' }, 1800)
+    })
+  </script>
+</body>
+</html>

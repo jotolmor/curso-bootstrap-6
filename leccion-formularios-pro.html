@@ -703,7 +703,7 @@ form.addEventListener('reset', () =&gt; setTimeout(filtrar))  // reset avisa ANT
             <form class="vstack gap-4 estrecho" data-demo data-exito="Mesa reservada (simulado). Te llegaría un email de confirmación." method="post">
               <div class="form-field">
                 <label class="form-label" for="rsFecha">Fecha</label>
-                <input class="form-control" id="rsFecha" name="fecha" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-invalid-date-message="Elige una fecha disponible del calendario." autocomplete="off" placeholder="DD/MM/AAAA" required data-regla="lunes" aria-describedby="rsFechaError rsFechaAyuda">
+                <input class="form-control" id="rsFecha" name="fecha" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-date-format='{"day":"2-digit","month":"2-digit","year":"numeric"}' data-bs-invalid-date-message="Elige una fecha disponible del calendario." autocomplete="off" placeholder="DD/MM/AAAA" required data-regla="lunes" aria-describedby="rsFechaError rsFechaAyuda">
                 <div class="invalid-feedback" id="rsFechaError"></div>
                 <small class="form-text" id="rsFechaAyuda">Los lunes cerramos.</small>
               </div>

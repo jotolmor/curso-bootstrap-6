@@ -8,7 +8,16 @@
 //    - <template class="fuente"> dentro de la demo → muestra ese HTML
 //      en lugar del HTML real de la demo.
 // 2) Botón de modo claro/oscuro que recuerda tu elección.
+// 3) Pie de página con el botón de donación en todas las páginas.
 // =========================================================
+
+// ---- 0. Donaciones: CAMBIA AQUÍ el enlace (un solo sitio) ----
+// Pon tu usuario real de Ko-fi (o la URL de PayPal.me, GitHub
+// Sponsors, etc.). Si lo dejas vacío (''), el botón no aparece.
+const DONACIONES = {
+  url: 'https://ko-fi.com/TU_USUARIO',
+  texto: 'Invítame a un café'
+}
 
 // ---- 1. Modo oscuro -------------------------------------
 const html = document.documentElement
@@ -99,3 +108,20 @@ document.querySelectorAll('.demo').forEach(demo => {
   details.append(bloqueCodigo('HTML', codigoHtml))
   demo.after(details)
 })
+
+// ---- 3. Pie de página con donación ----------------------
+if (DONACIONES.url) {
+  const pie = document.createElement('footer')
+  pie.className = 'pie-curso border-top'
+  pie.innerHTML = `
+    <div class="container py-6 d-flex flex-column md:flex-row align-items-center justify-content-between gap-3 text-center md:text-start">
+      <p class="fs-sm fg-3 mb-0">Este curso es gratuito. Si te está sirviendo, puedes ayudar a mantenerlo actualizado.</p>
+      <a class="btn-outline theme-secondary btn-sm pie-donar" target="_blank" rel="noopener"></a>
+    </div>`
+  const enlace = pie.querySelector('.pie-donar')
+  enlace.href = DONACIONES.url
+  enlace.textContent = '☕ ' + DONACIONES.texto
+  const main = document.querySelector('main')
+  if (main && main.parentElement === document.body) main.after(pie)
+  else document.body.append(pie)
+}

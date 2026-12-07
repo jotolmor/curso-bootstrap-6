@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 30 · Barras de progreso e indicadores de carga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* Solo decoración / maquinaria de esta página */
+    .barra-leccion { position: absolute; inset-inline: 0; bottom: -1px; height: 4px; background: var(--bs-primary-bg); transform-origin: left; transform: scaleX(0); }
+    #labVista { min-height: 12rem; display: grid; place-items: center; }
+    #labVista > * { max-width: 100%; }
+  </style>
+
+  <style data-efecto="transform">
+    .barra-gpu .progress-bar {
+      width: 100%;
+      transform-origin: left;
+      transform: scaleX(var(--p, 0));
+      transition: none;
+    }
+  </style>
+
+  <style data-efecto="indeterminada">
+    .barra-indeterminada .progress-bar {
+      width: 40%;
+      animation: barrido 1.4s ease-in-out infinite;
+    }
+    @keyframes barrido {
+      from { transform: translateX(-100%); }
+      to   { transform: translateX(250%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      /* Sin movimiento: barra tenue y el texto explica qué pasa */
+      .barra-indeterminada .progress-bar {
+        width: 100%;
+        animation: none;
+        opacity: .35;
+      }
+    }
+  </style>
+
+  <style data-efecto="nativos">
+    .nativo { width: 100%; height: 1.25rem; accent-color: var(--bs-success-bg); }
+  </style>
+
+  <style data-efecto="lectura">
+    .caja-lectura { height: 14rem; overflow-y: auto; }
+    .caja-lectura .linea {
+      position: sticky;
+      top: 0;
+      height: 6px;
+      background: var(--bs-primary-bg);
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+  </style>
+
+  <style data-efecto="conic">
+    @property --valor {
+      syntax: "<number>";
+      inherits: true;
+      initial-value: 0;
+    }
+    .anillo {
+      width: 8rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--bs-primary-bg) calc(var(--valor) * 1%), var(--bs-bg-2) 0);
+    }
+    .anillo > span {
+      width: 75%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--bs-bg-body);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .anillo { transition: --valor .8s ease; }
+    }
+  </style>
+
+  <style data-efecto="svg">
+    .circulo-svg { width: 8rem; }
+    .circulo-svg .pista, .circulo-svg .arco { fill: none; stroke-width: 12; }
+    .circulo-svg .pista { stroke: var(--bs-bg-2); }
+    .circulo-svg .arco {
+      stroke: var(--bs-success-bg);
+      stroke-linecap: round;
+      stroke-dasharray: 100;
+      stroke-dashoffset: calc(100 - var(--valor));
+    }
+    .circulo-svg text { fill: currentcolor; font-size: 22px; font-weight: 700; }
+    @media (prefers-reduced-motion: no-preference) {
+      .circulo-svg .arco { transition: stroke-dashoffset .8s ease; }
+    }
+  </style>
+
+  <style data-efecto="boton">
+    .btn-progreso { position: relative; overflow: hidden; min-width: 13rem; }
+    .btn-progreso .relleno {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 4px;
+      background: currentcolor;
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+    <div class="barra-leccion" id="barraLeccion" aria-hidden="true"></div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 30 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Barras de progreso e indicadores de carga ⏳</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Cómo decirle a la gente “estoy en ello”, “llevas la mitad” o “te falta un paso” sin que se desespere.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-1 fs-sm overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. Por qué importa</a>
+          <a href="#elegir">2. Cuál usar y cuándo</a>
+          <a href="#anatomia">3. Anatomía y ARIA</a>
+          <a href="#estilos">4. Colores, alturas, etiquetas</a>
+          <a href="#rayas">5. Rayas y segmentos</a>
+          <a href="#nativos">6. progress y meter</a>
+          <a href="#animar">7. Animar con JS</a>
+          <a href="#subida">8. Subida de archivos</a>
+          <a href="#lectura">9. Barra de lectura</a>
+          <a href="#circulares">10. Circulares</a>
+          <a href="#contador">11. Contador animado</a>
+          <a href="#stepper">12. Stepper de pasos</a>
+          <a href="#habilidades">13. Habilidades y recaudación</a>
+          <a href="#fortaleza">14. Fortaleza de contraseña</a>
+          <a href="#cuenta">15. Cuenta atrás</a>
+          <a href="#spinners">16. Spinners</a>
+          <a href="#skeletons">17. Skeletons</a>
+          <a href="#boton">18. Botón con progreso</a>
+          <a href="#movimiento">19. Movimiento reducido</a>
+          <a href="#accesibilidad">20. Accesibilidad</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12 min-w-0">
+
+        <div class="nota theme-warning">
+          <p><strong>🎬 ¿Ves las cosas moverse?</strong> Esta lección va de animaciones. Si tu sistema pide <em>reducir movimiento</em>, muchas se apagan a propósito. Para estudiarlas, activa este interruptor (solo afecta a este curso).</p>
+          <div class="form-field">
+            <div class="switch"><input type="checkbox" id="verAnim1" class="interruptor-movimiento" role="switch" switch></div>
+            <label for="verAnim1">Ver animaciones aunque tenga movimiento reducido</label>
+          </div>
+          <p class="fs-sm fg-2 mt-3 estado-movimiento" aria-live="polite"></p>
+        </div>
+
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. Por qué importa: el ascensor sin números</h2>
+          <p>Imagina un ascensor sin el indicador de planta. Pulsas, las puertas se cierran… y nada. ¿Se mueve? ¿Se ha roto? Vuelves a pulsar. En una web pasa lo mismo: si algo tarda y la pantalla no dice nada, la gente <strong>hace clic otra vez</strong> (dos pedidos), <strong>recarga</strong> (se pierde la subida) o <strong>se va</strong>.</p>
+          <p>Un indicador de progreso responde a tres preguntas: <em>¿me has oído?</em>, <em>¿cuánto falta?</em> y <em>¿ha terminado bien?</em>. Como guía orientativa:</p>
+          <ul>
+            <li><strong>Menos de 0,3 s:</strong> no pongas nada; un spinner que parpadea molesta más que ayuda.</li>
+            <li><strong>De 0,3 a 2 s:</strong> spinner en el botón o en la zona afectada.</li>
+            <li><strong>De 2 a 10 s:</strong> skeleton (si es contenido) o barra.</li>
+            <li><strong>Más de 10 s:</strong> barra con porcentaje, texto de lo que ocurre y botón de cancelar.</li>
+          </ul>
+          <p>En la <a href="leccion-02-componentes.html#progreso">lección de componentes</a> viste la barra básica, y también los <a href="leccion-02-componentes.html#spinners">spinners</a>, <a href="leccion-02-componentes.html#placeholders">placeholders</a> y el <a href="leccion-02-componentes.html#stepper">stepper</a>. Aquí vamos al fondo: cuándo, por qué, cómo se animan y cómo se hacen accesibles.</p>
+        </section>
+
+        <section id="elegir">
+          <h2 class="fs-3xl fw-bold">2. Determinado o indeterminado</h2>
+          <p><strong>Determinado</strong>: sabes cuánto hay y cuánto llevas (3 de 8 archivos, 45 %). <strong>Indeterminado</strong>: sabes que estás trabajando, pero no cuánto queda (esperando a un servidor). La regla de oro: <strong>si puedes medirlo, muéstralo; si no, no te lo inventes</strong>. Una barra falsa que se queda clavada en el 99 % destruye la confianza.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Situación</th><th>Indicador</th><th>Por qué</th></tr></thead>
+              <tbody>
+                <tr><td>Subir o descargar un archivo</td><td>Barra determinada</td><td>Conoces los bytes</td></tr>
+                <tr><td>Guardar un formulario</td><td>Spinner en el botón</td><td>Corto y sin medida</td></tr>
+                <tr><td>Cargar una lista de artículos</td><td>Skeleton</td><td>Adelanta la forma del contenido</td></tr>
+                <tr><td>Compra en varios pasos</td><td>Stepper</td><td>Importan las etapas, no el %</td></tr>
+                <tr><td>Disco ocupado, nota, batería</td><td><code>&lt;meter&gt;</code></td><td>No es una tarea: es una medida</td></tr>
+                <tr><td>Un indicador en un panel</td><td>Anillo o semicírculo</td><td>Compacto y vistoso</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Bootstrap no trae una barra indeterminada lista. La hacemos con unas líneas de CSS. Fíjate en que <strong>no lleva</strong> <code>aria-valuenow</code>: así el lector de pantalla entiende que no hay porcentaje.</p>
+          <div class="demo resultado" data-abierto data-css="indeterminada">
+            <p class="mb-2">Conectando con el servidor…</p>
+            <div class="progress barra-indeterminada" role="progressbar" aria-label="Conectando con el servidor">
+              <div class="progress-bar"></div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5"><p>⚠️ Error típico: poner una barra al 100 % rayada y llamarla “cargando”. Visualmente, un 100 % dice “ya está”.</p></div>
+        </section>
+
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">3. Anatomía y marcado ARIA</h2>
+          <p>Son dos cajas: el <strong>carril</strong> (<code>.progress</code>), que es el recorrido total, y la <strong>barra</strong> (<code>.progress-bar</code>), que es lo recorrido. Como un termómetro: el tubo y el líquido.</p>
+          <p>Para un lector de pantalla, dos <code>div</code> no significan nada. Por eso v6 pone la semántica en el <strong>carril</strong>:</p>
+          <ul>
+            <li><code>role="progressbar"</code>: “esto es una barra de progreso”.</li>
+            <li><code>aria-valuenow</code>, <code>aria-valuemin</code>, <code>aria-valuemax</code>: los números.</li>
+            <li><code>aria-label</code> o <code>aria-labelledby</code>: <em>de qué</em> es el progreso.</li>
+            <li><code>aria-valuetext</code> (opcional): una frase mejor que el porcentaje, como “3 de 8 fotos”.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <p id="rotuloArchivos" class="mb-2">Importando fotos: 3 de 8</p>
+            <div class="progress" role="progressbar" aria-labelledby="rotuloArchivos" aria-valuenow="3" aria-valuemin="0" aria-valuemax="8" aria-valuetext="3 de 8 fotos">
+              <div class="progress-bar" style="width: 37.5%"></div>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5"><p>💡 <code>aria-valuenow</code> y el <code>width</code> son <strong>independientes</strong>: uno es para oídos y otro para ojos. Si cambias uno, cambia el otro. Con <code>aria-valuemax="8"</code> el ancho sigue siendo un porcentaje: 3 / 8 = 37,5 %.</p></div>
+        </section>
+
+        <section id="estilos">
+          <h2 class="fs-3xl fw-bold">4. Colores, alturas y etiquetas</h2>
+          <p>El color va en la barra con <code>theme-*</code>. La altura va en el carril con la variable <code>--bs-progress-height</code> (por defecto, 1rem). Es mejor que <code>height</code> porque las rayas se calculan a partir de ella.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-4">
+              <div class="progress" role="progressbar" aria-label="Fina" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100" style="--bs-progress-height: .35rem">
+                <div class="progress-bar theme-success" style="width: 30%"></div>
+              </div>
+              <div class="progress" role="progressbar" aria-label="Normal" aria-valuenow="55" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar theme-warning" style="width: 55%">55 %</div>
+              </div>
+              <div class="progress" role="progressbar" aria-label="Gruesa" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" style="--bs-progress-height: 2rem">
+                <div class="progress-bar theme-inverse fw-bold" style="width: 80%">80 %</div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">¿Y si el valor es muy pequeño? El texto de dentro se recorta (la barra tiene <code>overflow: hidden</code>). La solución robusta es poner la etiqueta <strong>fuera</strong>:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex justify-content-between mb-1">
+              <span id="rotuloPerfil">Perfil completado</span><strong>4 %</strong>
+            </div>
+            <div class="progress" role="progressbar" aria-labelledby="rotuloPerfil" aria-valuenow="4" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" style="width: 4%"></div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5"><p>⚠️ Contraste: el blanco sobre <code>theme-primary</code> da 3,56:1, por debajo del nivel AA para texto pequeño. Si el número va <em>dentro</em>, usa <code>theme-inverse</code> o sácalo fuera. Y no comuniques el estado <strong>solo</strong> con el color: añade texto (“92 %, casi lleno”).</p></div>
+        </section>
+
+        <section id="rayas">
+          <h2 class="fs-3xl fw-bold">5. Rayas, animación y varios segmentos</h2>
+          <p><code>progress-bar-striped</code> dibuja rayas con un degradado; <code>progress-bar-animated</code> las mueve. Úsalo solo mientras algo <strong>está pasando</strong>: al terminar, quita la animación. Con movimiento reducido, Bootstrap las deja quietas.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-4">
+              <div class="progress" role="progressbar" aria-label="Rayada" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar progress-bar-striped theme-info" style="width: 45%"></div>
+              </div>
+              <div class="progress" role="progressbar" aria-label="Comprimiendo" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar progress-bar-striped progress-bar-animated theme-accent" style="width: 70%"></div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Para repartir un total en partes, usa <code>progress-stacked</code>. Ojo al cambio: el <strong>ancho va en cada <code>.progress</code></strong>, no en la barra, y cada uno tiene su propio ARIA. Añade siempre una leyenda con texto.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="progress-stacked">
+              <div class="progress" role="progressbar" aria-label="Fotos" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100" style="width: 45%">
+                <div class="progress-bar"></div>
+              </div>
+              <div class="progress" role="progressbar" aria-label="Vídeos" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100" style="width: 30%">
+                <div class="progress-bar theme-warning"></div>
+              </div>
+              <div class="progress" role="progressbar" aria-label="Otros" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100" style="width: 10%">
+                <div class="progress-bar theme-secondary"></div>
+              </div>
+            </div>
+            <ul class="d-flex flex-wrap gap-4 list-unstyled mt-3 mb-0 fs-sm">
+              <li><i class="bi bi-image" aria-hidden="true"></i> Fotos (azul) 45 %</li>
+              <li><i class="bi bi-film" aria-hidden="true"></i> Vídeos (amarillo) 30 %</li>
+              <li><i class="bi bi-file-earmark" aria-hidden="true"></i> Otros (gris) 10 %</li>
+            </ul>
+          </div>
+          <div class="nota theme-warning mt-5"><p>⚠️ Si las partes suman más de 100 %, el dibujo miente. Calcula todos los porcentajes sobre el mismo total.</p></div>
+        </section>
+
+        <section id="nativos">
+          <h2 class="fs-3xl fw-bold">6. <code>&lt;progress&gt;</code> y <code>&lt;meter&gt;</code> nativos</h2>
+          <p>HTML ya trae dos elementos con la semántica incluida, sin ARIA y sin Bootstrap:</p>
+          <ul>
+            <li><code>&lt;progress&gt;</code>: avance de una <strong>tarea</strong>. Sin <code>value</code> es indeterminado.</li>
+            <li><code>&lt;meter&gt;</code>: una <strong>medida</strong> dentro de un rango (disco, nota). Con <code>low</code>, <code>high</code> y <code>optimum</code> el navegador elige un color de “bien”, “regular” o “mal”.</li>
+          </ul>
+          <div class="demo resultado" data-abierto data-css="nativos">
+            <label for="natDescarga" class="form-label">Descarga: 60 %</label>
+            <progress id="natDescarga" class="nativo" value="60" max="100">60 %</progress>
+            <label for="natEspera" class="form-label mt-3">Esperando respuesta…</label>
+            <progress id="natEspera" class="nativo">Esperando</progress>
+            <label for="natDisco" class="form-label mt-3">Disco: 92 de 100 GB (casi lleno)</label>
+            <meter id="natDisco" class="nativo" min="0" max="100" low="60" high="85" optimum="20" value="92">92 GB</meter>
+            <label for="natNota" class="form-label mt-3">Nota: 8,5 de 10</label>
+            <meter id="natNota" class="nativo" min="0" max="10" low="5" high="7" optimum="10" value="8.5">8,5</meter>
+          </div>
+          <div class="nota theme-info mt-5"><p>💡 ¿Cuál elegir? Nativo: semántica gratis, pero su aspecto cambia entre navegadores y cuesta personalizarlo (<code>accent-color</code> es lo más sencillo, y no se aplica a <code>meter</code> en todos). Bootstrap <code>.progress</code>: aspecto uniforme, pero el ARIA es cosa tuya. <code>optimum</code> dice qué zona es la buena: en el disco, la baja; en la nota, la alta.</p></div>
+        </section>
+
+        <section id="animar">
+          <h2 class="fs-3xl fw-bold">7. Animar con JavaScript: <code>transform</code> y <code>requestAnimationFrame</code></h2>
+          <p>Bootstrap ya transiciona el <code>width</code> (0,6 s). Para cambios sueltos basta con cambiarlo. Pero si actualizas muchas veces por segundo, <code>width</code> obliga al navegador a <strong>recalcular la maquetación</strong> en cada paso; <code>transform: scaleX()</code> solo estira lo ya pintado y es mucho más barato.</p>
+          <p><code>requestAnimationFrame</code> (rAF) es pedirle al navegador: “avísame justo antes de dibujar el siguiente fotograma”. Calculamos el avance con el <strong>tiempo transcurrido</strong>, no sumando de 1 en 1; así dura lo mismo en pantallas de 60 y de 120 Hz.</p>
+          <div class="demo resultado" data-abierto data-css="transform">
+            <div class="progress barra-gpu" id="barraGpu" role="progressbar" aria-label="Demostración de animación" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar"></div>
+            </div>
+            <div class="hstack gap-3 mt-3">
+              <button type="button" class="btn-solid theme-inverse btn-sm" id="btnGpu">Animar hasta 100 %</button>
+              <output id="salidaGpu">0 %</output>
+            </div>
+          </div>
+          <p class="mt-5 mb-1">La función <code>animar</code> la reutilizaremos en la lección:</p>
+          <pre class="bloque" data-js="jsAnimar"></pre>
+          <div class="nota theme-warning"><p>⚠️ Con <code>scaleX</code> el texto de dentro también se deforma: pon el porcentaje fuera. Y desactiva la <code>transition</code> si animas fotograma a fotograma, o las dos animaciones se pelean.</p></div>
+        </section>
+
+        <section id="subida">
+          <h2 class="fs-3xl fw-bold">8. Progreso de subida (simulado)</h2>
+          <p>En una web real, el porcentaje de subida suele salir de <code>XMLHttpRequest</code> y su evento <code>upload.onprogress</code> (<code>fetch</code> no lo ofrece de forma sencilla). Aquí lo simulamos con un temporizador. Lo importante es el diseño de <strong>estados</strong>: parado, subiendo, completado y cancelado.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap justify-content-between gap-3 mb-1">
+              <span id="subNombre"><i class="bi bi-file-earmark-zip" aria-hidden="true"></i> vacaciones.zip (24 MB)</span>
+              <span id="subPct">0 %</span>
+            </div>
+            <div class="progress" id="subBarra" role="progressbar" aria-labelledby="subNombre" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" style="width: 0%"></div>
+            </div>
+            <p class="fs-sm fg-2 mt-2" id="subEstado" role="status">Listo para subir.</p>
+            <div class="hstack gap-2">
+              <button type="button" class="btn-solid theme-inverse btn-sm" id="subIr">Subir</button>
+              <button type="button" class="btn-outline theme-danger btn-sm" id="subNo" disabled>Cancelar</button>
+            </div>
+          </div>
+          <pre class="bloque mt-5" data-js="jsSubida"></pre>
+          <p>Y con una subida de verdad:</p>
+          <pre class="bloque"><code>const xhr = new XMLHttpRequest()
+xhr.upload.onprogress = e => {
+  if (e.lengthComputable) pintarSubida(Math.round(e.loaded / e.total * 100))
+}
+xhr.open('POST', '/subir')
+xhr.send(new FormData(formulario))</code></pre>
+          <div class="nota theme-info"><p>💡 La región <code>role="status"</code> solo cambia al empezar y al terminar. Si anunciara cada 1 %, el lector de pantalla no pararía de hablar. Y que el envío llegue al 100 % no significa que el servidor haya terminado: muestra “Procesando…” hasta que responda.</p></div>
+        </section>
+
+        <section id="lectura">
+          <h2 class="fs-3xl fw-bold">9. Barra de lectura al hacer scroll</h2>
+          <p>Es la línea que ves bajo la barra de arriba de esta página. La cuenta es: <code>scroll recorrido / (altura total − altura visible)</code>. Se resta la altura visible porque la última pantalla ya la estás viendo cuando llegas al final.</p>
+          <div class="demo resultado" data-abierto data-css="lectura">
+            <div class="caja-lectura border rounded-3" id="cajaLectura" tabindex="0" role="region" aria-label="Artículo de ejemplo">
+              <div class="linea" aria-hidden="true"></div>
+              <div class="p-5">
+                <h3 class="fs-xl">Cómo regar una planta</h3>
+                <p>Toca la tierra antes de regar. Si está húmeda a dos dedos de profundidad, espera.</p>
+                <p>Usa agua a temperatura ambiente y riega despacio, para que penetre en vez de escurrir.</p>
+                <p>Vacía el plato a la media hora: las raíces encharcadas se pudren.</p>
+                <p>En invierno la planta bebe menos. Reduce la frecuencia y observa las hojas.</p>
+                <p class="mb-0">Y recuerda: es más fácil rescatar una planta sedienta que una ahogada. 🌱</p>
+              </div>
+            </div>
+          </div>
+          <pre class="bloque mt-5" data-js="jsLectura"></pre>
+          <p>En navegadores recientes puede hacerse sin JavaScript con animaciones ligadas al scroll. Como el soporte aún no es universal, úsalo como mejora:</p>
+          <pre class="bloque"><code>@supports (animation-timeline: scroll()) {
+  .linea-lectura {
+    transform-origin: left;
+    animation: crecer linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes crecer { from { transform: scaleX(0); } }
+}</code></pre>
+          <div class="nota theme-info"><p>💡 Es decorativa (repite lo que ya dice la barra de scroll), así que lleva <code>aria-hidden="true"</code>. Y como la mueve el propio usuario, no hace falta apagarla con movimiento reducido.</p></div>
+        </section>
+
+        <section id="circulares">
+          <h2 class="fs-3xl fw-bold">10. Circulares y semicírculo</h2>
+          <p>Bootstrap no tiene progreso circular. Hay dos técnicas. <strong><code>conic-gradient</code></strong> pinta como la aguja de un reloj: color hasta el valor, gris el resto, y un círculo del color del fondo en el centro crea el “donut”. Es cortísimo. <code>@property</code> permite que el número se pueda transicionar.</p>
+          <div class="demo resultado" data-abierto data-css="conic">
+            <div class="anillo" id="anillo" style="--valor: 72" role="progressbar" aria-label="Objetivo semanal" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100">
+              <span class="fs-2xl fw-bold">72 %</span>
+            </div>
+            <label for="anilloRango" class="form-label mt-3">Cambia el valor</label>
+            <input type="range" class="w-100" id="anilloRango" min="0" max="100" value="72">
+          </div>
+          <p class="mt-5"><strong>SVG</strong> da más control: extremos redondeados, grosor, degradados. El truco es <code>pathLength="100"</code>: le dice al navegador “haz como si este trazo midiera 100”, y así no hay que calcular 2·π·r. El trazo se dibuja discontinuo de 100 en 100 y se desplaza lo que falta.</p>
+          <div class="demo resultado" data-abierto data-css="svg">
+            <div class="d-flex flex-wrap gap-8 align-items-center">
+              <svg class="circulo-svg" viewBox="0 0 120 120" style="--valor: 64" role="img" aria-label="Batería al 64 por ciento">
+                <circle class="pista" cx="60" cy="60" r="50"/>
+                <circle class="arco" cx="60" cy="60" r="50" pathLength="100" transform="rotate(-90 60 60)"/>
+                <text x="60" y="68" text-anchor="middle">64 %</text>
+              </svg>
+              <svg class="circulo-svg" viewBox="0 0 120 70" style="--valor: 40" role="img" aria-label="Velocidad: 40 de 100">
+                <path class="pista" d="M10 60 A50 50 0 0 1 110 60"/>
+                <path class="arco" d="M10 60 A50 50 0 0 1 110 60" pathLength="100"/>
+                <text x="60" y="60" text-anchor="middle">40</text>
+              </svg>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5"><p>⚠️ Un <code>&lt;circle&gt;</code> empieza a las 3 en punto, no a las 12: de ahí el <code>rotate(-90)</code>. El semicírculo no lo necesita porque el <code>path</code> ya empieza a la izquierda. Con 0 % y extremos redondeados queda un puntito; si molesta, oculta el arco cuando el valor sea 0.</p></div>
+        </section>
+
+        <section id="contador">
+          <h2 class="fs-3xl fw-bold">11. Contador animado</h2>
+          <p>Los números que “suben” llaman la atención sobre una cifra. Vamos de 0 al total con una curva que frena al final (<em>ease-out</em>) y formateamos con <code>Intl.NumberFormat</code>. El número animado se oculta a los lectores de pantalla y les damos la cifra final en texto oculto.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row text-center g-4">
+              <div class="sm:col-4">
+                <div class="fs-4xl fw-bold" aria-hidden="true" data-contar="12500">12.500</div>
+                <div><span class="visually-hidden">12.500</span> alumnos</div>
+              </div>
+              <div class="sm:col-4">
+                <div class="fs-4xl fw-bold" aria-hidden="true" data-contar="340">340</div>
+                <div><span class="visually-hidden">340</span> lecciones</div>
+              </div>
+              <div class="sm:col-4">
+                <div class="fs-4xl fw-bold" aria-hidden="true" data-contar="98">98</div>
+                <div><span class="visually-hidden">98</span> % contentos</div>
+              </div>
+            </div>
+            <div class="text-center mt-3"><button type="button" class="btn-outline theme-secondary btn-sm" id="btnContar">Repetir</button></div>
+          </div>
+          <pre class="bloque mt-5" data-js="jsContador"></pre>
+          <div class="nota theme-info"><p>💡 El HTML ya trae el número final: si el JS falla, se ve el dato correcto, no un 0. La animación arranca cuando la cifra entra en pantalla (<code>IntersectionObserver</code>) y usa la función <code>animar</code> de la sección 7.</p></div>
+        </section>
+
+        <section id="stepper">
+          <h2 class="fs-3xl fw-bold">12. Stepper: progreso por pasos</h2>
+          <p>Cuando el avance son <strong>etapas con nombre</strong> (Carrito → Envío → Pago), un porcentaje dice poco. Usa <code>ol.stepper</code> (una lista ordenada: el orden importa) con <code>li.stepper-item</code>. Los números salen solos con contadores CSS. Marca con <code>active</code> los pasos hechos <strong>y</strong> el actual, y señala el actual con <code>aria-current="step"</code>.</p>
+          <p>Por defecto es vertical. <code>sm:stepper-horizontal</code> mide el ancho de su <strong>contenedor</strong> (container query de 576px), no el de la ventana: por eso el padre lleva <code>contains-inline</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="contains-inline">
+              <ol class="stepper sm:stepper-horizontal w-100" id="pasos" aria-label="Proceso de compra">
+                <li class="stepper-item active">Carrito</li>
+                <li class="stepper-item active" aria-current="step">Envío</li>
+                <li class="stepper-item">Pago</li>
+                <li class="stepper-item">Listo</li>
+              </ol>
+            </div>
+            <p role="status" class="fs-sm fg-2" id="pasoTexto">Paso 2 de 4: Envío</p>
+            <div class="hstack gap-2">
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="pasoAtras">Atrás</button>
+              <button type="button" class="btn-solid theme-inverse btn-sm" id="pasoSig">Siguiente</button>
+            </div>
+          </div>
+          <pre class="bloque mt-5" data-js="jsPasos"></pre>
+          <div class="nota theme-info"><p>💡 Si tienes muchos pasos en horizontal, envuelve el stepper en <code>stepper-overflow</code> para que se deslice. El texto “Paso 2 de 4” ayuda a quien no ve los círculos coloreados.</p></div>
+        </section>
+
+        <section id="habilidades">
+          <h2 class="fs-3xl fw-bold">13. Habilidades y meta de recaudación</h2>
+          <p>Las barras de “habilidades” son muy populares en portafolios. Un aviso de profe: <em>“HTML 80 %”</em> no significa nada (¿80 % de qué?). Mejor usa <strong>niveles con nombre</strong>. Y como no son una tarea que avanza, <code>meter</code> es lo más correcto.</p>
+          <div class="demo resultado" data-abierto data-css="nativos">
+            <label for="habHtml" class="form-label d-flex justify-content-between"><span>HTML y CSS</span><span>Avanzado</span></label>
+            <meter id="habHtml" class="nativo" min="0" max="4" value="3">Avanzado (3 de 4)</meter>
+            <label for="habJs" class="form-label d-flex justify-content-between mt-3"><span>JavaScript</span><span>Intermedio</span></label>
+            <meter id="habJs" class="nativo" min="0" max="4" value="2">Intermedio (2 de 4)</meter>
+          </div>
+          <p class="mt-5">En una <strong>meta de recaudación</strong> sí hay progreso real, y las cifras mandan. Si se supera el objetivo, la barra se queda en 100 %, pero el texto cuenta la verdad.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="card">
+              <div class="card-body">
+                <h3 class="fs-xl fw-bold" id="metaTitulo">Refugio de animales 🐶</h3>
+                <p class="mb-2"><strong class="fs-2xl" id="metaCifra">6.800 €</strong> de 10.000 €</p>
+                <div class="progress" id="metaBarra" role="progressbar" aria-labelledby="metaTitulo" aria-valuenow="6800" aria-valuemin="0" aria-valuemax="10000" aria-valuetext="6800 de 10000 euros">
+                  <div class="progress-bar theme-success" style="width: 68%"></div>
+                </div>
+                <p class="fg-2 fs-sm mt-2" id="metaResto" role="status">Faltan 3.200 €.</p>
+                <button type="button" class="btn-solid theme-inverse btn-sm" id="metaDonar">Simular donación de 500 €</button>
+              </div>
+            </div>
+          </div>
+          <pre class="bloque mt-5" data-js="jsMeta"></pre>
+        </section>
+
+        <section id="fortaleza">
+          <h2 class="fs-3xl fw-bold">14. Fortaleza de contraseña (¡v6 lo trae!)</h2>
+          <p>Bootstrap 6 incluye el componente <strong>Strength</strong>. Se activa con el atributo <code>data-bs-strength</code>, busca el campo <code>type="password"</code> en el mismo padre y escribe el mensaje en <code>.strength-text</code>. Hay dos aspectos: segmentos (<code>.strength</code> + 4 <code>.strength-segment</code>) o barra continua (<code>.strength-bar</code>). Los mensajes vienen en inglés: los traducimos con <code>data-bs-messages</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="form-field">
+              <label for="clave1" class="form-label">Contraseña (segmentos)</label>
+              <input type="password" class="form-control" id="clave1" autocomplete="off">
+              <div class="strength" data-bs-strength data-bs-messages='{"weak":"Débil","fair":"Regular","good":"Buena","strong":"Fuerte"}'>
+                <div class="strength-segment"></div>
+                <div class="strength-segment"></div>
+                <div class="strength-segment"></div>
+                <div class="strength-segment"></div>
+              </div>
+              <span class="strength-text" aria-live="polite"></span>
+            </div>
+            <div class="form-field mt-4">
+              <label for="clave2" class="form-label">Contraseña (barra)</label>
+              <input type="password" class="form-control" id="clave2" autocomplete="off">
+              <div class="strength-bar" data-bs-strength data-bs-messages='{"weak":"Débil","fair":"Regular","good":"Buena","strong":"Fuerte"}'></div>
+              <span class="strength-text" aria-live="polite"></span>
+            </div>
+          </div>
+          <p class="mt-5">La puntuación suma por longitud (<code>data-bs-min-length</code>, 8 por defecto), minúsculas, mayúsculas, números y símbolos. Desde JavaScript puedes pasar tu propia función en la opción <code>scorer</code> y escuchar el evento <code>strengthChange.bs.strength</code>.</p>
+          <div class="nota theme-danger"><p>🔒 Es una <strong>orientación visual</strong>, no seguridad: “Password1!” puede salir bien parada y es pésima. La validación de verdad (longitud, contraseñas filtradas) se hace en el servidor.</p></div>
+        </section>
+
+        <section id="cuenta">
+          <h2 class="fs-3xl fw-bold">15. Cuenta atrás</h2>
+          <p>Una barra que se vacía comunica “tiempo que queda” (reservas, códigos de un solo uso, ofertas). El error clásico es restar 1 en cada <code>setInterval</code>: los navegadores frenan los temporizadores en pestañas ocultas y la cuenta se atrasa. Guarda la <strong>hora de fin</strong> y calcula la diferencia.</p>
+          <div class="demo resultado" data-abierto>
+            <p class="mb-2">Tu reserva caduca en <strong role="timer" id="cuentaNum">00:20</strong></p>
+            <div class="progress" id="cuentaBarra" role="progressbar" aria-label="Tiempo restante de la reserva" aria-valuenow="20" aria-valuemin="0" aria-valuemax="20" aria-valuetext="20 segundos">
+              <div class="progress-bar theme-success" style="width: 100%"></div>
+            </div>
+            <p class="visually-hidden" role="status" id="cuentaAviso"></p>
+            <button type="button" class="btn-outline theme-secondary btn-sm mt-3" id="cuentaIr">Empezar 20 segundos</button>
+          </div>
+          <pre class="bloque mt-5" data-js="jsCuenta"></pre>
+          <div class="nota theme-warning"><p>⚠️ <code>role="timer"</code> no anuncia cada segundo, y está bien. Avisa solo en los momentos clave. Si el tiempo limita una acción importante, ofrece ampliarlo.</p></div>
+        </section>
+
+        <section id="spinners">
+          <h2 class="fs-3xl fw-bold">16. Spinners</h2>
+          <p>El spinner dice “trabajando” sin prometer cuánto. Hay dos: <code>spinner-border</code> (anillo) y <code>spinner-grow</code> (latido). Miden <strong>1em</strong> y usan <code>currentColor</code>: se agrandan con <code>fs-*</code> y se colorean con <code>fg-*</code>. <code>spinner-sm</code> los reduce, y <code>spinner-rotate</code> hace girar cualquier elemento, por ejemplo un icono.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-6">
+              <div role="status"><span class="spinner-border" aria-hidden="true"></span><span class="visually-hidden">Cargando…</span></div>
+              <div role="status"><span class="spinner-border fs-4xl fg-primary" aria-hidden="true"></span><span class="visually-hidden">Cargando…</span></div>
+              <div role="status"><span class="spinner-grow fs-3xl fg-success" aria-hidden="true"></span><span class="visually-hidden">Cargando…</span></div>
+              <div role="status"><span class="spinner-border spinner-sm" aria-hidden="true"></span> Buscando vuelos…</div>
+              <div role="status"><i class="bi bi-arrow-repeat spinner-rotate d-inline-block fs-3xl" aria-hidden="true"></i> Sincronizando</div>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5"><p>💡 Con movimiento reducido, Bootstrap no detiene <code>spinner-border</code> ni <code>spinner-grow</code>: los hace más lentos (1,5 s), porque quietos parecerían colgados. <code>spinner-rotate</code> no cambia, así que si lo usas decide tú qué hacer. Acompáñalos de texto y, si pasan muchos segundos, cambia el mensaje y ofrece reintentar.</p></div>
+        </section>
+
+        <section id="skeletons">
+          <h2 class="fs-3xl fw-bold">17. Skeletons con placeholders</h2>
+          <p>Un skeleton es el <strong>boceto a lápiz</strong> de lo que va a aparecer. La espera parece más corta y la página no “salta” al llegar los datos, siempre que el boceto tenga un tamaño parecido al contenido real. <code>placeholder</code> crea el bloque; <code>placeholder-glow</code> (o <code>placeholder-pulse</code>) late y <code>placeholder-wave</code> barre un brillo. La animación se pone en el <strong>padre</strong>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="card" id="skelCard" aria-busy="true" style="max-width: 22rem">
+              <div class="card-body">
+                <div class="placeholder-glow" aria-hidden="true">
+                  <span class="placeholder w-100 mb-3" style="height: 8rem"></span>
+                  <span class="placeholder placeholder-lg w-75"></span>
+                  <span class="placeholder w-100"></span>
+                  <span class="placeholder w-50"></span>
+                </div>
+                <span class="visually-hidden">Cargando artículo…</span>
+              </div>
+            </div>
+            <button type="button" class="btn-outline theme-secondary btn-sm mt-3" id="skelBtn">Simular que llegan los datos</button>
+          </div>
+          <pre class="bloque mt-5" data-js="jsSkeleton"></pre>
+          <div class="nota theme-warning"><p>⚠️ Los bloques grises van con <code>aria-hidden="true"</code>: no dicen nada. Y no uses skeletons para guardar o enviar: ahí no hay contenido que adelantar.</p></div>
+        </section>
+
+        <section id="boton">
+          <h2 class="fs-3xl fw-bold">18. Botón con progreso</h2>
+          <p>El mejor sitio para el progreso es <strong>donde la persona está mirando</strong>: el botón que acaba de pulsar. Mientras trabaja, bloqueamos los clics repetidos con <code>aria-disabled="true"</code> (y lo comprobamos en JS). A diferencia de <code>disabled</code>, así el botón no pierde el foco del teclado.</p>
+          <div class="demo resultado" data-abierto data-css="boton">
+            <button type="button" class="btn-solid theme-inverse btn-progreso" id="btnDescarga">
+              <span class="icono" aria-hidden="true"><i class="bi bi-download"></i></span>
+              <span class="texto">Descargar informe</span>
+              <span class="relleno" aria-hidden="true"></span>
+            </button>
+            <p class="visually-hidden" role="status" id="descargaAviso"></p>
+          </div>
+          <pre class="bloque mt-5" data-js="jsBoton"></pre>
+          <div class="nota theme-info"><p>💡 Reserva un ancho mínimo (<code>min-width</code>) para que el botón no cambie de tamaño al cambiar el texto.</p></div>
+        </section>
+
+        <section id="movimiento">
+          <h2 class="fs-3xl fw-bold">19. Movimiento reducido</h2>
+          <p>Hay personas a las que las animaciones les provocan mareo o les impiden concentrarse. El sistema lo comunica con <code>prefers-reduced-motion</code>. Reducir movimiento <strong>no es quitar información</strong>: la barra sigue avanzando, pero sin deslizarse.</p>
+          <ul>
+            <li>Bootstrap ya apaga la transición de <code>.progress-bar</code>, las rayas animadas y los placeholders; los spinners van más lentos.</li>
+            <li>Lo que animes tú (con CSS o JS) es tu responsabilidad.</li>
+          </ul>
+          <pre class="bloque"><code>/* CSS */
+@media (prefers-reduced-motion: reduce) {
+  .barra-indeterminada .progress-bar { animation: none; }
+}
+
+// JavaScript: saltar directamente al final
+const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches
+if (reducir) pintar(1)</code></pre>
+          <div class="nota theme-warning">
+            <div class="form-field">
+              <div class="switch"><input type="checkbox" id="verAnim2" class="interruptor-movimiento" role="switch" switch></div>
+              <label for="verAnim2">Ver animaciones aunque tenga movimiento reducido</label>
+            </div>
+            <p class="fs-sm fg-2 mt-2 estado-movimiento"></p>
+            <p class="fs-sm">Para probarlo de verdad: Windows, Configuración → Accesibilidad → Efectos visuales → Efectos de animación. En DevTools: Rendering → Emulate prefers-reduced-motion.</p>
+          </div>
+        </section>
+
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">20. Accesibilidad: la lista de comprobación</h2>
+          <ul>
+            <li>✅ Todo <code>progressbar</code> tiene nombre (<code>aria-label</code> o <code>aria-labelledby</code>).</li>
+            <li>✅ <code>aria-valuenow</code> se actualiza junto con el dibujo; si es indeterminado, se omite.</li>
+            <li>✅ <code>aria-valuetext</code> cuando el porcentaje no es lo natural.</li>
+            <li>✅ Los cambios importantes (inicio, fin, error) se anuncian con <code>role="status"</code>. La región debe existir <strong>antes</strong> de escribir en ella.</li>
+            <li>✅ La zona que carga lleva <code>aria-busy="true"</code> y se pone a <code>false</code> al terminar.</li>
+            <li>✅ Nada depende solo del color.</li>
+            <li>✅ Un error no es una barra roja sin más: explica qué pasó y cómo reintentar.</li>
+          </ul>
+          <div class="nota theme-info"><p>💡 Un <code>progressbar</code> no se anuncia solo al cambiar. Si la persona necesita enterarse, díselo en la región de estado, con moderación.</p></div>
+        </section>
+
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio constructor</h2>
+          <p>Monta tu indicador y copia el HTML y el CSS.</p>
+          <div class="card mb-4">
+            <div class="card-body">
+              <div class="row g-4">
+                <div class="sm:col-6">
+                  <label class="form-label" for="labTipo">Tipo</label>
+                  <select class="form-control" id="labTipo">
+                    <option value="barra">Barra</option>
+                    <option value="anillo">Anillo (conic-gradient)</option>
+                    <option value="semi">Semicírculo (SVG)</option>
+                    <option value="spinner">Spinner</option>
+                  </select>
+                </div>
+                <div class="sm:col-6">
+                  <label class="form-label" for="labColor">Color</label>
+                  <select class="form-control" id="labColor">
+                    <option value="primary">primary</option>
+                    <option value="success">success</option>
+                    <option value="warning">warning</option>
+                    <option value="danger">danger</option>
+                    <option value="info">info</option>
+                    <option value="accent">accent</option>
+                  </select>
+                </div>
+                <div class="sm:col-6">
+                  <label class="form-label" for="labValor">Valor</label>
+                  <input type="range" class="w-100" id="labValor" min="0" max="100" value="60">
+                </div>
+                <div class="sm:col-6">
+                  <label class="form-label" for="labGrosor">Grosor</label>
+                  <input type="range" class="w-100" id="labGrosor" min="4" max="32" value="16">
+                </div>
+                <div class="sm:col-6">
+                  <label class="form-label" for="labNombre">¿De qué es el progreso?</label>
+                  <input type="text" class="form-control" id="labNombre" value="Subida del archivo">
+                </div>
+                <div class="sm:col-6 vstack gap-2">
+                  <label><input type="checkbox" id="labTexto" checked> Mostrar texto o porcentaje</label>
+                  <label><input type="checkbox" id="labRayas"> Rayas (solo barra)</label>
+                  <label><input type="checkbox" id="labAnimada"> Rayas en movimiento (solo barra)</label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="demo resultado" data-sin-codigo><div id="labVista"></div></div>
+          <div class="d-flex justify-content-between align-items-center my-3"><strong>HTML</strong><button type="button" class="btn-outline theme-secondary btn-sm" data-copiar="labHtml">Copiar HTML</button></div>
+          <pre class="bloque"><code id="labHtml"></code></pre>
+          <div class="d-flex justify-content-between align-items-center my-3"><strong>CSS</strong><button type="button" class="btn-outline theme-secondary btn-sm" data-copiar="labCss">Copiar CSS</button></div>
+          <pre class="bloque"><code id="labCss"></code></pre>
+          <style id="labEstilo"></style>
+        </section>
+
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+          <h3 class="fs-xl fw-bold mt-4">Tarjeta de almacenamiento</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="card" style="max-width: 24rem">
+              <div class="card-body">
+                <h4 class="fs-lg fw-bold"><i class="bi bi-cloud" aria-hidden="true"></i> Tu nube</h4>
+                <div class="progress" role="progressbar" aria-label="Espacio usado" aria-valuenow="14" aria-valuemin="0" aria-valuemax="15" aria-valuetext="14 de 15 gigas" style="--bs-progress-height: .6rem">
+                  <div class="progress-bar theme-danger" style="width: 93%"></div>
+                </div>
+                <p class="mt-2">14 de 15 GB. <strong>Casi lleno.</strong></p>
+                <a href="#recetas" class="btn-subtle theme-danger btn-sm">Liberar espacio</a>
+              </div>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-6">Lista de primeros pasos</h3>
+          <div class="demo resultado" data-abierto>
+            <p class="mb-1" id="onbTitulo">Configura tu cuenta: 2 de 3</p>
+            <div class="progress mb-3" role="progressbar" aria-labelledby="onbTitulo" aria-valuenow="2" aria-valuemin="0" aria-valuemax="3">
+              <div class="progress-bar theme-success" style="width: 66.6%"></div>
+            </div>
+            <ul class="list-group">
+              <li class="list-group-item"><i class="bi bi-check-circle-fill fg-success" aria-hidden="true"></i> Crear cuenta <span class="visually-hidden">(hecho)</span></li>
+              <li class="list-group-item"><i class="bi bi-check-circle-fill fg-success" aria-hidden="true"></i> Confirmar email <span class="visually-hidden">(hecho)</span></li>
+              <li class="list-group-item"><i class="bi bi-circle" aria-hidden="true"></i> Subir una foto <span class="visually-hidden">(pendiente)</span></li>
+            </ul>
+          </div>
+          <div class="nota theme-info mt-5"><p>💡 Empezar con algo ya hecho (“Crear cuenta ✓”) anima a terminar una lista.</p></div>
+        </section>
+
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Clase / atributo</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>progress</code> + <code>progress-bar</code></td><td>Carril y barra (<code>width</code> en la barra)</td></tr>
+                <tr><td><code>progress-stacked</code></td><td>Segmentos (<code>width</code> en cada <code>.progress</code>)</td></tr>
+                <tr><td><code>progress-bar-striped</code>, <code>progress-bar-animated</code></td><td>Rayas y movimiento</td></tr>
+                <tr><td><code>--bs-progress-height</code></td><td>Altura</td></tr>
+                <tr><td><code>theme-*</code> en la barra</td><td>Color</td></tr>
+                <tr><td><code>role="progressbar"</code>, <code>aria-value*</code></td><td>Semántica, en el carril</td></tr>
+                <tr><td><code>&lt;progress&gt;</code> / <code>&lt;meter&gt;</code></td><td>Tarea / medida</td></tr>
+                <tr><td><code>stepper</code>, <code>stepper-item</code>, <code>active</code></td><td>Pasos</td></tr>
+                <tr><td><code>stepper-horizontal</code>, <code>sm:stepper-horizontal</code>, <code>stepper-overflow</code></td><td>En fila / según contenedor / deslizable</td></tr>
+                <tr><td><code>spinner-border</code>, <code>spinner-grow</code>, <code>spinner-sm</code>, <code>spinner-rotate</code></td><td>Espera sin medida</td></tr>
+                <tr><td><code>placeholder</code> (<code>placeholder-xs</code>, <code>-sm</code>, <code>-lg</code>)</td><td>Bloque de skeleton</td></tr>
+                <tr><td><code>placeholder-glow</code>, <code>placeholder-pulse</code>, <code>placeholder-wave</code></td><td>Animación, en el padre</td></tr>
+                <tr><td><code>data-bs-strength</code>, <code>strength</code>, <code>strength-bar</code>, <code>strength-text</code></td><td>Fortaleza de contraseña</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details><summary>1. No sabes cuánto tardará el servidor. ¿Qué pones?</summary><p>Un indicador indeterminado (spinner o barra de barrido), sin <code>aria-valuenow</code>. Nunca un porcentaje inventado.</p></details>
+            <details><summary>2. En <code>progress-stacked</code>, ¿dónde va el ancho?</summary><p>En cada <code>.progress</code>, no en su <code>.progress-bar</code>.</p></details>
+            <details><summary>3. El espacio usado de un disco, ¿<code>progress</code> o <code>meter</code>?</summary><p><code>meter</code>: es una medida en un rango, no una tarea que avanza.</p></details>
+            <details><summary>4. ¿Por qué <code>scaleX</code> en vez de <code>width</code> al animar mucho?</summary><p>Porque no obliga a recalcular la maquetación en cada fotograma.</p></details>
+            <details><summary>5. Tu <code>sm:stepper-horizontal</code> no se pone en horizontal. ¿Por qué?</summary><p>Es una container query: necesita un padre contenedor (<code>contains-inline</code>) de al menos 576px.</p></details>
+            <details><summary>6. ¿Por qué no restar 1 por segundo en una cuenta atrás?</summary><p>Los temporizadores se frenan en segundo plano. Calcula con la hora de fin.</p></details>
+          </div>
+        </section>
+
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: un asistente de “Publicar anuncio”</h2>
+              <ul>
+                <li>Un stepper de 3 pasos (Datos, Fotos, Publicar) que sea vertical en móvil.</li>
+                <li>En “Fotos”, una subida simulada con barra, porcentaje, cancelar y mensaje en <code>role="status"</code>.</li>
+                <li>Mientras “carga” la vista previa, un skeleton con <code>aria-busy</code>.</li>
+                <li>El botón “Publicar” muestra spinner y no admite doble clic.</li>
+                <li>Pruébalo con teclado, en modo oscuro, a 375 px y con movimiento reducido.</li>
+              </ul>
+              <p class="mb-0">Pista: reutiliza la función <code>animar</code> de la sección 7.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-alertas.html" class="btn-outline theme-secondary">← Lección 29: Alertas</a>
+            <a href="leccion-breadcrumbs.html" class="btn-solid theme-inverse">Lección 31: Migas de pan →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+
+  <script>
+    // Maquinaria de la lección: interruptor de movimiento (no la copies a tu web).
+    (() => {
+      const CLAVE = 'curso-ver-animaciones'
+      const original = window.matchMedia.bind(window)
+      const sistema = original('(prefers-reduced-motion: reduce)')
+      let forzar = false
+      try { forzar = localStorage.getItem(CLAVE) === '1' } catch {}
+
+      window.matchMedia = consulta => {
+        if (forzar && /prefers-reduced-motion\s*:\s*reduce/.test(consulta)) return { matches: false }
+        return original(consulta)
+      }
+
+      // Reescribe las reglas @media (prefers-reduced-motion) de las hojas legibles
+      const textos = new WeakMap()
+      function reescribir (reglas) {
+        for (const regla of reglas) {
+          if (regla instanceof CSSMediaRule) {
+            if (!textos.has(regla)) textos.set(regla, regla.media.mediaText)
+            const texto = textos.get(regla)
+            if (texto.includes('prefers-reduced-motion')) {
+              regla.media.mediaText = forzar
+                ? texto.replace(/\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/g, '(max-width: 0px)')
+                       .replace(/\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)/g, '(min-width: 0px)')
+                : texto
+            }
+          }
+          if (regla.cssRules) reescribir(regla.cssRules)
+        }
+      }
+      function aplicar () {
+        for (const hoja of document.styleSheets) {
+          try { reescribir(hoja.cssRules) } catch {}
+        }
+        document.querySelectorAll('.interruptor-movimiento').forEach(i => { i.checked = forzar })
+        const texto = !sistema.matches
+          ? '✅ Tu sistema no pide reducir movimiento: ya ves las animaciones.'
+          : forzar
+            ? '🎬 Estás viendo las animaciones aunque tu sistema pide reducirlas.'
+            : '🧘 Tu sistema pide reducir movimiento: los efectos están quietos o saltan al final.'
+        document.querySelectorAll('.estado-movimiento').forEach(p => { p.textContent = texto })
+      }
+      document.querySelectorAll('.interruptor-movimiento').forEach(i => i.addEventListener('change', () => {
+        forzar = i.checked
+        try { localStorage.setItem(CLAVE, forzar ? '1' : '0') } catch {}
+        aplicar()
+      }))
+      aplicar()
+      window.addEventListener('load', aplicar)
+    })()
+  </script>
+
+  <script id="jsAnimar">
+    // Llama a pintar(t) con t de 0 a 1 durante "duracion" milisegundos
+    function animar (duracion, pintar) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return pintar(1)
+      const inicio = performance.now()
+      function paso (ahora) {
+        const t = Math.min(Math.max((ahora - inicio) / duracion, 0), 1)
+        pintar(t)
+        if (t < 1) requestAnimationFrame(paso)
+      }
+      requestAnimationFrame(paso)
+    }
+
+    const barraGpu = document.getElementById('barraGpu')
+    document.getElementById('btnGpu').addEventListener('click', () => {
+      animar(2000, t => {
+        const pct = Math.round(t * 100)
+        barraGpu.style.setProperty('--p', t)
+        barraGpu.setAttribute('aria-valuenow', pct)
+        document.getElementById('salidaGpu').textContent = pct + ' %'
+      })
+    })
+  </script>
+
+  <script id="jsSubida">
+    const subBarra = document.getElementById('subBarra')
+    const subIr = document.getElementById('subIr')
+    const subNo = document.getElementById('subNo')
+    let subReloj
+
+    function pintarSubida (pct) {
+      subBarra.setAttribute('aria-valuenow', pct)
+      subBarra.firstElementChild.style.width = pct + '%'
+      document.getElementById('subPct').textContent = pct + ' %'
+    }
+    function terminarSubida (mensaje) {
+      clearInterval(subReloj)
+      subBarra.firstElementChild.classList.remove('progress-bar-striped', 'progress-bar-animated')
+      document.getElementById('subEstado').textContent = mensaje
+      subIr.disabled = false
+      subNo.disabled = true
+      subIr.focus()
+    }
+    subIr.addEventListener('click', () => {
+      let pct = 0
+      pintarSubida(0)
+      subBarra.firstElementChild.className = 'progress-bar progress-bar-striped progress-bar-animated'
+      document.getElementById('subEstado').textContent = 'Subiendo…'
+      subIr.disabled = true
+      subNo.disabled = false
+      subNo.focus()
+      subReloj = setInterval(() => {
+        pct = Math.min(pct + Math.ceil(Math.random() * 8), 100)
+        pintarSubida(pct)
+        if (pct === 100) {
+          subBarra.firstElementChild.classList.add('theme-success')
+          terminarSubida('✅ Archivo subido correctamente.')
+        }
+      }, 300)
+    })
+    subNo.addEventListener('click', () => {
+      pintarSubida(0)
+      terminarSubida('Subida cancelada.')
+    })
+  </script>
+
+  <script id="jsLectura">
+    const cajaLectura = document.getElementById('cajaLectura')
+    cajaLectura.addEventListener('scroll', () => {
+      const maximo = cajaLectura.scrollHeight - cajaLectura.clientHeight
+      const avance = maximo > 0 ? cajaLectura.scrollTop / maximo : 0
+      cajaLectura.querySelector('.linea').style.transform = `scaleX(${avance})`
+    }, { passive: true })
+
+    // Para la página entera:
+    addEventListener('scroll', () => {
+      const raiz = document.documentElement
+      const maximo = raiz.scrollHeight - raiz.clientHeight
+      document.getElementById('barraLeccion').style.transform = `scaleX(${maximo > 0 ? raiz.scrollTop / maximo : 0})`
+    }, { passive: true })
+  </script>
+
+  <script id="jsContador">
+    const formato = new Intl.NumberFormat('es-ES', { useGrouping: 'always', maximumFractionDigits: 0 })
+    const cifras = document.querySelectorAll('[data-contar]')
+
+    function contar (el) {
+      const meta = +el.dataset.contar
+      animar(1500, t => {
+        const suave = 1 - (1 - t) ** 3      // ease-out
+        el.textContent = formato.format(meta * suave)
+      })
+    }
+    const vigia = new IntersectionObserver(entradas => {
+      for (const e of entradas) {
+        if (e.isIntersecting) { contar(e.target); vigia.unobserve(e.target) }
+      }
+    })
+    cifras.forEach(el => vigia.observe(el))
+    document.getElementById('btnContar').addEventListener('click', () => cifras.forEach(contar))
+  </script>
+
+  <script id="jsPasos">
+    const pasos = [...document.querySelectorAll('#pasos .stepper-item')]
+    let actual = 1                       // se cuenta desde 0
+    function irAlPaso (n) {
+      actual = Math.min(Math.max(n, 0), pasos.length - 1)
+      pasos.forEach((li, i) => {
+        li.classList.toggle('active', i <= actual)
+        if (i === actual) li.setAttribute('aria-current', 'step')
+        else li.removeAttribute('aria-current')
+      })
+      document.getElementById('pasoTexto').textContent =
+        `Paso ${actual + 1} de ${pasos.length}: ${pasos[actual].textContent}`
+    }
+    document.getElementById('pasoAtras').addEventListener('click', () => irAlPaso(actual - 1))
+    document.getElementById('pasoSig').addEventListener('click', () => irAlPaso(actual + 1))
+  </script>
+
+  <script id="jsMeta">
+    let recaudado = 6800
+    const objetivo = 10000
+    const euros = n => new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(n) + ' €'
+    document.getElementById('metaDonar').addEventListener('click', () => {
+      recaudado += 500
+      const barra = document.getElementById('metaBarra')
+      barra.firstElementChild.style.width = Math.min(recaudado / objetivo * 100, 100) + '%'
+      barra.setAttribute('aria-valuenow', Math.min(recaudado, objetivo))
+      barra.setAttribute('aria-valuetext', `${recaudado} de ${objetivo} euros`)
+      document.getElementById('metaCifra').textContent = euros(recaudado)
+      document.getElementById('metaResto').textContent = recaudado < objetivo
+        ? `Faltan ${euros(objetivo - recaudado)}.`
+        : `🎉 ¡Objetivo conseguido! Extra: ${euros(recaudado - objetivo)}.`
+    })
+  </script>
+
+  <script id="jsCuenta">
+    const TOTAL = 20
+    let reloj
+    document.getElementById('cuentaIr').addEventListener('click', () => {
+      clearInterval(reloj)
+      const fin = Date.now() + TOTAL * 1000
+      const barra = document.getElementById('cuentaBarra')
+      const aviso = document.getElementById('cuentaAviso')
+      aviso.textContent = `Cuenta atrás de ${TOTAL} segundos iniciada`
+      function tic () {
+        const s = Math.max(Math.ceil((fin - Date.now()) / 1000), 0)
+        document.getElementById('cuentaNum').textContent = '00:' + String(s).padStart(2, '0')
+        barra.setAttribute('aria-valuenow', s)
+        barra.setAttribute('aria-valuetext', s + ' segundos')
+        barra.firstElementChild.style.width = (s / TOTAL * 100) + '%'
+        barra.firstElementChild.className = 'progress-bar ' + (s > 10 ? 'theme-success' : s > 5 ? 'theme-warning' : 'theme-danger')
+        if (s === 5) aviso.textContent = 'Quedan 5 segundos'
+        if (s === 0) { clearInterval(reloj); aviso.textContent = 'La reserva ha caducado' }
+      }
+      tic()
+      reloj = setInterval(tic, 250)
+    })
+  </script>
+
+  <script id="jsSkeleton">
+    const tarjeta = document.getElementById('skelCard')
+    const boceto = tarjeta.innerHTML
+    document.getElementById('skelBtn').addEventListener('click', e => {
+      const cargando = tarjeta.getAttribute('aria-busy') === 'true'
+      tarjeta.setAttribute('aria-busy', !cargando)
+      tarjeta.innerHTML = cargando
+        ? `<div class="card-body">
+             <img src="https://picsum.photos/seed/bosque/600/400" class="w-100 object-fit-cover mb-3" style="height: 8rem" alt="Fotografía del artículo">
+             <h3 class="fs-xl fw-bold">Paseos por el bosque</h3>
+             <p class="mb-0">Cinco rutas fáciles para el fin de semana.</p>
+           </div>`
+        : boceto
+      e.target.textContent = cargando ? 'Volver al skeleton' : 'Simular que llegan los datos'
+    })
+  </script>
+
+  <script id="jsBoton">
+    const boton = document.getElementById('btnDescarga')
+    boton.addEventListener('click', () => {
+      if (boton.getAttribute('aria-disabled') === 'true') return
+      const texto = boton.querySelector('.texto')
+      const icono = boton.querySelector('.icono')
+      const relleno = boton.querySelector('.relleno')
+      const aviso = document.getElementById('descargaAviso')
+      boton.setAttribute('aria-disabled', 'true')
+      icono.innerHTML = '<span class="spinner-border spinner-sm"></span>'
+      aviso.textContent = 'Descargando informe'
+      let pct = 0
+      const intervalo = setInterval(() => {
+        pct += 5
+        relleno.style.transform = `scaleX(${pct / 100})`
+        texto.textContent = `Descargando ${pct} %`
+        if (pct < 100) return
+        clearInterval(intervalo)
+        icono.innerHTML = '<i class="bi bi-check-lg"></i>'
+        texto.textContent = 'Descargado'
+        aviso.textContent = 'Informe descargado'
+        setTimeout(() => {
+          icono.innerHTML = '<i class="bi bi-download"></i>'
+          texto.textContent = 'Descargar informe'
+          relleno.style.transform = 'scaleX(0)'
+          boton.removeAttribute('aria-disabled')
+        }, 2000)
+      }, 150)
+    })
+  </script>
+
+  <script>
+    // Muestra en la página el código JavaScript real de cada ejemplo
+    document.querySelectorAll('pre[data-js]').forEach(pre => {
+      pre.textContent = limpiarIndentacion(document.getElementById(pre.dataset.js).textContent)
+    })
+
+    // Anillo con control deslizante
+    document.getElementById('anilloRango').addEventListener('input', e => {
+      const anillo = document.getElementById('anillo')
+      anillo.style.setProperty('--valor', e.target.value)
+      anillo.setAttribute('aria-valuenow', e.target.value)
+      anillo.firstElementChild.textContent = e.target.value + ' %'
+    })
+
+    // ---- Laboratorio ----
+    const $ = id => document.getElementById(id)
+    const escapar = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+
+    function pintarLab () {
+      const tipo = $('labTipo').value
+      const color = $('labColor').value
+      const v = +$('labValor').value
+      const g = +$('labGrosor').value
+      const nombre = escapar($('labNombre').value.trim() || 'Progreso')
+      const texto = $('labTexto').checked
+      const aria = `role="progressbar" aria-label="${nombre}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"`
+      const fondo = `var(--bs-${color}-bg)`
+      let marcado = ''
+      let css = '/* No hace falta CSS propio: todo es Bootstrap */'
+
+      if (tipo === 'barra') {
+        const clases = ['progress-bar', 'theme-' + color]
+        if ($('labRayas').checked || $('labAnimada').checked) clases.push('progress-bar-striped')
+        if ($('labAnimada').checked) clases.push('progress-bar-animated')
+        marcado = `<div class="w-100">\n` +
+          (texto ? `  <div class="text-end">${v} %</div>\n` : '') +
+          `  <div class="progress" ${aria} style="--bs-progress-height: ${g}px">\n` +
+          `    <div class="${clases.join(' ')}" style="width: ${v}%"></div>\n  </div>\n</div>`
+      } else if (tipo === 'anillo') {
+        marcado = `<div class="mi-anillo" ${aria}>\n  <span class="fs-2xl fw-bold">${texto ? v + ' %' : ''}</span>\n</div>`
+        css = `.mi-anillo {\n  width: 9rem;\n  aspect-ratio: 1;\n  border-radius: 50%;\n  display: grid;\n  place-items: center;\n  background:\n    radial-gradient(closest-side, var(--bs-bg-body) calc(100% - ${g}px - 1px), transparent calc(100% - ${g}px)),\n    conic-gradient(${fondo} ${v}%, var(--bs-bg-2) 0);\n}`
+      } else if (tipo === 'semi') {
+        marcado = `<svg class="mi-semi" viewBox="0 0 140 95" role="img" aria-label="${nombre}: ${v} por ciento">\n` +
+          `  <path class="pista" d="M20 75 A50 50 0 0 1 120 75"/>\n` +
+          `  <path class="arco" d="M20 75 A50 50 0 0 1 120 75" pathLength="100"/>\n` +
+          (texto ? `  <text x="70" y="74" text-anchor="middle">${v} %</text>\n` : '') + `</svg>`
+        css = `.mi-semi { width: 14rem; }\n.mi-semi path { fill: none; stroke-width: ${g}; }\n.mi-semi .pista { stroke: var(--bs-bg-2); }\n.mi-semi .arco {\n  stroke: ${fondo};\n  stroke-dasharray: 100;\n  stroke-dashoffset: ${100 - v};\n}\n.mi-semi text { fill: currentcolor; font-size: 20px; font-weight: 700; }`
+      } else {
+        marcado = `<div role="status">\n  <span class="spinner-border mi-spinner" aria-hidden="true"></span>\n  <span${texto ? '' : ' class="visually-hidden"'}>${nombre}…</span>\n</div>`
+        css = `.mi-spinner {\n  --bs-spinner-width: 4rem;\n  --bs-spinner-height: 4rem;\n  --bs-spinner-border-width: ${Math.max(g / 2, 2)}px;\n  color: ${fondo};\n}`
+      }
+
+      $('labEstilo').textContent = css
+      $('labVista').innerHTML = marcado
+      $('labHtml').textContent = marcado
+      $('labCss').textContent = css
+    }
+    ;['labTipo', 'labColor', 'labValor', 'labGrosor', 'labNombre', 'labTexto', 'labRayas', 'labAnimada']
+      .forEach(id => $(id).addEventListener('input', pintarLab))
+    pintarLab()
+
+    document.querySelectorAll('[data-copiar]').forEach(b => b.addEventListener('click', async () => {
+      const antes = b.textContent
+      try {
+        await navigator.clipboard.writeText($(b.dataset.copiar).textContent)
+        b.textContent = '✅ Copiado'
+      } catch {
+        b.textContent = 'Copia a mano'
+      }
+      setTimeout(() => { b.textContent = antes }, 1500)
+    }))
+  </script>
+</body>
+</html>

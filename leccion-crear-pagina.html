@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 41 · Crea una web completa con Bootstrap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="marca">
+    .marca-espiga {
+      --bs-primary-bg: oklch(45% 0.11 50);
+      --bs-primary-fg: light-dark(oklch(45% 0.11 50), oklch(80% 0.1 70));
+      --bs-primary-bg-subtle: light-dark(oklch(95% 0.03 75), oklch(28% 0.05 55));
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom" aria-label="Campus">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar tema claro u oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-accent mb-4">Lección 41 · Experto</span>
+      <h1 class="fs-5xl fw-bold lh-1">Crea una web completa con Bootstrap 🏗️</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">De una carpeta vacía a una web publicada: planificar, bocetar, construir, adaptar, posicionar y subir.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)" aria-label="Índice de la lección">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">0. El plan de obra</a>
+          <a href="#planificar">1. Planificar</a>
+          <a href="#boceto">2. Boceto</a>
+          <a href="#carpeta">3. La carpeta</a>
+          <a href="#esqueleto">4. El esqueleto</a>
+          <a href="#marca">5. Tu marca</a>
+          <a href="#cabecera">6. Navbar</a>
+          <a href="#hero">7. Hero</a>
+          <a href="#servicios">8. Servicios</a>
+          <a href="#galeria">9. Galería</a>
+          <a href="#faq">10. Preguntas</a>
+          <a href="#contacto">11. Contacto</a>
+          <a href="#pie">12. Pie y JavaScript</a>
+          <a href="#adaptar">13. Adaptar y revisar</a>
+          <a href="#seo">14. SEO</a>
+          <a href="#rendimiento">15. Rendimiento</a>
+          <a href="#publicar">16. Publicar</a>
+          <a href="#probador">🧪 Montador</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">0. El plan de obra</h2>
+          <p>Hasta ahora has aprendido a fabricar ladrillos: botones, rejillas, tarjetas, formularios. Hoy levantamos <strong>la casa entera</strong>. Y nadie construye una casa empezando por elegir las cortinas: primero se decide para quién es, se dibuja un plano, se pone la estructura y al final se decora.</p>
+          <p>Vamos a construir la web de <strong>La Espiga</strong>, una panadería inventada. La tienes terminada para abrirla, trastear y comparar:</p>
+          <p><a class="btn-solid theme-inverse" href="proyectos/web-base/index.html">🥖 Abrir la web terminada</a></p>
+          <div class="nota theme-info">
+            <p>Esta misma web es la que convertirás en <a href="leccion-wordpress.html">tema de WordPress</a> (Lección 42) y después en plantilla de Joomla. Por eso su HTML está partido con comentarios en tres zonas: <strong>cabecera</strong>, <strong>contenido</strong> y <strong>pie</strong>.</p>
+          </div>
+        </section>
+
+        <section id="planificar">
+          <h2 class="fs-3xl fw-bold">1. Planificar: para quién y para qué</h2>
+          <p><strong>El porqué:</strong> si no sabes qué quieres que haga el visitante, acabarás con una página bonita que no sirve para nada. Antes de escribir código, contesta en un papel:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Pregunta</th><th>La Espiga</th><th>Qué decide en la web</th></tr></thead>
+              <tbody>
+                <tr><td>¿Quién la visita?</td><td>Gente del barrio, con el móvil</td><td>Diseñar primero para móvil</td></tr>
+                <tr><td>¿Qué busca?</td><td>Qué venden, horario, dónde está</td><td>Servicios y contacto bien visibles</td></tr>
+                <tr><td>¿Qué quiero que haga?</td><td>Encargar una tarta</td><td>Un botón principal: «Hacer un encargo»</td></tr>
+                <tr><td>¿Qué material tengo?</td><td>Fotos, textos, dirección</td><td>Qué secciones puedo llenar de verdad</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Error típico:</strong> maquetar con «Lorem ipsum» y dejar los textos para el final. Los textos reales cambian el diseño: un título de tres líneas no se comporta como uno de tres palabras.</p>
+          </div>
+        </section>
+
+        <section id="boceto">
+          <h2 class="fs-3xl fw-bold">2. Boceto: dibuja cajas, no colores</h2>
+          <p>Un boceto (<em>wireframe</em>) son rectángulos en un papel. Sirve para equivocarte barato: borrar un dibujo cuesta segundos; rehacer HTML, una tarde. Dibuja <strong>primero la columna del móvil</strong> y después decide qué se pone en paralelo en pantallas grandes.</p>
+          <div class="demo resultado" data-abierto data-sin-codigo>
+            <div class="row g-4">
+              <div class="sm:col-4">
+                <p class="fw-bold">Móvil</p>
+                <div class="vstack gap-2 caja-grid">
+                  <div>Logo + ☰</div><div>Título</div><div>Botones</div><div>Foto</div><div>Card</div><div>Card</div><div>Card</div><div>Fotos de 2 en 2</div><div>FAQ</div><div>Contacto</div><div>Pie</div>
+                </div>
+              </div>
+              <div class="sm:col-8">
+                <p class="fw-bold">Escritorio</p>
+                <div class="vstack gap-2 caja-grid">
+                  <div>Logo · menú en línea</div>
+                  <div class="row g-2"><div class="col-6">Título + botones</div><div class="col-6">Foto</div></div>
+                  <div class="row g-2"><div class="col-4">Card</div><div class="col-4">Card</div><div class="col-4">Card</div></div>
+                  <div>Galería de 3 en 3</div>
+                  <div>FAQ (centrada, estrecha)</div>
+                  <div class="row g-2"><div class="col-5">Datos</div><div class="col-7">Formulario</div></div>
+                  <div>Pie</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-4">Fíjate en que cada «fila partida» del boceto de escritorio será un <code>row</code> con columnas <code>md:col-*</code> o <code>lg:col-*</code>. El boceto ya es casi el código.</p>
+        </section>
+
+        <section id="carpeta">
+          <h2 class="fs-3xl fw-bold">3. De la carpeta vacía</h2>
+          <p>Crea una carpeta y ábrela en tu editor (VS Code, por ejemplo). Esta es la estructura:</p>
+<pre class="bloque"><code>web-base/
+├── index.html      ← la estructura (el qué)
+├── css/
+│   └── estilos.css ← tu marca (el cómo se ve)
+└── js/
+    └── main.js     ← el comportamiento propio</code></pre>
+          <p><strong>¿Por qué separar?</strong> Porque cada archivo tiene un único motivo para cambiar, el navegador puede guardar en caché el CSS y el JS, y al pasar a WordPress o Joomla esos dos archivos se copian casi sin tocar.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ Nombres en minúsculas, sin espacios ni tildes. Tu ordenador con Windows perdona <code>Foto.JPG</code> frente a <code>foto.jpg</code>; la mayoría de servidores (Linux) no.</p>
+          </div>
+        </section>
+
+        <section id="esqueleto">
+          <h2 class="fs-3xl fw-bold">4. El esqueleto HTML</h2>
+<pre class="bloque"><code>&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;La Espiga · Panadería artesana de masa madre&lt;/title&gt;
+  &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous"&gt;
+  &lt;link href="css/estilos.css" rel="stylesheet"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;a class="visually-hidden-focusable btn-solid theme-inverse m-2" href="#contenido"&gt;Saltar al contenido&lt;/a&gt;
+
+  &lt;!-- CABECERA --&gt;
+  &lt;header&gt;…&lt;/header&gt;
+
+  &lt;!-- CONTENIDO --&gt;
+  &lt;main id="contenido"&gt;…&lt;/main&gt;
+
+  &lt;!-- PIE --&gt;
+  &lt;footer&gt;…&lt;/footer&gt;
+
+  &lt;script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"&gt;&lt;/script&gt;
+  &lt;script type="module" src="js/main.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+          <ul>
+            <li><code>lang="es"</code>: los lectores de pantalla pronuncian bien y el traductor sabe qué idioma es.</li>
+            <li><code>viewport</code>: sin esta línea el móvil finge ser un monitor y todo se ve diminuto.</li>
+            <li>Tu CSS va <strong>después</strong> del de Bootstrap.</li>
+            <li><code>type="module"</code> es obligatorio: el bundle de v6 es un módulo ES. Sin él verás un error en la consola y el menú no abrirá.</li>
+            <li><code>header</code>, <code>main</code>, <code>footer</code> y <code>section</code> dan significado: ayudan a la accesibilidad, al buscador y a ti dentro de seis meses.</li>
+          </ul>
+        </section>
+
+        <section id="marca">
+          <h2 class="fs-3xl fw-bold">5. Tu marca: cambiar el color primario</h2>
+          <p>Si no tocas nada, tu web parecerá «otra web de Bootstrap». En v6 basta con redefinir variables CSS: todo lo que lleve <code>theme-primary</code> las lee. En la web-base se redefinen en <code>:root</code>; aquí las encierro en <code>.marca-espiga</code> para no teñir la lección.</p>
+          <div class="demo resultado" data-abierto data-css="marca">
+            <div class="marca-espiga d-flex flex-wrap align-items-center gap-3">
+              <button type="button" class="btn-solid theme-primary">Hacer un encargo</button>
+              <button type="button" class="btn-outline theme-primary">Ver el pan</button>
+              <span class="badge badge-subtle theme-primary">Horneado hoy</span>
+            </div>
+          </div>
+          <div class="nota theme-success mt-4">
+            <p>✅ Elegimos un marrón oscuro (45 % de luminosidad) para que el texto blanco se lea bien. El azul por defecto con texto blanco no llega al contraste AA. Comprueba siempre tu color con un medidor de contraste.</p>
+          </div>
+        </section>
+
+        <section id="cabecera">
+          <h2 class="fs-3xl fw-bold">6. Cabecera con navbar adaptable</h2>
+          <p>En v6 el menú móvil es un <strong>drawer</strong> hecho con <code>&lt;dialog&gt;</code> nativo. La gracia: <strong>los enlaces se escriben una sola vez</strong>. En ancho, <code>lg:navbar-expand</code> convierte ese panel en un menú en línea.</p>
+          <div class="demo resultado" data-abierto>
+            <nav class="navbar lg:navbar-expand border-bottom" aria-label="Ejemplo de menú">
+              <div class="container-fluid gap-2">
+                <a class="navbar-brand fw-bold" href="#cabecera">🥖 La Espiga</a>
+                <dialog class="drawer drawer-end" id="demoMenu" aria-label="Menú">
+                  <div class="drawer-header">
+                    <h2 class="drawer-title fs-lg">Menú</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                  </div>
+                  <div class="drawer-body">
+                    <ul class="nav navbar-nav ms-auto">
+                      <li class="nav-item"><a class="nav-link" href="#cabecera">Servicios</a></li>
+                      <li class="nav-item"><a class="nav-link" href="#cabecera">Galería</a></li>
+                      <li class="nav-item"><a class="nav-link" href="#cabecera">Contacto</a></li>
+                    </ul>
+                  </div>
+                </dialog>
+                <button class="btn-icon navbar-toggler ms-auto" type="button" data-bs-toggle="drawer" data-bs-target="#demoMenu" aria-controls="demoMenu" aria-label="Abrir menú">
+                  <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                </button>
+              </div>
+            </nav>
+          </div>
+          <p class="mt-4">¿Ves la hamburguesa aunque estés en un ordenador? No es un fallo: la navbar de v6 mide <strong>su propio ancho</strong> (container query), y esta caja es estrecha. En la web-base ocupa toda la pantalla.</p>
+          <p>Para que se quede pegada arriba, en la web-base envuelve la navbar un <code>&lt;header class="sticky-top border-bottom"&gt;</code> con fondo propio (si no, el contenido se vería por detrás).</p>
+        </section>
+
+        <section id="hero">
+          <h2 class="fs-3xl fw-bold">7. El hero: los primeros cinco segundos</h2>
+          <p>Debe contestar de un vistazo: qué es, por qué me interesa y qué hago ahora. <strong>Un</strong> título, una frase y un botón protagonista (el segundo, más discreto con <code>btn-outline</code>).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-5 align-items-center">
+              <div class="md:col-6">
+                <p class="badge badge-subtle theme-primary mb-3">Horneado cada mañana</p>
+                <p class="fs-4xl fw-bold lh-1 mb-3">Pan de verdad, sin prisas</p>
+                <p class="fs-lg fg-2">Masa madre propia y 24 horas de reposo.</p>
+                <div class="d-flex flex-wrap gap-3">
+                  <a class="btn-solid theme-inverse" href="#hero">Hacer un encargo</a>
+                  <a class="btn-outline theme-secondary" href="#hero">Qué hacemos</a>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <img class="img-fluid rounded-7 shadow-lg" src="https://picsum.photos/seed/panaderia/800/600" width="800" height="600" alt="Hogazas recién horneadas">
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ En tu web ese título es un <code>&lt;h1&gt;</code> (solo uno por página). Aquí uso un párrafo grande porque la lección ya tiene el suyo. Y la foto del hero <strong>nunca</strong> lleva <code>loading="lazy"</code>: es lo primero que se ve.</p>
+          </div>
+        </section>
+
+        <section id="servicios">
+          <h2 class="fs-3xl fw-bold">8. Servicios en tarjetas</h2>
+          <p>Tres cosas del mismo nivel piden tres cajas iguales. <code>md:col-4</code> las pone en fila desde 768 px y en columna por debajo; <code>h-100</code> iguala alturas aunque un texto sea más largo.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-4">
+                <article class="card h-100">
+                  <div class="card-body">
+                    <p class="fs-4xl mb-2" aria-hidden="true">🍞</p>
+                    <h3 class="fs-xl fw-bold">Pan</h3>
+                    <p class="fg-2 mb-0">Trigo, centeno y espelta.</p>
+                  </div>
+                </article>
+              </div>
+              <div class="md:col-4">
+                <article class="card h-100">
+                  <div class="card-body">
+                    <p class="fs-4xl mb-2" aria-hidden="true">🥐</p>
+                    <h3 class="fs-xl fw-bold">Bollería</h3>
+                    <p class="fg-2 mb-0">Cruasanes de mantequilla y ensaimadas, hechos a mano cada mañana.</p>
+                  </div>
+                </article>
+              </div>
+              <div class="md:col-4">
+                <article class="card h-100">
+                  <div class="card-body">
+                    <p class="fs-4xl mb-2" aria-hidden="true">🎂</p>
+                    <h3 class="fs-xl fw-bold">Tartas</h3>
+                    <p class="fg-2 mb-0">Por encargo.</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+          <p class="mt-4">En v6 no existen <code>card-title</code> ni <code>card-text</code>: se usan etiquetas normales con utilidades. El emoji lleva <code>aria-hidden="true"</code> porque es decoración.</p>
+        </section>
+
+        <section id="galeria">
+          <h2 class="fs-3xl fw-bold">9. Galería que no baila</h2>
+          <p>Las fotos de un negocio nunca miden lo mismo. <code>ratio-4x3</code> más <code>object-fit-cover</code> recorta todas al mismo formato sin deformarlas.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-3">
+              <div class="col-6 md:col-4"><img class="w-100 ratio-4x3 object-fit-cover rounded-5" src="https://picsum.photos/seed/pan1/600/450" width="600" height="450" loading="lazy" alt="Hogaza de trigo"></div>
+              <div class="col-6 md:col-4"><img class="w-100 ratio-4x3 object-fit-cover rounded-5" src="https://picsum.photos/seed/pan2/600/450" width="600" height="450" loading="lazy" alt="Cruasanes"></div>
+              <div class="col-6 md:col-4"><img class="w-100 ratio-4x3 object-fit-cover rounded-5" src="https://picsum.photos/seed/pan3/600/450" width="600" height="450" loading="lazy" alt="El obrador"></div>
+            </div>
+          </div>
+          <ul class="mt-4">
+            <li><code>width</code> y <code>height</code> reservan el hueco antes de que llegue la foto: la página no «salta».</li>
+            <li><code>loading="lazy"</code> retrasa las que aún no se ven.</li>
+            <li><code>alt</code> describe lo que aporta la foto. Si es puro adorno, <code>alt=""</code>.</li>
+          </ul>
+        </section>
+
+        <section id="faq">
+          <h2 class="fs-3xl fw-bold">10. Preguntas frecuentes sin JavaScript</h2>
+          <p>Cada pregunta frecuente bien contestada es una llamada que no tienes que atender. El acordeón de v6 es <code>&lt;details&gt;</code> nativo; al compartir <code>name</code>, abrir una cierra las demás.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="accordion">
+              <details class="accordion-item" name="faqDemo" open>
+                <summary class="accordion-header">¿Hacéis pan sin gluten?</summary>
+                <div class="accordion-body">No: no podemos garantizar que no haya contaminación.</div>
+              </details>
+              <details class="accordion-item" name="faqDemo">
+                <summary class="accordion-header">¿Cómo encargo una tarta?</summary>
+                <div class="accordion-body">Con el formulario o por teléfono, 48 horas antes.</div>
+              </details>
+            </div>
+          </div>
+          <p class="mt-4">En la web va centrado en <code>lg:col-8</code> (con <code>row justify-content-center</code>): las líneas de texto muy anchas cansan.</p>
+        </section>
+
+        <section id="contacto">
+          <h2 class="fs-3xl fw-bold">11. Contacto (con honestidad: no envía nada)</h2>
+          <p>Los datos en un <code>&lt;address&gt;</code>, con enlaces <code>tel:</code> y <code>mailto:</code> para llamar con un toque. El formulario usa <code>form-field</code> y <code>data-bs-validate</code> + <code>novalidate</code>: Bootstrap pinta los errores en tu idioma tras intentar enviar.</p>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-3" id="demoForm" data-bs-validate novalidate>
+              <div class="form-field">
+                <label class="form-label" for="demoEmail">Correo</label>
+                <input class="form-control" type="email" id="demoEmail" name="email" required>
+                <div class="invalid-feedback">Escribe un correo válido.</div>
+              </div>
+              <div><button class="btn-solid theme-inverse" type="submit">Enviar</button></div>
+              <p class="mb-0" id="demoAviso" role="status"></p>
+            </form>
+          </div>
+          <div class="nota theme-danger mt-4">
+            <p>🚨 Una página estática <strong>no puede enviar correos sola</strong>. El de la web-base es una demostración: valida y dice claramente que no ha enviado nada. Para uno real necesitas un servidor (un script en tu hosting), un servicio de formularios o, en WordPress, un plugin. Y avisa en tu política de privacidad de qué haces con los datos.</p>
+          </div>
+        </section>
+
+        <section id="pie">
+          <h2 class="fs-3xl fw-bold">12. Pie y los tres detalles de JavaScript</h2>
+          <p>El pie repite lo útil (enlaces, datos legales). En móvil se apila y desde <code>md:</code> se reparte: <code>d-flex flex-column md:flex-row justify-content-between</code>.</p>
+          <p><code>js/main.js</code> solo hace lo que Bootstrap no hace por ti:</p>
+<pre class="bloque"><code>// 1. Cerrar el menú móvil al pulsar un enlace
+const menu = document.getElementById('menuPrincipal')
+menu?.addEventListener('click', event => {
+  if (menu.open &amp;&amp; event.target.closest('a')) {
+    menu.querySelector('[data-bs-dismiss="drawer"]')?.click()
+  }
+})
+
+// 2. Formulario de demostración
+const formulario = document.getElementById('formContacto')
+formulario?.addEventListener('submit', event => {
+  event.preventDefault()               // no recargar ni enviar
+  const aviso = document.getElementById('avisoContacto')
+  if (!formulario.checkValidity()) {
+    aviso.textContent = ''
+    formulario.querySelector(':invalid')?.focus()
+    return
+  }
+  formulario.reset()
+  aviso.textContent = '¡Gracias! (Demostración: no se ha enviado nada).'
+})
+
+// 3. Año del pie
+const anio = document.getElementById('anio')
+if (anio) anio.textContent = new Date().getFullYear()</code></pre>
+          <p>El <code>?.</code> significa «si existe». Así el mismo archivo funciona en páginas sin formulario, algo que agradecerás en WordPress.</p>
+        </section>
+
+        <section id="adaptar">
+          <h2 class="fs-3xl fw-bold">13. Adaptar y revisar</h2>
+          <p>Abre las herramientas del navegador (<kbd>F12</kbd>) y el modo de dispositivo (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>). Prueba a 360, 768, 1024 y 1440 px:</p>
+          <ul>
+            <li>¿Aparece scroll horizontal? Busca un ancho fijo o un <code>row</code> sin <code>container</code>.</li>
+            <li>¿Se pulsa todo con el dedo?</li>
+            <li>Recorre la página solo con <kbd>Tab</kbd>: ¿ves dónde estás? ¿funciona «Saltar al contenido»?</li>
+            <li>Sube el zoom al 200 %.</li>
+            <li>Mira la consola: cero errores en rojo.</li>
+          </ul>
+          <p>La cabecera fija tapa los títulos al saltar a un ancla. Se arregla con una línea, y el desplazamiento suave solo para quien no haya pedido menos movimiento:</p>
+<pre class="bloque"><code>section[id] { scroll-margin-top: 4.5rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}</code></pre>
+        </section>
+
+        <section id="seo">
+          <h2 class="fs-3xl fw-bold">14. SEO: que te encuentren</h2>
+          <p>El buscador es un lector con prisa. Dale las cosas claras:</p>
+<pre class="bloque"><code>&lt;title&gt;La Espiga · Panadería artesana de masa madre&lt;/title&gt;
+&lt;meta name="description" content="Pan de masa madre, bollería casera y tartas por encargo…"&gt;
+&lt;meta property="og:title" content="La Espiga · Panadería artesana"&gt;
+&lt;meta property="og:image" content="https://tudominio.es/img/portada.jpg"&gt;
+&lt;link rel="canonical" href="https://tudominio.es/"&gt;</code></pre>
+          <ul>
+            <li>Un solo <code>h1</code>; después <code>h2</code> por sección y <code>h3</code> dentro. Sin saltos: el tamaño se cambia con <code>fs-*</code>, no con otra etiqueta.</li>
+            <li>Escribe lo que la gente busca: «panadería en tu barrio» gana a «donde nacen los sueños».</li>
+            <li><code>canonical</code> y la imagen para redes necesitan la dirección final: añádelos cuando tengas dominio (la web-base no lleva <code>canonical</code>).</li>
+            <li>Para un negocio local, date de alta en el perfil de empresa de Google y, si quieres afinar, añade datos estructurados <code>LocalBusiness</code> de schema.org.</li>
+          </ul>
+        </section>
+
+        <section id="rendimiento">
+          <h2 class="fs-3xl fw-bold">15. Rendimiento: que no se vayan antes de verla</h2>
+          <ul>
+            <li><strong>Imágenes</strong>, casi siempre lo que más pesa. Redúcelas al tamaño en que se ven y usa WebP o AVIF.</li>
+            <li><code>fetchpriority="high"</code> en la del hero; <code>loading="lazy"</code> en las de abajo.</li>
+            <li>Fuentes: cada una es una descarga. La web-base usa fuentes del sistema.</li>
+            <li>Mide con Lighthouse (pestaña de <kbd>F12</kbd> en Chrome y Edge) <strong>antes y después</strong> de cada cambio.</li>
+          </ul>
+<pre class="bloque"><code>&lt;img src="img/hero-800.webp"
+     srcset="img/hero-400.webp 400w, img/hero-800.webp 800w, img/hero-1600.webp 1600w"
+     sizes="(min-width: 1024px) 50vw, 100vw"
+     width="800" height="600" alt="Hogazas recién horneadas"
+     class="img-fluid" fetchpriority="high"&gt;</code></pre>
+          <div class="nota theme-info">
+            <p>Bootstrap 6.0.0-alpha.2 es una <strong>versión previa</strong>: perfecta para aprender, pero antes de usarla con un cliente mira si ya hay versión estable y revisa su guía de cambios.</p>
+          </div>
+        </section>
+
+        <section id="publicar">
+          <h2 class="fs-3xl fw-bold">16. Publicar</h2>
+          <p>Publicar es copiar tu carpeta a un ordenador que está siempre encendido (el <strong>hosting</strong>) y, si quieres, ponerle un nombre propio (el <strong>dominio</strong>).</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Opción</th><th>Cómo</th><th>Cuándo</th></tr></thead>
+              <tbody>
+                <tr><td>Netlify</td><td>Arrastrar la carpeta en <a href="https://app.netlify.com/drop">Netlify Drop</a></td><td>Enseñarla hoy mismo</td></tr>
+                <tr><td>GitHub Pages</td><td>Subir a un repositorio y activar Pages</td><td>Si usas Git</td></tr>
+                <tr><td>Hosting con FTP/SFTP</td><td>Copiar el contenido a <code>public_html</code></td><td>Negocio con dominio y correo</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Antes de subir: textos y datos reales, fotos propias o con licencia (las de <code>picsum.photos</code> son de relleno), enlaces probados, aviso legal y privacidad, y HTTPS activo.</p>
+        </section>
+
+        <section id="probador">
+          <h2 class="fs-3xl fw-bold">🧪 Montador de esqueletos</h2>
+          <p>Marca las secciones de <em>tu</em> negocio y copia el esqueleto.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="d-flex flex-wrap gap-4 mb-4" id="montador">
+              <label><input type="checkbox" class="check" value="inicio|Inicio" checked> Hero</label>
+              <label><input type="checkbox" class="check" value="servicios|Servicios" checked> Servicios</label>
+              <label><input type="checkbox" class="check" value="precios|Precios"> Precios</label>
+              <label><input type="checkbox" class="check" value="galeria|Galería" checked> Galería</label>
+              <label><input type="checkbox" class="check" value="opiniones|Opiniones"> Opiniones</label>
+              <label><input type="checkbox" class="check" value="preguntas|Preguntas"> Preguntas</label>
+              <label><input type="checkbox" class="check" value="contacto|Contacto" checked> Contacto</label>
+            </div>
+            <pre class="bloque mb-0"><code id="montadorCodigo"></code></pre>
+          </div>
+        </section>
+
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Pieza</th><th>Clases y atributos</th></tr></thead>
+              <tbody>
+                <tr><td>Menú adaptable</td><td><code>navbar lg:navbar-expand</code>, <code>dialog.drawer</code>, <code>data-bs-toggle="drawer"</code></td></tr>
+                <tr><td>Cabecera fija</td><td><code>sticky-top</code> + <code>scroll-margin-top</code></td></tr>
+                <tr><td>Hero</td><td><code>row align-items-center</code>, <code>lg:col-6</code>, <code>fs-5xl</code></td></tr>
+                <tr><td>Servicios</td><td><code>md:col-4</code>, <code>card h-100</code>, <code>card-body</code></td></tr>
+                <tr><td>Galería</td><td><code>col-6 md:col-4</code>, <code>ratio-4x3 object-fit-cover</code></td></tr>
+                <tr><td>FAQ</td><td><code>details.accordion-item[name]</code>, <code>summary.accordion-header</code></td></tr>
+                <tr><td>Formulario</td><td><code>form-field</code>, <code>form-control</code>, <code>data-bs-validate novalidate</code></td></tr>
+                <tr><td>Marca</td><td><code>--bs-primary-bg</code>, <code>--bs-primary-fg</code>, <code>--bs-primary-bg-subtle</code></td></tr>
+                <tr><td>Accesibilidad</td><td><code>visually-hidden-focusable</code>, <code>lang</code>, <code>alt</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details><summary>1. ¿Por qué dibujar primero la versión móvil?</summary><p>Obliga a ordenar por importancia; ensanchar después es fácil, comprimir un diseño de escritorio no.</p></details>
+            <details><summary>2. El menú no abre y la consola da error en el bundle. ¿Qué miras?</summary><p>Que el script lleve <code>type="module"</code>.</p></details>
+            <details><summary>3. ¿Qué evitan <code>width</code> y <code>height</code> en las imágenes?</summary><p>Que el contenido salte al cargar las fotos.</p></details>
+            <details><summary>4. ¿Qué imagen no debe llevar <code>loading="lazy"</code>?</summary><p>La que se ve nada más entrar (la del hero).</p></details>
+            <details><summary>5. ¿Envía correos el formulario de la web-base?</summary><p>No. Hace falta un servidor, un servicio de formularios o un plugin.</p></details>
+          </div>
+        </section>
+
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto final</h2>
+              <p>Construye desde cero la web de otro negocio (taller de bicis, peluquería, academia…):</p>
+              <ul>
+                <li>Una hoja con las cuatro preguntas y el boceto en móvil y escritorio.</li>
+                <li>Las secciones de la web-base más una de precios.</li>
+                <li>Tu propio color primario, con contraste comprobado.</li>
+                <li>Navegable con teclado, sin errores de consola y revisada con Lighthouse.</li>
+                <li>Publicada. Mándale el enlace a alguien y obsérvale usarla sin ayudarle.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-accesibilidad.html" class="btn-outline theme-secondary">← Lección 40: Accesibilidad</a>
+            <a href="leccion-wordpress.html" class="btn-solid theme-inverse">Lección 42: Convertir a WordPress →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    // Formulario de la demo: no envía nada
+    document.getElementById('demoForm').addEventListener('submit', event => {
+      event.preventDefault()
+      document.getElementById('demoAviso').textContent =
+        event.target.checkValidity() ? 'Correcto (demostración: no se ha enviado nada).' : ''
+    })
+
+    // Montador de esqueletos
+    const montador = document.getElementById('montador')
+    function montar () {
+      const secciones = [...montador.querySelectorAll('input:checked')].map(c => c.value.split('|'))
+      const enlaces = secciones.filter(([id]) => id !== 'inicio')
+        .map(([id, nombre]) => `    <a href="#${id}">${nombre}</a>`)
+      const bloques = secciones.map(([id, nombre]) =>
+        `  <section class="py-12" id="${id}">\n    <div class="container">\n      <!-- ${nombre} -->\n    </div>\n  </section>`)
+      document.getElementById('montadorCodigo').textContent =
+        `<header>\n  <nav>\n${enlaces.join('\n')}\n  </nav>\n</header>\n\n<main id="contenido">\n${bloques.join('\n')}\n</main>\n\n<footer></footer>`
+    }
+    montador.addEventListener('change', montar)
+    montar()
+  </script>
+</body>
+</html>

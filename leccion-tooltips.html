@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 33 · Tooltips</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="temas">
+    /* Un tooltip "temático": usa el color del theme-* que le pongas */
+    .tooltip.tip-tema {
+      --bs-tooltip-bg: var(--bs-theme-fg-emphasis);
+      --bs-tooltip-color: var(--bs-bg-body);
+      --bs-tooltip-opacity: 1;
+    }
+    /* Uno propio: colores fijos, más ancho y más redondeado */
+    .tooltip.tip-marca {
+      --bs-tooltip-bg: var(--bs-blue-800);
+      --bs-tooltip-color: #fff;
+      --bs-tooltip-max-width: 16rem;
+      --bs-tooltip-border-radius: 1rem;
+      --bs-tooltip-padding-y: .6rem;
+    }
+  </style>
+
+  <style data-efecto="pop">
+    /* Animación propia: aparece creciendo */
+    @media (prefers-reduced-motion: no-preference) {
+      .tooltip.tip-pop { --bs-tooltip-transition-duration: .25s; }
+      .tooltip.tip-pop .tooltip-inner {
+        scale: .6;
+        transition: scale .25s cubic-bezier(.3, 1.6, .6, 1);
+      }
+      .tooltip.tip-pop.show .tooltip-inner { scale: 1; }
+    }
+  </style>
+
+  <style data-efecto="puente">
+    /* "Puente" invisible: cubre el hueco entre el botón y el tooltip */
+    .tooltip.tip-puente::before {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      z-index: -1;
+    }
+  </style>
+
+  <style data-efecto="solocss">
+    .tip-css { position: relative; }
+    .tip-css::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + .5rem);
+      left: 50%;
+      translate: -50% 0;
+      width: max-content;
+      max-width: 12rem;
+      padding: .35rem .65rem;
+      border-radius: .4rem;
+      background: var(--bs-fg-body);
+      color: var(--bs-bg-body);
+      font-size: .875rem;
+      pointer-events: none;
+      visibility: hidden;
+      opacity: 0;
+    }
+    .tip-css:hover::after,
+    .tip-css:focus-visible::after { visibility: visible; opacity: 1; }
+  </style>
+
+  <style>
+    /* SOLO DECORACIÓN de esta lección */
+    .zona-lab { min-height: 13rem; }
+    .recorte { max-width: 14rem; }
+
+    /* Interruptor "ver animaciones aunque tenga movimiento reducido" */
+    html.ver-animaciones .tooltip:not(.tooltip-instant) { transition: opacity var(--bs-tooltip-transition-duration) linear; }
+    html.ver-animaciones .tooltip.tip-pop { --bs-tooltip-transition-duration: .25s; }
+    html.ver-animaciones .tooltip.tip-pop .tooltip-inner { scale: .6; transition: scale .25s cubic-bezier(.3, 1.6, .6, 1); }
+    html.ver-animaciones .tooltip.tip-pop.show .tooltip-inner { scale: 1; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-warning mb-4">Lección 33 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Tooltips 💬</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Las etiquetitas que aparecen al señalar algo: cómo hacerlas bien, cómo personalizarlas y, sobre todo, cuándo no ponerlas.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-1 fs-sm overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. Qué es (y cuándo no)</a>
+          <a href="#inicio">2. Inicialización</a>
+          <a href="#posiciones">3. Posiciones</a>
+          <a href="#disparadores">4. Disparadores</a>
+          <a href="#opciones">5. Opciones data-bs-*</a>
+          <a href="#delay">6. delay, offset, boundary</a>
+          <a href="#html">7. HTML y saneado</a>
+          <a href="#deshabilitados">8. Botones deshabilitados</a>
+          <a href="#dinamicos">9. Elementos dinámicos</a>
+          <a href="#estilos">10. Estilos y temas</a>
+          <a href="#animacion">11. Animación</a>
+          <a href="#actualizar">12. “¡Copiado!”</a>
+          <a href="#movil">13. Móvil y táctil</a>
+          <a href="#solo-css">14. Solo con CSS</a>
+          <a href="#usos">15. Iconos, tablas, formularios</a>
+          <a href="#api">16. API y eventos</a>
+          <a href="#rendimiento">17. Rendimiento y dispose</a>
+          <a href="#accesibilidad">18. Accesibilidad</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12 min-w-0">
+
+        <!-- 1 -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. Qué es un tooltip (y cuándo NO usarlo)</h2>
+          <p>Un <strong>tooltip</strong> es una etiqueta flotante, breve y no interactiva, que aparece al señalar o enfocar un elemento. Piensa en las <strong>etiquetas de un museo que solo se iluminan cuando te acercas</strong>: amplían lo que ya ves sin llenar la sala de carteles.</p>
+          <p>El problema que resuelve es el espacio: una barra con ocho iconos queda limpia, y quien dude puede preguntar “¿qué hace este?”. El precio es que la información está <strong>escondida</strong>, y de ahí sale la regla de oro:</p>
+          <div class="nota theme-danger">
+            <p>🥇 <strong>Si la página funciona igual sin el tooltip, está bien usado. Si alguien necesita leerlo para completar su tarea, ese texto debe estar visible.</strong></p>
+          </div>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <button type="button" class="btn-icon btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-title="Imprimir" aria-label="Imprimir"><i class="bi bi-printer" aria-hidden="true"></i></button>
+              <span>Pásame por encima o llega con <kbd>Tab</kbd>.</span>
+            </div>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table table-sm">
+              <thead><tr><th>Situación</th><th>Usa mejor</th></tr></thead>
+              <tbody>
+                <tr><td>Nombre de un botón de solo icono</td><td>✅ Tooltip (más <code>aria-label</code>)</td></tr>
+                <tr><td>Requisitos de una contraseña</td><td>Texto visible (<code>form-text</code>)</td></tr>
+                <tr><td>Mensaje de error</td><td><code>invalid-feedback</code></td></tr>
+                <tr><td>Enlaces, botones o mucho texto dentro</td><td><a href="leccion-popovers.html">Popover</a> (lección 34), menú o diálogo</td></tr>
+                <tr><td>Aviso tras una acción</td><td>Toast (o el truco del punto 12)</td></tr>
+                <tr><td>Repetir lo que el botón ya dice (“Guardar” → “Guardar”)</td><td>Nada</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2 -->
+        <section id="inicio">
+          <h2 class="fs-3xl fw-bold">2. Inicialización</h2>
+          <p>Lo básico (el import y el bucle) ya lo viste en la <a href="leccion-javascript.html#tooltip-popover">lección de JavaScript</a>. Aquí van los detalles que suelen hacerte perder una tarde.</p>
+          <pre class="bloque"><code>&lt;script type="module"&gt;
+  import { Tooltip } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+  // 1º los que llevan opciones especiales
+  Tooltip.getOrCreateInstance('#especial', { delay: { show: 400, hide: 0 } })
+
+  // 2º todos los demás
+  document.querySelectorAll('[data-bs-toggle="tooltip"]')
+    .forEach(el =&gt; Tooltip.getOrCreateInstance(el))
+&lt;/script&gt;</code></pre>
+          <ul>
+            <li><strong>El orden importa.</strong> <code>getOrCreateInstance</code> devuelve la instancia que ya exista e <strong>ignora</strong> las opciones nuevas. Si el bucle general va primero, tu <code>delay</code> se pierde sin ningún aviso.</li>
+            <li><strong>Auto-inicialización.</strong> La alpha.2 crea la instancia sola al primer hover o foco sobre <code>[data-bs-toggle="tooltip"]</code>, leyendo solo los atributos. Si quieres opciones por JS, créala al cargar.</li>
+            <li><strong>El texto</strong> sale de <code>data-bs-title</code> o de <code>title</code>. Con <code>title</code>, si el JS fallara aún verías el globito nativo del navegador; Bootstrap lo mueve a <code>data-bs-original-title</code> para que no salgan los dos.</li>
+            <li><strong>Sin texto no hay tooltip</strong>: si el título está vacío, no se muestra nada.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-title="Vengo de data-bs-title">data-bs-title</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" title="Vengo de title">title</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3 -->
+        <section id="posiciones">
+          <h2 class="fs-3xl fw-bold">3. Posiciones</h2>
+          <p><code>data-bs-placement</code> indica el lado <em>preferido</em> (por defecto <code>top</code>). Digo preferido porque el motor de posicionamiento (Floating UI) <strong>le da la vuelta</strong> si no cabe y lo <strong>desliza</strong> para que no se salga.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap justify-content-center gap-3 py-8">
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Arriba">top</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Derecha">right</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Abajo">bottom</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Izquierda">left</button>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Alineados y responsive</h3>
+          <p>Añade <code>-start</code> o <code>-end</code> para alinear con un borde. Y v6 admite <strong>prefijos de breakpoint</strong>: <code>"top md:right"</code> significa arriba en móvil y a la derecha desde 768 px.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3 py-8">
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-placement="top-start" data-bs-title="Alineado al inicio">un botón bastante largo (top-start)</button>
+              <button type="button" class="btn-outline theme-accent" data-bs-toggle="tooltip" data-bs-placement="bottom md:right" data-bs-title="Abajo en móvil, derecha en md">bottom md:right</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-fallback-placements='["bottom"]' data-bs-title="Si no quepo a la izquierda, voy abajo">left, y si no, bottom</button>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ No copies <code>placement="auto"</code> de tutoriales de v5: Floating UI no tiene esa posición. El volteo automático ya viene activado. En páginas de derecha a izquierda (RTL), <code>left</code> y <code>right</code> se intercambian solos.</p>
+          </div>
+        </section>
+
+        <!-- 4 -->
+        <section id="disparadores">
+          <h2 class="fs-3xl fw-bold">4. Disparadores (<code>trigger</code>)</h2>
+          <p>Por defecto es <code>"hover focus"</code>: ratón <strong>y</strong> teclado. Se pueden combinar con espacios.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-title="Ratón o teclado">hover focus</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-trigger="focus" data-bs-title="Me cierro al pulsar fuera">focus</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-trigger="click" data-bs-title="Pulsa otra vez o Escape">click</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-trigger="hover" data-bs-title="El teclado se queda sin mí">hover (evítalo)</button>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><code>click</code>: se queda abierto hasta volver a pulsar o usar <kbd>Escape</kbd>; <strong>no</strong> se cierra al pulsar fuera.</li>
+            <li><code>manual</code>: nada lo abre; solo tu código con <code>show()</code> y <code>hide()</code>.</li>
+            <li><code>hover</code> a secas deja fuera a quien usa teclado. Casi nunca es buena idea.</li>
+            <li>Safari no siempre da el foco a un botón al hacer clic, así que no dependas de <code>focus</code> para reaccionar a clics.</li>
+          </ul>
+        </section>
+
+        <!-- 5 -->
+        <section id="opciones">
+          <h2 class="fs-3xl fw-bold">5. Opciones por <code>data-bs-*</code></h2>
+          <p>Las opciones de JavaScript se pueden escribir como atributos: el <code>camelCase</code> pasa a guiones (<code>customClass</code> → <code>data-bs-custom-class</code>). Los objetos y listas se escriben en JSON, con comillas simples por fuera.</p>
+          <div class="demo resultado" data-abierto data-css="temas">
+            <button type="button" class="btn-solid theme-inverse"
+              data-bs-toggle="tooltip"
+              data-bs-title="Configurado solo con HTML"
+              data-bs-placement="right"
+              data-bs-offset="0,14"
+              data-bs-delay='{"show": 300, "hide": 100}'
+              data-bs-custom-class="tip-marca">Todo por atributos</button>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 Dos curiosidades comprobadas en el código: <code>sanitize</code>, <code>allowList</code> y <code>sanitizeFn</code> <strong>no</strong> se aceptan por atributo (por seguridad), y Tooltip no lee <code>data-bs-config</code>. Si das la misma opción por atributo y por JS, <strong>gana JS</strong>.</p>
+          </div>
+        </section>
+
+        <!-- 6 -->
+        <section id="delay">
+          <h2 class="fs-3xl fw-bold">6. <code>delay</code>, <code>offset</code>, <code>boundary</code> y <code>container</code></h2>
+          <h3 class="fs-xl fw-bold mt-5">delay: que no salten al pasar de largo</h3>
+          <p>En una barra llena de iconos, cruzarla con el ratón enciende un tooltip tras otro. Un pequeño retraso al mostrar lo evita. Un número vale para entrada y salida; un objeto las separa (en milisegundos).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-title="Instantáneo">sin delay</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-delay='{"show": 600, "hide": 0}' data-bs-title="Me hice esperar">show: 600</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-delay='{"show": 0, "hide": 800}' data-bs-title="Tardo en irme">hide: 800</button>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">offset: la separación</h3>
+          <p>Son dos números, <code>[desplazamiento lateral, distancia]</code>. El valor por defecto es <code>[0, 6]</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap justify-content-center gap-3 py-8">
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-title="Normal">0,6</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-offset="0,20" data-bs-title="Más lejos">0,20</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-offset="30,6" data-bs-title="De lado">30,6</button>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">boundary y container</h3>
+          <p><code>boundary</code> es “la valla” dentro de la que Floating UI intenta <em>deslizar</em> el globo. Por defecto (<code>"clippingParents"</code>) son los antecesores que lo recortarían. Para otra valla, pásale un <strong>elemento</strong> desde JS (un selector escrito como texto no se convierte en elemento).</p>
+          <p><code>container</code> es dónde se inserta el globo en el HTML. Por defecto, en <code>&lt;body&gt;</code>, para que ningún <code>overflow: hidden</code> lo corte. Dentro de un <code>&lt;dialog&gt;</code> abierto, Bootstrap lo mete en el diálogo para que no quede tapado.</p>
+          <pre class="bloque"><code>Tooltip.getOrCreateInstance('#ayuda', {
+  boundary: document.querySelector('#panel'),  // valla para deslizarlo
+  container: '#panel'                          // dónde insertarlo
+})</code></pre>
+        </section>
+
+        <!-- 7 -->
+        <section id="html">
+          <h2 class="fs-3xl fw-bold">7. HTML dentro del tooltip y saneado</h2>
+          <p>Por defecto el contenido se trata como <strong>texto</strong>: las etiquetas se ven tal cual. Con <code>data-bs-html="true"</code> se interpretan, pero antes pasan por un <strong>sanitizador</strong>, un portero con lista de invitados.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-title="<strong>Se ve literal</strong>">sin html</button>
+              <button type="button" class="btn-outline theme-accent" data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="<strong>Guardar</strong><br><small>Ctrl + S</small>">con html</button>
+              <button type="button" class="btn-outline theme-danger" data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="Pulsa <kbd>S</kbd> <span style='color:red'>ya</span>">lo que el portero echa</button>
+            </div>
+          </div>
+          <p class="mt-5">En el tercero desaparecen la tecla y el color: <code>&lt;kbd&gt;</code> no está en la lista (se elimina <em>con su contenido</em>) y el atributo <code>style</code> tampoco. Pasan, entre otras, <code>b, strong, em, i, br, small, span, code, ul, li, a, img</code>; no pasan <code>script, input, button, form, table, kbd</code> ni los <code>onclick</code>.</p>
+          <p>Para permitir una etiqueta más, amplía la lista por JS:</p>
+          <pre class="bloque"><code>Tooltip.getOrCreateInstance('#atajo', {
+  html: true,
+  allowList: { ...Tooltip.Default.allowList, kbd: [] }
+})</code></pre>
+          <div class="nota theme-danger">
+            <p>🔒 Nunca pongas <code>sanitize: false</code> ni metas con <code>html: true</code> texto que haya escrito un usuario. Si solo necesitas texto, deja <code>html</code> en <code>false</code>. Y nada de enlaces: un tooltip es un globo para <em>leer</em>, no para pulsar.</p>
+          </div>
+        </section>
+
+        <!-- 8 -->
+        <section id="deshabilitados">
+          <h2 class="fs-3xl fw-bold">8. Botones deshabilitados</h2>
+          <p>Es justo donde más apetece explicar “¿por qué no puedo?”, y donde no funciona a la primera: Bootstrap pone <code>pointer-events: none</code> a los botones deshabilitados (no notan el ratón) y un <code>disabled</code> tampoco recibe foco. La solución es poner el tooltip en un <strong>envoltorio</strong> enfocable.</p>
+          <div class="demo resultado" data-abierto>
+            <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="Falta el nombre">
+              <button type="button" class="btn-solid theme-inverse" disabled>Continuar</button>
+            </span>
+            <p class="form-text mt-2 mb-0">Rellena el nombre para continuar.</p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Fíjate en que el motivo <strong>también está escrito debajo</strong>: es información necesaria (regla de oro). Cuando se habilite el botón, quita el tooltip y el <code>tabindex</code>, o tendrás una parada de teclado inútil.</p>
+          </div>
+        </section>
+
+        <!-- 9 -->
+        <section id="dinamicos">
+          <h2 class="fs-3xl fw-bold">9. Elementos dinámicos: <code>selector</code> (delegación)</h2>
+          <p>Tu bucle de inicialización solo ve lo que existe en ese momento. Para lo que llega después (filas de una API, tarjetas nuevas) tienes dos caminos:</p>
+          <ol>
+            <li>Ponerles <code>data-bs-toggle="tooltip"</code>: la auto-inicialización los recoge. Vale para configuraciones simples.</li>
+            <li><strong>Delegar</strong>: una instancia en el contenedor con <code>selector</code>. Como un único portero en la puerta del edificio en vez de uno por vecino. Permite opciones comunes por JS.</li>
+          </ol>
+          <div class="demo resultado" data-abierto>
+            <div id="zonaDinamica" class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn-solid theme-inverse btn-sm" id="anadirEtiqueta"><i class="bi bi-plus-lg" aria-hidden="true"></i> Añadir</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm tip-hijo" data-bs-title="Yo ya estaba aquí">Original</button>
+            </div>
+          </div>
+          <pre class="bloque mt-4"><code>const zona = document.querySelector('#zonaDinamica')
+Tooltip.getOrCreateInstance(zona, { selector: '.tip-hijo', placement: 'bottom' })
+
+document.querySelector('#anadirEtiqueta').addEventListener('click', () =&gt; {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.className = 'btn-outline theme-secondary btn-sm tip-hijo'
+  b.dataset.bsTitle = 'Soy el número ' + zona.children.length
+  b.textContent = 'Nuevo'
+  zona.append(b)
+})</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Las opciones que pongas en el contenedor <strong>mandan</strong> sobre los atributos de cada hijo. Deja en el hijo solo lo propio (su <code>data-bs-title</code>). Además, el contenedor no puede tener a la vez su propio tooltip.</p>
+          </div>
+        </section>
+
+        <!-- 10 -->
+        <section id="estilos">
+          <h2 class="fs-3xl fw-bold">10. Estilos propios y temas</h2>
+          <p>El tooltip se pinta con variables CSS (<code>--bs-tooltip-bg</code>, <code>--bs-tooltip-color</code>, <code>--bs-tooltip-max-width</code>…). Se cambian con una clase propia mediante <code>customClass</code>.</p>
+          <p>Poner solo <code>theme-danger</code> no basta: el tooltip no usa las variables del tema. Hay que “enchufarlas”, como hace <code>.tip-tema</code>:</p>
+          <div class="demo resultado" data-abierto data-css="temas">
+            <div class="d-flex flex-wrap gap-3">
+              <button type="button" class="btn-outline theme-danger" data-bs-toggle="tooltip" data-bs-custom-class="tip-tema theme-danger" data-bs-title="No se puede deshacer">Peligro</button>
+              <button type="button" class="btn-outline theme-success" data-bs-toggle="tooltip" data-bs-custom-class="tip-tema theme-success" data-bs-title="Todo en orden">Éxito</button>
+              <button type="button" class="btn-outline theme-accent" data-bs-toggle="tooltip" data-bs-custom-class="tip-tema theme-accent" data-bs-title="Una novedad">Acento</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-custom-class="tip-marca" data-bs-title="Mis colores, mi anchura y mis esquinas">Propio</button>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li>El globo normal usa <strong>los colores invertidos</strong> de la página: oscuro en modo claro y claro en modo oscuro. Prueba el botón 🌓.</li>
+            <li>Como se inserta en <code>&lt;body&gt;</code>, <strong>no hereda</strong> un <code>data-bs-theme="dark"</code> puesto en una sección. Usa <code>container</code> para insertarlo dentro.</li>
+            <li>Revisa el contraste (mínimo 4,5:1). El color no puede ser lo único que avise del peligro: el texto debe decirlo.</li>
+          </ul>
+        </section>
+
+        <!-- 11 -->
+        <section id="animacion">
+          <h2 class="fs-3xl fw-bold">11. Animación y movimiento reducido</h2>
+          <p>De serie hay un fundido de 0,15 s, declarado solo dentro de <code>prefers-reduced-motion: no-preference</code>: quien pide menos movimiento en su sistema lo ve aparecer de golpe. <code>data-bs-animation="false"</code> lo quita para todos. Tus animaciones deben respetar la misma preferencia.</p>
+          <div class="form-field mb-4">
+            <div class="switch">
+              <input type="checkbox" id="swAnim" role="switch" switch>
+            </div>
+            <label for="swAnim">Ver animaciones aunque tenga movimiento reducido</label>
+          </div>
+          <p class="fs-sm fg-2" id="estadoMovimiento" role="status"></p>
+          <div class="demo resultado" data-abierto data-css="pop">
+            <div class="d-flex flex-wrap gap-3">
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-title="Fundido de serie">Fundido</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-animation="false" data-bs-title="Sin transición">Sin animación</button>
+              <button type="button" class="btn-outline theme-accent" data-bs-toggle="tooltip" data-bs-custom-class="tip-pop" data-bs-title="¡Pop!">Animación propia</button>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 Anima <code>.tooltip-inner</code>, no <code>.tooltip</code>: la caja exterior la está colocando Floating UI. El interruptor es una ayuda de esta lección, no lo copies en tu web.</p>
+          </div>
+        </section>
+
+        <!-- 12 -->
+        <section id="actualizar">
+          <h2 class="fs-3xl fw-bold">12. Contenido que cambia: “Copiar” → “¡Copiado!”</h2>
+          <p><code>setContent()</code> cambia el texto de un tooltip, incluso abierto. Recibe un objeto cuya clave es la parte de la plantilla: <code>'.tooltip-inner'</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <code id="textoCopiar">npm install bootstrap@6.0.0-alpha.2</code>
+              <button type="button" class="btn-icon btn-outline theme-secondary" id="btnCopiar" data-bs-toggle="tooltip" data-bs-title="Copiar" aria-label="Copiar comando"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
+              <span class="visually-hidden" role="status" id="avisoCopiado"></span>
+            </div>
+          </div>
+          <pre class="bloque mt-4"><code>const btn = document.querySelector('#btnCopiar')
+const aviso = document.querySelector('#avisoCopiado')
+const tip = Tooltip.getOrCreateInstance(btn)
+let reloj
+
+btn.addEventListener('click', async () =&gt; {
+  let mensaje = '¡Copiado!'
+  try {
+    await navigator.clipboard.writeText(document.querySelector('#textoCopiar').textContent)
+  } catch {
+    mensaje = 'No se pudo copiar'
+  }
+  tip.setContent({ '.tooltip-inner': mensaje })
+  if (!btn.hasAttribute('aria-describedby')) tip.show()   // por si estaba cerrado
+  aviso.textContent = mensaje                             // para lectores de pantalla
+
+  clearTimeout(reloj)
+  reloj = setTimeout(() =&gt; {
+    tip.hide()
+    tip.setContent({ '.tooltip-inner': 'Copiar' })
+    aviso.textContent = ''
+  }, 1500)
+})</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Cambiar el atributo <code>data-bs-title</code> después de crear la instancia no hace nada: usa <code>setContent</code>. El portapapeles solo funciona en contextos seguros (HTTPS o localhost), por eso hay <code>try/catch</code>.</p>
+          </div>
+        </section>
+
+        <!-- 13 -->
+        <section id="movil">
+          <h2 class="fs-3xl fw-bold">13. Móvil y pantallas táctiles</h2>
+          <p>Con el dedo <strong>no existe el hover</strong>. Al tocar un botón, el navegador suele simular ratón y foco, así que el tooltip puede aparecer… <em>a la vez</em> que se ejecuta la acción. Nadie puede “mirar sin tocar”.</p>
+          <ul>
+            <li>No pongas en un tooltip nada que haga falta saber <strong>antes</strong> de pulsar.</li>
+            <li>En móvil, si hay sitio, escribe la etiqueta junto al icono.</li>
+            <li>Para una ayuda “ⓘ” que se toca a propósito, usa un botón real (el tooltip se cierra al tocar fuera) o un <a href="leccion-popovers.html">popover</a>.</li>
+          </ul>
+          <p>Aquí el texto se ve desde <code>md</code> y en móvil queda solo el icono (estrecha la ventana):</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-title="Descargar informe" aria-label="Descargar informe"><i class="bi bi-download" aria-hidden="true"></i><span class="d-none md:d-inline"> Descargar informe</span></button>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 Con JS puedes saber si hay ratón: <code>matchMedia('(hover: hover)').matches</code>. Y prueba siempre en un móvil de verdad: cada navegador táctil se comporta un poco distinto.</p>
+          </div>
+        </section>
+
+        <!-- 14 -->
+        <section id="solo-css">
+          <h2 class="fs-3xl fw-bold">14. Tooltips solo con CSS (y sus límites)</h2>
+          <p>Para una página sin JavaScript puedes fabricar uno con <code>::after</code>. No es una clase de Bootstrap: <code>.tip-css</code> es CSS nuestro.</p>
+          <div class="demo resultado" data-abierto data-css="solocss">
+            <div class="py-8 text-center">
+              <button type="button" class="btn-icon btn-outline theme-secondary tip-css" data-tip="Ajustes" aria-label="Ajustes"><i class="bi bi-gear" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table table-sm">
+              <thead><tr><th>Capacidad</th><th>Solo CSS</th><th>Bootstrap</th></tr></thead>
+              <tbody>
+                <tr><td>Voltea si no cabe</td><td>❌</td><td>✅</td></tr>
+                <tr><td>Escapa de un <code>overflow</code> que recorta</td><td>❌</td><td>✅</td></tr>
+                <tr><td>Se cierra con <kbd>Escape</kbd></td><td>❌</td><td>✅</td></tr>
+                <tr><td>Enlazado con <code>aria-describedby</code></td><td>❌</td><td>✅</td></tr>
+                <tr><td>Peso extra</td><td>Casi nada</td><td>El bundle JS</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Conclusión: sirve para adornos sencillos con sitio de sobra, y el nombre accesible tiene que ir aparte (<code>aria-label</code>), porque no puedes fiarte del texto generado por CSS.</p>
+        </section>
+
+        <!-- 15 -->
+        <section id="usos">
+          <h2 class="fs-3xl fw-bold">15. En iconos, tablas, textos truncados y formularios</h2>
+          <h3 class="fs-xl fw-bold mt-5">Iconos</h3>
+          <p>Tres piezas: <code>aria-label</code> en el botón (su nombre), <code>aria-hidden="true"</code> en el icono y el tooltip para quien ve. Con <code>data-bs-title</code> el <code>aria-label</code> lo escribes tú.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn-icon btn-text theme-secondary" data-bs-toggle="tooltip" data-bs-title="Editar" aria-label="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+              <button type="button" class="btn-icon btn-text theme-secondary" data-bs-toggle="tooltip" data-bs-title="Compartir" aria-label="Compartir"><i class="bi bi-share" aria-hidden="true"></i></button>
+              <button type="button" class="btn-icon btn-text theme-danger" data-bs-toggle="tooltip" data-bs-title="Eliminar" aria-label="Eliminar"><i class="bi bi-trash" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Tablas</h3>
+          <p>Explican abreviaturas en cabeceras. El disparador es un botón dentro del <code>th</code>, para llegar con teclado. Como el globo va al <code>body</code>, <code>table-responsive</code> no lo recorta.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">Producto</th>
+                    <th scope="col"><button type="button" class="btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Impuesto sobre el valor añadido">IVA</button></th>
+                    <th scope="col"><button type="button" class="btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Precio de venta al público">PVP</button></th>
+                  </tr>
+                </thead>
+                <tbody><tr><td>Taza</td><td>21 %</td><td>9,90 €</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Textos truncados: solo si de verdad se cortan</h3>
+          <p><code>title</code> puede ser una función. Si devuelve vacío, no hay tooltip: así solo aparece cuando <code>text-truncate</code> está recortando.</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-group recorte">
+              <li class="list-group-item"><span class="d-block w-100 text-truncate tip-recorte" tabindex="0">Informe trimestral de ventas definitivo v3.pdf</span></li>
+              <li class="list-group-item"><span class="d-block w-100 text-truncate tip-recorte" tabindex="0">foto.jpg</span></li>
+            </ul>
+          </div>
+          <pre class="bloque mt-4"><code>document.querySelectorAll('.tip-recorte').forEach(el =&gt; {
+  Tooltip.getOrCreateInstance(el, {
+    title: () =&gt; el.scrollWidth &gt; el.clientWidth ? el.textContent : ''
+  })
+})</code></pre>
+          <h3 class="fs-xl fw-bold mt-8">Formularios</h3>
+          <p>Lo imprescindible va visible; el tooltip solo añade el “por qué”. No lo cuelgues del propio campo: taparía lo que hay alrededor mientras se escribe.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="form-field">
+              <div class="d-flex align-items-center gap-1">
+                <label for="telefono" class="form-label mb-0">Teléfono</label>
+                <button type="button" class="btn-icon btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Solo lo usamos si hay un problema con la entrega" aria-label="Para qué pedimos el teléfono"><i class="bi bi-info-circle" aria-hidden="true"></i></button>
+              </div>
+              <input type="tel" class="form-control" id="telefono" aria-describedby="telefonoAyuda">
+              <div class="form-text" id="telefonoAyuda">9 cifras, sin espacios.</div>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 <code>invalid-tooltip</code> y <code>valid-tooltip</code> solo <em>se parecen</em> a un tooltip: son mensajes de validación hechos con CSS, sin este componente.</p>
+          </div>
+        </section>
+
+        <!-- 16 -->
+        <section id="api">
+          <h2 class="fs-3xl fw-bold">16. API: métodos y eventos</h2>
+          <p>Prueba los métodos sobre este tooltip <code>manual</code> y mira cómo van saliendo los eventos (se disparan en el <strong>disparador</strong>, no en el globo).</p>
+          <div class="demo" data-sin-codigo>
+            <div class="text-center py-8">
+              <button type="button" class="btn-outline theme-accent" id="objetivoApi" data-bs-toggle="tooltip" data-bs-trigger="manual" data-bs-title="Me controlas desde fuera">Objetivo</button>
+            </div>
+            <div class="d-flex flex-wrap gap-2" id="botonesApi">
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-metodo="show">show()</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-metodo="hide">hide()</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-metodo="toggle">toggle()</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-metodo="disable">disable()</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-metodo="enable">enable()</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-metodo="toggleEnabled">toggleEnabled()</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-metodo="update">update()</button>
+              <button type="button" class="btn-outline theme-danger btn-sm" data-metodo="dispose">dispose()</button>
+            </div>
+            <div class="form-field mt-4">
+              <input type="checkbox" class="check" id="vetarShow">
+              <label for="vetarShow">Cancelar <code>show</code> con <code>preventDefault()</code></label>
+            </div>
+            <pre class="bloque mb-0 mt-3" id="registroApi" aria-live="polite">(sin eventos todavía)</pre>
+          </div>
+          <pre class="bloque mt-4"><code>const el = document.querySelector('#objetivoApi')
+const tip = Tooltip.getOrCreateInstance(el)
+
+el.addEventListener('show.bs.tooltip', event =&gt; {
+  if (noQuieroMostrarlo) event.preventDefault()
+})
+el.addEventListener('shown.bs.tooltip', () =&gt; console.log('ya se ve'))</code></pre>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>Evento</th><th>Cuándo</th></tr></thead>
+              <tbody>
+                <tr><td><code>show.bs.tooltip</code></td><td>Antes de mostrarse (cancelable)</td></tr>
+                <tr><td><code>inserted.bs.tooltip</code></td><td>El globo ya está en el HTML</td></tr>
+                <tr><td><code>shown.bs.tooltip</code></td><td>Visible, transición terminada</td></tr>
+                <tr><td><code>hide.bs.tooltip</code></td><td>Antes de ocultarse (cancelable)</td></tr>
+                <tr><td><code>hidden.bs.tooltip</code></td><td>Ya oculto</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Además: <code>Tooltip.getInstance(el)</code> (la instancia o <code>null</code>), <code>getOrCreateInstance</code> y <code>setContent</code>.</p>
+        </section>
+
+        <!-- 17 -->
+        <section id="rendimiento">
+          <h2 class="fs-3xl fw-bold">17. Rendimiento y <code>dispose()</code></h2>
+          <p>El globo no existe hasta que se muestra y se elimina al ocultarse, así que unas decenas de tooltips no se notan. Con cientos de filas, <strong>delega</strong> (punto 9): una instancia en el contenedor, y las demás nacen solo cuando alguien pasa por encima.</p>
+          <p>El fallo clásico es el <strong>globo fantasma</strong>: borras el botón mientras su tooltip está abierto y la etiqueta se queda flotando. Antes de quitar un elemento, desmonta su instancia:</p>
+          <pre class="bloque"><code>function borrarFila (fila) {
+  fila.querySelectorAll('[data-bs-toggle="tooltip"], .tip-hijo')
+    .forEach(el =&gt; Tooltip.getInstance(el)?.dispose())
+  fila.remove()
+}</code></pre>
+          <p><code>dispose()</code> quita el globo y los eventos, y devuelve el <code>title</code> original si lo había. Después esa instancia ya no sirve: crea otra con <code>getOrCreateInstance</code>. En React, Vue y similares, llámalo al desmontar el componente.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ <code>show()</code> sobre un elemento con <code>style="display: none"</code> falla con un error. Muestra primero el elemento y después su tooltip.</p>
+          </div>
+        </section>
+
+        <!-- 18 -->
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">18. Accesibilidad: teclado y WCAG 1.4.13</h2>
+          <p>El criterio <strong>1.4.13 “Contenido señalado con el puntero o que tiene el foco”</strong> pide tres cosas a todo lo que aparece así:</p>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>Requisito</th><th>Qué significa</th><th>En Bootstrap alpha.2</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Descartable</strong></td><td>Cerrarlo sin mover ratón ni foco</td><td>✅ <kbd>Escape</kbd>. Dentro de un diálogo, el primero cierra solo el tooltip</td></tr>
+                <tr><td><strong>Señalable</strong></td><td>Poder llevar el ratón encima del globo sin que huya (útil con lupa)</td><td>⚠️ Hay un hueco de 6 px; solo la flecha lo cruza</td></tr>
+                <tr><td><strong>Persistente</strong></td><td>No desaparecer solo con un temporizador</td><td>✅ Dura mientras haya hover o foco</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Para cubrir ese hueco, una pequeña mejora: un “puente” invisible. Mueve el ratón en diagonal hacia cada globo y compara.</p>
+          <div class="demo resultado" data-abierto data-css="puente">
+            <div class="d-flex flex-wrap gap-8 justify-content-center py-8">
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-title="Persígueme en diagonal, a ver">Sin puente</button>
+              <button type="button" class="btn-outline theme-success" data-bs-toggle="tooltip" data-bs-custom-class="tip-puente" data-bs-title="Ya puedes venir a leerme">Con puente</button>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><strong>Enfocable:</strong> ponlos en <code>button</code> o <code>a</code>. En un <code>span</code> hace falta <code>tabindex="0"</code>.</li>
+            <li><strong>Descripción:</strong> mientras se ve, el disparador recibe <code>aria-describedby</code> apuntando al globo (<code>role="tooltip"</code>). Esto sustituye cualquier <code>aria-describedby</code> que ya tuviera y lo retira al cerrar: no lo pongas sobre un campo que use ese atributo para su ayuda.</li>
+            <li><strong>Nombre y descripción no son lo mismo:</strong> el nombre de un botón de icono va en <code>aria-label</code>.</li>
+            <li><strong>Foco visible:</strong> no quites el anillo de foco; es lo que dice a qué botón pertenece el globo.</li>
+          </ul>
+        </section>
+
+        <!-- LAB -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: construye tu tooltip</h2>
+          <p>Cambia los controles, prueba el botón y copia el código.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4">
+              <div class="col-12">
+                <label class="form-label" for="labTexto">Texto</label>
+                <input type="text" class="form-control" id="labTexto" value="Guardar cambios">
+              </div>
+              <div class="sm:col-6">
+                <label class="form-label" for="labPos">Posición</label>
+                <select class="form-control" id="labPos">
+                  <option>top</option><option>right</option><option>bottom</option><option>left</option>
+                  <option>top-start</option><option>bottom-end</option><option>bottom md:right</option>
+                </select>
+              </div>
+              <div class="sm:col-6">
+                <label class="form-label" for="labTrigger">Disparador</label>
+                <select class="form-control" id="labTrigger">
+                  <option>hover focus</option><option>focus</option><option>click</option><option>manual</option>
+                </select>
+              </div>
+              <div class="sm:col-6">
+                <label class="form-label" for="labShow">Retraso al mostrar (ms)</label>
+                <input type="number" class="form-control" id="labShow" value="0" min="0" step="100">
+              </div>
+              <div class="sm:col-6">
+                <label class="form-label" for="labHide">Retraso al ocultar (ms)</label>
+                <input type="number" class="form-control" id="labHide" value="0" min="0" step="100">
+              </div>
+              <div class="sm:col-6">
+                <label class="form-label" for="labDist">Distancia (px)</label>
+                <input type="number" class="form-control" id="labDist" value="6" min="0" max="40">
+              </div>
+              <div class="sm:col-6">
+                <label class="form-label" for="labEstilo">Estilo</label>
+                <select class="form-control" id="labEstilo">
+                  <option value="">De serie</option>
+                  <option value="tip-tema theme-danger">Peligro</option>
+                  <option value="tip-tema theme-success">Éxito</option>
+                  <option value="tip-marca">Propio</option>
+                  <option value="tip-pop">Animación pop</option>
+                </select>
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-5">
+                <div class="form-field"><input type="checkbox" class="check" id="labAnim" checked><label for="labAnim">Animación</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labHtml"><label for="labHtml">Interpretar HTML</label></div>
+              </div>
+            </div>
+            <div class="zona-lab d-flex align-items-center justify-content-center bg-1 rounded-5 mt-4" id="labZona"></div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="labVer">Mostrar / ocultar</button>
+              <button type="button" class="btn-solid theme-inverse btn-sm" id="labCopiar">📋 Copiar código</button>
+              <span class="fs-sm fg-2 align-self-center" id="labAviso" role="status"></span>
+            </div>
+            <pre class="bloque mt-3 mb-0"><code id="labCodigo"></code></pre>
+          </div>
+          <p class="fs-sm fg-2 mt-3">Si eliges un estilo, copia también su CSS: está en los puntos 10 y 11.</p>
+        </section>
+
+        <!-- RECETAS -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas</h2>
+          <h3 class="fs-xl fw-bold mt-5">1. Barra de editor con atajos</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-1" role="group" aria-label="Formato de texto">
+              <button type="button" class="btn-icon btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-delay='{"show": 300, "hide": 0}' data-bs-title="Negrita (Ctrl+B)" aria-label="Negrita"><i class="bi bi-type-bold" aria-hidden="true"></i></button>
+              <button type="button" class="btn-icon btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-delay='{"show": 300, "hide": 0}' data-bs-title="Cursiva (Ctrl+I)" aria-label="Cursiva"><i class="bi bi-type-italic" aria-hidden="true"></i></button>
+              <button type="button" class="btn-icon btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-delay='{"show": 300, "hide": 0}' data-bs-title="Insertar enlace (Ctrl+K)" aria-label="Insertar enlace"><i class="bi bi-link-45deg" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">2. Redes sociales en el pie</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex justify-content-center gap-2">
+              <a href="#recetas" class="btn-icon btn-subtle theme-secondary" data-bs-toggle="tooltip" data-bs-title="Instagram" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+              <a href="#recetas" class="btn-icon btn-subtle theme-secondary" data-bs-toggle="tooltip" data-bs-title="YouTube" aria-label="YouTube"><i class="bi bi-youtube" aria-hidden="true"></i></a>
+              <a href="#recetas" class="btn-icon btn-subtle theme-secondary" data-bs-toggle="tooltip" data-bs-title="GitHub" aria-label="GitHub"><i class="bi bi-github" aria-hidden="true"></i></a>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">3. Fecha exacta detrás de un “hace 3 días”</h3>
+          <div class="demo resultado" data-abierto>
+            <p class="mb-0">Publicado <button type="button" class="btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="4 de diciembre de 2026, 10:15">hace 3 días</button></p>
+          </div>
+        </section>
+
+        <!-- CHULETA -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover">
+              <thead><tr><th>Atributo / opción</th><th>Por defecto</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>data-bs-toggle="tooltip"</code></td><td>—</td><td>Marca el disparador</td></tr>
+                <tr><td><code>data-bs-title</code> / <code>title</code></td><td>vacío</td><td>Texto (en JS, también función)</td></tr>
+                <tr><td><code>data-bs-placement</code></td><td><code>top</code></td><td>Lado; <code>-start</code>, <code>-end</code>, <code>md:</code></td></tr>
+                <tr><td><code>data-bs-fallback-placements</code></td><td>top, right, bottom, left</td><td>Alternativas si no cabe</td></tr>
+                <tr><td><code>data-bs-trigger</code></td><td><code>hover focus</code></td><td>Además: <code>click</code>, <code>manual</code></td></tr>
+                <tr><td><code>data-bs-delay</code></td><td><code>0</code></td><td>ms, o <code>{"show":…,"hide":…}</code></td></tr>
+                <tr><td><code>data-bs-offset</code></td><td><code>0,6</code></td><td>Lateral, distancia</td></tr>
+                <tr><td><code>data-bs-html</code></td><td><code>false</code></td><td>Interpretar HTML saneado</td></tr>
+                <tr><td><code>data-bs-animation</code></td><td><code>true</code></td><td>Fundido</td></tr>
+                <tr><td><code>data-bs-custom-class</code></td><td>vacío</td><td>Clases extra del globo</td></tr>
+                <tr><td><code>data-bs-container</code></td><td><code>body</code></td><td>Dónde insertarlo</td></tr>
+                <tr><td><code>boundary</code></td><td><code>clippingParents</code></td><td>Valla (elemento, por JS)</td></tr>
+                <tr><td><code>selector</code></td><td><code>false</code></td><td>Delegación</td></tr>
+                <tr><td><code>template</code>, <code>floatingConfig</code></td><td>—</td><td>Avanzado: HTML base y ajustes de Floating UI</td></tr>
+                <tr><td><code>allowList</code>, <code>sanitize</code>, <code>sanitizeFn</code></td><td>saneado activo</td><td>Solo por JS</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Métodos:</strong> <code>show, hide, toggle, enable, disable, toggleEnabled, update, setContent, dispose</code> · estáticos <code>getInstance, getOrCreateInstance</code>.</p>
+          <p class="mb-0"><strong>Eventos</strong> (terminan en <code>.bs.tooltip</code>): <code>show, inserted, shown, hide, hidden</code>.</p>
+        </section>
+
+        <!-- TEST -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <details class="mb-3"><summary>1. ¿Pondrías en un tooltip los requisitos de la contraseña?</summary><p class="mt-2">No: son necesarios para completar la tarea, así que deben estar visibles.</p></details>
+          <details class="mb-3"><summary>2. Pasas <code>delay</code> a <code>getOrCreateInstance</code> y no hace nada. ¿Por qué?</summary><p class="mt-2">La instancia ya existía (tu bucle general u otra llamada) y las opciones nuevas se ignoran.</p></details>
+          <details class="mb-3"><summary>3. ¿Cómo pones un tooltip a un botón <code>disabled</code>?</summary><p class="mt-2">En un <code>span</code> envoltorio con <code>d-inline-block</code> y <code>tabindex="0"</code>.</p></details>
+          <details class="mb-3"><summary>4. ¿Cómo cambias el texto de un tooltip ya creado?</summary><p class="mt-2">Con <code>setContent({ '.tooltip-inner': 'Nuevo' })</code>.</p></details>
+          <details class="mb-3"><summary>5. Borras una fila y queda un globo flotando. ¿Qué faltó?</summary><p class="mt-2">Llamar a <code>dispose()</code> antes de eliminar el elemento.</p></details>
+          <details class="mb-3"><summary>6. ¿Qué tres cosas pide WCAG 1.4.13?</summary><p class="mt-2">Que se pueda descartar, que se pueda señalar con el ratón y que persista.</p></details>
+        </section>
+
+        <!-- RETO -->
+        <section id="reto">
+          <h2 class="fs-3xl fw-bold">🎯 Reto final</h2>
+          <div class="card">
+            <div class="card-body">
+              <p>Monta una <strong>lista de archivos</strong> con estas reglas:</p>
+              <ul>
+                <li>Cada fila: nombre truncado (tooltip solo si se corta) y tres botones de icono: copiar enlace, descargar y borrar.</li>
+                <li>“Copiar enlace” cambia a “¡Copiado!” y lo anuncia a lectores de pantalla.</li>
+                <li>El de borrar usa tu tooltip temático rojo y elimina la fila sin dejar globos fantasma.</li>
+                <li>Un botón “Añadir archivo”: las filas nuevas funcionan sin repetir la inicialización (usa <code>selector</code>).</li>
+              </ul>
+              <p class="mb-0">Prueba final: recórrelo solo con <kbd>Tab</kbd>, <kbd>Enter</kbd> y <kbd>Escape</kbd>, y después en un móvil.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-paginacion.html" class="btn-outline theme-secondary">← Lección 32: Paginación</a>
+            <a href="leccion-popovers.html" class="btn-solid theme-inverse">Lección 34: Popovers →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+    import { Tooltip } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const $ = id => document.getElementById(id)
+
+    // ---- Primero los que llevan opciones propias ----
+    document.querySelectorAll('.tip-recorte').forEach(el => {
+      Tooltip.getOrCreateInstance(el, { title: () => el.scrollWidth > el.clientWidth ? el.textContent : '' })
+    })
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => Tooltip.getOrCreateInstance(el))
+
+    // ---- Delegación ----
+    const zona = $('zonaDinamica')
+    Tooltip.getOrCreateInstance(zona, { selector: '.tip-hijo', placement: 'bottom' })
+    $('anadirEtiqueta').addEventListener('click', () => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.className = 'btn-outline theme-secondary btn-sm tip-hijo'
+      b.dataset.bsTitle = 'Soy el número ' + zona.children.length
+      b.textContent = 'Nuevo'
+      zona.append(b)
+    })
+
+    // ---- Copiar ----
+    const btnCopiar = $('btnCopiar')
+    const tipCopiar = Tooltip.getOrCreateInstance(btnCopiar)
+    let reloj
+    btnCopiar.addEventListener('click', async () => {
+      let mensaje = '¡Copiado!'
+      try {
+        await navigator.clipboard.writeText($('textoCopiar').textContent)
+      } catch {
+        mensaje = 'No se pudo copiar'
+      }
+      tipCopiar.setContent({ '.tooltip-inner': mensaje })
+      if (!btnCopiar.hasAttribute('aria-describedby')) tipCopiar.show()
+      $('avisoCopiado').textContent = mensaje
+      clearTimeout(reloj)
+      reloj = setTimeout(() => {
+        tipCopiar.hide()
+        tipCopiar.setContent({ '.tooltip-inner': 'Copiar' })
+        $('avisoCopiado').textContent = ''
+      }, 1500)
+    })
+
+    // ---- Movimiento reducido ----
+    const reducido = matchMedia('(prefers-reduced-motion: reduce)')
+    const pintarMovimiento = () => {
+      $('estadoMovimiento').textContent = reducido.matches
+        ? 'Tu sistema pide movimiento reducido: activa el interruptor para ver las animaciones.'
+        : 'Tu sistema permite animaciones: las verás sin tocar nada.'
+    }
+    reducido.addEventListener('change', pintarMovimiento)
+    pintarMovimiento()
+    $('swAnim').addEventListener('change', e => document.documentElement.classList.toggle('ver-animaciones', e.target.checked))
+
+    // ---- API y eventos ----
+    const objetivo = $('objetivoApi')
+    const lineas = []
+    const anotar = texto => {
+      lineas.push(texto)
+      $('registroApi').textContent = lineas.slice(-6).join('\n')
+    }
+    for (const nombre of ['show', 'inserted', 'shown', 'hide', 'hidden']) {
+      objetivo.addEventListener(nombre + '.bs.tooltip', event => {
+        if (nombre === 'show' && $('vetarShow').checked) {
+          event.preventDefault()
+          anotar('show.bs.tooltip (cancelado)')
+          return
+        }
+        anotar(nombre + '.bs.tooltip')
+      })
+    }
+    $('botonesApi').addEventListener('click', event => {
+      const metodo = event.target.closest('[data-metodo]')?.dataset.metodo
+      if (!metodo) return
+      anotar('> ' + metodo + '()')
+      if (metodo === 'dispose') {
+        Tooltip.getInstance(objetivo)?.dispose()
+        anotar('instancia eliminada (otro método creará una nueva)')
+        return
+      }
+      Tooltip.getOrCreateInstance(objetivo)[metodo]()
+    })
+
+    // ---- Laboratorio ----
+    const escapar = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+    let labBoton
+
+    function pintarLaboratorio () {
+      if (labBoton) Tooltip.getInstance(labBoton)?.dispose()
+
+      const atributos = [['data-bs-toggle', 'tooltip'], ['data-bs-title', $('labTexto').value]]
+      const pos = $('labPos').value
+      const trigger = $('labTrigger').value
+      const show = Math.max(0, Number($('labShow').value) || 0)
+      const hide = Math.max(0, Number($('labHide').value) || 0)
+      const dist = Number($('labDist').value) || 0
+      const estilo = $('labEstilo').value
+      if (pos !== 'top') atributos.push(['data-bs-placement', pos])
+      if (trigger !== 'hover focus') atributos.push(['data-bs-trigger', trigger])
+      if (show || hide) atributos.push(['data-bs-delay', JSON.stringify({ show, hide })])
+      if (dist !== 6) atributos.push(['data-bs-offset', '0,' + dist])
+      if (estilo) atributos.push(['data-bs-custom-class', estilo])
+      if (!$('labAnim').checked) atributos.push(['data-bs-animation', 'false'])
+      if ($('labHtml').checked) atributos.push(['data-bs-html', 'true'])
+
+      labBoton = document.createElement('button')
+      labBoton.type = 'button'
+      labBoton.className = 'btn-solid theme-inverse'
+      labBoton.textContent = 'Pruébame'
+      atributos.forEach(([n, v]) => labBoton.setAttribute(n, v))
+      $('labZona').replaceChildren(labBoton)
+      Tooltip.getOrCreateInstance(labBoton)
+
+      const lineasHtml = atributos.map(([n, v]) =>
+        n === 'data-bs-delay' ? `  ${n}='${v}'` : `  ${n}="${escapar(v)}"`)
+      $('labCodigo').textContent =
+`<button type="button" class="btn-solid theme-inverse"
+${lineasHtml.join('\n')}>Pruébame</button>
+
+<script type="module">
+  import { Tooltip } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+  document.querySelectorAll('[data-bs-toggle="tooltip"]')
+    .forEach(el => Tooltip.getOrCreateInstance(el))
+<\/script>`
+    }
+
+    for (const id of ['labTexto', 'labPos', 'labTrigger', 'labShow', 'labHide', 'labDist', 'labEstilo', 'labAnim', 'labHtml']) {
+      $(id).addEventListener('input', pintarLaboratorio)
+    }
+    pintarLaboratorio()
+
+    $('labVer').addEventListener('click', () => Tooltip.getOrCreateInstance(labBoton).toggle())
+    $('labCopiar').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('labCodigo').textContent)
+        $('labAviso').textContent = '✅ Copiado'
+      } catch {
+        $('labAviso').textContent = 'Selecciona el código y cópialo a mano'
+      }
+    })
+  </script>
+</body>
+</html>

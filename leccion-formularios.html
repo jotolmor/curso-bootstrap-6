@@ -1,0 +1,2149 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 6 · Formularios a fondo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN de esta página (no es parte de Bootstrap):
+       .pieza = los circulitos numerados del diagrama de anatomía
+       ========================================================== */
+    .pieza {
+      display: inline-grid; place-items: center;
+      width: 1.6rem; height: 1.6rem; flex-shrink: 0;
+      border-radius: 50%;
+      font-size: .8rem; font-weight: 700; color: #fff;
+      background: oklch(60% 0.2 280);
+    }
+    .etiqueta-valor { font-family: var(--bs-font-mono, monospace); font-size: .8rem; color: var(--bs-fg-2); margin: 1rem 0 .35rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-warning mb-4">Lección 6 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Formularios a fondo 📝</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Campos bien hechos, tipos correctos, componentes nuevos de v6 (OTP, combobox, datepicker…), maquetación y una validación que de verdad ayuda al usuario.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#intro">0. Por qué importa</a>
+          <a href="#anatomia">1. Anatomía de un campo</a>
+          <a href="#tipos">2. Tipos de input</a>
+          <a href="#select">3. Select, textarea y datalist</a>
+          <a href="#checks">4. Check, radio y switch</a>
+          <a href="#grupos">5. Grupos de opciones</a>
+          <a href="#input-group">6. Input group</a>
+          <a href="#adorn">7. Adornos (form-adorn)</a>
+          <a href="#flotantes">8. Etiquetas flotantes</a>
+          <a href="#range">9. Range</a>
+          <a href="#otp">10. Código OTP</a>
+          <a href="#strength">11. Fuerza de contraseña</a>
+          <a href="#combobox">12. Combobox</a>
+          <a href="#datepicker">13. Datepicker</a>
+          <a href="#layout">14. Maquetar formularios</a>
+          <a href="#estados">15. disabled, readonly, plaintext</a>
+          <a href="#validacion">16. Validación</a>
+          <a href="#validacion-js">17. Accesibilidad y JS</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas</a>
+          <a href="#errores">🚫 Errores típicos</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- ============ 0 ============ -->
+        <section id="intro">
+          <h2 class="fs-3xl fw-bold">0. Por qué los formularios merecen una lección entera</h2>
+          <p>Un formulario es una <strong>conversación</strong> entre tu web y una persona: tú preguntas (la etiqueta), ella responde (el campo), tú le das pistas (el texto de ayuda) y, si algo no encaja, se lo explicas con amabilidad (el mensaje de error). Si cualquiera de esas cuatro partes falla, la conversación se rompe: el usuario se frustra, se equivoca o, directamente, se va.</p>
+          <p>Y no es teoría: el registro, el login, el carrito, el contacto… <strong>casi todo lo que da dinero en una web pasa por un formulario</strong>. Un campo mal pensado (un teléfono que abre el teclado de letras en el móvil, un error que no dice qué está mal) cuesta clientes de verdad.</p>
+          <p>En la lección 5 viste un formulario rápido. Aquí vamos a fondo:</p>
+          <ul>
+            <li>Cómo se construye un campo <strong>completo y accesible</strong> con <code>form-field</code>.</li>
+            <li>Qué <code>type</code> usar en cada caso y <strong>por qué cambia la experiencia</strong> en el móvil.</li>
+            <li>Checks, radios, switches, input groups, adornos y etiquetas flotantes.</li>
+            <li>Los componentes JavaScript nuevos de v6: <strong>Range, OTP, fuerza de contraseña, Combobox y Datepicker</strong>.</li>
+            <li>Cómo maquetar formularios en columnas, horizontales o en línea.</li>
+            <li>Validación de verdad: la del navegador, la de Bootstrap (<code>data-bs-validate</code>) y la tuya propia con JavaScript.</li>
+          </ul>
+          <div class="nota theme-info mt-5">
+            <p>🧪 <strong>Todos los formularios de esta página funcionan.</strong> Al enviarlos no se manda nada a ningún sitio: un pequeño script de la lección te enseña debajo <strong>qué datos se habrían enviado</strong> (o cuántos errores hay). Es la mejor manera de entender qué viaja de verdad al servidor.</p>
+          </div>
+        </section>
+
+        <!-- ============ 1 ============ -->
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">1. Anatomía de un buen campo</h2>
+          <p>Todo campo bien hecho tiene hasta <strong>cuatro piezas</strong>. Míralas sobre un ejemplo real:</p>
+
+          <div class="demo" data-sin-codigo>
+            <div class="row g-8 align-items-center">
+              <div class="md:col-6">
+                <form data-bs-validate novalidate>
+                  <div class="form-field">
+                    <label for="anaEmail" class="form-label">Email</label>
+                    <input type="email" class="form-control is-invalid" id="anaEmail" name="email" value="ada@" aria-describedby="anaEmailAyuda anaEmailError" aria-invalid="true">
+                    <small class="form-text" id="anaEmailAyuda">Te enviaremos aquí la confirmación del pedido.</small>
+                    <div class="invalid-feedback" id="anaEmailError">Al email le falta el dominio (por ejemplo, <em>@gmail.com</em>).</div>
+                  </div>
+                </form>
+              </div>
+              <div class="md:col-6 vstack gap-3">
+                <div class="d-flex gap-3"><span class="pieza">1</span><div><strong>Etiqueta</strong> (<code>&lt;label class="form-label"&gt;</code>): la pregunta. Siempre visible.</div></div>
+                <div class="d-flex gap-3"><span class="pieza">2</span><div><strong>Control</strong> (<code>&lt;input class="form-control"&gt;</code>): donde se responde.</div></div>
+                <div class="d-flex gap-3"><span class="pieza">3</span><div><strong>Ayuda</strong> (<code>.form-text</code>): una pista opcional, antes de equivocarse.</div></div>
+                <div class="d-flex gap-3"><span class="pieza">4</span><div><strong>Error</strong> (<code>.invalid-feedback</code>): qué está mal <em>y cómo arreglarlo</em>. Oculto hasta que hace falta.</div></div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">El código completo de ese campo (escrito a mano para que veas <strong>todos</strong> los atributos):</p>
+<pre class="bloque"><code>&lt;div class="form-field"&gt;
+  &lt;label for="anaEmail" class="form-label"&gt;Email&lt;/label&gt;
+  &lt;input type="email" class="form-control" id="anaEmail" name="email"
+         aria-describedby="anaEmailAyuda anaEmailError" required&gt;
+  &lt;small class="form-text" id="anaEmailAyuda"&gt;Te enviaremos aquí la confirmación del pedido.&lt;/small&gt;
+  &lt;div class="invalid-feedback" id="anaEmailError"&gt;Al email le falta el dominio…&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">Qué hace cada pieza (y por qué)</h3>
+          <ul>
+            <li><strong><code>form-field</code></strong> (nuevo en v6) es el envoltorio. Es una rejilla CSS (<code>display: grid</code>) con <code>gap: .5rem</code> que apila etiqueta, control, ayuda y error con la separación justa. Se acabó poner <code>mb-3</code> a todo como en v5. Y es listo: si dentro hay un check, radio o switch, se convierte solo en dos columnas (lo verás en el punto 4).</li>
+            <li><strong><code>label for="anaEmail"</code> + <code>id="anaEmail"</code></strong>: este “matrimonio” hace dos cosas. Si haces clic en la etiqueta, el cursor salta al campo (área de clic más grande, genial en móvil). Y los lectores de pantalla leen “Email, campo de texto” en vez de solo “campo de texto”. <strong>El <code>for</code> y el <code>id</code> tienen que coincidir exactamente</strong> y el <code>id</code> debe ser único en la página.</li>
+            <li><strong><code>name="email"</code></strong>: es el nombre con el que viaja el dato al servidor (<code>email=ada@…</code>). <strong>Un campo sin <code>name</code> no se envía</strong>, aunque esté relleno. El <code>id</code> es para el HTML/CSS/JS; el <code>name</code>, para el servidor.</li>
+            <li><strong><code>form-control</code></strong>: da el aspecto (borde, relleno, foco, modo oscuro) a <code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code> y también a <code>&lt;select&gt;</code> (en v6 ya no existe <code>form-select</code>).</li>
+            <li><strong><code>form-text</code></strong>: texto pequeño y gris. Úsalo para formatos (“DD/MM/AAAA”), requisitos (“mínimo 8 caracteres”) o tranquilizar (“no lo compartiremos”).</li>
+            <li><strong><code>aria-describedby</code></strong>: conecta el campo con la ayuda y el error (puedes poner varios <code>id</code> separados por espacios). Así el lector de pantalla, al entrar en el campo, lee también la pista y el error. Sin esto, una persona ciega no se entera de que hay un error.</li>
+          </ul>
+          <div class="nota theme-warning mt-5">
+            <p>👀 <strong>Aviso sobre los códigos automáticos del campus:</strong> el script que genera los bloques “Ver código” elimina el atributo <code>aria-describedby</code> (lo hace a propósito porque los tooltips lo añaden solos). En los ejemplos de esta lección <strong>sí está en el HTML real</strong>; cuando sea importante te lo enseñaré en un bloque escrito a mano como el de arriba.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Tamaños: <code>form-control-sm</code> y <code>form-control-lg</code></h3>
+          <p>Cambian alto, relleno, tamaño de letra y redondeo. Sirven para <code>input</code>, <code>select</code> y <code>textarea</code>. Usa el grande para el campo protagonista (un buscador de portada) y el pequeño para barras de filtros o tablas densas.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-4">
+              <div class="form-field">
+                <label for="tamSm" class="form-label">Pequeño</label>
+                <input type="text" class="form-control form-control-sm" id="tamSm" placeholder="form-control-sm">
+              </div>
+              <div class="form-field">
+                <label for="tamMd" class="form-label">Normal</label>
+                <input type="text" class="form-control" id="tamMd" placeholder="form-control">
+              </div>
+              <div class="form-field">
+                <label for="tamLg" class="form-label">Grande</label>
+                <input type="text" class="form-control form-control-lg" id="tamLg" placeholder="form-control-lg">
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 En móvil, iOS hace zoom automático si el texto de un campo mide menos de 16&nbsp;px. Por eso no conviene abusar de <code>form-control-sm</code> en formularios que se rellenan desde el teléfono.</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="tipos">
+          <h2 class="fs-3xl fw-bold">2. Tipos de input: el <code>type</code> correcto lo cambia todo</h2>
+          <p>Todos los campos se ven parecidos en el ordenador, pero el atributo <code>type</code> le dice al navegador <strong>qué clase de dato esperas</strong>, y eso desbloquea tres superpoderes gratis:</p>
+          <ol>
+            <li><strong>📱 El teclado adecuado en el móvil:</strong> <code>email</code> muestra la <code>@</code>, <code>tel</code> muestra un teclado numérico grande, <code>url</code> muestra <code>.com</code> y <code>/</code>.</li>
+            <li><strong>✅ Validación nativa:</strong> un <code>type="email"</code> ya rechaza “ada@” sin escribir ni una línea de JavaScript.</li>
+            <li><strong>♿ Accesibilidad y autorrelleno:</strong> el lector de pantalla anuncia “campo de contraseña”, y el gestor de contraseñas sabe dónde rellenar.</li>
+          </ol>
+          <p>Prueba estos campos (mejor aún, ábrelos en el móvil y fíjate en el teclado):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-5">
+              <div class="md:col-6 form-field">
+                <label for="tipoText" class="form-label">text · Nombre</label>
+                <input type="text" class="form-control" id="tipoText" autocomplete="name" placeholder="Ada Lovelace">
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="tipoEmail" class="form-label">email · Correo</label>
+                <input type="email" class="form-control" id="tipoEmail" autocomplete="email" placeholder="ada@ejemplo.com">
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="tipoTel" class="form-label">tel · Teléfono</label>
+                <input type="tel" class="form-control" id="tipoTel" autocomplete="tel" placeholder="600 123 456">
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="tipoUrl" class="form-label">url · Tu web</label>
+                <input type="url" class="form-control" id="tipoUrl" placeholder="https://midominio.es">
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="tipoPass" class="form-label">password · Contraseña</label>
+                <input type="password" class="form-control" id="tipoPass" autocomplete="current-password">
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="tipoNum" class="form-label">number · Personas</label>
+                <input type="number" class="form-control" id="tipoNum" min="1" max="12" step="1" value="2">
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="tipoSearch" class="form-label">search · Buscar</label>
+                <input type="search" class="form-control" id="tipoSearch" enterkeyhint="search" placeholder="Zapatillas…">
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="tipoDate" class="form-label">date · Fecha</label>
+                <input type="date" class="form-control" id="tipoDate">
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="tipoTime" class="form-label">time · Hora</label>
+                <input type="time" class="form-control" id="tipoTime" value="20:30">
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="tipoDtl" class="form-label">datetime-local · Fecha y hora</label>
+                <input type="datetime-local" class="form-control" id="tipoDtl">
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="tipoColor" class="form-label">color · Color favorito</label>
+                <input type="color" class="form-control form-control-color" id="tipoColor" value="#7c3aed" title="Elige un color">
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="tipoFile" class="form-label">file · Tu CV (PDF)</label>
+                <input type="file" class="form-control" id="tipoFile" accept=".pdf,application/pdf">
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Chuleta de tipos</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th><code>type</code></th><th>Úsalo para…</th><th>📱 Teclado / control</th><th>✅ Valida solo…</th></tr></thead>
+              <tbody>
+                <tr><td><code>text</code></td><td>Nombres, direcciones, texto libre corto</td><td>Normal</td><td>Nada (salvo que añadas reglas)</td></tr>
+                <tr><td><code>email</code></td><td>Correos</td><td>Con <code>@</code> y <code>.</code></td><td>Formato <code>algo@algo</code></td></tr>
+                <tr><td><code>tel</code></td><td>Teléfonos</td><td>Numérico grande</td><td>Nada (los formatos varían por país)</td></tr>
+                <tr><td><code>url</code></td><td>Direcciones web</td><td>Con <code>/</code> y <code>.com</code></td><td>Que empiece por <code>https://</code> o similar</td></tr>
+                <tr><td><code>password</code></td><td>Contraseñas</td><td>Oculta lo escrito</td><td>Nada, pero activa el gestor de contraseñas</td></tr>
+                <tr><td><code>number</code></td><td><strong>Cantidades</strong> (personas, unidades)</td><td>Numérico + flechitas</td><td><code>min</code>, <code>max</code>, <code>step</code></td></tr>
+                <tr><td><code>search</code></td><td>Buscadores</td><td>Tecla “Buscar” y botón ✕ para borrar</td><td>Nada</td></tr>
+                <tr><td><code>date</code>, <code>time</code>, <code>datetime-local</code>, <code>month</code>, <code>week</code></td><td>Fechas y horas</td><td>Selector nativo del sistema</td><td>Fecha válida, <code>min</code>, <code>max</code></td></tr>
+                <tr><td><code>color</code></td><td>Elegir color</td><td>Paleta del sistema</td><td>—</td></tr>
+                <tr><td><code>file</code></td><td>Subir archivos (<code>accept</code>, <code>multiple</code>)</td><td>Explorador de archivos / cámara</td><td>Nada (el tipo real lo comprueba el servidor)</td></tr>
+                <tr><td><code>range</code></td><td>Valores aproximados (volumen, precio máx.)</td><td>Deslizador</td><td><code>min</code>, <code>max</code>, <code>step</code></td></tr>
+                <tr><td><code>checkbox</code>, <code>radio</code></td><td>Opciones (punto 4)</td><td>Casilla / botón redondo</td><td><code>required</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 <strong>La trampa de <code>type="number"</code>:</strong> úsalo solo para <strong>cantidades con las que harías cuentas</strong>. Un código postal (“08001”) perdería el cero inicial, una tarjeta de crédito se convertiría en notación científica y la rueda del ratón cambiaría el valor sin querer. Para códigos postales, DNI, tarjetas o códigos de verificación usa <code>type="text"</code> + <code>inputmode="numeric"</code>: teclado numérico, pero el valor sigue siendo texto.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Tres atributos que casi nadie usa (y deberías)</h3>
+          <ul>
+            <li><strong><code>inputmode</code></strong>: elige el teclado del móvil <em>sin cambiar el tipo</em>. Valores: <code>numeric</code>, <code>decimal</code>, <code>tel</code>, <code>email</code>, <code>url</code>, <code>search</code>, <code>text</code>, <code>none</code>.</li>
+            <li><strong><code>autocomplete</code></strong>: le dice al navegador qué dato es para autorrellenarlo: <code>name</code>, <code>given-name</code>, <code>email</code>, <code>tel</code>, <code>street-address</code>, <code>postal-code</code>, <code>country</code>, <code>bday</code>, <code>current-password</code>, <code>new-password</code>, <code>one-time-code</code>, <code>cc-number</code>… Rellenar un checkout en 2 segundos en vez de 2 minutos <strong>sube las ventas</strong>.</li>
+            <li><strong><code>enterkeyhint</code></strong>: cambia el texto de la tecla Intro del móvil: <code>search</code>, <code>send</code>, <code>next</code>, <code>done</code>, <code>go</code>.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-5">
+              <div class="md:col-6 form-field">
+                <label for="cpEjemplo" class="form-label">Código postal</label>
+                <input type="text" class="form-control" id="cpEjemplo" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" placeholder="08001">
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="precioEjemplo" class="form-label">Importe (con decimales)</label>
+                <input type="text" class="form-control" id="precioEjemplo" inputmode="decimal" placeholder="12,50">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="select">
+          <h2 class="fs-3xl fw-bold">3. <code>select</code>, <code>textarea</code> y <code>datalist</code></h2>
+
+          <h3 class="fs-xl fw-bold">El desplegable <code>&lt;select&gt;</code></h3>
+          <p>En v6 un <code>&lt;select&gt;</code> lleva <strong>la misma clase que un input</strong>: <code>form-control</code>. Bootstrap le pone la flechita. Úsalo cuando hay <strong>muchas opciones</strong> (más de 5–7) y solo se elige una; si son pocas, unos radios se ven todas de un vistazo y se eligen con un clic.</p>
+          <div class="demo resultado" data-abierto>
+            <form class="row g-5">
+              <div class="md:col-6 form-field">
+                <label for="selPais" class="form-label">País</label>
+                <select class="form-control" id="selPais" name="pais" required>
+                  <option value="" selected disabled>Elige un país…</option>
+                  <optgroup label="Europa">
+                    <option value="es">España</option>
+                    <option value="pt">Portugal</option>
+                  </optgroup>
+                  <optgroup label="América">
+                    <option value="mx">México</option>
+                    <option value="ar">Argentina</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="selIdiomas" class="form-label">Idiomas (varios con Ctrl/Cmd)</label>
+                <select class="form-control" id="selIdiomas" name="idiomas" multiple size="3">
+                  <option value="es" selected>Español</option>
+                  <option value="en">Inglés</option>
+                  <option value="fr">Francés</option>
+                  <option value="de">Alemán</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <button class="btn-solid theme-primary" type="submit">Probar</button>
+              </div>
+            </form>
+          </div>
+          <ul class="mt-5">
+            <li><strong>La opción “Elige…”</strong> con <code>value=""</code> + <code>disabled</code> + <code>selected</code> es el truco para que un <code>select required</code> funcione: si nadie elige, el valor es vacío y el navegador protesta. Sin ella, la primera opción real se envía “por defecto” y no sabes si el usuario la eligió de verdad.</li>
+            <li><strong><code>&lt;optgroup label&gt;</code></strong> agrupa opciones con un título no seleccionable.</li>
+            <li><strong><code>multiple</code></strong> permite varias y <strong><code>size</code></strong> cuántas filas se ven. Ojo: elegir varias con Ctrl es poco intuitivo; normalmente es mejor una lista de checkboxes o el <a href="#combobox">Combobox</a> múltiple.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>&lt;textarea&gt;</code> con contador de caracteres</h3>
+          <p>Para texto largo. La altura inicial se controla con <code>rows</code>. <code>maxlength</code> impide escribir más de la cuenta; un contador visible evita la sorpresa. El contador lleva <code>aria-live="polite"</code> para que el lector de pantalla lo anuncie sin interrumpir (el JS del contador está al final de la página).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="form-field">
+              <label for="txtBio" class="form-label">Cuéntanos sobre ti</label>
+              <textarea class="form-control" id="txtBio" rows="3" maxlength="160" aria-describedby="txtBioContador"></textarea>
+              <small class="form-text" id="txtBioContador" aria-live="polite">0 / 160 caracteres</small>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>&lt;datalist&gt;</code>: sugerencias sin obligar</h3>
+          <p>Un <code>input</code> normal con una lista de <strong>sugerencias</strong> (el usuario puede escribir otra cosa). Se conecta con <code>list="id-de-la-lista"</code>. La clase <code>form-control-caret</code> le añade la flechita para que se note que hay opciones.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="form-field">
+              <label for="dlCiudad" class="form-label">Ciudad</label>
+              <input class="form-control form-control-caret" list="dlCiudades" id="dlCiudad" placeholder="Empieza a escribir…">
+              <datalist id="dlCiudades">
+                <option value="Madrid"></option>
+                <option value="Barcelona"></option>
+                <option value="Valencia"></option>
+                <option value="Sevilla"></option>
+              </datalist>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <code>datalist</code> es nativo y ligero, pero su aspecto depende de cada navegador y no se puede personalizar. Si necesitas búsqueda bonita, selección múltiple con “chips” o enviar un valor distinto al texto visible, usa el <a href="#combobox">Combobox</a>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="checks">
+          <h2 class="fs-3xl fw-bold">4. Checkbox, radio y switch</h2>
+          <p>Los tres son “opciones”, pero cada uno tiene un significado distinto. Elegir el correcto es más importante que su aspecto:</p>
+          <div class="row g-4">
+            <div class="md:col-4"><div class="card h-100"><div class="card-body">
+              <strong>☑️ Checkbox (<code>.check</code>)</strong>
+              <p class="mb-0 fg-2">“Sí/no” <strong>independientes</strong>. Puedes marcar varios o ninguno. Se aplica al enviar el formulario. Ej.: “Acepto las condiciones”, intereses.</p>
+            </div></div></div>
+            <div class="md:col-4"><div class="card h-100"><div class="card-body">
+              <strong>🔘 Radio (<code>.radio</code>)</strong>
+              <p class="mb-0 fg-2"><strong>Exactamente uno</strong> de varios. Todos comparten el mismo <code>name</code>; marcar uno desmarca los demás. Ej.: método de envío.</p>
+            </div></div></div>
+            <div class="md:col-4"><div class="card h-100"><div class="card-body">
+              <strong>🎚️ Switch (<code>.switch</code>)</strong>
+              <p class="mb-0 fg-2">Encender/apagar algo con <strong>efecto inmediato</strong>, como un interruptor de la luz. Ej.: “Modo oscuro”, “Notificaciones”.</p>
+            </div></div></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">El marcado de v6</h3>
+          <p>Fíjate bien porque cambia mucho respecto a v5 (adiós <code>form-check</code>):</p>
+          <ul>
+            <li>Checkbox y radio: la clase va <strong>directamente en el <code>&lt;input&gt;</code></strong> (<code>class="check"</code> / <code>class="radio"</code>).</li>
+            <li>Switch: el <code>&lt;input type="checkbox"&gt;</code> va <strong>dentro de un <code>&lt;div class="switch"&gt;</code></strong> y lleva <code>role="switch"</code> (para que el lector de pantalla diga “interruptor, activado”) y el atributo <code>switch</code> (en Safari activa la vibración háptica; los demás navegadores lo ignoran).</li>
+            <li>Todo dentro de un <code>form-field</code>: al detectar un check/radio/switch como hijo directo, el <code>form-field</code> se pone <strong>en dos columnas</strong> (control a la izquierda, texto a la derecha) solo, gracias a <code>:has()</code>.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-3">
+              <div class="form-field">
+                <input type="checkbox" id="chkNews" class="check" checked>
+                <label for="chkNews">Quiero recibir la newsletter</label>
+              </div>
+              <div class="form-field">
+                <input type="radio" id="radEstandar" class="radio" name="envioDemo" checked>
+                <label for="radEstandar">Envío estándar</label>
+              </div>
+              <div class="form-field">
+                <input type="radio" id="radExpres" class="radio" name="envioDemo">
+                <label for="radExpres">Envío exprés</label>
+              </div>
+              <div class="form-field">
+                <div class="switch">
+                  <input type="checkbox" id="swAvisos" role="switch" switch checked>
+                </div>
+                <label for="swAvisos">Avisos en el móvil</label>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Con descripción: <code>form-field-content</code></h3>
+          <p>Si la opción necesita una explicación, envuelve etiqueta + <code>form-text</code> en <code>form-field-content</code> para que queden alineados en la segunda columna:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="form-field">
+              <input type="checkbox" id="chkResumen" class="check">
+              <div class="form-field-content">
+                <label for="chkResumen">Resumen semanal</label>
+                <small class="form-text">Un único email los lunes con lo más importante. Sin spam.</small>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Tamaños y colores</h3>
+          <p>Tamaños: <code>check-sm</code>/<code>check-lg</code>, <code>radio-sm</code>/<code>radio-lg</code>, <code>switch-sm</code>/<code>switch-lg</code>. Color: cualquier <code>theme-*</code> (en el input para check/radio, en el <code>div.switch</code> para el switch).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-6">
+              <div class="form-field">
+                <input type="checkbox" id="chkSm" class="check check-sm theme-success" checked>
+                <label for="chkSm">check-sm</label>
+              </div>
+              <div class="form-field">
+                <input type="checkbox" id="chkLg" class="check check-lg theme-danger" checked>
+                <label for="chkLg">check-lg</label>
+              </div>
+              <div class="form-field">
+                <input type="radio" id="radLg" class="radio radio-lg theme-accent" name="tamRadio" checked>
+                <label for="radLg">radio-lg</label>
+              </div>
+              <div class="form-field">
+                <div class="switch switch-lg theme-success">
+                  <input type="checkbox" id="swLg" role="switch" switch checked>
+                </div>
+                <label for="swLg">switch-lg</label>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">El estado “indeterminado” (seleccionar todo)</h3>
+          <p>Un checkbox puede estar <strong>a medias</strong>: el típico “Seleccionar todo” cuando solo hay algunos marcados. No existe atributo HTML para esto: se pone con JavaScript (<code>casilla.indeterminate = true</code>). Marca y desmarca:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-2">
+              <div class="form-field">
+                <input type="checkbox" id="todos" class="check">
+                <label for="todos"><strong>Seleccionar todas las frutas</strong></label>
+              </div>
+              <div class="vstack gap-2 ps-8">
+                <div class="form-field"><input type="checkbox" id="fruta1" class="check fruta" checked><label for="fruta1">🍎 Manzana</label></div>
+                <div class="form-field"><input type="checkbox" id="fruta2" class="check fruta"><label for="fruta2">🍌 Plátano</label></div>
+                <div class="form-field"><input type="checkbox" id="fruta3" class="check fruta"><label for="fruta3">🍇 Uvas</label></div>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>// Cada vez que cambia una fruta, recalculamos la casilla "todos"
+const marcadas = [...frutas].filter(f =&gt; f.checked).length
+todos.checked = marcadas === frutas.length
+todos.indeterminate = marcadas &gt; 0 &amp;&amp; marcadas &lt; frutas.length</code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Un check o switch sin texto visible necesita nombre:</strong> si no hay <code>&lt;label&gt;</code> (por ejemplo, en una tabla), añade <code>aria-label="Seleccionar fila de Ana"</code>. Si no, el lector de pantalla dirá solo “casilla, no marcada”… ¿de qué?</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="grupos">
+          <h2 class="fs-3xl fw-bold">5. Grupos de opciones: <code>fieldset</code>, <code>form-group</code> y tarjetas</h2>
+          <p>Unos radios sueltos tienen un problema: cada uno tiene su etiqueta (“Estándar”, “Exprés”), pero ¿cuál es <strong>la pregunta</strong>? Para eso se agrupan con una etiqueta común.</p>
+          <ul>
+            <li><strong><code>form-group</code></strong>: rejilla que separa las opciones y les pone un título compartido (<code>.form-label</code>).</li>
+            <li><strong><code>&lt;fieldset&gt;</code> + <code>&lt;legend&gt;</code></strong>: la forma <em>semántica</em> de agrupar. El lector de pantalla dirá “Método de envío, grupo · Estándar, botón de opción 1 de 2”. Puedes combinar ambos: <code>&lt;fieldset class="form-group"&gt;</code> con <code>&lt;legend class="form-label"&gt;</code>.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <fieldset class="form-group">
+              <legend class="form-label">Método de envío</legend>
+              <div class="form-field">
+                <input type="radio" id="grpEstandar" class="radio" name="grpEnvio" checked>
+                <label for="grpEstandar">Estándar (gratis)</label>
+              </div>
+              <div class="form-field">
+                <input type="radio" id="grpExpres" class="radio" name="grpEnvio">
+                <label for="grpExpres">Exprés (4,90 €)</label>
+              </div>
+              <small class="form-text">Los pedidos se preparan en 24 h laborables.</small>
+            </fieldset>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Opciones en línea</h3>
+          <p>No hay clase especial “inline”: es flexbox de toda la vida. Mete los <code>form-field</code> en un <code>d-flex flex-wrap gap-*</code> y se pondrán en fila (y saltarán de línea en móvil):</p>
+          <div class="demo resultado" data-abierto>
+            <fieldset class="form-group">
+              <legend class="form-label">¿Cómo nos conociste?</legend>
+              <div class="d-flex flex-wrap gap-6">
+                <div class="form-field">
+                  <input type="checkbox" id="conRedes" class="check" name="origen" value="redes">
+                  <label for="conRedes">Redes sociales</label>
+                </div>
+                <div class="form-field">
+                  <input type="checkbox" id="conAmigo" class="check" name="origen" value="amigo">
+                  <label for="conAmigo">Un amigo</label>
+                </div>
+                <div class="form-field">
+                  <input type="checkbox" id="conBuscador" class="check" name="origen" value="buscador">
+                  <label for="conBuscador">Buscador</label>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Opciones tipo tarjeta: <code>form-field-card</code></h3>
+          <p>Para decisiones importantes (planes, envíos) queda genial que toda la tarjeta sea clicable y se resalte la elegida. Añade <code>form-field-card</code> a cada <code>form-field</code>; Bootstrap amplía el área de clic a toda la tarjeta y la resalta cuando su radio está marcado (con <code>:has(:checked)</code>, sin JS).</p>
+          <div class="demo resultado" data-abierto>
+            <fieldset class="form-group">
+              <legend class="form-label">Elige tu plan</legend>
+              <div class="vstack gap-1">
+                <div class="form-field form-field-card">
+                  <input type="radio" id="planBasico" class="radio" name="plan" checked>
+                  <div class="form-field-content">
+                    <label for="planBasico">Básico</label>
+                    <small class="form-text">9 €/mes · Para una persona.</small>
+                  </div>
+                </div>
+                <div class="form-field form-field-card">
+                  <input type="radio" id="planPro" class="radio" name="plan">
+                  <div class="form-field-content">
+                    <label for="planPro">Pro</label>
+                    <small class="form-text">29 €/mes · Para equipos pequeños.</small>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="input-group">
+          <h2 class="fs-3xl fw-bold">6. Input group: pegar piezas a un campo</h2>
+          <p>Un <code>input-group</code> <strong>une</strong> un campo con “añadidos” a los lados: un texto (<code>@</code>, <code>€</code>, <code>https://</code>), un botón o un desplegable. Las piezas comparten borde y forman un único bloque visual. Útil cuando el añadido <strong>aporta información</strong> (unidad, prefijo) o una <strong>acción</strong> directamente ligada al campo (copiar, buscar, aplicar cupón).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-5">
+              <div class="form-field">
+                <label for="igUsuario" class="form-label">Usuario</label>
+                <div class="input-group">
+                  <span class="input-group-text">@</span>
+                  <input type="text" class="form-control" id="igUsuario" placeholder="ada_lovelace">
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="igWeb" class="form-label">Tu página de perfil</label>
+                <div class="input-group">
+                  <span class="input-group-text">https://midominio.es/</span>
+                  <input type="text" class="form-control" id="igWeb" placeholder="tu-nombre">
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="igPrecio" class="form-label">Precio</label>
+                <div class="input-group">
+                  <input type="text" class="form-control" id="igPrecio" inputmode="decimal" placeholder="0">
+                  <span class="input-group-text">,00 €</span>
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="igCupon" class="form-label">Cupón de descuento</label>
+                <div class="input-group">
+                  <input type="text" class="form-control" id="igCupon" placeholder="VERANO25">
+                  <button class="btn-outline theme-secondary input-group-btn" type="button">Aplicar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li>Los textos llevan <code>input-group-text</code>; los botones, su clase normal + <strong><code>input-group-btn</code></strong>.</li>
+            <li>La etiqueta va <strong>fuera</strong> del grupo (dentro del <code>form-field</code>).</li>
+            <li>Tamaño: pon <code>input-group-sm</code> o <code>input-group-lg</code> <strong>en el grupo</strong>, no en cada pieza.</li>
+            <li>También admite <code>&lt;select&gt;</code>, <code>type="file"</code>, varios inputs seguidos o un botón con <code>menu</code>.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-4">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">Pequeño</span>
+                <input type="text" class="form-control" aria-label="Ejemplo pequeño">
+              </div>
+              <div class="input-group input-group-lg">
+                <label class="input-group-text" for="igOrden">Ordenar por</label>
+                <select class="form-control" id="igOrden">
+                  <option>Más relevantes</option>
+                  <option>Precio ascendente</option>
+                  <option>Novedades</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Los textos añadidos (“@”, “€”) <strong>no son la etiqueta</strong>. El campo sigue necesitando su <code>&lt;label&gt;</code> o un <code>aria-label</code>. Y si validas, pon un solo input por grupo y el mensaje de error <strong>fuera</strong> del <code>input-group</code>, dentro del <code>form-field</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="adorn">
+          <h2 class="fs-3xl fw-bold">7. Adornos: <code>form-adorn</code> (nuevo en v6)</h2>
+          <p>A veces no quieres piezas pegadas con su propia caja, sino un <strong>icono o texto dentro del campo</strong> (la lupa de un buscador, el símbolo € de un importe). Eso es <code>form-adorn</code>. El truco:</p>
+          <ul>
+            <li>El <strong>envoltorio</strong> lleva <code>form-control form-adorn</code>: él dibuja el borde, el fondo y el anillo de foco.</li>
+            <li>Dentro, el <code>&lt;input&gt;</code> lleva <strong><code>form-ghost</code></strong>: un input “fantasma”, transparente y sin borde, que ocupa el espacio restante.</li>
+            <li>El adorno va en <code>form-adorn-icon</code> (iconos) o <code>form-adorn-text</code> (texto), con <code>aria-hidden="true"</code> porque es decoración.</li>
+            <li><code>form-adorn-end</code> lo coloca al final.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-5">
+              <div class="form-field">
+                <label for="adBuscar" class="form-label">Buscar</label>
+                <label class="form-control form-adorn">
+                  <span class="form-adorn-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="5"/><path d="m11 11 4 4"/></svg>
+                  </span>
+                  <input type="search" class="form-ghost" id="adBuscar" placeholder="Busca en la tienda…">
+                </label>
+              </div>
+              <div class="form-field">
+                <label for="adImporte" class="form-label">Importe</label>
+                <label class="form-control form-adorn form-adorn-end">
+                  <span class="form-adorn-text" aria-hidden="true">€</span>
+                  <input type="text" class="form-ghost" id="adImporte" inputmode="decimal" placeholder="0,00">
+                </label>
+              </div>
+              <div class="form-field">
+                <label for="adEmail" class="form-label">Email</label>
+                <label class="form-control form-control-lg form-adorn">
+                  <span class="form-adorn-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="m2 4 6 5 6-5"/></svg>
+                  </span>
+                  <input type="email" class="form-ghost" id="adEmail" placeholder="tu@email.com">
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>🤔 <strong>¿Por qué el envoltorio es un <code>&lt;label&gt;</code>?</strong> Porque así, hagas clic en la lupa, en el € o en el relleno, el foco va al input, sin JavaScript. ¿Y por qué el adorno lleva <code>aria-hidden</code>? Porque si no, el nombre accesible del campo pasaría a ser “Importe €” en vez de “Importe”.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Con un botón dentro (mostrar contraseña)</h3>
+          <p>Regla: <strong>nunca metas un botón dentro de un <code>&lt;label&gt;</code></strong> (un clic activaría dos cosas). Si el adorno es interactivo, el envoltorio pasa a ser un <code>&lt;div&gt;</code> y el botón lleva <code>btn-icon</code>, <code>type="button"</code> y un <code>aria-label</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="form-field">
+              <label for="adClave" class="form-label">Contraseña</label>
+              <div class="form-control form-adorn">
+                <input type="password" class="form-ghost" id="adClave" autocomplete="current-password">
+                <button type="button" class="btn-icon" data-ver-clave="adClave" aria-label="Mostrar contraseña" aria-pressed="false">👁️</button>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">El botón cambia el <code>type</code> entre <code>password</code> y <code>text</code> (el JS está al final; el atributo <code>data-ver-clave</code> es nuestro, no de Bootstrap).</p>
+
+          <h3 class="fs-xl fw-bold mt-8">¿Input group o form-adorn?</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th></th><th><code>input-group</code></th><th><code>form-adorn</code></th></tr></thead>
+              <tbody>
+                <tr><td>Aspecto</td><td>Piezas en cajas separadas, pegadas</td><td>Una sola caja; el adorno va dentro</td></tr>
+                <tr><td>Ideal para</td><td>Botones de acción, selects, prefijos largos</td><td>Iconos, unidades cortas, botón de icono</td></tr>
+                <tr><td>Input</td><td><code>form-control</code></td><td><code>form-ghost</code> (el borde lo pone el envoltorio)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="flotantes">
+          <h2 class="fs-3xl fw-bold">8. Etiquetas flotantes (<code>form-floating</code>)</h2>
+          <p>La etiqueta empieza <strong>dentro</strong> del campo y, al escribir, “flota” hacia arriba encogiéndose. Ahorra espacio vertical y queda moderno (muy usado en logins). Todo con CSS puro.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-4">
+              <div class="form-floating">
+                <label for="flEmail">Email</label>
+                <input type="email" class="form-control" id="flEmail" placeholder="nombre@ejemplo.com">
+              </div>
+              <div class="form-floating">
+                <label for="flPais">País</label>
+                <select class="form-control" id="flPais">
+                  <option>España</option>
+                  <option>México</option>
+                </select>
+              </div>
+              <div class="form-floating" style="--bs-form-floating-height: 7rem">
+                <label for="flComentario">Comentario</label>
+                <textarea class="form-control" id="flComentario" placeholder="Escribe aquí"></textarea>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Tres reglas que <strong>hay que cumplir</strong> (si no, se rompe):</p>
+          <ol>
+            <li><strong>En v6 la <code>&lt;label&gt;</code> va ANTES del input</strong> (en v5 era al revés). Así el lector de pantalla lee la etiqueta antes que el valor.</li>
+            <li><strong>El input necesita un <code>placeholder</code></strong> (aunque no se vea). Bootstrap usa <code>:placeholder-shown</code> para saber si el campo está vacío y decidir si la etiqueta flota.</li>
+            <li>Para un <code>textarea</code> más alto <strong>no uses <code>rows</code></strong>: cambia la variable <code>--bs-form-floating-height</code>.</li>
+          </ol>
+          <p>Con <code>form-floating-always</code> la etiqueta está siempre arriba y el placeholder se ve (útil para mostrar un formato de ejemplo):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="form-floating form-floating-always">
+              <label for="flTel">Teléfono</label>
+              <input type="tel" class="form-control" id="flTel" placeholder="600 123 456">
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Las etiquetas flotantes quedan bonitas, pero la etiqueta encogida es pequeña y no caben textos largos. Para formularios largos o con mucha explicación, la etiqueta clásica arriba (<code>form-label</code>) suele ser más clara.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="range">
+          <h2 class="fs-3xl fw-bold">9. Range: el deslizador (componente JS)</h2>
+          <p>Un <code>&lt;input type="range"&gt;</code> sirve para valores <strong>aproximados</strong> donde la precisión no importa: volumen, brillo, “precio máximo”. Para un valor exacto (la edad, 37), un campo numérico es más rápido.</p>
+          <p>En v6 el deslizador es un <strong>componente JavaScript</strong> llamado <code>Range</code>. ¿Por qué JS para algo tan simple? Porque con CSS solo no se puede pintar igual en todos los navegadores la parte <em>rellena</em> de la barra. El plugin mantiene sincronizada una variable CSS (<code>--bs-range-fill</code>, de 0 a 1) con el valor, y de paso añade la burbuja y las marcas.</p>
+          <ul>
+            <li>Envoltorio <code>div.form-range</code> + input <code>.form-range-input</code>.</li>
+            <li><strong>Se inicializa solo</strong>: el bundle busca todos los <code>.form-range</code> al cargar. No tienes que escribir JS.</li>
+            <li><code>data-bs-bubble</code> en el envoltorio muestra una burbuja con el valor.</li>
+            <li>Un <code>&lt;datalist&gt;</code> conectado con <code>list</code> dibuja <strong>marcas</strong>; el <code>label</code> de cada opción aparece debajo.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-8">
+              <div class="form-field">
+                <label for="rgVolumen" class="form-label">Volumen</label>
+                <div class="form-range" data-bs-bubble>
+                  <input type="range" class="form-range-input" id="rgVolumen" min="0" max="100" value="60">
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="rgPicante" class="form-label">Nivel de picante 🌶️</label>
+                <div class="form-range theme-danger">
+                  <input type="range" class="form-range-input" id="rgPicante" min="0" max="100" step="25" value="50" list="rgPicanteMarcas">
+                </div>
+                <datalist id="rgPicanteMarcas">
+                  <option value="0" label="Nada"></option>
+                  <option value="25"></option>
+                  <option value="50" label="Medio"></option>
+                  <option value="75"></option>
+                  <option value="100" label="Infierno"></option>
+                </datalist>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Personalizar la burbuja con JavaScript</h3>
+          <p>Para que la burbuja diga “120 €” en vez de “120”, se usa la opción <code>formatter</code>, que <strong>solo existe por JavaScript</strong>. En v6 el bundle es un módulo, así que importas la clase (no existe la variable global <code>bootstrap</code> que verás en algunos ejemplos de la documentación). Crear un <code>new Range(...)</code> sustituye a la instancia automática:</p>
+<pre class="bloque"><code>&lt;script type="module"&gt;
+  import { Range } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+  new Range(document.querySelector('#rangoPrecio'), {
+    bubble: true,
+    formatter: valor =&gt; `${valor} €`
+  })
+
+  // Evento propio: se dispara en el input al cambiar el valor
+  document.querySelector('#rangoPrecio input')
+    .addEventListener('changed.bs.range', e =&gt; console.log(e.value))
+&lt;/script&gt;</code></pre>
+          <p>Lo verás funcionando en la receta del <a href="#receta-buscador">buscador con filtros</a>.</p>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="otp">
+          <h2 class="fs-3xl fw-bold">10. Código de verificación: <code>OtpInput</code></h2>
+          <p>Los códigos de un solo uso (OTP, <em>One-Time Password</em>) que llegan por SMS o email se suelen pintar como casillas separadas. Lo malo de hacerlo con 6 inputs distintos: pegar el código no funciona, el autorrelleno del móvil tampoco y el lector de pantalla anuncia 6 campos.</p>
+          <p>El componente <code>OtpInput</code> de v6 lo resuelve con un truco elegante: hay <strong>un solo <code>&lt;input&gt;</code> real</strong> y el JS dibuja encima las casillas como pura decoración. Resultado: pegar “123-456” funciona (quita lo que sobra), el SMS se autorrellena y para la accesibilidad es un único campo.</p>
+          <ul>
+            <li>Contenedor <code>div.otp</code> con <code>data-bs-otp</code> (eso lo activa; se inicializa solo).</li>
+            <li>Dentro, un <code>input.otp-input</code>. <strong>El número de casillas sale de su <code>maxlength</code></strong>.</li>
+            <li>Pon <code>inputmode="numeric"</code> y <code>autocomplete="one-time-code"</code> en el HTML (así funcionan incluso antes de que cargue el JS).</li>
+            <li>Opciones: <code>otp-connected</code> (casillas unidas), <code>data-bs-groups="[3,3]"</code> (separador en medio), <code>data-bs-mask="true"</code> (puntos en vez de números, para PIN), <code>data-bs-type="alphanumeric"</code>, tamaños <code>otp-sm</code>/<code>otp-lg</code>.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-2">
+              <label class="form-label" for="otpCodigo">Código de verificación</label>
+              <div class="otp otp-connected" id="otpDemo" data-bs-otp data-bs-groups="[3,3]">
+                <input type="text" class="otp-input" id="otpCodigo" name="codigo" maxlength="6" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" aria-describedby="otpAyuda" required>
+              </div>
+              <small class="form-text" id="otpAyuda">Escribe o pega los 6 dígitos que te hemos enviado por SMS.</small>
+              <p class="mb-0 fw-semibold fg-success" id="otpMensaje" role="status"></p>
+            </div>
+          </div>
+          <p class="mt-5">Cuando se completa el código, el componente lanza el evento <code>complete.bs.otpInput</code> (con <code>event.value</code>). Es el momento de verificarlo automáticamente, sin obligar a pulsar un botón:</p>
+<pre class="bloque"><code>document.querySelector('#otpDemo').addEventListener('complete.bs.otpInput', e =&gt; {
+  verificarCodigo(e.value)   // tu función: llamar al servidor, etc.
+})</code></pre>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-8">
+              <div class="vstack gap-2">
+                <label class="form-label" for="otpPin">PIN (oculto)</label>
+                <div class="otp otp-lg" data-bs-otp data-bs-mask="true">
+                  <input type="text" class="otp-input" id="otpPin" maxlength="4" inputmode="numeric" autocomplete="one-time-code">
+                </div>
+              </div>
+              <div class="vstack gap-2">
+                <label class="form-label" for="otpLetras">Código de regalo</label>
+                <div class="otp otp-sm otp-connected" data-bs-otp data-bs-type="alphanumeric">
+                  <input type="text" class="otp-input" id="otpLetras" maxlength="5" autocomplete="off">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>🔐 Trata el código como una contraseña: no lo guardes en logs ni en analítica. Y da tiempo de sobra (y un botón de “reenviar código”) a quien escribe despacio.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="strength">
+          <h2 class="fs-3xl fw-bold">11. Indicador de fuerza de contraseña: <code>Strength</code></h2>
+          <p>Un medidor que se llena mientras escribes. Ayuda a crear contraseñas mejores <strong>sin regañar</strong>: el usuario ve el progreso en tiempo real.</p>
+          <ul>
+            <li>Un <code>div.strength</code> con <code>data-bs-strength</code> y cuatro <code>div.strength-segment</code> (o una sola barra: <code>div.strength-bar</code>).</li>
+            <li>Busca solo el <code>input[type="password"]</code> que esté <strong>en el mismo contenedor padre</strong> (o se lo indicas con <code>data-bs-input="#id"</code>).</li>
+            <li>Si al lado hay un <code>span.strength-text</code>, escribe ahí el nivel.</li>
+            <li>Puntúa de 0 a 8: longitud mínima (8 por defecto, cambia con <code>data-bs-min-length</code>), 4 caracteres más, minúsculas, mayúsculas, números, símbolos, varios símbolos y 16+ caracteres. Niveles: <em>weak</em>, <em>fair</em>, <em>good</em>, <em>strong</em>.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-8">
+              <div class="form-field">
+                <label for="stClave" class="form-label">Nueva contraseña</label>
+                <input type="password" class="form-control" id="stClave" autocomplete="new-password" aria-describedby="stClaveReq">
+                <div class="strength" data-bs-strength>
+                  <div class="strength-segment"></div>
+                  <div class="strength-segment"></div>
+                  <div class="strength-segment"></div>
+                  <div class="strength-segment"></div>
+                </div>
+                <span class="strength-text fs-sm"></span>
+                <small class="form-text" id="stClaveReq">Mínimo 8 caracteres. Mezcla mayúsculas, números y símbolos.</small>
+              </div>
+              <div class="form-field">
+                <label for="stClave2" class="form-label">Variante en barra</label>
+                <input type="password" class="form-control" id="stClave2" autocomplete="new-password">
+                <div class="strength-bar" data-bs-strength></div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Los textos vienen en inglés (“Weak”, “Strong”…). Para traducirlos se pasa la opción <code>messages</code> por JavaScript; un <code>new Strength()</code> reemplaza la instancia automática. Es lo que hace esta página:</p>
+<pre class="bloque"><code>&lt;script type="module"&gt;
+  import { Strength } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+  for (const medidor of document.querySelectorAll('[data-bs-strength]')) {
+    new Strength(medidor, {
+      messages: { weak: 'Débil', fair: 'Regular', good: 'Buena', strong: 'Fuerte 💪' }
+    })
+  }
+&lt;/script&gt;</code></pre>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 El medidor es una <strong>ayuda visual</strong>, no seguridad. No impide enviar una contraseña débil (para eso usa <code>minlength</code>/<code>pattern</code>) y el servidor <strong>siempre</strong> debe aplicar sus propias reglas. Pon también los requisitos en texto (con <code>aria-describedby</code>): el color solo no llega a todo el mundo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="combobox">
+          <h2 class="fs-3xl fw-bold">12. Combobox: el “select” con superpoderes</h2>
+          <p>El <code>&lt;select&gt;</code> nativo no se puede estilizar por dentro, ni buscar, ni elegir varios de forma cómoda. El <code>Combobox</code> de v6 es un desplegable hecho con un botón (o un input) + un <code>menu</code> de Bootstrap, con teclado completo (flechas, Inicio/Fin, Escape) y accesibilidad incluidas.</p>
+          <ul>
+            <li>El disparador lleva <code>data-bs-toggle="combobox"</code> (se inicializa solo).</li>
+            <li>Justo después, un <code>div.menu</code> con botones <code>menu-item</code>; cada uno con su <code>data-bs-value</code> (lo que se envía).</li>
+            <li><strong>¿Cómo se envía con el formulario?</strong> Con <code>data-bs-name="pais"</code>, el componente crea un <code>&lt;input type="hidden" name="pais"&gt;</code> y lo mantiene actualizado. Sin <code>data-bs-name</code>, no se envía nada.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">Botón con buscador</h3>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-4">
+              <div class="form-field">
+                <span class="form-label" id="cbPaisEtiqueta">País de residencia</span>
+                <button class="form-control combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-name="pais" data-bs-placeholder="Elige un país…" data-bs-search="true" data-bs-search-normalize="true" aria-labelledby="cbPaisEtiqueta">
+                  <span class="combobox-value">Elige un país…</span>
+                  <svg class="combobox-caret" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M1 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                </button>
+                <div class="menu">
+                  <div class="combobox-search">
+                    <input type="text" class="form-control combobox-search-input" placeholder="Buscar…" autocomplete="off" aria-label="Buscar país">
+                  </div>
+                  <button class="menu-item" type="button" data-bs-value="es">España</button>
+                  <button class="menu-item" type="button" data-bs-value="mx">México</button>
+                  <button class="menu-item" type="button" data-bs-value="ar">Argentina</button>
+                  <button class="menu-item" type="button" data-bs-value="co">Colombia</button>
+                  <button class="menu-item" type="button" data-bs-value="pe">Perú</button>
+                  <button class="menu-item" type="button" data-bs-value="pa">Panamá</button>
+                  <div class="combobox-no-results d-none">No hay resultados</div>
+                </div>
+              </div>
+              <button class="btn-solid theme-primary align-self-start" type="submit">Ver qué se envía</button>
+            </form>
+          </div>
+          <p class="mt-5"><code>data-bs-search-normalize="true"</code> hace que buscar “panama” encuentre “Panamá” (ignora tildes), muy útil en español.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Escribiendo (editable) y selección múltiple</h3>
+          <p>Si el disparador es un input (<code>combobox-input</code> dentro de un <code>div.combobox</code>), el usuario escribe para filtrar. Con <code>data-bs-multiple="true"</code> en un <code>div.combobox-control</code> con un input <code>form-ghost</code>, cada elección se convierte en una “chip” y se envía un hidden por cada valor.</p>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-5">
+              <div class="form-field">
+                <label for="cbLenguaje" class="form-label">Lenguaje favorito</label>
+                <div class="combobox" data-bs-toggle="combobox" data-bs-name="lenguaje">
+                  <input class="form-control combobox-input" id="cbLenguaje" placeholder="Escribe para filtrar…">
+                </div>
+                <div class="menu">
+                  <button class="menu-item" type="button" data-bs-value="html">HTML</button>
+                  <button class="menu-item" type="button" data-bs-value="css">CSS</button>
+                  <button class="menu-item" type="button" data-bs-value="js">JavaScript</button>
+                  <button class="menu-item" type="button" data-bs-value="py">Python</button>
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="cbIntereses" class="form-label">Intereses</label>
+                <div class="combobox-control" data-bs-toggle="combobox" data-bs-name="intereses" data-bs-multiple="true">
+                  <input class="form-ghost combobox-input" id="cbIntereses" placeholder="Añade intereses…">
+                </div>
+                <div class="menu">
+                  <button class="menu-item" type="button" data-bs-value="diseno">Diseño</button>
+                  <button class="menu-item" type="button" data-bs-value="musica">Música</button>
+                  <button class="menu-item" type="button" data-bs-value="deporte">Deporte</button>
+                  <button class="menu-item" type="button" data-bs-value="viajes">Viajes</button>
+                </div>
+                <small class="form-text">Puedes elegir varios. Quita uno con la ✕ de su chip.</small>
+              </div>
+              <button class="btn-solid theme-primary align-self-start" type="submit">Ver qué se envía</button>
+            </form>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Otras opciones útiles: <code>data-bs-allow-custom="true"</code> (aceptar valores escritos que no están en la lista, ideal para etiquetas), <code>data-bs-max-items</code> (máximo de elecciones). Eventos: <code>change.bs.combobox</code> (cambió la selección, con <code>event.value</code>). ¿Cuándo NO usarlo? Si un <code>&lt;select&gt;</code> nativo te sirve, úsalo: en móvil abre el selector del sistema, que es comodísimo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="datepicker">
+          <h2 class="fs-3xl fw-bold">13. Datepicker: calendario desplegable</h2>
+          <p>Un <code>&lt;input type="date"&gt;</code> nativo funciona bien y es lo primero que deberías probar. Pero su aspecto cambia en cada navegador, no permite elegir <strong>rangos</strong> (ida y vuelta) ni ver dos meses. Para eso está el <code>Datepicker</code> de v6 (por dentro usa la librería <em>Vanilla Calendar Pro</em>, ya incluida en el bundle).</p>
+          <ul>
+            <li>Pon <code>data-bs-toggle="datepicker"</code> en un input de texto (o en un botón).</li>
+            <li><code>data-bs-locale="es-ES"</code>: formato <strong>día/mes/año</strong> y meses y días de la semana en español. La semana empieza en lunes por defecto.</li>
+            <li>Se inicializa solo: los inputs vacíos, al recibir el foco.</li>
+            <li>Si el usuario escribe una fecha que no existe o está fuera de rango, el componente usa <code>setCustomValidity()</code> (lo verás en el punto 17) para marcar el campo como inválido. Traduce el mensaje con <code>data-bs-invalid-date-message</code>.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-5">
+              <div class="md:col-6 form-field">
+                <label for="dpCita" class="form-label">Fecha de la cita</label>
+                <input type="text" class="form-control" id="dpCita" name="cita" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-invalid-date-message="Escribe una fecha válida del calendario." autocomplete="off" placeholder="DD/MM/AAAA">
+                <small class="form-text">Escríbela o elígela en el calendario.</small>
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="dpSalida" class="form-label">Salida (con botón)</label>
+                <div class="form-control form-adorn">
+                  <input type="text" class="form-ghost" id="dpSalida" name="salida" data-bs-toggle="datepicker" data-bs-toggle-element="#dpSalidaBtn" data-bs-show-on-focus="false" data-bs-locale="es-ES" autocomplete="off" placeholder="DD/MM/AAAA">
+                  <button type="button" class="btn-icon" id="dpSalidaBtn" aria-label="Abrir calendario de salida">📅</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Rangos, límites y calendario en línea</h3>
+          <ul>
+            <li><code>data-bs-selection-mode="multiple-ranged"</code>: elegir un rango (hotel, vuelos).</li>
+            <li><code>data-bs-date-min="2026-01-01"</code> / <code>data-bs-date-max</code>: siempre en formato <code>AAAA-MM-DD</code>.</li>
+            <li><code>data-bs-display-months-count="2"</code>: dos meses a la vez (en móvil se queda en uno).</li>
+            <li><code>data-bs-inline="true"</code> en un <code>&lt;div&gt;</code>: calendario siempre visible. Para enviarlo con un formulario, mete dentro un <code>&lt;input type="hidden" name="…"&gt;</code>.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-4">
+              <span class="form-label">Fechas de tu viaje (rango, solo 2027)</span>
+              <div data-bs-toggle="datepicker" data-bs-inline="true" data-bs-locale="es-ES" data-bs-selection-mode="multiple-ranged" data-bs-date-min="2027-01-01" data-bs-date-max="2027-12-31">
+                <input type="hidden" name="viaje">
+              </div>
+              <button class="btn-solid theme-primary align-self-start" type="submit">Ver qué se envía</button>
+            </form>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Por JavaScript: <code>Datepicker.getOrCreateInstance(el).getSelectedDates()</code> devuelve las fechas en formato ISO (<code>"2027-06-10"</code>), y el evento <code>change.bs.datepicker</code> te avisa cuando el usuario elige en el calendario (<code>event.dates</code>).</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="layout">
+          <h2 class="fs-3xl fw-bold">14. Maquetar formularios con el grid</h2>
+          <p>Bootstrap no tiene un “sistema de formularios” aparte: usas el mismo grid (<code>row</code> + <code>col</code>) y flexbox que ya conoces. Hay cuatro disposiciones típicas.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">a) Apilado (una columna)</h3>
+          <p>La más fácil de leer y la mejor en móvil: un <code>vstack gap-5</code> con <code>form-field</code> dentro. Los estudios de usabilidad dicen que se rellena más rápido: el ojo baja en línea recta.</p>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-5" style="max-width: 26rem">
+              <div class="form-field">
+                <label for="apNombre" class="form-label">Nombre</label>
+                <input type="text" class="form-control" id="apNombre" name="nombre" autocomplete="name">
+              </div>
+              <div class="form-field">
+                <label for="apEmail" class="form-label">Email</label>
+                <input type="email" class="form-control" id="apEmail" name="email" autocomplete="email">
+              </div>
+              <button class="btn-solid theme-primary align-self-start" type="submit">Enviar</button>
+            </form>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">b) Varias columnas responsive</h3>
+          <p>El <code>form</code> es la <code>row</code> (con <code>g-*</code> para separar) y cada <code>form-field</code> es una columna. En móvil todo ocupa el ancho; desde <code>md:</code> se reparten. Agrupa en la misma fila campos que van juntos (ciudad + provincia + CP):</p>
+          <div class="demo resultado" data-abierto>
+            <form class="row g-5">
+              <div class="md:col-6 form-field">
+                <label for="colNombre" class="form-label">Nombre</label>
+                <input type="text" class="form-control" id="colNombre" name="nombre" autocomplete="given-name">
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="colApellidos" class="form-label">Apellidos</label>
+                <input type="text" class="form-control" id="colApellidos" name="apellidos" autocomplete="family-name">
+              </div>
+              <div class="col-12 form-field">
+                <label for="colDireccion" class="form-label">Dirección</label>
+                <input type="text" class="form-control" id="colDireccion" name="direccion" autocomplete="street-address">
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="colCiudad" class="form-label">Ciudad</label>
+                <input type="text" class="form-control" id="colCiudad" name="ciudad" autocomplete="address-level2">
+              </div>
+              <div class="md:col-4 form-field">
+                <label for="colProvincia" class="form-label">Provincia</label>
+                <select class="form-control" id="colProvincia" name="provincia">
+                  <option value="">Elige…</option>
+                  <option>Madrid</option>
+                  <option>Barcelona</option>
+                </select>
+              </div>
+              <div class="md:col-2 form-field">
+                <label for="colCp" class="form-label">C.P.</label>
+                <input type="text" class="form-control" id="colCp" name="cp" inputmode="numeric" autocomplete="postal-code">
+              </div>
+              <div class="col-12">
+                <button class="btn-solid theme-primary" type="submit">Guardar dirección</button>
+              </div>
+            </form>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">c) Horizontal (etiqueta a la izquierda)</h3>
+          <p>Cada campo es una <code>row</code>: la etiqueta ocupa unas columnas (con <strong><code>col-form-label</code></strong>, que la centra verticalmente con el input) y el control el resto. Úsalo en pantallas anchas de configuración o paneles de administración. En móvil (<code>sm:</code>) se apila solo.</p>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-4">
+              <div class="row">
+                <label for="hzEmail" class="sm:col-3 col-form-label">Email</label>
+                <div class="sm:col-9">
+                  <input type="email" class="form-control" id="hzEmail" name="email">
+                </div>
+              </div>
+              <div class="row">
+                <label for="hzRol" class="sm:col-3 col-form-label">Rol</label>
+                <div class="sm:col-9">
+                  <select class="form-control" id="hzRol" name="rol">
+                    <option>Editor</option>
+                    <option>Administrador</option>
+                  </select>
+                </div>
+              </div>
+              <fieldset class="row">
+                <legend class="sm:col-3 col-form-label pt-0">Estado</legend>
+                <div class="sm:col-9 d-flex flex-wrap gap-6">
+                  <div class="form-field">
+                    <input type="radio" class="radio" id="hzActivo" name="estado" value="activo" checked>
+                    <label for="hzActivo">Activo</label>
+                  </div>
+                  <div class="form-field">
+                    <input type="radio" class="radio" id="hzPausado" name="estado" value="pausado">
+                    <label for="hzPausado">Pausado</label>
+                  </div>
+                </div>
+              </fieldset>
+              <div class="row">
+                <div class="sm:col-9 sm:offset-3">
+                  <button class="btn-solid theme-primary" type="submit">Guardar</button>
+                </div>
+              </div>
+            </form>
+          </div>
+          <p class="mt-5">Si usas inputs grandes o pequeños, iguala la etiqueta con <code>col-form-label-lg</code> / <code>col-form-label-sm</code>.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">d) En línea (barra de filtros)</h3>
+          <p>Todo en una fila: columnas <code>col-auto</code> (miden lo que su contenido) o, como aquí, <code>col-12</code> en móvil y <code>lg:row-cols-auto</code> para ponerlas en fila en pantallas grandes. Al no haber sitio para etiquetas visibles, se ocultan con <code>visually-hidden</code> (<strong>siguen existiendo</strong> para el lector de pantalla).</p>
+          <div class="demo resultado" data-abierto>
+            <form class="row lg:row-cols-auto g-3 align-items-center">
+              <div class="col-12">
+                <label class="visually-hidden" for="inUsuario">Usuario</label>
+                <div class="input-group">
+                  <span class="input-group-text">@</span>
+                  <input type="text" class="form-control" id="inUsuario" name="usuario" placeholder="Usuario">
+                </div>
+              </div>
+              <div class="col-12">
+                <label class="visually-hidden" for="inPref">Preferencia</label>
+                <select class="form-control" id="inPref" name="pref">
+                  <option>Todas</option>
+                  <option>Activas</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <div class="form-field">
+                  <input type="checkbox" class="check" id="inRecordar" name="recordar">
+                  <label for="inRecordar">Recordarme</label>
+                </div>
+              </div>
+              <div class="col-12">
+                <button class="btn-solid theme-primary" type="submit">Filtrar</button>
+              </div>
+            </form>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Evita formularios en <strong>muchas columnas</strong> “porque cabe”: el usuario no sabe si leer en Z o en N y se salta campos. Regla práctica: una columna por defecto, y varias solo para campos que van juntos de forma natural.</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="estados">
+          <h2 class="fs-3xl fw-bold">15. Estados: <code>disabled</code>, <code>readonly</code> y <code>plaintext</code></h2>
+          <p>Parecen lo mismo (“no puedo escribir”), pero se comportan muy distinto. Envía el formulario y mira qué datos llegan:</p>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-5">
+              <div class="form-field">
+                <label for="esDisabled" class="form-label">disabled</label>
+                <input type="text" class="form-control" id="esDisabled" name="cupon" value="NAVIDAD10" disabled>
+              </div>
+              <div class="form-field">
+                <label for="esReadonly" class="form-label">readonly</label>
+                <input type="text" class="form-control" id="esReadonly" name="pedido" value="PED-2026-0042" readonly>
+              </div>
+              <div class="form-field">
+                <label for="esPlain" class="form-label">readonly + form-control-plaintext</label>
+                <input type="email" class="form-control-plaintext" id="esPlain" name="cuenta" value="ada@ejemplo.com" readonly>
+              </div>
+              <button class="btn-solid theme-primary align-self-start" type="submit">Enviar y comparar</button>
+            </form>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table">
+              <thead><tr><th></th><th><code>disabled</code></th><th><code>readonly</code></th></tr></thead>
+              <tbody>
+                <tr><td>¿Se puede editar?</td><td>No</td><td>No</td></tr>
+                <tr><td>¿Recibe el foco / Tab?</td><td>❌ No</td><td>✅ Sí (se puede seleccionar y copiar)</td></tr>
+                <tr><td>¿Se envía con el formulario?</td><td>❌ <strong>No</strong></td><td>✅ Sí</td></tr>
+                <tr><td>¿Se valida?</td><td>No</td><td>No</td></tr>
+                <tr><td>Aspecto</td><td>Atenuado</td><td>Normal (o sin caja con <code>form-control-plaintext</code>)</td></tr>
+                <tr><td>Úsalo para…</td><td>Opciones que <em>ahora</em> no aplican</td><td>Datos que el usuario debe ver/copiar pero no cambiar</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><code>form-control-plaintext</code> sustituye a <code>form-control</code>: quita borde y fondo pero mantiene el mismo relleno, así un dato de solo lectura queda alineado con los campos editables (perfecto para “Mi perfil”).</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Desactivar un bloque entero: <code>&lt;fieldset disabled&gt;</code></h3>
+          <p>Un <code>disabled</code> en el <code>fieldset</code> desactiva <strong>todos</strong> los inputs, selects y botones que contiene. Ideal para “Usar la misma dirección de facturación”: activa el switch y se desbloquea el bloque.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-4">
+              <div class="form-field">
+                <div class="switch">
+                  <input type="checkbox" id="esOtraDir" role="switch" switch aria-controls="esFacturacion">
+                </div>
+                <label for="esOtraDir">La dirección de facturación es distinta</label>
+              </div>
+              <fieldset id="esFacturacion" class="row g-4" disabled>
+                <legend class="visually-hidden">Dirección de facturación</legend>
+                <div class="md:col-8 form-field">
+                  <label for="esFacDir" class="form-label">Dirección de facturación</label>
+                  <input type="text" class="form-control" id="esFacDir">
+                </div>
+                <div class="md:col-4 form-field">
+                  <label for="esFacCp" class="form-label">C.P.</label>
+                  <input type="text" class="form-control" id="esFacCp" inputmode="numeric">
+                </div>
+              </fieldset>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <code>disabled</code> solo funciona en controles de formulario de verdad. Un enlace con aspecto de botón (<code>&lt;a class="btn-solid"&gt;</code>) no se desactiva así: añádele <code>aria-disabled="true"</code> y <code>tabindex="-1"</code>. Y piensa dos veces antes de desactivar el botón “Enviar” hasta que todo esté bien: el usuario no sabe <em>por qué</em> no puede pulsarlo. Es mejor dejarle enviar y explicarle los errores.</p>
+          </div>
+        </section>
+
+        <!-- ============ 16 ============ -->
+        <section id="validacion">
+          <h2 class="fs-3xl fw-bold">16. Validación: del navegador y de Bootstrap</h2>
+          <p>Validar es comprobar que los datos tienen sentido <strong>antes</strong> de enviarlos. Ahorra viajes al servidor y frustración. Pero ojo, la regla de oro:</p>
+          <div class="nota theme-danger">
+            <p>🔒 <strong>La validación en el navegador es para AYUDAR al usuario, no para proteger tu web.</strong> Cualquiera puede saltársela (con las herramientas del navegador o enviando datos directamente). El servidor tiene que volver a validarlo todo, siempre.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">a) Las reglas son atributos HTML</h3>
+          <p>No hace falta JavaScript para lo básico. El navegador entiende estas reglas (lo que se llama <em>Constraint Validation API</em>):</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Atributo</th><th>Regla</th><th>Error que produce (<code>validity.*</code>)</th></tr></thead>
+              <tbody>
+                <tr><td><code>required</code></td><td>Obligatorio</td><td><code>valueMissing</code></td></tr>
+                <tr><td><code>type="email"</code>, <code>url</code></td><td>Formato correcto</td><td><code>typeMismatch</code></td></tr>
+                <tr><td><code>minlength</code> / <code>maxlength</code></td><td>Longitud del texto</td><td><code>tooShort</code> / <code>tooLong</code></td></tr>
+                <tr><td><code>min</code> / <code>max</code></td><td>Valor numérico o fecha</td><td><code>rangeUnderflow</code> / <code>rangeOverflow</code></td></tr>
+                <tr><td><code>step</code></td><td>Saltos permitidos</td><td><code>stepMismatch</code></td></tr>
+                <tr><td><code>pattern="[0-9]{5}"</code></td><td>Expresión regular (todo el valor)</td><td><code>patternMismatch</code></td></tr>
+                <tr><td><code>setCustomValidity('…')</code> (JS)</td><td>Tu propia regla</td><td><code>customError</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">b) Validación nativa del navegador (sin Bootstrap)</h3>
+          <p>Si no haces nada más, al pulsar Enviar el navegador bloquea el envío y muestra su propio globito sobre el primer error. Pruébalo vacío:</p>
+          <div class="demo resultado" data-abierto>
+            <form class="row g-5">
+              <div class="md:col-6 form-field">
+                <label for="navEmail" class="form-label">Email</label>
+                <input type="email" class="form-control" id="navEmail" name="email" required>
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="navCp" class="form-label">Código postal</label>
+                <input type="text" class="form-control" id="navCp" name="cp" inputmode="numeric" pattern="[0-9]{5}" title="5 números" required>
+              </div>
+              <div class="col-12">
+                <button class="btn-solid theme-primary" type="submit">Enviar</button>
+              </div>
+            </form>
+          </div>
+          <p class="mt-5">Funciona, pero: el globito tiene un aspecto distinto en cada navegador, desaparece a los pocos segundos, solo enseña <strong>un error cada vez</strong> y su texto es genérico (“Rellena este campo”). Para algo mejor…</p>
+
+          <h3 class="fs-xl fw-bold mt-8">c) La validación de Bootstrap: <code>data-bs-validate</code> + <code>novalidate</code></h3>
+          <ul>
+            <li><strong><code>novalidate</code></strong> en el <code>&lt;form&gt;</code>: apaga los globitos del navegador (pero las reglas siguen funcionando por dentro).</li>
+            <li><strong><code>data-bs-validate</code></strong> en el <code>&lt;form&gt;</code>: activa los estilos de Bootstrap: borde rojo y tus mensajes <code>.invalid-feedback</code>.</li>
+            <li>Cada mensaje de error va en un <code>&lt;div class="invalid-feedback"&gt;</code> <strong>después</strong> del control (dentro del <code>form-field</code>). Está oculto y solo aparece cuando el campo es inválido.</li>
+          </ul>
+          <p><strong>Lo mejor:</strong> no es JavaScript, es CSS. Bootstrap usa la pseudoclase <strong><code>:user-invalid</code></strong>, que solo se activa cuando el usuario <em>ya ha interactuado</em> con el campo (lo ha editado y salido de él, o ha intentado enviar). Con la vieja <code>:invalid</code>, un formulario recién abierto aparecería entero en rojo antes de escribir nada: como un profesor que te suspende antes del examen. Rellena mal un campo y sal de él, o pulsa Enviar:</p>
+          <div class="demo resultado" data-abierto>
+            <form class="row g-5" data-bs-validate novalidate>
+              <div class="md:col-6 form-field">
+                <label for="bsNombre" class="form-label">Nombre</label>
+                <input type="text" class="form-control" id="bsNombre" name="nombre" minlength="2" required aria-describedby="bsNombreError">
+                <div class="invalid-feedback" id="bsNombreError">Escribe tu nombre (al menos 2 letras).</div>
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="bsEdad" class="form-label">Edad</label>
+                <input type="number" class="form-control" id="bsEdad" name="edad" min="18" max="120" required aria-describedby="bsEdadError">
+                <div class="invalid-feedback" id="bsEdadError">Tienes que ser mayor de edad (18 o más).</div>
+              </div>
+              <div class="col-12 form-field">
+                <label for="bsTalla" class="form-label">Talla</label>
+                <select class="form-control" id="bsTalla" name="talla" required aria-describedby="bsTallaError">
+                  <option value="" selected disabled>Elige tu talla…</option>
+                  <option>S</option><option>M</option><option>L</option>
+                </select>
+                <div class="invalid-feedback" id="bsTallaError">Elige una talla para continuar.</div>
+              </div>
+              <div class="col-12 form-field">
+                <input type="checkbox" class="check" id="bsTerminos" name="terminos" required>
+                <div class="form-field-content">
+                  <label for="bsTerminos">Acepto las condiciones</label>
+                  <div class="invalid-feedback">Debes aceptar las condiciones para seguir.</div>
+                </div>
+              </div>
+              <div class="col-12">
+                <button class="btn-solid theme-primary" type="submit">Enviar</button>
+              </div>
+            </form>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">d) Mostrar también lo que está bien: <code>data-bs-validate="valid"</code></h3>
+          <p>Con el valor <code>valid</code>, los campos correctos se ponen en verde y se ven los mensajes <code>.valid-feedback</code>. Úsalo con moderación: ver verde un campo de “nombre” no aporta mucho, pero sí en un nombre de usuario disponible o una contraseña que cumple los requisitos.</p>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-5" data-bs-validate="valid" novalidate>
+              <div class="form-field">
+                <label for="vvUsuario" class="form-label">Nombre de usuario</label>
+                <input type="text" class="form-control" id="vvUsuario" name="usuario" minlength="3" required>
+                <div class="valid-feedback">¡Buen nombre! 🎉</div>
+                <div class="invalid-feedback">Mínimo 3 caracteres.</div>
+              </div>
+              <button class="btn-solid theme-primary align-self-start" type="submit">Comprobar</button>
+            </form>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">e) Errores que vienen del servidor: <code>is-invalid</code> / <code>is-valid</code></h3>
+          <p>Hay cosas que solo sabe el servidor (“ese email ya está registrado”). Cuando la página vuelve con errores, se pintan con clases: <code>is-invalid</code> o <code>is-valid</code> en el control. Funcionan siempre, sin <code>data-bs-validate</code>, y se ven desde el principio. Añade también <code>aria-invalid="true"</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-5">
+              <div class="form-field">
+                <label for="srvEmail" class="form-label">Email</label>
+                <input type="email" class="form-control is-invalid" id="srvEmail" value="ada@ejemplo.com" aria-invalid="true" aria-describedby="srvEmailError">
+                <div class="invalid-feedback" id="srvEmailError">Ya existe una cuenta con este email. ¿Quieres <a href="#recetas">iniciar sesión</a>?</div>
+              </div>
+              <div class="form-field">
+                <label for="srvNombre" class="form-label">Nombre</label>
+                <input type="text" class="form-control is-valid" id="srvNombre" value="Ada Lovelace">
+                <div class="valid-feedback">¡Perfecto!</div>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 También existen <code>.invalid-tooltip</code> / <code>.valid-tooltip</code> (con la clase <code>tooltip</code>): el mensaje aparece como un globo flotante bajo el campo. No los uses en checks, radios ni switches: su posición no es fiable ahí.</p>
+          </div>
+        </section>
+
+        <!-- ============ 17 ============ -->
+        <section id="validacion-js">
+          <h2 class="fs-3xl fw-bold">17. Validación accesible y reglas propias con JavaScript</h2>
+
+          <h3 class="fs-xl fw-bold">a) Que el error se “oiga”: <code>aria-describedby</code> y <code>aria-invalid</code></h3>
+          <p>El borde rojo es invisible para una persona ciega y difícil para quien no distingue colores. Por eso:</p>
+          <ul>
+            <li><strong><code>aria-describedby="idDelError"</code></strong> en el control: al entrar en el campo, el lector lee el mensaje.</li>
+            <li><strong><code>aria-invalid="true"</code></strong>: anuncia “no válido”. Bootstrap no lo pone solo, así que se hace con un poco de JS al enviar (es el script que propone la documentación oficial, traducido):</li>
+          </ul>
+<pre class="bloque"><code>for (const form of document.querySelectorAll('form[data-bs-validate]')) {
+  form.addEventListener('submit', event =&gt; {
+    if (!form.checkValidity()) {
+      event.preventDefault()          // no enviar si hay errores
+      event.stopPropagation()
+      form.querySelector(':invalid')?.focus()   // llevar al usuario al primer error
+    }
+    for (const control of form.elements) {
+      if (control.willValidate) {
+        control.setAttribute('aria-invalid', String(!control.validity.valid))
+      }
+    }
+  })
+
+  // Al corregir, se actualiza aria-invalid campo a campo
+  form.addEventListener('input', event =&gt; {
+    const control = event.target
+    if (control.willValidate &amp;&amp; control.hasAttribute('aria-invalid')) {
+      control.setAttribute('aria-invalid', String(!control.validity.valid))
+    }
+  })
+}</code></pre>
+          <p>Esta página ya lleva algo así funcionando en todos sus formularios.</p>
+          <div class="nota theme-success mt-5">
+            <p>✍️ <strong>Cómo escribir un buen mensaje de error:</strong> di <em>qué pasa</em> y <em>cómo arreglarlo</em>, en tono amable. ❌ “Campo inválido”. ❌ “Error 422”. ✅ “Al email le falta la @”. ✅ “La fecha de vuelta tiene que ser posterior a la de ida”.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">b) Reglas propias con <code>setCustomValidity()</code></h3>
+          <p>Hay reglas que no se pueden expresar con atributos: “las dos contraseñas deben coincidir”, “la fecha de vuelta, posterior a la de ida”. Para eso existe <code>campo.setCustomValidity('mensaje')</code>:</p>
+          <ul>
+            <li>Con un texto → el campo pasa a ser <strong>inválido</strong> (<code>validity.customError</code>), y Bootstrap lo pinta en rojo igual que con un <code>required</code>.</li>
+            <li>Con <code>''</code> (texto vacío) → vuelve a ser válido. <strong>¡No te olvides de limpiarlo!</strong> Si no, el campo se queda inválido para siempre.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-5" data-bs-validate novalidate style="max-width: 28rem">
+              <div class="form-field">
+                <label for="cvClave" class="form-label">Contraseña</label>
+                <input type="password" class="form-control" id="cvClave" name="clave" minlength="8" autocomplete="new-password" required aria-describedby="cvClaveAyuda cvClaveError">
+                <small class="form-text" id="cvClaveAyuda">Mínimo 8 caracteres.</small>
+                <div class="invalid-feedback" id="cvClaveError">La contraseña necesita al menos 8 caracteres.</div>
+              </div>
+              <div class="form-field">
+                <label for="cvRepite" class="form-label">Repite la contraseña</label>
+                <input type="password" class="form-control" id="cvRepite" name="repite" autocomplete="new-password" required aria-describedby="cvRepiteError">
+                <div class="invalid-feedback" id="cvRepiteError">Las dos contraseñas tienen que ser iguales.</div>
+              </div>
+              <button class="btn-solid theme-primary align-self-start" type="submit">Crear contraseña</button>
+            </form>
+          </div>
+<pre class="bloque mt-4"><code>const clave = document.querySelector('#cvClave')
+const repite = document.querySelector('#cvRepite')
+
+function comprobarQueCoinciden () {
+  if (repite.value &amp;&amp; repite.value !== clave.value) {
+    repite.setCustomValidity('Las contraseñas no coinciden')   // inválido
+  } else {
+    repite.setCustomValidity('')                                // válido otra vez
+  }
+}
+clave.addEventListener('input', comprobarQueCoinciden)
+repite.addEventListener('input', comprobarQueCoinciden)</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">c) Un mensaje distinto para cada error</h3>
+          <p>Un solo <code>.invalid-feedback</code> fijo se queda corto cuando un campo puede fallar por varias razones. Con el objeto <code>validity</code> sabes <strong>qué</strong> falla y puedes cambiar el texto del mensaje. Prueba: vacío, “ab”, “Ana López”…</p>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-5" data-bs-validate novalidate style="max-width: 28rem">
+              <div class="form-field">
+                <label for="dmUsuario" class="form-label">Nombre de usuario</label>
+                <input type="text" class="form-control" id="dmUsuario" name="usuario" required minlength="3" maxlength="15" pattern="[a-z0-9_]+" aria-describedby="dmUsuarioAyuda dmUsuarioError">
+                <small class="form-text" id="dmUsuarioAyuda">De 3 a 15 caracteres: minúsculas, números y _</small>
+                <div class="invalid-feedback" id="dmUsuarioError">Revisa el nombre de usuario.</div>
+              </div>
+              <button class="btn-solid theme-primary align-self-start" type="submit">Comprobar</button>
+            </form>
+          </div>
+<pre class="bloque mt-4"><code>function mensajeDeError (campo) {
+  const v = campo.validity
+  if (v.valueMissing)    return 'Elige un nombre de usuario.'
+  if (v.tooShort)        return `Muy corto: llevas ${campo.value.length} de 3 caracteres mínimos.`
+  if (v.patternMismatch) return 'Solo minúsculas, números y guion bajo (sin espacios ni tildes).'
+  return ''
+}
+usuario.addEventListener('input', () =&gt; {
+  document.querySelector('#dmUsuarioError').textContent = mensajeDeError(usuario)
+})</code></pre>
+          <div class="nota mt-5">
+            <p>💡 <strong>Otros métodos útiles:</strong> <code>form.checkValidity()</code> devuelve <code>true/false</code>; <code>form.reportValidity()</code> además muestra los globitos nativos; <code>campo.validationMessage</code> te da el texto del navegador en el idioma del usuario.</p>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: constructor de campos</h2>
+          <p>Elige tipo, tamaño, estado y piezas. Verás el campo funcionando y, debajo, <strong>el HTML exacto</strong> (con todos sus atributos de accesibilidad) listo para copiar.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-6">
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTipo">Tipo de campo</label>
+                <select class="form-control" id="labTipo">
+                  <option value="text">text</option>
+                  <option value="email" selected>email</option>
+                  <option value="password">password</option>
+                  <option value="number">number</option>
+                  <option value="tel">tel</option>
+                  <option value="date">date</option>
+                  <option value="textarea">textarea</option>
+                  <option value="select">select</option>
+                  <option value="checkbox">checkbox</option>
+                  <option value="switch">switch</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTam">Tamaño</label>
+                <select class="form-control" id="labTam">
+                  <option value="sm">Pequeño (sm)</option>
+                  <option value="" selected>Normal</option>
+                  <option value="lg">Grande (lg)</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labEstado">Estado</label>
+                <select class="form-control" id="labEstado">
+                  <option value="" selected>Normal</option>
+                  <option value="disabled">disabled</option>
+                  <option value="readonly">readonly</option>
+                  <option value="is-invalid">Con error (is-invalid)</option>
+                  <option value="is-valid">Correcto (is-valid)</option>
+                </select>
+              </div>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labEtiqueta">Texto de la etiqueta</label>
+                <input type="text" class="form-control" id="labEtiqueta" value="Correo electrónico">
+              </div>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labPlaceholder">Placeholder (ejemplo, no etiqueta)</label>
+                <input type="text" class="form-control" id="labPlaceholder" value="ada@ejemplo.com">
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-6">
+                <div class="form-field">
+                  <input type="checkbox" id="labAyuda" class="check" checked>
+                  <label for="labAyuda">Texto de ayuda</label>
+                </div>
+                <div class="form-field">
+                  <input type="checkbox" id="labError" class="check" checked>
+                  <label for="labError">Mensaje de error</label>
+                </div>
+                <div class="form-field">
+                  <input type="checkbox" id="labRequired" class="check" checked>
+                  <label for="labRequired">Obligatorio (required)</label>
+                </div>
+                <div class="form-field">
+                  <input type="checkbox" id="labFlotante" class="check">
+                  <label for="labFlotante">Etiqueta flotante</label>
+                </div>
+              </div>
+            </div>
+
+            <p class="etiqueta-valor">Resultado (es un formulario real con data-bs-validate: escribe algo inválido y sal del campo)</p>
+            <form id="labVista" class="p-6 rounded-7 border bg-1" data-bs-validate novalidate></form>
+            <p class="fs-sm fg-3 mt-3 mb-0" id="labAviso"></p>
+            <pre class="bloque mt-4 mb-0"><code id="labCodigo"></code></pre>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+          <p>Cinco formularios completos que te vas a encontrar en cualquier proyecto. Todos funcionan: pruébalos con datos buenos y malos.</p>
+
+          <!-- Receta 1: login -->
+          <h3 class="fs-xl fw-bold mt-6">1. Iniciar sesión</h3>
+          <p>Fíjate en: <code>autocomplete="username"</code> y <code>current-password</code> (el gestor de contraseñas los rellena), el botón de ver contraseña con <code>type="button"</code> (si no, ¡enviaría el formulario!) y el botón principal a todo el ancho con <code>w-100</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="card mx-auto" style="max-width: 24rem">
+              <div class="card-body">
+                <h4 class="fs-2xl fw-bold text-center mb-6">Bienvenido de nuevo 👋</h4>
+                <form class="vstack gap-5" data-bs-validate novalidate>
+                  <div class="form-field">
+                    <label for="loEmail" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="loEmail" name="email" autocomplete="username" required>
+                    <div class="invalid-feedback">Escribe el email con el que te registraste.</div>
+                  </div>
+                  <div class="form-field">
+                    <div class="d-flex justify-content-between align-items-baseline">
+                      <label for="loClave" class="form-label">Contraseña</label>
+                      <a href="#recetas" class="fs-sm">¿La olvidaste?</a>
+                    </div>
+                    <div class="form-control form-adorn">
+                      <input type="password" class="form-ghost" id="loClave" name="clave" autocomplete="current-password" required>
+                      <button type="button" class="btn-icon" data-ver-clave="loClave" aria-label="Mostrar contraseña" aria-pressed="false">👁️</button>
+                    </div>
+                    <div class="invalid-feedback">Escribe tu contraseña.</div>
+                  </div>
+                  <div class="form-field">
+                    <input type="checkbox" class="check" id="loRecordar" name="recordar">
+                    <label for="loRecordar">Mantener la sesión iniciada</label>
+                  </div>
+                  <button class="btn-solid theme-primary w-100" type="submit">Entrar</button>
+                  <p class="text-center fs-sm mb-0">¿No tienes cuenta? <a href="#receta-registro">Regístrate</a></p>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Receta 2: registro -->
+          <h3 class="fs-xl fw-bold mt-8" id="receta-registro">2. Registro con validación completa</h3>
+          <p>Junta casi todo lo de la lección: grid de dos columnas, patrón para el usuario, medidor de fuerza, confirmación con <code>setCustomValidity</code>, fecha de nacimiento con <code>max</code> y aceptación obligatoria.</p>
+          <div class="demo resultado" data-abierto>
+            <form class="row g-5" data-bs-validate novalidate>
+              <div class="md:col-6 form-field">
+                <label for="reNombre" class="form-label">Nombre completo</label>
+                <input type="text" class="form-control" id="reNombre" name="nombre" autocomplete="name" minlength="2" required aria-describedby="reNombreError">
+                <div class="invalid-feedback" id="reNombreError">¿Cómo te llamas?</div>
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="reUsuario" class="form-label">Usuario</label>
+                <div class="input-group">
+                  <span class="input-group-text">@</span>
+                  <input type="text" class="form-control" id="reUsuario" name="usuario" autocomplete="username" pattern="[a-z0-9_]{3,15}" required aria-describedby="reUsuarioAyuda reUsuarioError">
+                </div>
+                <small class="form-text" id="reUsuarioAyuda">3–15 minúsculas, números o _</small>
+                <div class="invalid-feedback" id="reUsuarioError">Usa de 3 a 15 minúsculas, números o _ (sin espacios).</div>
+              </div>
+              <div class="col-12 form-field">
+                <label for="reEmail" class="form-label">Email</label>
+                <input type="email" class="form-control" id="reEmail" name="email" autocomplete="email" required aria-describedby="reEmailError">
+                <div class="invalid-feedback" id="reEmailError">Necesitamos un email válido para confirmar tu cuenta.</div>
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="reClave" class="form-label">Contraseña</label>
+                <input type="password" class="form-control" id="reClave" name="clave" autocomplete="new-password" minlength="8" required aria-describedby="reClaveAyuda reClaveError">
+                <div class="strength" data-bs-strength>
+                  <div class="strength-segment"></div>
+                  <div class="strength-segment"></div>
+                  <div class="strength-segment"></div>
+                  <div class="strength-segment"></div>
+                </div>
+                <span class="strength-text fs-sm"></span>
+                <small class="form-text" id="reClaveAyuda">Mínimo 8 caracteres.</small>
+                <div class="invalid-feedback" id="reClaveError">La contraseña necesita al menos 8 caracteres.</div>
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="reRepite" class="form-label">Repite la contraseña</label>
+                <input type="password" class="form-control" id="reRepite" name="repite" autocomplete="new-password" required aria-describedby="reRepiteError">
+                <div class="invalid-feedback" id="reRepiteError">Las dos contraseñas tienen que ser iguales.</div>
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="reNacimiento" class="form-label">Fecha de nacimiento</label>
+                <input type="date" class="form-control" id="reNacimiento" name="nacimiento" autocomplete="bday" max="2008-12-31" required aria-describedby="reNacimientoError">
+                <div class="invalid-feedback" id="reNacimientoError">Debes tener 18 años o más.</div>
+              </div>
+              <div class="col-12 form-field">
+                <input type="checkbox" class="check" id="reTerminos" name="terminos" required>
+                <div class="form-field-content">
+                  <label for="reTerminos">He leído y acepto la <a href="#recetas">política de privacidad</a></label>
+                  <div class="invalid-feedback">Tienes que aceptarla para crear la cuenta.</div>
+                </div>
+              </div>
+              <div class="col-12">
+                <button class="btn-solid theme-primary" type="submit">Crear cuenta</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Receta 3: contacto -->
+          <h3 class="fs-xl fw-bold mt-8">3. Formulario de contacto</h3>
+          <p>Un clásico: motivo en un <code>select</code> obligatorio, mensaje con mínimo y máximo de caracteres y contador, y consentimiento de privacidad.</p>
+          <div class="demo resultado" data-abierto>
+            <form class="row g-5" data-bs-validate novalidate>
+              <div class="md:col-6 form-field">
+                <label for="coNombre" class="form-label">Nombre</label>
+                <input type="text" class="form-control" id="coNombre" name="nombre" autocomplete="name" required>
+                <div class="invalid-feedback">Dinos cómo te llamas.</div>
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="coEmail" class="form-label">Email</label>
+                <input type="email" class="form-control" id="coEmail" name="email" autocomplete="email" required>
+                <div class="invalid-feedback">Necesitamos un email para responderte.</div>
+              </div>
+              <div class="col-12 form-field">
+                <label for="coMotivo" class="form-label">Motivo</label>
+                <select class="form-control" id="coMotivo" name="motivo" required>
+                  <option value="" selected disabled>Elige un motivo…</option>
+                  <option value="pedido">Duda sobre un pedido</option>
+                  <option value="devolucion">Devolución</option>
+                  <option value="otro">Otro</option>
+                </select>
+                <div class="invalid-feedback">Elige el motivo para pasarte con la persona adecuada.</div>
+              </div>
+              <div class="col-12 form-field">
+                <label for="coMensaje" class="form-label">Mensaje</label>
+                <textarea class="form-control" id="coMensaje" name="mensaje" rows="4" minlength="20" maxlength="500" required aria-describedby="coMensajeContador"></textarea>
+                <small class="form-text" id="coMensajeContador" aria-live="polite">0 / 500 caracteres</small>
+                <div class="invalid-feedback">Cuéntanos un poco más (mínimo 20 caracteres).</div>
+              </div>
+              <div class="col-12 form-field">
+                <input type="checkbox" class="check" id="coPrivacidad" name="privacidad" required>
+                <div class="form-field-content">
+                  <label for="coPrivacidad">Acepto que guardéis mis datos para responderme</label>
+                  <div class="invalid-feedback">Sin este permiso no podemos contestarte.</div>
+                </div>
+              </div>
+              <div class="col-12">
+                <button class="btn-solid theme-primary" type="submit">Enviar mensaje ✉️</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Receta 4: checkout -->
+          <h3 class="fs-xl fw-bold mt-8">4. Checkout en dos columnas</h3>
+          <p>En escritorio: datos a la izquierda (<code>lg:col-7</code>) y resumen a la derecha (<code>lg:col-5</code>). En móvil el resumen baja al final. Envío con tarjetas <code>form-field-card</code> y cupón con <code>input-group</code>. Todo es un único <code>&lt;form&gt;</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <form class="row g-8" data-bs-validate novalidate>
+              <div class="lg:col-7 vstack gap-6">
+                <fieldset class="row g-4">
+                  <legend class="fs-lg fw-bold">1. Dirección de envío</legend>
+                  <div class="md:col-6 form-field">
+                    <label for="ckNombre" class="form-label">Nombre</label>
+                    <input type="text" class="form-control" id="ckNombre" name="nombre" autocomplete="given-name" required>
+                    <div class="invalid-feedback">Obligatorio.</div>
+                  </div>
+                  <div class="md:col-6 form-field">
+                    <label for="ckApellidos" class="form-label">Apellidos</label>
+                    <input type="text" class="form-control" id="ckApellidos" name="apellidos" autocomplete="family-name" required>
+                    <div class="invalid-feedback">Obligatorio.</div>
+                  </div>
+                  <div class="col-12 form-field">
+                    <label for="ckDireccion" class="form-label">Dirección</label>
+                    <input type="text" class="form-control" id="ckDireccion" name="direccion" autocomplete="street-address" placeholder="Calle, número, piso" required>
+                    <div class="invalid-feedback">¿A dónde lo enviamos?</div>
+                  </div>
+                  <div class="md:col-8 form-field">
+                    <label for="ckCiudad" class="form-label">Ciudad</label>
+                    <input type="text" class="form-control" id="ckCiudad" name="ciudad" autocomplete="address-level2" required>
+                    <div class="invalid-feedback">Obligatorio.</div>
+                  </div>
+                  <div class="md:col-4 form-field">
+                    <label for="ckCp" class="form-label">C.P.</label>
+                    <input type="text" class="form-control" id="ckCp" name="cp" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" required>
+                    <div class="invalid-feedback">5 números.</div>
+                  </div>
+                  <div class="col-12 form-field">
+                    <label for="ckTel" class="form-label">Teléfono (para el repartidor)</label>
+                    <input type="tel" class="form-control" id="ckTel" name="telefono" autocomplete="tel">
+                  </div>
+                </fieldset>
+
+                <fieldset class="form-group">
+                  <legend class="fs-lg fw-bold">2. Envío</legend>
+                  <div class="vstack gap-1">
+                    <div class="form-field form-field-card">
+                      <input type="radio" class="radio" id="ckEstandar" name="envio" value="estandar" checked>
+                      <div class="form-field-content">
+                        <label for="ckEstandar">Estándar · Gratis</label>
+                        <small class="form-text">3–5 días laborables</small>
+                      </div>
+                    </div>
+                    <div class="form-field form-field-card">
+                      <input type="radio" class="radio" id="ckExpres" name="envio" value="expres">
+                      <div class="form-field-content">
+                        <label for="ckExpres">Exprés · 4,90 €</label>
+                        <small class="form-text">Mañana antes de las 14:00</small>
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+              </div>
+
+              <div class="lg:col-5">
+                <div class="card">
+                  <div class="card-body vstack gap-4">
+                    <strong class="fs-lg">Tu pedido</strong>
+                    <div class="d-flex justify-content-between"><span>Zapatillas Run × 1</span><span>49,90 €</span></div>
+                    <div class="d-flex justify-content-between"><span>Calcetines × 2</span><span>9,98 €</span></div>
+                    <div class="form-field">
+                      <label for="ckCupon" class="form-label">Cupón</label>
+                      <div class="input-group input-group-sm">
+                        <input type="text" class="form-control" id="ckCupon" name="cupon" placeholder="Código">
+                        <button class="btn-outline theme-secondary input-group-btn" type="button">Aplicar</button>
+                      </div>
+                    </div>
+                    <div class="d-flex justify-content-between border-top pt-4 fs-xl fw-bold"><span>Total</span><span>59,88 €</span></div>
+                    <div class="form-field">
+                      <input type="checkbox" class="check" id="ckCondiciones" name="condiciones" required>
+                      <div class="form-field-content">
+                        <label for="ckCondiciones">Acepto las condiciones de compra</label>
+                        <div class="invalid-feedback">Necesario para hacer el pedido.</div>
+                      </div>
+                    </div>
+                    <button class="btn-solid theme-primary btn-lg w-100" type="submit">Pagar 59,88 €</button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Receta 5: buscador -->
+          <h3 class="fs-xl fw-bold mt-8" id="receta-buscador">5. Buscador con filtros</h3>
+          <p>Buscador con lupa (<code>form-adorn</code>), categoría con Combobox, precio máximo con Range (burbuja en euros vía JS), checks en línea, switch y un botón <code>type="reset"</code> que lo deja todo como al principio (Range y Combobox se reinician solos).</p>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-6" role="search">
+              <label class="form-control form-control-lg form-adorn">
+                <span class="form-adorn-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="5"/><path d="m11 11 4 4"/></svg>
+                </span>
+                <input type="search" class="form-ghost" name="q" placeholder="¿Qué estás buscando?" aria-label="Buscar productos" enterkeyhint="search">
+              </label>
+              <div class="row g-6">
+                <div class="md:col-6 form-field">
+                  <span class="form-label" id="buCategoriaEtiqueta">Categoría</span>
+                  <button class="form-control combobox-toggle" type="button" data-bs-toggle="combobox" data-bs-name="categoria" data-bs-placeholder="Todas" aria-labelledby="buCategoriaEtiqueta">
+                    <span class="combobox-value">Todas</span>
+                    <svg class="combobox-caret" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M1 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                  </button>
+                  <div class="menu">
+                    <button class="menu-item" type="button" data-bs-value="ropa">Ropa</button>
+                    <button class="menu-item" type="button" data-bs-value="calzado">Calzado</button>
+                    <button class="menu-item" type="button" data-bs-value="accesorios">Accesorios</button>
+                  </div>
+                </div>
+                <div class="md:col-6 form-field">
+                  <label for="buPrecio" class="form-label">Precio máximo</label>
+                  <div class="form-range" id="buRango">
+                    <input type="range" class="form-range-input" id="buPrecio" name="precio_max" min="10" max="300" step="10" value="120">
+                  </div>
+                </div>
+              </div>
+              <fieldset class="form-group">
+                <legend class="form-label">Valoración mínima</legend>
+                <div class="d-flex flex-wrap gap-6">
+                  <div class="form-field"><input type="radio" class="radio" id="buEst3" name="estrellas" value="3"><label for="buEst3">⭐ 3+</label></div>
+                  <div class="form-field"><input type="radio" class="radio" id="buEst4" name="estrellas" value="4" checked><label for="buEst4">⭐ 4+</label></div>
+                  <div class="form-field"><input type="radio" class="radio" id="buEst5" name="estrellas" value="5"><label for="buEst5">⭐ 5</label></div>
+                </div>
+              </fieldset>
+              <div class="d-flex flex-wrap align-items-center gap-4">
+                <div class="form-field">
+                  <div class="switch">
+                    <input type="checkbox" id="buStock" name="en_stock" role="switch" switch checked>
+                  </div>
+                  <label for="buStock">Solo con stock</label>
+                </div>
+                <div class="ms-auto d-flex gap-2">
+                  <button class="btn-text theme-secondary" type="reset">Limpiar</button>
+                  <button class="btn-solid theme-primary" type="submit">Buscar</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ============ ERRORES ============ -->
+        <section id="errores">
+          <h2 class="fs-3xl fw-bold">🚫 Errores típicos (y cómo evitarlos)</h2>
+          <div class="vstack gap-4">
+            <div class="card"><div class="card-body">
+              <strong>1. Etiqueta sin <code>for</code> (o con un <code>for</code> que no coincide con el <code>id</code>)</strong>
+              <p class="mb-0 fg-2">El clic en la etiqueta no lleva al campo y el lector de pantalla dice “campo de edición” sin más. Revisa que <code>for</code> e <code>id</code> sean idénticos (mayúsculas incluidas) y que el <code>id</code> no se repita en la página (típico al copiar y pegar un bloque).</p>
+            </div></div>
+            <div class="card"><div class="card-body">
+              <strong>2. Usar el placeholder como etiqueta</strong>
+              <p class="mb-0 fg-2">Queda “limpio”, pero al escribir la pista desaparece (¿qué iba aquí?), suele tener poco contraste y muchos lectores de pantalla no lo leen. El placeholder es para un <em>ejemplo</em> (“ada@ejemplo.com”); la pregunta va en la <code>&lt;label&gt;</code>. Si no hay sitio, usa <a href="#flotantes">etiquetas flotantes</a> o <code>visually-hidden</code>.</p>
+            </div></div>
+            <div class="card"><div class="card-body">
+              <strong>3. Olvidar el atributo <code>name</code></strong>
+              <p class="mb-0 fg-2">El campo se ve, se rellena… y no llega al servidor. En las demos de esta página lo notarías: no aparece en la lista de “datos enviados”.</p>
+            </div></div>
+            <div class="card"><div class="card-body">
+              <strong>4. Botones sin <code>type</code> dentro de un formulario</strong>
+              <p class="mb-0 fg-2">Un <code>&lt;button&gt;</code> dentro de un <code>&lt;form&gt;</code> es <code>type="submit"</code> por defecto. Tu botón de “mostrar contraseña” o “aplicar cupón” <strong>enviaría el formulario</strong>. Pon <code>type="button"</code> a todo lo que no sea enviar.</p>
+            </div></div>
+            <div class="card"><div class="card-body">
+              <strong>5. <code>type="number"</code> para teléfonos, códigos postales o tarjetas</strong>
+              <p class="mb-0 fg-2">Pierde ceros a la izquierda, admite “e” y la rueda del ratón lo cambia. Usa <code>type="tel"</code> o <code>type="text" inputmode="numeric"</code>.</p>
+            </div></div>
+            <div class="card"><div class="card-body">
+              <strong>6. Errores que solo se ven por el color o que no dicen nada</strong>
+              <p class="mb-0 fg-2">Un borde rojo sin texto no ayuda a quien no distingue colores, y “Campo inválido” no dice qué hacer. Mensaje claro + <code>aria-describedby</code> + <code>aria-invalid</code>.</p>
+            </div></div>
+            <div class="card"><div class="card-body">
+              <strong>7. Validar solo en el navegador</strong>
+              <p class="mb-0 fg-2">Es la puerta de casa sin cerradura: la validación del cliente es comodidad, la seguridad está en el servidor.</p>
+            </div></div>
+            <div class="card"><div class="card-body">
+              <strong>8. Usar <code>disabled</code> cuando querías <code>readonly</code></strong>
+              <p class="mb-0 fg-2">Los campos <code>disabled</code> no se envían. Si el dato tiene que llegar al servidor (un número de pedido, por ejemplo), usa <code>readonly</code>.</p>
+            </div></div>
+            <div class="card"><div class="card-body">
+              <strong>9. Escribir sintaxis de Bootstrap 5</strong>
+              <p class="mb-0 fg-2">En v6 no existen <code>form-select</code>, <code>form-check</code>, <code>form-check-input</code>, <code>form-switch</code> ni <code>was-validated</code>. Ahora son <code>form-control</code> (también en selects), <code>check</code>/<code>radio</code> en el input, <code>div.switch</code> y <code>data-bs-validate</code>. Y en las etiquetas flotantes, la <code>&lt;label&gt;</code> va antes del input.</p>
+            </div></div>
+            <div class="card"><div class="card-body">
+              <strong>10. Pedir más datos de la cuenta</strong>
+              <p class="mb-0 fg-2">Cada campo extra reduce el número de personas que terminan el formulario. ¿De verdad necesitas el teléfono para enviar una newsletter? Si un dato es opcional, márcalo como “(opcional)” en vez de poner asteriscos en todo lo obligatorio.</p>
+            </div></div>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de formularios en Bootstrap 6</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Pieza</th><th>Clases / atributos</th><th>Notas</th></tr></thead>
+              <tbody>
+                <tr><td>Envoltorio de campo</td><td><code>form-field</code>, <code>form-field-content</code></td><td>Grid; dos columnas automáticas con check/radio/switch</td></tr>
+                <tr><td>Etiqueta</td><td><code>form-label</code>, <code>col-form-label(-sm|-lg)</code>, <code>visually-hidden</code></td><td><code>for</code> = <code>id</code> del control</td></tr>
+                <tr><td>Campo de texto, textarea, select</td><td><code>form-control</code>, <code>form-control-sm</code>, <code>form-control-lg</code></td><td>Sin <code>form-select</code> en v6</td></tr>
+                <tr><td>Extras de input</td><td><code>form-control-color</code>, <code>form-control-caret</code>, <code>form-control-plaintext</code>, <code>form-ghost</code></td><td>Color, datalist, solo lectura, input transparente</td></tr>
+                <tr><td>Ayuda</td><td><code>form-text</code> + <code>aria-describedby</code></td><td></td></tr>
+                <tr><td>Check / radio</td><td><code>check</code>, <code>radio</code> (+ <code>-sm</code>, <code>-lg</code>, <code>theme-*</code>)</td><td>La clase va en el <code>&lt;input&gt;</code></td></tr>
+                <tr><td>Switch</td><td><code>div.switch</code> &gt; <code>input[role=switch][switch]</code> (+ <code>switch-sm</code>/<code>-lg</code>)</td><td></td></tr>
+                <tr><td>Grupos</td><td><code>form-group</code>, <code>fieldset</code> + <code>legend</code>, <code>form-field-card</code></td><td>Opciones en línea: <code>d-flex flex-wrap gap-*</code></td></tr>
+                <tr><td>Input group</td><td><code>input-group</code>, <code>input-group-text</code>, <code>input-group-btn</code>, <code>input-group-sm|lg</code></td><td>Error fuera del grupo</td></tr>
+                <tr><td>Adornos</td><td><code>form-control form-adorn</code>, <code>form-adorn-icon</code>, <code>form-adorn-text</code>, <code>form-adorn-end</code>, <code>form-ghost</code></td><td><code>&lt;label&gt;</code> si es decorativo; <code>&lt;div&gt;</code> si lleva botón</td></tr>
+                <tr><td>Etiqueta flotante</td><td><code>form-floating</code>, <code>form-floating-always</code></td><td>Label ANTES del input + placeholder obligatorio</td></tr>
+                <tr><td>Range (JS auto)</td><td><code>div.form-range</code> &gt; <code>input.form-range-input</code>, <code>data-bs-bubble</code>, <code>list</code></td><td><code>formatter</code> solo por JS</td></tr>
+                <tr><td>OTP (JS auto)</td><td><code>div.otp[data-bs-otp]</code> &gt; <code>input.otp-input[maxlength]</code>, <code>otp-connected</code>, <code>data-bs-groups</code>, <code>data-bs-mask</code></td><td>Evento <code>complete.bs.otpInput</code></td></tr>
+                <tr><td>Fuerza (JS auto)</td><td><code>div.strength[data-bs-strength]</code> &gt; 4× <code>strength-segment</code>, <code>strength-bar</code>, <code>strength-text</code></td><td>Mensajes en español: opción <code>messages</code></td></tr>
+                <tr><td>Combobox (JS auto)</td><td><code>data-bs-toggle="combobox"</code>, <code>combobox-toggle</code>/<code>combobox</code>/<code>combobox-control</code> + <code>div.menu</code> &gt; <code>menu-item[data-bs-value]</code></td><td><code>data-bs-name</code> para enviarlo</td></tr>
+                <tr><td>Datepicker (JS auto)</td><td><code>data-bs-toggle="datepicker"</code>, <code>data-bs-locale="es-ES"</code>, <code>data-bs-selection-mode</code>, <code>data-bs-date-min|max</code>, <code>data-bs-inline</code></td><td>Fechas en <code>AAAA-MM-DD</code></td></tr>
+                <tr><td>Estados</td><td><code>disabled</code>, <code>readonly</code>, <code>fieldset disabled</code></td><td>disabled no se envía</td></tr>
+                <tr><td>Validación cliente</td><td><code>&lt;form data-bs-validate novalidate&gt;</code>, <code>data-bs-validate="valid"</code></td><td>Usa <code>:user-invalid</code></td></tr>
+                <tr><td>Mensajes</td><td><code>invalid-feedback</code>, <code>valid-feedback</code>, <code>invalid-tooltip</code>, <code>valid-tooltip</code></td><td>Después del control</td></tr>
+                <tr><td>Validación servidor</td><td><code>is-invalid</code>, <code>is-valid</code> + <code>aria-invalid="true"</code></td><td>Visibles desde el inicio</td></tr>
+                <tr><td>JS nativo</td><td><code>checkValidity()</code>, <code>reportValidity()</code>, <code>setCustomValidity()</code>, <code>validity.*</code></td><td>Limpia con <code>setCustomValidity('')</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ MINI-TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test de autoevaluación</h2>
+          <p>Piensa la respuesta antes de desplegarla. 😉</p>
+          <div class="vstack gap-4">
+            <div class="card"><div class="card-body">
+              <strong>1. Tienes un campo de código postal. ¿Qué <code>type</code> y atributos usarías?</strong>
+              <details class="mt-2">
+                <summary>Ver respuesta</summary>
+                <p class="mt-2 mb-0"><code>type="text"</code> + <code>inputmode="numeric"</code> + <code>autocomplete="postal-code"</code> + <code>pattern="[0-9]{5}"</code>. Con <code>type="number"</code> perderías el 0 inicial de “08001”.</p>
+              </details>
+            </div></div>
+            <div class="card"><div class="card-body">
+              <strong>2. ¿Por qué Bootstrap usa <code>:user-invalid</code> y no <code>:invalid</code>?</strong>
+              <details class="mt-2">
+                <summary>Ver respuesta</summary>
+                <p class="mt-2 mb-0">Porque <code>:invalid</code> se activa desde que carga la página: todos los campos obligatorios vacíos saldrían en rojo antes de que el usuario haga nada. <code>:user-invalid</code> espera a que interactúe con el campo o intente enviar.</p>
+              </details>
+            </div></div>
+            <div class="card"><div class="card-body">
+              <strong>3. Un campo con <code>disabled</code> y otro con <code>readonly</code>: ¿cuál llega al servidor?</strong>
+              <details class="mt-2">
+                <summary>Ver respuesta</summary>
+                <p class="mt-2 mb-0">Solo el <code>readonly</code>. Los <code>disabled</code> no se envían ni reciben el foco.</p>
+              </details>
+            </div></div>
+            <div class="card"><div class="card-body">
+              <strong>4. Escribes <code>repite.setCustomValidity('No coinciden')</code>. El usuario corrige la contraseña, pero el campo sigue en rojo. ¿Qué falta?</strong>
+              <details class="mt-2">
+                <summary>Ver respuesta</summary>
+                <p class="mt-2 mb-0">Llamar a <code>repite.setCustomValidity('')</code> cuando vuelvan a coincidir. Mientras el mensaje personalizado no esté vacío, el campo es inválido.</p>
+              </details>
+            </div></div>
+            <div class="card"><div class="card-body">
+              <strong>5. ¿Qué dos reglas hay que cumplir para que una etiqueta flotante de v6 funcione?</strong>
+              <details class="mt-2">
+                <summary>Ver respuesta</summary>
+                <p class="mt-2 mb-0">La <code>&lt;label&gt;</code> va <strong>antes</strong> del input dentro de <code>.form-floating</code>, y el input necesita un <code>placeholder</code> no vacío (Bootstrap usa <code>:placeholder-shown</code>).</p>
+              </details>
+            </div></div>
+            <div class="card"><div class="card-body">
+              <strong>6. Has puesto un Combobox en tu formulario, eliges “España” y al enviar no llega nada. ¿Qué te has dejado?</strong>
+              <details class="mt-2">
+                <summary>Ver respuesta</summary>
+                <p class="mt-2 mb-0">El atributo <code>data-bs-name="pais"</code> en el disparador. Con él, el componente crea un <code>&lt;input type="hidden" name="pais"&gt;</code> con el <code>data-bs-value</code> elegido.</p>
+              </details>
+            </div></div>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: reserva en un restaurante</h2>
+              <p>Crea un formulario de reserva con todo lo aprendido:</p>
+              <ul>
+                <li>Nombre, email y teléfono con el <code>type</code> y el <code>autocomplete</code> correctos.</li>
+                <li>Fecha con <strong>Datepicker</strong> en español, sin permitir fechas pasadas (<code>data-bs-date-min</code>).</li>
+                <li>Número de comensales (1–12) con <code>type="number"</code> y <code>min</code>/<code>max</code>.</li>
+                <li>Turno (comida / cena) con <strong>tarjetas</strong> <code>form-field-card</code> y una <code>legend</code>.</li>
+                <li>Alergias con un <strong>Combobox múltiple</strong> que admita valores propios.</li>
+                <li>Comentarios en un <code>textarea</code> con contador.</li>
+                <li>Validación con <code>data-bs-validate</code>, mensajes útiles, <code>aria-describedby</code> y <code>aria-invalid</code>.</li>
+                <li>Regla propia con <code>setCustomValidity</code>: si son más de 8 comensales, el teléfono pasa a ser obligatorio.</li>
+                <li>En móvil, una columna; desde <code>md:</code>, nombre y email en la misma fila.</li>
+              </ul>
+              <p class="mb-0">Pista: usa el 🧪 laboratorio para generar cada campo y luego júntalos en un <code>form.row.g-5</code>.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-02-componentes.html" class="btn-outline theme-secondary">← Lección 5: Componentes</a>
+            <a href="leccion-navegacion-contenido.html" class="btn-solid theme-primary">Lección 7: Navegación y contenido →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+
+  <!-- Componentes de Bootstrap que necesitan opciones por JavaScript -->
+  <script type="module">
+    import { Strength, Range } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    // Medidores de fuerza con los textos en español
+    // (solo los que tienen un campo de contraseña al lado)
+    for (const medidor of document.querySelectorAll('[data-bs-strength]')) {
+      if (!medidor.parentElement.querySelector('input[type="password"]')) continue
+      new Strength(medidor, {
+        messages: { weak: 'Débil', fair: 'Regular', good: 'Buena', strong: 'Fuerte 💪' }
+      })
+    }
+
+    // Burbuja del precio en euros (receta del buscador)
+    new Range(document.querySelector('#buRango'), {
+      bubble: true,
+      formatter: valor => `${valor} €`
+    })
+  </script>
+
+  <script>
+    // =========================================================
+    // JS propio de la lección (no es parte de Bootstrap)
+    // =========================================================
+    const $ = id => document.getElementById(id)
+
+    // ---- 1. Todos los formularios de demo: no se envía nada; se muestra qué viajaría ----
+    function resumenDatos (form) {
+      const partes = []
+      for (const [nombre, valor] of new FormData(form)) {
+        const control = form.elements[nombre]
+        const esClave = control && (control.type === 'password' || control[0]?.type === 'password')
+        let texto = valor instanceof File ? (valor.name || '(ningún archivo)') : String(valor)
+        if (esClave && texto) texto = '••••••'
+        partes.push(`${nombre} = ${texto || '(vacío)'}`)
+      }
+      return partes.length ? partes.join('  ·  ') : '(nada: ¿ningún campo tiene name?)'
+    }
+
+    function avisar (form, tipo, texto) {
+      let aviso = form.nextElementSibling
+      if (!aviso || !aviso.hasAttribute('data-aviso')) {
+        aviso = document.createElement('div')
+        aviso.setAttribute('data-aviso', '')
+        aviso.setAttribute('role', 'status')
+        form.after(aviso)
+      }
+      aviso.className = `nota theme-${tipo} mt-4`
+      aviso.textContent = texto
+    }
+
+    function actualizarAriaInvalid (form) {
+      for (const control of form.elements) {
+        if (control.willValidate) control.setAttribute('aria-invalid', String(!control.validity.valid))
+      }
+    }
+
+    for (const form of document.querySelectorAll('main form')) {
+      if (form.id === 'labVista') {
+        form.addEventListener('submit', e => e.preventDefault())
+        continue
+      }
+      form.addEventListener('submit', event => {
+        event.preventDefault()   // es una demo: nunca salimos de la página
+        actualizarAriaInvalid(form)
+        if (!form.checkValidity()) {
+          const errores = [...form.elements].filter(c => c.willValidate && !c.validity.valid)
+          const nombres = new Set(errores.map(c => c.name || c.id))
+          avisar(form, 'danger', `❌ Hay ${nombres.size} campo(s) con errores. Te he llevado al primero.`)
+          errores[0]?.focus()
+          return
+        }
+        avisar(form, 'success', `✅ ¡Todo correcto! Se enviaría: ${resumenDatos(form)}`)
+      })
+      form.addEventListener('input', event => {
+        const control = event.target
+        if (control.willValidate && control.hasAttribute('aria-invalid')) {
+          control.setAttribute('aria-invalid', String(!control.validity.valid))
+        }
+      })
+      form.addEventListener('reset', () => {
+        const aviso = form.nextElementSibling
+        if (aviso?.hasAttribute('data-aviso')) aviso.remove()
+      })
+    }
+
+    // ---- 2. Contadores de caracteres ----
+    function contador (idTexto, idContador) {
+      const campo = $(idTexto), salida = $(idContador)
+      const pintar = () => { salida.textContent = `${campo.value.length} / ${campo.maxLength} caracteres` }
+      campo.addEventListener('input', pintar)
+      pintar()
+    }
+    contador('txtBio', 'txtBioContador')
+    contador('coMensaje', 'coMensajeContador')
+
+    // ---- 3. Seleccionar todo (indeterminate) ----
+    const todos = $('todos')
+    const frutas = document.querySelectorAll('.fruta')
+    function recalcularTodos () {
+      const marcadas = [...frutas].filter(f => f.checked).length
+      todos.checked = marcadas === frutas.length
+      todos.indeterminate = marcadas > 0 && marcadas < frutas.length
+    }
+    frutas.forEach(f => f.addEventListener('change', recalcularTodos))
+    todos.addEventListener('change', () => { frutas.forEach(f => { f.checked = todos.checked }) })
+    recalcularTodos()
+
+    // ---- 4. Botones de mostrar/ocultar contraseña ----
+    document.querySelectorAll('[data-ver-clave]').forEach(boton => {
+      boton.addEventListener('click', () => {
+        const campo = $(boton.dataset.verClave)
+        const mostrar = campo.type === 'password'
+        campo.type = mostrar ? 'text' : 'password'
+        boton.setAttribute('aria-pressed', String(mostrar))
+        boton.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña')
+        boton.textContent = mostrar ? '🙈' : '👁️'
+      })
+    })
+
+    // ---- 5. OTP: aviso cuando el código está completo ----
+    $('otpDemo').addEventListener('complete.bs.otpInput', e => {
+      $('otpMensaje').textContent = `✅ Código ${e.value} completo: aquí lo verificarías con el servidor.`
+    })
+    $('otpCodigo').addEventListener('input', () => {
+      if ($('otpCodigo').value.length < 6) $('otpMensaje').textContent = ''
+    })
+
+    // ---- 6. fieldset disabled controlado por un switch ----
+    $('esOtraDir').addEventListener('change', e => { $('esFacturacion').disabled = !e.target.checked })
+
+    // ---- 7. setCustomValidity: contraseñas que deben coincidir ----
+    function vigilarCoincidencia (idClave, idRepite) {
+      const clave = $(idClave), repite = $(idRepite)
+      const comprobar = () => {
+        repite.setCustomValidity(repite.value && repite.value !== clave.value ? 'Las contraseñas no coinciden' : '')
+      }
+      clave.addEventListener('input', comprobar)
+      repite.addEventListener('input', comprobar)
+    }
+    vigilarCoincidencia('cvClave', 'cvRepite')
+    vigilarCoincidencia('reClave', 'reRepite')
+
+    // ---- 8. Mensaje distinto según el error ----
+    const dmUsuario = $('dmUsuario')
+    function mensajeDeError (campo) {
+      const v = campo.validity
+      if (v.valueMissing) return 'Elige un nombre de usuario.'
+      if (v.tooShort) return `Muy corto: llevas ${campo.value.length} de 3 caracteres mínimos.`
+      if (v.patternMismatch) return 'Solo minúsculas, números y guion bajo (sin espacios ni tildes).'
+      return ''
+    }
+    const pintarMensaje = () => { $('dmUsuarioError').textContent = mensajeDeError(dmUsuario) || 'Revisa el nombre de usuario.' }
+    dmUsuario.addEventListener('input', pintarMensaje)
+    dmUsuario.addEventListener('invalid', pintarMensaje)
+    pintarMensaje()
+
+    // ---- 9. Laboratorio: constructor de campos ----
+    const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    const valoresOk = { text: 'Ada Lovelace', email: 'ada@ejemplo.com', password: 'Secreto123', number: '42', tel: '600123456', date: '2026-12-07', textarea: 'Hola, ¿qué tal?' }
+    const valoresMal = { text: 'A', email: 'ada@', password: '123', number: '-5', tel: 'abc', date: '', textarea: '' }
+    const controlesLab = ['labTipo', 'labTam', 'labEstado', 'labEtiqueta', 'labPlaceholder', 'labAyuda', 'labError', 'labRequired', 'labFlotante']
+
+    function pintarLaboratorio () {
+      const tipo = $('labTipo').value
+      const tam = $('labTam').value
+      const estado = $('labEstado').value
+      const etiqueta = esc($('labEtiqueta').value || 'Etiqueta')
+      let placeholder = esc($('labPlaceholder').value)
+      const conAyuda = $('labAyuda').checked
+      const conError = $('labError').checked
+      const requerido = $('labRequired').checked
+      const esOpcion = tipo === 'checkbox' || tipo === 'switch'
+      const flotante = $('labFlotante').checked && !esOpcion
+      const avisos = []
+
+      // Atributos comunes
+      const describe = [conAyuda && 'campoLabAyuda', conError && 'campoLabError'].filter(Boolean).join(' ')
+      const extras = []
+      if (describe) extras.push(`aria-describedby="${describe}"`)
+      if (requerido) extras.push('required')
+      if (estado === 'disabled') extras.push('disabled')
+      if (estado === 'readonly') {
+        if (tipo === 'select' || esOpcion) avisos.push('⚠️ readonly no tiene efecto en select, checkbox ni switch: usa disabled.')
+        else extras.push('readonly')
+      }
+      if (estado === 'is-invalid') extras.push('aria-invalid="true"')
+      const claseEstado = estado === 'is-invalid' || estado === 'is-valid' ? ' ' + estado : ''
+      const ayuda = conAyuda ? `<small class="form-text" id="campoLabAyuda">Texto de ayuda: una pista antes de equivocarse.</small>` : ''
+      const error = conError ? `<div class="invalid-feedback" id="campoLabError">Explica qué está mal y cómo arreglarlo.</div>` : ''
+      const exito = estado === 'is-valid' ? `<div class="valid-feedback">¡Perfecto!</div>` : ''
+      if (estado === 'is-invalid' && !conError) avisos.push('💡 Con is-invalid deberías incluir un mensaje de error.')
+      const attrs = extras.length ? ' ' + extras.join(' ') : ''
+      let html = ''
+
+      if (esOpcion) {
+        const tamOpcion = tam ? ` ${tipo === 'checkbox' ? 'check' : 'switch'}-${tam}` : ''
+        const control = tipo === 'checkbox'
+          ? `  <input type="checkbox" class="check${tamOpcion}${claseEstado}" id="campoLab" name="campo"${attrs}>`
+          : `  <div class="switch${tamOpcion}">\n    <input type="checkbox" class="${claseEstado.trim()}" id="campoLab" name="campo" role="switch" switch${attrs}>\n  </div>`
+        const piezas = [ayuda, error, exito].filter(Boolean)
+        const texto = piezas.length
+          ? `  <div class="form-field-content">\n    <label for="campoLab">${etiqueta}</label>\n${piezas.map(p => '    ' + p).join('\n')}\n  </div>`
+          : `  <label for="campoLab">${etiqueta}</label>`
+        html = `<div class="form-field">\n${control.replace(' class=""', '')}\n${texto}\n</div>`
+      } else {
+        const claseTam = tam ? ` form-control-${tam}` : ''
+        let valor = ''
+        if (estado === 'is-invalid' && valoresMal[tipo]) valor = valoresMal[tipo]
+        else if (estado && estado !== 'is-invalid' && valoresOk[tipo]) valor = valoresOk[tipo]
+        if (flotante && !placeholder) { placeholder = etiqueta; avisos.push('💡 Las etiquetas flotantes necesitan placeholder: he puesto la etiqueta.') }
+        if (tipo === 'date' && placeholder) { placeholder = ''; avisos.push('💡 Los campos de fecha ignoran el placeholder.') }
+        const ph = placeholder && tipo !== 'select' ? ` placeholder="${placeholder}"` : ''
+        let control
+        if (tipo === 'textarea') {
+          control = `<textarea class="form-control${claseTam}${claseEstado}" id="campoLab" name="campo" rows="3"${ph}${attrs}>${esc(valor)}</textarea>`
+        } else if (tipo === 'select') {
+          control = `<select class="form-control${claseTam}${claseEstado}" id="campoLab" name="campo"${attrs}>\n    <option value=""${estado === 'is-valid' ? '' : ' selected'} disabled>Elige una opción…</option>\n    <option${estado === 'is-valid' ? ' selected' : ''}>Opción 1</option>\n    <option>Opción 2</option>\n  </select>`
+        } else {
+          const ac = { email: ' autocomplete="email"', password: ' autocomplete="current-password"', tel: ' autocomplete="tel"' }[tipo] || ''
+          control = `<input type="${tipo}" class="form-control${claseTam}${claseEstado}" id="campoLab" name="campo"${valor ? ` value="${esc(valor)}"` : ''}${ph}${ac}${attrs}>`
+        }
+        const piezas = [ayuda, error, exito].filter(Boolean).map(p => '  ' + p).join('\n')
+        if (flotante) {
+          const controlFl = control.replace(/\n {2}/g, '\n    ')
+          html = `<div class="form-field">\n  <div class="form-floating">\n    <label for="campoLab">${etiqueta}</label>\n    ${controlFl}\n  </div>${piezas ? '\n' + piezas : ''}\n</div>`
+        } else {
+          html = `<div class="form-field">\n  <label for="campoLab" class="form-label">${etiqueta}</label>\n  ${control}${piezas ? '\n' + piezas : ''}\n</div>`
+        }
+      }
+
+      $('labVista').innerHTML = html
+      $('labCodigo').textContent = html
+      $('labAviso').textContent = avisos.join(' ')
+    }
+
+    controlesLab.forEach(id => {
+      $(id).addEventListener('input', pintarLaboratorio)
+      $(id).addEventListener('change', pintarLaboratorio)
+    })
+    pintarLaboratorio()
+  </script>
+</body>
+</html>

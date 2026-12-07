@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 28 · Pestañas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* Ajuste de la propia lección: que las columnas puedan encoger en móvil */
+    main .row > div { min-width: 0; }
+  </style>
+
+  <style data-efecto="segmentado">
+    .segmentado {
+      --bs-nav-pills-border-radius: .75rem;
+      --bs-nav-pills-link-border-radius: .55rem;
+      --bs-nav-pills-link-active-bg: var(--bs-bg-body);
+      --bs-nav-pills-link-active-color: var(--bs-fg-body);
+    }
+    .segmentado .nav-link.active { box-shadow: 0 1px 4px rgb(0 0 0 / .25); }
+  </style>
+
+  <style data-efecto="raya">
+    .con-raya { position: relative; }
+    .con-raya .nav-link,
+    .con-raya .nav-link:hover { border-block-end-color: transparent; }
+    .con-raya .raya {
+      position: absolute; top: 0; left: 0; height: 3px;
+      border-radius: 3px; background: var(--bs-theme-bg, var(--bs-primary-bg));
+      pointer-events: none;
+    }
+    @keyframes sube { from { opacity: 0; translate: 0 .75rem; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .con-raya .raya { transition: translate .3s, width .3s; }
+      .anim-sube > .active { animation: sube .35s ease-out; }
+    }
+  </style>
+
+  <style>
+    /* El interruptor "ver animaciones" repite las reglas sin la media query */
+    .forzar-anim .con-raya .raya { transition: translate .3s, width .3s; }
+    .forzar-anim .anim-sube > .active { animation: sube .35s ease-out; }
+    .forzar-anim .tab-content > .tab-pane:not(.tab-pane-instant) { transition: opacity .15s linear; }
+  </style>
+
+  <style data-efecto="scroll">
+    .tabs-scroll {
+      position: relative;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .tabs-scroll > * { flex-shrink: 0; }
+    .tabs-scroll .nav-link:focus-visible { outline-offset: -3px; } /* que el scroll no recorte el foco */
+  </style>
+
+  <style data-efecto="pasos">
+    .paso { border: 0; background: none; padding: .25rem; color: inherit; font: inherit; }
+  </style>
+
+  <style data-efecto="cerrar">
+    .cerrar { align-self: center; cursor: pointer; padding: .25rem .5rem; color: var(--bs-fg-3); }
+    .cerrar:hover { color: var(--bs-danger-fg); }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 28 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Pestañas 🗂️</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Del archivador básico al asistente por pasos: estilos, móvil, eventos, URL, pestañas que se cierran y accesibilidad.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)" aria-label="Índice de la lección">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#intro">1. Qué vas a aprender</a>
+          <a href="#cuando">2. Cuál elegir</a>
+          <a href="#anatomia">3. Anatomía</a>
+          <a href="#estilos">4. Estilos</a>
+          <a href="#animacion">5. Animaciones</a>
+          <a href="#responsive">6. Responsive</a>
+          <a href="#api">7. API y eventos</a>
+          <a href="#perezosa">8. Carga perezosa</a>
+          <a href="#url">9. URL y memoria</a>
+          <a href="#asistente">10. Asistente</a>
+          <a href="#dinamicas">11. Añadir y cerrar</a>
+          <a href="#codigo">12. Pestañas de código</a>
+          <a href="#precios">13. Mensual / anual</a>
+          <a href="#producto">14. Ficha de producto</a>
+          <a href="#accesibilidad">15. Accesibilidad</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <section id="intro">
+          <h2 class="fs-3xl fw-bold">1. Pestañas: el archivador de tu página</h2>
+<p>Piensa en un <strong>archivador de carpetas</strong>: todas están en el mismo cajón, ves sus etiquetas a la vez, pero solo abres <strong>una</strong>. Eso son las pestañas: varios contenidos del mismo nivel que comparten un hueco, y el usuario elige cuál mirar.</p>
+<p>¿Qué problema resuelven? El <strong>espacio</strong>. Una ficha de producto con descripción, medidas, opiniones y envíos, todo seguido, es un rollo interminable. Con pestañas cabe en una pantalla y se sabe de un vistazo qué hay. ¿El precio? Lo que está en otra pestaña <strong>no se ve</strong>, y mucha gente no la pulsará nunca. Esa balanza guía toda la lección.</p>
+<p>Lo básico ya lo has visto: los estilos <code>nav-*</code> y tu primer panel en <a href="leccion-navegacion-contenido.html#tabs">Navegación y contenido</a>, cómo funciona la API de JavaScript en <a href="leccion-javascript.html#api-js">JavaScript</a>, y píldoras, NavOverflow e indicador deslizante en <a href="leccion-menus.html#pestanas">Menús</a>. Aquí no repetimos: vamos a por todo lo que pasa <strong>en un proyecto real</strong>.</p>
+<div class="card"><div class="card-body">
+  <div class="form-field">
+    <div class="switch"><input type="checkbox" role="switch" switch id="verAnimaciones"></div>
+    <label for="verAnimaciones">Ver las animaciones aunque tenga activado el movimiento reducido</label>
+  </div>
+  <p class="fs-sm fg-2 mb-0 mt-2">Las animaciones solo se activan si tu sistema no pide “reducir movimiento” (así debe ser en tu web). Con este interruptor las ves igualmente, solo en esta página.</p>
+</div></div>
+        </section>
+
+        <section id="cuando">
+          <h2 class="fs-3xl fw-bold">2. ¿Pestañas, navegación o acordeón?</h2>
+<p>Los tres reparten o esconden contenido, pero no son intercambiables. Hazte tres preguntas: ¿cambio de página?, ¿puede haber varias cosas abiertas?, ¿cuántas opciones hay y cómo de largas son sus etiquetas?</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th></th><th>Pestañas</th><th>Navegación</th><th><a href="leccion-acordeones.html">Acordeón</a></th></tr></thead>
+<tbody>
+<tr><td>Qué hace</td><td>Cambia un panel</td><td>Lleva a otra página</td><td>Despliega secciones</td></tr>
+<tr><td>Elemento</td><td><code>&lt;button&gt;</code> con <code>role="tab"</code></td><td><code>&lt;a href&gt;</code> dentro de <code>&lt;nav&gt;</code></td><td><code>&lt;details&gt;</code></td></tr>
+<tr><td>Visibles a la vez</td><td>Una</td><td>Una página</td><td>Una o varias</td></tr>
+<tr><td>Ideal para</td><td>2–6 vistas de lo mismo, etiquetas cortas</td><td>Secciones del sitio</td><td>Preguntas frecuentes, móvil, títulos largos</td></tr>
+</tbody></table></div>
+<p>El aspecto de pestañas <strong>no convierte</strong> algo en pestañas. Esto se parece mucho, pero es navegación: enlaces, <code>aria-current</code> y ni rastro de <code>role="tab"</code>.</p>
+<div class="demo resultado" data-abierto>
+            <nav aria-label="Secciones de la cuenta">
+              <div class="nav nav-underline">
+                <a class="nav-link active" aria-current="page" href="#cuando">Pedidos</a>
+                <a class="nav-link" href="#cuando">Facturas</a>
+                <a class="nav-link" href="#cuando">Devoluciones</a>
+              </div>
+            </nav>
+          </div>
+<div class="nota theme-warning mt-5"><p>⚠️ <strong>No uses pestañas si</strong> hay que comparar dos contenidos (pon una tabla o columnas), si todo el mundo necesita leerlo todo (usa encabezados) o si hay un orden obligatorio (eso es un asistente, apartado 10).</p></div>
+        </section>
+
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">3. Anatomía: quién habla con quién</h2>
+<p>Hay dos bloques separados y un “cable” entre ellos. La <strong>lista</strong> (<code>.nav</code> + <code>role="tablist"</code>) contiene los botones; el <strong>contenedor de paneles</strong> (<code>.tab-content</code>) contiene un <code>.tab-pane</code> por botón. El cable es <code>data-bs-target="#id-del-panel"</code>.</p>
+<div class="demo resultado" data-abierto>
+            <div class="nav nav-tabs" role="tablist" aria-label="Ajustes de la cuenta">
+              <button class="nav-link active" id="ana-t0" data-bs-toggle="tab" data-bs-target="#ana-p0" type="button" role="tab" aria-controls="ana-p0" aria-selected="true">Perfil</button>
+              <button class="nav-link" id="ana-t1" data-bs-toggle="tab" data-bs-target="#ana-p1" type="button" role="tab" aria-controls="ana-p1" aria-selected="false">Pagos</button>
+              <button class="nav-link" id="ana-t2" data-bs-toggle="tab" data-bs-target="#ana-p2" type="button" role="tab" aria-controls="ana-p2" aria-selected="false">Equipo</button>
+            </div>
+            <div class="tab-content border border-top-0 p-4 rounded-bottom-5">
+              <div class="tab-pane show active" id="ana-p0" role="tabpanel" aria-labelledby="ana-t0" tabindex="0">Soy el panel del <strong>Perfil</strong>.</div>
+              <div class="tab-pane" id="ana-p1" role="tabpanel" aria-labelledby="ana-t1" tabindex="0">Soy el panel de <strong>Pagos</strong>.</div>
+              <div class="tab-pane" id="ana-p2" role="tabpanel" aria-labelledby="ana-t2" tabindex="0">Soy el panel del <strong>Equipo</strong>.</div>
+            </div>
+          </div>
+<div class="table-responsive mt-5"><table class="table table-sm">
+<thead><tr><th>Pieza</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td><code>data-bs-toggle="tab"</code></td><td>Activa el plugin al hacer clic. No hay que escribir JS.</td></tr>
+<tr><td><code>data-bs-target="#x"</code></td><td>Qué panel abre. En un <code>&lt;a&gt;</code> sirve <code>href="#x"</code>.</td></tr>
+<tr><td><code>active</code> en el botón</td><td>Pestaña marcada al cargar.</td></tr>
+<tr><td><code>show active</code> en el panel</td><td>Panel visible al cargar (sin <code>active</code> es <code>display: none</code>).</td></tr>
+<tr><td><code>id</code> + <code>aria-controls</code> / <code>aria-labelledby</code></td><td>El cable, contado a los lectores de pantalla.</td></tr>
+</tbody></table></div>
+<div class="nota theme-danger mt-5"><p>🧠 <strong>Error nº 1:</strong> “la pestaña se marca pero no cambia nada”. Casi siempre es un <code>id</code> repetido en la página, un <code>data-bs-target</code> sin <code>#</code> o paneles que no cuelgan directamente de <code>.tab-content</code> (el CSS usa <code>.tab-content &gt; .tab-pane</code>).</p></div>
+        </section>
+
+        <section id="estilos">
+          <h2 class="fs-3xl fw-bold">4. Ocho estilos para el mismo mecanismo</h2>
+<p>El plugin solo mira los atributos y la clase <code>active</code>; el <strong>aspecto lo decides tú</strong>. Elige según el contexto, no según el capricho.</p>
+<h3 class="fs-xl fw-bold mt-6">Tabs, pills y underline</h3>
+<p><code>nav-tabs</code> dibuja “carpetas” pegadas al panel; <code>nav-pills</code> es un control compacto con fondo; <code>nav-underline</code> es el más ligero, perfecto en páginas con mucho contenido.</p>
+<div class="demo resultado" data-abierto>
+            <div class="nav nav-tabs" role="tablist" aria-label="Con tabs">
+              <button class="nav-link active" id="e1-t0" data-bs-toggle="tab" data-bs-target="#e1-p0" type="button" role="tab" aria-controls="e1-p0" aria-selected="true">Día</button>
+              <button class="nav-link" id="e1-t1" data-bs-toggle="tab" data-bs-target="#e1-p1" type="button" role="tab" aria-controls="e1-p1" aria-selected="false">Semana</button>
+              <button class="nav-link" id="e1-t2" data-bs-toggle="tab" data-bs-target="#e1-p2" type="button" role="tab" aria-controls="e1-p2" aria-selected="false">Mes</button>
+            </div>
+            <div class="tab-content pt-4">
+              <div class="tab-pane show active" id="e1-p0" role="tabpanel" aria-labelledby="e1-t0" tabindex="0">Panel Día.</div>
+              <div class="tab-pane" id="e1-p1" role="tabpanel" aria-labelledby="e1-t1" tabindex="0">Panel Semana.</div>
+              <div class="tab-pane" id="e1-p2" role="tabpanel" aria-labelledby="e1-t2" tabindex="0">Panel Mes.</div>
+            </div>
+            <div class="nav nav-pills theme-inverse mt-4" role="tablist" aria-label="Con píldoras">
+              <button class="nav-link active" id="e2-t0" data-bs-toggle="tab" data-bs-target="#e2-p0" type="button" role="tab" aria-controls="e2-p0" aria-selected="true">Lista</button>
+              <button class="nav-link" id="e2-t1" data-bs-toggle="tab" data-bs-target="#e2-p1" type="button" role="tab" aria-controls="e2-p1" aria-selected="false">Tablero</button>
+              <button class="nav-link" id="e2-t2" data-bs-toggle="tab" data-bs-target="#e2-p2" type="button" role="tab" aria-controls="e2-p2" aria-selected="false">Agenda</button>
+            </div>
+            <div class="tab-content pt-4">
+              <div class="tab-pane show active" id="e2-p0" role="tabpanel" aria-labelledby="e2-t0" tabindex="0">Panel Lista.</div>
+              <div class="tab-pane" id="e2-p1" role="tabpanel" aria-labelledby="e2-t1" tabindex="0">Panel Tablero.</div>
+              <div class="tab-pane" id="e2-p2" role="tabpanel" aria-labelledby="e2-t2" tabindex="0">Panel Agenda.</div>
+            </div>
+            <div class="nav nav-underline mt-4" role="tablist" aria-label="Con subrayado">
+              <button class="nav-link active" id="e3-t0" data-bs-toggle="tab" data-bs-target="#e3-p0" type="button" role="tab" aria-controls="e3-p0" aria-selected="true">Todo</button>
+              <button class="nav-link" id="e3-t1" data-bs-toggle="tab" data-bs-target="#e3-p1" type="button" role="tab" aria-controls="e3-p1" aria-selected="false">Fotos</button>
+              <button class="nav-link" id="e3-t2" data-bs-toggle="tab" data-bs-target="#e3-p2" type="button" role="tab" aria-controls="e3-p2" aria-selected="false">Vídeos</button>
+            </div>
+            <div class="tab-content pt-4">
+              <div class="tab-pane show active" id="e3-p0" role="tabpanel" aria-labelledby="e3-t0" tabindex="0">Panel Todo.</div>
+              <div class="tab-pane" id="e3-p1" role="tabpanel" aria-labelledby="e3-t1" tabindex="0">Panel Fotos.</div>
+              <div class="tab-pane" id="e3-p2" role="tabpanel" aria-labelledby="e3-t2" tabindex="0">Panel Vídeos.</div>
+            </div>
+          </div>
+<div class="nota theme-warning mt-5"><p>♿ El azul primario de las píldoras con texto blanco se queda en 3,56:1 de contraste (no llega a AA). Por eso aquí usamos <code>theme-inverse</code>. Otra salida: redefinir <code>--bs-nav-pills-link-active-bg: var(--bs-blue-700)</code>.</p></div>
+<h3 class="fs-xl fw-bold mt-8">Justificadas: <code>nav-fill</code> y <code>nav-justified</code></h3>
+<p><code>nav-fill</code> reparte el espacio respetando lo que ocupa cada texto; <code>nav-justified</code> obliga a que todas midan igual. Úsalas con 2–4 pestañas, sobre todo en móvil.</p>
+<div class="demo resultado" data-abierto>
+            <div class="nav nav-tabs nav-fill" role="tablist" aria-label="Ocupar el ancho">
+              <button class="nav-link active" id="e4-t0" data-bs-toggle="tab" data-bs-target="#e4-p0" type="button" role="tab" aria-controls="e4-p0" aria-selected="true">Sí</button>
+              <button class="nav-link" id="e4-t1" data-bs-toggle="tab" data-bs-target="#e4-p1" type="button" role="tab" aria-controls="e4-p1" aria-selected="false">Quizá más adelante</button>
+              <button class="nav-link" id="e4-t2" data-bs-toggle="tab" data-bs-target="#e4-p2" type="button" role="tab" aria-controls="e4-p2" aria-selected="false">No</button>
+            </div>
+            <div class="tab-content pt-4">
+              <div class="tab-pane show active" id="e4-p0" role="tabpanel" aria-labelledby="e4-t0" tabindex="0">Panel Sí.</div>
+              <div class="tab-pane" id="e4-p1" role="tabpanel" aria-labelledby="e4-t1" tabindex="0">Panel Quizá más adelante.</div>
+              <div class="tab-pane" id="e4-p2" role="tabpanel" aria-labelledby="e4-t2" tabindex="0">Panel No.</div>
+            </div>
+            <div class="nav nav-underline nav-justified mt-4" role="tablist" aria-label="Anchos iguales">
+              <button class="nav-link active" id="e5-t0" data-bs-toggle="tab" data-bs-target="#e5-p0" type="button" role="tab" aria-controls="e5-p0" aria-selected="true">Sí</button>
+              <button class="nav-link" id="e5-t1" data-bs-toggle="tab" data-bs-target="#e5-p1" type="button" role="tab" aria-controls="e5-p1" aria-selected="false">Quizá más adelante</button>
+              <button class="nav-link" id="e5-t2" data-bs-toggle="tab" data-bs-target="#e5-p2" type="button" role="tab" aria-controls="e5-p2" aria-selected="false">No</button>
+            </div>
+            <div class="tab-content pt-4">
+              <div class="tab-pane show active" id="e5-p0" role="tabpanel" aria-labelledby="e5-t0" tabindex="0">Panel Sí.</div>
+              <div class="tab-pane" id="e5-p1" role="tabpanel" aria-labelledby="e5-t1" tabindex="0">Panel Quizá más adelante.</div>
+              <div class="tab-pane" id="e5-p2" role="tabpanel" aria-labelledby="e5-t2" tabindex="0">Panel No.</div>
+            </div>
+          </div>
+<h3 class="fs-xl fw-bold mt-8">Con iconos y badges</h3>
+<p>El <code>.nav-link</code> ya es flex con <code>gap</code>, así que icono, texto y contador se alinean solos. El icono lleva <code>aria-hidden="true"</code>: es decoración, el texto ya lo dice. Más sobre <a href="leccion-iconos-redes.html">iconos</a>.</p>
+<div class="demo resultado" data-abierto>
+            <div class="nav nav-underline" role="tablist" aria-label="Correo">
+              <button class="nav-link active" id="e6-t0" data-bs-toggle="tab" data-bs-target="#e6-p0" type="button" role="tab" aria-controls="e6-p0" aria-selected="true"><i class="bi bi-inbox" aria-hidden="true"></i> Bandeja <span class="badge theme-danger">4</span></button>
+              <button class="nav-link" id="e6-t1" data-bs-toggle="tab" data-bs-target="#e6-p1" type="button" role="tab" aria-controls="e6-p1" aria-selected="false"><i class="bi bi-send" aria-hidden="true"></i> Enviados</button>
+              <button class="nav-link" id="e6-t2" data-bs-toggle="tab" data-bs-target="#e6-p2" type="button" role="tab" aria-controls="e6-p2" aria-selected="false"><i class="bi bi-archive" aria-hidden="true"></i> Archivo <span class="badge badge-subtle theme-secondary">128</span></button>
+            </div>
+            <div class="tab-content pt-4">
+              <div class="tab-pane show active" id="e6-p0" role="tabpanel" aria-labelledby="e6-t0" tabindex="0">Tienes 4 mensajes sin leer.</div>
+              <div class="tab-pane" id="e6-p1" role="tabpanel" aria-labelledby="e6-t1" tabindex="0">Nada nuevo por aquí.</div>
+              <div class="tab-pane" id="e6-p2" role="tabpanel" aria-labelledby="e6-t2" tabindex="0">128 mensajes guardados.</div>
+            </div>
+          </div>
+<h3 class="fs-xl fw-bold mt-8">En una card</h3>
+<p><code>card-header-tabs</code> “hunde” las pestañas en la cabecera para que la activa se funda con el cuerpo de la tarjeta.</p>
+<div class="demo resultado" data-abierto>
+            <div class="card">
+              <div class="card-header">
+                <div class="nav nav-tabs card-header-tabs" role="tablist" aria-label="Informe">
+                  <button class="nav-link active" id="card-t0" data-bs-toggle="tab" data-bs-target="#card-p0" type="button" role="tab" aria-controls="card-p0" aria-selected="true">Resumen</button>
+                  <button class="nav-link" id="card-t1" data-bs-toggle="tab" data-bs-target="#card-p1" type="button" role="tab" aria-controls="card-p1" aria-selected="false">Detalle</button>
+                </div>
+              </div>
+              <div class="card-body tab-content">
+                <div class="tab-pane show active" id="card-p0" role="tabpanel" aria-labelledby="card-t0" tabindex="0">Ventas del mes: <strong>12 400 €</strong>.</div>
+                <div class="tab-pane" id="card-p1" role="tabpanel" aria-labelledby="card-t1" tabindex="0">Online 8 100 € · Tienda 4 300 €.</div>
+              </div>
+            </div>
+          </div>
+<h3 class="fs-xl fw-bold mt-8">Verticales</h3>
+<p>Buenas para ajustes o manuales con etiquetas largas. Basta <code>flex-column</code> (o <code>nav-pills-vertical</code>, como viste en <a href="leccion-navegacion-contenido.html#tabs">Navegación</a>) y <code>aria-orientation="vertical"</code>. La última está <code>disabled</code>: las flechas del teclado la saltan.</p>
+<div class="demo resultado" data-abierto>
+            <div class="d-flex flex-column md:flex-row align-items-stretch md:align-items-start gap-4">
+              <div class="nav nav-underline flex-column align-items-start gap-1 flex-shrink-0" role="tablist" aria-orientation="vertical" aria-label="Manual">
+                <button class="nav-link active" id="ver-t0" data-bs-toggle="tab" data-bs-target="#ver-p0" type="button" role="tab" aria-controls="ver-p0" aria-selected="true">Instalación</button>
+                <button class="nav-link" id="ver-t1" data-bs-toggle="tab" data-bs-target="#ver-p1" type="button" role="tab" aria-controls="ver-p1" aria-selected="false">Primeros pasos</button>
+                <button class="nav-link" id="ver-t2" data-bs-toggle="tab" data-bs-target="#ver-p2" type="button" role="tab" aria-controls="ver-p2" aria-selected="false" disabled>Avanzado (pronto)</button>
+              </div>
+              <div class="tab-content flex-grow-1 border rounded-5 p-4">
+                <div class="tab-pane show active" id="ver-p0" role="tabpanel" aria-labelledby="ver-t0" tabindex="0">Descarga e instala en dos minutos.</div>
+                <div class="tab-pane" id="ver-p1" role="tabpanel" aria-labelledby="ver-t1" tabindex="0">Crea tu primer proyecto.</div>
+                <div class="tab-pane" id="ver-p2" role="tabpanel" aria-labelledby="ver-t2" tabindex="0">En construcción.</div>
+              </div>
+            </div>
+          </div>
+<h3 class="fs-xl fw-bold mt-8">Control segmentado</h3>
+<p>El clásico de las apps móviles: una cápsula gris donde el segmento elegido parece una ficha. Es <code>nav-pills</code> cambiando <strong>variables CSS</strong>, sin pelearte con selectores.</p>
+<div class="demo resultado" data-abierto data-css="segmentado">
+            <div class="nav nav-pills segmentado" role="tablist" aria-label="Tipo de mapa">
+              <button class="nav-link active" id="e7-t0" data-bs-toggle="tab" data-bs-target="#e7-p0" type="button" role="tab" aria-controls="e7-p0" aria-selected="true">Mapa</button>
+              <button class="nav-link" id="e7-t1" data-bs-toggle="tab" data-bs-target="#e7-p1" type="button" role="tab" aria-controls="e7-p1" aria-selected="false">Satélite</button>
+              <button class="nav-link" id="e7-t2" data-bs-toggle="tab" data-bs-target="#e7-p2" type="button" role="tab" aria-controls="e7-p2" aria-selected="false">Relieve</button>
+            </div>
+            <div class="tab-content pt-4">
+              <div class="tab-pane show active" id="e7-p0" role="tabpanel" aria-labelledby="e7-t0" tabindex="0">Panel Mapa.</div>
+              <div class="tab-pane" id="e7-p1" role="tabpanel" aria-labelledby="e7-t1" tabindex="0">Panel Satélite.</div>
+              <div class="tab-pane" id="e7-p2" role="tabpanel" aria-labelledby="e7-t2" tabindex="0">Panel Relieve.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="animacion">
+          <h2 class="fs-3xl fw-bold">5. Indicador deslizante y transiciones</h2>
+<p>Una raya que <strong>viaja</strong> de una pestaña a otra cuenta de dónde vienes y adónde vas. Ya viste la versión para enlaces en <a href="leccion-menus.html#efectos">Menús</a>; la diferencia con pestañas es que no escuchamos el clic, sino el evento <code>show.bs.tab</code>: así la raya se mueve también con el <strong>teclado</strong> o cuando cambias de pestaña por código.</p>
+<p>Los paneles de v6 ya hacen un fundido de 0,15 s sin que pongas nada (no necesitas la clase <code>fade</code>). Si lo quieres instantáneo, añade <code>tab-pane-instant</code>. Aquí, además, el panel sube un poquito.</p>
+<div class="demo resultado" data-abierto data-css="raya">
+            <div class="nav nav-underline con-raya" role="tablist" aria-label="Destinos">
+              <button class="nav-link active" id="an-t0" data-bs-toggle="tab" data-bs-target="#an-p0" type="button" role="tab" aria-controls="an-p0" aria-selected="true">Lisboa</button>
+              <button class="nav-link" id="an-t1" data-bs-toggle="tab" data-bs-target="#an-p1" type="button" role="tab" aria-controls="an-p1" aria-selected="false">Ámsterdam</button>
+              <button class="nav-link" id="an-t2" data-bs-toggle="tab" data-bs-target="#an-p2" type="button" role="tab" aria-controls="an-p2" aria-selected="false">Roma</button>
+              <span class="raya" aria-hidden="true"></span>
+            </div>
+            <div class="tab-content pt-4 anim-sube">
+              <div class="tab-pane show active" id="an-p0" role="tabpanel" aria-labelledby="an-t0" tabindex="0">Tranvías, miradores y pasteles de nata.</div>
+              <div class="tab-pane" id="an-p1" role="tabpanel" aria-labelledby="an-t1" tabindex="0">Canales, bicicletas y museos.</div>
+              <div class="tab-pane" id="an-p2" role="tabpanel" aria-labelledby="an-t2" tabindex="0">Ruinas, fuentes y helado.</div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>function colocarRaya (nav) {
+  const activo = nav.querySelector('.nav-link.active')
+  const raya = nav.querySelector('.raya')
+  if (!activo || !raya) return
+  raya.style.width = activo.offsetWidth + 'px'
+  raya.style.translate = `${activo.offsetLeft}px ${activo.offsetTop + activo.offsetHeight - 3}px`
+}
+function activarRaya (nav) {
+  // show.bs.tab llega justo ANTES de poner .active: esperamos un fotograma
+  nav.addEventListener('show.bs.tab', () =&gt; requestAnimationFrame(() =&gt; colocarRaya(nav)))
+  new ResizeObserver(() =&gt; colocarRaya(nav)).observe(nav)
+}
+document.querySelectorAll('.con-raya').forEach(activarRaya)</code></pre>
+<div class="nota theme-info mt-5"><p>💡 Anima <code>translate</code> y <code>opacity</code> y envuélvelo en <code>@media (prefers-reduced-motion: no-preference)</code>. A algunas personas el movimiento les marea; sin animación la raya salta a su sitio y todo sigue funcionando. Que el contenido nunca <em>dependa</em> de la animación.</p></div>
+        </section>
+
+        <section id="responsive">
+          <h2 class="fs-3xl fw-bold">6. Pestañas en el móvil: cuatro salidas</h2>
+<p>El <code>.nav</code> tiene <code>flex-wrap: wrap</code>: si no caben, las pestañas saltan a una segunda fila y parece una botonera rota. Tienes cuatro soluciones; prueba cada una estrechando la ventana.</p>
+<h3 class="fs-xl fw-bold mt-6">A) Deslizar con el dedo</h3>
+<p>La más sencilla: una sola línea con scroll horizontal. Que la última asome a medias es la pista de que hay más.</p>
+<div class="demo resultado" data-abierto data-css="scroll">
+            <div class="nav nav-underline tabs-scroll" role="tablist" aria-label="Categorías">
+              <button class="nav-link active" id="sc-t0" data-bs-toggle="tab" data-bs-target="#sc-p0" type="button" role="tab" aria-controls="sc-p0" aria-selected="true">Novedades</button>
+              <button class="nav-link" id="sc-t1" data-bs-toggle="tab" data-bs-target="#sc-p1" type="button" role="tab" aria-controls="sc-p1" aria-selected="false">Ofertas</button>
+              <button class="nav-link" id="sc-t2" data-bs-toggle="tab" data-bs-target="#sc-p2" type="button" role="tab" aria-controls="sc-p2" aria-selected="false">Electrónica</button>
+              <button class="nav-link" id="sc-t3" data-bs-toggle="tab" data-bs-target="#sc-p3" type="button" role="tab" aria-controls="sc-p3" aria-selected="false">Hogar y cocina</button>
+              <button class="nav-link" id="sc-t4" data-bs-toggle="tab" data-bs-target="#sc-p4" type="button" role="tab" aria-controls="sc-p4" aria-selected="false">Deportes</button>
+              <button class="nav-link" id="sc-t5" data-bs-toggle="tab" data-bs-target="#sc-p5" type="button" role="tab" aria-controls="sc-p5" aria-selected="false">Libros</button>
+              <button class="nav-link" id="sc-t6" data-bs-toggle="tab" data-bs-target="#sc-p6" type="button" role="tab" aria-controls="sc-p6" aria-selected="false">Juguetes</button>
+            </div>
+            <div class="tab-content pt-4">
+              <div class="tab-pane show active" id="sc-p0" role="tabpanel" aria-labelledby="sc-t0" tabindex="0">Panel Novedades.</div>
+              <div class="tab-pane" id="sc-p1" role="tabpanel" aria-labelledby="sc-t1" tabindex="0">Panel Ofertas.</div>
+              <div class="tab-pane" id="sc-p2" role="tabpanel" aria-labelledby="sc-t2" tabindex="0">Panel Electrónica.</div>
+              <div class="tab-pane" id="sc-p3" role="tabpanel" aria-labelledby="sc-t3" tabindex="0">Panel Hogar y cocina.</div>
+              <div class="tab-pane" id="sc-p4" role="tabpanel" aria-labelledby="sc-t4" tabindex="0">Panel Deportes.</div>
+              <div class="tab-pane" id="sc-p5" role="tabpanel" aria-labelledby="sc-t5" tabindex="0">Panel Libros.</div>
+              <div class="tab-pane" id="sc-p6" role="tabpanel" aria-labelledby="sc-t6" tabindex="0">Panel Juguetes.</div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>// Al cambiar de pestaña (también con las flechas), céntrala en la barra
+document.querySelectorAll('.tabs-scroll').forEach(nav =&gt; {
+  nav.addEventListener('shown.bs.tab', e =&gt; {
+    const b = e.target
+    nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2 })
+  })
+})</code></pre>
+<h3 class="fs-xl fw-bold mt-8">B) Menú “Más…” con NavOverflow</h3>
+<p><a href="leccion-navegacion-contenido.html#nav-overflow">NavOverflow</a> mide el hueco y manda lo que sobra a un menú. Con <strong>enlaces</strong> funciona solo. Con <strong>pestañas dinámicas</strong> hay un detalle: lo que aparece en el menú es una <em>copia</em> del botón, con sus <code>data-bs-*</code> incluidos, y el plugin Tab se lía entre original y copia. Se arregla con unas líneas.</p>
+<label for="anchoMas" class="form-label">Ancho de la caja de abajo</label>
+<input type="range" class="w-100 mb-3" id="anchoMas" min="45" max="100" value="100">
+<div id="cajaMas">
+<div class="demo resultado" data-abierto>
+            <div class="nav-overflow" id="masTabs">
+              <ul class="nav nav-underline flex-nowrap" role="tablist" aria-label="Preferencias">
+                <li class="nav-item nav-overflow-keep" role="presentation"><button class="nav-link active" id="mas-t0" data-bs-toggle="tab" data-bs-target="#mas-p0" type="button" role="tab" aria-controls="mas-p0" aria-selected="true">General</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" id="mas-t1" data-bs-toggle="tab" data-bs-target="#mas-p1" type="button" role="tab" aria-controls="mas-p1" aria-selected="false">Notificaciones</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" id="mas-t2" data-bs-toggle="tab" data-bs-target="#mas-p2" type="button" role="tab" aria-controls="mas-p2" aria-selected="false">Privacidad</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" id="mas-t3" data-bs-toggle="tab" data-bs-target="#mas-p3" type="button" role="tab" aria-controls="mas-p3" aria-selected="false">Seguridad</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" id="mas-t4" data-bs-toggle="tab" data-bs-target="#mas-p4" type="button" role="tab" aria-controls="mas-p4" aria-selected="false">Facturación</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" id="mas-t5" data-bs-toggle="tab" data-bs-target="#mas-p5" type="button" role="tab" aria-controls="mas-p5" aria-selected="false">Integraciones</button></li>
+              </ul>
+            </div>
+            <div class="tab-content pt-4">
+              <div class="tab-pane show active" id="mas-p0" role="tabpanel" aria-labelledby="mas-t0" tabindex="0">Opciones de general.</div>
+              <div class="tab-pane" id="mas-p1" role="tabpanel" aria-labelledby="mas-t1" tabindex="0">Opciones de notificaciones.</div>
+              <div class="tab-pane" id="mas-p2" role="tabpanel" aria-labelledby="mas-t2" tabindex="0">Opciones de privacidad.</div>
+              <div class="tab-pane" id="mas-p3" role="tabpanel" aria-labelledby="mas-t3" tabindex="0">Opciones de seguridad.</div>
+              <div class="tab-pane" id="mas-p4" role="tabpanel" aria-labelledby="mas-t4" tabindex="0">Opciones de facturación.</div>
+              <div class="tab-pane" id="mas-p5" role="tabpanel" aria-labelledby="mas-t5" tabindex="0">Opciones de integraciones.</div>
+            </div>
+          </div>
+</div>
+<pre class="bloque mt-4"><code>import { NavOverflow, Tab } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+const caja = document.getElementById('masTabs')
+
+// Los elementos del menú "Más" son COPIAS de las pestañas: les quitamos
+// los atributos de pestaña para que el plugin no confunda copia y original
+caja.addEventListener('overflow.bs.navoverflow', () =&gt; {
+  caja.querySelectorAll('.nav-overflow-menu [data-bs-toggle="tab"]').forEach(copia =&gt; {
+    copia.dataset.destino = copia.dataset.bsTarget
+    const sobran = ['data-bs-toggle', 'data-bs-target', 'role', 'aria-selected', 'aria-controls', 'tabindex']
+    sobran.forEach(atributo =&gt; copia.removeAttribute(atributo))
+  })
+})
+
+// Al pulsar una copia, activamos la pestaña original
+caja.addEventListener('click', e =&gt; {
+  const copia = e.target.closest('[data-destino]')
+  if (!copia) return
+  const original = caja.querySelector(`.nav-link[data-bs-target="${copia.dataset.destino}"]`)
+  Tab.getOrCreateInstance(original).show()
+})
+
+// Creamos la instancia DESPUÉS de empezar a escuchar el evento
+const mas = NavOverflow.getOrCreateInstance(caja, { moreText: 'Más', iconPlacement: 'end' })
+
+// La pestaña activa nunca se esconde: la protegemos y rehacemos el menú
+caja.addEventListener('shown.bs.tab', e =&gt; {
+  caja.querySelectorAll('.nav-item').forEach(li =&gt; {
+    li.classList.toggle('nav-overflow-keep', li === e.target.parentElement)
+  })
+  mas.update()
+  e.target.focus({ preventScroll: true })
+})</code></pre>
+<div class="nota theme-warning mt-5"><p>⚠️ La clase <code>nav-overflow-keep</code> en un <code>&lt;li&gt;</code> impide que se esconda. La usamos en la pestaña activa: así siempre se ve dónde estás y las flechas del teclado no se atascan en una pestaña oculta.</p></div>
+<h3 class="fs-xl fw-bold mt-8">C) Un <code>&lt;select&gt;</code> en móvil</h3>
+<p>Ideal con muchas opciones: el móvil abre su selector nativo, grande y cómodo. Las pestañas siguen existiendo (ocultas con <code>d-none md:d-flex</code>) y el <code>select</code> solo les da órdenes.</p>
+<div class="demo resultado" data-abierto>
+            <label class="form-label md:d-none" for="selTabs">Sección</label>
+            <select class="form-control md:d-none" id="selTabs">
+              <option value="sel-t0">Horarios</option>
+              <option value="sel-t1">Cómo llegar</option>
+              <option value="sel-t2">Entradas</option>
+            </select>
+            <div class="nav nav-tabs d-none md:d-flex" id="selNav" role="tablist" aria-label="Información del museo">
+              <button class="nav-link active" id="sel-t0" data-bs-toggle="tab" data-bs-target="#sel-p0" type="button" role="tab" aria-controls="sel-p0" aria-selected="true">Horarios</button>
+              <button class="nav-link" id="sel-t1" data-bs-toggle="tab" data-bs-target="#sel-p1" type="button" role="tab" aria-controls="sel-p1" aria-selected="false">Cómo llegar</button>
+              <button class="nav-link" id="sel-t2" data-bs-toggle="tab" data-bs-target="#sel-p2" type="button" role="tab" aria-controls="sel-p2" aria-selected="false">Entradas</button>
+            </div>
+            <div class="tab-content pt-4">
+              <div class="tab-pane show active" id="sel-p0" role="tabpanel" aria-labelledby="sel-t0" tabindex="0">De martes a domingo, de 10 a 20 h.</div>
+              <div class="tab-pane" id="sel-p1" role="tabpanel" aria-labelledby="sel-t1" tabindex="0">Metro L3, parada Museo.</div>
+              <div class="tab-pane" id="sel-p2" role="tabpanel" aria-labelledby="sel-t2" tabindex="0">General 9 €, estudiantes 5 €.</div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>const select = document.getElementById('selTabs')
+select.addEventListener('change', () =&gt; {
+  Tab.getOrCreateInstance(document.getElementById(select.value)).show()
+})
+// Y al revés, para que no se desincronicen al ensanchar la ventana
+document.getElementById('selNav').addEventListener('shown.bs.tab', e =&gt; { select.value = e.target.id })</code></pre>
+<h3 class="fs-xl fw-bold mt-8">D) Convertirlas en acordeón</h3>
+<p>Por debajo de 768 px cada pestaña pasa a ser una sección plegable (<a href="leccion-acordeones.html">Lección 27</a>), con títulos que se leen enteros. Cambiamos el HTML de verdad, no solo el aspecto, porque pestañas y acordeón tienen <strong>semántica distinta</strong>.</p>
+<div class="demo resultado" data-abierto>
+            <div id="transforma">
+              <div class="nav nav-tabs" role="tablist" aria-label="Curso de cocina">
+                <button class="nav-link active" id="tr-t0" data-bs-toggle="tab" data-bs-target="#tr-p0" type="button" role="tab" aria-controls="tr-p0" aria-selected="true">Temario</button>
+                <button class="nav-link" id="tr-t1" data-bs-toggle="tab" data-bs-target="#tr-p1" type="button" role="tab" aria-controls="tr-p1" aria-selected="false">Profesora</button>
+                <button class="nav-link" id="tr-t2" data-bs-toggle="tab" data-bs-target="#tr-p2" type="button" role="tab" aria-controls="tr-p2" aria-selected="false">Materiales</button>
+              </div>
+              <div class="tab-content pt-4">
+                <div class="tab-pane show active" id="tr-p0" role="tabpanel" aria-labelledby="tr-t0" tabindex="0">8 clases: masas, salsas y fermentos.</div>
+                <div class="tab-pane" id="tr-p1" role="tabpanel" aria-labelledby="tr-t1" tabindex="0">Inés, 15 años de obrador.</div>
+                <div class="tab-pane" id="tr-p2" role="tabpanel" aria-labelledby="tr-t2" tabindex="0">Delantal y ganas. Lo demás lo ponemos.</div>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>const raiz = document.getElementById('transforma')
+const botones = [...raiz.querySelectorAll('[role="tab"]')]
+const paneles = botones.map(b =&gt; raiz.querySelector(b.dataset.bsTarget))
+const original = [...raiz.children]
+
+const acordeon = document.createElement('div')
+acordeon.className = 'accordion'
+botones.forEach(boton =&gt; {
+  acordeon.insertAdjacentHTML('beforeend', `&lt;details class="accordion-item" name="transforma-ac"&gt;
+    &lt;summary class="accordion-header"&gt;${boton.textContent}&lt;/summary&gt;
+    &lt;div class="accordion-body"&gt;&lt;/div&gt;&lt;/details&gt;`)
+})
+const cuerpos = [...acordeon.querySelectorAll('.accordion-body')]
+
+function adaptar (estrecho) {
+  if (estrecho) {
+    // MOVEMOS el contenido (no lo duplicamos: se repetirían los id)
+    paneles.forEach((panel, i) =&gt; {
+      cuerpos[i].append(...panel.childNodes)
+      cuerpos[i].parentElement.open = panel.classList.contains('active')
+    })
+    raiz.replaceChildren(acordeon)
+  } else if (acordeon.isConnected) {
+    paneles.forEach((panel, i) =&gt; panel.append(...cuerpos[i].childNodes))
+    raiz.replaceChildren(...original)
+  }
+}
+const movil = matchMedia('(width &lt; 768px)')
+movil.addEventListener('change', e =&gt; adaptar(e.matches))
+adaptar(movil.matches)</code></pre>
+        </section>
+
+        <section id="api">
+          <h2 class="fs-3xl fw-bold">7. La API y los eventos</h2>
+<p>El plugin es pequeñísimo: <code>Tab</code> solo tiene <code>show()</code>, <code>dispose()</code> y los estáticos <code>getInstance</code> / <code>getOrCreateInstance</code>. No hay <code>hide()</code> (una pestaña se oculta porque se muestra otra) ni opciones que configurar.</p>
+<p>La instancia se crea sobre <strong>el botón</strong>, no sobre la lista ni el panel. Y cada cambio dispara cuatro eventos:</p>
+<div class="table-responsive"><table class="table table-sm">
+<thead><tr><th>Evento</th><th><code>e.target</code></th><th><code>e.relatedTarget</code></th><th>¿Cancelable?</th></tr></thead>
+<tbody>
+<tr><td><code>hide.bs.tab</code></td><td>la que se va</td><td>la que llega</td><td>Sí</td></tr>
+<tr><td><code>show.bs.tab</code></td><td>la que llega</td><td>la que se va</td><td>Sí</td></tr>
+<tr><td><code>hidden.bs.tab</code></td><td>la que se fue</td><td>la que llegó</td><td>No</td></tr>
+<tr><td><code>shown.bs.tab</code></td><td>la que llegó</td><td>la que se fue</td><td>No</td></tr>
+</tbody></table></div>
+<div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="apiAnterior">← Anterior</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="apiSiguiente">Siguiente →</button>
+              <div class="form-field">
+                <div class="switch"><input type="checkbox" role="switch" switch id="apiBloqueo"></div>
+                <label for="apiBloqueo">Bloquear cambios</label>
+              </div>
+            </div>
+            <div class="nav nav-tabs api-nav" role="tablist" aria-label="Pruebas de la API">
+              <button class="nav-link active" id="api-t0" data-bs-toggle="tab" data-bs-target="#api-p0" type="button" role="tab" aria-controls="api-p0" aria-selected="true">Uno</button>
+              <button class="nav-link" id="api-t1" data-bs-toggle="tab" data-bs-target="#api-p1" type="button" role="tab" aria-controls="api-p1" aria-selected="false">Dos</button>
+              <button class="nav-link" id="api-t2" data-bs-toggle="tab" data-bs-target="#api-p2" type="button" role="tab" aria-controls="api-p2" aria-selected="false">Tres</button>
+            </div>
+            <div class="tab-content pt-4">
+              <div class="tab-pane show active" id="api-p0" role="tabpanel" aria-labelledby="api-t0" tabindex="0">Panel Uno.</div>
+              <div class="tab-pane" id="api-p1" role="tabpanel" aria-labelledby="api-t1" tabindex="0">Panel Dos.</div>
+              <div class="tab-pane" id="api-p2" role="tabpanel" aria-labelledby="api-t2" tabindex="0">Panel Tres.</div>
+            </div>
+            <pre class="bloque mt-3 mb-0" style="height: 10rem" id="apiLog">Registro de eventos…</pre>
+          </div>
+<pre class="bloque mt-4"><code>import { Tab } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+const boton = document.querySelector('#api-t1')
+const tab = Tab.getOrCreateInstance(boton)  // crea la instancia o reutiliza la que haya
+tab.show()                                  // activa esa pestaña
+Tab.getInstance(boton)                      // la instancia, o null
+tab.dispose()                               // la desmonta (antes de borrar el botón)
+
+const lista = document.querySelector('.api-nav')
+for (const nombre of ['hide', 'show', 'hidden', 'shown']) {
+  lista.addEventListener(`${nombre}.bs.tab`, e =&gt; {
+    console.log(nombre, e.target.textContent, e.relatedTarget?.textContent)
+    if (nombre === 'show' &amp;&amp; bloqueado) e.preventDefault()  // veta el cambio
+  })
+}</code></pre>
+<div class="nota theme-danger mt-5"><p>🧠 <strong>Error típico:</strong> escuchar <code>shown.bs.tab</code> en el panel. Los eventos salen del <strong>botón</strong> y suben por el DOM: escúchalos en el botón, en la lista o en <code>document</code>. Y si dentro de un panel hay un gráfico o un mapa que mide su tamaño, dibújalo en <code>shown</code>: mientras estaba oculto medía 0.</p></div>
+        </section>
+
+        <section id="perezosa">
+          <h2 class="fs-3xl fw-bold">8. Carga perezosa: solo lo que se mira</h2>
+<p>Los paneles ocultos <strong>están en la página</strong>: sus imágenes, iframes o vídeos pueden descargarse aunque nadie los abra. La carga perezosa trae el contenido la primera vez que se pulsa. Para imágenes sueltas basta <code>loading="lazy"</code>; para contenido que viene del servidor, usa el evento.</p>
+<div class="demo resultado" data-abierto>
+            <div class="nav nav-tabs" id="perezosaNav" role="tablist" aria-label="Perfil de la autora">
+              <button class="nav-link active" id="pz-t0" data-bs-toggle="tab" data-bs-target="#pz-p0" type="button" role="tab" aria-controls="pz-p0" aria-selected="true">Biografía</button>
+              <button class="nav-link" id="pz-t1" data-bs-toggle="tab" data-bs-target="#pz-p1" type="button" role="tab" aria-controls="pz-p1" aria-selected="false">Fotos</button>
+            </div>
+            <div class="tab-content pt-4">
+              <div class="tab-pane show active" id="pz-p0" role="tabpanel" aria-labelledby="pz-t0" tabindex="0">Ilustradora y viajera.</div>
+              <div class="tab-pane" id="pz-p1" role="tabpanel" aria-labelledby="pz-t1" tabindex="0" data-plantilla="plantillaFotos">
+                <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
+              </div>
+            </div>
+            <template id="plantillaFotos">
+              <div class="d-flex flex-wrap gap-3">
+                <img src="https://picsum.photos/seed/faro/240/160" width="240" height="160" class="rounded-5 img-fluid" alt="Paisaje de muestra 1">
+                <img src="https://picsum.photos/seed/puerto/240/160" width="240" height="160" class="rounded-5 img-fluid" alt="Paisaje de muestra 2">
+              </div>
+            </template>
+          </div>
+<pre class="bloque mt-4"><code>document.getElementById('perezosaNav').addEventListener('show.bs.tab', async e =&gt; {
+  const panel = document.querySelector(e.target.dataset.bsTarget)
+  const id = panel.dataset.plantilla
+  if (!id) return                      // ya cargado (o no es perezoso)
+  delete panel.dataset.plantilla       // así no se pide dos veces
+
+  try {
+    // En tu web: const respuesta = await fetch('/fotos.html') ...
+    await new Promise(listo =&gt; setTimeout(listo, 900))   // simulamos la red
+    panel.replaceChildren(document.getElementById(id).content.cloneNode(true))
+  } catch {
+    panel.dataset.plantilla = id       // permite reintentar
+    panel.textContent = 'No se pudo cargar. Vuelve a pulsar la pestaña.'
+  }
+})</code></pre>
+<div class="nota theme-warning mt-5"><p>⚠️ No cargues así el texto que quieres que encuentren los buscadores o <kbd>Ctrl</kbd>+<kbd>F</kbd>: lo que no está en el HTML no existe. Y reserva una altura parecida a la final para que la página no pegue saltos.</p></div>
+        </section>
+
+        <section id="url">
+          <h2 class="fs-3xl fw-bold">9. Enlazar por URL y recordar la elección</h2>
+<p>Sin ayuda, las pestañas tienen amnesia: recargas y vuelves a la primera, y no puedes mandar a nadie un enlace a “Envíos”. v6 trae media solución hecha: pon <code>data-bs-hash</code> <strong>en el panel</strong> y, si la URL termina en <code>#su-id</code>, se abre solo (al cargar y cuando cambia el hash) y la página se desplaza hasta él.</p>
+<p>La otra mitad (escribir la URL al cambiar y recordar la última visita) la ponemos nosotros. Cambia de pestaña, recarga y verás.</p>
+<div class="demo resultado" data-abierto>
+            <div class="nav nav-pills theme-inverse" id="urlNav" role="tablist" aria-label="Ayuda">
+              <button class="nav-link active" id="url-t0" data-bs-toggle="tab" data-bs-target="#ayuda-pagos" type="button" role="tab" aria-controls="ayuda-pagos" aria-selected="true">Pagos</button>
+              <button class="nav-link" id="url-t1" data-bs-toggle="tab" data-bs-target="#ayuda-envios" type="button" role="tab" aria-controls="ayuda-envios" aria-selected="false">Envíos</button>
+              <button class="nav-link" id="url-t2" data-bs-toggle="tab" data-bs-target="#ayuda-cambios" type="button" role="tab" aria-controls="ayuda-cambios" aria-selected="false">Cambios</button>
+            </div>
+            <div class="tab-content py-4">
+              <div class="tab-pane show active" id="ayuda-pagos" role="tabpanel" aria-labelledby="url-t0" tabindex="0" data-bs-hash>Tarjeta, transferencia o al recoger.</div>
+              <div class="tab-pane" id="ayuda-envios" role="tabpanel" aria-labelledby="url-t1" tabindex="0" data-bs-hash>Entre 2 y 4 días laborables.</div>
+              <div class="tab-pane" id="ayuda-cambios" role="tabpanel" aria-labelledby="url-t2" tabindex="0" data-bs-hash>Tienes 30 días para cambiar de idea.</div>
+            </div>
+            <p class="mb-0">Prueba el enlace: <a href="#ayuda-envios">ver información de envíos</a></p>
+          </div>
+<pre class="bloque mt-4"><code>const nav = document.getElementById('urlNav')
+const CLAVE = 'leccion-pestanas:ayuda'
+
+nav.addEventListener('shown.bs.tab', e =&gt; {
+  try { localStorage.setItem(CLAVE, e.target.id) } catch {}
+  // cambia la URL sin saltar ni llenar el historial
+  history.replaceState(null, '', e.target.dataset.bsTarget)
+})
+
+// Al cargar: si la URL ya dice algo, manda ella; si no, lo recordado
+let guardada = null
+try { guardada = document.getElementById(localStorage.getItem(CLAVE)) } catch {}
+if (!location.hash &amp;&amp; guardada &amp;&amp; nav.contains(guardada)) {
+  // sin eventos de URL: restaurar no debe tocar la barra de direcciones
+  nav.addEventListener('shown.bs.tab', () =&gt; history.replaceState(null, '', location.pathname + location.search), { once: true })
+  Tab.getOrCreateInstance(guardada).show()
+}</code></pre>
+<div class="nota theme-info mt-5"><p>💡 <code>localStorage</code> va entre <code>try/catch</code> porque puede estar bloqueado. Úsalo para preferencias, nunca para datos sensibles. Y usa <code>replaceState</code>, no <code>pushState</code>, para que el botón “Atrás” no recorra pestaña por pestaña.</p></div>
+        </section>
+
+        <section id="asistente">
+          <h2 class="fs-3xl fw-bold">10. Asistente por pasos</h2>
+<p>Un asistente (<em>wizard</em>) usa el mismo motor con una regla añadida: <strong>hay un orden</strong>. Como cabecera usamos el <a href="leccion-navegacion-contenido.html#stepper">stepper</a> y, como <code>show.bs.tab</code> se puede cancelar, no dejamos avanzar con campos vacíos.</p>
+<div class="demo resultado" data-abierto data-css="pasos">
+            <form id="asForm" novalidate>
+              <ol class="stepper stepper-horizontal w-100 mb-5 ps-0" role="tablist" aria-label="Pasos de la reserva">
+                <li class="stepper-item active" role="presentation"><button class="paso" id="as-t0" data-bs-toggle="tab" data-bs-target="#as-p0" type="button" role="tab" aria-controls="as-p0" aria-selected="true" aria-current="step">Datos</button></li>
+                <li class="stepper-item" role="presentation"><button class="paso" id="as-t1" data-bs-toggle="tab" data-bs-target="#as-p1" type="button" role="tab" aria-controls="as-p1" aria-selected="false">Fecha</button></li>
+                <li class="stepper-item" role="presentation"><button class="paso" id="as-t2" data-bs-toggle="tab" data-bs-target="#as-p2" type="button" role="tab" aria-controls="as-p2" aria-selected="false">Resumen</button></li>
+              </ol>
+              <div class="tab-content">
+                <div class="tab-pane show active" id="as-p0" role="tabpanel" aria-labelledby="as-t0" tabindex="0">
+                  <label class="form-label" for="asNombre">Nombre</label>
+                  <input class="form-control" id="asNombre" required autocomplete="off">
+                </div>
+                <div class="tab-pane" id="as-p1" role="tabpanel" aria-labelledby="as-t1" tabindex="0">
+                  <label class="form-label" for="asFecha">Fecha de la visita</label>
+                  <input class="form-control" type="date" id="asFecha" required>
+                </div>
+                <div class="tab-pane" id="as-p2" role="tabpanel" aria-labelledby="as-t2" tabindex="0">
+                  <p id="asResumen" class="mb-0"></p>
+                </div>
+              </div>
+              <div class="d-flex justify-content-between gap-3 mt-4">
+                <button type="button" class="btn-outline theme-secondary" id="asAtras" disabled>Atrás</button>
+                <button type="submit" class="btn-solid theme-inverse" id="asSeguir">Siguiente</button>
+              </div>
+              <p class="mt-3 mb-0" id="asAviso" role="status"></p>
+            </form>
+          </div>
+<pre class="bloque mt-4"><code>const form = document.getElementById('asForm')
+const pasos = [...form.querySelectorAll('[role="tab"]')]
+const actual = () =&gt; pasos.findIndex(p =&gt; p.classList.contains('active'))
+const ir = i =&gt; Tab.getOrCreateInstance(pasos[i]).show()
+const campos = i =&gt; [...form.querySelector(pasos[i].dataset.bsTarget).querySelectorAll('input')]
+
+form.addEventListener('show.bs.tab', e =&gt; {
+  const de = pasos.indexOf(e.relatedTarget)
+  const a = pasos.indexOf(e.target)
+  if (a &lt; de) return                                   // volver atrás siempre se puede
+  // hacia delante: de uno en uno y con el paso actual bien rellenado
+  if (a &gt; de + 1 || !campos(de).every(c =&gt; c.reportValidity())) e.preventDefault()
+})
+
+form.addEventListener('shown.bs.tab', () =&gt; {
+  const i = actual()
+  pasos.forEach((p, n) =&gt; {
+    p.parentElement.classList.toggle('active', n &lt;= i)  // pinta el stepper
+    if (n === i) p.setAttribute('aria-current', 'step')
+    else p.removeAttribute('aria-current')
+  })
+  form.querySelector('#asAtras').disabled = i === 0
+  form.querySelector('#asSeguir').textContent = i === pasos.length - 1 ? 'Reservar' : 'Siguiente'
+  form.querySelector('#asResumen').textContent =
+    `${form.querySelector('#asNombre').value}, te esperamos el ${form.querySelector('#asFecha').value}.`
+})
+
+form.addEventListener('submit', e =&gt; {
+  e.preventDefault()                                   // Enter y "Siguiente" pasan por aquí
+  const i = actual()
+  if (i &lt; pasos.length - 1) ir(i + 1)
+  else form.querySelector('#asAviso').textContent = '✅ Reserva simulada: no se ha enviado nada.'
+})
+form.querySelector('#asAtras').addEventListener('click', () =&gt; ir(actual() - 1))</code></pre>
+<div class="nota theme-warning mt-5"><p>⚠️ Esto valida para <strong>ayudar</strong>, no para proteger: el servidor tiene que comprobarlo todo otra vez. Y para procesos largos o de pago suele ser mejor una página por paso (se puede recargar, volver atrás y medir dónde abandona la gente). Más en <a href="leccion-formularios-pro.html">Formularios pro</a>.</p></div>
+        </section>
+
+        <section id="dinamicas">
+          <h2 class="fs-3xl fw-bold">11. Pestañas que se crean y se cierran</h2>
+<p>Como en el navegador. La buena noticia: el clic funciona solo en los botones nuevos, porque Bootstrap escucha en <code>document</code> (delegación). La letra pequeña: las <strong>flechas del teclado</strong> necesitan una instancia en cada botón, así que créala al añadirlo (nuestro <code>getOrCreateInstance(...).show()</code>).</p>
+<p>¿Y la ×? No puede ir <em>dentro</em> del botón (un control dentro de otro es HTML inválido). Va al lado, para ratón y dedo; con teclado se cierra con <kbd>Supr</kbd>, que es lo que propone la guía ARIA.</p>
+<div class="demo resultado" data-abierto data-css="cerrar">
+            <div class="d-flex flex-wrap align-items-end gap-2">
+              <ul class="nav nav-tabs" id="docNav" role="tablist" aria-label="Documentos abiertos">
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link active" id="doc-t1" data-bs-toggle="tab" data-bs-target="#doc-p1" type="button" role="tab" aria-controls="doc-p1" aria-selected="true">Notas 1</button>
+                  <span class="cerrar" aria-hidden="true" title="Cerrar">×</span>
+                </li>
+              </ul>
+              <button type="button" class="btn-text theme-secondary btn-sm" id="docNuevo">+ Nuevo documento</button>
+            </div>
+            <div class="tab-content border p-4" id="docPaneles">
+              <div class="tab-pane show active" id="doc-p1" role="tabpanel" aria-labelledby="doc-t1" tabindex="0">Contenido del documento 1.</div>
+            </div>
+            <p class="fs-sm fg-3 mt-2 mb-0">Con el foco en una pestaña, pulsa <kbd>Supr</kbd> para cerrarla.</p>
+          </div>
+<pre class="bloque mt-4"><code>const nav = document.getElementById('docNav')
+const paneles = document.getElementById('docPaneles')
+let n = 1
+
+document.getElementById('docNuevo').addEventListener('click', () =&gt; {
+  n++
+  nav.insertAdjacentHTML('beforeend', `&lt;li class="nav-item" role="presentation"&gt;
+    &lt;button class="nav-link" id="doc-t${n}" data-bs-toggle="tab" data-bs-target="#doc-p${n}"
+      type="button" role="tab" aria-controls="doc-p${n}"&gt;Notas ${n}&lt;/button&gt;
+    &lt;span class="cerrar" aria-hidden="true" title="Cerrar"&gt;×&lt;/span&gt;&lt;/li&gt;`)
+  paneles.insertAdjacentHTML('beforeend', `&lt;div class="tab-pane" id="doc-p${n}" role="tabpanel"
+    aria-labelledby="doc-t${n}" tabindex="0"&gt;Contenido del documento ${n}.&lt;/div&gt;`)
+  Tab.getOrCreateInstance(document.getElementById(`doc-t${n}`)).show()
+})
+
+function cerrar (boton) {
+  const botones = [...nav.querySelectorAll('[role="tab"]')]
+  if (botones.length === 1) return                      // siempre queda una
+  const i = botones.indexOf(boton)
+  const vecino = botones[i + 1] || botones[i - 1]
+  const eraActiva = boton.classList.contains('active')
+  Tab.getInstance(boton)?.dispose()                     // 1. desmonta
+  paneles.querySelector(boton.dataset.bsTarget).remove()  // 2. borra el panel
+  boton.parentElement.remove()                          // 3. borra la pestaña
+  if (eraActiva) Tab.getOrCreateInstance(vecino).show() // 4. activa la vecina
+  vecino.focus()                                        // 5. no pierdas el foco
+}
+nav.addEventListener('click', e =&gt; {
+  if (e.target.matches('.cerrar')) cerrar(e.target.previousElementSibling)
+})
+nav.addEventListener('keydown', e =&gt; {
+  if (e.key === 'Delete' &amp;&amp; e.target.matches('[role="tab"]')) cerrar(e.target)
+})</code></pre>
+<div class="nota theme-danger mt-5"><p>🧠 <strong>Errores típicos:</strong> usar “cuántas hay + 1” para los <code>id</code> (al cerrar una y abrir otra se repiten: usa un contador que solo suba) y borrar la pestaña activa sin activar otra, dejando el hueco en blanco.</p></div>
+        </section>
+
+        <section id="codigo">
+          <h2 class="fs-3xl fw-bold">12. Pestañas de código</h2>
+<p>El patrón de toda documentación: el mismo ejemplo en varios lenguajes y un botón que copia <strong>el que se ve</strong>. Dentro de <code>&lt;pre&gt;</code> escribe <code>&amp;lt;</code> en vez de <code>&lt;</code>, y deja que el bloque haga scroll (<code>overflow-auto</code>) en lugar de ensanchar la página.</p>
+<div class="demo resultado" data-abierto>
+            <div class="border rounded-5 overflow-hidden bg-1" id="codigoTabs">
+              <div class="nav nav-underline px-4 pt-2" role="tablist" aria-label="Lenguaje">
+                <button class="nav-link active" id="co-t0" data-bs-toggle="tab" data-bs-target="#co-p0" type="button" role="tab" aria-controls="co-p0" aria-selected="true">HTML</button>
+                <button class="nav-link" id="co-t1" data-bs-toggle="tab" data-bs-target="#co-p1" type="button" role="tab" aria-controls="co-p1" aria-selected="false">CSS</button>
+                <button class="nav-link" id="co-t2" data-bs-toggle="tab" data-bs-target="#co-p2" type="button" role="tab" aria-controls="co-p2" aria-selected="false">JavaScript</button>
+              </div>
+              <div class="tab-content">
+                <div class="tab-pane show active" id="co-p0" role="tabpanel" aria-labelledby="co-t0" tabindex="0"><pre class="m-0 p-4 overflow-auto"><code>&lt;button class="btn-solid theme-primary"&gt;&#10;  Guardar&#10;&lt;/button&gt;</code></pre></div>
+                <div class="tab-pane" id="co-p1" role="tabpanel" aria-labelledby="co-t1" tabindex="0"><pre class="m-0 p-4 overflow-auto"><code>.mi-boton {&#10;  --bs-btn-border-radius: 2rem;&#10;}</code></pre></div>
+                <div class="tab-pane" id="co-p2" role="tabpanel" aria-labelledby="co-t2" tabindex="0"><pre class="m-0 p-4 overflow-auto"><code>document.querySelector('button')&#10;  .addEventListener('click', guardar)</code></pre></div>
+              </div>
+              <div class="border-top p-2 d-flex justify-content-end">
+                <button type="button" class="btn-text theme-secondary btn-sm" id="codigoCopiar">Copiar</button>
+              </div>
+            </div>
+<template class="fuente">
+<div class="border rounded-5 overflow-hidden bg-1" id="codigoTabs">
+  <div class="nav nav-underline px-4 pt-2" role="tablist" aria-label="Lenguaje">
+    <button class="nav-link active" id="co-t0" data-bs-toggle="tab" data-bs-target="#co-p0" type="button" role="tab" aria-controls="co-p0" aria-selected="true">HTML</button>
+    <button class="nav-link" id="co-t1" data-bs-toggle="tab" data-bs-target="#co-p1" type="button" role="tab" aria-controls="co-p1" aria-selected="false">CSS</button>
+    <button class="nav-link" id="co-t2" data-bs-toggle="tab" data-bs-target="#co-p2" type="button" role="tab" aria-controls="co-p2" aria-selected="false">JavaScript</button>
+  </div>
+  <div class="tab-content">
+    <div class="tab-pane show active" id="co-p0" role="tabpanel" aria-labelledby="co-t0" tabindex="0"><pre class="m-0 p-4 overflow-auto"><code>&lt;button class="btn-solid theme-primary"&gt;
+  Guardar
+&lt;/button&gt;</code></pre></div>
+    <div class="tab-pane" id="co-p1" role="tabpanel" aria-labelledby="co-t1" tabindex="0"><pre class="m-0 p-4 overflow-auto"><code>.mi-boton {
+  --bs-btn-border-radius: 2rem;
+}</code></pre></div>
+    <div class="tab-pane" id="co-p2" role="tabpanel" aria-labelledby="co-t2" tabindex="0"><pre class="m-0 p-4 overflow-auto"><code>document.querySelector('button')
+  .addEventListener('click', guardar)</code></pre></div>
+  </div>
+  <div class="border-top p-2 d-flex justify-content-end">
+    <button type="button" class="btn-text theme-secondary btn-sm" id="codigoCopiar">Copiar</button>
+  </div>
+</div></template>
+          </div>
+<pre class="bloque mt-4"><code>const caja = document.getElementById('codigoTabs')
+const copiar = document.getElementById('codigoCopiar')
+copiar.addEventListener('click', async () =&gt; {
+  const texto = caja.querySelector('.tab-pane.active code').textContent
+  try {
+    await navigator.clipboard.writeText(texto)
+    copiar.textContent = '✅ Copiado'
+  } catch {
+    copiar.textContent = 'Selecciona y copia a mano'
+  }
+  setTimeout(() =&gt; { copiar.textContent = 'Copiar' }, 1800)
+})</code></pre>
+<div class="nota theme-info mt-5"><p>💡 Con varios bloques en la página, es un detalle precioso que al elegir “JavaScript” cambien todos y se recuerde (apartado 9): escucha <code>shown.bs.tab</code> y llama a <code>show()</code> en los equivalentes.</p></div>
+        </section>
+
+        <section id="precios">
+          <h2 class="fs-3xl fw-bold">13. Precios mensual / anual</h2>
+<p>Parece un caso de libro para pestañas… y muchas veces no lo es. No cambias de contenido: son <strong>las mismas tarjetas con otros números</strong>. Eso es una <em>elección</em>, y para elegir una opción entre varias HTML tiene los <code>radio</code>. Con <code>btn-check</code> se ven como un control segmentado, funcionan con flechas y no duplicas las tarjetas.</p>
+<div class="demo resultado" data-abierto>
+            <fieldset class="d-flex justify-content-center mb-4" id="periodo">
+              <legend class="visually-hidden">Periodo de pago</legend>
+              <div class="btn-group">
+                <label class="btn-check btn-outline theme-secondary"><input type="radio" name="periodo" value="mensual" checked> Mensual</label>
+                <label class="btn-check btn-outline theme-secondary"><input type="radio" name="periodo" value="anual"> Anual <span class="badge theme-success ms-1">−20 %</span></label>
+              </div>
+            </fieldset>
+            <div class="row g-3" id="planes" aria-live="polite">
+              <div class="md:col-4">
+                <div class="card h-100"><div class="card-body">
+                  <h4 class="fs-lg fw-bold">Básico</h4>
+                  <p class="mb-0"><span class="fs-3xl fw-bold" data-mensual="5 €" data-anual="48 €">5 €</span>
+                    <span class="fg-3" data-mensual="/mes" data-anual="/año">/mes</span></p>
+                </div></div>
+              </div>
+              <div class="md:col-4">
+                <div class="card h-100"><div class="card-body">
+                  <h4 class="fs-lg fw-bold">Pro</h4>
+                  <p class="mb-0"><span class="fs-3xl fw-bold" data-mensual="12 €" data-anual="115 €">12 €</span>
+                    <span class="fg-3" data-mensual="/mes" data-anual="/año">/mes</span></p>
+                </div></div>
+              </div>
+              <div class="md:col-4">
+                <div class="card h-100"><div class="card-body">
+                  <h4 class="fs-lg fw-bold">Equipo</h4>
+                  <p class="mb-0"><span class="fs-3xl fw-bold" data-mensual="30 €" data-anual="288 €">30 €</span>
+                    <span class="fg-3" data-mensual="/mes" data-anual="/año">/mes</span></p>
+                </div></div>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>document.getElementById('periodo').addEventListener('change', e =&gt; {
+  document.querySelectorAll('#planes [data-mensual]').forEach(el =&gt; {
+    el.textContent = el.dataset[e.target.value]   // "mensual" o "anual"
+  })
+})</code></pre>
+<div class="nota theme-info mt-5"><p>💡 Regla práctica: si al cambiar se sustituye <strong>un bloque distinto</strong>, pestañas (como en <a href="leccion-menus.html#pestanas">este ejemplo</a>); si cambian <strong>valores o filtros</strong> sobre lo mismo, radios.</p></div>
+        </section>
+
+        <section id="producto">
+          <h2 class="fs-3xl fw-bold">14. Receta grande: la ficha de producto</h2>
+<p>Aquí se junta casi todo. Fíjate en las decisiones: <strong>precio y botón de compra quedan fuera</strong> de las pestañas (lo imprescindible nunca se esconde), la primera pestaña es la más buscada, el contador adelanta si merece la pena abrir “Opiniones” y la barra se desliza si no cabe.</p>
+<div class="demo resultado" data-abierto data-css="scroll">
+            <div class="row g-5">
+              <div class="md:col-5"><img src="https://picsum.photos/seed/cafetera/600/600" width="600" height="600" class="rounded-7 img-fluid" alt="Foto de muestra del producto"></div>
+              <div class="md:col-7">
+                <h4 class="fs-2xl fw-bold">Cafetera “Alba”</h4>
+                <p class="fs-xl fw-bold">39,90 €</p>
+                <button type="button" class="btn-solid theme-inverse mb-4">Añadir a la cesta</button>
+                <div class="nav nav-underline tabs-scroll" role="tablist" aria-label="Información del producto">
+                  <button class="nav-link active" id="pr-t0" data-bs-toggle="tab" data-bs-target="#pr-p0" type="button" role="tab" aria-controls="pr-p0" aria-selected="true">Descripción</button>
+                  <button class="nav-link" id="pr-t1" data-bs-toggle="tab" data-bs-target="#pr-p1" type="button" role="tab" aria-controls="pr-p1" aria-selected="false">Medidas</button>
+                  <button class="nav-link" id="pr-t2" data-bs-toggle="tab" data-bs-target="#pr-p2" type="button" role="tab" aria-controls="pr-p2" aria-selected="false">Opiniones <span class="badge badge-subtle theme-secondary">2</span></button>
+                </div>
+                <div class="tab-content pt-4">
+                  <div class="tab-pane show active" id="pr-p0" role="tabpanel" aria-labelledby="pr-t0" tabindex="0">Italiana de acero, para 6 tazas. Vale para inducción.</div>
+                  <div class="tab-pane" id="pr-p1" role="tabpanel" aria-labelledby="pr-t1" tabindex="0"><table class="table table-sm mb-0"><tbody><tr><th scope="row">Altura</th><td>22 cm</td></tr><tr><th scope="row">Peso</th><td>640 g</td></tr></tbody></table></div>
+                  <div class="tab-pane" id="pr-p2" role="tabpanel" aria-labelledby="pr-t2" tabindex="0"><p><span role="img" aria-label="5 de 5 estrellas">★★★★★</span> “Café riquísimo”. Lola</p><p class="mb-0"><span role="img" aria-label="5 de 5 estrellas">★★★★★</span> “Preciosa y robusta”. Iker</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">15. Accesibilidad: roles y teclado</h2>
+<p>Un lector de pantalla no ve “carpetitas”: oye roles. Con el marcado completo anuncia algo como <em>“Medidas, pestaña, 2 de 3, seleccionada”</em>.</p>
+<div class="table-responsive"><table class="table table-sm">
+<thead><tr><th>Dónde</th><th>Atributos</th><th>¿Lo pone el plugin si falta?</th></tr></thead>
+<tbody>
+<tr><td>Lista</td><td><code>role="tablist"</code>, <code>aria-label</code>, <code>aria-orientation="vertical"</code></td><td>Solo el <code>role</code></td></tr>
+<tr><td><code>&lt;li&gt;</code></td><td><code>role="presentation"</code></td><td>Sí (en <code>.nav-item</code>)</td></tr>
+<tr><td>Botón</td><td><code>role="tab"</code>, <code>aria-controls</code>, <code>aria-selected</code></td><td><code>role</code> y <code>aria-selected</code>; <strong>no</strong> <code>aria-controls</code></td></tr>
+<tr><td>Panel</td><td><code>role="tabpanel"</code>, <code>aria-labelledby</code>, <code>tabindex="0"</code></td><td><code>role</code> y <code>aria-labelledby</code>; <strong>no</strong> <code>tabindex</code></td></tr>
+</tbody></table></div>
+<h3 class="fs-xl fw-bold mt-6">El teclado</h3>
+<div class="table-responsive"><table class="table table-sm">
+<thead><tr><th>Tecla</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><kbd>Tab</kbd></td><td>Entra en la pestaña activa y, otra vez, salta al panel. Las inactivas tienen <code>tabindex="-1"</code>.</td></tr>
+<tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Pestaña anterior o siguiente, dando la vuelta al llegar al final.</td></tr>
+<tr><td><kbd>Inicio</kbd> / <kbd>Fin</kbd></td><td>Primera o última.</td></tr>
+</tbody></table></div>
+<p>Bootstrap usa <strong>activación automática</strong>: al moverte con las flechas, la pestaña se abre. Es cómodo si el contenido es instantáneo; con carga perezosa, ten en cuenta que recorrerlas dispara las cargas.</p>
+<div class="nota theme-success mt-5"><p>♿ Lista de control: <code>&lt;button type="button"&gt;</code> y no <code>&lt;div&gt;</code>; no quites el foco visible; la activa se distingue por algo más que el color (borde, raya, negrita); no metas menús desplegables dentro de pestañas dinámicas; y los roles de pestaña, solo para pestañas de verdad. Más en <a href="leccion-accesibilidad.html">Accesibilidad</a>.</p></div>
+        </section>
+
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: constructor de pestañas</h2>
+<p>Combina opciones, prueba el resultado (también con el teclado) y llévate el código.</p>
+<div class="card"><div class="card-body">
+<form id="lab" class="row g-3">
+<div class="sm:col-6 lg:col-4"><label class="form-label" for="labEstilo">Estilo</label><select class="form-control" id="labEstilo"><option value="nav-tabs">Tabs</option><option value="nav-pills">Pills</option><option value="nav-underline">Underline</option><option value="segmentado">Segmentado</option><option value="raya">Raya deslizante</option></select></div>
+<div class="sm:col-6 lg:col-4"><label class="form-label" for="labAncho">Reparto</label><select class="form-control" id="labAncho"><option value="">Natural</option><option value="nav-fill">nav-fill</option><option value="nav-justified">nav-justified</option><option value="justify-content-center">Centradas</option></select></div>
+<div class="sm:col-6 lg:col-4"><label class="form-label" for="labTema">Tema</label><select class="form-control" id="labTema"><option value="">Por defecto</option><option value="theme-inverse">theme-inverse</option><option value="theme-success">theme-success</option><option value="theme-accent">theme-accent</option><option value="theme-danger">theme-danger</option></select></div>
+<div class="sm:col-6 lg:col-4"><label class="form-label" for="labNum">Número de pestañas</label><select class="form-control" id="labNum"><option value="3">3</option><option value="2">2</option><option value="4">4</option><option value="5">5</option></select></div>
+<div class="sm:col-6 lg:col-4"><label class="form-label" for="labPanel">Cambio de panel</label><select class="form-control" id="labPanel"><option value="">Fundido (por defecto)</option><option value="tab-pane-instant">Instantáneo</option></select></div>
+<div class="col-12 d-flex flex-wrap gap-5">
+<div class="d-flex align-items-center gap-2"><input type="checkbox" class="check" id="labVertical"><label for="labVertical">Vertical</label></div>
+<div class="d-flex align-items-center gap-2"><input type="checkbox" class="check" id="labIconos"><label for="labIconos">Iconos</label></div>
+<div class="d-flex align-items-center gap-2"><input type="checkbox" class="check" id="labBadge"><label for="labBadge">Badge</label></div>
+</div>
+</form>
+</div></div>
+<div class="demo resultado mt-4" data-sin-codigo><div id="labVista"></div></div>
+<div class="d-flex justify-content-between align-items-center gap-3 mt-4"><strong>HTML</strong><button type="button" class="btn-outline theme-secondary btn-sm" data-copiar="labHtml">Copiar HTML</button></div>
+<pre class="bloque mt-2" style="max-height: 22rem"><code id="labHtml"></code></pre>
+<div class="d-flex justify-content-between align-items-center gap-3 mt-3"><strong>CSS (y JS si hace falta)</strong><button type="button" class="btn-outline theme-secondary btn-sm" data-copiar="labCss">Copiar CSS</button></div>
+<pre class="bloque mt-2" style="max-height: 22rem"><code id="labCss"></code></pre>
+        </section>
+
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+<h3 class="fs-xl fw-bold">1. Acceso / registro</h3>
+<p>Dos formularios en la misma tarjeta, con control segmentado a todo el ancho.</p>
+<div class="demo resultado" data-abierto data-css="segmentado">
+            <div class="card" style="max-width: 24rem">
+              <div class="card-body">
+                <div class="nav nav-pills segmentado nav-justified w-100" role="tablist" aria-label="Acceso">
+                  <button class="nav-link active" id="r1-t0" data-bs-toggle="tab" data-bs-target="#r1-p0" type="button" role="tab" aria-controls="r1-p0" aria-selected="true">Entrar</button>
+                  <button class="nav-link" id="r1-t1" data-bs-toggle="tab" data-bs-target="#r1-p1" type="button" role="tab" aria-controls="r1-p1" aria-selected="false">Crear cuenta</button>
+                </div>
+                <div class="tab-content pt-4">
+                  <div class="tab-pane show active" id="r1-p0" role="tabpanel" aria-labelledby="r1-t0" tabindex="0"><label class="form-label" for="r1mail">Correo</label><input class="form-control mb-3" id="r1mail" type="email"><button type="button" class="btn-solid theme-inverse w-100">Entrar</button></div>
+                  <div class="tab-pane" id="r1-p1" role="tabpanel" aria-labelledby="r1-t1" tabindex="0"><label class="form-label" for="r1nom">Nombre</label><input class="form-control mb-3" id="r1nom"><button type="button" class="btn-solid theme-inverse w-100">Registrarme</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<h3 class="fs-xl fw-bold mt-8">2. Barra inferior de app</h3>
+<p>Las pestañas pueden ir <strong>debajo</strong> del contenido: el orden en el HTML es libre porque el cable es el <code>id</code>. (Si cada icono lleva a otra página, son enlaces: mira la <a href="leccion-menus.html#inferior">barra inferior</a>.)</p>
+<div class="demo resultado" data-abierto>
+            <div class="border rounded-7 mx-auto overflow-hidden" style="max-width: 20rem">
+              <div class="tab-content p-4" style="min-height: 8rem">
+                <div class="tab-pane show active" id="app-p0" role="tabpanel" aria-labelledby="app-t0" tabindex="0">Tu inicio.</div>
+                <div class="tab-pane" id="app-p1" role="tabpanel" aria-labelledby="app-t1" tabindex="0">Busca algo.</div>
+                <div class="tab-pane" id="app-p2" role="tabpanel" aria-labelledby="app-t2" tabindex="0">Tu perfil.</div>
+              </div>
+              <div class="nav nav-justified border-top p-1" role="tablist" aria-label="Secciones de la app">
+                <button class="nav-link active flex-column gap-0" id="app-t0" data-bs-toggle="tab" data-bs-target="#app-p0" type="button" role="tab" aria-controls="app-p0" aria-selected="true"><i class="bi bi-house fs-xl" aria-hidden="true"></i><span class="fs-xs">Inicio</span></button>
+                <button class="nav-link flex-column gap-0" id="app-t1" data-bs-toggle="tab" data-bs-target="#app-p1" type="button" role="tab" aria-controls="app-p1" aria-selected="false"><i class="bi bi-search fs-xl" aria-hidden="true"></i><span class="fs-xs">Buscar</span></button>
+                <button class="nav-link flex-column gap-0" id="app-t2" data-bs-toggle="tab" data-bs-target="#app-p2" type="button" role="tab" aria-controls="app-p2" aria-selected="false"><i class="bi bi-person fs-xl" aria-hidden="true"></i><span class="fs-xs">Perfil</span></button>
+              </div>
+            </div>
+          </div>
+<h3 class="fs-xl fw-bold mt-8">3. Bandeja maestro-detalle con list group</h3>
+<p>El plugin también acepta una <code>list-group</code> como lista de pestañas.</p>
+<div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-5">
+                <div class="list-group" role="tablist" aria-label="Mensajes">
+                  <button class="list-group-item list-group-item-action active" id="lg-t0" data-bs-toggle="tab" data-bs-target="#lg-p0" type="button" role="tab" aria-controls="lg-p0" aria-selected="true">Ana: ¿quedamos?</button>
+                  <button class="list-group-item list-group-item-action" id="lg-t1" data-bs-toggle="tab" data-bs-target="#lg-p1" type="button" role="tab" aria-controls="lg-p1" aria-selected="false">Club de lectura</button>
+                </div>
+              </div>
+              <div class="md:col-7">
+                <div class="tab-content">
+                  <div class="tab-pane show active" id="lg-p0" role="tabpanel" aria-labelledby="lg-t0" tabindex="0">¿Te viene bien el viernes a las seis?</div>
+                  <div class="tab-pane" id="lg-p1" role="tabpanel" aria-labelledby="lg-t1" tabindex="0">Este mes leemos relatos cortos.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de pestañas</h2>
+<div class="table-responsive"><table class="table"><thead><tr><th>Para…</th><th>Usa</th></tr></thead><tbody>
+<tr><td>Lista</td><td><code>nav</code> + <code>role="tablist"</code></td></tr>
+<tr><td>Estilos</td><td><code>nav-tabs</code>, <code>nav-pills</code>, <code>nav-underline</code>, <code>nav-pills-vertical</code></td></tr>
+<tr><td>Reparto</td><td><code>nav-fill</code>, <code>nav-justified</code>, <code>justify-content-center</code></td></tr>
+<tr><td>En card</td><td><code>card-header</code> + <code>nav nav-tabs card-header-tabs</code></td></tr>
+<tr><td>Botón</td><td><code>nav-link</code>, <code>active</code>, <code>disabled</code>, <code>data-bs-toggle="tab"</code>, <code>data-bs-target="#id"</code></td></tr>
+<tr><td>Paneles</td><td><code>tab-content</code> &gt; <code>tab-pane</code>, <code>show active</code>, <code>tab-pane-instant</code></td></tr>
+<tr><td>URL</td><td><code>data-bs-hash</code> en el panel</td></tr>
+<tr><td>API</td><td><code>Tab.getOrCreateInstance(el).show()</code>, <code>Tab.getInstance(el)</code>, <code>dispose()</code></td></tr>
+<tr><td>Eventos</td><td><code>hide</code>, <code>show</code>, <code>hidden</code>, <code>shown</code> + <code>.bs.tab</code></td></tr>
+<tr><td>“Más…”</td><td><code>nav-overflow</code>, <code>nav-overflow-keep</code>; opciones <code>moreText</code>, <code>iconPlacement</code>, <code>collapseBelow</code>, <code>threshold</code>; método <code>update()</code></td></tr>
+<tr><td>Variables</td><td><code>--bs-nav-link-padding-x</code>, <code>--bs-nav-pills-bg</code>, <code>--bs-nav-pills-link-active-bg</code>, <code>--bs-tab-pane-transition-duration</code></td></tr>
+</tbody></table></div>
+        </section>
+
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+<div class="vstack gap-3">
+<details class="card card-body"><summary class="fw-bold">1. Un menú con aspecto de pestañas lleva a tres páginas distintas. ¿Le pones <code>role="tab"</code>?</summary><p class="mt-3 mb-0">No. Es navegación: enlaces dentro de <code>&lt;nav&gt;</code> y <code>aria-current="page"</code> en el actual.</p></details>
+<details class="card card-body"><summary class="fw-bold">2. ¿Sobre qué elemento creas la instancia de <code>Tab</code> y de dónde salen sus eventos?</summary><p class="mt-3 mb-0">Del botón de la pestaña. Los eventos suben por el DOM, así que puedes escucharlos en la lista.</p></details>
+<details class="card card-body"><summary class="fw-bold">3. ¿Cómo impides que alguien salga de una pestaña con cambios sin guardar?</summary><p class="mt-3 mb-0">Con <code>e.preventDefault()</code> en <code>hide.bs.tab</code> (o en <code>show.bs.tab</code>).</p></details>
+<details class="card card-body"><summary class="fw-bold">4. ¿Qué atributo permite abrir un panel desde la URL y dónde se pone?</summary><p class="mt-3 mb-0"><code>data-bs-hash</code>, en el panel (<code>.tab-pane</code>), no en el botón.</p></details>
+<details class="card card-body"><summary class="fw-bold">5. Un gráfico dentro de la segunda pestaña sale con ancho 0. ¿Por qué?</summary><p class="mt-3 mb-0">Porque se dibujó con el panel en <code>display: none</code>. Dibújalo o actualízalo en <code>shown.bs.tab</code>.</p></details>
+<details class="card card-body"><summary class="fw-bold">6. ¿Por qué un selector mensual/anual suele ir mejor con radios?</summary><p class="mt-3 mb-0">Porque es elegir un valor que modifica el mismo contenido, no cambiar entre paneles distintos.</p></details>
+</div>
+        </section>
+
+        <section id="reto">
+          <h2 class="fs-3xl fw-bold">🎯 Reto: la ficha de un viaje</h2>
+<div class="card bg-subtle-primary border-primary"><div class="card-body">
+<p>Maqueta la página de un viaje organizado a las Azores:</p>
+<ul>
+<li>Pestañas <strong>Itinerario · Incluye · Opiniones · Mapa</strong> con icono, y un badge con el número de opiniones.</li>
+<li>Precio y botón “Reservar” siempre visibles, fuera de las pestañas.</li>
+<li>El mapa (una imagen) se carga de forma perezosa.</li>
+<li>Se puede enlazar a <code>#opiniones</code> y se recuerda la última pestaña vista.</li>
+<li>En móvil, la barra se desliza (o conviértela en acordeón para subir nota).</li>
+<li>Comprueba: todo con teclado, a 375 px y en modo oscuro.</li>
+</ul>
+<p class="mb-0"><strong>Extra:</strong> un asistente de reserva de tres pasos que no deje avanzar con campos vacíos.</p>
+</div></div>
+<div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+  <a href="leccion-acordeones.html" class="btn-outline theme-secondary">← Lección 27: Acordeones</a>
+  <a href="leccion-alertas.html" class="btn-solid theme-inverse">Lección 29: Alertas →</a>
+</div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+import { Tab, NavOverflow } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+// ---- Interruptor de animaciones ----
+document.getElementById('verAnimaciones').addEventListener('change', e => {
+  document.body.classList.toggle('forzar-anim', e.target.checked)
+})
+
+// ---- 5. Raya deslizante ----
+function colocarRaya (nav) {
+  const activo = nav.querySelector('.nav-link.active')
+  const raya = nav.querySelector('.raya')
+  if (!activo || !raya) return
+  raya.style.width = activo.offsetWidth + 'px'
+  raya.style.translate = `${activo.offsetLeft}px ${activo.offsetTop + activo.offsetHeight - 3}px`
+}
+function activarRaya (nav) {
+  // show.bs.tab llega justo ANTES de poner .active: esperamos un fotograma
+  nav.addEventListener('show.bs.tab', () => requestAnimationFrame(() => colocarRaya(nav)))
+  new ResizeObserver(() => colocarRaya(nav)).observe(nav)
+}
+document.querySelectorAll('.con-raya').forEach(activarRaya)
+
+// ---- 6A. Scroll ----
+{
+  // Al cambiar de pestaña (también con las flechas), céntrala en la barra
+  document.querySelectorAll('.tabs-scroll').forEach(nav => {
+    nav.addEventListener('shown.bs.tab', e => {
+      const b = e.target
+      nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2 })
+    })
+  })
+}
+
+// ---- 6B. Menú "Más" ----
+{
+
+  const caja = document.getElementById('masTabs')
+
+  // Los elementos del menú "Más" son COPIAS de las pestañas: les quitamos
+  // los atributos de pestaña para que el plugin no confunda copia y original
+  caja.addEventListener('overflow.bs.navoverflow', () => {
+    caja.querySelectorAll('.nav-overflow-menu [data-bs-toggle="tab"]').forEach(copia => {
+      copia.dataset.destino = copia.dataset.bsTarget
+      const sobran = ['data-bs-toggle', 'data-bs-target', 'role', 'aria-selected', 'aria-controls', 'tabindex']
+      sobran.forEach(atributo => copia.removeAttribute(atributo))
+    })
+  })
+
+  // Al pulsar una copia, activamos la pestaña original
+  caja.addEventListener('click', e => {
+    const copia = e.target.closest('[data-destino]')
+    if (!copia) return
+    const original = caja.querySelector(`.nav-link[data-bs-target="${copia.dataset.destino}"]`)
+    Tab.getOrCreateInstance(original).show()
+  })
+
+  // Creamos la instancia DESPUÉS de empezar a escuchar el evento
+  const mas = NavOverflow.getOrCreateInstance(caja, { moreText: 'Más', iconPlacement: 'end' })
+
+  // La pestaña activa nunca se esconde: la protegemos y rehacemos el menú
+  caja.addEventListener('shown.bs.tab', e => {
+    caja.querySelectorAll('.nav-item').forEach(li => {
+      li.classList.toggle('nav-overflow-keep', li === e.target.parentElement)
+    })
+    mas.update()
+    e.target.focus({ preventScroll: true })
+  })
+}
+document.getElementById('anchoMas').addEventListener('input', e => {
+  document.getElementById('cajaMas').style.width = e.target.value + '%'
+})
+
+// ---- 6C. Select ----
+{
+  const select = document.getElementById('selTabs')
+  select.addEventListener('change', () => {
+    Tab.getOrCreateInstance(document.getElementById(select.value)).show()
+  })
+  // Y al revés, para que no se desincronicen al ensanchar la ventana
+  document.getElementById('selNav').addEventListener('shown.bs.tab', e => { select.value = e.target.id })
+}
+
+// ---- 6D. Acordeón ----
+{
+  const raiz = document.getElementById('transforma')
+  const botones = [...raiz.querySelectorAll('[role="tab"]')]
+  const paneles = botones.map(b => raiz.querySelector(b.dataset.bsTarget))
+  const original = [...raiz.children]
+
+  const acordeon = document.createElement('div')
+  acordeon.className = 'accordion'
+  botones.forEach(boton => {
+    acordeon.insertAdjacentHTML('beforeend', `<details class="accordion-item" name="transforma-ac">
+      <summary class="accordion-header">${boton.textContent}</summary>
+      <div class="accordion-body"></div></details>`)
+  })
+  const cuerpos = [...acordeon.querySelectorAll('.accordion-body')]
+
+  function adaptar (estrecho) {
+    if (estrecho) {
+      // MOVEMOS el contenido (no lo duplicamos: se repetirían los id)
+      paneles.forEach((panel, i) => {
+        cuerpos[i].append(...panel.childNodes)
+        cuerpos[i].parentElement.open = panel.classList.contains('active')
+      })
+      raiz.replaceChildren(acordeon)
+    } else if (acordeon.isConnected) {
+      paneles.forEach((panel, i) => panel.append(...cuerpos[i].childNodes))
+      raiz.replaceChildren(...original)
+    }
+  }
+  const movil = matchMedia('(width < 768px)')
+  movil.addEventListener('change', e => adaptar(e.matches))
+  adaptar(movil.matches)
+}
+
+// ---- 7. API y eventos ----
+{
+  const nav = document.querySelector('.api-nav')
+  const log = document.getElementById('apiLog')
+  const lineas = []
+  for (const nombre of ['hide', 'show', 'hidden', 'shown']) {
+    nav.addEventListener(`${nombre}.bs.tab`, e => {
+      let extra = ''
+      if (nombre === 'show' && document.getElementById('apiBloqueo').checked) {
+        e.preventDefault()
+        extra = ' ⛔ cancelado'
+      }
+      lineas.unshift(`${nombre}.bs.tab: ${e.target.textContent} (relacionada: ${e.relatedTarget?.textContent})${extra}`)
+      log.textContent = lineas.slice(0, 6).join('\n')
+    })
+  }
+  const mover = salto => {
+    const b = [...nav.querySelectorAll('[role="tab"]')]
+    const i = b.findIndex(x => x.classList.contains('active'))
+    Tab.getOrCreateInstance(b[(i + salto + b.length) % b.length]).show()
+  }
+  document.getElementById('apiAnterior').addEventListener('click', () => mover(-1))
+  document.getElementById('apiSiguiente').addEventListener('click', () => mover(1))
+}
+
+// ---- 8. Carga perezosa ----
+{
+  document.getElementById('perezosaNav').addEventListener('show.bs.tab', async e => {
+    const panel = document.querySelector(e.target.dataset.bsTarget)
+    const id = panel.dataset.plantilla
+    if (!id) return                      // ya cargado (o no es perezoso)
+    delete panel.dataset.plantilla       // así no se pide dos veces
+
+    try {
+      // En tu web: const respuesta = await fetch('/fotos.html') ...
+      await new Promise(listo => setTimeout(listo, 900))   // simulamos la red
+      panel.replaceChildren(document.getElementById(id).content.cloneNode(true))
+    } catch {
+      panel.dataset.plantilla = id       // permite reintentar
+      panel.textContent = 'No se pudo cargar. Vuelve a pulsar la pestaña.'
+    }
+  })
+}
+
+// ---- 9. URL y localStorage ----
+{
+  const nav = document.getElementById('urlNav')
+  const CLAVE = 'leccion-pestanas:ayuda'
+
+  nav.addEventListener('shown.bs.tab', e => {
+    try { localStorage.setItem(CLAVE, e.target.id) } catch {}
+    // cambia la URL sin saltar ni llenar el historial
+    history.replaceState(null, '', e.target.dataset.bsTarget)
+  })
+
+  // Al cargar: si la URL ya dice algo, manda ella; si no, lo recordado
+  let guardada = null
+  try { guardada = document.getElementById(localStorage.getItem(CLAVE)) } catch {}
+  if (!location.hash && guardada && nav.contains(guardada)) {
+    // sin eventos de URL: restaurar no debe tocar la barra de direcciones
+    nav.addEventListener('shown.bs.tab', () => history.replaceState(null, '', location.pathname + location.search), { once: true })
+    Tab.getOrCreateInstance(guardada).show()
+  }
+}
+
+// ---- 10. Asistente ----
+{
+  const form = document.getElementById('asForm')
+  const pasos = [...form.querySelectorAll('[role="tab"]')]
+  const actual = () => pasos.findIndex(p => p.classList.contains('active'))
+  const ir = i => Tab.getOrCreateInstance(pasos[i]).show()
+  const campos = i => [...form.querySelector(pasos[i].dataset.bsTarget).querySelectorAll('input')]
+
+  form.addEventListener('show.bs.tab', e => {
+    const de = pasos.indexOf(e.relatedTarget)
+    const a = pasos.indexOf(e.target)
+    if (a < de) return                                   // volver atrás siempre se puede
+    // hacia delante: de uno en uno y con el paso actual bien rellenado
+    if (a > de + 1 || !campos(de).every(c => c.reportValidity())) e.preventDefault()
+  })
+
+  form.addEventListener('shown.bs.tab', () => {
+    const i = actual()
+    pasos.forEach((p, n) => {
+      p.parentElement.classList.toggle('active', n <= i)  // pinta el stepper
+      if (n === i) p.setAttribute('aria-current', 'step')
+      else p.removeAttribute('aria-current')
+    })
+    form.querySelector('#asAtras').disabled = i === 0
+    form.querySelector('#asSeguir').textContent = i === pasos.length - 1 ? 'Reservar' : 'Siguiente'
+    form.querySelector('#asResumen').textContent =
+      `${form.querySelector('#asNombre').value}, te esperamos el ${form.querySelector('#asFecha').value}.`
+  })
+
+  form.addEventListener('submit', e => {
+    e.preventDefault()                                   // Enter y "Siguiente" pasan por aquí
+    const i = actual()
+    if (i < pasos.length - 1) ir(i + 1)
+    else form.querySelector('#asAviso').textContent = '✅ Reserva simulada: no se ha enviado nada.'
+  })
+  form.querySelector('#asAtras').addEventListener('click', () => ir(actual() - 1))
+}
+
+// ---- 11. Dinámicas ----
+{
+  const nav = document.getElementById('docNav')
+  const paneles = document.getElementById('docPaneles')
+  let n = 1
+
+  document.getElementById('docNuevo').addEventListener('click', () => {
+    n++
+    nav.insertAdjacentHTML('beforeend', `<li class="nav-item" role="presentation">
+      <button class="nav-link" id="doc-t${n}" data-bs-toggle="tab" data-bs-target="#doc-p${n}"
+        type="button" role="tab" aria-controls="doc-p${n}">Notas ${n}</button>
+      <span class="cerrar" aria-hidden="true" title="Cerrar">×</span></li>`)
+    paneles.insertAdjacentHTML('beforeend', `<div class="tab-pane" id="doc-p${n}" role="tabpanel"
+      aria-labelledby="doc-t${n}" tabindex="0">Contenido del documento ${n}.</div>`)
+    Tab.getOrCreateInstance(document.getElementById(`doc-t${n}`)).show()
+  })
+
+  function cerrar (boton) {
+    const botones = [...nav.querySelectorAll('[role="tab"]')]
+    if (botones.length === 1) return                      // siempre queda una
+    const i = botones.indexOf(boton)
+    const vecino = botones[i + 1] || botones[i - 1]
+    const eraActiva = boton.classList.contains('active')
+    Tab.getInstance(boton)?.dispose()                     // 1. desmonta
+    paneles.querySelector(boton.dataset.bsTarget).remove()  // 2. borra el panel
+    boton.parentElement.remove()                          // 3. borra la pestaña
+    if (eraActiva) Tab.getOrCreateInstance(vecino).show() // 4. activa la vecina
+    vecino.focus()                                        // 5. no pierdas el foco
+  }
+  nav.addEventListener('click', e => {
+    if (e.target.matches('.cerrar')) cerrar(e.target.previousElementSibling)
+  })
+  nav.addEventListener('keydown', e => {
+    if (e.key === 'Delete' && e.target.matches('[role="tab"]')) cerrar(e.target)
+  })
+}
+
+// ---- 12. Código ----
+{
+  const caja = document.getElementById('codigoTabs')
+  const copiar = document.getElementById('codigoCopiar')
+  copiar.addEventListener('click', async () => {
+    const texto = caja.querySelector('.tab-pane.active code').textContent
+    try {
+      await navigator.clipboard.writeText(texto)
+      copiar.textContent = '✅ Copiado'
+    } catch {
+      copiar.textContent = 'Selecciona y copia a mano'
+    }
+    setTimeout(() => { copiar.textContent = 'Copiar' }, 1800)
+  })
+}
+
+// ---- 13. Precios ----
+{
+  document.getElementById('periodo').addEventListener('change', e => {
+    document.querySelectorAll('#planes [data-mensual]').forEach(el => {
+      el.textContent = el.dataset[e.target.value]   // "mensual" o "anual"
+    })
+  })
+}
+
+// ---- Laboratorio ----
+const $ = id => document.getElementById(id)
+const nombres = ['Inicio', 'Perfil', 'Mensajes', 'Ajustes', 'Ayuda']
+const iconos = ['house', 'person', 'chat', 'gear', 'question-circle']
+
+function pintar () {
+  const estilo = $('labEstilo').value
+  const vertical = $('labVertical').checked
+  const num = +$('labNum').value
+  const base = { segmentado: 'nav-pills segmentado', raya: 'nav-underline con-raya' }[estilo] || estilo
+  const clases = ['nav', base, $('labAncho').value, $('labTema').value,
+    vertical ? 'flex-column flex-shrink-0' : ''].filter(Boolean).join(' ')
+  const botones = []
+  const paneles = []
+  for (let i = 0; i < num; i++) {
+    const on = i === 0
+    const icono = $('labIconos').checked ? `<i class="bi bi-${iconos[i]}" aria-hidden="true"></i> ` : ''
+    const badge = $('labBadge').checked && i === 1 ? ' <span class="badge theme-danger">3</span>' : ''
+    const extra = $('labPanel').value ? ' ' + $('labPanel').value : ''
+    botones.push(`  <button class="nav-link${on ? ' active' : ''}" id="mi-t${i}" data-bs-toggle="tab" data-bs-target="#mi-p${i}" type="button" role="tab" aria-controls="mi-p${i}" aria-selected="${on}">${icono}${nombres[i]}${badge}</button>`)
+    paneles.push(`  <div class="tab-pane${extra}${on ? ' show active' : ''}" id="mi-p${i}" role="tabpanel" aria-labelledby="mi-t${i}" tabindex="0">Contenido de ${nombres[i]}.</div>`)
+  }
+  if (estilo === 'raya') botones.push('  <span class="raya" aria-hidden="true"></span>')
+
+  const orientacion = vertical ? ' aria-orientation="vertical"' : ''
+  let codigo = [`<div class="${clases}" role="tablist" aria-label="Mi sección"${orientacion}>`, ...botones, '</div>',
+    `<div class="tab-content ${vertical ? 'flex-grow-1' : 'pt-4'}">`, ...paneles, '</div>'].join('\n')
+  if (vertical) codigo = `<div class="d-flex align-items-start gap-4">\n${codigo.replace(/^/gm, '  ')}\n</div>`
+
+  $('labVista').innerHTML = codigo
+  $('labHtml').textContent = codigo
+
+  const css = n => document.querySelector(`style[data-efecto="${n}"]`).textContent.replace(/^ {4}/gm, '').trim()
+  let extraCss = '/* No necesitas CSS propio: todo es Bootstrap */'
+  if (estilo === 'segmentado') extraCss = css('segmentado')
+  if (estilo === 'raya') extraCss = `${css('raya')}\n\n/* JavaScript */\n${colocarRaya}\n${activarRaya}\ndocument.querySelectorAll('.con-raya').forEach(activarRaya)`
+  if ($('labIconos').checked) extraCss += '\n\n/* Iconos: añade en el <head> la hoja bootstrap-icons@1.13.1/font/bootstrap-icons.min.css (jsDelivr) */'
+  $('labCss').textContent = extraCss
+
+  const lista = $('labVista').querySelector('[role="tablist"]')
+  Tab.getOrCreateInstance(lista.querySelector('.active'))   // activa las flechas del teclado
+  if (estilo === 'raya') activarRaya(lista)
+}
+$('lab').addEventListener('change', pintar)
+$('lab').addEventListener('submit', e => e.preventDefault())
+pintar()
+
+document.querySelectorAll('[data-copiar]').forEach(boton => {
+  const texto = boton.textContent
+  boton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($(boton.dataset.copiar).textContent)
+      boton.textContent = '✅ Copiado'
+    } catch {
+      boton.textContent = 'Selecciona y copia a mano'
+    }
+    setTimeout(() => { boton.textContent = texto }, 1800)
+  })
+})
+
+  </script>
+</body>
+</html>

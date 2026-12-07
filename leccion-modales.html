@@ -1,0 +1,1357 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 26 · Ventanas modales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="animaciones">
+    /* Animaciones propias. Hay que escribir los TRES estados:
+       cerrado, abierto y "punto de partida" (@starting-style). */
+    .dialog.anim-zoom { transform: scale(.7); }
+    .dialog.anim-lado { transform: translateX(6rem); }
+    .dialog.anim-giro { transform: perspective(900px) rotateX(-35deg); }
+
+    .dialog.anim-zoom[open]:not(.hiding),
+    .dialog.anim-lado[open]:not(.hiding),
+    .dialog.anim-giro[open]:not(.hiding) { transform: none; }
+
+    @starting-style {
+      .dialog.anim-zoom[open]:not(.hiding) { transform: scale(.7); }
+      .dialog.anim-lado[open]:not(.hiding) { transform: translateX(6rem); }
+      .dialog.anim-giro[open]:not(.hiding) { transform: perspective(900px) rotateX(-35deg); }
+    }
+  </style>
+
+  <style>
+    /* Interruptor "ver animaciones aunque tenga movimiento reducido".
+       Solo para el curso: en tu web respeta la preferencia del usuario. */
+    html.forzar-mov .dialog:not(.dialog-instant),
+    html.forzar-mov .drawer:not(.drawer-instant) {
+      transition: opacity .3s ease, transform .3s ease, visibility .3s;
+    }
+    html.forzar-mov .dialog:not(.dialog-instant)::backdrop,
+    html.forzar-mov .drawer::backdrop {
+      transition: background-color .3s, backdrop-filter .3s;
+    }
+    /* Decoración */
+    .registro-eventos { height: 11rem; overflow: auto; font-size: .8rem; }
+    .lab-codigo { max-height: 24rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" type="button" onclick="alternarTema()" aria-label="Cambiar tema claro u oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-danger mb-4">Lección 26 · Avanzado</span>
+      <h1 class="fs-5xl fw-bold lh-1">Ventanas modales 🪟</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Cuándo interrumpir, cómo hacerlo bien y los tipos de modal que te van a pedir, con el <code>Dialog</code> de Bootstrap 6.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-1 fs-sm overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">La idea</a>
+          <a href="#cuando">1. Cuándo sí y cuándo no</a>
+          <a href="#anatomia">2. Anatomía</a>
+          <a href="#abrir">3. Abrir y cerrar</a>
+          <a href="#tamanos">4. Tamaños</a>
+          <a href="#posiciones">5. Posiciones</a>
+          <a href="#scroll">6. Scroll interno</a>
+          <a href="#backdrop">7. Fondo y Escape</a>
+          <a href="#nomodal">8. No modal</a>
+          <a href="#animaciones">9. Animaciones</a>
+          <a href="#decidir">10. Confirmar, borrar, avisar</a>
+          <a href="#formularios">11. Formulario y login</a>
+          <a href="#multimedia">12. Vídeo e imagen</a>
+          <a href="#pasos">13. Asistente por pasos</a>
+          <a href="#consentimiento">14. Cookies, newsletter, términos</a>
+          <a href="#hoja">15. Bottom sheet y drawer</a>
+          <a href="#dinamico">16. Contenido dinámico</a>
+          <a href="#encadenar">17. Modal desde modal</a>
+          <a href="#eventos">18. Eventos y métodos</a>
+          <a href="#promesa">19. Tu propio confirm()</a>
+          <a href="#alternativas">20. Alternativas</a>
+          <a href="#accesibilidad">21. Accesibilidad</a>
+          <a href="#laboratorio">🧪 Constructor</a>
+          <a href="#recetas">🍳 Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">La idea: alguien que te toca el hombro</h2>
+          <p>Estás leyendo y alguien te toca el hombro: <em>«Perdona, ¿seguro que quieres tirar esto a la basura?»</em>. Eso es una <strong>ventana modal</strong>: una caja que se pone delante de todo y <strong>bloquea el resto de la página</strong> hasta que respondes o la cierras. Si te tocan por algo importante, lo agradeces. Si es cada diez segundos para venderte algo, te vas.</p>
+          <p>En Bootstrap 6 el antiguo <code>Modal</code> se llama <strong><code>Dialog</code></strong> y se monta sobre la etiqueta nativa <code>&lt;dialog&gt;</code>. En la <a href="leccion-javascript.html#dialog">lección de JavaScript</a> ya viste lo básico (anatomía, tamaños, fondo estático, un asistente de dos pasos). Aquí lo repasamos deprisa y vamos a por el <strong>criterio</strong>, los <strong>tipos reales</strong> y los detalles que separan un modal molesto de uno bueno.</p>
+          <div class="nota theme-info">
+            <p>ℹ️ «Modal» no significa «ventana flotante». Significa que crea un <strong>modo</strong>: mientras está abierto, solo puedes interactuar con él. Una ventana flotante que deja usar la página es <strong>no modal</strong> (punto 8).</p>
+          </div>
+        </section>
+
+        <section id="cuando">
+          <h2 class="fs-3xl fw-bold">1. Cuándo usar un modal y cuándo no</h2>
+          <p>Interrumpir tiene un precio: el usuario pierde el hilo, deja de ver lo que había detrás y en móvil se siente atrapado. Antes de crear uno, pregúntate: <strong>¿tiene que resolver esto ahora, antes de seguir?</strong></p>
+          <div class="demo" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table mb-0">
+                <thead><tr><th>Situación</th><th>¿Modal?</th><th>Mejor opción</th></tr></thead>
+                <tbody>
+                  <tr><td>Confirmar algo irreversible</td><td>✅ Sí</td><td>Modal de confirmación</td></tr>
+                  <tr><td>Tarea corta sin salir de la página (renombrar, invitar)</td><td>✅ Sí</td><td>Modal con formulario</td></tr>
+                  <tr><td>«Guardado correctamente»</td><td>❌ No</td><td>Toast</td></tr>
+                  <tr><td>Error en un campo</td><td>❌ No</td><td>Mensaje junto al campo</td></tr>
+                  <tr><td>Texto de ayuda breve</td><td>❌ No</td><td>Popover o texto en la página</td></tr>
+                  <tr><td>Filtros, carrito, menú móvil</td><td>🤔 Casi nunca</td><td>Drawer</td></tr>
+                  <tr><td>Formulario largo, comparar datos</td><td>❌ No</td><td>Una página propia</td></tr>
+                  <tr><td>Publicidad nada más entrar</td><td>❌ Nunca</td><td>Un bloque dentro del contenido</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Error típico:</strong> confirmar <em>todo</em>. Si cada acción pide «¿Seguro?», la gente pulsa «Sí» sin leer, y el día que importa también. Para acciones reversibles es mejor <strong>hacerlo y ofrecer «Deshacer»</strong>.</p>
+          </div>
+        </section>
+
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">2. Anatomía: una caja y tres zonas</h2>
+          <p>El contenedor es el <code>&lt;dialog class="dialog"&gt;</code>. Dentro, tres zonas opcionales. El navegador pone gratis el fondo (<code>::backdrop</code>), la capa superior (ningún <code>z-index</code> lo tapa) y el bloqueo del resto de la página.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#mAnatomia">Abrir y ver las piezas</button>
+
+            <dialog class="dialog" id="mAnatomia" aria-labelledby="mAnatomiaT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-xl" id="mAnatomiaT">dialog-header: título</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body">
+                <p class="mb-0">dialog-body: el contenido. Es la parte que crece.</p>
+              </div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">Cancelar</button>
+                <button type="button" class="btn-solid theme-inverse" data-bs-dismiss="dialog">Acción principal</button>
+              </div>
+            </dialog>
+          </div>
+          <ul class="mt-5">
+            <li><strong>Título:</strong> di de qué va («Borrar proyecto»), no «Aviso» ni «Atención».</li>
+            <li><strong>Botones:</strong> con verbos («Borrar», «Guardar»). «Aceptar / Cancelar» obliga a releer la pregunta.</li>
+            <li><strong>Orden:</strong> <code>dialog-footer</code> alinea a la derecha. Pon primero la salida segura y al final la acción principal.</li>
+          </ul>
+        </section>
+
+        <section id="abrir">
+          <h2 class="fs-3xl fw-bold">3. Abrir y cerrar: tres caminos</h2>
+          <h3 class="fs-xl fw-bold mt-6">a) Con atributos (sin escribir JavaScript)</h3>
+          <p><code>data-bs-toggle="dialog"</code> + <code>data-bs-target="#id"</code> abre. <code>data-bs-dismiss="dialog"</code> dentro del diálogo lo cierra. Es lo que has visto arriba y lo que usarás casi siempre.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">b) Con <code>&lt;form method="dialog"&gt;</code> (HTML puro)</h3>
+          <p>Un formulario con <code>method="dialog"</code> <strong>no envía nada a ningún servidor</strong>: al pulsar uno de sus botones, el navegador cierra el diálogo y guarda el <code>value</code> del botón en <code>dialog.returnValue</code>. Ideal para preguntas.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#mMetodo">¿Qué prefieres?</button>
+            <p class="mt-3 mb-0 fg-2" role="status" id="mMetodoRes">Todavía no has contestado.</p>
+
+            <dialog class="dialog dialog-sm" id="mMetodo" aria-labelledby="mMetodoT">
+              <form method="dialog">
+                <div class="dialog-header"><h2 class="dialog-title fs-lg" id="mMetodoT">¿Café o té?</h2></div>
+                <div class="dialog-footer">
+                  <button class="btn-subtle theme-secondary" value="té">🍵 Té</button>
+                  <button class="btn-solid theme-inverse" value="café">☕ Café</button>
+                </div>
+              </form>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>const dlg = document.querySelector('#mMetodo')
+dlg.addEventListener('close', () =&gt; {          // evento nativo
+  salida.textContent = 'Has elegido: ' + (dlg.returnValue || 'nada')
+})</code></pre>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ Este cierre lo hace el navegador, no Bootstrap: es <strong>instantáneo</strong> (sin animación de salida) y <strong>no dispara <code>hide.bs.dialog</code></strong>, así que no puedes impedirlo con él. <code>hidden.bs.dialog</code> sí se dispara. Además, <code>returnValue</code> conserva el valor anterior si cierras con Escape: vacíalo al abrir (<code>dlg.returnValue = ''</code>).</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">c) Con JavaScript</h3>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" id="mAbrirJs">Abrir por JS (se cierra solo en 3 s)</button>
+
+            <dialog class="dialog dialog-sm" id="mJs" aria-labelledby="mJsT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="mJsT">Abierto desde código</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body"><p class="mb-0">Me cierro en tres segundos.</p></div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>import { Dialog } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+const dialogo = Dialog.getOrCreateInstance('#mJs')
+boton.addEventListener('click', async () =&gt; {
+  await dialogo.show()                      // la promesa acaba tras la animación
+  setTimeout(() =&gt; dialogo.hide(), 3000)
+})</code></pre>
+          <div class="nota theme-danger mt-4">
+            <p>🚫 No uses <code>elemento.showModal()</code> a pelo con un <code>.dialog</code> de Bootstrap: se abre, pero te saltas el evento <code>show</code>, el bloqueo del scroll y las opciones. Usa la instancia. Y no cierres solos los mensajes importantes: no todo el mundo lee a la misma velocidad.</p>
+          </div>
+        </section>
+
+        <section id="tamanos">
+          <h2 class="fs-3xl fw-bold">4. Tamaños y pantalla completa</h2>
+          <p>El tamaño es una clase del <code>&lt;dialog&gt;</code>: <code>dialog-sm</code> (280px), sin clase (500px), <code>dialog-lg</code> (800px), <code>dialog-xl</code> (1140px), <code>dialog-2xl</code> (1440px). Son anchos que <strong>se adaptan</strong>: en una pantalla estrecha dejan un pequeño margen y ya está. Elige por el contenido: una pregunta cabe en <code>sm</code>; una tabla pide <code>lg</code>.</p>
+          <p><code>dialog-fullscreen</code> ocupa todo. Lo más útil es hacerlo <strong>solo en pantallas pequeñas</strong> con <code>sm-down:</code>, <code>md-down:</code>, <code>lg-down:</code>, <code>xl-down:</code> o <code>2xl-down:</code> (<code>md-down</code> = por debajo de 768px).</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#mFull">Grande en escritorio, completo en móvil</button>
+
+            <dialog class="dialog dialog-lg md-down:dialog-fullscreen" id="mFull" aria-labelledby="mFullT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-xl" id="mFullT">Detalles del pedido</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body"><p class="mb-0">Estrecha la ventana por debajo de 768px y vuelve a abrirme.</p></div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-solid theme-inverse" data-bs-dismiss="dialog">Cerrar</button>
+              </div>
+            </dialog>
+          </div>
+          <p class="mt-5">¿Un ancho a medida? Cambia la variable: <code>style="--bs-dialog-width: 640px"</code>.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ En pantalla completa no hay «fuera» donde hacer clic: la <strong>X o un botón visible son obligatorios</strong>, sobre todo en móvil, donde no hay tecla Escape.</p>
+          </div>
+        </section>
+
+        <section id="posiciones">
+          <h2 class="fs-3xl fw-bold">5. Posiciones: arriba, abajo, en una esquina</h2>
+          <p>Bootstrap no trae clases de posición para el diálogo: <strong>ya nace centrado</strong> porque tiene <code>margin: auto</code>. Y justo por eso se mueve con las utilidades de margen: deja en <code>auto</code> el lado <em>contrario</em> al que quieres ir.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#mArriba">⬆️ Arriba</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#mAbajo">⬇️ Abajo</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#mEsquina">↘️ Esquina</button>
+            </div>
+
+            <dialog class="dialog mt-5 mb-auto dialog-slide-down" id="mArriba" aria-labelledby="mArribaT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="mArribaT">Arriba: mt-5 mb-auto</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body"><p class="mb-0">Cómodo para buscadores.</p></div>
+            </dialog>
+
+            <dialog class="dialog mt-auto mb-3 dialog-slide-up" id="mAbajo" aria-labelledby="mAbajoT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="mAbajoT">Abajo: mt-auto mb-3</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body"><p class="mb-0">Cerca del pulgar en móvil.</p></div>
+            </dialog>
+
+            <dialog class="dialog dialog-sm mt-auto mb-3 ms-auto me-3" id="mEsquina" aria-labelledby="mEsquinaT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="mEsquinaT">Esquina</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body"><p class="mb-0">mt-auto mb-3 ms-auto me-3</p></div>
+            </dialog>
+          </div>
+        </section>
+
+        <section id="scroll">
+          <h2 class="fs-3xl fw-bold">6. Contenido largo: <code>dialog-scrollable</code></h2>
+          <p>El diálogo tiene una altura máxima (la pantalla menos un margen). Si el contenido es más largo y no haces nada, <strong>se sale de la caja</strong>. Con <code>dialog-scrollable</code>, cabecera y pie quedan fijos y solo se desplaza el cuerpo.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#mScroll">Ver receta larga</button>
+
+            <dialog class="dialog dialog-scrollable" id="mScroll" aria-labelledby="mScrollT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-xl" id="mScrollT" tabindex="-1" autofocus>Pan casero</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body" tabindex="0" role="region" aria-label="Pasos de la receta">
+                <ol class="vstack gap-12 mb-0">
+                  <li>Mezcla harina y agua.</li><li>Deja reposar 30 minutos.</li><li>Añade sal y levadura.</li>
+                  <li>Amasa 10 minutos.</li><li>Deja doblar su volumen.</li><li>Forma la hogaza.</li>
+                  <li>Segunda fermentación.</li><li>Haz un corte.</li><li>Hornea a 230 °C.</li><li>Enfría en rejilla.</li>
+                </ol>
+              </div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-solid theme-inverse" data-bs-dismiss="dialog">¡A cocinar!</button>
+              </div>
+            </dialog>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Error muy típico:</strong> envolver <code>dialog-body</code> y <code>dialog-footer</code> en un <code>&lt;form&gt;</code> rompe el reparto, porque el formulario pasa a ser el hijo flex. Arréglalo con <code>&lt;form class="d-flex flex-column overflow-hidden"&gt;</code>.</p>
+          </div>
+          <p class="mt-4">Mientras hay un modal abierto, Bootstrap <strong>bloquea el scroll de la página</strong> y compensa el hueco de la barra de desplazamiento para que nada dé un salto.</p>
+        </section>
+
+        <section id="backdrop">
+          <h2 class="fs-3xl fw-bold">7. Fondo estático y tecla Escape</h2>
+          <p>Por defecto un modal se cierra con sus botones, con un clic en el fondo y con <kbd>Esc</kbd>. Las opciones <code>backdrop</code> y <code>keyboard</code> controlan los dos últimos:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#mEstatico">Fondo estático, sin Escape</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#mSinFondo">Sin fondo oscuro</button>
+            </div>
+
+            <dialog class="dialog dialog-sm" id="mEstatico" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="mEstaticoT">
+              <div class="dialog-header"><h2 class="dialog-title fs-lg" id="mEstaticoT">Elige un idioma</h2></div>
+              <div class="dialog-body"><p class="mb-0">Clic fuera o Escape: solo rebota.</p></div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-solid theme-inverse" data-bs-dismiss="dialog">Español</button>
+              </div>
+            </dialog>
+
+            <dialog class="dialog dialog-sm" id="mSinFondo" data-bs-backdrop="false" aria-labelledby="mSinFondoT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="mSinFondoT">Sin oscurecer</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body"><p class="mb-0">Sigo siendo modal: la página de detrás no responde.</p></div>
+            </dialog>
+          </div>
+          <ul class="mt-5">
+            <li>Las opciones pueden ir en el <code>&lt;dialog&gt;</code> (recomendado: viajan con él) o en el botón que lo abre. Se leen <strong>al crear la instancia</strong>, la primera vez.</li>
+            <li>El «rebote» dispara <code>hidePrevented.bs.dialog</code>.</li>
+            <li>Algunos navegadores permiten forzar el cierre si se insiste con Escape. No bases nada importante en que el modal no se pueda cerrar.</li>
+          </ul>
+          <div class="nota theme-danger">
+            <p>🚫 Si bloqueas fondo y Escape, deja <strong>al menos un botón</strong> de salida. Un modal sin salida es una trampa.</p>
+          </div>
+        </section>
+
+        <section id="nomodal">
+          <h2 class="fs-3xl fw-bold">8. Diálogos no modales</h2>
+          <p>Con <code>data-bs-modal="false"</code> Bootstrap usa <code>show()</code> en vez de <code>showModal()</code>: aparece la caja, pero <strong>sin fondo, sin bloquear el scroll y sin encerrar el foco</strong>. Es para cosas que acompañan: una calculadora, un chat, una ayuda.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#mAyuda">💬 Ayuda flotante</button>
+
+            <dialog class="dialog dialog-sm mt-auto mb-3 ms-auto me-3 dialog-slide-up" id="mAyuda" data-bs-modal="false" aria-labelledby="mAyudaT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="mAyudaT">¿Te ayudo?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body"><p class="mb-0">Sigue desplazándote por la lección: puedes usar la página.</p></div>
+            </dialog>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Como el foco no queda atrapado, <kbd>Esc</kbd> solo lo cierra si el foco está dentro. Y vigila que no tape botones de la página en móvil.</p>
+          </div>
+        </section>
+
+        <section id="animaciones">
+          <h2 class="fs-3xl fw-bold">9. Animaciones de entrada</h2>
+          <p>Una animación breve explica <strong>de dónde viene</strong> la ventana. De serie: fundido (sin clase), <code>dialog-slide-up</code>, <code>dialog-slide-down</code> y <code>dialog-instant</code> (ninguna). Bootstrap solo anima si el sistema <strong>no</strong> pide reducir movimiento: hay personas a las que el movimiento les marea.</p>
+          <div class="nota theme-info mb-4">
+            <div class="d-flex gap-3 align-items-center">
+              <input type="checkbox" class="check flex-shrink-0" id="forzarMov">
+              <label for="forzarMov"><strong>Ver animaciones aunque mi sistema pida reducir movimiento</strong></label>
+            </div>
+            <p class="fs-sm mt-2">Si no notas diferencia entre los botones, márcalo. En Windows la preferencia está en Configuración → Accesibilidad → Efectos visuales → Efectos de animación.</p>
+          </div>
+          <div class="demo resultado" data-abierto data-css="animaciones">
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#aFade">Fundido</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#aUp">Subir</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#aDown">Bajar</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#aZoom">Zoom</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#aLado">De lado</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#aGiro">Giro</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#aYa">Instantáneo</button>
+            </div>
+
+            <dialog class="dialog dialog-sm" id="aFade" aria-label="Fundido">
+              <div class="dialog-body"><p>Fundido (por defecto)</p><button type="button" class="btn-solid theme-inverse" data-bs-dismiss="dialog">Cerrar</button></div>
+            </dialog>
+            <dialog class="dialog dialog-sm dialog-slide-up" id="aUp" aria-label="Subir">
+              <div class="dialog-body"><p>dialog-slide-up</p><button type="button" class="btn-solid theme-inverse" data-bs-dismiss="dialog">Cerrar</button></div>
+            </dialog>
+            <dialog class="dialog dialog-sm dialog-slide-down" id="aDown" aria-label="Bajar">
+              <div class="dialog-body"><p>dialog-slide-down</p><button type="button" class="btn-solid theme-inverse" data-bs-dismiss="dialog">Cerrar</button></div>
+            </dialog>
+            <dialog class="dialog dialog-sm anim-zoom" id="aZoom" aria-label="Zoom">
+              <div class="dialog-body"><p>anim-zoom (CSS propio)</p><button type="button" class="btn-solid theme-inverse" data-bs-dismiss="dialog">Cerrar</button></div>
+            </dialog>
+            <dialog class="dialog dialog-sm anim-lado" id="aLado" aria-label="De lado">
+              <div class="dialog-body"><p>anim-lado (CSS propio)</p><button type="button" class="btn-solid theme-inverse" data-bs-dismiss="dialog">Cerrar</button></div>
+            </dialog>
+            <dialog class="dialog dialog-sm anim-giro" id="aGiro" aria-label="Giro">
+              <div class="dialog-body"><p>anim-giro (CSS propio)</p><button type="button" class="btn-solid theme-inverse" data-bs-dismiss="dialog">Cerrar</button></div>
+            </dialog>
+            <dialog class="dialog dialog-sm dialog-instant" id="aYa" aria-label="Instantáneo">
+              <div class="dialog-body"><p>dialog-instant</p><button type="button" class="btn-solid theme-inverse" data-bs-dismiss="dialog">Cerrar</button></div>
+            </dialog>
+          </div>
+          <p class="mt-5">Quédate en torno a los 0,3 s que ya trae: quien abre el modal diez veces al día agradece que sea rápido. Anima solo <code>transform</code> y <code>opacity</code>.</p>
+        </section>
+
+        <section id="decidir">
+          <h2 class="fs-3xl fw-bold">10. Confirmación, borrado peligroso y alerta</h2>
+          <p>Los tres usan <code>role="alertdialog"</code> + <code>aria-describedby</code>: el lector de pantalla lee el título <em>y</em> la explicación al abrir.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">Confirmación</h3>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#tConfirma">Publicar artículo</button>
+
+            <dialog class="dialog dialog-sm" id="tConfirma" role="alertdialog" aria-labelledby="tConfirmaT" aria-describedby="tConfirmaD">
+              <div class="dialog-header"><h2 class="dialog-title fs-lg" id="tConfirmaT">¿Publicar ahora?</h2></div>
+              <div class="dialog-body"><p class="mb-0" id="tConfirmaD">Lo verán tus 240 suscriptores.</p></div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">Seguir editando</button>
+                <button type="button" class="btn-solid theme-inverse" data-bs-dismiss="dialog">Publicar</button>
+              </div>
+            </dialog>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Borrado peligroso</h3>
+          <p>Si el daño es grande e irreversible, añade fricción a propósito: escribir el nombre. El foco inicial va al campo y el botón rojo empieza desactivado.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-outline theme-danger" data-bs-toggle="dialog" data-bs-target="#tBorra"><i class="bi bi-trash" aria-hidden="true"></i> Borrar proyecto</button>
+
+            <dialog class="dialog" id="tBorra" role="alertdialog" aria-labelledby="tBorraT" aria-describedby="tBorraD">
+              <form method="dialog">
+                <div class="dialog-header"><h2 class="dialog-title fs-lg" id="tBorraT">Borrar «mi-web»</h2></div>
+                <div class="dialog-body vstack gap-4">
+                  <p class="mb-0" id="tBorraD">Se borrarán 32 archivos. <strong>No se puede deshacer.</strong></p>
+                  <div>
+                    <label class="form-label" for="tBorraNombre">Escribe <code>mi-web</code> para confirmar</label>
+                    <input class="form-control" id="tBorraNombre" autocomplete="off" autofocus>
+                  </div>
+                </div>
+                <div class="dialog-footer">
+                  <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">Conservar</button>
+                  <button class="btn-solid theme-danger" id="tBorraOk" value="borrar" disabled>Borrar para siempre</button>
+                </div>
+              </form>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>campo.addEventListener('input', () =&gt; { botonBorrar.disabled = campo.value !== 'mi-web' })
+dialogo.addEventListener('hidden.bs.dialog', () =&gt; { campo.value = ''; botonBorrar.disabled = true })</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">Alerta</h3>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#tAlerta">Simular sesión caducada</button>
+
+            <dialog class="dialog dialog-sm" id="tAlerta" role="alertdialog" aria-labelledby="tAlertaT" aria-describedby="tAlertaD" data-bs-backdrop="static">
+              <div class="dialog-body text-center">
+                <i class="bi bi-hourglass-split fs-4xl fg-warning" aria-hidden="true"></i>
+                <h2 class="dialog-title fs-lg mt-3 mb-2" id="tAlertaT">Tu sesión ha caducado</h2>
+                <p id="tAlertaD">Vuelve a entrar para no perder tu trabajo.</p>
+                <button type="button" class="btn-solid theme-inverse w-100" data-bs-dismiss="dialog">Volver a entrar</button>
+              </div>
+            </dialog>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ El color por sí solo no informa: acompáñalo de icono y texto claro.</p>
+          </div>
+        </section>
+
+        <section id="formularios">
+          <h2 class="fs-3xl fw-bold">11. Modal con formulario y login</h2>
+          <p>El formulario en un diálogo (validación, limpiar al cerrar) está explicado en <a href="leccion-formularios-pro.html#dialogo">Formularios pro</a>. La versión mínima:</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#fNombre"><i class="bi bi-pencil" aria-hidden="true"></i> Renombrar</button>
+            <p class="mt-3 mb-0">Carpeta: <strong id="fNombreActual">Vacaciones</strong></p>
+
+            <dialog class="dialog dialog-sm" id="fNombre" aria-labelledby="fNombreT" data-bs-backdrop="static">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="fNombreT">Renombrar carpeta</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <form method="dialog">
+                <div class="dialog-body">
+                  <label class="form-label" for="fNombreCampo">Nombre nuevo</label>
+                  <input class="form-control" id="fNombreCampo" required maxlength="30" autofocus>
+                </div>
+                <div class="dialog-footer">
+                  <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">Cancelar</button>
+                  <button class="btn-solid theme-inverse">Guardar</button>
+                </div>
+              </form>
+            </dialog>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Login</h3>
+          <p>Útil cuando alguien intenta una acción que requiere cuenta y no quieres que pierda el sitio. Aun así, ten también una <strong>página</strong> de login: se puede enlazar y los gestores de contraseñas la manejan mejor.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#fLogin"><i class="bi bi-heart" aria-hidden="true"></i> Guardar en favoritos</button>
+            <p class="mt-2 mb-0 fs-sm fg-2" role="status" id="fLoginRes"></p>
+
+            <dialog class="dialog" id="fLogin" aria-labelledby="fLoginT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="fLoginT">Entra para guardar</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <form method="dialog">
+                <div class="dialog-body vstack gap-4">
+                  <div>
+                    <label class="form-label" for="fLoginEmail">Email</label>
+                    <input type="email" class="form-control" id="fLoginEmail" autocomplete="username" required autofocus>
+                  </div>
+                  <div>
+                    <label class="form-label" for="fLoginClave">Contraseña</label>
+                    <input type="password" class="form-control" id="fLoginClave" autocomplete="current-password" required>
+                  </div>
+                  <p class="fs-sm fg-2 mb-0">Demostración: no escribas datos reales. No se envía nada.</p>
+                </div>
+                <div class="dialog-footer">
+                  <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">Ahora no</button>
+                  <button class="btn-solid theme-inverse">Entrar</button>
+                </div>
+              </form>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>formulario.addEventListener('submit', event =&gt; {
+  event.preventDefault()   // cerramos nosotros, con animación
+  // aquí iría tu fetch() al servidor
+  Dialog.getInstance(modal).hide()
+})
+modal.addEventListener('hidden.bs.dialog', () =&gt; formulario.reset())</code></pre>
+        </section>
+
+        <section id="multimedia">
+          <h2 class="fs-3xl fw-bold">12. Vídeo (que se pare al cerrar) e imagen</h2>
+          <p><strong>El fallo clásico:</strong> cierras el modal y el vídeo sigue sonando. Cerrar solo <em>oculta</em>; tienes que pararlo tú en <code>hide.bs.dialog</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#vVideo"><i class="bi bi-play-fill" aria-hidden="true"></i> Ver vídeo</button>
+            <p class="mt-2 mb-0 fs-sm fg-2" role="status" id="vEstado">Vídeo parado.</p>
+
+            <dialog class="dialog dialog-lg" id="vVideo" aria-labelledby="vVideoT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="vVideoT">Presentación</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body">
+                <video id="vReproductor" class="ratio-16x9 w-100 rounded-5 bg-2" controls muted playsinline></video>
+              </div>
+            </dialog>
+          </div>
+          <p class="fs-sm fg-2 mt-3">El «vídeo» de la demo es un contador generado con un <code>&lt;canvas&gt;</code>, para no descargar nada. Con un archivo tuyo pondrías <code>&lt;video src="intro.mp4"&gt;</code> y sus subtítulos con <code>&lt;track&gt;</code>.</p>
+<pre class="bloque"><code>modal.addEventListener('shown.bs.dialog', () =&gt; video.play())
+modal.addEventListener('hide.bs.dialog', () =&gt; video.pause())
+
+// Con un &lt;iframe&gt; (YouTube, Vimeo…) no hay pause(): quita la dirección
+modal.addEventListener('shown.bs.dialog', () =&gt; { iframe.src = iframe.dataset.src })
+modal.addEventListener('hidden.bs.dialog', () =&gt; { iframe.removeAttribute('src') })</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">Imagen ampliada</h3>
+          <p>Para una galería con anterior/siguiente, usa el <a href="leccion-galerias.html#lightbox">lightbox de la lección de galerías</a>. Para una sola foto basta esto:</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-text p-0" data-bs-toggle="dialog" data-bs-target="#vFoto" aria-label="Ampliar foto de la montaña">
+              <img src="https://picsum.photos/seed/montana/240/160" width="240" height="160" alt="" class="rounded-5">
+            </button>
+
+            <dialog class="dialog dialog-lg" id="vFoto" aria-label="Foto de la montaña ampliada">
+              <div class="dialog-body">
+                <img src="https://picsum.photos/seed/montana/1200/800" width="1200" height="800" loading="lazy" alt="Montaña" class="w-100 h-auto rounded-5">
+                <form method="dialog" class="text-end mt-3"><button class="btn-solid theme-inverse">Cerrar</button></form>
+              </div>
+            </dialog>
+          </div>
+        </section>
+
+        <section id="pasos">
+          <h2 class="fs-3xl fw-bold">13. Asistente por pasos</h2>
+          <p>En la <a href="leccion-javascript.html#dialog">lección de JavaScript</a> encadenaste dos diálogos. Cuando los pasos <strong>comparten datos</strong>, suele ser más cómodo <strong>un solo diálogo</strong> que muestra y oculta bloques: todo vive en el mismo sitio.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#pAsistente">Configurar mi espacio</button>
+
+            <dialog class="dialog" id="pAsistente" aria-labelledby="pTitulo" data-bs-backdrop="static">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="pTitulo" tabindex="-1">Paso 1 de 3: tu nombre</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body">
+                <ol class="stepper stepper-horizontal w-100 mb-5" aria-label="Progreso">
+                  <li class="stepper-item active" aria-current="step">Nombre</li>
+                  <li class="stepper-item">Uso</li>
+                  <li class="stepper-item">Resumen</li>
+                </ol>
+                <div data-paso>
+                  <label class="form-label" for="pNombre">¿Cómo te llamas?</label>
+                  <input class="form-control" id="pNombre" autocomplete="off">
+                </div>
+                <div data-paso hidden>
+                  <label class="form-label" for="pUso">¿Para qué lo usarás?</label>
+                  <select class="form-control" id="pUso"><option>Estudiar</option><option>Trabajar</option><option>Jugar</option></select>
+                </div>
+                <div data-paso hidden><p class="mb-0" id="pResumen"></p></div>
+              </div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-subtle theme-secondary" id="pAtras" disabled>← Atrás</button>
+                <button type="button" class="btn-solid theme-inverse" id="pSiguiente">Siguiente →</button>
+              </div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>let paso = 0
+function pintar () {
+  bloques.forEach((b, i) =&gt; { b.hidden = i !== paso })
+  marcas.forEach((m, i) =&gt; m.classList.toggle('active', i &lt;= paso))
+  atras.disabled = paso === 0
+  siguiente.textContent = paso === 2 ? 'Terminar' : 'Siguiente →'
+  titulo.textContent = `Paso ${paso + 1} de 3`
+  titulo.focus()               // el lector de pantalla se entera del cambio
+}</code></pre>
+          <p>Di siempre <strong>cuántos pasos hay</strong>. Si son más de tres o cuatro, merece una página.</p>
+        </section>
+
+        <section id="consentimiento">
+          <h2 class="fs-3xl fw-bold">14. Cookies, newsletter y términos (sin trampas)</h2>
+          <p>Son de los modales que más se usan para manipular. Un <em>patrón oscuro</em> es un diseño que te empuja a hacer lo que no quieres. No los construyas.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">Aviso de cookies con opciones equilibradas</h3>
+          <p>«Rechazar» y «Aceptar» al <strong>mismo nivel, mismo tamaño y mismo estilo</strong>. Las casillas opcionales, desmarcadas. No modal: se puede leer la web antes de decidir.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#cCookies">🍪 Mostrar aviso de cookies</button>
+            <p class="mt-2 mb-0 fs-sm fg-2" role="status" id="cCookiesRes">Sin decidir (la demo no guarda nada).</p>
+
+            <dialog class="dialog dialog-lg dialog-scrollable dialog-slide-up mt-auto mb-3" id="cCookies" data-bs-modal="false" aria-labelledby="cCookiesT">
+              <form method="dialog" class="d-flex flex-column overflow-hidden">
+                <div class="dialog-body">
+                  <h2 class="dialog-title fs-lg mb-2" id="cCookiesT">Tú decides sobre las cookies</h2>
+                  <p>Usamos las necesarias para que la web funcione. Las de estadística son opcionales.</p>
+                  <details>
+                    <summary>Configurar</summary>
+                    <div class="vstack gap-2 mt-3">
+                      <div class="d-flex gap-2"><input type="checkbox" class="check" id="cNec" checked disabled><label for="cNec">Necesarias (siempre activas)</label></div>
+                      <div class="d-flex gap-2"><input type="checkbox" class="check" id="cEst"><label for="cEst">Estadísticas</label></div>
+                      <button class="btn-outline theme-secondary align-self-start" value="tu selección">Guardar selección</button>
+                    </div>
+                  </details>
+                </div>
+                <div class="dialog-footer">
+                  <button class="btn-solid theme-inverse flex-fill" value="solo las necesarias">Rechazar opcionales</button>
+                  <button class="btn-solid theme-inverse flex-fill" value="todas">Aceptar todas</button>
+                </div>
+              </form>
+            </dialog>
+          </div>
+          <div class="nota theme-info mt-4">
+            <p>⚖️ Las normas (RGPD y la ley de tu país) piden más que un diseño equilibrado: por ejemplo, no instalar cookies opcionales antes del «sí» y poder cambiar de opinión. Consúltalas antes de publicar.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Newsletter respetuoso</h3>
+          <p>Reglas: <strong>nunca al entrar</strong>, no modal, un «No, gracias» sin culpabilizar (nada de «No, prefiero no enterarme de nada») y, si lo cierran, no insistir. Sobre el formulario, mira <a href="leccion-formularios-pro.html#newsletter">newsletter en Formularios pro</a>.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#cNews">Simular «has terminado el artículo»</button>
+
+            <dialog class="dialog dialog-sm dialog-slide-up mt-auto mb-3 ms-auto me-3" id="cNews" data-bs-modal="false" aria-labelledby="cNewsT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="cNewsT">¿Te ha gustado?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <form method="dialog">
+                <div class="dialog-body">
+                  <label class="form-label" for="cNewsEmail">Un correo al mes (demo, no se envía)</label>
+                  <input type="email" class="form-control" id="cNewsEmail" autocomplete="off" required>
+                </div>
+                <div class="dialog-footer">
+                  <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">No, gracias</button>
+                  <button class="btn-solid theme-inverse">Suscribirme</button>
+                </div>
+              </form>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>// Recordar que ya lo ha visto y no volver a mostrarlo
+modal.addEventListener('hidden.bs.dialog', () =&gt; localStorage.setItem('news-visto', '1'))
+if (!localStorage.getItem('news-visto')) { /* mostrar al final del artículo */ }</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">Términos: aceptar después de leer</h3>
+          <p>El botón se activa al llegar al final. Úsalo con moderación (solo si es un requisito real), explica por qué está desactivado y <strong>deja siempre rechazar</strong>.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#cTerminos">Leer condiciones</button>
+
+            <dialog class="dialog dialog-scrollable" id="cTerminos" aria-labelledby="cTerminosT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="cTerminosT">Condiciones de uso</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body" id="cTexto" tabindex="0" role="region" aria-label="Texto de las condiciones" autofocus>
+                <p>1. Esto es un texto de ejemplo.</p><p class="py-12">2. Trata bien a las demás personas.</p>
+                <p class="py-12">3. No subas cosas que no sean tuyas.</p><p class="py-12">4. Puedes darte de baja cuando quieras.</p>
+                <p class="py-12">5. Avisaremos de los cambios.</p><p class="mb-0">🏁 Fin.</p>
+              </div>
+              <div class="dialog-footer">
+                <p class="fs-sm fg-2 me-auto mb-0" id="cPista" role="status">Baja hasta el final para aceptar.</p>
+                <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">Rechazar</button>
+                <button type="button" class="btn-solid theme-inverse" id="cAceptar" data-bs-dismiss="dialog" aria-describedby="cPista" disabled>Aceptar</button>
+              </div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>function comprobar () {
+  // margen de 4px: con zoom, los números no son exactos
+  if (texto.scrollTop + texto.clientHeight &gt;= texto.scrollHeight - 4) aceptar.disabled = false
+}
+texto.addEventListener('scroll', comprobar)
+modal.addEventListener('shown.bs.dialog', comprobar)   // por si cabe entero sin scroll</code></pre>
+        </section>
+
+        <section id="hoja">
+          <h2 class="fs-3xl fw-bold">15. Bottom sheet en móvil y comparación con el drawer</h2>
+          <p>Un <strong>bottom sheet</strong> es una hoja que sube desde abajo, donde llega el pulgar. En v6 es un <strong>Drawer</strong>: <code>drawer drawer-bottom drawer-sheet</code>. En pantallas táctiles puedes cerrarlo deslizando la cabecera hacia abajo.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" data-bs-toggle="drawer" data-bs-target="#dHoja"><i class="bi bi-share" aria-hidden="true"></i> Compartir</button>
+
+            <dialog class="drawer drawer-bottom drawer-sheet" id="dHoja" style="--bs-drawer-height: auto" aria-labelledby="dHojaT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="dHojaT">Compartir</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">
+                <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="drawer"><i class="bi bi-link-45deg" aria-hidden="true"></i> Copiar enlace</button>
+                <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="drawer"><i class="bi bi-envelope" aria-hidden="true"></i> Por correo</button>
+              </div>
+            </dialog>
+          </div>
+          <div class="demo mt-5" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table mb-0">
+                <thead><tr><th>Diferencia</th><th>Dialog</th><th>Drawer</th></tr></thead>
+                <tbody>
+                  <tr><th>Aparece</th><td>En el centro</td><td>Pegado a un borde</td></tr>
+                  <tr><th>Sirve para</th><td>Decidir o completar algo corto</td><td>Navegar, filtrar, carrito, opciones</td></tr>
+                  <tr><th>Atributos</th><td><code>data-bs-toggle="dialog"</code></td><td><code>data-bs-toggle="drawer"</code></td></tr>
+                  <tr><th>Opciones</th><td><code>backdrop</code>, <code>keyboard</code>, <code>modal</code></td><td><code>backdrop</code>, <code>keyboard</code>, <code>scroll</code></td></tr>
+                  <tr><th>Eventos</th><td><code>*.bs.dialog</code></td><td><code>*.bs.drawer</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="mt-4">El drawer al detalle (lados, scroll, responsive) está en la <a href="leccion-javascript.html#drawer">lección de JavaScript</a>.</p>
+        </section>
+
+        <section id="dinamico">
+          <h2 class="fs-3xl fw-bold">16. Contenido distinto según el botón</h2>
+          <p>No crees un modal por producto. Crea <strong>uno</strong> y rellénalo en <code>show.bs.dialog</code> leyendo <code>event.relatedTarget</code>, que es el botón pulsado.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#nProducto" data-nombre="Taza" data-precio="9 €" data-foto="taza">Ver taza</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#nProducto" data-nombre="Mochila" data-precio="35 €" data-foto="mochila">Ver mochila</button>
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#nProducto" data-nombre="Lámpara" data-precio="22 €" data-foto="lampara">Ver lámpara</button>
+            </div>
+
+            <dialog class="dialog" id="nProducto" aria-labelledby="nTitulo">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="nTitulo">Producto</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body">
+                <img id="nFoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="600" height="400" alt="" class="w-100 h-auto rounded-5 bg-2">
+                <p class="fs-2xl fw-bold mt-3 mb-0" id="nPrecio"></p>
+              </div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>modal.addEventListener('show.bs.dialog', event =&gt; {
+  const boton = event.relatedTarget
+  if (!boton) return                       // abierto por JS sin botón
+  const { nombre, precio, foto } = boton.dataset
+  titulo.textContent = nombre              // textContent, NUNCA innerHTML con datos
+  etiquetaPrecio.textContent = precio
+  imagen.src = `https://picsum.photos/seed/${foto}/600/400`
+  imagen.alt = nombre
+})</code></pre>
+          <div class="nota theme-danger mt-4">
+            <p>🔒 Si los datos vienen de usuarios o de un servidor, <code>innerHTML</code> permitiría colar código. Usa <code>textContent</code>.</p>
+          </div>
+        </section>
+
+        <section id="encadenar">
+          <h2 class="fs-3xl fw-bold">17. Un modal desde otro modal</h2>
+          <p>Hay dos comportamientos distintos:</p>
+          <ul>
+            <li><strong>Relevo:</strong> un botón <code>data-bs-toggle="dialog"</code> <em>dentro</em> de un diálogo cierra el actual y abre el otro.</li>
+            <li><strong>Apilado:</strong> llamar a <code>show()</code> por JS abre el segundo <em>encima</em>, y el primero sigue ahí.</li>
+          </ul>
+          <p>El apilado solo tiene sentido para una pregunta breve sobre lo que estás haciendo, como «¿Descartar cambios?». Más de dos niveles es un laberinto.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#eNota">Escribir una nota</button>
+
+            <dialog class="dialog" id="eNota" aria-labelledby="eNotaT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="eNotaT">Nota nueva</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body">
+                <label class="form-label" for="eTexto">Escribe algo y luego intenta cerrar</label>
+                <textarea class="form-control" id="eTexto" rows="3" autofocus></textarea>
+              </div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-text theme-secondary me-auto" data-bs-toggle="dialog" data-bs-target="#eAyuda">Ayuda (relevo)</button>
+                <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">Cerrar</button>
+              </div>
+            </dialog>
+
+            <dialog class="dialog dialog-sm" id="eAyuda" aria-labelledby="eAyudaT">
+              <div class="dialog-header"><h2 class="dialog-title fs-lg" id="eAyudaT">Ayuda</h2></div>
+              <div class="dialog-body"><p class="mb-0">He sustituido a la nota.</p></div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#eNota">Volver a la nota</button>
+              </div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>nota.addEventListener('hide.bs.dialog', async event =&gt; {
+  if (!texto.value.trim()) return          // nada que perder
+  event.preventDefault()                   // de momento no se cierra
+  if (await confirmar('¿Descartar la nota?', 'Descartar')) {   // punto 19
+    texto.value = ''
+    Dialog.getInstance(nota).hide()
+  }
+})</code></pre>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ El relevo <em>también</em> consulta <code>hide</code>: si el diálogo actual lo cancela, no hay relevo. Por eso, con texto escrito, «Ayuda» te preguntará si quieres descartar. Si aceptas, la nota se cierra y vuelves a la página.</p>
+          </div>
+        </section>
+
+        <section id="eventos">
+          <h2 class="fs-3xl fw-bold">18. Eventos y métodos</h2>
+          <p>Los eventos son los avisos que da el diálogo en cada momento; los métodos, las órdenes que le das.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Evento</th><th>Cuándo</th><th>¿Cancelable?</th></tr></thead>
+              <tbody>
+                <tr><td><code>show.bs.dialog</code></td><td>Antes de abrir (trae <code>relatedTarget</code>)</td><td>Sí</td></tr>
+                <tr><td><code>shown.bs.dialog</code></td><td>Abierto y animación terminada</td><td>No</td></tr>
+                <tr><td><code>hide.bs.dialog</code></td><td>Antes de cerrar</td><td>Sí</td></tr>
+                <tr><td><code>hidden.bs.dialog</code></td><td>Ya cerrado</td><td>No</td></tr>
+                <tr><td><code>hidePrevented.bs.dialog</code></td><td>Intento bloqueado por fondo estático o <code>keyboard: false</code></td><td>Sí (anula el rebote)</td></tr>
+                <tr><td><code>cancel.bs.dialog</code></td><td>Se pulsó Escape y se va a intentar cerrar</td><td>No lo frena: usa <code>hide</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="demo" data-sin-codigo>
+            <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+              <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#gDialogo">Abrir y observar</button>
+              <div class="d-flex gap-2"><input type="checkbox" class="check" id="gBloquear"><label for="gBloquear">Cancelar <code>hide</code></label></div>
+            </div>
+            <ol class="registro-eventos border rounded-5 p-3 ps-8 bg-1 mb-0" id="gLog" aria-label="Registro de eventos"></ol>
+
+            <dialog class="dialog dialog-sm" id="gDialogo" aria-labelledby="gT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="gT">Obsérvame</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body"><p class="mb-0">Prueba la X, Escape y el fondo. Luego mira el registro.</p></div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-solid theme-inverse" id="gForzar">Cerrar sin bloqueo</button>
+              </div>
+            </dialog>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table">
+              <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>show(elemento?)</code></td><td>Abre. El argumento llega como <code>relatedTarget</code> y recupera el foco al cerrar</td></tr>
+                <tr><td><code>hide()</code></td><td>Cierra</td></tr>
+                <tr><td><code>toggle(elemento?)</code></td><td>Alterna</td></tr>
+                <tr><td><code>handleUpdate()</code></td><td>Existe, pero en <code>Dialog</code> no hace nada</td></tr>
+                <tr><td><code>dispose()</code></td><td>Destruye la instancia (para recrearla con otras opciones)</td></tr>
+                <tr><td><code>Dialog.getInstance(el)</code></td><td>La instancia o <code>null</code></td></tr>
+                <tr><td><code>Dialog.getOrCreateInstance(el, opciones)</code></td><td>La existente o una nueva</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="promesa">
+          <h2 class="fs-3xl fw-bold">19. Tu propio <code>confirm()</code> que devuelve una promesa</h2>
+          <p>El <code>confirm()</code> del navegador no se puede estilar y congela la página. Vamos a hacer uno nuestro que se use así: <code>if (await confirmar('¿Seguro?')) { … }</code>. Una <strong>promesa</strong> es un «ya te contestaré»: <code>await</code> espera sin congelar nada.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-outline theme-danger" id="qProbar">Vaciar papelera</button>
+            <p class="mt-2 mb-0 fg-2" role="status" id="qResultado">La papelera tiene 4 archivos.</p>
+
+            <dialog class="dialog dialog-sm" id="qDialogo" role="alertdialog" aria-labelledby="qTitulo" aria-describedby="qMensaje">
+              <div class="dialog-header"><h2 class="dialog-title fs-lg" id="qTitulo">Confirmar</h2></div>
+              <div class="dialog-body"><p class="mb-0" id="qMensaje"></p></div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog" autofocus>Cancelar</button>
+                <button type="button" class="btn-solid theme-inverse" id="qSi">Sí</button>
+              </div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>function confirmar (mensaje, textoSi = 'Aceptar') {
+  const el = document.querySelector('#qDialogo')
+  const si = el.querySelector('#qSi')
+  if (el.open) return Promise.resolve(false)       // ya hay una pregunta en marcha
+  el.querySelector('#qMensaje').textContent = mensaje
+  si.textContent = textoSi
+
+  return new Promise(resolve =&gt; {
+    const dialogo = Dialog.getOrCreateInstance(el)
+    let respuesta = false                          // Cancelar, Escape o fondo = "no"
+    const aceptar = () =&gt; { respuesta = true; dialogo.hide() }
+    si.addEventListener('click', aceptar)
+    el.addEventListener('hidden.bs.dialog', () =&gt; {
+      si.removeEventListener('click', aceptar)     // limpiar o se acumulan
+      resolve(respuesta)
+    }, { once: true })
+    dialogo.show()
+  })
+}
+
+if (await confirmar('Se borrarán 4 archivos.', 'Vaciar')) vaciar()</code></pre>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ <strong>El error clásico:</strong> añadir un <code>click</code> al botón «Sí» cada vez que abres y no quitarlo. A la tercera, un clic borra tres cosas.</p>
+          </div>
+        </section>
+
+        <section id="alternativas">
+          <h2 class="fs-3xl fw-bold">20. Alternativas: toast y popover nativo</h2>
+          <h3 class="fs-xl fw-bold">Toast: avisar sin interrumpir</h3>
+          <p>Si no necesitas respuesta, no uses un modal. Y en vez de preguntar antes, deja deshacer después.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-outline theme-secondary" id="oArchivar">Archivar correo</button>
+            <div class="toast-container position-fixed bottom-0 end-0 p-3">
+              <div class="toast" id="oToast" role="status" aria-live="polite" aria-atomic="true" data-bs-delay="8000">
+                <div class="toast-body d-flex align-items-center gap-3">
+                  Correo archivado.
+                  <button type="button" class="btn-text theme-primary btn-sm ms-auto" data-bs-dismiss="toast">Deshacer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>boton.addEventListener('click', () =&gt; Toast.getOrCreateInstance('#oToast').show())</code></pre>
+          <p>Ojo: con un modal abierto, un toast de fuera queda <strong>detrás</strong> del fondo. Muestra el aviso después de cerrar.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Popover nativo: cero JavaScript</h3>
+          <p>El atributo HTML <code>popover</code> crea una capa flotante que se cierra con Escape o clic fuera, y se abre con <code>popovertarget</code>. No es el componente <code>Popover</code> de Bootstrap (ese se ancla a un botón).</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-outline theme-secondary" popovertarget="oPop"><i class="bi bi-question-circle" aria-hidden="true"></i> ¿Qué es el CVC?</button>
+            <div popover id="oPop" class="m-auto p-4 border rounded-7 shadow-lg bg-body fg-body" style="max-width: 18rem">
+              <p>El código de seguridad de la tarjeta, normalmente en el dorso.</p>
+              <button type="button" class="btn-subtle theme-secondary btn-sm" popovertarget="oPop" popovertargetaction="hide">Entendido</button>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ No pongas <code>d-flex</code> ni <code>card</code> en el elemento con <code>popover</code>: su <code>display</code> anula el «oculto» del navegador y se vería siempre. Ponlos en un hijo. Y recuerda: un popover <strong>no bloquea</strong> la página, no sirve para confirmar.</p>
+          </div>
+        </section>
+
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">21. Accesibilidad: nombre, foco y vuelta</h2>
+          <p>Quien no ve la pantalla o no usa ratón necesita tres cosas: saber qué se ha abierto, estar dentro y volver a donde estaba.</p>
+          <ul>
+            <li><strong>Nombre:</strong> <code>aria-labelledby</code> apuntando al título (o <code>aria-label</code> si no hay). No hace falta <code>role="dialog"</code> ni <code>aria-modal</code>: el <code>&lt;dialog&gt;</code> nativo ya lo aporta.</li>
+            <li><strong>Foco inicial:</strong> el navegador enfoca lo primero enfocable (muchas veces la X). Decide tú con <code>autofocus</code>: el primer campo en un formulario, el botón <em>seguro</em> en una acción peligrosa, el título (<code>tabindex="-1"</code>) en un texto largo.</li>
+            <li><strong>Resto inerte:</strong> en modo modal, la página de detrás no se puede enfocar. No necesitas programar trampas de foco.</li>
+            <li><strong>Foco de vuelta:</strong> al cerrar, vuelve al botón que abrió. Si ese botón ya no existe (borraste la fila), muévelo tú a un sitio lógico en <code>hidden.bs.dialog</code>.</li>
+            <li><strong>Salida visible</strong> y botones cómodos de tocar. La X lleva <code>aria-label="Cerrar"</code>.</li>
+          </ul>
+<pre class="bloque"><code>modal.addEventListener('hidden.bs.dialog', () =&gt; {
+  if (!botonOrigen.isConnected) document.querySelector('#tituloLista').focus()  // con tabindex="-1"
+})</code></pre>
+          <div class="nota theme-success">
+            <p>✅ <strong>Prueba de un minuto:</strong> sin ratón, abre el modal con Enter, recórrelo con Tab y ciérralo con Escape. ¿Sabes siempre dónde estás? ¿Vuelves al botón? Más en <a href="leccion-accesibilidad.html">Accesibilidad</a>.</p>
+          </div>
+        </section>
+
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Constructor de modales</h2>
+          <p>Elige, pulsa <strong>Probar</strong> y copia el HTML.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4" id="labControles">
+              <div class="sm:col-6"><label class="form-label" for="lTitulo">Título</label><input class="form-control" id="lTitulo" value="Mi ventana" autocomplete="off"></div>
+              <div class="sm:col-6"><label class="form-label" for="lTipo">Contenido</label>
+                <select class="form-control" id="lTipo"><option value="texto">Texto</option><option value="confirmar">Confirmación de borrado</option><option value="formulario">Formulario</option><option value="largo">Texto largo</option></select></div>
+              <div class="sm:col-6"><label class="form-label" for="lTam">Tamaño</label>
+                <select class="form-control" id="lTam"><option value="">Normal</option><option>dialog-sm</option><option>dialog-lg</option><option>dialog-xl</option><option>dialog-2xl</option><option>dialog-fullscreen</option><option>sm-down:dialog-fullscreen</option><option>md-down:dialog-fullscreen</option></select></div>
+              <div class="sm:col-6"><label class="form-label" for="lPos">Posición</label>
+                <select class="form-control" id="lPos"><option value="">Centro</option><option value="mt-5 mb-auto">Arriba</option><option value="mt-auto mb-3">Abajo</option><option value="mt-auto mb-3 ms-auto me-3">Esquina inferior derecha</option></select></div>
+              <div class="sm:col-6"><label class="form-label" for="lAnim">Animación</label>
+                <select class="form-control" id="lAnim"><option value="">Fundido</option><option>dialog-slide-up</option><option>dialog-slide-down</option><option>dialog-instant</option></select></div>
+              <div class="sm:col-6"><label class="form-label" for="lFondo">Fondo</label>
+                <select class="form-control" id="lFondo"><option value="">Normal (clic fuera cierra)</option><option value="static">Estático</option><option value="false">Transparente</option></select></div>
+              <div class="col-12 d-flex flex-wrap gap-5">
+                <div class="d-flex gap-2"><input type="checkbox" class="check" id="lEsc" checked><label for="lEsc">Cierra con Escape</label></div>
+                <div class="d-flex gap-2"><input type="checkbox" class="check" id="lModal" checked><label for="lModal">Modal</label></div>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-5">
+              <button type="button" class="btn-solid theme-inverse" id="lProbar">▶ Probar</button>
+              <button type="button" class="btn-outline theme-secondary" id="lCopiar">📋 Copiar HTML</button>
+              <span class="fs-sm fg-2 align-self-center" role="status" id="lAviso"></span>
+            </div>
+            <pre class="bloque lab-codigo mt-4 mb-0"><code id="lCodigo"></code></pre>
+            <div id="lHueco"></div>
+          </div>
+        </section>
+
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas</h2>
+          <h3 class="fs-xl fw-bold mt-6">1. Que no se cierre a medias mientras trabaja</h3>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#rGuardar">Exportar informe</button>
+
+            <dialog class="dialog dialog-sm" id="rGuardar" aria-labelledby="rGuardarT">
+              <div class="dialog-header"><h2 class="dialog-title fs-lg" id="rGuardarT">Exportar</h2></div>
+              <div class="dialog-body"><p class="mb-0" role="status" id="rEstado">Se generará un PDF (simulado).</p></div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">Cancelar</button>
+                <button type="button" class="btn-solid theme-inverse" id="rExportar">Exportar</button>
+              </div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>let ocupado = false
+modal.addEventListener('hide.bs.dialog', e =&gt; { if (ocupado) e.preventDefault() })
+
+boton.addEventListener('click', async () =&gt; {
+  ocupado = true; boton.disabled = true
+  estado.textContent = 'Exportando…'
+  await new Promise(r =&gt; setTimeout(r, 1500))   // aquí iría tu fetch()
+  ocupado = false; boton.disabled = false
+  Dialog.getInstance(modal).hide()
+})</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Abrir un modal desde un enlace compartido</h3>
+          <p>Si la dirección termina en <code>#oferta</code>, se abre solo (el usuario lo ha pedido al seguir ese enlace):</p>
+<pre class="bloque"><code>if (location.hash === '#oferta') Dialog.getOrCreateInstance('#dlgOferta').show()</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Un modal siempre oscuro</h3>
+<pre class="bloque"><code>&lt;dialog class="dialog" data-bs-theme="dark" aria-labelledby="titulo"&gt; … &lt;/dialog&gt;</code></pre>
+        </section>
+
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Quiero…</th><th>Escribo</th></tr></thead>
+              <tbody>
+                <tr><td>Estructura</td><td><code>dialog</code>, <code>dialog-header</code>, <code>dialog-title</code>, <code>dialog-body</code>, <code>dialog-footer</code></td></tr>
+                <tr><td>Abrir / cerrar</td><td><code>data-bs-toggle="dialog"</code> + <code>data-bs-target</code> / <code>data-bs-dismiss="dialog"</code> / <code>method="dialog"</code></td></tr>
+                <tr><td>Tamaño</td><td><code>dialog-sm|lg|xl|2xl|fullscreen</code>, <code>md-down:dialog-fullscreen</code></td></tr>
+                <tr><td>Posición</td><td><code>mt-5 mb-auto</code>, <code>mt-auto mb-3</code>, <code>ms-auto me-3</code></td></tr>
+                <tr><td>Contenido largo</td><td><code>dialog-scrollable</code></td></tr>
+                <tr><td>Animación</td><td><code>dialog-slide-up|slide-down|instant</code></td></tr>
+                <tr><td>Opciones</td><td><code>data-bs-backdrop="static|false"</code>, <code>data-bs-keyboard="false"</code>, <code>data-bs-modal="false"</code></td></tr>
+                <tr><td>Bottom sheet</td><td><code>drawer drawer-bottom drawer-sheet</code></td></tr>
+                <tr><td>Eventos</td><td><code>show</code>, <code>shown</code>, <code>hide</code>, <code>hidden</code>, <code>hidePrevented</code>, <code>cancel</code> + <code>.bs.dialog</code></td></tr>
+                <tr><td>Accesibilidad</td><td><code>aria-labelledby</code>, <code>aria-describedby</code>, <code>role="alertdialog"</code>, <code>autofocus</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <details class="border rounded-5 p-4 mb-3"><summary>1. Quieres decir «Cambios guardados». ¿Modal?</summary><p class="mt-3 mb-0">No. No necesitas respuesta: un toast.</p></details>
+          <details class="border rounded-5 p-4 mb-3"><summary>2. ¿Qué hace <code>&lt;form method="dialog"&gt;</code>?</summary><p class="mt-3 mb-0">Cierra el diálogo sin enviar nada y guarda el <code>value</code> del botón en <code>returnValue</code>. No dispara <code>hide.bs.dialog</code>.</p></details>
+          <details class="border rounded-5 p-4 mb-3"><summary>3. El vídeo sigue sonando al cerrar. ¿Por qué?</summary><p class="mt-3 mb-0">Cerrar solo oculta. Hay que llamar a <code>video.pause()</code> en <code>hide.bs.dialog</code> (o quitar el <code>src</code> del iframe).</p></details>
+          <details class="border rounded-5 p-4 mb-3"><summary>4. ¿Dónde pones el foco inicial al borrar algo?</summary><p class="mt-3 mb-0">En la opción segura o en el campo de confirmación, nunca en «Borrar».</p></details>
+          <details class="border rounded-5 p-4 mb-3"><summary>5. ¿Cómo evitas que se cierre mientras guarda?</summary><p class="mt-3 mb-0"><code>event.preventDefault()</code> en <code>hide.bs.dialog</code>. <code>cancel.bs.dialog</code> no lo frena.</p></details>
+          <details class="border rounded-5 p-4"><summary>6. ¿Cómo colocas un modal abajo?</summary><p class="mt-3 mb-0">Con utilidades de margen: <code>mt-auto mb-3</code>.</p></details>
+        </section>
+
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: gestor de fotos</h2>
+              <p>Haz una rejilla de 4 fotos con un botón «Opciones» en cada una:</p>
+              <ul>
+                <li>Un bottom sheet con «Ver», «Renombrar» y «Borrar».</li>
+                <li>Un único modal de vista que se rellena según la foto.</li>
+                <li>Renombrar con formulario, y «¿Descartar cambios?» si se cierra a medias.</li>
+                <li>Borrar con tu <code>confirmar()</code> y un toast con «Deshacer».</li>
+                <li>Compruébalo en 375px, en modo oscuro y solo con teclado.</li>
+              </ul>
+              <p class="mb-0">Pista: guarda en una variable qué foto abrió el panel.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-botones.html" class="btn-outline theme-secondary">← Lección 25: Botones</a>
+            <a href="leccion-acordeones.html" class="btn-solid theme-inverse">Lección 27: Acordeones →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+    import { Dialog, Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const $ = id => document.getElementById(id)
+    const al = (id, evento, fn) => $(id).addEventListener(evento, fn)
+
+    // 3. method="dialog" y apertura por JS
+    al('mMetodo', 'show.bs.dialog', () => { $('mMetodo').returnValue = '' })
+    al('mMetodo', 'close', () => { $('mMetodoRes').textContent = 'Has elegido: ' + ($('mMetodo').returnValue || 'nada') })
+    let reloj
+    al('mAbrirJs', 'click', async () => {
+      const d = Dialog.getOrCreateInstance($('mJs'))
+      await d.show()
+      if ($('mJs').open) reloj = setTimeout(() => d.hide(), 3000)
+    })
+    al('mJs', 'hidden.bs.dialog', () => clearTimeout(reloj))
+
+    // 9. Interruptor de movimiento
+    al('forzarMov', 'change', e => document.documentElement.classList.toggle('forzar-mov', e.target.checked))
+
+    // 10. Borrado peligroso
+    al('tBorraNombre', 'input', e => { $('tBorraOk').disabled = e.target.value !== 'mi-web' })
+    al('tBorra', 'hidden.bs.dialog', () => { $('tBorraNombre').value = ''; $('tBorraOk').disabled = true })
+
+    // 11 y 14. Formularios de demo (nada se envía)
+    const alEnviar = (id, fn) => $(id).querySelector('form').addEventListener('submit', e => {
+      e.preventDefault()
+      fn?.()
+      Dialog.getInstance($(id)).hide()
+    })
+    al('fNombre', 'show.bs.dialog', () => { $('fNombreCampo').value = $('fNombreActual').textContent })
+    alEnviar('fNombre', () => {
+      $('fNombreActual').textContent = $('fNombreCampo').value.trim() || $('fNombreActual').textContent
+    })
+    alEnviar('fLogin', () => { $('fLoginRes').textContent = 'Sesión iniciada (simulado). Guardado en favoritos.' })
+    al('fLogin', 'hidden.bs.dialog', () => $('fLogin').querySelector('form').reset())
+    alEnviar('cNews')
+
+    // 12. Vídeo generado con un canvas (así no se descarga nada)
+    const lienzo = document.createElement('canvas')
+    lienzo.width = 640
+    lienzo.height = 360
+    const pincel = lienzo.getContext('2d')
+    const video = $('vReproductor')
+    let decimas = 0
+    let pintor
+    function fotograma () {
+      pincel.fillStyle = `hsl(${(decimas * 8) % 360} 60% 30%)`
+      pincel.fillRect(0, 0, 640, 360)
+      pincel.fillStyle = '#fff'
+      pincel.font = '600 48px sans-serif'
+      pincel.textAlign = 'center'
+      pincel.fillText('▶ ' + (decimas / 10).toFixed(1) + ' s', 320, 195)
+    }
+    al('vVideo', 'shown.bs.dialog', () => {
+      if (!lienzo.captureStream) return
+      if (!video.srcObject) video.srcObject = lienzo.captureStream()
+      fotograma()
+      video.play().catch(() => {})
+    })
+    video.addEventListener('play', () => {
+      clearInterval(pintor)
+      pintor = setInterval(() => { decimas++; fotograma() }, 100)
+      $('vEstado').textContent = 'Vídeo reproduciéndose.'
+    })
+    video.addEventListener('pause', () => {
+      clearInterval(pintor)
+      $('vEstado').textContent = 'Vídeo parado en ' + (decimas / 10).toFixed(1) + ' s.'
+    })
+    al('vVideo', 'hide.bs.dialog', () => video.pause())
+
+    // 13. Asistente
+    const bloques = [...$('pAsistente').querySelectorAll('[data-paso]')]
+    const marcas = [...$('pAsistente').querySelectorAll('.stepper-item')]
+    const nombresPaso = ['tu nombre', 'el uso', 'resumen']
+    let paso = 0
+    function pintarPaso (enfocar) {
+      bloques.forEach((b, i) => { b.hidden = i !== paso })
+      marcas.forEach((m, i) => {
+        m.classList.toggle('active', i <= paso)
+        if (i === paso) m.setAttribute('aria-current', 'step')
+        else m.removeAttribute('aria-current')
+      })
+      $('pAtras').disabled = paso === 0
+      $('pSiguiente').textContent = paso === 2 ? 'Terminar' : 'Siguiente →'
+      $('pTitulo').textContent = `Paso ${paso + 1} de 3: ${nombresPaso[paso]}`
+      $('pResumen').textContent = `${$('pNombre').value || 'Sin nombre'}, lo usarás para ${$('pUso').value.toLowerCase()}.`
+      if (enfocar) $('pTitulo').focus()
+    }
+    al('pSiguiente', 'click', () => {
+      if (paso === 2) return Dialog.getInstance($('pAsistente')).hide()
+      paso++
+      pintarPaso(true)
+    })
+    al('pAtras', 'click', () => { paso--; pintarPaso(true) })
+    al('pAsistente', 'show.bs.dialog', () => { paso = 0; pintarPaso(false) })
+
+    // 14. Cookies y términos
+    al('cCookies', 'show.bs.dialog', () => { $('cCookies').returnValue = '' })
+    al('cCookies', 'close', () => {
+      const r = $('cCookies').returnValue
+      $('cCookiesRes').textContent = r ? `Has elegido: ${r} (la demo no guarda nada).` : 'Sin decidir.'
+    })
+    function comprobarLectura () {
+      const t = $('cTexto')
+      if (t.clientHeight && t.scrollTop + t.clientHeight >= t.scrollHeight - 4) {
+        $('cAceptar').disabled = false
+        $('cPista').textContent = 'Ya puedes aceptar.'
+      }
+    }
+    al('cTexto', 'scroll', comprobarLectura)
+    al('cTerminos', 'show.bs.dialog', () => {
+      $('cAceptar').disabled = true
+      $('cPista').textContent = 'Baja hasta el final para aceptar.'
+    })
+    al('cTerminos', 'shown.bs.dialog', () => { $('cTexto').scrollTop = 0; comprobarLectura() })
+
+    // 16. Contenido según el botón
+    al('nProducto', 'show.bs.dialog', e => {
+      if (!e.relatedTarget) return
+      const { nombre, precio, foto } = e.relatedTarget.dataset
+      $('nTitulo').textContent = nombre
+      $('nPrecio').textContent = precio
+      $('nFoto').src = `https://picsum.photos/seed/${foto}/600/400`
+      $('nFoto').alt = nombre
+    })
+
+    // 19. confirmar() con promesa
+    function confirmar (mensaje, textoSi = 'Aceptar') {
+      const el = $('qDialogo')
+      const si = $('qSi')
+      if (el.open) return Promise.resolve(false)
+      $('qMensaje').textContent = mensaje
+      si.textContent = textoSi
+      return new Promise(resolve => {
+        const dialogo = Dialog.getOrCreateInstance(el)
+        let respuesta = false
+        const aceptar = () => { respuesta = true; dialogo.hide() }
+        si.addEventListener('click', aceptar)
+        el.addEventListener('hidden.bs.dialog', () => {
+          si.removeEventListener('click', aceptar)
+          resolve(respuesta)
+        }, { once: true })
+        dialogo.show()
+      })
+    }
+    al('qProbar', 'click', async () => {
+      const ok = await confirmar('Se borrarán 4 archivos. No se puede deshacer.', 'Vaciar')
+      $('qResultado').textContent = ok ? 'Papelera vaciada (simulado).' : 'Cancelado: no se ha borrado nada.'
+    })
+
+    // 17. Descartar cambios
+    al('eNota', 'hide.bs.dialog', async e => {
+      if (!$('eTexto').value.trim()) return
+      e.preventDefault()
+      if (await confirmar('¿Descartar la nota?', 'Descartar')) {
+        $('eTexto').value = ''
+        Dialog.getInstance($('eNota')).hide()
+      }
+    })
+
+    // 18. Registro de eventos
+    function apuntar (texto) {
+      const li = document.createElement('li')
+      li.textContent = texto
+      $('gLog').append(li)
+      $('gLog').scrollTop = $('gLog').scrollHeight
+    }
+    let sinBloqueo = false
+    for (const nombre of ['show', 'shown', 'hide', 'hidden', 'hidePrevented', 'cancel']) {
+      al('gDialogo', `${nombre}.bs.dialog`, e => {
+        if (nombre === 'hide' && $('gBloquear').checked && !sinBloqueo) {
+          e.preventDefault()
+          apuntar('hide.bs.dialog (cancelado)')
+          return
+        }
+        apuntar(`${nombre}.bs.dialog`)
+      })
+    }
+    al('gForzar', 'click', () => {
+      sinBloqueo = true
+      Dialog.getInstance($('gDialogo')).hide()
+      sinBloqueo = false
+    })
+
+    // 20. Toast
+    al('oArchivar', 'click', () => Toast.getOrCreateInstance($('oToast')).show())
+
+    // Receta 1
+    let ocupado = false
+    al('rGuardar', 'hide.bs.dialog', e => { if (ocupado) e.preventDefault() })
+    al('rGuardar', 'show.bs.dialog', () => { $('rEstado').textContent = 'Se generará un PDF (simulado).' })
+    al('rExportar', 'click', async () => {
+      ocupado = true
+      $('rExportar').disabled = true
+      $('rEstado').textContent = 'Exportando…'
+      await new Promise(resolve => setTimeout(resolve, 1500))
+      ocupado = false
+      $('rExportar').disabled = false
+      Dialog.getInstance($('rGuardar')).hide()
+    })
+
+    // ---- Constructor de modales ----
+    const escapar = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+    function construir () {
+      const tipo = $('lTipo').value
+      const fondo = $('lFondo').value
+      const largo = tipo === 'largo'
+      const clases = ['dialog', $('lTam').value, $('lPos').value, $('lAnim').value, largo ? 'dialog-scrollable' : ''].filter(Boolean).join(' ')
+      const attrs = [`class="${clases}"`, 'id="miModal"', 'aria-labelledby="miModalTitulo"']
+      if (tipo === 'confirmar') attrs.push('role="alertdialog"', 'aria-describedby="miModalTexto"')
+      if (fondo) attrs.push(`data-bs-backdrop="${fondo}"`)
+      if (!$('lEsc').checked) attrs.push('data-bs-keyboard="false"')
+      if (!$('lModal').checked) attrs.push('data-bs-modal="false"')
+
+      const cuerpos = {
+        texto: '    <p class="mb-0">Aquí va tu contenido.</p>',
+        confirmar: '    <p class="mb-0" id="miModalTexto">Esta acción no se puede deshacer.</p>',
+        formulario: '    <label class="form-label" for="miCampo">Nombre</label>\n    <input class="form-control" id="miCampo" required autofocus>',
+        largo: Array.from({ length: 12 }, (_, i) => `    <p class="py-5">Párrafo ${i + 1}.</p>`).join('\n')
+      }
+      const [salida, accion, tema] = tipo === 'confirmar'
+        ? ['Conservar', 'Borrar', 'theme-danger']
+        : ['Cancelar', tipo === 'formulario' ? 'Guardar' : 'Entendido', 'theme-inverse']
+      const principal = tipo === 'formulario'
+        ? `<button class="btn-solid ${tema}">${accion}</button>`
+        : `<button type="button" class="btn-solid ${tema}" data-bs-dismiss="dialog">${accion}</button>`
+
+      let interior = `  <div class="dialog-body"${largo ? ' tabindex="0"' : ''}>\n${cuerpos[tipo]}\n  </div>\n` +
+        '  <div class="dialog-footer">\n' +
+        `    <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">${salida}</button>\n` +
+        `    ${principal}\n  </div>\n`
+      if (tipo === 'formulario') interior = `  <form method="dialog">\n${interior}  </form>\n`
+
+      const dialogo = `<dialog ${attrs.join('\n        ')}>\n` +
+        '  <div class="dialog-header">\n' +
+        `    <h2 class="dialog-title fs-lg" id="miModalTitulo">${escapar($('lTitulo').value || 'Sin título')}</h2>\n` +
+        '    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>\n' +
+        `  </div>\n${interior}</dialog>`
+      const boton = '<button type="button" class="btn-solid theme-inverse"\n        data-bs-toggle="dialog" data-bs-target="#miModal">\n  Abrir\n</button>'
+      return { dialogo, completo: boton + '\n\n' + dialogo }
+    }
+
+    function pintarLab () { $('lCodigo').textContent = construir().completo }
+    al('labControles', 'input', pintarLab)
+    al('labControles', 'change', pintarLab)
+    al('lProbar', 'click', () => {
+      const previo = $('miModal')
+      if (previo?.open) return
+      if (previo) Dialog.getInstance(previo)?.dispose()
+      $('lHueco').innerHTML = construir().dialogo
+      const fondo = $('lFondo').value
+      Dialog.getOrCreateInstance($('miModal'), {
+        backdrop: fondo === 'static' ? 'static' : fondo !== 'false',
+        keyboard: $('lEsc').checked,
+        modal: $('lModal').checked
+      }).show($('lProbar'))
+    })
+    al('lCopiar', 'click', async () => {
+      try {
+        await navigator.clipboard.writeText(construir().completo)
+        $('lAviso').textContent = '✅ Copiado'
+      } catch {
+        $('lAviso').textContent = 'Selecciona el código y cópialo a mano'
+      }
+    })
+    pintarLab()
+  </script>
+</body>
+</html>

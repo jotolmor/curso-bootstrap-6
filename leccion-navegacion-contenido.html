@@ -1,0 +1,1632 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 7 · Navegación y contenido</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN para ver los ejemplos (no es Bootstrap):
+       .marco-estrecho = simula una pantalla de móvil
+       .caja-scroll    = una "mini página" con su propio scroll
+       .rotulo         = etiqueta pequeña encima de un ejemplo
+       .anat           = textos del diagrama SVG
+       ========================================================== */
+    .marco-estrecho {
+      max-width: 22rem;
+      border: 2px dashed light-dark(oklch(75% 0.08 280), oklch(45% 0.1 280));
+      border-radius: .75rem;
+      overflow: hidden;
+    }
+    .caja-scroll {
+      height: 16rem;
+      overflow-y: auto;
+      border: 1px solid var(--bs-border-color);
+      border-radius: .75rem;
+    }
+    .rotulo { font-family: var(--bs-font-mono, monospace); font-size: .8rem; color: var(--bs-fg-2); margin: 1.25rem 0 .4rem; }
+    .rotulo:first-child { margin-top: 0; }
+    .anat text { font: 600 12px Inter, sans-serif; }
+    .muestra-objeto { width: 8rem; height: 8rem; background: light-dark(oklch(95% 0.02 280), oklch(25% 0.03 280)); border-radius: .5rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-warning mb-4">Lección 7 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Navegación y contenido 🧭</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Cómo se mueve la gente por tu web (menús, pestañas, migas, paginación, ScrollSpy…) y cómo se presenta lo que encuentra (tablas, imágenes, listas, citas, código).</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. La idea</a>
+          <strong class="fs-sm fg-3 mt-2">PARTE A · Navegación</strong>
+          <a href="#navbar-anatomia">2. Anatomía de la navbar</a>
+          <a href="#navbar-responsive">3. Navbar responsive</a>
+          <a href="#navbar-menu">4. Menú y buscador</a>
+          <a href="#navbar-colores">5. Colores y tema</a>
+          <a href="#navbar-posicion">6. Fija y pegajosa</a>
+          <a href="#nav">7. Nav: estilos</a>
+          <a href="#nav-overflow">8. NavOverflow</a>
+          <a href="#tabs">9. Pestañas con JS</a>
+          <a href="#breadcrumb">10. Migas de pan</a>
+          <a href="#paginacion">11. Paginación</a>
+          <a href="#stepper">12. Stepper</a>
+          <a href="#list-group">13. List group como menú</a>
+          <a href="#scrollspy">14. ScrollSpy</a>
+          <strong class="fs-sm fg-3 mt-2">PARTE B · Contenido</strong>
+          <a href="#reboot">15. Reboot</a>
+          <a href="#tablas">16. Tablas: lo básico</a>
+          <a href="#tablas-variantes">17. Variantes de tabla</a>
+          <a href="#tablas-color">18. Tablas de colores</a>
+          <a href="#tablas-responsive">19. Tablas en móvil</a>
+          <a href="#laboratorio">🧪 Laboratorio de tablas</a>
+          <a href="#imagenes">20. Imágenes y figuras</a>
+          <a href="#ratio">21. ratio y object-fit</a>
+          <a href="#avatares">22. Avatares</a>
+          <a href="#texto">23. Listas, citas y texto</a>
+          <a href="#codigo">24. Código, kbd, hr y vr</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. La idea: carteles y escaparates</h2>
+          <p>Imagina un centro comercial. Para que la gente no se pierda necesitas <strong>carteles</strong>: el rótulo de la entrada, el directorio de plantas, las flechas “estás aquí”, los números de cada pasillo. Y luego, dentro de cada tienda, necesitas <strong>escaparates y estanterías</strong> bien ordenados para que lo que se busca se encuentre y se lea bien.</p>
+          <p>Una web es igual. Esta lección tiene dos partes:</p>
+          <div class="row g-4">
+            <div class="md:col-6"><div class="card h-100 border-primary"><div class="card-body">
+              <strong class="fs-lg">🧭 Parte A · Navegación (los carteles)</strong>
+              <p class="mb-0">Navbar, pestañas, migas de pan, paginación, pasos, menús laterales y ScrollSpy. Todo lo que responde a “¿dónde estoy?” y “¿a dónde puedo ir?”.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100 border-accent"><div class="card-body">
+              <strong class="fs-lg">📦 Parte B · Contenido (los escaparates)</strong>
+              <p class="mb-0">Reboot, tablas, imágenes, figuras, avatares, listas, citas y código. Todo lo que hace que la información se lea cómoda y ordenada.</p>
+            </div></div></div>
+          </div>
+          <p class="mt-5">En la lección 2 ya viste una muestra rápida de navbar, pestañas, migas, list group y stepper. Aquí vamos <strong>a fondo</strong>: cada pieza, por qué existe, cómo se monta, qué hace la accesibilidad y qué errores comete todo el mundo al principio.</p>
+          <div class="nota theme-info">
+            <p>💡 Los enlaces de los ejemplos apuntan a <code>#</code> (no llevan a ningún sitio). En esta página he añadido un pequeño script para que, al pulsarlos, no te suban al principio. En tu web pondrías las URLs de verdad.</p>
+          </div>
+        </section>
+
+        <h2 class="fs-4xl fw-bold mb-0 border-bottom pb-3">🧭 Parte A · Navegación</h2>
+
+        <!-- ============ 2 ============ -->
+        <section id="navbar-anatomia">
+          <h2 class="fs-3xl fw-bold">2. Anatomía de la navbar</h2>
+          <p>La <strong>navbar</strong> es la barra de arriba de casi todas las webs. Parece una sola cosa, pero en realidad es un “mueble” con cajones. Conocer cada pieza te ahorra horas de “¿por qué no se alinea esto?”:</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="anat w-100" viewBox="0 0 680 230" role="img" aria-label="Diagrama de las piezas de una navbar">
+              <rect x="5" y="10" width="670" height="210" rx="12" fill="none" stroke="oklch(60% 0.2 260)" stroke-width="2"/>
+              <text x="18" y="30" fill="oklch(60% 0.2 260)">nav.navbar  (la barra entera: fondo, altura, colores)</text>
+              <rect x="20" y="42" width="640" height="165" rx="10" fill="none" stroke="oklch(62% 0.2 330)" stroke-width="2" stroke-dasharray="6 5"/>
+              <text x="32" y="62" fill="oklch(62% 0.2 330)">.container / .container-fluid  (alinea con el resto de la página)</text>
+              <rect x="35" y="80" width="120" height="44" rx="8" fill="oklch(60% 0.2 260)"/>
+              <text x="95" y="107" text-anchor="middle" fill="#fff">.navbar-brand</text>
+              <rect x="170" y="74" width="420" height="118" rx="8" fill="none" stroke="oklch(64% 0.17 160)" stroke-width="2"/>
+              <text x="182" y="93" fill="oklch(64% 0.17 160)">dialog.drawer → .drawer-body</text>
+              <rect x="182" y="104" width="250" height="40" rx="6" fill="oklch(64% 0.17 160)"/>
+              <text x="307" y="129" text-anchor="middle" fill="#fff">ul.nav.navbar-nav → .nav-link</text>
+              <rect x="445" y="104" width="130" height="40" rx="6" fill="oklch(70% 0.16 70)"/>
+              <text x="510" y="129" text-anchor="middle" fill="#fff">form (buscador)</text>
+              <text x="182" y="175" fill="currentColor" fill-opacity=".7">En móvil este bloque se esconde y sale como panel lateral.</text>
+              <rect x="605" y="80" width="45" height="44" rx="8" fill="oklch(60% 0.2 25)"/>
+              <text x="627" y="107" text-anchor="middle" fill="#fff">☰</text>
+              <text x="560" y="148" fill="oklch(60% 0.2 25)">.navbar-toggler</text>
+            </svg>
+          </div>
+          <ul class="mt-5">
+            <li><code>.navbar</code>: la barra. Es un <em>flex</em> con <code>justify-content: space-between</code>, por eso la marca va a la izquierda y lo demás a la derecha sin hacer nada.</li>
+            <li><code>.container</code> (o <code>container-fluid</code>) dentro: hace que el contenido de la barra quede alineado con el contenido de la página. Sin él, la marca se pega al borde de la pantalla.</li>
+            <li><code>.navbar-brand</code>: el logo o nombre de la web. Normalmente un enlace a la portada.</li>
+            <li><code>.navbar-nav</code> + <code>.nav-item</code> + <code>.nav-link</code>: la lista de enlaces. Es una lista (<code>&lt;ul&gt;</code>) porque <strong>semánticamente</strong> es una lista de destinos: los lectores de pantalla dicen “lista de 4 elementos”.</li>
+            <li><code>.navbar-text</code>: un texto suelto (“Hola, Ana”) alineado con los enlaces.</li>
+            <li><code>.navbar-toggler</code>: el botón ☰ (hamburguesa) que solo aparece cuando la barra está “plegada”.</li>
+          </ul>
+          <p>La navbar más simple posible, sin nada responsive:</p>
+          <div class="demo resultado" data-abierto>
+            <nav class="navbar bg-1 rounded-5">
+              <div class="container-fluid">
+                <a class="navbar-brand fw-bold" href="#">🍕 Pizzería Luigi</a>
+                <span class="navbar-text">Abierto hasta las 23:00</span>
+              </div>
+            </nav>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Usa la etiqueta <code>&lt;nav&gt;</code> para la barra, no un <code>&lt;div&gt;</code>. <code>&lt;nav&gt;</code> es un “punto de referencia” (<em>landmark</em>): las personas ciegas pueden saltar directamente a la navegación con un atajo del lector de pantalla. Con un <code>&lt;div&gt;</code> ese atajo no existe.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="navbar-responsive">
+          <h2 class="fs-3xl fw-bold">3. Navbar responsive: el drawer y la hamburguesa</h2>
+          <p>En un portátil caben cinco enlaces en fila. En un móvil, no. La solución clásica: en pantallas pequeñas esconder los enlaces tras un botón ☰ que abre un panel. En Bootstrap 6 ese panel es un <strong>drawer</strong> (el antiguo <em>offcanvas</em>), hecho con el elemento nativo <code>&lt;dialog&gt;</code>.</p>
+          <p>La clave es <code>md:navbar-expand</code>: “a partir de <code>md</code>, <strong>expándete</strong>” (enlaces en fila, sin hamburguesa). Por debajo, la barra queda plegada. Cambia <code>md:</code> por <code>sm:</code>, <code>lg:</code>, <code>xl:</code>… para elegir el punto de corte, o usa <code>navbar-expand</code> a secas para que nunca se pliegue.</p>
+
+          <p class="rotulo">Ancho normal (aquí hay sitio → se ve expandida)</p>
+          <div class="demo resultado p-0 overflow-hidden" data-abierto>
+            <nav class="navbar md:navbar-expand bg-1">
+              <div class="container-fluid">
+                <a class="navbar-brand fw-bold" href="#">☕ Cafetería</a>
+                <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#drawerResp1" aria-controls="drawerResp1" aria-label="Abrir menú">
+                  <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                </button>
+                <dialog class="drawer drawer-end" id="drawerResp1" aria-labelledby="drawerResp1Titulo">
+                  <div class="drawer-header">
+                    <h5 class="drawer-title" id="drawerResp1Titulo">Menú</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                  </div>
+                  <div class="drawer-body">
+                    <ul class="nav navbar-nav me-auto">
+                      <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Inicio</a></li>
+                      <li class="nav-item"><a class="nav-link" href="#">Carta</a></li>
+                      <li class="nav-item"><a class="nav-link" href="#">Reservas</a></li>
+                      <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">Tienda (pronto)</a></li>
+                    </ul>
+                    <a class="btn-solid theme-primary btn-sm" href="#">Pedir ya</a>
+                  </div>
+                </dialog>
+              </div>
+            </nav>
+          </div>
+
+          <p class="rotulo">La misma navbar en una caja estrecha (simula un móvil → plegada)</p>
+          <div class="demo resultado" data-sin-codigo>
+            <div class="marco-estrecho">
+              <nav class="navbar md:navbar-expand bg-1">
+                <div class="container-fluid">
+                  <a class="navbar-brand fw-bold" href="#">☕ Cafetería</a>
+                  <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#drawerResp2" aria-controls="drawerResp2" aria-label="Abrir menú">
+                    <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                  </button>
+                  <dialog class="drawer drawer-end" id="drawerResp2" aria-labelledby="drawerResp2Titulo">
+                    <div class="drawer-header">
+                      <h5 class="drawer-title" id="drawerResp2Titulo">Menú</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="drawer-body">
+                      <ul class="nav navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Inicio</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#">Carta</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#">Reservas</a></li>
+                      </ul>
+                      <a class="btn-solid theme-primary btn-sm mt-4" href="#">Pedir ya</a>
+                    </div>
+                  </dialog>
+                </div>
+              </nav>
+              <div class="p-4 fg-3 fs-sm">Pulsa ☰ para abrir el drawer.</div>
+            </div>
+          </div>
+
+          <div class="nota theme-success mt-5">
+            <p>🤯 <strong>Novedad de v6: la navbar mira su propio ancho, no el de la pantalla.</strong> <code>md:navbar-expand</code> usa <em>container queries</em>: la navbar se expande cuando <strong>ella</strong> mide 768 px o más. Por eso el segundo ejemplo sale plegado aunque tu pantalla sea enorme: su caja es estrecha. Ventaja: una navbar metida en una columna lateral o en una tarjeta se comporta bien sola.</p>
+          </div>
+          <p class="mt-5">Cómo funciona el truco, paso a paso:</p>
+          <ol>
+            <li>El botón <code>.navbar-toggler</code> lleva <code>data-bs-toggle="drawer"</code> y <code>data-bs-target="#id-del-drawer"</code>: al pulsarlo, el JS de Bootstrap abre ese <code>&lt;dialog&gt;</code>.</li>
+            <li>Cuando la barra está expandida, el CSS de <code>navbar-expand</code> “desactiva” el drawer: lo pone en su sitio (<code>position: static</code>), esconde su cabecera y muestra su <code>.drawer-body</code> en fila. ¡El mismo HTML sirve para las dos versiones!</li>
+            <li><code>me-auto</code> en la lista empuja lo que viene detrás (el botón) a la derecha. Es el truco del margen automático de la lección de flexbox.</li>
+          </ol>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Errores típicos:</strong> (1) el <code>data-bs-target</code> no coincide con el <code>id</code> del drawer → el botón no hace nada; (2) dos navbars en la misma página con el mismo <code>id</code> de drawer → se abre el que no es; (3) olvidar <code>aria-label</code> en el botón ☰ → un lector de pantalla solo dice “botón”, sin saber de qué.</p>
+          </div>
+          <div class="nota theme-info mt-4">
+            <p>♿ <code>aria-current="page"</code> en el enlace de la página actual le dice al lector de pantalla “estás aquí”. La clase <code>active</code> solo lo pinta; el atributo lo <em>anuncia</em>. Pon siempre los dos. Y para un enlace deshabilitado: clase <code>disabled</code>, <code>aria-disabled="true"</code> y sin <code>href</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="navbar-menu">
+          <h2 class="fs-3xl fw-bold">4. Menú desplegable y buscador dentro de la navbar</h2>
+          <p>Cuando hay muchas páginas, se agrupan en un <strong>menú desplegable</strong>. En v6 el antiguo <em>dropdown</em> se llama <code>menu</code>: un botón con <code>data-bs-toggle="menu"</code> y, justo después, un <code>&lt;div class="menu"&gt;</code> con sus <code>.menu-item</code>. Dentro de una navbar, el botón lleva también <code>nav-link</code> para que parezca un enlace más.</p>
+          <p>Y el buscador es un formulario normal con <code>role="search"</code> (otro <em>landmark</em>: “aquí se busca”).</p>
+          <div class="demo resultado p-0" data-abierto>
+            <nav class="navbar md:navbar-expand bg-1 rounded-7">
+              <div class="container-fluid">
+                <a class="navbar-brand fw-bold" href="#">📚 Librería</a>
+                <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#drawerMenu" aria-controls="drawerMenu" aria-label="Abrir menú">
+                  <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                </button>
+                <dialog class="drawer drawer-end" id="drawerMenu" aria-labelledby="drawerMenuTitulo">
+                  <div class="drawer-header">
+                    <h5 class="drawer-title" id="drawerMenuTitulo">Librería</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                  </div>
+                  <div class="drawer-body">
+                    <ul class="nav navbar-nav me-auto">
+                      <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Novedades</a></li>
+                      <li class="nav-item">
+                        <button class="nav-link" type="button" data-bs-toggle="menu" aria-expanded="false">Géneros ▾</button>
+                        <div class="menu">
+                          <a class="menu-item" href="#">🐉 Fantasía</a>
+                          <a class="menu-item" href="#">🔍 Novela negra</a>
+                          <a class="menu-item" href="#">🚀 Ciencia ficción</a>
+                          <hr class="menu-divider">
+                          <a class="menu-item" href="#">Ver todos</a>
+                        </div>
+                      </li>
+                      <li class="nav-item"><a class="nav-link" href="#">Ofertas</a></li>
+                    </ul>
+                    <form class="hstack gap-2" role="search" onsubmit="event.preventDefault()">
+                      <input class="form-control" type="search" placeholder="Título o autor" aria-label="Buscar libros">
+                      <button class="btn-solid theme-secondary" type="submit">Buscar</button>
+                    </form>
+                  </div>
+                </dialog>
+              </div>
+            </nav>
+          </div>
+          <div class="nota mt-5">
+            <p>🤔 <strong>¿Por qué el disparador del menú es un <code>&lt;button&gt;</code> y no un <code>&lt;a&gt;</code>?</strong> Porque no te lleva a ninguna página: <em>abre algo</em>. Regla de oro de la accesibilidad: <strong>si navega, <code>&lt;a href&gt;</code>; si hace algo, <code>&lt;button&gt;</code></strong>. El JS pone y quita <code>aria-expanded</code> solo, para que el lector de pantalla diga “desplegado / contraído”.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ No metas menús dentro de menús dentro de menús. Si tu navegación necesita tres niveles en la barra, el problema es la organización del contenido, no Bootstrap. En móvil, los menús anidados son una pesadilla de usar con el dedo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="navbar-colores">
+          <h2 class="fs-3xl fw-bold">5. Colores, tema oscuro y navbar translúcida</h2>
+          <p>La navbar no tiene “clases de color” propias. Se colorea con las herramientas generales que ya conoces:</p>
+          <ul>
+            <li><strong>Fondo</strong>: cualquier utilidad <code>bg-*</code> (<code>bg-1</code>, <code>bg-primary</code>, <code>bg-inverse</code>…).</li>
+            <li><strong>Color del texto</strong>: si el fondo es oscuro, añade <code>data-bs-theme="dark"</code> a la propia navbar. Bootstrap trae reglas especiales (<code>.navbar[data-bs-theme=dark]</code>) que ponen los enlaces en blanco translúcido y el activo en blanco puro. Si es claro, <code>data-bs-theme="light"</code> (útil cuando toda la web está en oscuro pero quieres una barra clara).</li>
+          </ul>
+          <div class="demo resultado vstack gap-3" data-abierto>
+            <nav class="navbar navbar-expand bg-1 rounded-5">
+              <div class="container-fluid">
+                <a class="navbar-brand" href="#">Claro (bg-1)</a>
+                <ul class="nav navbar-nav">
+                  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Inicio</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Blog</a></li>
+                </ul>
+              </div>
+            </nav>
+            <nav class="navbar navbar-expand rounded-5" data-bs-theme="dark">
+              <div class="container-fluid">
+                <a class="navbar-brand" href="#">Oscuro (data-bs-theme)</a>
+                <ul class="nav navbar-nav">
+                  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Inicio</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Blog</a></li>
+                </ul>
+              </div>
+            </nav>
+            <nav class="navbar navbar-expand bg-primary rounded-5" data-bs-theme="dark">
+              <div class="container-fluid">
+                <a class="navbar-brand" href="#">De marca (bg-primary)</a>
+                <ul class="nav navbar-nav">
+                  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Inicio</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Blog</a></li>
+                </ul>
+              </div>
+            </nav>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Error clásico: poner <code>bg-primary</code> y olvidar <code>data-bs-theme="dark"</code>. Resultado: enlaces grises sobre azul, casi ilegibles. El fondo y el tema van <strong>siempre juntos</strong>.</p>
+          </div>
+          <p class="mt-5">Extra: <code>.navbar-translucent</code> hace el fondo semitransparente y desenfoca lo que pasa por debajo (efecto “cristal esmerilado” de iOS). Solo tiene sentido en barras fijas o pegajosas que flotan sobre el contenido: lo verás en acción en la siguiente sección.</p>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="navbar-posicion">
+          <h2 class="fs-3xl fw-bold">6. Navbar fija y pegajosa</h2>
+          <p>¿Debe la barra quedarse a la vista mientras bajas? Hay tres opciones, todas con utilidades de posición:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Clase</th><th>Comportamiento</th><th>Cuándo</th></tr></thead>
+              <tbody>
+                <tr><td>(ninguna)</td><td>Se va con el scroll como cualquier bloque.</td><td>Webs sencillas, landing pages.</td></tr>
+                <tr><td><code>sticky-top</code></td><td>Se desplaza normal hasta tocar el borde de arriba y ahí <strong>se pega</strong>. Sigue ocupando su hueco.</td><td>La opción recomendada casi siempre. (Es la que usa esta misma página.)</td></tr>
+                <tr><td><code>fixed-top</code> / <code>fixed-bottom</code></td><td>Clavada a la ventana desde el principio. Sale del flujo: <strong>no ocupa hueco</strong>.</td><td>Apps, barras inferiores de móvil.</td></tr>
+                <tr><td><code>sticky-bottom</code></td><td>Como sticky, pero pegada abajo.</td><td>Barras de acciones (“Guardar / Cancelar”).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Prueba: haz scroll <strong>dentro</strong> de esta caja. La navbar es <code>sticky-top</code> + <code>navbar-translucent</code>; fíjate cómo las imágenes se ven borrosas a través de ella.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="caja-scroll position-relative z-0">
+              <nav class="navbar navbar-expand sticky-top navbar-translucent">
+                <div class="container-fluid">
+                  <a class="navbar-brand fw-bold" href="#">🏔️ Rutas</a>
+                  <ul class="nav navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Mapa</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Fotos</a></li>
+                  </ul>
+                </div>
+              </nav>
+              <div class="p-4 vstack gap-4">
+                <img class="img-fluid rounded-5" src="https://picsum.photos/seed/montana/600/300" alt="Montañas nevadas" width="600" height="300">
+                <p class="mb-0">Sigue bajando… la barra se queda arriba.</p>
+                <img class="img-fluid rounded-5" src="https://picsum.photos/seed/lago/600/300" alt="Un lago" width="600" height="300">
+                <p class="mb-0">¡Fin de la mini página!</p>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Con <code>fixed-top</code> la barra deja de ocupar sitio, así que el principio de tu contenido queda <strong>tapado</strong> debajo. Hay que compensarlo a mano:</p>
+<pre class="bloque"><code>&lt;nav class="navbar fixed-top bg-1"&gt;…&lt;/nav&gt;
+
+&lt;!-- El body necesita un "colchón" del alto de la barra --&gt;
+&lt;body style="padding-top: 4rem"&gt;</code></pre>
+          <div class="nota theme-info">
+            <p>💡 Con barras pegajosas, los enlaces internos (<code>#seccion</code>) dejan el título escondido bajo la barra. Arreglo en CSS: <code>section[id] { scroll-margin-top: 5rem; }</code> (esta página lo usa). Y la nota del profe: <code>sticky</code> no funciona si algún antepasado tiene <code>overflow: hidden</code>… salvo que ese antepasado sea precisamente la caja con scroll, como en el ejemplo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="nav">
+          <h2 class="fs-3xl fw-bold">7. Nav: los estilos de una lista de enlaces</h2>
+          <p><code>.nav</code> es la pieza base: una lista de <code>.nav-link</code> en fila con flexbox. Sobre ella se aplican “disfraces”. La <code>navbar-nav</code> que acabas de ver es uno de ellos; aquí tienes el resto:</p>
+          <div class="demo resultado" data-abierto>
+            <p class="rotulo">nav (base)</p>
+            <ul class="nav">
+              <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Activo</a></li>
+              <li class="nav-item"><a class="nav-link" href="#">Enlace</a></li>
+              <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">Deshabilitado</a></li>
+            </ul>
+            <p class="rotulo">nav nav-tabs (pestañas)</p>
+            <ul class="nav nav-tabs">
+              <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Activo</a></li>
+              <li class="nav-item"><a class="nav-link" href="#">Enlace</a></li>
+              <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">Deshabilitado</a></li>
+            </ul>
+            <p class="rotulo">nav nav-pills (píldoras)</p>
+            <ul class="nav nav-pills">
+              <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Activo</a></li>
+              <li class="nav-item"><a class="nav-link" href="#">Enlace</a></li>
+              <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">Deshabilitado</a></li>
+            </ul>
+            <p class="rotulo">nav nav-underline (subrayado)</p>
+            <ul class="nav nav-underline">
+              <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Activo</a></li>
+              <li class="nav-item"><a class="nav-link" href="#">Enlace</a></li>
+              <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">Deshabilitado</a></li>
+            </ul>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>✨ En v6 las <code>nav-pills</code> han cambiado: ahora son un “interruptor segmentado” con un fondo gris redondeado que envuelve todas las opciones (como los selectores de iOS). Ideal para filtros tipo “Todo / Fotos / Vídeos”. Y admiten temas: <code>nav nav-pills theme-success</code> pinta la píldora activa en verde.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Vertical, rellena y justificada</h3>
+          <p><code>nav-pills-vertical</code> pone las píldoras en columna (para menús laterales). <code>nav-fill</code> reparte todo el ancho <strong>proporcionalmente</strong> al texto de cada enlace; <code>nav-justified</code> hace todas las piezas <strong>del mismo ancho</strong>. Compara:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-6">
+              <div class="md:col-4">
+                <p class="rotulo">nav-pills-vertical</p>
+                <ul class="nav nav-pills nav-pills-vertical">
+                  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Perfil</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Seguridad</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Facturación</a></li>
+                </ul>
+              </div>
+              <div class="md:col-8">
+                <p class="rotulo">nav-fill (ancho según el texto)</p>
+                <ul class="nav nav-tabs nav-fill">
+                  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Hoy</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Esta semana completa</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Mes</a></li>
+                </ul>
+                <p class="rotulo">nav-justified (todos iguales)</p>
+                <ul class="nav nav-tabs nav-justified">
+                  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Hoy</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Esta semana completa</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Mes</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Un <code>nav-tabs</code> no es automáticamente “pestañas”.</strong> Si cada pestaña es un <em>enlace a otra página</em> (como arriba), es navegación normal: usa <code>&lt;a href&gt;</code> y <code>aria-current="page"</code>, y <strong>no</strong> pongas <code>role="tab"</code>. Los roles de pestaña son solo para paneles que se cambian sin recargar (lo vemos en la sección 9). Y si la lista es la navegación principal, envuélvela en <code>&lt;nav&gt;</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="nav-overflow">
+          <h2 class="fs-3xl fw-bold">8. NavOverflow: el menú “Más” automático</h2>
+          <p>Problema real: tienes 8 secciones y en pantallas medianas no caben. Opciones malas: que salten a una segunda línea (feo) o que se salgan (peor). La opción buena, que usan YouTube o GitHub: <strong>los enlaces que no caben se meten en un menú “Más ⋯”</strong>.</p>
+          <p>Bootstrap 6 trae un componente JS nuevo que lo hace solo: <code>NavOverflow</code>. Envuelves tu <code>.nav</code> en un <code>&lt;div class="nav-overflow" data-bs-toggle="nav-overflow"&gt;</code> y listo. El JS mide el hueco disponible, esconde los enlaces que sobran y crea el botón con su menú. Si el espacio cambia, recalcula.</p>
+          <p><strong>Mueve el deslizador</strong> para cambiar el ancho de la caja y mira cómo los enlaces entran y salen del menú:</p>
+          <div class="demo resultado" data-abierto>
+            <template class="fuente">
+              <div class="nav-overflow" data-bs-toggle="nav-overflow" data-bs-more-text="Más">
+                <ul class="nav nav-underline">
+                  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Inicio</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Noticias</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Deportes</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Cultura</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Tecnología</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Viajes</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Opinión</a></li>
+                </ul>
+              </div>
+            </template>
+            <label for="anchoOverflow" class="fs-sm fg-2">Ancho de la caja: <strong id="anchoOverflowValor">100</strong> %</label>
+            <input type="range" id="anchoOverflow" class="w-100 mb-4" min="30" max="100" value="100">
+            <div id="cajaOverflow" class="border rounded-5 p-2">
+              <div class="nav-overflow" data-bs-toggle="nav-overflow" data-bs-more-text="Más">
+                <ul class="nav nav-underline">
+                  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Inicio</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Noticias</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Deportes</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Cultura</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Tecnología</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Viajes</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Opinión</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Opciones útiles (como atributos <code>data-bs-*</code> en el envoltorio, o en JS):</p>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>Atributo</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>data-bs-more-text="Más"</code></td><td>Texto del botón (por defecto “More”). Con <code>false</code> queda solo el icono ⋯.</td></tr>
+                <tr><td><code>data-bs-collapse-below="md"</code></td><td>Por debajo de ese ancho, mete <strong>todos</strong> los enlaces en el menú.</td></tr>
+                <tr><td><code>data-bs-threshold="3"</code></td><td>Mínimo de enlaces que deben quedar siempre visibles.</td></tr>
+                <tr><td><code>data-bs-menu-strategy="fixed"</code></td><td>Úsalo si un padre con <code>overflow</code> recorta el menú desplegable.</td></tr>
+                <tr><td>clase <code>nav-overflow-keep</code> en un <code>.nav-item</code></td><td>Ese enlace nunca se esconde (p. ej. “Inicio”).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-info">
+            <p>💡 Igual que la navbar, NavOverflow mide <strong>su contenedor</strong>, no la ventana. Funciona con <code>nav-tabs</code>, <code>nav-pills</code>, <code>nav-underline</code> y dentro de una <code>navbar</code>. Los enlaces activos y deshabilitados conservan su estado dentro del menú “Más”. Ojo: ponlo en el <strong>envoltorio</strong>, no en la <code>&lt;ul&gt;</code> (si mides la lista mientras la encoges, el cálculo se vuelve loco).</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="tabs">
+          <h2 class="fs-3xl fw-bold">9. Pestañas de verdad: el plugin Tab</h2>
+          <p>Ahora sí: pestañas que <strong>cambian un panel sin recargar la página</strong>, como en una ficha de producto (Descripción / Opiniones / Envío). Se necesitan dos bloques:</p>
+          <ol>
+            <li>La <strong>lista de pestañas</strong>: botones con <code>data-bs-toggle="tab"</code> y <code>data-bs-target="#panel"</code>.</li>
+            <li>El <strong>contenedor de paneles</strong> <code>.tab-content</code>, con un <code>.tab-pane</code> por pestaña. El activo lleva <code>show active</code>.</li>
+          </ol>
+          <div class="demo resultado" data-abierto>
+            <ul class="nav nav-tabs" id="fichaTabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tabDesc" data-bs-toggle="tab" data-bs-target="#panelDesc" type="button" role="tab" aria-controls="panelDesc" aria-selected="true">Descripción</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tabOpi" data-bs-toggle="tab" data-bs-target="#panelOpi" type="button" role="tab" aria-controls="panelOpi" aria-selected="false">Opiniones (12)</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tabEnvio" data-bs-toggle="tab" data-bs-target="#panelEnvio" type="button" role="tab" aria-controls="panelEnvio" aria-selected="false">Envío</button>
+              </li>
+            </ul>
+            <div class="tab-content p-4 border border-top-0 rounded-bottom-5">
+              <div class="tab-pane show active" id="panelDesc" role="tabpanel" aria-labelledby="tabDesc" tabindex="0">
+                <p class="mb-0">Zapatillas de trail con suela de agarre extra. Pesan solo 280 g. 👟</p>
+              </div>
+              <div class="tab-pane" id="panelOpi" role="tabpanel" aria-labelledby="tabOpi" tabindex="0">
+                <p class="mb-0">⭐⭐⭐⭐⭐ “Las mejores que he tenido” — Marta</p>
+              </div>
+              <div class="tab-pane" id="panelEnvio" role="tabpanel" aria-labelledby="tabEnvio" tabindex="0">
+                <p class="mb-0">Gratis a partir de 50 €. Llega en 24–48 h. 🚚</p>
+              </div>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">♿ Los roles ARIA, explicados</h3>
+          <p>Visualmente basta con las clases, pero un lector de pantalla necesita saber que esto es un <strong>widget de pestañas</strong> y no una lista de enlaces. Para eso están los roles:</p>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>Dónde</th><th>Atributo</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>&lt;ul&gt;</code> contenedor</td><td><code>role="tablist"</code></td><td>“Esto es un grupo de pestañas.”</td></tr>
+                <tr><td><code>&lt;li&gt;</code></td><td><code>role="presentation"</code></td><td>Quita el significado de “elemento de lista” (aquí molestaría).</td></tr>
+                <tr><td>Cada botón</td><td><code>role="tab"</code>, <code>aria-selected</code>, <code>aria-controls</code></td><td>“Pestaña 2 de 3, seleccionada, controla el panel X.”</td></tr>
+                <tr><td>Cada panel</td><td><code>role="tabpanel"</code>, <code>aria-labelledby</code>, <code>tabindex="0"</code></td><td>Se nombra con su pestaña y se puede enfocar con Tab.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Y el JS de Bootstrap añade el <strong>teclado</strong>: con el foco en una pestaña, usa <kbd>←</kbd> <kbd>→</kbd> (o <kbd>↑</kbd> <kbd>↓</kbd>) para moverte entre pestañas, <kbd>Inicio</kbd>/<kbd>Fin</kbd> para ir a la primera o la última. Las pestañas inactivas reciben <code>tabindex="-1"</code>: la tecla <kbd>Tab</kbd> salta directamente al panel, sin recorrer todas las pestañas. ¡Pruébalo arriba!</p>
+          <div class="nota theme-info">
+            <p>💡 Si se te olvidan algunos roles, el plugin pone <code>role="tablist"</code>, <code>role="tab"</code>, <code>role="presentation"</code> y <code>role="tabpanel"</code> que falten al inicializarse… pero <strong>no</strong> añade el <code>tabindex="0"</code> de los paneles. Mejor escribirlo todo tú: así el HTML es correcto incluso antes de que cargue el JS.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Variante vertical con píldoras</h3>
+          <p>Para pantallas de ajustes: píldoras verticales a la izquierda y panel a la derecha. Añade <code>aria-orientation="vertical"</code> a la lista.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-column md:flex-row align-items-start gap-4">
+              <div class="nav nav-pills nav-pills-vertical flex-shrink-0" role="tablist" aria-orientation="vertical">
+                <button class="nav-link active" id="vtabCuenta" data-bs-toggle="tab" data-bs-target="#vpanelCuenta" type="button" role="tab" aria-controls="vpanelCuenta" aria-selected="true">👤 Cuenta</button>
+                <button class="nav-link" id="vtabAvisos" data-bs-toggle="tab" data-bs-target="#vpanelAvisos" type="button" role="tab" aria-controls="vpanelAvisos" aria-selected="false">🔔 Avisos</button>
+                <button class="nav-link" id="vtabPriv" data-bs-toggle="tab" data-bs-target="#vpanelPriv" type="button" role="tab" aria-controls="vpanelPriv" aria-selected="false">🔒 Privacidad</button>
+              </div>
+              <div class="tab-content flex-grow-1">
+                <div class="tab-pane show active" id="vpanelCuenta" role="tabpanel" aria-labelledby="vtabCuenta" tabindex="0">Nombre, email y foto de perfil.</div>
+                <div class="tab-pane" id="vpanelAvisos" role="tabpanel" aria-labelledby="vtabAvisos" tabindex="0">Elige qué notificaciones recibir.</div>
+                <div class="tab-pane" id="vpanelPriv" role="tabpanel" aria-labelledby="vtabPriv" tabindex="0">Quién puede ver tu actividad.</div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Cuándo NO usar pestañas:</strong> si el usuario necesita comparar el contenido de dos pestañas a la vez, o si el contenido es largo y lo leerá entero (mejor una página con secciones). Y no metas menús desplegables dentro de pestañas dinámicas: el plugin no lo soporta. Truco extra: <code>tab-pane-instant</code> quita el fundido al cambiar de panel; <code>data-bs-hash</code> en un panel lo abre si la URL termina en <code>#su-id</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="breadcrumb">
+          <h2 class="fs-3xl fw-bold">10. Migas de pan (breadcrumb)</h2>
+          <p>Como las migas de Hansel y Gretel: muestran el <strong>camino</strong> desde la portada hasta donde estás (“Inicio › Tienda › Zapatillas”). Imprescindibles en webs con muchos niveles (tiendas, documentación) y muy útiles para Google, que las muestra en los resultados.</p>
+          <p>En v6 el separador es un elemento propio, <code>.breadcrumb-divider</code>, entre cada miga. Si lo dejas vacío dibuja un “›” por defecto; si escribes algo dentro, usa eso.</p>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Migas de pan">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Inicio</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Tienda</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item" aria-current="page"><a class="breadcrumb-link active" href="#">Zapatillas</a></li>
+              </ol>
+            </nav>
+            <nav aria-label="Migas de pan con barra">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Docs</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true">/</li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Componentes</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true">/</li>
+                <li class="breadcrumb-item" aria-current="page"><a class="breadcrumb-link active" href="#">Navbar</a></li>
+              </ol>
+            </nav>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>♿ ¿Por qué <code>&lt;ol&gt;</code> y no <code>&lt;ul&gt;</code>? Porque el <strong>orden importa</strong>: es un camino. El <code>&lt;nav aria-label&gt;</code> le da nombre al bloque (“navegación: Migas de pan”), y <code>aria-current="page"</code> marca la última. Pon <code>aria-hidden="true"</code> en cada separador para que el lector de pantalla no lea “Inicio, barra, Tienda…”.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ Las migas muestran la <strong>jerarquía</strong> de la web, no el historial del usuario (para eso está el botón Atrás del navegador). Y no las pongas en una web de 3 páginas: ahí sobran.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="paginacion">
+          <h2 class="fs-3xl fw-bold">11. Paginación</h2>
+          <p>Cuando tienes 480 productos no los cargas todos de golpe: los repartes en páginas de 20. La paginación es el “Anterior 1 2 3 … Siguiente” de abajo. Estructura: <code>&lt;nav&gt;</code> &gt; <code>ul.pagination</code> &gt; <code>li.page-item</code> &gt; <code>a.page-link</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Páginas de resultados">
+              <ul class="pagination">
+                <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+                <li class="page-item active"><a class="page-link" href="#" aria-current="page">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+                <li class="page-item"><a class="page-link" href="#">24</a></li>
+                <li class="page-item"><a class="page-link" href="#">Siguiente</a></li>
+              </ul>
+            </nav>
+          </div>
+          <ul class="mt-5">
+            <li><strong>Estado activo</strong>: <code>active</code> en el <code>li</code> + <code>aria-current="page"</code> en el enlace.</li>
+            <li><strong>Deshabilitado</strong> (estás en la página 1, no hay “Anterior”): <code>disabled</code> en el <code>li</code> y usa un <code>&lt;span&gt;</code> en vez de <code>&lt;a&gt;</code>, así no se puede pulsar ni enfocar con el teclado.</li>
+            <li>Los “…” también son un <code>span</code> deshabilitado: es decoración, no un destino.</li>
+          </ul>
+          <h3 class="fs-xl fw-bold mt-8">Tamaños, iconos, alineación y color</h3>
+          <div class="demo resultado vstack gap-3" data-abierto>
+            <nav aria-label="Paginación pequeña">
+              <ul class="pagination pagination-sm">
+                <li class="page-item active"><a class="page-link" href="#" aria-current="page">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+              </ul>
+            </nav>
+            <nav aria-label="Paginación grande centrada">
+              <ul class="pagination pagination-lg justify-content-center">
+                <li class="page-item"><a class="page-link" href="#" aria-label="Anterior"><span aria-hidden="true">&laquo;</span></a></li>
+                <li class="page-item"><a class="page-link" href="#">1</a></li>
+                <li class="page-item active"><a class="page-link" href="#" aria-current="page">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item"><a class="page-link" href="#" aria-label="Siguiente"><span aria-hidden="true">&raquo;</span></a></li>
+              </ul>
+            </nav>
+            <nav aria-label="Paginación verde a la derecha">
+              <ul class="pagination theme-success justify-content-end">
+                <li class="page-item"><a class="page-link" href="#">1</a></li>
+                <li class="page-item active"><a class="page-link" href="#" aria-current="page">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+              </ul>
+            </nav>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Si usas solo flechas (« »), el lector de pantalla diría “comillas angulares”. Por eso: <code>aria-label="Anterior"</code> en el enlace y <code>aria-hidden="true"</code> en el símbolo. Y como siempre son varios <code>&lt;nav&gt;</code> en la página, dale a cada uno un <code>aria-label</code> distinto.</p>
+          </div>
+          <div class="nota theme-info mt-4">
+            <p>🤔 <strong>¿Paginación o scroll infinito?</strong> Paginación cuando el usuario busca algo concreto y quiere volver a “la página 3” (tiendas, buscadores, tablas de datos). Scroll infinito para “picotear” sin objetivo (redes sociales). Bootstrap solo pinta los botones: la lógica de cargar la página 2 la hace tu servidor o tu JS.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="stepper">
+          <h2 class="fs-3xl fw-bold">12. Stepper: los pasos de un proceso</h2>
+          <p>El stepper (nuevo en v6) muestra en qué paso de un proceso estás: “Carrito → Envío → Pago → ¡Listo!”. Reduce la ansiedad del usuario: sabe cuánto le falta. Es una <code>&lt;ol&gt;</code> (orden importa) con <code>.stepper-item</code>; los pasos hechos llevan <code>active</code>. Los números y la línea que los une los dibuja el CSS solo.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-6">
+              <div class="md:col-4">
+                <p class="rotulo">Vertical (por defecto)</p>
+                <ol class="stepper">
+                  <li class="stepper-item active">Carrito</li>
+                  <li class="stepper-item active" aria-current="step">Envío</li>
+                  <li class="stepper-item">Pago</li>
+                  <li class="stepper-item">¡Listo!</li>
+                </ol>
+              </div>
+              <div class="md:col-8">
+                <p class="rotulo">stepper-horizontal + temas</p>
+                <ol class="stepper stepper-horizontal w-100">
+                  <li class="stepper-item active theme-success">Carrito</li>
+                  <li class="stepper-item active theme-success">Envío</li>
+                  <li class="stepper-item active theme-warning" aria-current="step">Pago</li>
+                  <li class="stepper-item">¡Listo!</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5"><strong>Responsive:</strong> vertical en móvil y horizontal cuando haya sitio. <code>md:stepper-horizontal</code> también usa container queries, así que necesita un padre que sea “contenedor”: la utilidad <code>contains-inline</code>. Y si hay muchos pasos, <code>stepper-overflow</code> permite deslizarlos en horizontal:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="contains-inline">
+              <ol class="stepper md:stepper-horizontal w-100">
+                <li class="stepper-item active">Cuenta</li>
+                <li class="stepper-item active" aria-current="step">Perfil</li>
+                <li class="stepper-item">Plan</li>
+              </ol>
+            </div>
+            <div class="stepper-overflow mt-6">
+              <ol class="stepper stepper-horizontal">
+                <li class="stepper-item active">Crear cuenta</li>
+                <li class="stepper-item active">Verificar email</li>
+                <li class="stepper-item">Completar perfil</li>
+                <li class="stepper-item">Añadir forma de pago</li>
+                <li class="stepper-item">Revisar y confirmar</li>
+                <li class="stepper-item">Terminar</li>
+              </ol>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>♿ La documentación no lo pone, pero es buena práctica: <code>aria-current="step"</code> en el paso actual para que el lector de pantalla diga “paso actual”. Si los pasos son clicables, usa <code>&lt;a&gt;</code> (a otra página) o <code>&lt;button&gt;</code> (dentro de la misma).</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="list-group">
+          <h2 class="fs-3xl fw-bold">13. List group como menú</h2>
+          <p>Un <code>list-group</code> es una lista “en cajitas”. Con <code>list-group-item-action</code> cada fila reacciona al ratón (fondo al pasar por encima), así que es perfecto para <strong>menús laterales</strong>, bandejas de entrada o listas de ajustes.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="list-group" style="max-width: 22rem">
+              <a href="#" class="list-group-item list-group-item-action active d-flex justify-content-between align-items-center" aria-current="true">📥 Recibidos <span class="badge theme-secondary">14</span></a>
+              <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">⭐ Destacados <span class="badge badge-subtle theme-warning">3</span></a>
+              <a href="#" class="list-group-item list-group-item-action">📤 Enviados</a>
+              <a href="#" class="list-group-item list-group-item-action theme-danger">🗑️ Papelera</a>
+              <a class="list-group-item list-group-item-action disabled" aria-disabled="true">📦 Archivo (vacío)</a>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Más variantes</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-6">
+              <div class="md:col-6">
+                <p class="rotulo">list-group-numbered (con &lt;ol&gt;)</p>
+                <ol class="list-group list-group-numbered">
+                  <li class="list-group-item">Precalienta el horno</li>
+                  <li class="list-group-item">Mezcla los ingredientes</li>
+                  <li class="list-group-item">Hornea 25 minutos</li>
+                </ol>
+              </div>
+              <div class="md:col-6">
+                <p class="rotulo">list-group-flush (sin bordes exteriores)</p>
+                <div class="card">
+                  <div class="card-header fw-bold">Últimos pedidos</div>
+                  <ul class="list-group list-group-flush">
+                    <li class="list-group-item">#1042 · 39,90 €</li>
+                    <li class="list-group-item">#1041 · 12,50 €</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-12">
+                <p class="rotulo">list-group-horizontal</p>
+                <ul class="list-group list-group-horizontal">
+                  <li class="list-group-item">Día</li>
+                  <li class="list-group-item active" aria-current="true">Semana</li>
+                  <li class="list-group-item">Mes</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Si las filas son clicables, que sean <code>&lt;a&gt;</code> o <code>&lt;button&gt;</code> con <code>list-group-item-action</code>. Un <code>&lt;li&gt;</code> con un <code>onclick</code> parece clicable pero el teclado no puede llegar a él. Y <code>md:list-group-horizontal</code> (horizontal solo cuando hay sitio) usa container queries: necesita un padre con <code>contains-inline</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="scrollspy">
+          <h2 class="fs-3xl fw-bold">14. ScrollSpy: el índice que te sigue</h2>
+          <p>¿Has visto documentaciones donde, al bajar, el índice lateral va resaltando la sección que estás leyendo? Eso es <strong>ScrollSpy</strong> (“espía del scroll”). Vigila qué sección está en pantalla y le pone <code>active</code> al enlace correspondiente del índice.</p>
+          <p>Necesita tres cosas:</p>
+          <ol>
+            <li>Un <strong>índice</strong> (<code>.nav</code> o <code>.list-group</code>) con enlaces a <code>#id</code> de las secciones, y un <code>id</code> propio.</li>
+            <li>Una <strong>zona con scroll</strong> (el <code>&lt;body&gt;</code> o una caja con altura fija y <code>overflow-y: auto</code>) con <code>data-bs-spy="scroll"</code> y <code>data-bs-target="#id-del-índice"</code>.</li>
+            <li>Que <strong>cada enlace apunte a un <code>id</code> que exista</strong> dentro de esa zona.</li>
+          </ol>
+          <p>Haz scroll dentro de la caja de la derecha (o pulsa en el índice):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="sm:col-4">
+                <nav id="indiceSpy" class="nav nav-pills nav-pills-vertical" aria-label="Índice del artículo">
+                  <a class="nav-link" href="#spyIngredientes">Ingredientes</a>
+                  <a class="nav-link" href="#spyMasa">La masa</a>
+                  <a class="nav-link" href="#spySalsa">La salsa</a>
+                  <a class="nav-link" href="#spyHorno">Al horno</a>
+                </nav>
+              </div>
+              <div class="sm:col-8">
+                <div class="caja-scroll p-4" data-bs-spy="scroll" data-bs-target="#indiceSpy" data-bs-smooth-scroll="true" tabindex="0">
+                  <h4 id="spyIngredientes">🧂 Ingredientes</h4>
+                  <p>500 g de harina, 300 ml de agua templada, 10 g de sal, 3 g de levadura y un chorrito de aceite de oliva. Nada más: la buena pizza es sencilla.</p>
+                  <p>Usa harina de fuerza si la encuentras; la masa quedará más elástica.</p>
+                  <h4 id="spyMasa">👐 La masa</h4>
+                  <p>Mezcla, amasa 10 minutos hasta que esté lisa y deja reposar tapada al menos 2 horas (o toda la noche en la nevera).</p>
+                  <p>Divide en bolas de 250 g y estira con las manos, nunca con rodillo: el rodillo aplasta las burbujas.</p>
+                  <h4 id="spySalsa">🍅 La salsa</h4>
+                  <p>Tomate triturado, sal, orégano y albahaca. Sin cocinar: se hará en el horno. Menos es más.</p>
+                  <p>Extiende una capa fina dejando el borde libre.</p>
+                  <h4 id="spyHorno">🔥 Al horno</h4>
+                  <p>Horno al máximo (250 °C o más) con la bandeja dentro desde el principio. 8–10 minutos. Mozzarella al final para que no se queme.</p>
+                  <p>¡Buen provecho! 🍕</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table table-sm">
+              <thead><tr><th>Opción</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>data-bs-smooth-scroll="true"</code></td><td>Al pulsar el índice, desliza suave en vez de saltar.</td></tr>
+                <tr><td><code>data-bs-top-margin="96px"</code></td><td>Dónde está la “línea de activación” (por defecto el 12 % superior). Súbela si tienes una navbar pegajosa encima.</td></tr>
+                <tr><td><code>data-bs-root-margin</code>, <code>data-bs-threshold</code></td><td>Ajustes avanzados del <code>IntersectionObserver</code> que usa por dentro.</td></tr>
+                <tr><td>evento <code>activate.bs.scrollspy</code></td><td>Se dispara cada vez que cambia la sección activa (para hacer cosas con JS).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Errores típicos:</strong> (1) la caja no tiene altura fija → no hay scroll interno → no espía nada; (2) un enlace apunta a <code>#masa</code> pero el título tiene <code>id="la-masa"</code> → ese enlace se ignora; (3) añades secciones con JS y el índice no se entera → llama a <code>ScrollSpy.getInstance(caja).refresh()</code>; (4) la caja estaba oculta (p. ej. en una pestaña) al cargar → también necesita <code>refresh()</code>.</p>
+          </div>
+          <div class="nota theme-info mt-4">
+            <p>♿ El <code>tabindex="0"</code> en la caja permite que quien usa teclado pueda enfocarla y hacer scroll con las flechas. Para espiar la página entera: <code>&lt;body data-bs-spy="scroll" data-bs-target="#indice"&gt;</code> (sin altura ni overflow).</p>
+          </div>
+        </section>
+
+        <h2 class="fs-4xl fw-bold mb-0 border-bottom pb-3">📦 Parte B · Contenido</h2>
+
+        <!-- ============ 15 ============ -->
+        <section id="reboot">
+          <h2 class="fs-3xl fw-bold">15. Reboot: el “borrón y cuenta nueva”</h2>
+          <p>Cada navegador trae sus propios estilos por defecto: Chrome pone unos márgenes a los títulos, Safari otros a los botones, Firefox otro tamaño a <code>&lt;code&gt;</code>… Si construyes encima de eso, tu web se ve distinta en cada navegador. <strong>Reboot</strong> es la primera capa de Bootstrap (<code>@layer reboot</code>) y hace de “alisar la pared antes de pintar”: unifica esos estilos para que todos partan del mismo sitio.</p>
+          <p>No tienes que hacer nada: se aplica solo a las <strong>etiquetas</strong> (no a clases) al cargar Bootstrap. Pero conviene saber qué cambia, porque explica muchos “¿por qué esto se ve así?”:</p>
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead><tr><th>Qué normaliza</th><th>Cómo</th><th>Por qué</th></tr></thead>
+              <tbody>
+                <tr><td>Tamaño de las cajas</td><td><code>box-sizing: border-box</code> en <em>todo</em></td><td>Un <code>width: 300px</code> mide 300 px incluyendo padding y borde. Sin esto, el padding “engorda” la caja y los cálculos fallan.</td></tr>
+                <tr><td>Márgenes de títulos, párrafos y listas</td><td>Sin <code>margin-top</code>, solo <code>margin-bottom</code></td><td>Los márgenes verticales se “colapsan” y dan sorpresas. Un único sentido (hacia abajo) es más predecible.</td></tr>
+                <tr><td><code>&lt;body&gt;</code></td><td>Sin margen, fuente, tamaño, interlineado y colores del tema</td><td>Los formularios heredan la tipografía y el modo oscuro funciona en toda la página.</td></tr>
+                <tr><td>Enlaces</td><td>Color del tema; los <code>&lt;a&gt;</code> sin <code>href</code> ni clase heredan el color</td><td>Un “enlace” sin destino no debe parecer clicable.</td></tr>
+                <tr><td><code>&lt;code&gt;</code>, <code>&lt;kbd&gt;</code>, <code>&lt;pre&gt;</code></td><td>Fuente monoespaciada y tamaño 0,875 em</td><td>El código se distingue del texto sin verse gigante.</td></tr>
+                <tr><td>Tablas</td><td><code>border-collapse</code>, <code>&lt;caption&gt;</code> abajo y en gris, <code>th</code> alineado como el texto</td><td>Base limpia; el estilo bonito lo pone la clase <code>.table</code>.</td></tr>
+                <tr><td>Formularios y botones</td><td>Heredan la fuente, <code>label</code> en bloque en línea, <code>cursor: pointer</code> en botones</td><td>Los controles nativos no usan la fuente de la página por defecto (¡nadie lo sabe hasta que lo ve!).</td></tr>
+                <tr><td><code>[hidden]</code></td><td><code>display: none !important</code></td><td>Que un <code>display: flex</code> de otra regla no “resucite” algo oculto.</td></tr>
+                <tr><td>Imágenes y SVG</td><td><code>vertical-align: middle</code></td><td>Quita el hueco fantasma de unos píxeles bajo las imágenes.</td></tr>
+                <tr><td>Color de acento</td><td><code>accent-color</code> = color primario</td><td>Casillas, radios y deslizadores nativos salen ya con tu color de marca.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-info">
+            <p>💡 Por esto un <code>&lt;h2&gt;</code> “a pelo” ya se ve bien con Bootstrap, y por esto las listas, citas y tablas de las próximas secciones parten de una base tan limpia. Si alguna vez quieres anular algo de Reboot, cualquier CSS tuyo (sin capa) gana, porque Reboot está en la capa de menor prioridad.</p>
+          </div>
+        </section>
+
+        <!-- ============ 16 ============ -->
+        <section id="tablas">
+          <h2 class="fs-3xl fw-bold">16. Tablas: lo básico (y cuándo NO usarlas)</h2>
+          <p>Una tabla HTML “a pelo” se ve apretada y sin líneas. Con la clase <code>.table</code> obtienes espaciado, separadores y colores del tema. Ya está.</p>
+          <div class="demo resultado" data-abierto>
+            <table class="table">
+              <caption>Clasificación de la liga (jornada 12)</caption>
+              <thead>
+                <tr><th scope="col">#</th><th scope="col">Equipo</th><th scope="col">PJ</th><th scope="col">Puntos</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">1</th><td>Leones</td><td>12</td><td>30</td></tr>
+                <tr><th scope="row">2</th><td>Halcones</td><td>12</td><td>27</td></tr>
+                <tr><th scope="row">3</th><td>Tiburones</td><td>12</td><td>22</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-5">Las piezas y por qué importan:</p>
+          <ul>
+            <li><code>&lt;thead&gt;</code> / <code>&lt;tbody&gt;</code> / <code>&lt;tfoot&gt;</code>: separan cabecera, datos y totales. Bootstrap alinea la cabecera abajo y los datos arriba.</li>
+            <li><code>&lt;th scope="col"&gt;</code>: cabecera de columna. <code>&lt;th scope="row"&gt;</code>: cabecera de fila. Con <code>scope</code>, un lector de pantalla puede decir “Equipo: Halcones, Puntos: 27” en vez de leer números sueltos.</li>
+            <li><code>&lt;caption&gt;</code>: el título de la tabla. Sale debajo (en gris); con <code>caption-top</code> en la tabla, arriba.</li>
+          </ul>
+          <div class="row g-4 mt-2">
+            <div class="md:col-6"><div class="card h-100 border-success"><div class="card-body">
+              <strong class="fs-lg">✅ Usa una tabla cuando…</strong>
+              <p class="mb-0">Los datos tienen <strong>filas y columnas con significado</strong>: horarios, precios comparados, pedidos, resultados deportivos, especificaciones. Si tiene sentido leerla “en cruz” (fila × columna), es una tabla.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100 border-danger"><div class="card-body">
+              <strong class="fs-lg">❌ No uses una tabla para…</strong>
+              <p class="mb-0"><strong>Maquetar</strong> (poner cosas en columnas). Eso era 1999. Para maquetar está el grid y flexbox. Las tablas de maquetación son un infierno en móvil y confunden a los lectores de pantalla. Para una lista de tarjetas, usa tarjetas.</p>
+            </div></div></div>
+          </div>
+        </section>
+
+        <!-- ============ 17 ============ -->
+        <section id="tablas-variantes">
+          <h2 class="fs-3xl fw-bold">17. Variantes de tabla</h2>
+          <p>Todas se añaden a la etiqueta <code>&lt;table&gt;</code> junto a <code>table</code>, y se pueden combinar:</p>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>Clase</th><th>Efecto</th><th>Úsala cuando…</th></tr></thead>
+              <tbody>
+                <tr><td><code>table-striped</code></td><td>Filas alternas sombreadas (cebra)</td><td>Hay muchas columnas y el ojo se pierde al seguir una fila.</td></tr>
+                <tr><td><code>table-striped-columns</code></td><td>Columnas alternas sombreadas</td><td>Se compara en vertical (p. ej. planes de precios).</td></tr>
+                <tr><td><code>table-hover</code></td><td>La fila bajo el ratón se resalta</td><td>Las filas son clicables o se revisan una a una.</td></tr>
+                <tr><td><code>table-active</code> (en <code>tr</code> o <code>td</code>)</td><td>Marca una fila/celda como seleccionada</td><td>Resaltar “tu pedido” o “el plan actual”.</td></tr>
+                <tr><td><code>table-bordered</code></td><td>Bordes en todas las celdas</td><td>Datos densos tipo hoja de cálculo.</td></tr>
+                <tr><td><code>table-borderless</code></td><td>Sin bordes</td><td>Tablas pequeñas e “informales” (resúmenes).</td></tr>
+                <tr><td><code>table-sm</code></td><td>Padding a la mitad</td><td>Mucha información en poco espacio (paneles de administración).</td></tr>
+                <tr><td><code>table-group-divider</code> (en <code>tbody</code>/<code>tfoot</code>)</td><td>Separador más grueso entre grupos</td><td>Separar cabecera de datos, o datos de totales.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="demo resultado" data-abierto>
+            <table class="table table-striped table-hover table-sm">
+              <thead>
+                <tr><th scope="col">Producto</th><th scope="col">Uds.</th><th scope="col">Precio</th></tr>
+              </thead>
+              <tbody class="table-group-divider">
+                <tr><td>Café en grano 1 kg</td><td>2</td><td>27,80 €</td></tr>
+                <tr class="table-active"><td>Taza de cerámica</td><td>4</td><td>23,60 €</td></tr>
+                <tr><td>Molinillo manual</td><td>1</td><td>34,90 €</td></tr>
+              </tbody>
+              <tfoot class="table-group-divider">
+                <tr><th scope="row" colspan="2">Total</th><th>86,30 €</th></tr>
+              </tfoot>
+            </table>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 Alineación vertical: las celdas se alinean arriba. Si una celda tiene un avatar o un botón y el texto queda “colgando”, añade <code>align-middle</code> a la tabla (o a una fila/celda). Y para que los números se alineen como en una calculadora, <code>font-tabular-nums</code> + <code>text-end</code> en la columna.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ Las variantes <strong>no se heredan</strong> a tablas anidadas: si metes una tabla dentro de una celda, necesita su propia clase <code>table</code>. Y no abuses: rayas + hover + bordes + compacta a la vez suele ser demasiado ruido. Elige lo que ayude a leer.</p>
+          </div>
+        </section>
+
+        <!-- ============ 18 ============ -->
+        <section id="tablas-color">
+          <h2 class="fs-3xl fw-bold">18. Tablas de colores (con temas)</h2>
+          <p>Adiós a <code>table-primary</code>, <code>table-danger</code>… de v5. En v6 se usa el sistema de temas que ya conoces: añade <code>theme-*</code> a la <strong>tabla</strong>, a una <strong>fila</strong> o a una <strong>celda</strong>. El fondo sale en la versión suave del color y el texto en su versión legible.</p>
+          <div class="demo resultado" data-abierto>
+            <table class="table">
+              <thead><tr><th scope="col">Pedido</th><th scope="col">Estado</th></tr></thead>
+              <tbody>
+                <tr class="theme-success"><td>#2001</td><td>Entregado</td></tr>
+                <tr class="theme-warning"><td>#2002</td><td>En reparto</td></tr>
+                <tr class="theme-danger"><td>#2003</td><td>Devuelto</td></tr>
+                <tr><td>#2004</td><td class="theme-info">Pendiente de pago</td></tr>
+              </tbody>
+            </table>
+            <table class="table theme-primary table-striped mb-0">
+              <thead><tr><th scope="col">Toda la tabla</th><th scope="col">theme-primary + table-striped</th></tr></thead>
+              <tbody>
+                <tr><td>Fila 1</td><td>Las rayas usan el mismo color</td></tr>
+                <tr><td>Fila 2</td><td>…más claro o más oscuro</td></tr>
+                <tr><td>Fila 3</td><td>y funciona en modo oscuro 🌓</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>El color no puede ser la única pista.</strong> Una persona daltónica no distingue el verde del rojo. Por eso la columna “Estado” tiene texto (“Entregado”), no solo color. Lo mismo si usas iconos: que acompañen a la palabra, no que la sustituyan.</p>
+          </div>
+        </section>
+
+        <!-- ============ 19 ============ -->
+        <section id="tablas-responsive">
+          <h2 class="fs-3xl fw-bold">19. Tablas en móvil: scroll, apiladas, tarjeta y cabecera fija</h2>
+          <p>Las tablas anchas son el gran enemigo del móvil: o se salen de la pantalla, o aprietan el texto hasta hacerlo ilegible. Bootstrap te da varias salidas.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">a) Scroll horizontal: <code>table-responsive</code></h3>
+          <p>Envuelve la tabla en un <code>&lt;div class="table-responsive"&gt;</code>. Si la tabla no cabe, aparece un scroll horizontal <strong>solo en esa caja</strong> (no en toda la página). Variantes: <code>md:table-responsive</code> = “scroll solo por debajo de <code>md</code>”. Desliza esta tabla hacia los lados:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="table-responsive">
+              <table class="table text-nowrap">
+                <thead><tr><th scope="col">Ciudad</th><th scope="col">Ene</th><th scope="col">Feb</th><th scope="col">Mar</th><th scope="col">Abr</th><th scope="col">May</th><th scope="col">Jun</th><th scope="col">Jul</th><th scope="col">Ago</th><th scope="col">Sep</th><th scope="col">Oct</th><th scope="col">Nov</th><th scope="col">Dic</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Sevilla</th><td>11 °C</td><td>13 °C</td><td>16 °C</td><td>18 °C</td><td>22 °C</td><td>26 °C</td><td>29 °C</td><td>29 °C</td><td>25 °C</td><td>20 °C</td><td>15 °C</td><td>12 °C</td></tr>
+                  <tr><th scope="row">Bilbao</th><td>9 °C</td><td>9 °C</td><td>11 °C</td><td>12 °C</td><td>15 °C</td><td>18 °C</td><td>20 °C</td><td>21 °C</td><td>19 °C</td><td>16 °C</td><td>12 °C</td><td>10 °C</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">b) Tabla apilada: <code>table-stacked</code> (nuevo en v6)</h3>
+          <p>En vez de hacer scroll, cada fila se convierte en una mini-ficha: la primera celda en negrita como título y el resto como pares “etiqueta: valor”. Las etiquetas salen del atributo <code>data-cell</code> de cada <code>&lt;td&gt;</code>. Con <code>md:table-stacked</code> se apila solo cuando la caja mide menos de <code>md</code>; <code>table-stacked</code> a secas, siempre. Necesita el envoltorio <code>table-responsive</code>, que hace de contenedor para la container query.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="table-responsive" style="max-width: 22rem">
+              <table class="table md:table-stacked">
+                <thead><tr><th scope="col">Plan</th><th scope="col">Precio</th><th scope="col">Usuarios</th></tr></thead>
+                <tbody>
+                  <tr><td data-cell="Plan">Básico</td><td data-cell="Precio">0 €/mes</td><td data-cell="Usuarios">1</td></tr>
+                  <tr><td data-cell="Plan">Pro</td><td data-cell="Precio">12 €/mes</td><td data-cell="Usuarios">5</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="fs-sm fg-3 mt-2">(Le he puesto <code>max-width: 22rem</code> para simular un móvil y que veas el apilado aunque estés en un ordenador.)</p>
+
+          <h3 class="fs-xl fw-bold mt-8">c) Tabla con aspecto de tarjeta: <code>table-card</code></h3>
+          <p>Bordes redondeados alrededor, recorta los fondos de las celdas y quita el borde de la última fila para que no se duplique. Combínalo con <code>table-responsive</code> en el mismo envoltorio.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="table-responsive table-card">
+              <table class="table table-hover">
+                <thead><tr><th scope="col">Archivo</th><th scope="col">Tamaño</th></tr></thead>
+                <tbody>
+                  <tr><td>📄 informe.pdf</td><td>2,4 MB</td></tr>
+                  <tr><td>🖼️ portada.png</td><td>860 KB</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">d) Truco: cabecera fija al hacer scroll</h3>
+          <p>Bootstrap 6 no trae una clase específica para esto, pero se consigue combinando piezas que sí existen: una caja con altura máxima y scroll, y <code>sticky-top</code> en el <code>&lt;thead&gt;</code>. Las celdas ya tienen fondo opaco, así que los datos pasan “por debajo” de la cabecera:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="table-responsive table-card position-relative z-0" style="max-height: 12rem">
+              <table class="table table-striped">
+                <thead class="sticky-top"><tr><th scope="col">Hora</th><th scope="col">Tren</th><th scope="col">Destino</th></tr></thead>
+                <tbody>
+                  <tr><td>08:05</td><td>AV 2101</td><td>Madrid</td></tr>
+                  <tr><td>08:40</td><td>MD 3320</td><td>Zaragoza</td></tr>
+                  <tr><td>09:15</td><td>AV 2105</td><td>Barcelona</td></tr>
+                  <tr><td>10:00</td><td>R 1405</td><td>Tarragona</td></tr>
+                  <tr><td>10:30</td><td>AV 2111</td><td>Valencia</td></tr>
+                  <tr><td>11:20</td><td>MD 3326</td><td>Lleida</td></tr>
+                  <tr><td>12:05</td><td>AV 2115</td><td>Sevilla</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 <code>position-relative z-0</code> en la caja es un detalle fino: crea un “contexto de apilamiento” para que la cabecera pegajosa no se dibuje por encima de la navbar de la página al hacer scroll. Si alguna vez un elemento <code>sticky</code> te tapa la barra superior, ya sabes la cura.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ ¿Cuál elijo? <strong>Scroll</strong> si los datos se comparan en columnas (horarios, hojas de cálculo). <strong>Apilada</strong> si cada fila es “una ficha” (pedidos, contactos). Y si tu tabla tiene 15 columnas en móvil… quizá el problema es que sobran columnas: escóndelas con <code>d-none md:d-table-cell</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: constructor de tablas</h2>
+          <p>Activa y desactiva opciones y mira cómo cambia la tabla. Debajo aparece el código exacto, listo para copiar.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-6">
+              <div class="sm:col-6 lg:col-4 vstack gap-2">
+                <strong class="fs-sm">Estilo</strong>
+                <div class="form-field"><input type="checkbox" id="labRayas" class="check" checked><label for="labRayas">table-striped</label></div>
+                <div class="form-field"><input type="checkbox" id="labRayasCol" class="check"><label for="labRayasCol">table-striped-columns</label></div>
+                <div class="form-field"><input type="checkbox" id="labHover" class="check" checked><label for="labHover">table-hover</label></div>
+              </div>
+              <div class="sm:col-6 lg:col-4 vstack gap-2">
+                <strong class="fs-sm">Bordes y tamaño</strong>
+                <div class="form-field"><input type="radio" id="labBordeNormal" name="labBorde" value="" class="radio" checked><label for="labBordeNormal">Bordes normales</label></div>
+                <div class="form-field"><input type="radio" id="labBordeTodos" name="labBorde" value="table-bordered" class="radio"><label for="labBordeTodos">table-bordered</label></div>
+                <div class="form-field"><input type="radio" id="labBordeNada" name="labBorde" value="table-borderless" class="radio"><label for="labBordeNada">table-borderless</label></div>
+                <div class="form-field"><input type="checkbox" id="labCompacta" class="check"><label for="labCompacta">table-sm (compacta)</label></div>
+              </div>
+              <div class="sm:col-6 lg:col-4 vstack gap-2">
+                <strong class="fs-sm">Extras</strong>
+                <div class="form-field"><input type="checkbox" id="labActiva" class="check"><label for="labActiva">Fila 2 con table-active</label></div>
+                <div class="form-field"><input type="checkbox" id="labCaption" class="check"><label for="labCaption">Título arriba (caption-top)</label></div>
+                <div class="form-field"><input type="checkbox" id="labCard" class="check"><label for="labCard">Envoltorio table-card</label></div>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTema">Tema de color</label>
+                <select class="form-control" id="labTema">
+                  <option value="">(ninguno)</option>
+                  <option>theme-primary</option>
+                  <option>theme-accent</option>
+                  <option>theme-success</option>
+                  <option>theme-warning</option>
+                  <option>theme-danger</option>
+                  <option>theme-info</option>
+                  <option>theme-secondary</option>
+                  <option>theme-inverse</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labAlinear">Alineación vertical</label>
+                <select class="form-control" id="labAlinear">
+                  <option value="">(arriba, por defecto)</option>
+                  <option>align-middle</option>
+                  <option>align-bottom</option>
+                </select>
+              </div>
+            </div>
+            <div id="labVista"></div>
+            <pre class="bloque mt-4 mb-0"><code id="labCodigo"></code></pre>
+          </div>
+          <div class="nota mt-5">
+            <p>🎯 Experimenta: pon <code>theme-inverse</code> + <code>table-striped</code> + <code>table-hover</code> y pasa el ratón. Luego cambia al modo oscuro con 🌓: todo se adapta solo. Compara también <code>table-sm</code> activado y desactivado: ¿cuánto espacio ahorras?</p>
+          </div>
+        </section>
+
+        <!-- ============ 20 ============ -->
+        <section id="imagenes">
+          <h2 class="fs-3xl fw-bold">20. Imágenes responsive y figuras</h2>
+          <p>Por defecto una imagen se muestra a su tamaño real. Una foto de 1200 px en un móvil de 375 px… se sale por la derecha y rompe la página. La solución es una línea:</p>
+          <div class="demo resultado" data-abierto>
+            <img src="https://picsum.photos/seed/playa/1200/500" class="img-fluid rounded-7" alt="Una playa al atardecer" width="1200" height="500">
+          </div>
+          <p class="mt-5"><code>img-fluid</code> = <code>max-width: 100%; height: auto</code>. Traducido: “nunca más ancha que tu contenedor, y la altura que se ajuste para no deformarte”. Si el contenedor es más grande que la imagen, la imagen <strong>no</strong> se estira (no se pixela).</p>
+          <div class="nota theme-info">
+            <p>💡 Pon siempre <code>width</code> y <code>height</code> reales en la etiqueta <code>&lt;img&gt;</code> aunque uses <code>img-fluid</code>. El navegador usa esa proporción para <strong>reservar el hueco</strong> antes de que la imagen descargue, y la página no “pega saltos” mientras carga. Y siempre <code>alt</code>: describe la imagen para quien no la ve (o <code>alt=""</code> si es puramente decorativa).</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Miniaturas y esquinas</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-4 align-items-center">
+              <img src="https://picsum.photos/seed/gato/200/200" class="img-thumbnail" alt="Un gato" width="140" height="140">
+              <img src="https://picsum.photos/seed/gato/200/200" class="rounded-5" alt="Un gato con esquinas redondeadas" width="140" height="140">
+              <img src="https://picsum.photos/seed/gato/200/200" class="rounded-circle" alt="Un gato en un círculo" width="140" height="140">
+            </div>
+          </div>
+          <p class="mt-5"><code>img-thumbnail</code> añade un marco con borde fino, padding, esquinas y sombra suave, como una foto enmarcada. Las esquinas sueltas se hacen con las utilidades <code>rounded-*</code> o <code>rounded-circle</code>.</p>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>figure</code> + <code>figure-caption</code></h3>
+          <p>Cuando una imagen tiene un <strong>pie de foto</strong>, lo semánticamente correcto es <code>&lt;figure&gt;</code> con <code>&lt;figcaption&gt;</code>: así el pie queda unido a su imagen (el lector de pantalla los lee juntos). Bootstrap los ordena en columna con un pequeño espacio y el pie en gris y más pequeño:</p>
+          <div class="demo resultado" data-abierto>
+            <figure class="figure" style="max-width: 24rem">
+              <img src="https://picsum.photos/seed/faro/600/400" class="img-fluid rounded-5" alt="Faro sobre un acantilado" width="600" height="400">
+              <figcaption class="figure-caption">El faro de Cabo Mayor al atardecer. Foto: Lucía P.</figcaption>
+            </figure>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ El pie de foto <strong>no sustituye</strong> al <code>alt</code>: el <code>alt</code> describe lo que se ve (“faro sobre un acantilado”); el pie añade contexto (dónde, quién la hizo). Y <code>&lt;figure&gt;</code> no es solo para fotos: sirve para gráficos, fragmentos de código o citas con autor.</p>
+          </div>
+        </section>
+
+        <!-- ============ 21 ============ -->
+        <section id="ratio">
+          <h2 class="fs-3xl fw-bold">21. <code>ratio</code> y <code>object-fit</code>: imágenes que encajan</h2>
+          <p>Problema: tienes una galería con fotos verticales, horizontales y cuadradas. Si las pones en fila, queda un desastre de alturas. Necesitas dos cosas: <strong>forzar una proporción</strong> a la caja, y decir <strong>cómo se adapta</strong> la imagen a esa caja.</p>
+          <h3 class="fs-xl fw-bold mt-6">Las clases <code>ratio-*</code></h3>
+          <p>Ponen la propiedad CSS <code>aspect-ratio</code> al elemento: <code>ratio-1x1</code> (cuadrado), <code>ratio-4x3</code>, <code>ratio-16x9</code> (vídeo), <code>ratio-21x9</code> (cine) y <code>ratio-auto</code>. En v6 van <strong>directamente</strong> en la imagen, el vídeo o el <code>&lt;iframe&gt;</code>, con <code>w-100</code> para que ocupe el ancho:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="col-4"><img src="https://picsum.photos/seed/bosque/400/600" class="ratio-1x1 w-100 object-fit-cover rounded-5" alt="Bosque (1:1)"><p class="fs-sm fg-3 text-center mb-0">1x1</p></div>
+              <div class="col-4"><img src="https://picsum.photos/seed/bosque/400/600" class="ratio-4x3 w-100 object-fit-cover rounded-5" alt="Bosque (4:3)"><p class="fs-sm fg-3 text-center mb-0">4x3</p></div>
+              <div class="col-4"><img src="https://picsum.photos/seed/bosque/400/600" class="ratio-16x9 w-100 object-fit-cover rounded-5" alt="Bosque (16:9)"><p class="fs-sm fg-3 text-center mb-0">16x9</p></div>
+            </div>
+          </div>
+          <p class="mt-5">La foto original es <strong>vertical</strong> (400×600), y aun así encaja en las tres cajas. El responsable es <code>object-fit-cover</code>. Para un vídeo de YouTube sería igual: <code>&lt;iframe class="ratio-16x9 w-100" src="…"&gt;</code>, y nunca más vídeos aplastados.</p>
+          <div class="nota theme-info">
+            <p>💡 ¿Una proporción que no existe, como 3:2? Las clases solo cambian la variable <code>--bs-ratio</code>, así que puedes escribir <code>class="ratio-auto" style="--bs-ratio: 3 / 2"</code>. (Es un truco que se deduce del CSS de Bootstrap, no una clase oficial.)</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Las clases <code>object-fit-*</code></h3>
+          <p>Deciden qué hace la imagen cuando su caja tiene otra forma. Misma foto horizontal en cajas cuadradas de 8rem:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-4">
+              <figure class="figure mb-0"><img src="https://picsum.photos/seed/barco/600/300" class="muestra-objeto object-fit-cover" alt="Barco (cover)"><figcaption class="figure-caption"><code>cover</code>: llena y recorta</figcaption></figure>
+              <figure class="figure mb-0"><img src="https://picsum.photos/seed/barco/600/300" class="muestra-objeto object-fit-contain" alt="Barco (contain)"><figcaption class="figure-caption"><code>contain</code>: entera, con huecos</figcaption></figure>
+              <figure class="figure mb-0"><img src="https://picsum.photos/seed/barco/600/300" class="muestra-objeto object-fit-fill" alt="Barco (fill)"><figcaption class="figure-caption"><code>fill</code>: estira (deforma)</figcaption></figure>
+              <figure class="figure mb-0"><img src="https://picsum.photos/seed/barco/600/300" class="muestra-objeto object-fit-none" alt="Barco (none)"><figcaption class="figure-caption"><code>none</code>: tamaño real</figcaption></figure>
+              <figure class="figure mb-0"><img src="https://picsum.photos/seed/barco/600/300" class="muestra-objeto object-fit-scale" alt="Barco (scale-down)"><figcaption class="figure-caption"><code>scale</code>: como contain, sin agrandar</figcaption></figure>
+            </div>
+          </div>
+          <p class="fs-sm fg-3 mt-2">(<code>.muestra-objeto</code> es solo decoración: da el tamaño 8rem × 8rem y el fondo gris para que veas los huecos.)</p>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ <code>object-fit</code> solo funciona si la imagen tiene un <strong>ancho y alto definidos</strong> distintos de su proporción natural (con <code>ratio-*</code>, con CSS, o dentro de una caja con altura). Si la imagen tiene <code>height: auto</code>, no hay nada que “encajar” y la clase no hace nada. 90 % de las veces querrás <code>cover</code> (fotos) o <code>contain</code> (logos, que no se deben recortar).</p>
+          </div>
+        </section>
+
+        <!-- ============ 22 ============ -->
+        <section id="avatares">
+          <h2 class="fs-3xl fw-bold">22. Avatares</h2>
+          <p>Nuevo componente de v6 para las fotitos redondas de perfil. Con <code>.avatar</code> como envoltorio y <code>.avatar-img</code> en la imagen, la foto sale circular, recortada sin deformarse y del tamaño correcto. Sin foto, pon las iniciales y un tema de color.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+              <span class="avatar avatar-xs"><img class="avatar-img" src="https://picsum.photos/seed/ana/100/100" alt="Ana"></span>
+              <span class="avatar avatar-sm"><img class="avatar-img" src="https://picsum.photos/seed/ana/100/100" alt="Ana"></span>
+              <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/ana/100/100" alt="Ana"></span>
+              <span class="avatar avatar-lg"><img class="avatar-img" src="https://picsum.photos/seed/ana/100/100" alt="Ana"></span>
+              <span class="avatar avatar-xl">
+                <img class="avatar-img" src="https://picsum.photos/seed/ana/100/100" alt="Ana">
+                <span class="avatar-status status-online" role="img" aria-label="En línea"></span>
+              </span>
+              <span class="avatar theme-primary">JL</span>
+              <span class="avatar avatar-subtle theme-success">MR</span>
+            </div>
+            <div class="avatar-stack mt-5">
+              <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/leo/100/100" alt="Leo"></span>
+              <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/sara/100/100" alt="Sara"></span>
+              <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/tomas/100/100" alt="Tomás"></span>
+              <span class="avatar theme-secondary">+5</span>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li>Tamaños: <code>avatar-xs</code>, <code>avatar-sm</code>, (normal), <code>avatar-lg</code>, <code>avatar-xl</code>, o uno a medida con <code>style="--bs-avatar-size: 6rem"</code>.</li>
+            <li>Estado: <code>avatar-status</code> + <code>status-online</code> / <code>status-away</code> / <code>status-busy</code> / <code>status-offline</code>. Lleva <code>role="img"</code> y <code>aria-label</code>, porque es solo un puntito de color.</li>
+            <li>Grupo: <code>avatar-stack</code> los solapa (“Leo, Sara, Tomás y 5 más”); tamaños con <code>avatar-stack-sm</code>, <code>avatar-stack-lg</code>…</li>
+          </ul>
+          <div class="nota theme-info">
+            <p>💡 El <code>alt</code> del avatar: si al lado ya pone el nombre (“Ana García”), usa <code>alt=""</code> para no repetirlo dos veces al lector de pantalla. Si el avatar va solo, <code>alt="Ana García"</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 23 ============ -->
+        <section id="texto">
+          <h2 class="fs-3xl fw-bold">23. Listas, citas y texto con significado</h2>
+          <h3 class="fs-xl fw-bold mt-4">Listas sin estilo y en línea</h3>
+          <p>Muchas cosas son <strong>listas</strong> aunque no lo parezcan: los enlaces del pie de página, las redes sociales, las etiquetas de un artículo. Úsalas (los lectores de pantalla anuncian “lista de 5 elementos”, muy útil) y quítales el aspecto de lista:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="sm:col-6">
+                <p class="rotulo">list-unstyled</p>
+                <ul class="list-unstyled">
+                  <li>📍 Calle Mayor, 12</li>
+                  <li>📞 900 123 456</li>
+                  <li>✉️ hola@ejemplo.com</li>
+                </ul>
+              </div>
+              <div class="sm:col-6">
+                <p class="rotulo">list-inline</p>
+                <ul class="list-inline">
+                  <li class="list-inline-item"><a href="#">Aviso legal</a></li>
+                  <li class="list-inline-item"><a href="#">Privacidad</a></li>
+                  <li class="list-inline-item"><a href="#">Cookies</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <code>list-unstyled</code> solo afecta a los hijos <strong>directos</strong>: una lista anidada dentro conserva sus viñetas. Y en <code>list-inline</code> no olvides <code>list-inline-item</code> en cada <code>&lt;li&gt;</code>, o seguirán uno debajo de otro.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Citas: <code>blockquote</code></h3>
+          <p>La cita va en <code>&lt;blockquote&gt;</code> y su autor <strong>fuera</strong> de ella (la especificación HTML dice que la atribución no es parte de la cita). Por eso se envuelve todo en un <code>&lt;figure class="blockquote"&gt;</code> y el autor va en <code>&lt;figcaption class="blockquote-footer"&gt;</code>, que añade la raya “— ” delante sola:</p>
+          <div class="demo resultado" data-abierto>
+            <figure class="blockquote">
+              <blockquote>
+                <p>La simplicidad es la máxima sofisticación.</p>
+              </blockquote>
+              <figcaption class="blockquote-footer">
+                Atribuida a Leonardo da Vinci, en <cite title="Frases célebres">Frases célebres</cite>
+              </figcaption>
+            </figure>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Texto con significado: <code>mark</code>, <code>small</code>, <code>abbr</code>…</h3>
+          <div class="demo resultado" data-abierto>
+            <p>Busca la palabra <mark>Bootstrap</mark> en el texto resaltado.</p>
+            <p>Precio: 49 € <small>(IVA incluido)</small></p>
+            <p>Escrito en <abbr title="HyperText Markup Language" class="initialism">HTML</abbr> y <abbr title="Cascading Style Sheets">CSS</abbr>.</p>
+            <p><del>39,90 €</del> <ins>29,90 €</ins> · <s>Agotado</s> ¡Vuelve a haber stock!</p>
+          </div>
+          <ul class="mt-5">
+            <li><code>&lt;mark&gt;</code> (o clase <code>.mark</code>): resaltado de rotulador, p. ej. coincidencias de una búsqueda. En modo oscuro cambia de amarillo claro a amarillo oscuro solo.</li>
+            <li><code>&lt;small&gt;</code> (o <code>.small</code>): “letra pequeña”, notas secundarias.</li>
+            <li><code>&lt;abbr title&gt;</code>: abreviatura con su significado al pasar el ratón (subrayado punteado). <code>.initialism</code> la pone en mayúsculas un poco más pequeñas, para siglas que se leen letra a letra.</li>
+            <li><code>&lt;del&gt;</code>/<code>&lt;ins&gt;</code>: algo borrado / añadido (precios rebajados). <code>&lt;s&gt;</code>: algo que ya no es cierto.</li>
+          </ul>
+          <div class="nota theme-info">
+            <p>💡 ¿Etiqueta o clase? Usa la <strong>etiqueta</strong> cuando el significado importa (<code>&lt;mark&gt;</code> dice “esto está resaltado”) y la <strong>clase</strong> (<code>.mark</code>, <code>.small</code>) cuando solo quieres el aspecto sobre otro elemento.</p>
+          </div>
+        </section>
+
+        <!-- ============ 24 ============ -->
+        <section id="codigo">
+          <h2 class="fs-3xl fw-bold">24. Código, teclas y separadores</h2>
+          <div class="demo resultado" data-abierto>
+            <p>Para centrar usa la clase <code>d-flex</code> y para copiar pulsa <kbd><kbd>Ctrl</kbd> + <kbd>C</kbd></kbd>.</p>
+<pre><code>&lt;div class="d-flex justify-content-center"&gt;
+  ¡Centrado!
+&lt;/div&gt;</code></pre>
+            <hr>
+            <div class="hstack gap-3">
+              <span>Inicio</span>
+              <div class="vr"></div>
+              <span>Perfil</span>
+              <div class="vr"></div>
+              <span>Salir</span>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><code>&lt;code&gt;</code>: código dentro de una frase. <code>&lt;pre&gt;&lt;code&gt;</code>: bloques de varias líneas (respeta espacios y saltos; scroll si es largo). Recuerda escribir <code>&amp;lt;</code> en lugar de <code>&lt;</code> o el navegador lo tomará por una etiqueta de verdad.</li>
+            <li><code>&lt;kbd&gt;</code>: teclas que el usuario debe pulsar. Anidadas, para combinaciones.</li>
+            <li><code>&lt;hr&gt;</code>: cambio de tema dentro de un texto (línea horizontal). Hereda el color de borde del tema.</li>
+            <li><code>.vr</code>: la versión <strong>vertical</strong>, un separador fino. Solo se ve dentro de un flex (<code>hstack</code>, <code>d-flex</code>), porque se estira a la altura de sus hermanos.</li>
+          </ul>
+          <div class="nota theme-warning">
+            <p>⚠️ <code>&lt;hr&gt;</code> no es un adorno para “separar un poco”: significa un cambio de tema. Si solo quieres espacio, usa márgenes (<code>mt-8</code>) o un borde (<code>border-bottom</code>).</p>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+          <p>Ahora juntemos piezas como en una web de verdad.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">1. Cabecera completa de una tienda</h3>
+          <p>Navbar con marca, enlaces, menú de categorías, buscador y menú de cuenta con avatar; debajo, las migas de pan. En móvil, todo menos la marca entra en el drawer.</p>
+          <div class="demo resultado p-0" data-abierto>
+            <header>
+              <nav class="navbar md:navbar-expand bg-1 border-bottom rounded-top-7" aria-label="Principal">
+                <div class="container-fluid">
+                  <a class="navbar-brand fw-bold" href="#">🛹 SkateShop</a>
+                  <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#drawerTienda" aria-controls="drawerTienda" aria-label="Abrir menú">
+                    <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                  </button>
+                  <dialog class="drawer drawer-start" id="drawerTienda" aria-labelledby="drawerTiendaTitulo">
+                    <div class="drawer-header">
+                      <h5 class="drawer-title" id="drawerTiendaTitulo">🛹 SkateShop</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="drawer-body gap-3">
+                      <ul class="nav navbar-nav me-auto">
+                        <li class="nav-item">
+                          <button class="nav-link" type="button" data-bs-toggle="menu" aria-expanded="false">Tablas ▾</button>
+                          <div class="menu">
+                            <a class="menu-item" href="#">Completas</a>
+                            <a class="menu-item" href="#">Ruedas</a>
+                            <a class="menu-item" href="#">Ejes</a>
+                          </div>
+                        </li>
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Zapatillas</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#">Ofertas</a></li>
+                      </ul>
+                      <form class="hstack gap-2" role="search" onsubmit="event.preventDefault()">
+                        <input class="form-control" type="search" placeholder="Buscar…" aria-label="Buscar en la tienda">
+                      </form>
+                      <button class="btn-text theme-secondary hstack gap-2" type="button" data-bs-toggle="menu" aria-expanded="false">
+                        <span class="avatar avatar-sm"><img class="avatar-img" src="https://picsum.photos/seed/ana/100/100" alt=""></span> Ana
+                      </button>
+                      <div class="menu">
+                        <a class="menu-item" href="#">Mis pedidos</a>
+                        <a class="menu-item" href="#">Ajustes</a>
+                        <hr class="menu-divider">
+                        <a class="menu-item" href="#">Cerrar sesión</a>
+                      </div>
+                    </div>
+                  </dialog>
+                </div>
+              </nav>
+              <div class="container-fluid py-3">
+                <nav aria-label="Migas de pan">
+                  <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Inicio</a></li>
+                    <li class="breadcrumb-divider"></li>
+                    <li class="breadcrumb-item" aria-current="page"><a class="breadcrumb-link active" href="#">Zapatillas</a></li>
+                  </ol>
+                </nav>
+              </div>
+            </header>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Tabla de pedidos con estados y paginación</h3>
+          <p>Un clásico de los paneles de administración: <code>table-card</code> + <code>table-hover</code> + <code>align-middle</code>, estados con <em>badges</em> de colores (con texto, no solo color), apilada en pantallas estrechas y paginación debajo.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="table-responsive table-card">
+              <table class="table table-hover align-middle md:table-stacked">
+                <caption class="px-4">Mostrando 1–4 de 48 pedidos</caption>
+                <thead>
+                  <tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Fecha</th><th scope="col">Estado</th><th scope="col" class="text-end">Total</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-cell="Pedido">#1048</td>
+                    <td data-cell="Cliente"><span class="hstack gap-2"><span class="avatar avatar-sm theme-primary">LM</span> Laura Martín</span></td>
+                    <td data-cell="Fecha">07/12</td>
+                    <td data-cell="Estado"><span class="badge badge-subtle theme-success">✔ Entregado</span></td>
+                    <td data-cell="Total" class="text-end font-tabular-nums">59,90 €</td>
+                  </tr>
+                  <tr>
+                    <td data-cell="Pedido">#1047</td>
+                    <td data-cell="Cliente"><span class="hstack gap-2"><span class="avatar avatar-sm theme-accent">JR</span> Jorge Ruiz</span></td>
+                    <td data-cell="Fecha">06/12</td>
+                    <td data-cell="Estado"><span class="badge badge-subtle theme-warning">🚚 En reparto</span></td>
+                    <td data-cell="Total" class="text-end font-tabular-nums">124,00 €</td>
+                  </tr>
+                  <tr>
+                    <td data-cell="Pedido">#1046</td>
+                    <td data-cell="Cliente"><span class="hstack gap-2"><span class="avatar avatar-sm theme-info">CS</span> Carmen Sanz</span></td>
+                    <td data-cell="Fecha">06/12</td>
+                    <td data-cell="Estado"><span class="badge badge-subtle theme-info">⏳ Pendiente</span></td>
+                    <td data-cell="Total" class="text-end font-tabular-nums">18,50 €</td>
+                  </tr>
+                  <tr>
+                    <td data-cell="Pedido">#1045</td>
+                    <td data-cell="Cliente"><span class="hstack gap-2"><span class="avatar avatar-sm theme-danger">PG</span> Pablo Gil</span></td>
+                    <td data-cell="Fecha">05/12</td>
+                    <td data-cell="Estado"><span class="badge badge-subtle theme-danger">✖ Cancelado</span></td>
+                    <td data-cell="Total" class="text-end font-tabular-nums">32,00 €</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <nav aria-label="Páginas de pedidos" class="mt-4">
+              <ul class="pagination pagination-sm justify-content-end">
+                <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+                <li class="page-item active"><a class="page-link" href="#" aria-current="page">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item"><a class="page-link" href="#">Siguiente</a></li>
+              </ul>
+            </nav>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Página de documentación con índice ScrollSpy</h3>
+          <p>Índice lateral con <code>list-group</code> que se resalta al leer, y el artículo con su propio scroll. En una web real el scroll sería el de la página (<code>data-bs-spy</code> en el <code>&lt;body&gt;</code>) y el índice iría <code>sticky-top</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="sm:col-4">
+                <div id="indiceDocs" class="list-group">
+                  <a class="list-group-item list-group-item-action" href="#docInstalar">1. Instalar</a>
+                  <a class="list-group-item list-group-item-action" href="#docUsar">2. Primer uso</a>
+                  <a class="list-group-item list-group-item-action" href="#docOpciones">3. Opciones</a>
+                  <a class="list-group-item list-group-item-action" href="#docFaq">4. Preguntas</a>
+                </div>
+              </div>
+              <div class="sm:col-8">
+                <div class="caja-scroll p-4" data-bs-spy="scroll" data-bs-target="#indiceDocs" data-bs-smooth-scroll="true" tabindex="0">
+                  <h4 id="docInstalar">1. Instalar</h4>
+                  <p>Copia el enlace del CSS en tu <code>&lt;head&gt;</code> y el del JS al final del <code>&lt;body&gt;</code>.</p>
+<pre><code>&lt;link href="…/bootstrap.min.css" rel="stylesheet"&gt;</code></pre>
+                  <p>No hace falta nada más: ni Node, ni instaladores.</p>
+                  <h4 id="docUsar">2. Primer uso</h4>
+                  <p>Escribe HTML con las clases de Bootstrap. Prueba un botón: <code>&lt;button class="btn-solid theme-primary"&gt;</code>.</p>
+                  <p>Abre el archivo en el navegador y… ¡listo!</p>
+                  <h4 id="docOpciones">3. Opciones</h4>
+                  <p>Los componentes con JS aceptan opciones como atributos <code>data-bs-*</code>, por ejemplo <code>data-bs-smooth-scroll="true"</code>.</p>
+                  <p>Pulsa <kbd>Tab</kbd> para recorrerlos con el teclado.</p>
+                  <h4 id="docFaq">4. Preguntas</h4>
+                  <p><strong>¿Necesito jQuery?</strong> No. <strong>¿Funciona en móvil?</strong> Sí, todo es responsive.</p>
+                  <p>Fin de la documentación. 🎉</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">4. Galería con figuras</h3>
+          <p>Rejilla de fotos de distinto tamaño original, todas recortadas a 4:3 con <code>object-fit-cover</code> y con su pie de foto.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="col-6 md:col-4">
+                <figure class="figure mb-0">
+                  <img src="https://picsum.photos/seed/ciudad/600/900" class="ratio-4x3 w-100 object-fit-cover rounded-5" alt="Calle de una ciudad de noche">
+                  <figcaption class="figure-caption">Ciudad de noche</figcaption>
+                </figure>
+              </div>
+              <div class="col-6 md:col-4">
+                <figure class="figure mb-0">
+                  <img src="https://picsum.photos/seed/desierto/900/500" class="ratio-4x3 w-100 object-fit-cover rounded-5" alt="Dunas del desierto">
+                  <figcaption class="figure-caption">Dunas</figcaption>
+                </figure>
+              </div>
+              <div class="col-6 md:col-4">
+                <figure class="figure mb-0">
+                  <img src="https://picsum.photos/seed/flores/500/500" class="ratio-4x3 w-100 object-fit-cover rounded-5" alt="Campo de flores">
+                  <figcaption class="figure-caption">Primavera</figcaption>
+                </figure>
+              </div>
+              <div class="col-6 md:col-4">
+                <figure class="figure mb-0">
+                  <img src="https://picsum.photos/seed/nieve/700/400" class="ratio-4x3 w-100 object-fit-cover rounded-5" alt="Pueblo nevado">
+                  <figcaption class="figure-caption">Invierno</figcaption>
+                </figure>
+              </div>
+              <div class="col-6 md:col-4">
+                <figure class="figure mb-0">
+                  <img src="https://picsum.photos/seed/rio/400/700" class="ratio-4x3 w-100 object-fit-cover rounded-5" alt="Río entre árboles">
+                  <figcaption class="figure-caption">El río</figcaption>
+                </figure>
+              </div>
+              <div class="col-6 md:col-4">
+                <figure class="figure mb-0">
+                  <img src="https://picsum.photos/seed/puente/800/450" class="ratio-4x3 w-100 object-fit-cover rounded-5" alt="Puente de piedra">
+                  <figcaption class="figure-caption">Puente viejo</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 En una galería con muchas fotos añade <code>loading="lazy"</code> a cada <code>&lt;img&gt;</code>: el navegador solo las descarga cuando te acercas a ellas. Página más rápida gratis.</p>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de navegación y contenido</h2>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>Pieza</th><th>Clases / atributos clave</th><th>Recuerda</th></tr></thead>
+              <tbody>
+                <tr><td>Navbar</td><td><code>navbar</code>, <code>navbar-brand</code>, <code>navbar-nav</code>, <code>navbar-text</code>, <code>navbar-toggler</code>(<code>-icon</code>)</td><td>Dentro un <code>container</code></td></tr>
+                <tr><td>Colapso</td><td><code>md:navbar-expand</code> + <code>dialog.drawer</code> + <code>data-bs-toggle="drawer"</code></td><td>Mide su propio ancho</td></tr>
+                <tr><td>Color navbar</td><td><code>bg-*</code> + <code>data-bs-theme="dark|light"</code>, <code>navbar-translucent</code></td><td>Fondo y tema juntos</td></tr>
+                <tr><td>Posición</td><td><code>sticky-top</code>, <code>fixed-top</code>, <code>fixed-bottom</code>, <code>sticky-bottom</code></td><td>fixed necesita padding en el body</td></tr>
+                <tr><td>Nav</td><td><code>nav</code>, <code>nav-item</code>, <code>nav-link</code>, <code>nav-tabs</code>, <code>nav-pills</code>, <code>nav-underline</code>, <code>nav-pills-vertical</code>, <code>nav-fill</code>, <code>nav-justified</code></td><td><code>aria-current="page"</code></td></tr>
+                <tr><td>NavOverflow</td><td><code>div.nav-overflow[data-bs-toggle="nav-overflow"]</code>, <code>data-bs-more-text</code>, <code>nav-overflow-keep</code></td><td>En el envoltorio</td></tr>
+                <tr><td>Tabs</td><td><code>data-bs-toggle="tab"</code>, <code>data-bs-target</code>, <code>tab-content</code>, <code>tab-pane show active</code>, roles <code>tablist/tab/tabpanel</code></td><td>Solo para paneles dinámicos</td></tr>
+                <tr><td>Migas</td><td><code>breadcrumb</code>, <code>breadcrumb-item</code>, <code>breadcrumb-link</code>, <code>breadcrumb-divider</code></td><td><code>&lt;ol&gt;</code> + <code>aria-label</code></td></tr>
+                <tr><td>Paginación</td><td><code>pagination</code>(<code>-sm|-lg</code>), <code>page-item</code>, <code>page-link</code>, <code>active</code>, <code>disabled</code></td><td>Deshabilitado = <code>&lt;span&gt;</code></td></tr>
+                <tr><td>Stepper</td><td><code>stepper</code>, <code>stepper-item active</code>, <code>stepper-horizontal</code>, <code>md:stepper-horizontal</code>, <code>stepper-overflow</code></td><td>Responsive con <code>contains-inline</code></td></tr>
+                <tr><td>List group</td><td><code>list-group</code>, <code>list-group-item</code>(<code>-action</code>), <code>-flush</code>, <code>-numbered</code>, <code>-horizontal</code></td><td>Clicable = <code>&lt;a&gt;</code>/<code>&lt;button&gt;</code></td></tr>
+                <tr><td>ScrollSpy</td><td><code>data-bs-spy="scroll"</code>, <code>data-bs-target</code>, <code>data-bs-smooth-scroll</code>, <code>tabindex="0"</code></td><td>Altura fija + ids que existan</td></tr>
+                <tr><td>Tablas</td><td><code>table</code>, <code>table-striped</code>(<code>-columns</code>), <code>table-hover</code>, <code>table-active</code>, <code>table-bordered</code>, <code>table-borderless</code>, <code>table-sm</code>, <code>table-group-divider</code>, <code>caption-top</code>, <code>theme-*</code></td><td><code>scope</code> en los <code>th</code></td></tr>
+                <tr><td>Tablas móvil</td><td><code>table-responsive</code>, <code>md:table-responsive</code>, <code>md:table-stacked</code> + <code>data-cell</code>, <code>table-card</code></td><td>Envoltorio obligatorio</td></tr>
+                <tr><td>Imágenes</td><td><code>img-fluid</code>, <code>img-thumbnail</code>, <code>rounded-*</code>, <code>figure</code>, <code>figure-caption</code></td><td><code>alt</code>, <code>width</code>, <code>height</code></td></tr>
+                <tr><td>Proporción</td><td><code>ratio-1x1|4x3|16x9|21x9|auto</code>, <code>object-fit-cover|contain|fill|none|scale</code></td><td>En el propio elemento</td></tr>
+                <tr><td>Avatares</td><td><code>avatar</code>(<code>-xs…-xl</code>), <code>avatar-img</code>, <code>avatar-subtle</code>, <code>avatar-status status-*</code>, <code>avatar-stack</code></td><td>Estado con <code>aria-label</code></td></tr>
+                <tr><td>Texto</td><td><code>list-unstyled</code>, <code>list-inline</code>(<code>-item</code>), <code>blockquote</code>, <code>blockquote-footer</code>, <code>mark</code>, <code>small</code>, <code>initialism</code>, <code>vr</code></td><td>Autor fuera del blockquote</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <p>Piensa la respuesta antes de abrirla. 😉</p>
+          <div class="vstack gap-3">
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">1. Tu navbar con <code>md:navbar-expand</code> está dentro de una columna estrecha y sale con hamburguesa aunque la pantalla es grande. ¿Es un fallo?</summary>
+              <p class="mt-3 mb-0">No. En v6 la navbar usa <strong>container queries</strong>: se expande según <em>su propio ancho</em>, no el de la ventana. Si su caja mide menos de 768 px, se pliega. Usa <code>sm:navbar-expand</code> o <code>navbar-expand</code> si quieres que se expanda antes o siempre.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">2. Tienes un menú con <code>nav-tabs</code> cuyos enlaces llevan a páginas distintas. ¿Le pones <code>role="tab"</code>?</summary>
+              <p class="mt-3 mb-0">No. Si navega a otra página es navegación normal: <code>&lt;a href&gt;</code> + <code>aria-current="page"</code> en la actual. Los roles <code>tablist/tab/tabpanel</code> son solo para paneles que se cambian dentro de la misma página con el plugin Tab.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">3. Tu ScrollSpy no resalta nada. Nombra dos causas típicas.</summary>
+              <p class="mt-3 mb-0">(a) La caja espiada no tiene altura fija ni <code>overflow-y</code>, así que no hay scroll interno. (b) Los <code>href="#…"</code> del índice no coinciden con ningún <code>id</code>. Otras: el <code>data-bs-target</code> no apunta al índice, o la caja estaba oculta al cargar (hay que llamar a <code>refresh()</code>).</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">4. ¿Cómo pintas en rojo suave solo la fila de un pedido cancelado?</summary>
+              <p class="mt-3 mb-0">Con <code>&lt;tr class="theme-danger"&gt;</code>. En v6 los colores de tabla se hacen con <code>theme-*</code> sobre la tabla, la fila o la celda. Y añade texto (“Cancelado”) para no depender solo del color.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">5. Pones <code>object-fit-cover</code> a una imagen con <code>img-fluid</code> y no pasa nada. ¿Por qué?</summary>
+              <p class="mt-3 mb-0">Porque <code>img-fluid</code> deja la altura en <code>auto</code>: la imagen conserva su proporción natural y no hay nada que “encajar”. Necesitas fijar la forma de la caja, por ejemplo con <code>ratio-4x3 w-100</code> o con una altura.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">6. ¿Dónde va el nombre del autor de una cita y por qué?</summary>
+              <p class="mt-3 mb-0">Fuera del <code>&lt;blockquote&gt;</code>, en un <code>&lt;figcaption class="blockquote-footer"&gt;</code>, todo dentro de <code>&lt;figure class="blockquote"&gt;</code>. La especificación de HTML dice que la atribución no forma parte de la cita.</p>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: el panel de tu biblioteca</h2>
+              <p>Construye la página de administración de una biblioteca de barrio:</p>
+              <ul>
+                <li><strong>Navbar</strong> <code>sticky-top</code> con marca, 3 enlaces, un menú “Catálogo ▾”, buscador y avatar del bibliotecario; en estrecho, todo en un drawer.</li>
+                <li><strong>Migas de pan</strong> “Inicio › Préstamos”.</li>
+                <li><strong>Pestañas con JS</strong> “Préstamos activos / Devueltos / Retrasados” (con todos los roles ARIA).</li>
+                <li>En cada pestaña, una <strong>tabla</strong> <code>table-card</code> con libro, socio (con avatar de iniciales), fecha y estado con <em>badge</em> de color + texto, apilada con <code>md:table-stacked</code> en estrecho.</li>
+                <li><strong>Paginación</strong> debajo, con “Anterior” deshabilitado en la página 1.</li>
+                <li>Extra ⭐: una página de “Normas de la biblioteca” con índice ScrollSpy y una cita célebre sobre la lectura bien marcada con <code>figure.blockquote</code>.</li>
+              </ul>
+              <p class="mb-0">Pista: empieza por el 🧪 laboratorio para decidir el estilo de la tabla y copia la receta 2 como esqueleto.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-formularios.html" class="btn-outline theme-secondary">← Lección 6: Formularios</a>
+            <a href="leccion-javascript.html" class="btn-solid theme-primary">Lección 8: Componentes interactivos con JS →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    // ---- Los enlaces de ejemplo (href="#") no deben subir al principio ----
+    document.addEventListener('click', e => {
+      const a = e.target.closest('.demo a[href="#"]')
+      if (a) e.preventDefault()
+    })
+
+    const $ = id => document.getElementById(id)
+
+    // ---- Deslizador de la demo de NavOverflow ----
+    $('anchoOverflow').addEventListener('input', e => {
+      $('cajaOverflow').style.width = e.target.value + '%'
+      $('anchoOverflowValor').textContent = e.target.value
+    })
+
+    // ---- Laboratorio de tablas ----
+    const controles = ['labRayas', 'labRayasCol', 'labHover', 'labCompacta', 'labActiva', 'labCaption', 'labCard', 'labTema', 'labAlinear',
+      'labBordeNormal', 'labBordeTodos', 'labBordeNada']
+
+    const filas = [
+      ['Ana', 'Diseño', '<span class="badge badge-subtle theme-success">Activa</span>'],
+      ['Luis', 'Backend', '<span class="badge badge-subtle theme-warning">Vacaciones</span>'],
+      ['Marta', 'Frontend', '<span class="badge badge-subtle theme-success">Activa</span>'],
+      ['Iker', 'Datos', '<span class="badge badge-subtle theme-danger">Baja</span>']
+    ]
+
+    function pintarLaboratorio () {
+      const borde = document.querySelector('input[name="labBorde"]:checked').value
+      const clases = ['table',
+        $('labTema').value,
+        $('labRayas').checked && 'table-striped',
+        $('labRayasCol').checked && 'table-striped-columns',
+        $('labHover').checked && 'table-hover',
+        borde,
+        $('labCompacta').checked && 'table-sm',
+        $('labCaption').checked && 'caption-top',
+        $('labAlinear').value
+      ].filter(Boolean).join(' ')
+
+      const i = '  '
+      const cuerpo = filas.map((f, n) => {
+        const activa = n === 1 && $('labActiva').checked ? ' class="table-active"' : ''
+        return `${i}${i}<tr${activa}><td>${f[0]}<br><small>${f[0].toLowerCase()}@empresa.com</small></td><td>${f[1]}</td><td>${f[2]}</td></tr>`
+      }).join('\n')
+
+      let codigo =
+`<table class="${clases}">
+${i}<caption>Equipo (${filas.length} personas)</caption>
+${i}<thead>
+${i}${i}<tr><th scope="col">Nombre</th><th scope="col">Área</th><th scope="col">Estado</th></tr>
+${i}</thead>
+${i}<tbody>
+${cuerpo}
+${i}</tbody>
+</table>`
+
+      if ($('labCard').checked) {
+        codigo = '<div class="table-responsive table-card">\n' +
+          codigo.split('\n').map(l => i + l).join('\n') + '\n</div>'
+      }
+
+      $('labVista').innerHTML = codigo
+      $('labCodigo').textContent = codigo
+    }
+
+    controles.forEach(id => {
+      $(id).addEventListener('input', pintarLaboratorio)
+      $(id).addEventListener('change', pintarLaboratorio)
+    })
+    pintarLaboratorio()
+  </script>
+</body>
+</html>

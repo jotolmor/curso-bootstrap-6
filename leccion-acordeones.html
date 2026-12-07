@@ -1,0 +1,1368 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 27 · Acordeones y desplegables</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="iconos">
+    .accordion-icon.bi { display: grid; place-items: center; }  /* centra el glifo al girar */
+    .accordion.icono-equis  { --bs-accordion-btn-icon-transform: rotate(45deg); }
+    .accordion.icono-flecha { --bs-accordion-btn-icon-transform: rotate(90deg); }
+  </style>
+  <style data-efecto="estilo">
+    .accordion.mi-estilo {
+      --bs-accordion-bg: light-dark(oklch(98% 0.015 300), oklch(21% 0.04 300));
+      --bs-accordion-btn-bg: light-dark(oklch(98% 0.015 300), oklch(21% 0.04 300));
+      --bs-accordion-active-bg: light-dark(oklch(92% 0.06 300), oklch(32% 0.1 300));
+      --bs-accordion-active-color: light-dark(oklch(35% 0.15 300), oklch(92% 0.05 300));
+      --bs-accordion-border-color: light-dark(oklch(82% 0.08 300), oklch(42% 0.1 300));
+    }
+    .mi-estilo .accordion-icon { order: -1; margin-inline: 0 .75rem; }
+  </style>
+  <style data-efecto="lenta">
+    .accordion.anim-lenta {
+      --bs-accordion-panel-transition-duration: .6s;
+      --bs-accordion-panel-transition-timing: cubic-bezier(.34, 1.4, .64, 1);
+    }
+  </style>
+  <style data-efecto="fundido">
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(-.5rem); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .anim-fundido [open] > .accordion-body { animation: aparecer .3s ease; }
+    }
+  </style>
+  <style data-efecto="leermas">
+    .leer-mas[aria-expanded="false"] .abierto,
+    .leer-mas[aria-expanded="true"] .cerrado { display: none; }
+  </style>
+  <style data-efecto="filtros">
+    @media (min-width: 1024px) {
+      .filtros-panel.collapse { display: block; block-size: auto; }
+    }
+  </style>
+  <style data-efecto="linea">
+    .linea-tiempo { padding: 0; list-style: none; }
+    .hito { position: relative; padding-inline-start: 2.75rem; }
+    .hito::before {          /* la línea */
+      content: ""; position: absolute; inset-inline-start: .95rem;
+      top: 0; bottom: -.5rem; width: 2px; background: var(--bs-border-color);
+    }
+    .hito:last-child::before { bottom: auto; height: 1rem; }
+    .hito-punto {
+      position: absolute; inset-inline-start: 0; top: .6rem;
+      width: 2rem; height: 2rem; border-radius: 50%;
+      display: grid; place-items: center;
+      background: var(--bs-bg-2); border: 1px solid var(--bs-border-color);
+    }
+    /* cada <li> tiene un solo details: le damos sus cuatro esquinas */
+    .hito > .accordion-item { margin: 0; overflow: clip; border-radius: var(--bs-accordion-border-radius); }
+  </style>
+  <style data-efecto="galeria">
+    .galeria-acordeon { display: flex; flex-direction: column; gap: .5rem; height: 24rem; }
+    .panel-foto {
+      position: relative; flex: 1; min-width: 0; min-height: 0;
+      padding: 0; border: 0; border-radius: 1rem; overflow: hidden; cursor: pointer;
+    }
+    .panel-foto[aria-pressed="true"] { flex-grow: 4; }
+    .panel-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .panel-foto span {
+      position: absolute; left: .5rem; bottom: .5rem;
+      padding: .25rem .5rem; border-radius: .5rem;
+      background: rgb(0 0 0 / .7); color: #fff; font-weight: 600; font-size: .8rem;
+    }
+    @media (min-width: 768px) { .galeria-acordeon { flex-direction: row; height: 18rem; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .panel-foto { transition: flex-grow .4s ease; }
+    }
+  </style>
+  <style>
+    /* Interruptor "ver animaciones": repite las transiciones sin la media query.
+       :where() no suma especificidad, así las variantes propias siguen mandando. */
+    :where(html.anim-forzadas) .accordion-item,
+    :where(html.anim-forzadas) .collapse { interpolate-size: allow-keywords; }
+    :where(html.anim-forzadas) .accordion-item::details-content {
+      transition-property: content-visibility, block-size;
+      transition-duration: var(--bs-accordion-panel-transition-duration);
+      transition-timing-function: var(--bs-accordion-panel-transition-timing);
+      transition-behavior: allow-discrete;
+    }
+    :where(html.anim-forzadas) .accordion-icon { transition: var(--bs-accordion-btn-icon-transition); }
+    :where(html.anim-forzadas) .collapse:not(.collapse-instant) {
+      transition-property: var(--bs-transition-collapse-property);
+      transition-duration: var(--bs-transition-collapse-duration);
+      transition-timing-function: var(--bs-transition-collapse-timing);
+      transition-behavior: allow-discrete;
+    }
+    :where(html.anim-forzadas) .anim-fundido [open] > .accordion-body { animation: aparecer .3s ease; }
+    :where(html.anim-forzadas) .panel-foto { transition: flex-grow .4s ease; }
+    [id^="duda-"] { scroll-margin-top: 5rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-primary mb-4">Lección 27 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Acordeones y desplegables 🪗</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Enseña mucho sin abrumar: acordeones nativos, Collapse, FAQ con buscador, menús, filtros y un constructor para llevarte el tuyo.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#cuando">1. Cuándo usarlo</a>
+          <a href="#anatomia">2. Anatomía v6</a>
+          <a href="#variantes">3. Variantes</a>
+          <a href="#abiertos">4. Uno abierto o varios</a>
+          <a href="#iconos">5. Iconos y estilos</a>
+          <a href="#animar">6. Animar la apertura</a>
+          <a href="#anidados">7. Anidados</a>
+          <a href="#todo">8. Abrir / cerrar todo</a>
+          <a href="#eventos">9. Eventos</a>
+          <a href="#url">10. Abrir por URL</a>
+          <a href="#faq">11. FAQ con buscador</a>
+          <a href="#collapse">12. Collapse a fondo</a>
+          <a href="#menu-lateral">13. Menú lateral</a>
+          <a href="#filtros">14. Filtros</a>
+          <a href="#accesibilidad">15. Accesibilidad y SEO</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>👋 Piensa en un acordeón de verdad: plegado ocupa poco y solo se estira cuando hace falta. En la web igual: <strong>títulos a la vista, detalles a demanda</strong>. Aprenderás cuándo conviene, cómo montarlo en v6, animarlo, enlazarlo y usarlo en páginas reales. Ya tuviste un primer contacto en <a href="leccion-02-componentes.html#acordeon">Componentes</a> y conociste Collapse en <a href="leccion-javascript.html#collapse">JavaScript</a>; ahora vamos a fondo.</p>
+        </div>
+
+        <section id="cuando">
+          <h2 class="fs-3xl fw-bold">1. Cuándo usar un acordeón (y cuándo no)</h2>
+          <p>Un acordeón resuelve un problema muy concreto: <strong>tienes mucho contenido y cada persona solo necesita una parte</strong>. En vez de obligar a todos a hacer scroll por todo, enseñas los títulos y cada uno abre lo suyo.</p>
+          <p>Pero plegar tiene un precio. Cada sección cerrada es un <strong>clic más</strong> y una duda (“¿estará ahí lo que busco?”). Solo compensa si los títulos son claros y la mayoría <em>no</em> necesita abrirlo todo.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Situación</th><th>Mejor opción</th><th>Por qué</th></tr></thead>
+              <tbody>
+                <tr><td>Preguntas frecuentes, condiciones, ajustes avanzados</td><td><strong>Acordeón</strong></td><td>Cada uno busca una cosa distinta</td></tr>
+                <tr><td>Un solo bloque que se esconde (“leer más”, filtros)</td><td><strong>Collapse</strong></td><td>No es una lista y el botón puede estar donde quieras</td></tr>
+                <tr><td>Vistas alternativas del mismo objeto (Descripción / Opiniones)</td><td><a href="leccion-pestanas.html">Pestañas</a></td><td>Se alternan rápido y siempre hay una visible</td></tr>
+                <tr><td>Lista de <em>acciones</em> que flota sobre la página</td><td><a href="leccion-menus.html">Menú desplegable</a></td><td>Se cierra al clicar fuera y no empuja el contenido</td></tr>
+                <tr><td>Elegir un valor en un formulario</td><td><code>&lt;select&gt;</code> o radios</td><td>Es un dato, no contenido</td></tr>
+                <tr><td>Precio, botón de comprar, avisos importantes</td><td><strong>Nada: a la vista</strong></td><td>Lo que todos necesitan no se esconde</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota mt-5">
+            <p>🗄️ <strong>Analogía:</strong> un archivador. Las etiquetas de los cajones se ven siempre; el contenido, solo del cajón que abres. Si las etiquetas ponen “Varios 1” y “Varios 2”, el archivador no sirve: <strong>el título es medio acordeón</strong>.</p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>🧩 “Desplegable” se usa para cosas distintas: el <strong>acordeón</strong> y <strong>Collapse</strong> empujan el contenido hacia abajo (los vemos aquí); el <strong>Menu</strong> flota por encima y tiene su propia lección.</p>
+          </div>
+        </section>
+
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">2. Anatomía del acordeón en v6</h2>
+          <p>En v6 el acordeón es HTML nativo: <code>&lt;details&gt;</code> (la caja que se abre) y <code>&lt;summary&gt;</code> (lo que se pulsa). Bootstrap solo lo viste; <strong>quien abre y cierra es el navegador</strong>.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Pieza</th><th>Etiqueta</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>.accordion</code></td><td><code>&lt;div&gt;</code></td><td>Define las variables <code>--bs-accordion-*</code> que heredan los hijos</td></tr>
+                <tr><td><code>.accordion-item</code></td><td><code>&lt;details&gt;</code></td><td>Una sección. Con <code>open</code> está abierta</td></tr>
+                <tr><td><code>.accordion-header</code></td><td><code>&lt;summary&gt;</code></td><td>La barra pulsable. Debe ser el <strong>primer hijo</strong></td></tr>
+                <tr><td><code>.accordion-icon</code></td><td>SVG o icono</td><td>Se va al final y gira al abrir. Opcional, pero sin él no se adivina que se abre</td></tr>
+                <tr><td><code>.accordion-body</code></td><td><code>&lt;div&gt;</code></td><td>El contenido, con su relleno</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="demo resultado" data-abierto>
+            <div class="accordion">
+              <details class="accordion-item" name="anatomia" open>
+                <summary class="accordion-header">
+                  ¿Cuánto tarda el envío?
+                  <svg class="accordion-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+                </summary>
+                <div class="accordion-body">De 24 a 48 horas laborables en la península.</div>
+              </details>
+              <details class="accordion-item" name="anatomia">
+                <summary class="accordion-header">
+                  ¿Puedo devolver un pedido?
+                  <svg class="accordion-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+                </summary>
+                <div class="accordion-body">Sí, tienes 30 días desde que lo recibes.</div>
+              </details>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>⚠️ <strong>Error típico (herencia de v5):</strong> escribir <code>accordion-button</code>, <code>accordion-collapse</code> o <code>data-bs-toggle="collapse"</code> dentro del acordeón. En v6 esas dos clases <strong>no existen</strong> y no hace falta ningún <code>data-bs-*</code>.</p>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Si olvidas el <code>&lt;summary&gt;</code>, el navegador inventa uno que pone “Detalles”. Si ves esa palabra misteriosa, ya sabes qué falta.</p>
+          </div>
+        </section>
+
+        <section id="variantes">
+          <h2 class="fs-3xl fw-bold">3. Variantes: flush, gap, sm y colores</h2>
+          <p>Las variantes son clases que se añaden al contenedor <code>.accordion</code>.</p>
+          <h3 class="fs-xl fw-bold mt-8"><code>accordion-flush</code>: sin bordes laterales</h3>
+          <p>Para meterlo dentro de una card, un drawer o una columna que ya tiene borde. Así evitas la “caja dentro de caja”.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="card">
+              <div class="card-header fw-bold">Ayuda rápida</div>
+              <div class="accordion accordion-flush">
+                <details class="accordion-item" name="flush">
+                  <summary class="accordion-header">
+                    Cambiar la contraseña
+                    <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                  </summary>
+                  <div class="accordion-body">Ajustes → Seguridad.</div>
+                </details>
+                <details class="accordion-item" name="flush">
+                  <summary class="accordion-header">
+                    Borrar la cuenta
+                    <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                  </summary>
+                  <div class="accordion-body">Ajustes → Privacidad.</div>
+                </details>
+              </div>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8"><code>accordion-gap</code> y <code>accordion-sm</code></h3>
+          <p><code>accordion-gap</code> separa las secciones como tarjetas. <code>accordion-sm</code> reduce relleno y letra: ideal en barras laterales.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="accordion accordion-gap">
+              <details class="accordion-item" name="gap">
+                <summary class="accordion-header">
+                  📦 Pedidos
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Consulta el estado de tus compras.</div>
+              </details>
+              <details class="accordion-item" name="gap">
+                <summary class="accordion-header">
+                  💳 Pagos
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Tarjetas y facturas.</div>
+              </details>
+            </div>
+            <div class="accordion accordion-sm mt-5">
+              <details class="accordion-item" name="peq">
+                <summary class="accordion-header">
+                  Compacto uno
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Ocupa mucho menos.</div>
+              </details>
+              <details class="accordion-item" name="peq">
+                <summary class="accordion-header">
+                  Compacto dos
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Perfecto para paneles estrechos.</div>
+              </details>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Colores con <code>theme-*</code></h3>
+          <p>Con un tema, la sección <strong>abierta</strong> toma su color (fondo suave, texto y borde). Las cerradas siguen neutras: el color señala “estás aquí”.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="accordion theme-primary">
+              <details class="accordion-item" name="tema1" open>
+                <summary class="accordion-header">
+                  Soy theme-primary
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">El color solo aparece al abrir.</div>
+              </details>
+            </div>
+            <div class="accordion theme-success mt-3">
+              <details class="accordion-item" name="tema2" open>
+                <summary class="accordion-header">
+                  Soy theme-success
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">¡Todo correcto!</div>
+              </details>
+            </div>
+            <div class="accordion theme-danger mt-3">
+              <details class="accordion-item" name="tema3">
+                <summary class="accordion-header">
+                  Soy theme-danger: zona peligrosa
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Aquí van las acciones irreversibles.</div>
+              </details>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Puedes poner <code>theme-*</code> en una sola <code>.accordion-item</code> si quieres destacar únicamente esa.</p>
+          </div>
+        </section>
+
+        <section id="abiertos">
+          <h2 class="fs-3xl fw-bold">4. ¿Uno abierto o varios?</h2>
+          <p>Lo decide un atributo de HTML: <code>name</code>. Funciona como en los botones de radio: <strong>los <code>&lt;details&gt;</code> con el mismo <code>name</code> forman un grupo y como mucho uno está abierto</strong>.</p>
+          <h3 class="fs-xl fw-bold mt-8">Exclusivo: mismo <code>name</code></h3>
+          <div class="demo resultado" data-abierto>
+            <div class="accordion">
+              <details class="accordion-item" name="solo-uno" open>
+                <summary class="accordion-header">
+                  Primero
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Abre el segundo y me cierro.</div>
+              </details>
+              <details class="accordion-item" name="solo-uno">
+                <summary class="accordion-header">
+                  Segundo
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">¿Ves? Solo uno.</div>
+              </details>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Independiente: sin <code>name</code></h3>
+          <div class="demo resultado" data-abierto>
+            <div class="accordion">
+              <details class="accordion-item" open>
+                <summary class="accordion-header">
+                  Primero
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Yo me quedo abierto.</div>
+              </details>
+              <details class="accordion-item" open>
+                <summary class="accordion-header">
+                  Segundo
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Yo también puedo.</div>
+              </details>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Elige exclusivo si…</th><th>Elige independiente si…</th></tr></thead>
+              <tbody>
+                <tr><td>Las secciones son largas y quieres ahorrar scroll</td><td>El usuario va a <strong>comparar</strong> dos respuestas</td></tr>
+                <tr><td>Son pasos de un proceso</td><td>Son filtros o ajustes</td></tr>
+                <tr><td>Es un menú lateral con grupos</td><td>Hay buscador o botón “abrir todo”</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Dos trampas.</strong> 1) <code>name</code> vale para <strong>toda la página</strong>: si dos acordeones usan <code>name="faq"</code>, se cierran entre sí. 2) En un grupo exclusivo, si marcas <code>open</code> en dos, solo queda abierto el primero.</p>
+          </div>
+          <div class="nota mt-5">
+            <p>🧠 En modo exclusivo, si la sección que se cierra está <strong>por encima</strong> y es muy larga, la página “salta” y el título que acabas de pulsar puede salirse de la pantalla. Con textos largos, mejor independiente.</p>
+          </div>
+        </section>
+
+        <section id="iconos">
+          <h2 class="fs-3xl fw-bold">5. Iconos y estilos propios</h2>
+          <p>El icono es cualquier elemento con <code>accordion-icon</code>. Aquí usamos <a href="https://icons.getbootstrap.com/">Bootstrap Icons</a>, que necesita su hoja de estilos en el <code>&lt;head&gt;</code>:</p>
+<pre class="bloque"><code>&lt;link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet"&gt;</code></pre>
+          <p>Lo que hace al abrir lo dice la variable <code>--bs-accordion-btn-icon-transform</code> (por defecto <code>rotate(-180deg)</code>). Cámbiala y tienes otro efecto. Un “+” girado 45° se convierte en “×”:</p>
+          <div class="demo resultado" data-abierto data-css="iconos">
+            <div class="accordion icono-equis">
+              <details class="accordion-item" name="ic1">
+                <summary class="accordion-header">
+                  Más que gira a equis
+                  <i class="bi bi-plus-lg accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Solo cambia una variable CSS.</div>
+              </details>
+              <details class="accordion-item" name="ic1">
+                <summary class="accordion-header">
+                  Otra pregunta
+                  <i class="bi bi-plus-lg accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Mismo efecto.</div>
+              </details>
+            </div>
+            <div class="accordion icono-flecha mt-4">
+              <details class="accordion-item" name="ic2">
+                <summary class="accordion-header">
+                  Flecha que gira 90°
+                  <i class="bi bi-chevron-right accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Muy típica en árboles y menús.</div>
+              </details>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Icono a la izquierda y colores propios</h3>
+          <p>El header es un flexbox, así que <code>order</code> mueve el icono. Y cambiando variables <code>--bs-accordion-*</code> en tu propia clase lo vistes sin pelearte con los selectores de Bootstrap.</p>
+          <div class="demo resultado" data-abierto data-css="estilo">
+            <div class="accordion mi-estilo">
+              <details class="accordion-item" name="est" open>
+                <summary class="accordion-header">
+                  🌙 Estilo violeta
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Colores con light-dark(): se adaptan solos al modo oscuro.</div>
+              </details>
+              <details class="accordion-item" name="est">
+                <summary class="accordion-header">
+                  Segunda sección
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">El icono va delante.</div>
+              </details>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <strong>¿Variables o selectores?</strong> Primero variables: aguantan mejor las actualizaciones. Usa selectores solo para lo que no tiene variable (como el <code>order</code> del icono).</p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <code>.accordion-icon</code> ya lleva <code>margin-inline-start: auto</code>. Si además pones <code>ms-auto</code> a un precio o badge, los dos márgenes se reparten el hueco y queda “flotando” en medio. Solución: envuelve el título en <code>&lt;span class="flex-grow-1"&gt;</code>.</p>
+          </div>
+        </section>
+
+        <section id="animar">
+          <h2 class="fs-3xl fw-bold">6. Animar la apertura (con respaldo)</h2>
+          <p>Durante años no se podía animar de altura 0 a <code>auto</code>: no había forma de calcular los pasos intermedios. Bootstrap 6 lo consigue con dos novedades de CSS:</p>
+          <ul>
+            <li><code>::details-content</code>: un pseudo-elemento que representa <em>todo lo que hay bajo el summary</em>.</li>
+            <li><code>interpolate-size: allow-keywords</code>: permite animar hasta palabras como <code>auto</code>.</li>
+          </ul>
+<pre class="bloque"><code>/* Lo que ya trae Bootstrap (resumido; no tienes que copiarlo) */
+.accordion-item { interpolate-size: allow-keywords; }
+.accordion-item::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition: block-size .2s ease, content-visibility .2s ease;
+  transition-behavior: allow-discrete;  /* para animar también al cerrar */
+}
+.accordion-item[open]::details-content { block-size: auto; }</code></pre>
+          <div class="nota theme-info">
+            <p>🎬 <strong>¿No ves animaciones?</strong> Quizá tienes activado “reducir movimiento” (en Windows: Configuración → Accesibilidad → Efectos visuales → Efectos de animación). Bootstrap lo respeta. Para verlas <em>solo en esta página</em>, activa este interruptor:</p>
+            <div class="d-flex align-items-center gap-3">
+              <div class="switch"><input type="checkbox" role="switch" switch id="verAnim"></div>
+              <label for="verAnim">Ver animaciones aunque tenga movimiento reducido</label>
+            </div>
+          </div>
+          <p class="mt-5">La duración y la curva se cambian con variables:</p>
+          <div class="demo resultado" data-abierto data-css="lenta">
+            <div class="accordion anim-lenta">
+              <details class="accordion-item" name="lento">
+                <summary class="accordion-header">
+                  Apertura lenta y con rebote
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body"><p>Dura 0,6 s para que se note bien.</p><p class="mb-0">En un proyecto real quédate entre 0,2 y 0,3 s: la animación acompaña, no hace esperar.</p></div>
+              </details>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">El respaldo: ¿y si el navegador no sabe?</h3>
+          <p><code>interpolate-size</code> no está en todos los navegadores (al escribir esto, sobre todo en los basados en Chromium). Donde falta, <strong>el acordeón funciona igual, solo que sin animar la altura</strong>: es una buena degradación. Si quieres algo de movimiento en más sitios, añade un fundido al contenido con <code>@keyframes</code>, que funciona en cualquier navegador.</p>
+          <div class="demo resultado" data-abierto data-css="fundido">
+            <div class="accordion anim-fundido">
+              <details class="accordion-item" name="fundido">
+                <summary class="accordion-header">
+                  Con fundido de entrada
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">El texto aparece deslizándose un poco, haya o no animación de altura.</div>
+              </details>
+            </div>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>♿ <strong><code>prefers-reduced-motion</code> no es un capricho:</strong> a algunas personas el movimiento les provoca mareo. Mete <em>tus</em> animaciones dentro de <code>@media (prefers-reduced-motion: no-preference)</code>, como en el CSS de arriba.</p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ No animes a mano la <code>height</code> del <code>.accordion-body</code>. El que cambia de tamaño es <code>::details-content</code>; el body es solo lo que hay dentro.</p>
+          </div>
+        </section>
+
+        <section id="anidados">
+          <h2 class="fs-3xl fw-bold">7. Acordeones anidados</h2>
+          <p>Puedes meter un acordeón dentro del <code>.accordion-body</code> de otro: categorías y subcategorías, módulos y lecciones… Regla de oro: <strong>cada nivel con su propio <code>name</code></strong>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="accordion">
+              <details class="accordion-item" name="tienda" open>
+                <summary class="accordion-header">
+                  🚚 Envíos
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">
+                <p>Elige tu zona:</p>
+                <div class="accordion accordion-sm">
+                  <details class="accordion-item" name="zonas">
+                    <summary class="accordion-header">
+                      Península
+                      <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                    </summary>
+                    <div class="accordion-body">24-48 h.</div>
+                  </details>
+                  <details class="accordion-item" name="zonas">
+                    <summary class="accordion-header">
+                      Islas
+                      <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                    </summary>
+                    <div class="accordion-body">3-5 días.</div>
+                  </details>
+                </div>
+              </div>
+              </details>
+              <details class="accordion-item" name="tienda">
+                <summary class="accordion-header">
+                  ↩️ Devoluciones
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">30 días.</div>
+              </details>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>⚠️ Si el hijo usa el mismo <code>name</code> que el padre, al abrir el hijo <strong>se cierra el padre</strong> y desaparece lo que acababas de abrir. Es el bug más desconcertante de los anidados.</p>
+          </div>
+          <div class="nota mt-5">
+            <p>🧠 Más de dos niveles suele indicar que necesitas páginas separadas o un buscador. En móvil cada nivel come ancho: usa <code>accordion-sm</code> o <code>accordion-flush</code> dentro.</p>
+          </div>
+        </section>
+
+        <section id="todo">
+          <h2 class="fs-3xl fw-bold">8. Botones “Abrir todo” y “Cerrar todo”</h2>
+          <p>Como el estado es el atributo <code>open</code>, abrir todo es recorrer los <code>&lt;details&gt;</code> y poner <code>d.open = true</code>. Lo agradece quien quiere leerlo todo seguido.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-todo="abrir" aria-controls="grupoTodo">Abrir todo</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-todo="cerrar" aria-controls="grupoTodo">Cerrar todo</button>
+            </div>
+            <div class="accordion" id="grupoTodo">
+              <details class="accordion-item">
+                <summary class="accordion-header">
+                  Capítulo 1
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Introducción.</div>
+              </details>
+              <details class="accordion-item">
+                <summary class="accordion-header">
+                  Capítulo 2
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Nudo.</div>
+              </details>
+              <details class="accordion-item">
+                <summary class="accordion-header">
+                  Capítulo 3
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Desenlace.</div>
+              </details>
+            </div>
+          </div>
+<pre class="bloque"><code>document.querySelectorAll('[data-todo]').forEach(boton =&gt; {
+  boton.addEventListener('click', () =&gt; {
+    const grupo = document.getElementById(boton.getAttribute('aria-controls'))
+    grupo.querySelectorAll('details').forEach(d =&gt; { d.open = boton.dataset.todo === 'abrir' })
+  })
+})</code></pre>
+          <div class="nota mt-5">
+            <p>💡 <code>data-todo</code> es un atributo nuestro, no de Bootstrap.</p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ “Abrir todo” <strong>no funciona</strong> en un grupo exclusivo: al abrir cada uno se cierra el anterior. Quita el <code>name</code>.</p>
+          </div>
+        </section>
+
+        <section id="eventos">
+          <h2 class="fs-3xl fw-bold">9. Eventos: enterarte de lo que pasa</h2>
+          <p>El acordeón no usa JavaScript de Bootstrap, así que <strong>no hay eventos <code>*.bs.accordion</code></strong>. Usas el evento nativo <code>toggle</code> del <code>&lt;details&gt;</code>, que salta al abrir y al cerrar (también cuando el navegador cierra uno por el <code>name</code>). Collapse sí tiene sus cuatro eventos, como viste en <a href="leccion-javascript.html#eventos">la lección de JavaScript</a>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="accordion" id="grupoEventos">
+              <details class="accordion-item" name="ev" data-titulo="A">
+                <summary class="accordion-header">
+                  Pregunta A
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Respuesta A.</div>
+              </details>
+              <details class="accordion-item" name="ev" data-titulo="B">
+                <summary class="accordion-header">
+                  Pregunta B
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Respuesta B.</div>
+              </details>
+            </div>
+            <pre class="bloque mt-3 mb-0" aria-live="polite"><code id="registro">Abre y cierra para ver los eventos…</code></pre>
+          </div>
+<pre class="bloque"><code>const grupo = document.getElementById('grupoEventos')
+// "toggle" no burbujea: para delegar hay que escuchar en fase de captura (true)
+grupo.addEventListener('toggle', event =&gt; {
+  const d = event.target
+  console.log(d.dataset.titulo, d.open ? 'abierta' : 'cerrada')
+}, true)</code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Dos detalles que hacen perder tardes:</strong> sin ese <code>true</code> el padre no se entera. Y <code>toggle</code> llega <em>después</em> del cambio, así que no se puede cancelar: para impedir la apertura usa <code>preventDefault()</code> en el <code>click</code> del <code>&lt;summary&gt;</code>.</p>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Usos reales: cargar contenido pesado solo la primera vez que se abre, recordar en <code>localStorage</code> qué secciones quedaron abiertas o medir qué preguntas se consultan más.</p>
+          </div>
+        </section>
+
+        <section id="url">
+          <h2 class="fs-3xl fw-bold">10. Abrir una sección desde la URL (#ancla)</h2>
+          <p>Quieres mandar a un cliente <code>tienda.es/ayuda#devoluciones</code> y que llegue con la respuesta abierta. Si el ancla apunta <em>al propio</em> <code>&lt;details&gt;</code>, el navegador baja hasta él pero <strong>no lo abre</strong>: hacen falta unas líneas.</p>
+          <div class="demo resultado" data-abierto>
+            <p><a href="#duda-envio">Ir a “Envíos”</a> · <a href="#duda-garantia">Ir a “Garantía”</a></p>
+            <div class="accordion">
+              <details class="accordion-item" name="ancla" id="duda-envio">
+                <summary class="accordion-header">
+                  Envíos
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Gratis desde 50 €.</div>
+              </details>
+              <details class="accordion-item" name="ancla" id="duda-garantia">
+                <summary class="accordion-header">
+                  Garantía
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Tres años en todos los productos.</div>
+              </details>
+            </div>
+          </div>
+<pre class="bloque"><code>function abrirDesdeURL () {
+  const id = decodeURIComponent(location.hash.slice(1))
+  const destino = id &amp;&amp; document.getElementById(id)
+  if (!destino || !destino.closest('details')) return
+  // abre el destino y todos los &lt;details&gt; que lo envuelven (anidados)
+  for (let d = destino.closest('details'); d; d = d.parentElement.closest('details')) d.open = true
+  destino.scrollIntoView()
+}
+addEventListener('hashchange', abrirDesdeURL)
+abrirDesdeURL()</code></pre>
+          <h3 class="fs-xl fw-bold mt-8">Collapse lo trae de serie: <code>data-bs-hash</code></h3>
+          <p>En un panel Collapse basta con <code>data-bs-hash</code>: Bootstrap lo abre al cargar la página (o al cambiar el <code>#</code>) y hace scroll hasta él.</p>
+          <div class="demo resultado" data-abierto>
+            <p><a href="#oferta">Enlace directo a la oferta</a></p>
+            <button type="button" class="btn-outline theme-primary" data-bs-toggle="collapse" data-bs-target="#oferta" aria-expanded="false" aria-controls="oferta">Ver oferta</button>
+            <div class="collapse" id="oferta" data-bs-hash>
+              <p class="pt-3 mb-0">Código <strong>OTOÑO</strong>: 15 % de descuento.</p>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Una barra superior fija puede tapar el título al hacer scroll. Se arregla con <code>scroll-margin-top: 5rem</code> en los destinos.</p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Los <code>id</code> deben ser únicos, sin espacios y estables: si los renombras, rompes los enlaces que ya se compartieron.</p>
+          </div>
+        </section>
+
+        <section id="faq">
+          <h2 class="fs-3xl fw-bold">11. FAQ con buscador y datos estructurados</h2>
+          <p>Con más de 8 o 10 preguntas conviene un buscador que filtre mientras escribes. Prueba “envio” (sin tilde): también encuentra “envío”.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="form-field mb-3">
+              <label class="form-label" for="faqBuscar">Buscar en las preguntas</label>
+              <input type="search" class="form-control" id="faqBuscar" placeholder="Ej.: envío, factura…" autocomplete="off">
+            </div>
+            <p class="fs-sm fg-3" id="faqCuenta" role="status"></p>
+            <div class="accordion" id="faqLista">
+              <details class="accordion-item">
+                <summary class="accordion-header">
+                  ¿Cuánto cuesta el envío?
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Es gratis a partir de 50 €.</div>
+              </details>
+              <details class="accordion-item">
+                <summary class="accordion-header">
+                  ¿Cómo pido una factura?
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Desde “Mis pedidos”, botón Descargar.</div>
+              </details>
+              <details class="accordion-item">
+                <summary class="accordion-header">
+                  ¿Puedo pagar a plazos?
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Sí, en 3 meses sin intereses.</div>
+              </details>
+              <details class="accordion-item">
+                <summary class="accordion-header">
+                  ¿Enviáis a Canarias?
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Sí; el envío tarda de 3 a 5 días.</div>
+              </details>
+              <details class="accordion-item">
+                <summary class="accordion-header">
+                  ¿Qué garantía tienen los productos?
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">Tres años.</div>
+              </details>
+            </div>
+          </div>
+<pre class="bloque"><code>const sinTildes = t =&gt; t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+const buscador = document.getElementById('faqBuscar')
+const preguntas = [...document.querySelectorAll('#faqLista &gt; details')]
+
+buscador.addEventListener('input', () =&gt; {
+  const texto = sinTildes(buscador.value.trim())
+  let visibles = 0
+  preguntas.forEach(d =&gt; {
+    const coincide = sinTildes(d.textContent).includes(texto)
+    d.classList.toggle('d-none', !coincide)
+    d.open = coincide &amp;&amp; texto !== ''   // abre las que coinciden
+    if (coincide) visibles++
+  })
+  document.getElementById('faqCuenta').textContent =
+    visibles ? `Resultados: ${visibles}` : 'Sin resultados. Prueba otra palabra.'
+})</code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Aquí no hay <code>name</code> a propósito: el buscador abre varias a la vez. El contador lleva <code>role="status"</code> para que los lectores de pantalla lo anuncien.</p>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Datos estructurados (JSON-LD)</h3>
+          <p>Los <strong>datos estructurados</strong> son una ficha invisible que describe tu página a las máquinas con el vocabulario de <a href="https://schema.org/FAQPage">schema.org</a>. Va en un <code>&lt;script type="application/ld+json"&gt;</code> y no cambia lo que se ve:</p>
+<pre class="bloque"><code>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [{
+    "@type": "Question",
+    "name": "¿Cuánto cuesta el envío?",
+    "acceptedAnswer": { "@type": "Answer", "text": "Es gratis a partir de 50 €." }
+  }]
+}
+&lt;/script&gt;</code></pre>
+          <p>Para no escribirlo a mano (y que no se desincronice), genéralo desde tu propia FAQ:</p>
+          <div class="demo" data-sin-codigo>
+            <button type="button" class="btn-solid theme-inverse btn-sm" id="generarLd">Generar JSON-LD de la FAQ de arriba</button>
+            <pre class="bloque mt-3 mb-0 d-none" id="salidaLdCaja"><code id="salidaLd"></code></pre>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>🔎 <strong>Sé realista con el SEO:</strong> Google dejó de mostrar los desplegables de preguntas en sus resultados (resultados enriquecidos de FAQ) en mayo de 2026. El marcado sigue siendo válido, pero <strong>no lo añadas esperando ocupar más sitio en Google</strong>. Y si lo pones, que coincida con el texto visible.</p>
+          </div>
+        </section>
+
+        <section id="collapse">
+          <h2 class="fs-3xl fw-bold">12. Collapse: el primo flexible</h2>
+          <p><strong>Collapse</strong> es el componente JavaScript que muestra y oculta <em>cualquier</em> bloque desde <em>cualquier</em> botón. Lo básico (API de datos, <code>show()</code>/<code>hide()</code>, eventos, <code>data-bs-parent</code>) está en <a href="leccion-javascript.html#collapse">la lección de JavaScript</a>. Aquí van tres patrones de la vida real.</p>
+          <h3 class="fs-xl fw-bold mt-8">“Leer más / Leer menos”</h3>
+          <p>El texto del botón cambia solo con CSS: Bootstrap actualiza <code>aria-expanded</code> y mostramos una etiqueta u otra según su valor.</p>
+          <div class="demo resultado" data-abierto data-css="leermas">
+            <p>El café de especialidad se puntúa en una escala de 100 puntos.</p>
+            <div class="collapse" id="masCafe">
+              <p>Suele recibir ese nombre el que llega a 80. Importan el origen, la altitud, la recolección y un tueste que respete el grano.</p>
+            </div>
+            <button type="button" class="btn-text theme-primary leer-mas" data-bs-toggle="collapse" data-bs-target="#masCafe" aria-expanded="false" aria-controls="masCafe">
+              <span class="cerrado">Leer más</span><span class="abierto">Leer menos</span>
+            </button>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ No pongas <code>collapse</code> en un elemento con <code>padding</code> o <code>border</code> propios: la animación da un salto. Aplica esos estilos a un hijo.</p>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Un botón, varios objetivos</h3>
+          <p><code>data-bs-target</code> es un selector CSS. Cada panel se <strong>alterna por separado</strong>: si uno ya estaba abierto, el botón común lo cerrará mientras abre el otro. En <code>aria-controls</code> se listan los <code>id</code> separados por espacios.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#specA" aria-expanded="false" aria-controls="specA">Solo medidas</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#specB" aria-expanded="false" aria-controls="specB">Solo materiales</button>
+              <button type="button" class="btn-solid theme-inverse btn-sm" data-bs-toggle="collapse" data-bs-target=".spec" aria-expanded="false" aria-controls="specA specB">Alternar ambos</button>
+            </div>
+            <div class="collapse spec" id="specA"><p class="p-3 bg-2 rounded-5">📏 40 × 30 × 12 cm</p></div>
+            <div class="collapse spec" id="specB"><p class="p-3 bg-2 rounded-5 mb-0">🧵 Lona reciclada y cuero vegetal</p></div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Horizontal</h3>
+          <p><code>collapse-horizontal</code> anima el <strong>ancho</strong>. El hijo necesita un ancho fijo; si no, el texto se recoloca mientras crece.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse mb-3" data-bs-toggle="collapse" data-bs-target="#cupon" aria-expanded="false" aria-controls="cupon">Ver cupón</button>
+            <div style="min-height: 6rem">
+              <div class="collapse collapse-horizontal" id="cupon">
+                <div class="p-3 rounded-5 bg-subtle-success" style="width: 15rem">🎟️ <strong>HOLA10</strong>: 10 % en tu primera compra.</div>
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th></th><th><code>&lt;details&gt;</code></th><th>Collapse</th></tr></thead>
+              <tbody>
+                <tr><td>Necesita JS</td><td>No</td><td>Sí</td></tr>
+                <tr><td>Disparador</td><td>Su <code>&lt;summary&gt;</code></td><td>Cualquier botón</td></tr>
+                <tr><td>¿Ctrl+F lo encuentra cerrado?</td><td>En navegadores modernos (varía)</td><td>No (<code>display: none</code>)</td></tr>
+                <tr><td>Dirección</td><td>Vertical</td><td>Vertical u horizontal</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="menu-lateral">
+          <h2 class="fs-3xl fw-bold">13. Menú lateral con grupos plegables</h2>
+          <p>La documentación, los paneles de administración y las tiendas con muchas categorías usan una barra lateral con grupos. Un acordeón <code>flush</code> y <code>sm</code> con enlaces lo resuelve sin JavaScript. El grupo de la página actual lleva <code>open</code>, para que el visitante sepa dónde está.</p>
+          <div class="demo resultado" data-abierto>
+            <nav class="border rounded-7 overflow-hidden" aria-label="Documentación" style="max-width: 16rem">
+              <div class="accordion accordion-flush accordion-sm theme-primary">
+                <details class="accordion-item" name="lateral" open>
+                  <summary class="accordion-header">
+                    <i class="bi bi-rocket-takeoff me-2" aria-hidden="true"></i> Empezar
+                    <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                  </summary>
+                  <div class="accordion-body">
+                    <ul class="list-unstyled vstack gap-2 mb-0">
+                      <li><a href="#menu-lateral" class="fw-bold" aria-current="page">Instalación</a></li>
+                      <li><a href="#menu-lateral">Primera página</a></li>
+                    </ul>
+                  </div>
+                </details>
+                <details class="accordion-item" name="lateral">
+                  <summary class="accordion-header">
+                    <i class="bi bi-puzzle me-2" aria-hidden="true"></i> Componentes
+                    <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                  </summary>
+                  <div class="accordion-body">
+                    <ul class="list-unstyled vstack gap-2 mb-0">
+                      <li><a href="#menu-lateral">Botones</a></li>
+                      <li><a href="#menu-lateral">Tarjetas</a></li>
+                    </ul>
+                  </div>
+                </details>
+              </div>
+            </nav>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Marca el enlace actual con <code>aria-current="page"</code> además de la negrita: el peso o el color solos no informan a un lector de pantalla.</p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ No pongas un enlace <em>dentro</em> del <code>&lt;summary&gt;</code>: ¿el clic navega o despliega? Si la categoría tiene página propia, ponla como primer enlace de dentro (“Ver todos”).</p>
+          </div>
+          <p class="mt-5">En móvil este menú suele vivir en un <strong>drawer</strong> (<a href="leccion-javascript.html#drawer">lección de JavaScript</a>): el acordeón se mete tal cual dentro.</p>
+        </section>
+
+        <section id="filtros">
+          <h2 class="fs-3xl fw-bold">14. Filtros de tienda: Collapse + acordeón</h2>
+          <p>Aquí se combinan los dos. <strong>En móvil</strong>, los filtros se esconden tras un botón (Collapse) para que se vean los productos. <strong>En escritorio</strong> (≥ 1024px) la columna está siempre a la vista. Dentro, cada grupo es independiente: se puede tener “Color” y “Talla” abiertos a la vez.</p>
+          <div class="demo resultado" data-abierto data-css="filtros">
+            <div class="row g-4">
+              <div class="lg:col-4">
+                <button type="button" class="btn-outline theme-secondary w-100 lg:d-none mb-3" data-bs-toggle="collapse" data-bs-target="#filtrosPanel" aria-expanded="false" aria-controls="filtrosPanel">
+                  <i class="bi bi-sliders" aria-hidden="true"></i> Filtros
+                </button>
+                <div class="collapse filtros-panel" id="filtrosPanel">
+                  <div class="accordion accordion-sm">
+                  <details class="accordion-item" open>
+                    <summary class="accordion-header">
+                      Color
+                      <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                    </summary>
+                    <div class="accordion-body vstack gap-2">
+                      <div class="form-field">
+                        <input type="checkbox" class="check" id="f-rojo">
+                        <label for="f-rojo">Rojo</label>
+                      </div>
+                      <div class="form-field">
+                        <input type="checkbox" class="check" id="f-azul">
+                        <label for="f-azul">Azul</label>
+                      </div>
+                    </div>
+                  </details>
+                  <details class="accordion-item">
+                    <summary class="accordion-header">
+                      Talla
+                      <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                    </summary>
+                    <div class="accordion-body vstack gap-2">
+                      <div class="form-field">
+                        <input type="checkbox" class="check" id="f-s">
+                        <label for="f-s">S</label>
+                      </div>
+                      <div class="form-field">
+                        <input type="checkbox" class="check" id="f-m">
+                        <label for="f-m">M</label>
+                      </div>
+                      <div class="form-field">
+                        <input type="checkbox" class="check" id="f-l">
+                        <label for="f-l">L</label>
+                      </div>
+                    </div>
+                  </details>
+                  </div>
+                </div>
+              </div>
+              <div class="lg:col-8">
+                <div class="p-5 rounded-7 bg-2 h-100">Aquí irían los productos 👕👖🧢</div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ En escritorio hay que anular <em>las dos</em> cosas con las que Collapse oculta: <code>display: none</code> y <code>block-size: 0</code>. Por eso no basta con <code>lg:d-block</code>.</p>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Muestra cuántos filtros hay activos en el título (“Color (2)”). Si no, el usuario cierra el grupo y olvida que está filtrando.</p>
+          </div>
+        </section>
+
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">15. Accesibilidad y SEO</h2>
+          <p>La gran ventaja de <code>&lt;details&gt;</code> es que viene accesible de fábrica: se enfoca con <kbd>Tab</kbd>, se abre con <kbd>Enter</kbd> o <kbd>Espacio</kbd> y el lector de pantalla anuncia si está contraído o expandido. Tu trabajo es no estropearlo.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>✅ Haz</th><th>❌ Evita</th></tr></thead>
+              <tbody>
+                <tr><td>Títulos que sean la pregunta completa</td><td>“Más información”, “Pulsa aquí”</td></tr>
+                <tr><td>Icono decorativo con <code>aria-hidden="true"</code></td><td>Un icono como único contenido del summary</td></tr>
+                <tr><td>Un título (<code>h2</code>, <code>h3</code>) <em>encima</em> del acordeón</td><td>Confiar en un <code>h3</code> dentro de <code>summary</code>: algunos lectores pierden el encabezado</td></tr>
+                <tr><td>Botones y enlaces dentro del <code>accordion-body</code></td><td>Controles dentro del <code>summary</code></td></tr>
+                <tr><td>En Collapse: <code>&lt;button&gt;</code> con <code>aria-expanded</code> y <code>aria-controls</code></td><td>Un <code>&lt;div data-bs-toggle&gt;</code>: no recibe foco</td></tr>
+                <tr><td>Dejar visible el anillo de foco</td><td><code>outline: none</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">¿Google lee lo que está plegado?</h3>
+          <p>El texto que está <strong>en el HTML</strong> desde el principio, aunque esté dentro de un <code>&lt;details&gt;</code> cerrado o un <code>.collapse</code>, se puede indexar. Lo que no está garantizado es lo que <em>pides al servidor al hacer clic</em>, porque los robots no suelen pulsar. Y recuerda: lo plegado lo lee menos gente, así que la idea principal de la página debe estar a la vista.</p>
+          <h3 class="fs-xl fw-bold mt-8">Imprimir</h3>
+          <p>Lo cerrado se imprime cerrado. Si tu FAQ se va a imprimir, ábrela antes:</p>
+<pre class="bloque"><code>addEventListener('beforeprint', () =&gt; {
+  document.querySelectorAll('.accordion details').forEach(d =&gt; {
+    d.removeAttribute('name')   // si no, solo quedaría una abierta
+    d.open = true
+  })
+})</code></pre>
+          <div class="nota mt-5">
+            <p>💡 Este ejemplo deja todo abierto después de imprimir. En un proyecto real, guarda el estado y restáuralo en <code>afterprint</code>.</p>
+          </div>
+        </section>
+
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: construye tu acordeón</h2>
+          <p>Elige opciones, pruébalo y copia el HTML y el CSS (recuerda enlazar Bootstrap Icons).</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-5">
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="lVar">Variante</label>
+                <select class="form-control" id="lVar"><option value="">Normal</option><option value="accordion-flush">accordion-flush</option><option value="accordion-gap">accordion-gap</option></select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="lTema">Color</label>
+                <select class="form-control" id="lTema"><option value="">Sin tema</option><option value="theme-primary">primary</option><option value="theme-accent">accent</option><option value="theme-success">success</option><option value="theme-warning">warning</option><option value="theme-danger">danger</option></select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="lIcono">Icono</label>
+                <select class="form-control" id="lIcono"><option value="chevron-down">Chevron (180°)</option><option value="plus-lg">Más → equis</option><option value="chevron-right">Flecha (90°)</option></select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="lPos">Posición del icono</label>
+                <select class="form-control" id="lPos"><option value="">Al final</option><option value="izq">Al principio</option></select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="lAnim">Animación</label>
+                <select class="form-control" id="lAnim"><option value="">La de Bootstrap</option><option value="lenta">Lenta (0,6 s)</option><option value="fundido">Con fundido</option><option value="no">Ninguna</option></select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="lRadio">Esquinas</label>
+                <select class="form-control" id="lRadio"><option value="">Por defecto</option><option value="0px">Rectas</option><option value="1.5rem">Muy redondas</option></select>
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-5">
+                <div class="form-field"><input type="checkbox" class="check" id="lUno" checked><label for="lUno">Solo uno abierto (<code>name</code>)</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="lSm"><label for="lSm">Compacto (<code>accordion-sm</code>)</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="lOpen" checked><label for="lOpen">Primera abierta</label></div>
+              </div>
+            </div>
+            <div id="lVista"></div>
+            <style id="lEstilo"></style>
+            <div class="d-flex justify-content-between align-items-center mt-5">
+              <strong>HTML</strong><button type="button" class="btn-text theme-primary btn-sm" data-copiar="lHtml">📋 Copiar</button>
+            </div>
+            <pre class="bloque" style="max-height: 20rem"><code id="lHtml"></code></pre>
+            <div class="d-flex justify-content-between align-items-center">
+              <strong>CSS</strong><button type="button" class="btn-text theme-primary btn-sm" data-copiar="lCss">📋 Copiar</button>
+            </div>
+            <pre class="bloque mb-0"><code id="lCss"></code></pre>
+          </div>
+        </section>
+
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+          <h3 class="fs-xl fw-bold mt-8">1. Acordeón de precios</h3>
+          <p>En móvil, tres tarjetas de precios obligan a mucho scroll. Aquí nombre y <strong>precio quedan siempre visibles</strong>; solo se pliega el detalle.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="accordion accordion-gap theme-primary">
+              <details class="accordion-item" name="planes">
+                <summary class="accordion-header">
+                  <span class="flex-grow-1"><strong class="d-block">Básico</strong><span class="fs-sm fg-3">Para empezar</span></span>
+                <span class="fs-lg fw-bold text-nowrap me-3">5 €<span class="fs-xs fg-3">/mes</span></span>
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">
+                <ul>
+                  <li>1 proyecto</li>
+                  <li>Cancela cuando quieras</li>
+                </ul>
+                <button type="button" class="btn-solid theme-inverse">Elegir Básico</button>
+              </div>
+              </details>
+              <details class="accordion-item" name="planes">
+                <summary class="accordion-header">
+                  <span class="flex-grow-1"><strong class="d-block">Pro</strong><span class="fs-sm fg-3">El más elegido</span></span>
+                <span class="fs-lg fw-bold text-nowrap me-3">12 €<span class="fs-xs fg-3">/mes</span></span>
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">
+                <ul>
+                  <li>20 proyectos</li>
+                  <li>Cancela cuando quieras</li>
+                </ul>
+                <button type="button" class="btn-solid theme-inverse">Elegir Pro</button>
+              </div>
+              </details>
+              <details class="accordion-item" name="planes">
+                <summary class="accordion-header">
+                  <span class="flex-grow-1"><strong class="d-block">Equipo</strong><span class="fs-sm fg-3">Hasta 10 personas</span></span>
+                <span class="fs-lg fw-bold text-nowrap me-3">29 €<span class="fs-xs fg-3">/mes</span></span>
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body">
+                <ul>
+                  <li>Proyectos ilimitados</li>
+                  <li>Cancela cuando quieras</li>
+                </ul>
+                <button type="button" class="btn-solid theme-inverse">Elegir Equipo</button>
+              </div>
+              </details>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">2. Temario de un curso</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="accordion">
+              <details class="accordion-item" open>
+                <summary class="accordion-header gap-3">
+                  <span class="flex-grow-1">Módulo 1 · Fundamentos</span>
+                  <span class="badge badge-subtle theme-secondary text-nowrap">45 min</span>
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body p-0">
+                  <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between gap-3"><span>Instalación</span><span class="fg-3 text-nowrap">10 min</span></li>
+                    <li class="list-group-item d-flex justify-content-between gap-3"><span>La rejilla</span><span class="fg-3 text-nowrap">35 min</span></li>
+                  </ul>
+                </div>
+              </details>
+              <details class="accordion-item">
+                <summary class="accordion-header gap-3">
+                  <span class="flex-grow-1">Módulo 2 · Componentes</span>
+                  <span class="badge badge-subtle theme-secondary text-nowrap">1 h 20</span>
+                  <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                </summary>
+                <div class="accordion-body p-0">
+                  <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between gap-3"><span>Botones</span><span class="fg-3 text-nowrap">30 min</span></li>
+                    <li class="list-group-item d-flex justify-content-between gap-3"><span>Acordeones</span><span class="fg-3 text-nowrap">50 min</span></li>
+                  </ul>
+                </div>
+              </details>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">3. Línea de tiempo plegable</h3>
+          <p>Seguimiento de un pedido, historial de versiones o currículum. La lista es un <code>&lt;ol&gt;</code> (el orden importa) y el CSS dibuja la línea.</p>
+          <div class="demo resultado" data-abierto data-css="linea">
+            <ol class="accordion accordion-gap accordion-sm linea-tiempo">
+              <li class="hito">
+                <span class="hito-punto" aria-hidden="true">✓</span>
+                <details class="accordion-item">
+                  <summary class="accordion-header">
+                    <span><span class="d-block fs-xs fg-3">1 de diciembre</span>Pedido confirmado</span>
+                    <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                  </summary>
+                  <div class="accordion-body">Hemos recibido tu pago.</div>
+                </details>
+              </li>
+              <li class="hito">
+                <span class="hito-punto" aria-hidden="true">✓</span>
+                <details class="accordion-item">
+                  <summary class="accordion-header">
+                    <span><span class="d-block fs-xs fg-3">2 de diciembre</span>En preparación</span>
+                    <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                  </summary>
+                  <div class="accordion-body">Empaquetado en el almacén.</div>
+                </details>
+              </li>
+              <li class="hito">
+                <span class="hito-punto" aria-hidden="true">🚚</span>
+                <details class="accordion-item" open>
+                  <summary class="accordion-header">
+                    <span><span class="d-block fs-xs fg-3">3 de diciembre</span>En camino</span>
+                    <i class="bi bi-chevron-down accordion-icon" aria-hidden="true"></i>
+                  </summary>
+                  <div class="accordion-body">Llega mañana antes de las 14:00.</div>
+                </details>
+              </li>
+            </ol>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">4. Acordeón de imágenes horizontal</h3>
+          <p>El panel elegido se ensancha. No es un <code>&lt;details&gt;</code> porque aquí nada se oculta del todo: son botones con <code>aria-pressed</code> y el CSS reparte el espacio con <code>flex-grow</code>. En móvil se apilan en vertical.</p>
+          <div class="demo resultado" data-abierto data-css="galeria">
+            <div class="galeria-acordeon">
+              <button type="button" class="panel-foto" aria-pressed="true">
+                <img src="https://picsum.photos/seed/montana/600/400" alt="">
+                <span>Montaña</span>
+              </button>
+              <button type="button" class="panel-foto" aria-pressed="false">
+                <img src="https://picsum.photos/seed/playa/600/400" alt="">
+                <span>Playa</span>
+              </button>
+              <button type="button" class="panel-foto" aria-pressed="false">
+                <img src="https://picsum.photos/seed/ciudad/600/400" alt="">
+                <span>Ciudad</span>
+              </button>
+              <button type="button" class="panel-foto" aria-pressed="false">
+                <img src="https://picsum.photos/seed/bosque/600/400" alt="">
+                <span>Bosque</span>
+              </button>
+            </div>
+          </div>
+<pre class="bloque"><code>document.querySelectorAll('.galeria-acordeon').forEach(galeria =&gt; {
+  galeria.addEventListener('click', e =&gt; {
+    const elegido = e.target.closest('.panel-foto')
+    if (!elegido) return
+    galeria.querySelectorAll('.panel-foto').forEach(p =&gt; p.setAttribute('aria-pressed', p === elegido))
+  })
+})</code></pre>
+          <div class="nota mt-5">
+            <p>💡 Las imágenes llevan <code>alt=""</code> porque el texto del botón ya las nombra. Si la foto aporta información que no está escrita, descríbela.</p>
+          </div>
+        </section>
+
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Quiero…</th><th>Escribo</th></tr></thead>
+              <tbody>
+                <tr><td>Un acordeón</td><td><code>.accordion</code> &gt; <code>details.accordion-item</code> &gt; <code>summary.accordion-header</code> + <code>div.accordion-body</code></td></tr>
+                <tr><td>Icono que gira</td><td><code>.accordion-icon</code> · <code>--bs-accordion-btn-icon-transform</code></td></tr>
+                <tr><td>Variantes</td><td><code>accordion-flush</code>, <code>accordion-gap</code>, <code>accordion-sm</code>, <code>theme-*</code></td></tr>
+                <tr><td>Solo uno abierto</td><td>mismo <code>name="…"</code></td></tr>
+                <tr><td>Empezar abierto</td><td><code>open</code></td></tr>
+                <tr><td>Cambiar la animación</td><td><code>--bs-accordion-panel-transition-duration</code> / <code>-timing</code></td></tr>
+                <tr><td>Otros colores</td><td><code>--bs-accordion-bg</code>, <code>-btn-bg</code>, <code>-active-bg</code>, <code>-active-color</code>, <code>-border-color</code></td></tr>
+                <tr><td>Reaccionar en un acordeón</td><td>evento <code>toggle</code> (no burbujea)</td></tr>
+                <tr><td>Botón de un Collapse</td><td><code>data-bs-toggle="collapse"</code> + <code>data-bs-target</code> (o <code>href</code>)</td></tr>
+                <tr><td>Panel Collapse</td><td><code>.collapse</code> (+ <code>.show</code> si empieza abierto)</td></tr>
+                <tr><td>Horizontal / sin animación</td><td><code>collapse-horizontal</code> / <code>collapse-instant</code></td></tr>
+                <tr><td>Cerrar los hermanos</td><td><code>data-bs-parent="#grupo"</code></td></tr>
+                <tr><td>Abrir por #ancla</td><td><code>data-bs-hash</code> (Collapse; en details, tu JS)</td></tr>
+                <tr><td>Eventos de Collapse</td><td><code>show</code>, <code>shown</code>, <code>hide</code>, <code>hidden</code> + <code>.bs.collapse</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <div class="border rounded-5 p-4">
+              <p class="fw-semibold mb-2">1. Dos acordeones distintos de la página se cierran entre sí. ¿Por qué?</p>
+              <details><summary class="fg-primary">Ver respuesta</summary><p class="mt-2 mb-0">Comparten el mismo <code>name</code>. El grupo exclusivo abarca todo el documento.</p></details>
+            </div>
+            <div class="border rounded-5 p-4">
+              <p class="fw-semibold mb-2">2. Escuchas <code>shown.bs.accordion</code> y no pasa nada. ¿Qué ocurre?</p>
+              <details><summary class="fg-primary">Ver respuesta</summary><p class="mt-2 mb-0">Ese evento no existe en v6. El acordeón es nativo: escucha <code>toggle</code> en cada <code>&lt;details&gt;</code> (o en el padre con captura).</p></details>
+            </div>
+            <div class="border rounded-5 p-4">
+              <p class="fw-semibold mb-2">3. El precio de tu cabecera aparece en medio en vez de junto al icono. ¿Arreglo?</p>
+              <details><summary class="fg-primary">Ver respuesta</summary><p class="mt-2 mb-0">No uses <code>ms-auto</code> en el precio; pon <code>flex-grow-1</code> en el título.</p></details>
+            </div>
+            <div class="border rounded-5 p-4">
+              <p class="fw-semibold mb-2">4. ¿Cuándo usarías Collapse en lugar de <code>&lt;details&gt;</code>?</p>
+              <details><summary class="fg-primary">Ver respuesta</summary><p class="mt-2 mb-0">Cuando el botón está separado del contenido, controla varios bloques, la apertura es horizontal o necesitas eventos cancelables.</p></details>
+            </div>
+            <div class="border rounded-5 p-4">
+              <p class="fw-semibold mb-2">5. ¿Qué ve un navegador que no soporta <code>interpolate-size</code>?</p>
+              <details><summary class="fg-primary">Ver respuesta</summary><p class="mt-2 mb-0">El mismo acordeón, funcionando, pero sin animar la altura.</p></details>
+            </div>
+            <div class="border rounded-5 p-4">
+              <p class="fw-semibold mb-2">6. ¿El JSON-LD de FAQPage te da un desplegable en Google?</p>
+              <details><summary class="fg-primary">Ver respuesta</summary><p class="mt-2 mb-0">No. Google dejó de mostrar esos resultados enriquecidos en mayo de 2026.</p></details>
+            </div>
+          </div>
+        </section>
+
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: el centro de ayuda</h2>
+              <p>Crea la página de ayuda de una tienda inventada:</p>
+              <ul>
+                <li>8 preguntas en dos categorías, cada categoría con su <code>h2</code> y cada pregunta con su <code>id</code>.</li>
+                <li>Buscador que ignore tildes y avise si no hay resultados.</li>
+                <li>Botones “Abrir todo” y “Cerrar todo”.</li>
+                <li>Que <code>ayuda.html#devoluciones</code> llegue con esa respuesta abierta.</li>
+                <li>Un “Leer más” con Collapse dentro de una respuesta larga.</li>
+                <li>Icono “más → equis”, colores propios y fundido que respete <code>prefers-reduced-motion</code>.</li>
+                <li>Compruébalo en 375px, en modo oscuro y solo con teclado.</li>
+              </ul>
+              <p class="mb-0">Pista: diseña el acordeón en el 🧪 laboratorio y añade después el JavaScript de las secciones 8, 10 y 11.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-modales.html" class="btn-outline theme-secondary">← Lección 26: Ventanas modales</a>
+            <a href="leccion-pestanas.html" class="btn-solid theme-inverse">Lección 28: Pestañas →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    const $ = id => document.getElementById(id)
+
+    // ---- Interruptor de animaciones ----
+    $('verAnim').addEventListener('change', e => document.documentElement.classList.toggle('anim-forzadas', e.target.checked))
+
+    // ---- Abrir / cerrar todo ----
+    document.querySelectorAll('[data-todo]').forEach(boton => {
+      boton.addEventListener('click', () => {
+        $(boton.getAttribute('aria-controls')).querySelectorAll('details').forEach(d => { d.open = boton.dataset.todo === 'abrir' })
+      })
+    })
+
+    // ---- Registro de eventos ----
+    const lineas = []
+    $('grupoEventos').addEventListener('toggle', event => {
+      const d = event.target
+      lineas.push(`toggle → ${d.dataset.titulo} ${d.open ? 'abierta' : 'cerrada'}`)
+      $('registro').textContent = lineas.slice(-5).join('\n')
+    }, true)
+
+    // ---- Abrir desde la URL ----
+    function abrirDesdeURL () {
+      const id = decodeURIComponent(location.hash.slice(1))
+      const destino = id && document.getElementById(id)
+      if (!destino || !destino.closest('details')) return
+      for (let d = destino.closest('details'); d; d = d.parentElement.closest('details')) d.open = true
+      destino.scrollIntoView()
+    }
+    addEventListener('hashchange', abrirDesdeURL)
+    abrirDesdeURL()
+
+    // ---- Buscador de la FAQ ----
+    const sinTildes = t => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+    const preguntas = [...document.querySelectorAll('#faqLista > details')]
+    $('faqBuscar').addEventListener('input', () => {
+      const texto = sinTildes($('faqBuscar').value.trim())
+      let visibles = 0
+      preguntas.forEach(d => {
+        const coincide = sinTildes(d.textContent).includes(texto)
+        d.classList.toggle('d-none', !coincide)
+        d.open = coincide && texto !== ''
+        if (coincide) visibles++
+      })
+      $('faqCuenta').textContent = visibles ? `Resultados: ${visibles}` : 'Sin resultados. Prueba otra palabra.'
+    })
+
+    // ---- Generador de JSON-LD ----
+    $('generarLd').addEventListener('click', () => {
+      const datos = {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: preguntas.map(d => ({
+          '@type': 'Question',
+          name: d.querySelector('summary').textContent.trim(),
+          acceptedAnswer: { '@type': 'Answer', text: d.querySelector('.accordion-body').textContent.trim() }
+        }))
+      }
+      const json = JSON.stringify(datos, null, 2).replace(/</g, '\\u003c')
+      $('salidaLd').textContent = `<script type="application/ld+json">\n${json}\n<\/script>`
+      $('salidaLdCaja').classList.remove('d-none')
+    })
+
+    // ---- Galería acordeón ----
+    document.querySelectorAll('.galeria-acordeon').forEach(galeria => {
+      galeria.addEventListener('click', e => {
+        const elegido = e.target.closest('.panel-foto')
+        if (!elegido) return
+        galeria.querySelectorAll('.panel-foto').forEach(p => p.setAttribute('aria-pressed', p === elegido))
+      })
+    })
+
+    // ---- Laboratorio ----
+    const textos = [
+      ['¿Qué incluye el plan?', 'Todo lo necesario para empezar.'],
+      ['¿Puedo cambiar de plan?', 'Cuando quieras, desde tu perfil.'],
+      ['¿Hay permanencia?', 'Ninguna.']
+    ]
+
+    function pintarLab () {
+      const icono = $('lIcono').value
+      const anim = $('lAnim').value
+      const radio = $('lRadio').value
+      const vars = []
+      const reglas = ['.mi-acordeon .accordion-icon { display: grid; place-items: center; }']
+
+      if (icono === 'plus-lg') vars.push('--bs-accordion-btn-icon-transform: rotate(45deg);')
+      if (icono === 'chevron-right') vars.push('--bs-accordion-btn-icon-transform: rotate(90deg);')
+      if (anim === 'lenta') vars.push('--bs-accordion-panel-transition-duration: .6s;')
+      if (radio) vars.push(`--bs-accordion-border-radius: ${radio};`)
+      if (vars.length) reglas.push(`.accordion.mi-acordeon {\n  ${vars.join('\n  ')}\n}`)
+      if ($('lPos').value) reglas.push('.mi-acordeon .accordion-icon { order: -1; margin-inline: 0 .75rem; }')
+      if (anim === 'no') reglas.push('.mi-acordeon .accordion-item::details-content,\n.mi-acordeon .accordion-icon { transition: none; }')
+      if (anim === 'fundido') reglas.push('@keyframes mi-aparecer {\n  from { opacity: 0; transform: translateY(-.5rem); }\n}\n@media (prefers-reduced-motion: no-preference) {\n  .mi-acordeon [open] > .accordion-body { animation: mi-aparecer .3s ease; }\n}')
+
+      const clases = ['accordion', $('lVar').value, $('lSm').checked ? 'accordion-sm' : '', $('lTema').value, 'mi-acordeon'].filter(Boolean).join(' ')
+      const items = textos.map(([p, r], i) => {
+        const attrs = ($('lUno').checked ? ' name="mi-grupo"' : '') + (i === 0 && $('lOpen').checked ? ' open' : '')
+        return `  <details class="accordion-item"${attrs}>
+    <summary class="accordion-header">
+      ${p}
+      <i class="bi bi-${icono} accordion-icon" aria-hidden="true"></i>
+    </summary>
+    <div class="accordion-body">${r}</div>
+  </details>`
+      })
+      const html = `<div class="${clases}">\n${items.join('\n')}\n</div>`
+      const css = reglas.join('\n\n')
+
+      $('lVista').innerHTML = html
+      // en la vista previa, el fundido obedece también al interruptor de animaciones
+      $('lEstilo').textContent = css + (anim === 'fundido' ? '\n:where(html.anim-forzadas) .mi-acordeon [open] > .accordion-body { animation: mi-aparecer .3s ease; }' : '')
+      $('lHtml').textContent = html
+      $('lCss').textContent = css
+    }
+    ;['lVar', 'lTema', 'lIcono', 'lPos', 'lAnim', 'lRadio', 'lUno', 'lSm', 'lOpen'].forEach(id => $(id).addEventListener('change', pintarLab))
+    pintarLab()
+
+    document.querySelectorAll('[data-copiar]').forEach(boton => {
+      boton.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText($(boton.dataset.copiar).textContent)
+          boton.textContent = '✅ ¡Copiado!'
+        } catch {
+          boton.textContent = 'Selecciona y copia a mano'
+        }
+        setTimeout(() => { boton.textContent = '📋 Copiar' }, 1800)
+      })
+    })
+  </script>
+</body>
+</html>

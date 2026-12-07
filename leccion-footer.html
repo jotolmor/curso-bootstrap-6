@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 20 · Footers profesionales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="degradado">
+    /* Degradado oscuro: el texto blanco se lee en los dos extremos */
+    .footer-degradado {
+      background: linear-gradient(135deg, oklch(30% 0.12 270), oklch(27% 0.11 340));
+    }
+    /* La ola es un SVG pegado encima del footer */
+    .ola {
+      display: block;
+      width: 100%;
+      height: 3.5rem;
+      margin-bottom: -1px;               /* evita la rayita de 1px */
+      fill: oklch(30% 0.12 270);
+    }
+  </style>
+
+  <style data-efecto="acordeon">
+    .pie-plegable summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      list-style: none;
+      cursor: pointer;
+      padding-block: .85rem;
+    }
+    .pie-plegable summary::-webkit-details-marker { display: none; }
+    .pie-plegable details[open] summary .bi { rotate: 180deg; }
+
+    /* Desde tablet ya no es un acordeón: sin flecha y sin clic */
+    @media (width >= 768px) {
+      .pie-plegable summary { cursor: default; pointer-events: none; }
+      .pie-plegable summary .bi { display: none; }
+    }
+  </style>
+
+  <style data-efecto="reveal">
+    .reveal-marco { height: 20rem; overflow-y: auto; }   /* en una web real: la propia ventana */
+    .reveal-contenido { position: relative; z-index: 1; }
+    .reveal-pie { position: sticky; bottom: 0; z-index: 0; }
+    .reveal-pie:focus-within { z-index: 2; }              /* que el foco no quede tapado */
+  </style>
+
+  <style data-efecto="arriba">
+    .marco-arriba { height: 15rem; overflow-y: auto; }
+    .btn-arriba {
+      position: sticky;
+      bottom: .75rem;
+      margin-inline-start: auto;
+      margin-inline-end: .75rem;
+      display: flex;
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+    .btn-arriba[hidden] { display: none !important; }
+  </style>
+
+  <style>
+    /* ===== SOLO DECORACIÓN de los ejemplos ===== */
+    .pagina-mini { height: 20rem; overflow: auto; }
+    .pie-plegable.simular-movil .row > * { width: 100%; }
+    .pie-plegable.simular-movil { max-width: 22rem; margin-inline: auto; }
+    .pie-plegable.simular-movil summary { cursor: pointer; pointer-events: auto; }
+    .pie-plegable.simular-movil summary .bi { display: inline-block; }
+    .anatomia > div { border: 2px dashed var(--bs-border-color); border-radius: .5rem; padding: .75rem; }
+    .btn-subir-pagina { position: fixed; right: 1rem; bottom: 1rem; z-index: 1030; }
+    .btn-subir-pagina[hidden] { display: none !important; }
+    #labVista { overflow-x: auto; }
+
+    /* Interruptor de animaciones (para quien tiene "reducir movimiento") */
+    html.forzar-anim { scroll-behavior: smooth; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar entre modo claro y oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion" id="arriba">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 20 · Intermedio → Avanzado</span>
+      <h1 class="fs-5xl fw-bold lh-1">Footers profesionales 🦶</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">El pie de página no es el cajón de sastre del final: es la última oportunidad de ayudar a quien te visita. Aprende a construirlo bien, de la línea de copyright al fat footer.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 fs-sm" style="top: 5rem; max-height: calc(100vh - 6rem); overflow: auto" aria-label="Índice de la lección">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. Para qué sirve</a>
+          <a href="#anatomia">2. Anatomía semántica</a>
+          <a href="#pegado">3. Footer pegado abajo</a>
+          <a href="#paso">4. Paso a paso</a>
+          <a href="#minimo">5. Mínimo y centrado</a>
+          <a href="#columnas">6. Columnas de enlaces</a>
+          <a href="#newsletter">7. Con newsletter</a>
+          <a href="#fat">8. Fat footer y CTA</a>
+          <a href="#oscuro">9. Oscuro, degradado, ola</a>
+          <a href="#negocio">10. Negocio local y app</a>
+          <a href="#plegable">11. Acordeón en móvil</a>
+          <a href="#reveal">12. Reveal footer</a>
+          <a href="#redes">13. Redes sociales</a>
+          <a href="#legal">14. Legal, idioma y tema</a>
+          <a href="#subir">15. Volver arriba</a>
+          <a href="#a11y">16. Accesibilidad y SEO</a>
+          <a href="#laboratorio">🧪 Constructor</a>
+          <a href="#recetas">🍳 Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>Usamos <strong>Bootstrap Icons</strong> (por CDN) para los iconos. Añade esta línea en tu <code>&lt;head&gt;</code> si copias ejemplos que lleven <code>&lt;i class="bi …"&gt;</code>:</p>
+<pre class="bloque mb-0"><code>&lt;link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet"&gt;</code></pre>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. Para qué sirve un footer y qué debe contener</h2>
+          <p>Imagina un museo. En la entrada está el cartel grande (tu <em>hero</em>), por el camino hay flechas (tu menú)… y <strong>junto a la salida</strong> está el mostrador de información: horarios, dónde está el baño, la tienda, el libro de reclamaciones. Eso es el footer.</p>
+          <p>Quien llega al final de tu página está en una de estas tres situaciones:</p>
+          <ul>
+            <li><strong>Le ha interesado</strong> y quiere el siguiente paso: contactar, suscribirse, comprar.</li>
+            <li><strong>No ha encontrado lo que buscaba</strong> y necesita otra vía: un mapa del sitio en pequeño.</li>
+            <li><strong>Ha bajado a propósito</strong> a por un dato concreto: teléfono, horario, privacidad, "trabaja con nosotros".</li>
+          </ul>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Prioridad</th><th>Contenido</th><th>Por qué</th></tr></thead>
+              <tbody>
+                <tr><td>Imprescindible</td><td>Quién eres, contacto, enlaces legales, ©</td><td>Confianza y obligaciones legales</td></tr>
+                <tr><td>Muy recomendable</td><td>Enlaces principales agrupados, redes</td><td>Rescatan a quien se ha perdido</td></tr>
+                <tr><td>Según el negocio</td><td>Newsletter, horario, mapa, app, idioma</td><td>Solo si de verdad se usan</td></tr>
+                <tr><td>Evítalo</td><td>200 enlaces "para SEO", contadores de visitas, widgets pesados</td><td>Ruido, lentitud y mala imagen</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-success">
+            <p>💡 <strong>Truco de profe:</strong> antes de maquetar, escribe en un papel las 5 preguntas que más te hacen tus visitantes. El footer debe contestarlas.</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">2. Anatomía semántica: <code>&lt;footer&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;address&gt;</code></h2>
+          <p>Visualmente podrías hacer un footer con <code>&lt;div&gt;</code> y nadie lo notaría… salvo un lector de pantalla o un buscador. Las etiquetas semánticas son los <strong>rótulos de las habitaciones</strong>: permiten saltar directamente a donde quieres.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="anatomia vstack gap-2 fs-sm">
+              <div><code>&lt;footer&gt;</code> el pie de toda la página
+                <div class="row g-2 mt-1 anatomia">
+                  <div class="sm:col-4"><code>&lt;div&gt;</code><br>Marca y descripción</div>
+                  <div class="sm:col-4"><code>&lt;nav aria-label&gt;</code><br>Grupo de enlaces</div>
+                  <div class="sm:col-4"><code>&lt;address&gt;</code><br>Contacto</div>
+                </div>
+                <div class="mt-2"><code>&lt;div&gt;</code> barra legal: © y privacidad</div>
+              </div>
+            </div>
+          </div>
+          <div class="demo resultado mt-5" data-abierto>
+            <footer class="border-top pt-6">
+              <div class="row g-6">
+                <div class="md:col-5">
+                  <p class="fw-bold fs-lg mb-2">🔥 Lumbre Café</p>
+                  <p class="fg-2 mb-0">Tostamos café en el barrio desde 2015.</p>
+                </div>
+                <nav class="md:col-3" aria-label="Pie: la cafetería">
+                  <h3 class="fs-md fw-bold">La cafetería</h3>
+                  <ul class="list-unstyled vstack gap-2 mb-0">
+                    <li><a href="#" class="fg-2">Carta</a></li>
+                    <li><a href="#" class="fg-2">Reservas</a></li>
+                  </ul>
+                </nav>
+                <address class="md:col-4 mb-0">
+                  <h3 class="fs-md fw-bold">Contacto</h3>
+                  Calle Mayor 12, Toledo<br>
+                  <a href="tel:+34900000000" class="fg-2">900 000 000</a><br>
+                  <a href="mailto:hola@ejemplo.com" class="fg-2">hola@ejemplo.com</a>
+                </address>
+              </div>
+              <p class="fs-sm fg-2 border-top mt-6 pt-4 mb-0">© <span data-anio>2026</span> Lumbre Café</p>
+            </footer>
+          </div>
+          <ul class="mt-5">
+            <li><strong><code>&lt;footer&gt;</code></strong>: cuando es hijo directo del <code>&lt;body&gt;</code> se anuncia como zona "información del sitio" (<em>contentinfo</em>). También puede haber footers dentro de un <code>&lt;article&gt;</code> o una tarjeta: son el pie <em>de ese bloque</em>.</li>
+            <li><strong><code>&lt;nav aria-label="…"&gt;</code></strong>: ya tienes un <code>nav</code> arriba. Si hay más de uno, ponles nombre distinto para que no suenen todos igual. No escribas "navegación" en la etiqueta: el lector ya lo dice.</li>
+            <li><strong><code>&lt;address&gt;</code></strong>: es para el <em>contacto del autor o de la web</em>, no para cualquier dirección postal que menciones en un texto.</li>
+            <li><strong>Listas <code>&lt;ul&gt;</code></strong> para los grupos de enlaces: el lector anuncia "lista, 4 elementos". <code>list-unstyled</code> quita las viñetas.</li>
+          </ul>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Error típico:</strong> meter el footer dentro de <code>&lt;main&gt;</code>. <code>main</code> es el contenido <em>propio</em> de la página; el footer se repite en todas, así que va <strong>fuera</strong>, como hermano. Además, dentro de <code>main</code> pierde el papel de <em>contentinfo</em>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="pegado">
+          <h2 class="fs-3xl fw-bold">3. Footer pegado abajo (sticky footer)</h2>
+          <p>El problema: una página con poco texto (un "gracias por tu compra") deja el footer flotando a media pantalla, con un hueco feo debajo. Queremos que <strong>como mínimo</strong> esté al final de la ventana, y que si el contenido es largo, simplemente vaya detrás.</p>
+          <p>La solución es un flex vertical: el <code>body</code> mide al menos toda la ventana y <code>main</code> se come el espacio sobrante.</p>
+<pre class="bloque"><code>&lt;body class="d-flex flex-column min-vh-100"&gt;
+  &lt;header&gt;…&lt;/header&gt;
+  &lt;main class="flex-grow-1"&gt;…&lt;/main&gt;
+  &lt;footer&gt;…&lt;/footer&gt;
+&lt;/body&gt;</code></pre>
+          <p>Pruébalo en esta "mini página" (usa <code>h-100</code> porque está dentro de una caja; en tu web es <code>min-vh-100</code> en el body):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="pagina-mini border rounded-5">
+              <div class="d-flex flex-column min-h-100">
+                <header class="p-3 bg-2 fw-bold">Mi web</header>
+                <main class="flex-grow-1 p-3" id="miniMain">
+                  <p class="mb-0">¡Gracias por tu pedido! (contenido muy corto)</p>
+                </main>
+                <footer class="p-3 bg-inverse fg-contrast-inverse">Footer</footer>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-3 mt-3">
+            <button type="button" class="btn-outline theme-secondary btn-sm" id="miniMas">➕ Añadir contenido</button>
+            <button type="button" class="btn-outline theme-secondary btn-sm" id="miniMenos">↺ Dejarlo corto</button>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Variante con CSS Grid</h3>
+          <p>Mismo resultado con tres filas: cabecera a su tamaño, contenido con todo lo que sobre (<code>1fr</code>) y footer a su tamaño. Aquí necesitas un poquito de CSS propio.</p>
+<pre class="bloque"><code>body {
+  min-height: 100dvh;                 /* dvh = alto real, también en móvil */
+  display: grid;
+  grid-template-rows: auto 1fr auto;  /* header · main · footer */
+  grid-template-columns: 100%;
+}</code></pre>
+          <div class="nota theme-danger">
+            <p>⚠️ <strong>No lo confundas</strong> con <code>fixed-bottom</code>. Un footer <em>fijo</em> está siempre en pantalla, tapa contenido y en móvil se come media vista. El "sticky footer" de esta sección solo se queda abajo <em>cuando falta contenido</em>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="paso">
+          <h2 class="fs-3xl fw-bold">4. Un footer profesional desde cero, paso a paso</h2>
+          <p>Vamos a montar el footer de "Brújula", una agencia de viajes inventada. La regla: <strong>primero estructura, luego rejilla, al final el aspecto</strong>.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">Paso 1: el contenido, sin ninguna clase</h3>
+          <p>Si se entiende así, se entenderá con cualquier diseño (y es lo que "lee" un buscador).</p>
+          <div class="demo resultado" data-abierto>
+            <footer>
+              <p><strong>Brújula Viajes</strong>. Escapadas pensadas a tu medida.</p>
+              <nav aria-label="Paso 1: destinos">
+                <h3>Destinos</h3>
+                <ul>
+                  <li><a href="#">Costa</a></li>
+                  <li><a href="#">Montaña</a></li>
+                </ul>
+              </nav>
+              <p><small>© 2026 Brújula Viajes</small></p>
+            </footer>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-6">Paso 2: contenedor, aire y separación del contenido</h3>
+          <p><code>border-top</code> o un fondo suave dicen "aquí acaba la página"; <code>py-10</code> da respiro y <code>container</code> alinea el pie con el resto.</p>
+          <div class="demo resultado" data-abierto>
+            <footer class="bg-1 border-top py-10">
+              <div class="container">
+                <p class="mb-0"><strong>Brújula Viajes</strong>. Escapadas pensadas a tu medida.</p>
+              </div>
+            </footer>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-6">Paso 3: la rejilla responsive</h3>
+          <p>Móvil: marca a lo ancho y los grupos de dos en dos (<code>col-6</code>). Desde <code>md:</code>, todo en una fila. <code>g-6</code> separa sin márgenes a mano.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-6 caja-grid">
+              <div class="col-12 md:col-6"><div>Marca</div></div>
+              <div class="col-6 md:col-3"><div>Destinos</div></div>
+              <div class="col-6 md:col-3"><div>Agencia</div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-6">Paso 4: jerarquía tipográfica</h3>
+          <p>Tres niveles: título de columna (pequeño, en negrita y mayúsculas), enlaces (<code>fg-2</code>, algo más suaves) y legal (<code>fs-sm</code>). Los enlaces conservan un subrayado tenue que se refuerza al pasar el ratón.</p>
+          <div class="demo resultado" data-abierto>
+            <h3 class="fs-sm fw-bold text-uppercase">Destinos</h3>
+            <ul class="list-unstyled vstack gap-2 mb-0">
+              <li><a href="#" class="fg-2 underline-opacity-20 hover:underline-opacity-100">Costa</a></li>
+              <li><a href="#" class="fg-2 underline-opacity-20 hover:underline-opacity-100">Montaña</a></li>
+            </ul>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-6">Paso 5: todo junto con su barra legal</h3>
+          <p>La última fila usa flex: en móvil se apila (<code>flex-column</code>) y desde <code>md:</code> se reparte a los lados.</p>
+          <div class="demo resultado" data-abierto>
+            <footer class="bg-1 border-top py-10">
+              <div class="container">
+                <div class="row g-6">
+                  <div class="col-12 md:col-6">
+                    <p class="fs-xl fw-bold mb-2"><i class="bi bi-compass" aria-hidden="true"></i> Brújula Viajes</p>
+                    <p class="fg-2 mb-0">Escapadas pensadas a tu medida.</p>
+                  </div>
+                  <nav class="col-6 md:col-3" aria-label="Pie: destinos">
+                    <h3 class="fs-sm fw-bold text-uppercase">Destinos</h3>
+                    <ul class="list-unstyled vstack gap-2 mb-0">
+                      <li><a href="#" class="fg-2 underline-opacity-20 hover:underline-opacity-100">Costa</a></li>
+                      <li><a href="#" class="fg-2 underline-opacity-20 hover:underline-opacity-100">Montaña</a></li>
+                      <li><a href="#" class="fg-2 underline-opacity-20 hover:underline-opacity-100">Ciudades</a></li>
+                    </ul>
+                  </nav>
+                  <nav class="col-6 md:col-3" aria-label="Pie: la agencia">
+                    <h3 class="fs-sm fw-bold text-uppercase">Agencia</h3>
+                    <ul class="list-unstyled vstack gap-2 mb-0">
+                      <li><a href="#" class="fg-2 underline-opacity-20 hover:underline-opacity-100">Quiénes somos</a></li>
+                      <li><a href="#" class="fg-2 underline-opacity-20 hover:underline-opacity-100">Contacto</a></li>
+                    </ul>
+                  </nav>
+                </div>
+                <div class="d-flex flex-column md:flex-row justify-content-between gap-2 border-top mt-8 pt-4 fs-sm">
+                  <span class="fg-2">© <span data-anio>2026</span> Brújula Viajes</span>
+                  <span class="d-flex flex-wrap gap-4">
+                    <a href="#" class="fg-2">Aviso legal</a>
+                    <a href="#" class="fg-2">Privacidad</a>
+                    <a href="#" class="fg-2">Cookies</a>
+                  </span>
+                </div>
+              </div>
+            </footer>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Error típico:</strong> cuatro columnas con <code>col-3</code> sin prefijo. En un móvil de 375px cada columna mide menos de 90px y las palabras se rompen. Empieza siempre por el móvil (<code>col-6</code> o <code>col-12</code>) y amplía con <code>md:</code> o <code>lg:</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="minimo">
+          <h2 class="fs-3xl fw-bold">5. Footer mínimo y footer centrado</h2>
+          <p><strong>Cuándo:</strong> aplicaciones, paneles, pasos de pago o landings de una sola acción. Si el objetivo es que el usuario termine algo, un footer enorme es una puerta de escape.</p>
+          <h3 class="fs-xl fw-bold">Mínimo: una línea</h3>
+          <div class="demo resultado" data-abierto>
+            <footer class="d-flex flex-wrap justify-content-between align-items-center gap-3 border-top pt-4 fs-sm">
+              <span class="fg-2">© <span data-anio>2026</span> Nota Rápida</span>
+              <nav class="d-flex gap-4" aria-label="Pie: legal">
+                <a href="#" class="fg-2">Ayuda</a>
+                <a href="#" class="fg-2">Privacidad</a>
+              </nav>
+            </footer>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Centrado: portfolio o web personal</h3>
+          <div class="demo resultado" data-abierto>
+            <footer class="text-center border-top pt-8">
+              <p class="fs-xl fw-bold mb-3">Marina Soto · Ilustración</p>
+              <nav aria-label="Pie: secciones del portfolio">
+                <ul class="list-unstyled d-flex flex-wrap justify-content-center gap-5">
+                  <li><a href="#" class="fg-2">Trabajos</a></li>
+                  <li><a href="#" class="fg-2">Sobre mí</a></li>
+                  <li><a href="#" class="fg-2">Encargos</a></li>
+                </ul>
+              </nav>
+              <div class="d-flex justify-content-center gap-3 mb-4">
+                <a href="#" class="btn-outline theme-secondary btn-icon rounded-circle" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+                <a href="#" class="btn-outline theme-secondary btn-icon rounded-circle" aria-label="Correo"><i class="bi bi-envelope" aria-hidden="true"></i></a>
+              </div>
+              <p class="fs-sm fg-2 mb-0">© <span data-anio>2026</span> Marina Soto</p>
+            </footer>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 El centrado funciona con <strong>poco contenido</strong>. Con listas largas, los inicios de línea bailan y cuesta escanear: ahí pasa a columnas alineadas a la izquierda.</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="columnas">
+          <h2 class="fs-3xl fw-bold">6. Columnas de enlaces</h2>
+          <p><strong>Cuándo:</strong> webs con varias secciones (tiendas, SaaS, documentación). Funciona como un índice. Con <code>row-cols-*</code> no tienes que repetir <code>col-*</code> en cada hijo: lo decide el padre.</p>
+          <div class="demo resultado" data-abierto>
+            <footer class="border-top pt-8">
+              <div class="row row-cols-2 md:row-cols-4 g-6">
+                <nav aria-label="Pie: producto">
+                  <h3 class="fs-sm fw-bold text-uppercase">Producto</h3>
+                  <ul class="list-unstyled vstack gap-2 mb-0">
+                    <li><a href="#" class="fg-2">Funciones</a></li>
+                    <li><a href="#" class="fg-2">Precios</a></li>
+                    <li><a href="#" class="fg-2">Novedades <span class="badge badge-subtle theme-success">Nuevo</span></a></li>
+                  </ul>
+                </nav>
+                <nav aria-label="Pie: recursos">
+                  <h3 class="fs-sm fw-bold text-uppercase">Recursos</h3>
+                  <ul class="list-unstyled vstack gap-2 mb-0">
+                    <li><a href="#" class="fg-2">Guías</a></li>
+                    <li><a href="#" class="fg-2">Blog</a></li>
+                    <li><a href="#" class="fg-2">Plantillas</a></li>
+                  </ul>
+                </nav>
+                <nav aria-label="Pie: empresa">
+                  <h3 class="fs-sm fw-bold text-uppercase">Empresa</h3>
+                  <ul class="list-unstyled vstack gap-2 mb-0">
+                    <li><a href="#" class="fg-2">Nosotros</a></li>
+                    <li><a href="#" class="fg-2">Empleo</a></li>
+                  </ul>
+                </nav>
+                <nav aria-label="Pie: soporte">
+                  <h3 class="fs-sm fw-bold text-uppercase">Soporte</h3>
+                  <ul class="list-unstyled vstack gap-2 mb-0">
+                    <li><a href="#" class="fg-2">Centro de ayuda</a></li>
+                    <li><a href="#" class="fg-2">Contacto</a></li>
+                  </ul>
+                </nav>
+              </div>
+            </footer>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>💡 Agrupa por <strong>lo que busca la persona</strong>, no por tu organigrama. Entre 3 y 6 enlaces por columna es cómodo; si necesitas 15, probablemente te falta una página índice.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="newsletter">
+          <h2 class="fs-3xl fw-bold">7. Footer con newsletter (formulario v6 con validación)</h2>
+          <p>Pedir el email al final tiene sentido: quien llegó hasta aquí está interesado. Pero pide <strong>lo mínimo</strong>, di <strong>cada cuánto</strong> escribirás y exige un <strong>consentimiento sin marcar de antemano</strong>.</p>
+          <p>La validación de v6: <code>data-bs-validate</code> + <code>novalidate</code> en el <code>&lt;form&gt;</code>. El primero activa los estilos de error; el segundo apaga los globitos del navegador. Cada <code>.invalid-feedback</code> va <em>después</em> de su control.</p>
+          <div class="demo resultado" data-abierto>
+            <footer class="bg-1 border-top p-6 rounded-5">
+              <div class="row g-6 align-items-center">
+                <div class="md:col-6">
+                  <h3 class="fs-xl fw-bold">Una receta cada viernes</h3>
+                  <p class="fg-2 mb-0">Un correo a la semana. Te das de baja con un clic.</p>
+                </div>
+                <div class="md:col-6">
+                  <form class="vstack gap-3 form-boletin" data-bs-validate novalidate>
+                    <div class="form-field">
+                      <label for="nlEmail" class="form-label">Tu email</label>
+                      <input type="email" class="form-control" id="nlEmail" name="email" autocomplete="email" required aria-describedby="nlEmailError">
+                      <div class="invalid-feedback" id="nlEmailError">Escribe un email completo, como nombre@ejemplo.com.</div>
+                    </div>
+                    <div class="form-field">
+                      <input type="checkbox" class="check" id="nlAcepto" name="acepto" required>
+                      <label for="nlAcepto">He leído la <a href="#">política de privacidad</a></label>
+                      <div class="invalid-feedback">Necesitamos tu consentimiento.</div>
+                    </div>
+                    <button type="submit" class="btn-solid theme-inverse align-self-start">Suscribirme</button>
+                    <p class="mb-0 fs-sm" role="status"></p>
+                  </form>
+                </div>
+              </div>
+            </footer>
+          </div>
+          <p class="mt-5">Este es el JavaScript. En la demo <strong>no se envía nada a ningún sitio</strong>: <code>preventDefault()</code> frena el envío.</p>
+<pre class="bloque"><code>document.querySelectorAll('.form-boletin').forEach(form =&gt; {
+  form.addEventListener('submit', event =&gt; {
+    event.preventDefault()                       // demo: no salimos de la página
+    const aviso = form.querySelector('[role="status"]')
+    for (const c of form.elements) {
+      if (c.willValidate) c.setAttribute('aria-invalid', String(!c.validity.valid))
+    }
+    if (!form.checkValidity()) {
+      aviso.textContent = 'Revisa los campos marcados.'
+      form.querySelector(':invalid')?.focus()    // al primer error
+      return
+    }
+    aviso.textContent = '✅ ¡Hecho! (demostración: no se ha enviado nada)'
+  })
+})</code></pre>
+          <div class="nota theme-danger">
+            <p>⚠️ <strong>Errores típicos:</strong> usar solo <code>placeholder</code> en vez de <code>&lt;label&gt;</code> (desaparece al escribir); marcar el consentimiento por defecto; y creer que validar en el navegador basta. El servidor <strong>siempre</strong> tiene que volver a validar.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="fat">
+          <h2 class="fs-3xl fw-bold">8. Fat footer corporativo y CTA previo</h2>
+          <p>Un <em>fat footer</em> ("pie gordo") es casi una página resumen: marca, muchas columnas, contacto, redes, sellos y barra legal. <strong>Cuándo sí:</strong> organizaciones grandes, universidades, ayuntamientos, tiendas con mucho catálogo. <strong>Cuándo no:</strong> si tienes 5 páginas; quedará vacío y repetitivo.</p>
+          <p>La clave para que no abrume es ordenarlo en <strong>pisos</strong> separados por líneas.</p>
+          <div class="demo resultado" data-abierto>
+            <footer class="bg-1 border-top p-6 rounded-5">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-4 border-bottom pb-5 mb-6">
+                <span class="fs-xl fw-bold"><i class="bi bi-hexagon-fill" aria-hidden="true"></i> Grupo Atalaya</span>
+                <a href="tel:+34900000000" class="btn-outline theme-secondary btn-sm"><i class="bi bi-telephone" aria-hidden="true"></i> Atención: 900 000 000</a>
+              </div>
+              <div class="row g-6">
+                <address class="lg:col-4 mb-0">
+                  <h3 class="fs-sm fw-bold text-uppercase">Sede central</h3>
+                  Avenida del Puerto 40<br>46021 Valencia<br>
+                  <a href="mailto:info@ejemplo.com">info@ejemplo.com</a>
+                </address>
+                <nav class="col-6 lg:col" aria-label="Pie: soluciones">
+                  <h3 class="fs-sm fw-bold text-uppercase">Soluciones</h3>
+                  <ul class="list-unstyled vstack gap-2 mb-0">
+                    <li><a href="#" class="fg-2">Logística</a></li>
+                    <li><a href="#" class="fg-2">Energía</a></li>
+                    <li><a href="#" class="fg-2">Consultoría</a></li>
+                  </ul>
+                </nav>
+                <nav class="col-6 lg:col" aria-label="Pie: compañía">
+                  <h3 class="fs-sm fw-bold text-uppercase">Compañía</h3>
+                  <ul class="list-unstyled vstack gap-2 mb-0">
+                    <li><a href="#" class="fg-2">Historia</a></li>
+                    <li><a href="#" class="fg-2">Prensa</a></li>
+                    <li><a href="#" class="fg-2">Empleo</a></li>
+                  </ul>
+                </nav>
+                <nav class="col-6 lg:col" aria-label="Pie: inversores">
+                  <h3 class="fs-sm fw-bold text-uppercase">Inversores</h3>
+                  <ul class="list-unstyled vstack gap-2 mb-0">
+                    <li><a href="#" class="fg-2">Informes</a></li>
+                    <li><a href="#" class="fg-2">Canal ético</a></li>
+                  </ul>
+                </nav>
+              </div>
+              <div class="d-flex flex-wrap gap-2 mt-6">
+                <span class="badge badge-outline theme-secondary">Calidad certificada (ejemplo)</span>
+                <span class="badge badge-outline theme-secondary">Energía renovable</span>
+              </div>
+              <div class="d-flex flex-wrap justify-content-between gap-3 border-top mt-6 pt-4 fs-sm">
+                <span class="fg-2">© <span data-anio>2026</span> Grupo Atalaya, S.A.</span>
+                <span class="d-flex flex-wrap gap-4">
+                  <a href="#" class="fg-2">Aviso legal</a><a href="#" class="fg-2">Privacidad</a><a href="#" class="fg-2">Accesibilidad</a>
+                </span>
+              </div>
+            </footer>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Con llamada a la acción (CTA) antes del pie</h3>
+          <p>Una franja justo antes del footer recoge al lector convencido. Ojo: es contenido de <em>esa</em> página, así que semánticamente va en una <code>&lt;section&gt;</code> al final de <code>main</code>, no dentro del <code>footer</code>. Una sola acción principal; la segunda, discreta.</p>
+          <div class="demo resultado" data-abierto>
+            <section class="bg-subtle-primary rounded-7 p-8 text-center">
+              <h3 class="fs-2xl fw-bold">¿Empezamos tu proyecto?</h3>
+              <p class="fg-2">Primera reunión gratuita, sin compromiso.</p>
+              <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a href="#" class="btn-solid theme-inverse btn-lg">Pedir reunión</a>
+                <a href="#" class="btn-text theme-secondary btn-lg">Ver proyectos</a>
+              </div>
+            </section>
+            <footer class="text-center fs-sm fg-2 pt-5">© <span data-anio>2026</span> Estudio Pino</footer>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ El blanco sobre <code>btn-solid theme-primary</code> da un contraste de 3,56:1 y <strong>no llega al nivel AA</strong> para texto normal. Por eso en esta lección los botones principales usan <code>theme-inverse</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="oscuro">
+          <h2 class="fs-3xl fw-bold">9. Footer oscuro, con degradado y con ola SVG</h2>
+          <p>Un pie oscuro marca claramente el final. En v6 no hace falta inventar colores: pon <code>data-bs-theme="dark"</code> en el footer y todo lo de dentro (texto, bordes, botones, formularios) usa la paleta oscura, aunque la página sea clara.</p>
+          <div class="demo resultado" data-abierto>
+            <footer class="bg-body fg-body p-6 rounded-5" data-bs-theme="dark">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-4">
+                <span class="fw-bold fs-lg">🌙 Observatorio Vega</span>
+                <nav class="d-flex flex-wrap gap-4" aria-label="Pie oscuro">
+                  <a href="#" class="fg-2">Visitas</a>
+                  <a href="#" class="fg-2">Entradas</a>
+                  <a href="#" class="fg-2">Escuelas</a>
+                </nav>
+              </div>
+              <p class="border-top mt-5 pt-4 mb-0 fs-sm fg-2">© <span data-anio>2026</span> Observatorio Vega</p>
+            </footer>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>⚠️ <strong>Error típico:</strong> poner solo <code>data-bs-theme="dark"</code>. El atributo cambia las variables, pero el fondo hay que pintarlo (<code>bg-body</code>) y el color de texto heredado hay que reasignarlo (<code>fg-body</code>). Sin eso acabas con texto oscuro sobre fondo oscuro o sin fondo.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Degradado + ola</h3>
+          <p>La ola es un <code>&lt;svg&gt;</code> con <code>preserveAspectRatio="none"</code> (se estira a cualquier ancho), pintado del <strong>mismo color con el que empieza el degradado</strong>. Es decoración, así que lleva <code>aria-hidden="true"</code>.</p>
+          <div class="demo resultado" data-abierto data-css="degradado">
+            <svg class="ola" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 55 C 200 0, 400 0, 600 45 S 1000 100, 1200 40 V 100 H 0 Z"/>
+            </svg>
+            <footer class="footer-degradado fg-body p-6" data-bs-theme="dark">
+              <h3 class="fs-xl fw-bold">Festival Marea</h3>
+              <p class="fg-2">Música frente al mar. 12–14 de julio.</p>
+              <div class="d-flex flex-wrap gap-4 fs-sm">
+                <a href="#" class="fg-body">Cartel</a>
+                <a href="#" class="fg-body">Entradas</a>
+                <a href="#" class="fg-body">Cómo llegar</a>
+              </div>
+            </footer>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Con degradados, comprueba el contraste en el punto <strong>más claro</strong>, que es el peor caso.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="negocio">
+          <h2 class="fs-3xl fw-bold">10. Footers de negocio local y de app móvil</h2>
+          <h3 class="fs-xl fw-bold">Mapa, contacto y horario</h3>
+          <p>Para un negocio físico, <strong>esto es lo que la gente viene a buscar</strong>. Teléfono con <code>tel:</code> (en móvil se llama de un toque), horario en una tabla (son datos con filas y columnas) y un mapa. Aquí el mapa es un dibujo SVG que enlaza a "cómo llegar".</p>
+          <div class="demo resultado" data-abierto>
+            <footer class="border-top pt-6">
+              <div class="row g-6">
+                <div class="md:col-4">
+                  <a href="#" class="d-block rounded-5 overflow-hidden border">
+                    <svg class="d-block w-100" viewBox="0 0 300 180" role="img" aria-label="Cómo llegar: Calle Olmo 3, junto a la plaza">
+                      <rect width="300" height="180" fill="#dfe8dc"/>
+                      <path d="M0 60H300M0 135H300M80 0V180M215 0V180" stroke="#fff" stroke-width="14"/>
+                      <rect x="100" y="78" width="95" height="40" rx="6" fill="#b5d3a4"/>
+                      <circle cx="150" cy="48" r="13" fill="#c0262d"/>
+                      <circle cx="150" cy="48" r="5" fill="#fff"/>
+                    </svg>
+                  </a>
+                </div>
+                <address class="md:col-4 mb-0">
+                  <h3 class="fs-md fw-bold">Panadería Espiga</h3>
+                  <p class="mb-2"><i class="bi bi-geo-alt" aria-hidden="true"></i> Calle Olmo 3, Cuenca</p>
+                  <p class="mb-2"><i class="bi bi-telephone" aria-hidden="true"></i> <a href="tel:+34900000000">900 000 000</a></p>
+                  <p class="mb-0"><i class="bi bi-envelope" aria-hidden="true"></i> <a href="mailto:pan@ejemplo.com">pan@ejemplo.com</a></p>
+                </address>
+                <div class="md:col-4">
+                  <table class="table table-sm mb-0">
+                    <caption class="fw-bold">Horario</caption>
+                    <tbody>
+                      <tr><th scope="row">Lun – Vie</th><td>7:00 – 20:00</td></tr>
+                      <tr><th scope="row">Sábado</th><td>8:00 – 14:00</td></tr>
+                      <tr><th scope="row">Domingo</th><td>Cerrado</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </footer>
+          </div>
+          <p class="mt-5">¿Quieres un mapa real? Los proveedores de mapas te dan un <code>&lt;iframe&gt;</code>. Ponle siempre <code>title</code>, <code>loading="lazy"</code> y una proporción:</p>
+<pre class="bloque"><code>&lt;iframe class="w-100 ratio-16x9 border rounded-5"
+        title="Mapa de Panadería Espiga"
+        loading="lazy"
+        src="URL-QUE-TE-DA-TU-PROVEEDOR"&gt;&lt;/iframe&gt;</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Un mapa incrustado de terceros puede instalar cookies y pesa bastante. Muchas webs muestran una imagen con enlace (como arriba) o cargan el iframe solo después de aceptar.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">App móvil: botones de descarga</h3>
+          <p>Aquí usamos distintivos <strong>genéricos</strong>. En un proyecto real, las tiendas de aplicaciones tienen sus propios distintivos oficiales con normas de uso: descárgalos de su web, no los dibujes tú.</p>
+          <div class="demo resultado" data-abierto>
+            <footer class="bg-body fg-body rounded-5 p-6 text-center" data-bs-theme="dark">
+              <h3 class="fs-2xl fw-bold">Lleva Zancada en el bolsillo</h3>
+              <p class="fg-2">Registra tus paseos, también sin conexión.</p>
+              <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a href="#" class="btn-outline theme-secondary btn-lg d-inline-flex align-items-center gap-3 text-start">
+                  <i class="bi bi-phone fs-2xl" aria-hidden="true"></i>
+                  <span><span class="d-block fs-xs">Descargar para</span><strong>iPhone</strong></span>
+                </a>
+                <a href="#" class="btn-outline theme-secondary btn-lg d-inline-flex align-items-center gap-3 text-start">
+                  <i class="bi bi-download fs-2xl" aria-hidden="true"></i>
+                  <span><span class="d-block fs-xs">Descargar para</span><strong>Android</strong></span>
+                </a>
+              </div>
+              <p class="fs-sm fg-2 mt-5 mb-0">© <span data-anio>2026</span> Zancada · <a href="#" class="fg-2">Privacidad</a> · <a href="#" class="fg-2">Soporte</a></p>
+            </footer>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="plegable">
+          <h2 class="fs-3xl fw-bold">11. Columnas que en móvil se vuelven acordeón (<code>&lt;details&gt;</code>)</h2>
+          <p>Cuatro columnas de enlaces, apiladas en un móvil, son un scroll interminable. Solución: cada columna es un <code>&lt;details&gt;</code>. El navegador ya trae teclado, estado abierto/cerrado y anuncio para lectores de pantalla. En escritorio los abrimos todos y quitamos la flecha.</p>
+          <div class="demo resultado" data-abierto data-css="acordeon">
+            <footer class="pie-plegable border-top" id="piePlegable">
+              <div class="row md:g-6">
+                <details class="col-12 md:col-4 border-bottom" open>
+                  <summary class="fw-bold">Tienda <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                  <ul class="list-unstyled vstack gap-2 pb-3 mb-0">
+                    <li><a href="#" class="fg-2">Novedades</a></li>
+                    <li><a href="#" class="fg-2">Ofertas</a></li>
+                  </ul>
+                </details>
+                <details class="col-12 md:col-4 border-bottom" open>
+                  <summary class="fw-bold">Ayuda <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                  <ul class="list-unstyled vstack gap-2 pb-3 mb-0">
+                    <li><a href="#" class="fg-2">Envíos</a></li>
+                    <li><a href="#" class="fg-2">Devoluciones</a></li>
+                  </ul>
+                </details>
+                <details class="col-12 md:col-4 border-bottom" open>
+                  <summary class="fw-bold">Nosotros <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                  <ul class="list-unstyled vstack gap-2 pb-3 mb-0">
+                    <li><a href="#" class="fg-2">Quiénes somos</a></li>
+                    <li><a href="#" class="fg-2">Tiendas</a></li>
+                  </ul>
+                </details>
+              </div>
+            </footer>
+          </div>
+          <button type="button" class="btn-outline theme-secondary btn-sm mt-3" id="simularMovil" aria-pressed="false">📱 Simular móvil</button>
+<pre class="bloque mt-4"><code>const escritorio = matchMedia('(min-width: 768px)')
+function ajustarPie () {
+  document.querySelectorAll('.pie-plegable details')
+    .forEach(d =&gt; { d.open = escritorio.matches })
+  document.querySelectorAll('.pie-plegable summary')
+    .forEach(s =&gt; { s.tabIndex = escritorio.matches ? -1 : 0 })
+}
+escritorio.addEventListener('change', ajustarPie)
+ajustarPie()</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ En el HTML van <code>open</code> de serie: si el JavaScript falla, los enlaces se ven. Y no uses <code>&lt;details name="…"&gt;</code> aquí: ese atributo solo permite <strong>uno abierto a la vez</strong> (ideal para un acordeón de preguntas, desastroso para las columnas de escritorio). Si quieres el aspecto de Bootstrap, existen <code>accordion</code>, <code>accordion-item</code>, <code>accordion-header</code> y <code>accordion-body</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="reveal">
+          <h2 class="fs-3xl fw-bold">12. Reveal footer (el pie que se descubre)</h2>
+          <p>El footer está "debajo" de la página y, al llegar al final, el contenido sube y lo destapa, como si levantaras un mantel. Solo CSS: el footer es <code>sticky</code> en <code>bottom: 0</code> y el contenido, con fondo opaco, va por encima. <strong>Desliza dentro de la caja:</strong></p>
+          <div class="demo resultado" data-abierto data-css="reveal">
+            <div class="reveal-marco border rounded-5" tabindex="0" role="region" aria-label="Demostración de reveal footer">
+              <div class="reveal-contenido bg-body border-bottom shadow p-5">
+                <p>⬇️ Desliza hacia abajo.</p>
+                <img src="https://picsum.photos/seed/montana/600/400" alt="Paisaje de ejemplo" class="w-100 rounded-5 mb-4">
+                <p class="mb-0">Fin del contenido. Ahora aparece el pie…</p>
+              </div>
+              <footer class="reveal-pie bg-inverse fg-contrast-inverse p-6 text-center">
+                <p class="fs-xl fw-bold mb-1">¡Aquí estoy!</p>
+                <p class="mb-0">© <span data-anio>2026</span> Cumbre Studio</p>
+              </footer>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>⚠️ <strong>Úsalo con cabeza.</strong> El footer debe ser <em>más bajo que la ventana</em> (si no, una parte nunca se verá) y todo lo que va encima necesita fondo opaco. En una web real, actívalo solo con pantallas altas, por ejemplo dentro de <code>@media (height &gt;= 700px) { … }</code>. Y prueba con el tabulador: un enlace enfocado no puede quedar escondido.</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="redes">
+          <h2 class="fs-3xl fw-bold">13. Redes sociales en el footer</h2>
+          <p>Van al final (no queremos que la gente se marche antes de ver tu web). Tres reglas: <strong>solo las que mantienes vivas</strong>, cada enlace con <strong>nombre accesible</strong> y una zona táctil cómoda.</p>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Redes sociales">
+              <ul class="list-unstyled d-flex flex-wrap gap-3 mb-0">
+                <li><a href="#" class="btn-subtle theme-secondary btn-icon btn-lg rounded-circle" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a></li>
+                <li><a href="#" class="btn-subtle theme-secondary btn-icon btn-lg rounded-circle" aria-label="YouTube"><i class="bi bi-youtube" aria-hidden="true"></i></a></li>
+                <li><a href="#" class="btn-subtle theme-secondary btn-icon btn-lg rounded-circle" aria-label="LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a></li>
+                <li><a href="#" class="btn-subtle theme-secondary btn-icon btn-lg rounded-circle" aria-label="Mastodon"><i class="bi bi-mastodon" aria-hidden="true"></i></a></li>
+              </ul>
+            </nav>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 El icono es <code>aria-hidden="true"</code> (es un dibujo) y el nombre va en el enlace. Si abres en pestaña nueva con <code>target="_blank"</code>, avísalo en el nombre. Para colores de marca, efectos y botones de compartir, repasa la <a href="leccion-iconos-redes.html">lección de iconos y redes sociales</a>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="legal">
+          <h2 class="fs-3xl fw-bold">14. Zona legal, año automático, idioma y tema</h2>
+          <h3 class="fs-xl fw-bold">Los enlaces legales</h3>
+          <ul>
+            <li><strong>Aviso legal:</strong> quién está detrás de la web (en España, la LSSI lo exige a las actividades económicas).</li>
+            <li><strong>Política de privacidad:</strong> qué datos recoges, para qué y cómo ejercer derechos (RGPD).</li>
+            <li><strong>Política de cookies</strong> y un botón para <strong>cambiar la decisión</strong> cuando se quiera: retirar el consentimiento debe ser tan fácil como darlo.</li>
+          </ul>
+          <p class="fs-sm fg-2">Esto es orientación para maquetar, no asesoramiento legal: los textos concretos revísalos con quien sepa de tu caso y tu país.</p>
+          <p>"Configurar cookies" es un <strong>botón</strong> (hace algo), no un enlace (que lleva a un sitio). Abre un diálogo nativo de v6:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-4 fs-sm">
+              <a href="#">Aviso legal</a>
+              <a href="#">Privacidad</a>
+              <a href="#">Cookies</a>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-bs-toggle="dialog" data-bs-target="#dlgCookies">Configurar cookies</button>
+            </div>
+            <dialog class="dialog" id="dlgCookies" aria-labelledby="dlgCookiesTitulo">
+              <div class="dialog-header">
+                <h3 class="dialog-title" id="dlgCookiesTitulo">Tus cookies</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body">
+                <p>Las técnicas son necesarias. Las demás, solo si tú quieres.</p>
+                <div class="form-field">
+                  <div class="switch"><input type="checkbox" role="switch" switch id="ckAnalitica"></div>
+                  <label for="ckAnalitica">Cookies de analítica</label>
+                </div>
+              </div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-solid theme-inverse" data-bs-dismiss="dialog">Guardar (demo)</button>
+              </div>
+            </dialog>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">El año automático</h3>
+          <p>Un "© 2019" delata una web abandonada. Deja el año actual escrito en el HTML (por si no hay JS) y actualízalo:</p>
+          <div class="demo resultado" data-abierto>
+            <p class="mb-0">© <span data-anio>2026</span> Tu nombre</p>
+          </div>
+<pre class="bloque mt-4"><code>const anio = new Date().getFullYear()
+document.querySelectorAll('[data-anio]').forEach(el =&gt; { el.textContent = anio })</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">Selector de idioma y de tema</h3>
+          <p>El idioma se cambia con <strong>enlaces</strong> a la versión traducida (así los buscadores la encuentran). Escribe cada idioma <em>en su propio idioma</em>, con <code>lang</code> y <code>hreflang</code>. No uses banderas: un idioma no es un país. El tema son tres opciones excluyentes: radios con aspecto de botón (<code>btn-check</code>).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-4">
+              <nav aria-label="Idioma">
+                <ul class="list-unstyled d-flex gap-4 mb-0">
+                  <li><a href="#" lang="es" hreflang="es" aria-current="true" class="fw-bold">Español</a></li>
+                  <li><a href="#" lang="ca" hreflang="ca">Català</a></li>
+                  <li><a href="#" lang="en" hreflang="en">English</a></li>
+                </ul>
+              </nav>
+              <fieldset class="d-flex align-items-center gap-2 mb-0">
+                <legend class="visually-hidden">Tema de color</legend>
+                <div class="btn-group">
+                  <label class="btn-outline theme-secondary btn-sm btn-check"><input type="radio" name="tema" value="light"> ☀️ Claro</label>
+                  <label class="btn-outline theme-secondary btn-sm btn-check"><input type="radio" name="tema" value="dark"> 🌙 Oscuro</label>
+                  <label class="btn-outline theme-secondary btn-sm btn-check"><input type="radio" name="tema" value="auto" checked> Auto</label>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>document.querySelectorAll('input[name="tema"]').forEach(radio =&gt; {
+  radio.addEventListener('change', () =&gt; {
+    const raiz = document.documentElement
+    if (radio.value === 'auto') raiz.removeAttribute('data-bs-theme')  // manda el sistema
+    else raiz.setAttribute('data-bs-theme', radio.value)
+    // Para recordarlo: guarda radio.value en localStorage y aplícalo al cargar
+  })
+})</code></pre>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="subir">
+          <h2 class="fs-3xl fw-bold">15. Botón "volver arriba"</h2>
+          <p>En páginas largas ahorra mucho pulgar. Que sea un <strong>enlace a un ancla</strong> (funciona sin JavaScript) y, como mejora, que aparezca solo tras bajar un poco. Desliza la caja:</p>
+          <div class="demo resultado" data-abierto data-css="arriba">
+            <div class="marco-arriba border rounded-5" id="marcoArriba" tabindex="0" role="region" aria-label="Demostración de volver arriba">
+              <div class="p-4" id="inicioDemo">
+                <p><strong>Inicio de la página.</strong> Baja…</p>
+                <p>Párrafo de relleno.</p><p>Párrafo de relleno.</p><p>Párrafo de relleno.</p>
+                <p>Párrafo de relleno.</p><p>Párrafo de relleno.</p><p>Párrafo de relleno.</p>
+                <p class="mb-0">Casi al final.</p>
+              </div>
+              <a href="#inicioDemo" class="btn-solid theme-inverse btn-icon rounded-circle shadow btn-arriba" id="btnArribaDemo" aria-label="Volver arriba" hidden><i class="bi bi-arrow-up" aria-hidden="true"></i></a>
+              <footer class="p-4 bg-2 mt-3">Footer</footer>
+            </div>
+          </div>
+          <div class="form-field mt-4">
+            <div class="switch"><input type="checkbox" role="switch" switch id="forzarAnim"></div>
+            <label for="forzarAnim">Ver animaciones aunque tenga activado "reducir movimiento"</label>
+          </div>
+<pre class="bloque mt-4"><code>const boton = document.querySelector('.btn-arriba')
+const marco = document.querySelector('.marco-arriba')   // en tu web: window y scrollY
+const reducir = matchMedia('(prefers-reduced-motion: reduce)')
+
+marco.addEventListener('scroll', () =&gt; { boton.hidden = marco.scrollTop &lt; 80 })
+
+boton.addEventListener('click', event =&gt; {
+  event.preventDefault()
+  marco.scrollTo({ top: 0, behavior: reducir.matches ? 'instant' : 'smooth' })
+})</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ El desplazamiento suave marea a algunas personas: respeta <code>prefers-reduced-motion</code>. El interruptor de arriba existe solo para que puedas ver la animación en esta lección. Cuida también que el botón flotante no tape enlaces del footer.</p>
+          </div>
+        </section>
+
+        <!-- ============ 16 ============ -->
+        <section id="a11y">
+          <h2 class="fs-3xl fw-bold">16. Accesibilidad, contraste y SEO</h2>
+          <h3 class="fs-xl fw-bold">Contraste: el pecado clásico del footer</h3>
+          <p>"Que el pie no moleste" suele acabar en gris clarito sobre gris. El mínimo AA es <strong>4,5:1</strong> para texto normal y 3:1 para texto grande.</p>
+          <div class="demo resultado" data-abierto>
+            <p class="bg-1 p-3 rounded-5 fg-body opacity-25 mb-2">❌ Texto casi invisible: opacidad bajísima</p>
+            <p class="bg-1 p-3 rounded-5 fg-2 mb-0">✅ <code>fg-2</code>: suave, pero se lee en claro y en oscuro</p>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Lista de comprobación</h3>
+          <ul>
+            <li>Un solo footer de sitio, fuera de <code>main</code>.</li>
+            <li>Títulos de columna como encabezados reales (<code>h2</code> en una página real; aquí usamos <code>h3</code> porque están dentro de secciones), con <code>fs-sm</code> si los quieres pequeños. El nivel lo decide la estructura; el tamaño, la clase.</li>
+            <li>Textos de enlace que se entiendan solos: "Política de privacidad", no "aquí".</li>
+            <li>Separación suficiente entre enlaces (<code>vstack gap-2</code> o más) para dedos grandes.</li>
+            <li>Foco visible: no quites el contorno.</li>
+            <li>Los enlaces dentro de un párrafo, subrayados: el color solo no basta.</li>
+            <li>Mismo orden y mismos nombres en todas las páginas.</li>
+          </ul>
+          <h3 class="fs-xl fw-bold mt-8">SEO sin trampas</h3>
+          <ul>
+            <li>Los enlaces del footer ayudan a descubrir páginas, pero <strong>no</strong> a base de amontonar palabras clave: eso se considera spam.</li>
+            <li>Nombre, dirección y teléfono <strong>idénticos</strong> a los de tu ficha en mapas y directorios.</li>
+            <li>Puedes describir el negocio con datos estructurados (<code>schema.org</code>):</li>
+          </ul>
+<pre class="bloque"><code>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "Bakery",
+  "name": "Panadería Espiga",
+  "telephone": "+34900000000",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Calle Olmo 3",
+    "addressLocality": "Cuenca",
+    "addressCountry": "ES"
+  }
+}
+&lt;/script&gt;</code></pre>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: constructor de footers</h2>
+          <p>Elige las piezas, mira el resultado y copia el HTML. Para ver los cambios de columnas, estrecha la ventana.</p>
+          <form class="bg-1 border rounded-7 p-5" id="labControles">
+            <div class="row g-4">
+              <div class="sm:col-6 form-field">
+                <label for="labNombre" class="form-label">Nombre del sitio</label>
+                <input type="text" class="form-control" id="labNombre" value="Mi Proyecto" maxlength="40">
+              </div>
+              <div class="sm:col-6 form-field">
+                <label for="labEstilo" class="form-label">Estilo</label>
+                <select class="form-control" id="labEstilo">
+                  <option value="claro">Claro suave</option>
+                  <option value="oscuro">Oscuro</option>
+                  <option value="color">Tinte de color</option>
+                  <option value="limpio">Sin fondo, solo línea</option>
+                </select>
+              </div>
+              <div class="sm:col-6 form-field">
+                <label for="labColumnas" class="form-label">Columnas de enlaces</label>
+                <select class="form-control" id="labColumnas">
+                  <option value="0">Ninguna</option>
+                  <option value="1">1</option>
+                  <option value="2" selected>2</option>
+                  <option value="3">3</option>
+                </select>
+              </div>
+              <div class="sm:col-6 form-field">
+                <label for="labAlineado" class="form-label">Alineación</label>
+                <select class="form-control" id="labAlineado">
+                  <option value="izq">A la izquierda</option>
+                  <option value="centro">Centrado</option>
+                </select>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap column-gap-6 row-gap-3 mt-5">
+              <div class="form-field"><input type="checkbox" class="check" id="labCta"><label for="labCta">CTA previo</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="labNews"><label for="labNews">Newsletter</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="labContacto"><label for="labContacto">Contacto</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="labRedes" checked><label for="labRedes">Redes</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="labLegal" checked><label for="labLegal">Enlaces legales</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="labSubir"><label for="labSubir">Volver arriba</label></div>
+            </div>
+          </form>
+          <div class="border rounded-7 p-3 mt-4" id="labVista"></div>
+          <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+            <strong>Tu HTML</strong>
+            <button type="button" class="btn-solid theme-inverse btn-sm" id="labCopiar">📋 Copiar</button>
+          </div>
+          <pre class="bloque mb-0" style="max-height: 26rem" tabindex="0"><code id="labCodigo"></code></pre>
+          <p class="fs-sm fg-2 mt-3 mb-0">Antes de publicar: cambia los <code>href="#"</code>, añade el CSS de Bootstrap Icons si usas redes y escribe el JavaScript de validación de la sección 7 si incluyes newsletter.</p>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas por tipo de web</h2>
+          <div class="row g-4">
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <strong>👩‍🎨 Portfolio</strong>
+              <p class="mb-0">Centrado (§5) + redes (§13). Añade tu email visible y, si buscas encargos, un CTA previo.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <strong>🛒 Tienda online</strong>
+              <p class="mb-0">Columnas plegables (§11) con envíos y devoluciones, newsletter (§7), métodos de pago en texto o con sus logos oficiales y legal completo.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <strong>🥖 Negocio local</strong>
+              <p class="mb-0">Contacto, horario y mapa (§10). El teléfono primero. Datos estructurados (§16).</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <strong>💻 SaaS</strong>
+              <p class="mb-0">CTA previo (§8) + 4 columnas (§6) + selector de idioma y tema (§14).</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <strong>🏛️ Institución o gran empresa</strong>
+              <p class="mb-0">Fat footer (§8) con accesibilidad, canal de contacto y sede.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <strong>📊 Panel o checkout</strong>
+              <p class="mb-0">Mínimo (§5): ayuda, privacidad y poco más. Siempre pegado abajo (§3).</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <strong>📱 App móvil</strong>
+              <p class="mb-0">Botones de descarga (§10) en un pie oscuro, soporte y privacidad.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <strong>🎪 Evento o campaña</strong>
+              <p class="mb-0">Degradado con ola (§9) o reveal (§12), con fecha y lugar bien visibles.</p>
+            </div></div></div>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de footers</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Quiero…</th><th>Uso</th></tr></thead>
+              <tbody>
+                <tr><td>Pie pegado abajo</td><td><code>body.d-flex.flex-column.min-vh-100</code> + <code>main.flex-grow-1</code></td></tr>
+                <tr><td>Columnas responsive</td><td><code>row g-6</code> + <code>col-6 md:col-3</code>, o <code>row-cols-2 md:row-cols-4</code></td></tr>
+                <tr><td>Lista sin viñetas</td><td><code>list-unstyled vstack gap-2</code></td></tr>
+                <tr><td>Enlaces discretos</td><td><code>fg-2 underline-opacity-20 hover:underline-opacity-100</code></td></tr>
+                <tr><td>Barra legal</td><td><code>d-flex flex-column md:flex-row justify-content-between border-top pt-4 fs-sm</code></td></tr>
+                <tr><td>Pie oscuro</td><td><code>data-bs-theme="dark"</code> + <code>bg-body fg-body</code></td></tr>
+                <tr><td>Fondo suave</td><td><code>bg-1</code>, <code>bg-subtle-primary</code></td></tr>
+                <tr><td>Iconos redondos</td><td><code>btn-subtle theme-secondary btn-icon rounded-circle</code> + <code>aria-label</code></td></tr>
+                <tr><td>Newsletter</td><td><code>form[data-bs-validate][novalidate]</code>, <code>form-field</code>, <code>invalid-feedback</code></td></tr>
+                <tr><td>Selector de tema</td><td><code>btn-group</code> + <code>label.btn-check</code> con radios</td></tr>
+                <tr><td>Diálogo de cookies</td><td><code>data-bs-toggle="dialog"</code> + <code>dialog.dialog</code></td></tr>
+                <tr><td>Semántica</td><td><code>&lt;footer&gt;</code>, <code>&lt;nav aria-label&gt;</code>, <code>&lt;address&gt;</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="border rounded-5 p-4">
+              <summary class="fw-bold">1. ¿Qué dos cosas necesita un sticky footer con flexbox?</summary>
+              <p class="mt-3 mb-0">Un contenedor en columna con altura mínima de la ventana (<code>d-flex flex-column min-vh-100</code>) y un <code>main</code> que crezca (<code>flex-grow-1</code>).</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-bold">2. ¿Por qué poner <code>aria-label</code> a los <code>nav</code> del pie?</summary>
+              <p class="mt-3 mb-0">Porque hay varios en la página y el nombre permite distinguirlos en la lista de zonas del lector de pantalla.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-bold">3. Has puesto <code>data-bs-theme="dark"</code> y el fondo sigue claro. ¿Qué falta?</summary>
+              <p class="mt-3 mb-0">Pintar fondo y texto: <code>bg-body fg-body</code>.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-bold">4. ¿Por qué no usar <code>name</code> en los <code>details</code> de las columnas?</summary>
+              <p class="mt-3 mb-0">Porque agrupa los <code>details</code> para que solo haya uno abierto, y en escritorio queremos verlos todos.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-bold">5. ¿"Configurar cookies" es un enlace o un botón?</summary>
+              <p class="mt-3 mb-0">Un botón: realiza una acción (abre un diálogo), no navega.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-bold">6. ¿Basta con validar el email en el navegador?</summary>
+              <p class="mt-3 mb-0">No. Es una ayuda para el usuario; cualquiera puede saltársela. El servidor tiene que validar de nuevo.</p>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: el footer de tu propio proyecto</h2>
+              <ul>
+                <li>Página con poco contenido y footer pegado abajo.</li>
+                <li>Marca + 3 grupos de enlaces, plegables en móvil.</li>
+                <li>Newsletter con consentimiento y validación (sin enviar a ningún sitio).</li>
+                <li>Redes con nombre accesible, barra legal y año automático.</li>
+                <li>Revísalo a 375px, en modo oscuro y solo con el teclado.</li>
+              </ul>
+              <p class="mb-0"><strong>Nivel experto:</strong> añade el selector de tema y haz que recuerde la elección al recargar.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-menus.html" class="btn-outline theme-secondary">← Lección 19: Menús de todo tipo</a>
+            <a href="leccion-formularios-pro.html" class="btn-solid theme-inverse">Lección 21: Formularios profesionales →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <a href="#arriba" class="btn-solid theme-inverse btn-icon rounded-circle shadow btn-subir-pagina" id="subirPagina" aria-label="Volver al principio de la lección" hidden><i class="bi bi-arrow-up" aria-hidden="true"></i></a>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    const $ = id => document.getElementById(id)
+    const reducirMov = matchMedia('(prefers-reduced-motion: reduce)')
+    const comportamiento = () => (!reducirMov.matches || $('forzarAnim').checked) ? 'smooth' : 'instant'
+
+    // Los enlaces de ejemplo (href="#") no mueven la página
+    document.addEventListener('click', e => {
+      if (e.target.closest('a[href="#"]')) e.preventDefault()
+    })
+
+    // Año automático
+    document.querySelectorAll('[data-anio]').forEach(el => { el.textContent = new Date().getFullYear() })
+
+    // Sticky footer: añadir o quitar contenido
+    const miniOriginal = $('miniMain').innerHTML
+    $('miniMas').addEventListener('click', () => {
+      const p = document.createElement('p')
+      p.className = 'mt-3 mb-0'
+      p.textContent = 'Más contenido: ahora el footer va detrás y hay que deslizar para verlo.'
+      for (let i = 0; i < 3; i++) $('miniMain').append(p.cloneNode(true))
+    })
+    $('miniMenos').addEventListener('click', () => { $('miniMain').innerHTML = miniOriginal })
+
+    // Newsletter: valida y NO envía nada
+    document.querySelectorAll('.form-boletin').forEach(form => {
+      form.addEventListener('submit', event => {
+        event.preventDefault()
+        const aviso = form.querySelector('[role="status"]')
+        for (const c of form.elements) {
+          if (c.willValidate) c.setAttribute('aria-invalid', String(!c.validity.valid))
+        }
+        if (!form.checkValidity()) {
+          aviso.textContent = 'Revisa los campos marcados.'
+          form.querySelector(':invalid')?.focus()
+          return
+        }
+        aviso.textContent = '✅ ¡Hecho! (demostración: no se ha enviado nada)'
+      })
+    })
+
+    // Columnas plegables
+    const escritorio = matchMedia('(min-width: 768px)')
+    let movilSimulado = false
+    function ajustarPie () {
+      const abierto = escritorio.matches && !movilSimulado
+      document.querySelectorAll('.pie-plegable details').forEach(d => { d.open = abierto })
+      document.querySelectorAll('.pie-plegable summary').forEach(s => { s.tabIndex = abierto ? -1 : 0 })
+    }
+    escritorio.addEventListener('change', ajustarPie)
+    $('simularMovil').addEventListener('click', () => {
+      movilSimulado = !movilSimulado
+      $('piePlegable').classList.toggle('simular-movil', movilSimulado)
+      $('simularMovil').setAttribute('aria-pressed', String(movilSimulado))
+      ajustarPie()
+    })
+    ajustarPie()
+
+    // Selector de tema
+    const temaActual = document.documentElement.getAttribute('data-bs-theme') || 'auto'
+    document.querySelectorAll('input[name="tema"]').forEach(radio => {
+      radio.checked = radio.value === temaActual
+      radio.addEventListener('change', () => {
+        const raiz = document.documentElement
+        if (radio.value === 'auto') raiz.removeAttribute('data-bs-theme')
+        else raiz.setAttribute('data-bs-theme', radio.value)
+        try {
+          if (radio.value === 'auto') localStorage.removeItem('curso-tema')
+          else localStorage.setItem('curso-tema', radio.value)
+        } catch {}
+      })
+    })
+
+    // Volver arriba (demo y página)
+    const marco = $('marcoArriba')
+    marco.addEventListener('scroll', () => { $('btnArribaDemo').hidden = marco.scrollTop < 80 })
+    $('btnArribaDemo').addEventListener('click', e => {
+      e.preventDefault()
+      marco.scrollTo({ top: 0, behavior: comportamiento() })
+    })
+    addEventListener('scroll', () => { $('subirPagina').hidden = scrollY < 900 }, { passive: true })
+    $('subirPagina').addEventListener('click', e => {
+      e.preventDefault()
+      scrollTo({ top: 0, behavior: comportamiento() })
+    })
+    $('forzarAnim').addEventListener('change', e => {
+      document.documentElement.classList.toggle('forzar-anim', e.target.checked)
+    })
+
+    // ---- Constructor de footers ----
+    const escapar = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    const sangrar = (texto, n) => texto.split('\n').map(l => ' '.repeat(n) + l).join('\n')
+    const grupos = [
+      ['Producto', ['Funciones', 'Precios', 'Novedades']],
+      ['Ayuda', ['Preguntas', 'Contacto', 'Guías']],
+      ['Empresa', ['Nosotros', 'Blog', 'Empleo']]
+    ]
+
+    function construirFooter () {
+      const nombre = escapar($('labNombre').value.trim() || 'Mi Proyecto')
+      const estilo = $('labEstilo').value
+      const centro = $('labAlineado').value === 'centro'
+      const columnas = +$('labColumnas').value
+      const anio = new Date().getFullYear()
+
+      const clases = {
+        claro: 'bg-1 border-top py-8',
+        oscuro: 'bg-body fg-body py-8',
+        color: 'bg-subtle-primary border-top py-8',
+        limpio: 'border-top py-8'
+      }[estilo]
+      const tema = estilo === 'oscuro' ? ' data-bs-theme="dark"' : ''
+
+      const bloques = []
+      bloques.push(`<div class="col-12 ${columnas ? 'lg:col-4' : ''}">
+  <p class="fs-xl fw-bold mb-2">${nombre}</p>
+  <p class="fg-2 mb-0">Una frase que explique qué haces.</p>
+</div>`.replace('col-12 "', 'col-12"'))
+
+      grupos.slice(0, columnas).forEach(([titulo, enlaces]) => {
+        bloques.push(`<nav class="col-6 md:col" aria-label="Pie: ${titulo.toLowerCase()}">
+  <h2 class="fs-sm fw-bold text-uppercase">${titulo}</h2>
+  <ul class="list-unstyled vstack gap-2 mb-0">
+${enlaces.map(e => `    <li><a href="#" class="fg-2">${e}</a></li>`).join('\n')}
+  </ul>
+</nav>`)
+      })
+
+      if ($('labContacto').checked) {
+        bloques.push(`<address class="col-12 md:col mb-0">
+  <h2 class="fs-sm fw-bold text-uppercase">Contacto</h2>
+  <a href="mailto:hola@ejemplo.com" class="fg-2">hola@ejemplo.com</a><br>
+  <a href="tel:+34900000000" class="fg-2">900 000 000</a>
+</address>`)
+      }
+
+      const partes = [`<div class="row g-6${centro ? ' text-center justify-content-center' : ''}">
+${sangrar(bloques.join('\n'), 2)}
+</div>`]
+
+      if ($('labNews').checked) {
+        partes.push(`<form class="form-boletin mt-8${centro ? ' mx-auto' : ''}" style="max-width: 26rem" data-bs-validate novalidate>
+  <div class="form-field">
+    <label for="boletinEmail" class="form-label">Recibe novedades</label>
+    <input type="email" class="form-control" id="boletinEmail" autocomplete="email" required>
+    <div class="invalid-feedback">Escribe un email completo.</div>
+  </div>
+  <div class="form-field mt-3">
+    <input type="checkbox" class="check" id="boletinAcepto" required>
+    <label for="boletinAcepto">Acepto la política de privacidad</label>
+  </div>
+  <button type="submit" class="btn-solid theme-inverse mt-3">Suscribirme</button>
+  <p class="mb-0 mt-2 fs-sm" role="status"></p>
+</form>`)
+      }
+
+      if ($('labRedes').checked) {
+        const redes = [['instagram', 'Instagram'], ['youtube', 'YouTube'], ['linkedin', 'LinkedIn']]
+        partes.push(`<div class="d-flex gap-3 mt-6${centro ? ' justify-content-center' : ''}">
+${redes.map(([i, n]) => `  <a href="#" class="btn-outline theme-secondary btn-icon rounded-circle" aria-label="${n}"><i class="bi bi-${i}" aria-hidden="true"></i></a>`).join('\n')}
+</div>`)
+      }
+
+      const reparto = centro ? 'align-items-center' : 'md:flex-row justify-content-between'
+      const legal = $('labLegal').checked
+        ? `
+  <span class="d-flex flex-wrap gap-4">
+    <a href="#" class="fg-2">Aviso legal</a>
+    <a href="#" class="fg-2">Privacidad</a>
+    <a href="#" class="fg-2">Cookies</a>
+  </span>`
+        : ''
+      const subir = $('labSubir').checked ? '\n  <a href="#" class="fg-2">↑ Volver arriba</a>' : ''
+      partes.push(`<div class="d-flex flex-column ${reparto} gap-3 border-top mt-6 pt-4 fs-sm">
+  <span class="fg-2">© ${anio} ${nombre}</span>${legal}${subir}
+</div>`)
+
+      let html = `<footer class="${clases}"${tema}>
+  <div class="container">
+${sangrar(partes.join('\n'), 4)}
+  </div>
+</footer>`
+
+      if ($('labCta').checked) {
+        html = `<section class="bg-subtle-primary text-center p-8">
+  <h2 class="fs-2xl fw-bold">¿Hablamos?</h2>
+  <a href="#" class="btn-solid theme-inverse">Escríbenos</a>
+</section>
+${html}`
+      }
+      return html
+    }
+
+    function pintarLaboratorio () {
+      const html = construirFooter()
+      $('labCodigo').textContent = html
+      const vista = $('labVista')
+      vista.innerHTML = html
+      // En la vista previa se quitan los id para no duplicar los de la página
+      const form = vista.querySelector('form')
+      if (form) {
+        form.querySelectorAll('[id]').forEach(el => { el.id = 'vista-' + el.id })
+        form.querySelectorAll('label[for]').forEach(l => { l.htmlFor = 'vista-' + l.htmlFor })
+        form.addEventListener('submit', e => {
+          e.preventDefault()
+          form.querySelector('[role="status"]').textContent = form.checkValidity()
+            ? '✅ Correcto (no se envía nada)'
+            : 'Revisa los campos marcados.'
+        })
+      }
+    }
+
+    $('labControles').addEventListener('input', pintarLaboratorio)
+    $('labControles').addEventListener('change', pintarLaboratorio)
+    $('labControles').addEventListener('submit', e => e.preventDefault())
+    $('labCopiar').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('labCodigo').textContent)
+        $('labCopiar').textContent = '✅ ¡Copiado!'
+      } catch {
+        $('labCopiar').textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { $('labCopiar').textContent = '📋 Copiar' }, 1800)
+    })
+    pintarLaboratorio()
+  </script>
+</body>
+</html>

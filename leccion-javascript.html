@@ -1,0 +1,2049 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 8 · Componentes interactivos y JavaScript</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN de esta lección (no es Bootstrap):
+       .consola   = la "consola" del registro de eventos
+       .foto      = imágenes del carrusel con proporción 16:9
+       .zona-toast = la caja gris donde se posicionan los toasts
+       ========================================================== */
+    .consola {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: .8rem;
+      line-height: 1.6;
+      height: 20rem;
+      overflow: auto;
+      padding: .75rem 1rem;
+      border-radius: .75rem;
+      border: 1px solid var(--bs-border-color);
+      background: light-dark(oklch(98% 0.005 260), oklch(16% 0.01 260));
+    }
+    .consola .linea { display: flex; gap: .6rem; white-space: nowrap; }
+    .consola .hora { opacity: .55; }
+    .foto { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+    .zona-toast { min-height: 15rem; }
+    .paso-tour { padding: 2rem 1rem; text-align: center; }
+    .paso-tour .emoji { font-size: 3.5rem; line-height: 1; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 8 · Intermedio → Avanzado</span>
+      <h1 class="fs-5xl fw-bold lh-1">Componentes interactivos y JavaScript ⚡</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Diálogos, drawers, menús, tooltips, toasts, carruseles… Cómo funcionan por dentro, cómo se controlan con atributos o con código, y cómo escuchar lo que hacen.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#intro">La idea</a>
+          <a href="#como-funciona">1. Cómo se carga el JS</a>
+          <a href="#api-datos">2. La API de datos</a>
+          <a href="#api-js">3. La API de JavaScript</a>
+          <a href="#opciones">4. Opciones</a>
+          <a href="#eventos">5. Eventos</a>
+          <a href="#dialog">6. Dialog a fondo</a>
+          <a href="#dialog-js">7. Dialog con formulario y JS</a>
+          <a href="#drawer">8. Drawer</a>
+          <a href="#menu">9. Menu</a>
+          <a href="#tooltip-popover">10. Tooltip y Popover</a>
+          <a href="#toast">11. Toast</a>
+          <a href="#collapse">12. Collapse</a>
+          <a href="#alert-button">13. Alert y Button</a>
+          <a href="#toggler">14. Toggler</a>
+          <a href="#carousel">15. Carousel</a>
+          <a href="#buenas-practicas">16. Buenas prácticas</a>
+          <a href="#registro">🧪 Registro de eventos</a>
+          <a href="#laboratorio">🧪 Laboratorio del diálogo</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- ============ INTRO ============ -->
+        <section id="intro">
+          <h2 class="fs-3xl fw-bold">La idea: el CSS dibuja, el JavaScript da vida</h2>
+          <p>Hasta ahora casi todo lo que has hecho era <strong>CSS puro</strong>: pones una clase y el navegador pinta. Pero hay cosas que el CSS no puede hacer solo: abrir una ventana cuando pulsas un botón, cerrarla con <kbd>Esc</kbd>, devolver el foco al botón cuando se cierra, recordar qué pestaña está activa, hacer que una notificación desaparezca a los 5 segundos… Para eso Bootstrap trae <strong>JavaScript</strong>.</p>
+          <p>Piensa en un <strong>teatro</strong> 🎭:</p>
+          <ul>
+            <li>El <strong>CSS</strong> es el decorado y el vestuario: cómo se ve todo.</li>
+            <li>El <strong>HTML</strong> es el guion: qué hay en escena y con qué nombre (<code>id</code>).</li>
+            <li>El <strong>JavaScript de Bootstrap</strong> es el regidor: está entre bambalinas esperando señales (“cuando alguien pulse este botón, abre ese telón”).</li>
+            <li>Los <strong>eventos</strong> son los avisos que el regidor grita por el walkie: “¡telón abriéndose!”, “¡telón abierto!”. Tú puedes escucharlos y reaccionar.</li>
+          </ul>
+          <p>En la lección 2 usaste diálogos, drawers, menús y tooltips de forma básica, copiando el marcado. Aquí vamos a <strong>entender la maquinaria</strong>: las dos formas de controlarlos (atributos o código), sus opciones, sus métodos y sus eventos, y vamos a ver todas las variantes reales que trae Bootstrap 6.</p>
+          <div class="nota theme-info mt-5">
+            <p>💡 Todo lo que verás está comprobado contra el código fuente de <strong>Bootstrap 6.0.0-alpha.2</strong>. Al ser una versión <em>alpha</em>, algún detalle puede cambiar en la versión final; si algo no te funciona en una versión más nueva, revisa la documentación oficial.</p>
+          </div>
+        </section>
+
+        <!-- ============ 1 ============ -->
+        <section id="como-funciona">
+          <h2 class="fs-3xl fw-bold">1. Cómo se carga el JavaScript de Bootstrap 6</h2>
+          <p>Bootstrap 6 distribuye su JavaScript como un <strong>módulo ESM</strong> (ECMAScript Module, el sistema moderno de <code>import</code>/<code>export</code> de JavaScript). Por eso la etiqueta lleva <code>type="module"</code>:</p>
+<pre class="bloque"><code>&lt;!-- Al final del &lt;body&gt; --&gt;
+&lt;script type="module"
+  src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
+  integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
+  crossorigin="anonymous"&gt;&lt;/script&gt;</code></pre>
+          <p>Ese único archivo hace <strong>dos cosas</strong> a la vez:</p>
+          <ol>
+            <li><strong>Activa la “API de datos”</strong>: se pone a escuchar clics en todo el documento y, si el elemento pulsado tiene <code>data-bs-toggle="…"</code>, actúa. No tienes que escribir ni una línea de JS.</li>
+            <li><strong>Exporta las clases</strong> de cada componente para que tú las uses desde tu propio código: <code>Alert, Button, Carousel, Collapse, Combobox, Datepicker, Dialog, Drawer, Menu, NavOverflow, OtpInput, Popover, Range, ScrollSpy, Strength, Tab, Toast, Toggler, Tooltip</code>.</li>
+          </ol>
+          <p>El “bundle” (paquete) incluye además <strong>Floating UI</strong>, la librería que calcula dónde colocar menús, tooltips y popovers para que no se salgan de la pantalla. En v5 era Popper; ahora va dentro y no tienes que cargar nada extra.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">¿Qué componentes necesitan JS y cuáles no?</h3>
+          <div class="demo" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead><tr><th>Sin JS (solo CSS/HTML)</th><th>Necesitan el JS de Bootstrap</th></tr></thead>
+                <tbody>
+                  <tr><td>Botones, cards, badges, alertas fijas</td><td>Dialog, Drawer, Menu</td></tr>
+                  <tr><td>Acordeón con <code>&lt;details name&gt;</code></td><td>Tooltip, Popover, Toast</td></tr>
+                  <tr><td>Grid, utilidades, tipografía</td><td>Collapse, Carousel, Tab, ScrollSpy</td></tr>
+                  <tr><td>Formularios básicos</td><td>Alert (para cerrarla), Button (toggle), Toggler</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Error típico nº 1:</strong> poner el <code>&lt;script&gt;</code> sin <code>type="module"</code>. El navegador intentará leerlo como script clásico, se encontrará la palabra <code>export</code> y dará un error de sintaxis: <em>ningún</em> componente funcionará. Abre la consola (F12) si “no pasa nada” al pulsar un botón.</p>
+          </div>
+          <div class="nota theme-info mt-4">
+            <p>💡 Los módulos se ejecutan <strong>diferidos</strong> (cuando el HTML ya está leído) y <strong>una sola vez por URL</strong>. Por eso puedes tener el <code>&lt;script src&gt;</code> y además hacer <code>import { Dialog } from '…misma URL…'</code> en otro script: el navegador no lo descarga ni lo ejecuta dos veces, reutiliza el mismo módulo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="api-datos">
+          <h2 class="fs-3xl fw-bold">2. La API de datos: controlar componentes sin escribir JS</h2>
+          <p>La “API de datos” son <strong>atributos HTML</strong> que empiezan por <code>data-bs-</code>. Bootstrap los lee y hace el trabajo. Hay tres atributos estrella:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead><tr><th>Atributo</th><th>Dónde va</th><th>Qué significa</th></tr></thead>
+                <tbody>
+                  <tr><td><code>data-bs-toggle="X"</code></td><td>En el botón disparador</td><td>“Soy un mando del componente X” (dialog, drawer, menu, collapse, tooltip, popover, button, toggler…)</td></tr>
+                  <tr><td><code>data-bs-target="#id"</code></td><td>En el disparador</td><td>“El componente que controlo es este” (un selector CSS). En un <code>&lt;a&gt;</code> puedes usar <code>href="#id"</code> en su lugar.</td></tr>
+                  <tr><td><code>data-bs-dismiss="X"</code></td><td>Dentro del componente</td><td>“Ciérrame a mí (al X que me contiene)”. Para dialog, drawer, alert y toast.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="mt-5">Ejemplo con <strong>Collapse</strong> (mostrar/ocultar). Fíjate en que el botón y el enlace apuntan al mismo panel de dos formas distintas:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              <button class="btn-solid theme-primary" type="button" data-bs-toggle="collapse" data-bs-target="#panelDatos" aria-expanded="false" aria-controls="panelDatos">Botón con data-bs-target</button>
+              <a class="btn-outline theme-primary" href="#panelDatos" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="panelDatos">Enlace con href</a>
+            </div>
+            <div class="collapse" id="panelDatos">
+              <div class="p-4 rounded-5 bg-subtle-primary">👋 ¡Hola! Me han abierto sin una sola línea de JavaScript tuyo.</div>
+            </div>
+          </div>
+          <p class="mt-5">¿Qué ha pasado por dentro?</p>
+          <ol>
+            <li>El JS de Bootstrap tiene <strong>un único</strong> escuchador de clics en <code>document</code> (eso se llama <em>delegación de eventos</em>).</li>
+            <li>Al hacer clic, mira si el elemento pulsado coincide con <code>[data-bs-toggle="collapse"]</code>.</li>
+            <li>Lee <code>data-bs-target</code> (o <code>href</code>), busca el panel y crea su “instancia” (el objeto JS que lo controla) <strong>la primera vez</strong>.</li>
+            <li>Llama a <code>toggle()</code> y actualiza <code>aria-expanded</code> en el botón para los lectores de pantalla.</li>
+          </ol>
+          <div class="nota theme-success mt-5">
+            <p>✅ <strong>Ventaja de la delegación:</strong> como el escuchador está en <code>document</code>, los botones que añadas <em>después</em> (por ejemplo, con <code>fetch</code> o con un framework) también funcionan. No hay que “volver a inicializar” nada.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ <strong>Error típico:</strong> <code>data-bs-target="panelDatos"</code> (sin <code>#</code>). Es un <strong>selector CSS</strong>: sin la almohadilla busca una etiqueta <code>&lt;panelDatos&gt;</code> que no existe, y no pasa nada. Otro clásico: dos elementos con el mismo <code>id</code>; Bootstrap abrirá solo el primero.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="api-js">
+          <h2 class="fs-3xl fw-bold">3. La API de JavaScript: control total desde tu código</h2>
+          <p>A veces no basta con un botón: quieres abrir un diálogo cuando termine una petición al servidor, cerrar un drawer cuando el usuario elige una opción, o mostrar una notificación al guardar. Para eso importas la clase del componente:</p>
+<pre class="bloque"><code>&lt;script type="module"&gt;
+  import { Collapse } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+  const panel = document.querySelector('#panelJs')
+  const collapse = Collapse.getOrCreateInstance(panel)   // la "instancia"
+
+  collapse.show()     // mostrar
+  collapse.hide()     // ocultar
+  collapse.toggle()   // alternar
+&lt;/script&gt;</code></pre>
+          <h3 class="fs-xl fw-bold mt-8">Tres maneras de obtener una instancia</h3>
+          <div class="demo" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead><tr><th>Código</th><th>Qué hace</th><th>¿Cuándo?</th></tr></thead>
+                <tbody>
+                  <tr><td><code>new Collapse(el, opciones)</code></td><td>Crea una instancia nueva. Si ya había una, <strong>la destruye</strong> y la sustituye.</td><td>Casi nunca. Solo si quieres reiniciar con otras opciones.</td></tr>
+                  <tr><td><code>Collapse.getOrCreateInstance(el, opciones)</code></td><td>Devuelve la que ya existe o, si no hay, la crea.</td><td><strong>Siempre que dudes.</strong> Es la opción segura.</td></tr>
+                  <tr><td><code>Collapse.getInstance(el)</code></td><td>Devuelve la existente o <code>undefined</code>. Nunca crea.</td><td>Para preguntar “¿esto ya está activado?”.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="mt-5">Pruébalo: estos botones <strong>no</strong> tienen <code>data-bs-toggle</code>; los mueve tu código.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              <button class="btn-solid theme-success btn-sm" type="button" id="jsMostrar">show()</button>
+              <button class="btn-solid theme-danger btn-sm" type="button" id="jsOcultar">hide()</button>
+              <button class="btn-solid theme-primary btn-sm" type="button" id="jsAlternar">toggle()</button>
+              <button class="btn-outline theme-secondary btn-sm" type="button" id="jsInstancia">¿getInstance?</button>
+              <button class="btn-outline theme-danger btn-sm" type="button" id="jsDispose">dispose()</button>
+            </div>
+            <div class="collapse" id="panelJs">
+              <div class="p-4 rounded-5 bg-subtle-accent">🎮 Me controlan los métodos de la instancia.</div>
+            </div>
+            <p class="fs-sm fg-2 mt-3 mb-0" id="jsEstado">Estado: todavía no existe ninguna instancia.</p>
+          </div>
+<pre class="bloque mt-4"><code>const panel = document.querySelector('#panelJs')
+document.querySelector('#jsMostrar').addEventListener('click', () =&gt; Collapse.getOrCreateInstance(panel).show())
+document.querySelector('#jsOcultar').addEventListener('click', () =&gt; Collapse.getOrCreateInstance(panel).hide())
+document.querySelector('#jsAlternar').addEventListener('click', () =&gt; Collapse.getOrCreateInstance(panel).toggle())
+document.querySelector('#jsInstancia').addEventListener('click', () =&gt; {
+  const inst = Collapse.getInstance(panel)
+  estado.textContent = inst ? 'Sí, ya existe una instancia' : 'No hay instancia (undefined)'
+})
+document.querySelector('#jsDispose').addEventListener('click', () =&gt; Collapse.getInstance(panel)?.dispose())</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">Los métodos devuelven promesas</h3>
+          <p>En Bootstrap 6, <code>show()</code> y <code>hide()</code> de casi todos los componentes son <code>async</code>: devuelven una <strong>promesa</strong> que se cumple cuando termina la animación. Así puedes encadenar acciones sin pelearte con temporizadores:</p>
+<pre class="bloque"><code>const dialogo = Dialog.getOrCreateInstance('#miDialogo')
+await dialogo.hide()           // espera a que termine de cerrarse…
+await Toast.getOrCreateInstance('#aviso').show()   // …y luego muestra un aviso</code></pre>
+          <p><code>dispose()</code> “desenchufa” el componente: borra la instancia y sus escuchadores. Úsalo si vas a <strong>eliminar</strong> el elemento del DOM o quieres recrearlo con otras opciones.</p>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Error típico:</strong> escribir <code>import</code> en un <code>&lt;script&gt;</code> normal. Da <em>“Cannot use import statement outside a module”</em>. Tu script también tiene que ser <code>&lt;script type="module"&gt;</code>. Y otro: hacer <code>new Dialog(el)</code> en cada clic: cada <code>new</code> destruye la instancia anterior y crea otra, con efectos raros. Usa <code>getOrCreateInstance</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="opciones">
+          <h2 class="fs-3xl fw-bold">4. Opciones: tres sitios donde configurarlas</h2>
+          <p>Cada componente tiene un objeto de opciones por defecto (en el código fuente se llama <code>Default</code>). Por ejemplo, el Toast tiene <code>{ autohide: true, delay: 5000 }</code>. Puedes cambiarlas así, de menos a más prioridad:</p>
+          <ol>
+            <li><strong><code>data-bs-config</code></strong> con un JSON: <code>data-bs-config='{"delay": 8000}'</code></li>
+            <li><strong>Atributos sueltos</strong> <code>data-bs-*</code>: <code>data-bs-delay="8000"</code></li>
+            <li><strong>Objeto en JS</strong>: <code>Toast.getOrCreateInstance(el, { delay: 8000 })</code> → este gana siempre.</li>
+          </ol>
+          <p>La regla de los nombres: en JS se escriben en <code>camelCase</code> y en HTML en <code>kebab-case</code>. Así, la opción <code>autoClose</code> del menú es el atributo <code>data-bs-auto-close</code>. Los valores <code>"true"</code>, <code>"false"</code>, <code>"null"</code> y los números se convierten solos al tipo correcto.</p>
+          <p>Mira tres menús iguales configurados de tres formas (la opción <code>placement</code> decide dónde sale y <code>offset</code> la separación en píxeles):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <div>
+                <button class="btn-outline theme-secondary" type="button" data-bs-toggle="menu" aria-expanded="false">Por defecto</button>
+                <div class="menu"><span class="menu-text">bottom-start, offset 0,2</span></div>
+              </div>
+              <div>
+                <button class="btn-outline theme-secondary" type="button" data-bs-toggle="menu" data-bs-placement="top-start" data-bs-offset="0,12" aria-expanded="false">Atributos sueltos</button>
+                <div class="menu"><span class="menu-text">top-start, offset 0,12</span></div>
+              </div>
+              <div>
+                <button class="btn-outline theme-secondary" type="button" data-bs-toggle="menu" data-bs-config='{"placement": "end-start", "offset": [0, 16]}' aria-expanded="false">data-bs-config</button>
+                <div class="menu"><span class="menu-text">end-start, offset 0,16 (JSON)</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Muy importante:</strong> las opciones se leen <strong>al crear la instancia</strong>. Si después cambias un <code>data-bs-*</code> con JS, el componente ya creado no se entera. Para aplicar opciones nuevas: <code>Componente.getInstance(el)?.dispose()</code> y crea otra. (En el 🧪 laboratorio del diálogo lo hacemos así.)</p>
+          </div>
+          <div class="nota theme-info mt-4">
+            <p>💡 Curiosidad comprobada en el código de la alpha.2: Tooltip y Popover leen sus atributos sueltos (<code>data-bs-placement</code>, <code>data-bs-title</code>…) pero <strong>no</strong> <code>data-bs-config</code>. Con ellos, usa atributos sueltos o el objeto JS.</p>
+            <p>Si pasas un tipo incorrecto, Bootstrap te avisa en consola con un <code>TypeError</code> del estilo <em>TOAST: Option "delay" provided type "string" but expected type "number"</em>. ¡Lee la consola!</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="eventos">
+          <h2 class="fs-3xl fw-bold">5. Eventos: enterarte de lo que pasa (y hasta impedirlo)</h2>
+          <p>Cada componente “grita” lo que hace con eventos del navegador. El nombre siempre sigue el patrón <code>acción.bs.componente</code>:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead><tr><th>Evento</th><th>Cuándo</th><th>¿Se puede cancelar?</th></tr></thead>
+                <tbody>
+                  <tr><td><code>show.bs.X</code></td><td>Justo <strong>antes</strong> de empezar a abrirse</td><td>Sí, con <code>event.preventDefault()</code></td></tr>
+                  <tr><td><code>shown.bs.X</code></td><td>Cuando <strong>ya</strong> está abierto (animación terminada)</td><td>No</td></tr>
+                  <tr><td><code>hide.bs.X</code></td><td>Justo antes de empezar a cerrarse</td><td>Sí</td></tr>
+                  <tr><td><code>hidden.bs.X</code></td><td>Cuando ya está cerrado del todo</td><td>No</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="mt-5">Truco para recordarlo: <strong>presente = “voy a”</strong> (show, hide) y <strong>participio = “ya está”</strong> (shown, hidden). Se escuchan con el <code>addEventListener</code> de toda la vida:</p>
+<pre class="bloque"><code>const panel = document.querySelector('#panelEventos')
+
+panel.addEventListener('show.bs.collapse', () =&gt; console.log('Voy a abrirme…'))
+panel.addEventListener('shown.bs.collapse', () =&gt; console.log('¡Abierto!'))
+
+panel.addEventListener('hide.bs.collapse', event =&gt; {
+  if (candado.checked) event.preventDefault()   // ¡no te dejo cerrarte!
+})</code></pre>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-4 mb-4">
+              <button class="btn-solid theme-primary" type="button" data-bs-toggle="collapse" data-bs-target="#panelEventos" aria-expanded="false" aria-controls="panelEventos">Abrir / cerrar</button>
+              <div class="form-field">
+                <input type="checkbox" id="candado" class="check">
+                <label for="candado">🔒 Impedir que se cierre</label>
+              </div>
+            </div>
+            <div class="collapse" id="panelEventos">
+              <div class="p-4 rounded-5 bg-subtle-warning">Marca el candado e intenta cerrarme 😈</div>
+            </div>
+            <p class="fs-sm font-monospace fg-2 mt-3 mb-0" id="salidaEventos">Último evento: (ninguno)</p>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 Los eventos <strong>suben</strong> (<em>bubbling</em>) por el DOM. Así puedes escuchar <em>todos</em> los diálogos de la página con un solo <code>document.addEventListener('shown.bs.dialog', …)</code> y mirar <code>event.target</code> para saber cuál fue. Así funciona el 🧪 <a href="#registro">registro de eventos</a> de esta lección.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ <strong>Ojo:</strong> los eventos del <strong>menú</strong> se disparan en el <strong>botón</strong> que lo abre (no en el <code>.menu</code>), y los de tooltip/popover también en el elemento disparador. Los del diálogo, drawer, toast, collapse y carrusel, en el propio componente.</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="dialog">
+          <h2 class="fs-3xl fw-bold">6. Dialog a fondo</h2>
+          <p>El <strong>Dialog</strong> (el antiguo “modal” de v5) se construye sobre la etiqueta nativa <code>&lt;dialog&gt;</code> de HTML. Eso es una gran noticia: el navegador ya sabe ponerlo <strong>encima de todo</strong> (la “top layer”), oscurecer el fondo (<code>::backdrop</code>), <strong>atrapar el foco</strong> dentro y cerrarlo con <kbd>Esc</kbd>. Bootstrap añade estilos, animaciones, bloqueo del scroll de la página y la API de datos.</p>
+          <h3 class="fs-xl fw-bold mt-8">Anatomía</h3>
+<pre class="bloque"><code>&lt;dialog class="dialog" id="miDialogo" aria-labelledby="miTitulo"&gt;
+  &lt;div class="dialog-header"&gt;   ← título + botón cerrar
+    &lt;h2 class="dialog-title" id="miTitulo"&gt;…&lt;/h2&gt;
+    &lt;button class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"&gt;&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="dialog-body"&gt;…&lt;/div&gt;     ← contenido
+  &lt;div class="dialog-footer"&gt;…&lt;/div&gt;   ← botones de acción
+&lt;/dialog&gt;</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">Tamaños (y un truco con <code>relatedTarget</code>)</h3>
+          <p>El tamaño se elige con una clase en el <code>&lt;dialog&gt;</code>: <code>dialog-sm</code> (280px), normal (500px), <code>dialog-lg</code> (800px), <code>dialog-xl</code> (1140px), <code>dialog-2xl</code> (1440px) o <code>dialog-fullscreen</code>. Para no repetir cinco diálogos, aquí usamos <strong>uno solo</strong>: cada botón lleva un atributo propio <code>data-tam</code> y, en el evento <code>show.bs.dialog</code>, leemos <code>event.relatedTarget</code> (el botón que lo abrió) para poner la clase.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-outline theme-primary btn-sm" type="button" data-bs-toggle="dialog" data-bs-target="#dlgTam" data-tam="dialog-sm">dialog-sm</button>
+              <button class="btn-outline theme-primary btn-sm" type="button" data-bs-toggle="dialog" data-bs-target="#dlgTam" data-tam="">Normal</button>
+              <button class="btn-outline theme-primary btn-sm" type="button" data-bs-toggle="dialog" data-bs-target="#dlgTam" data-tam="dialog-lg">dialog-lg</button>
+              <button class="btn-outline theme-primary btn-sm" type="button" data-bs-toggle="dialog" data-bs-target="#dlgTam" data-tam="dialog-xl">dialog-xl</button>
+              <button class="btn-outline theme-primary btn-sm" type="button" data-bs-toggle="dialog" data-bs-target="#dlgTam" data-tam="dialog-fullscreen">dialog-fullscreen</button>
+            </div>
+            <dialog class="dialog" id="dlgTam" aria-labelledby="dlgTamTitulo">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-xl" id="dlgTamTitulo">Tamaño: normal</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body">
+                <p>Mismo diálogo, distinta clase de tamaño. En móvil todos ocupan casi todo el ancho.</p>
+              </div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-solid theme-primary" data-bs-dismiss="dialog">Entendido</button>
+              </div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>const dlgTam = document.querySelector('#dlgTam')
+dlgTam.addEventListener('show.bs.dialog', event =&gt; {
+  const tam = event.relatedTarget?.dataset.tam ?? ''
+  dlgTam.classList.remove('dialog-sm', 'dialog-lg', 'dialog-xl', 'dialog-fullscreen')
+  if (tam) dlgTam.classList.add(tam)
+  dlgTam.querySelector('.dialog-title').textContent = 'Tamaño: ' + (tam || 'normal')
+})</code></pre>
+          <p class="mt-4">Para que sea <strong>pantalla completa solo en móvil</strong> usa las versiones responsive: <code>sm-down:dialog-fullscreen</code>, <code>md-down:dialog-fullscreen</code>, <code>lg-down:dialog-fullscreen</code>, <code>xl-down:dialog-fullscreen</code>, <code>2xl-down:dialog-fullscreen</code>. Fíjate en el <code>-down</code>: significa “por debajo de ese punto de ruptura”.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Contenido largo, fondo estático, no modal y animaciones</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-solid theme-secondary btn-sm" type="button" data-bs-toggle="dialog" data-bs-target="#dlgLargo">📜 Contenido largo</button>
+              <button class="btn-solid theme-secondary btn-sm" type="button" data-bs-toggle="dialog" data-bs-target="#dlgEstatico" data-bs-backdrop="static" data-bs-keyboard="false">🧱 Fondo estático</button>
+              <button class="btn-solid theme-secondary btn-sm" type="button" data-bs-toggle="dialog" data-bs-target="#dlgNoModal" data-bs-modal="false">🪟 No modal</button>
+            </div>
+
+            <dialog class="dialog dialog-scrollable md-down:dialog-fullscreen" id="dlgLargo" aria-labelledby="dlgLargoTitulo">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-xl" id="dlgLargoTitulo" tabindex="-1" autofocus>Términos y condiciones</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body">
+                <p>Con <code>dialog-scrollable</code> la cabecera y el pie se quedan fijos y solo hace scroll el cuerpo.</p>
+                <div class="p-4 rounded-5 bg-2" style="height: 120vh">Imagina aquí un texto larguísimo… ⬇️ sigue bajando</div>
+                <p class="mt-4 mb-0">🏁 ¡Has llegado al final!</p>
+              </div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">Rechazar</button>
+                <button type="button" class="btn-solid theme-primary" data-bs-dismiss="dialog">Aceptar</button>
+              </div>
+            </dialog>
+
+            <dialog class="dialog" id="dlgEstatico" aria-labelledby="dlgEstaticoTitulo">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-xl" id="dlgEstaticoTitulo">No me escapo tan fácil 🧱</h2>
+              </div>
+              <div class="dialog-body">
+                <p class="mb-0">Haz clic fuera o pulsa <kbd>Esc</kbd>: verás que “rebota” (evento <code>hidePrevented.bs.dialog</code>). Solo se cierra con el botón.</p>
+              </div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-solid theme-primary" data-bs-dismiss="dialog">Vale, cerrar</button>
+              </div>
+            </dialog>
+
+            <dialog class="dialog dialog-slide-up" id="dlgNoModal" aria-labelledby="dlgNoModalTitulo">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-xl" id="dlgNoModalTitulo">Diálogo no modal</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body">
+                <p class="mb-0">Sin fondo oscuro y sin atrapar el foco: puedes seguir usando la página. Además entra deslizándose (<code>dialog-slide-up</code>).</p>
+              </div>
+            </dialog>
+          </div>
+          <ul class="mt-5">
+            <li><strong><code>dialog-scrollable</code></strong>: el cuerpo hace scroll y cabecera/pie quedan fijos. Al título le damos <code>tabindex="-1" autofocus</code> para que el foco empiece arriba y el lector de pantalla lea el título.</li>
+            <li><strong><code>data-bs-backdrop="static"</code></strong>: clic fuera no cierra. Con <code>data-bs-keyboard="false"</code> tampoco <kbd>Esc</kbd>. Úsalo solo cuando cerrar por accidente haga perder datos.</li>
+            <li><strong><code>data-bs-modal="false"</code></strong>: abre con <code>show()</code> en vez de <code>showModal()</code>: sin fondo, sin trampa de foco. Útil para paneles flotantes de ayuda.</li>
+            <li><strong>Animaciones:</strong> <code>dialog-slide-up</code>, <code>dialog-slide-down</code> o <code>dialog-instant</code> (sin animación). Todas se desactivan solas si el usuario pidió <em>reducir movimiento</em> en su sistema.</li>
+            <li><strong>Modo oscuro de un solo diálogo:</strong> <code>data-bs-theme="dark"</code> en el <code>&lt;dialog&gt;</code>.</li>
+          </ul>
+          <div class="nota theme-info mt-5">
+            <p>💡 <strong>¿Dónde van las opciones?</strong> En el diálogo, Bootstrap lee los <code>data-bs-*</code> del <strong>botón que lo abre</strong> (y también los del propio <code>&lt;dialog&gt;</code>). Pero recuerda la sección 4: se aplican cuando se crea la instancia, es decir, en el primer clic. Si dos botones abren el mismo diálogo con opciones distintas, mandará el primero que se pulse.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Encadenar diálogos (pasos)</h3>
+          <p>Si dentro de un diálogo abierto pulsas un botón <code>data-bs-toggle="dialog"</code> que apunta a <strong>otro</strong> diálogo, Bootstrap hace un “swap”: cierra el actual y abre el nuevo sin parpadeos, y al final el foco vuelve al botón original.</p>
+          <div class="demo resultado" data-abierto>
+            <button class="btn-solid theme-accent" type="button" data-bs-toggle="dialog" data-bs-target="#dlgPaso1">Empezar asistente</button>
+            <dialog class="dialog dialog-sm" id="dlgPaso1" aria-labelledby="dlgPaso1T">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="dlgPaso1T">Paso 1 de 2</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body"><p class="mb-0">Elige tu plan… (imagina opciones aquí)</p></div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-solid theme-primary" data-bs-toggle="dialog" data-bs-target="#dlgPaso2">Siguiente →</button>
+              </div>
+            </dialog>
+            <dialog class="dialog dialog-sm" id="dlgPaso2" aria-labelledby="dlgPaso2T">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="dlgPaso2T">Paso 2 de 2</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body"><p class="mb-0">¡Listo! 🎉</p></div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-subtle theme-secondary" data-bs-toggle="dialog" data-bs-target="#dlgPaso1">← Atrás</button>
+                <button type="button" class="btn-solid theme-success" data-bs-dismiss="dialog">Terminar</button>
+              </div>
+            </dialog>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Errores típicos con diálogos:</strong> olvidar <code>aria-labelledby</code> (el lector de pantalla anunciará “diálogo” sin nombre); usar un <code>&lt;div class="dialog"&gt;</code> en vez de <code>&lt;dialog&gt;</code> (el JS comprueba que sea un <code>HTMLDialogElement</code> y no hará nada); y poner el <code>data-bs-dismiss="dialog"</code> fuera del diálogo sin <code>data-bs-target</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="dialog-js">
+          <h2 class="fs-3xl fw-bold">7. Dialog con formulario, abierto y cerrado por JS</h2>
+          <p>Un caso real: un formulario de “Nuevo contacto” en un diálogo. Queremos que al enviar:</p>
+          <ol>
+            <li>El navegador valide los campos (<code>required</code>, <code>type="email"</code>).</li>
+            <li>Si todo está bien, cerremos el diálogo <strong>por JS</strong>, esperemos a que se cierre y mostremos un aviso.</li>
+            <li>Al cerrarse (<code>hidden.bs.dialog</code>), el formulario se vacíe para la próxima vez.</li>
+          </ol>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <button class="btn-solid theme-primary" type="button" id="abrirContacto">➕ Nuevo contacto (abierto por JS)</button>
+              <span class="fs-sm fg-2" id="ultimoContacto">Aún no has guardado nadie.</span>
+            </div>
+            <dialog class="dialog" id="dlgContacto" aria-labelledby="dlgContactoT">
+              <form id="formContacto">
+                <div class="dialog-header">
+                  <h2 class="dialog-title fs-xl" id="dlgContactoT">Nuevo contacto</h2>
+                  <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+                </div>
+                <div class="dialog-body vstack gap-4">
+                  <div class="form-field">
+                    <label class="form-label" for="contactoNombre">Nombre</label>
+                    <input class="form-control" id="contactoNombre" name="nombre" required autofocus>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="contactoEmail">Email</label>
+                    <input class="form-control" id="contactoEmail" name="email" type="email" required>
+                  </div>
+                </div>
+                <div class="dialog-footer">
+                  <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">Cancelar</button>
+                  <button type="submit" class="btn-solid theme-primary">Guardar</button>
+                </div>
+              </form>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>import { Dialog, Toast } from '…bootstrap.bundle.min.js'
+
+const dlg = document.querySelector('#dlgContacto')
+const form = document.querySelector('#formContacto')
+const dialogo = Dialog.getOrCreateInstance(dlg)
+
+// Abrir desde código (por ejemplo, tras cargar datos del servidor)
+document.querySelector('#abrirContacto').addEventListener('click', event =&gt; {
+  dialogo.show(event.currentTarget)   // le pasamos el botón: así el foco volverá a él
+})
+
+form.addEventListener('submit', async event =&gt; {
+  event.preventDefault()              // no recargues la página
+  const datos = new FormData(form)
+  await dialogo.hide()                // espera a que termine la animación
+  notificar('Contacto guardado', `${datos.get('nombre')} (${datos.get('email')})`, 'success')
+})
+
+dlg.addEventListener('hidden.bs.dialog', () =&gt; form.reset())   // limpio para la próxima</code></pre>
+          <div class="nota theme-info mt-5">
+            <p>💡 <strong>Alternativa nativa:</strong> un <code>&lt;form method="dialog"&gt;</code> cierra el <code>&lt;dialog&gt;</code> al enviarse sin JS, y el <code>value</code> del botón pulsado queda en <code>dialog.returnValue</code>. Bootstrap detecta ese cierre y dispara igualmente <code>hidden.bs.dialog</code>. Es perfecto para confirmaciones “Sí / No”; para guardar datos de verdad, el enfoque de arriba te da más control.</p>
+          </div>
+          <div class="nota theme-success mt-4">
+            <p>✅ <strong>Detalle de accesibilidad:</strong> <code>autofocus</code> en el primer campo hace que el cursor ya esté ahí al abrir. Y como el diálogo es modal, la tecla <kbd>Tab</kbd> no se escapa a la página de detrás.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="drawer">
+          <h2 class="fs-3xl fw-bold">8. Drawer: paneles que se deslizan</h2>
+          <p>El <strong>Drawer</strong> (el “offcanvas” de v5) también es un <code>&lt;dialog&gt;</code>, pero pegado a un borde. Comparte casi todo con Dialog (eventos <code>show/shown/hide/hidden/hidePrevented.bs.drawer</code>, <code>backdrop</code>, <code>keyboard</code>) y añade la opción <code>scroll</code>. <strong>No tiene posición por defecto</strong>: siempre debes poner una de estas clases:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead><tr><th>Clase</th><th>Sale desde</th><th>Uso típico</th></tr></thead>
+                <tbody>
+                  <tr><td><code>drawer-start</code></td><td>Izquierda (derecha en idiomas RTL)</td><td>Menú de navegación</td></tr>
+                  <tr><td><code>drawer-end</code></td><td>Derecha</td><td>Carrito, filtros, detalles</td></tr>
+                  <tr><td><code>drawer-top</code></td><td>Arriba</td><td>Buscador, avisos</td></tr>
+                  <tr><td><code>drawer-bottom</code></td><td>Abajo</td><td>Acciones en móvil</td></tr>
+                  <tr><td><code>drawer-bottom drawer-sheet</code></td><td>Abajo, como “hoja” de app móvil (centrada y con ancho máx. en pantallas grandes)</td><td>Compartir, opciones</td></tr>
+                  <tr><td><code>drawer-fullscreen</code></td><td>Ocupa toda la pantalla</td><td>Menú a pantalla completa</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="mt-5">Un solo drawer, cinco posiciones (mismo truco de <code>relatedTarget</code> que con los tamaños del diálogo). En pantallas táctiles puedes <strong>cerrarlo deslizando</strong> el dedo hacia el borde del que salió:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-outline theme-accent btn-sm" type="button" data-bs-toggle="drawer" data-bs-target="#drawerLados" data-lado="drawer-start">← start</button>
+              <button class="btn-outline theme-accent btn-sm" type="button" data-bs-toggle="drawer" data-bs-target="#drawerLados" data-lado="drawer-end">end →</button>
+              <button class="btn-outline theme-accent btn-sm" type="button" data-bs-toggle="drawer" data-bs-target="#drawerLados" data-lado="drawer-top">↑ top</button>
+              <button class="btn-outline theme-accent btn-sm" type="button" data-bs-toggle="drawer" data-bs-target="#drawerLados" data-lado="drawer-bottom">↓ bottom</button>
+              <button class="btn-outline theme-accent btn-sm" type="button" data-bs-toggle="drawer" data-bs-target="#drawerLados" data-lado="drawer-bottom drawer-sheet">📱 sheet</button>
+            </div>
+            <dialog class="drawer drawer-start" id="drawerLados" aria-labelledby="drawerLadosT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drawerLadosT">Drawer</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">
+                <p class="mb-0">Cierra con la ✕, con <kbd>Esc</kbd>, haciendo clic fuera o deslizando.</p>
+              </div>
+            </dialog>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Con o sin fondo: <code>backdrop</code> y <code>scroll</code></h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-solid theme-secondary btn-sm" type="button" data-bs-toggle="drawer" data-bs-target="#drawerLibre">Sin fondo y con scroll</button>
+              <button class="btn-solid theme-secondary btn-sm" type="button" data-bs-toggle="drawer" data-bs-target="#drawerEstatico">Fondo estático</button>
+            </div>
+            <dialog class="drawer drawer-start" id="drawerLibre" data-bs-scroll="true" data-bs-backdrop="false" aria-labelledby="drawerLibreT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drawerLibreT">Panel libre</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body"><p class="mb-0">Puedes seguir haciendo scroll y clic en la página. Es <strong>no modal</strong>: el foco entra aquí pero no queda atrapado.</p></div>
+            </dialog>
+            <dialog class="drawer drawer-end" id="drawerEstatico" data-bs-backdrop="static" aria-labelledby="drawerEstaticoT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drawerEstaticoT">Formulario importante</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body"><p class="mb-0">Clic fuera no me cierra (rebota). <kbd>Esc</kbd> y la ✕ sí.</p></div>
+            </dialog>
+          </div>
+          <p class="mt-5">Aquí las opciones van en el propio <code>&lt;dialog&gt;</code> (también podrían ir en el botón). <code>scroll: true</code> + <code>backdrop: false</code> = drawer no modal. Con <code>backdrop: "static"</code>, intentar cerrarlo dispara <code>hidePrevented.bs.drawer</code>.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Drawer responsive: panel en móvil, columna en escritorio</h3>
+          <p>Con el prefijo de breakpoint (<code>sm:drawer</code>, <code>md:drawer</code>, <code>lg:drawer</code>…), el contenido es un drawer <strong>por debajo</strong> de ese tamaño y una <strong>parte normal de la página</strong> por encima. Ideal para filtros de una tienda. Encoge la ventana por debajo de 1024px para ver el botón:</p>
+          <div class="demo resultado" data-abierto>
+            <button class="btn-solid theme-primary lg:d-none mb-4" type="button" data-bs-toggle="drawer" data-bs-target="#drawerFiltros">🔍 Filtros</button>
+            <div class="row g-4">
+              <div class="lg:col-4">
+                <dialog class="lg:drawer drawer-start" id="drawerFiltros" aria-labelledby="drawerFiltrosT">
+                  <div class="drawer-header">
+                    <h2 class="drawer-title fs-lg" id="drawerFiltrosT">Filtros</h2>
+                    <button type="button" class="btn-close lg:d-none" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                  </div>
+                  <div class="drawer-body vstack gap-2">
+                    <div class="form-field"><input type="checkbox" id="filtro1" class="check"><label for="filtro1">En oferta</label></div>
+                    <div class="form-field"><input type="checkbox" id="filtro2" class="check"><label for="filtro2">Envío gratis</label></div>
+                    <div class="form-field"><input type="checkbox" id="filtro3" class="check"><label for="filtro3">4★ o más</label></div>
+                  </div>
+                </dialog>
+              </div>
+              <div class="lg:col-8">
+                <div class="p-6 rounded-5 bg-2 h-100">🛍️ Aquí irían los productos.</div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Error típico:</strong> poner solo <code>class="drawer"</code> sin <code>drawer-start/end/top/bottom</code>. El panel no sabe de dónde salir y se ve raro. Y si un drawer está abierto y pulsas el disparador de otro, Bootstrap cierra el primero automáticamente: solo hay un drawer abierto a la vez.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="menu">
+          <h2 class="fs-3xl fw-bold">9. Menu: desplegables con superpoderes</h2>
+          <p>El <strong>Menu</strong> (el “dropdown” de v5) es un botón con <code>data-bs-toggle="menu"</code> seguido de un <code>&lt;div class="menu"&gt;</code>. Floating UI lo coloca y, si no cabe, lo da la vuelta. Navegación por teclado incluida: <kbd>↓</kbd> <kbd>↑</kbd> para moverte, <kbd>Inicio</kbd>/<kbd>Fin</kbd>, <kbd>→</kbd> para entrar en un submenú, <kbd>Esc</kbd> para cerrar (y el foco vuelve al botón).</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Las piezas de dentro</h3>
+          <div class="demo resultado" data-abierto>
+            <div>
+              <button class="btn-solid theme-secondary" type="button" data-bs-toggle="menu" aria-expanded="false">Archivo ▾</button>
+              <div class="menu">
+                <h6 class="menu-header">Documento</h6>
+                <a class="menu-item active" href="#menu" aria-current="true">📄 Abrir</a>
+                <button class="menu-item" type="button">💾 Guardar</button>
+                <a class="menu-item disabled" aria-disabled="true">🖨️ Imprimir (no disponible)</a>
+                <hr class="menu-divider">
+                <span class="menu-text">Guardado hace 2 min</span>
+              </div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><code>menu-item</code>: cada opción (enlace o botón). Con <code>active</code> + <code>aria-current</code> o <code>disabled</code> + <code>aria-disabled="true"</code>.</li>
+            <li><code>menu-header</code>: título de grupo. <code>menu-divider</code>: línea separadora. <code>menu-text</code>: texto no clicable.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">Colocación (<code>data-bs-placement</code>)</h3>
+          <p>Por defecto: <code>bottom-start</code> (debajo, alineado al inicio). Valores: <code>top</code>, <code>bottom</code>, <code>start</code>, <code>end</code> (lógicos, respetan idiomas RTL), <code>left</code>, <code>right</code>, y cada uno con <code>-start</code> o <code>-end</code>. ¡Y admite <strong>prefijos responsive</strong>!</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <div>
+                <button class="btn-outline theme-primary btn-sm" type="button" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false">bottom-end</button>
+                <div class="menu"><a class="menu-item" href="#menu">Alineado al final</a><a class="menu-item" href="#menu">Otra opción</a></div>
+              </div>
+              <div>
+                <button class="btn-outline theme-primary btn-sm" type="button" data-bs-toggle="menu" data-bs-placement="top" aria-expanded="false">top</button>
+                <div class="menu"><a class="menu-item" href="#menu">Hacia arriba</a></div>
+              </div>
+              <div>
+                <button class="btn-outline theme-primary btn-sm" type="button" data-bs-toggle="menu" data-bs-placement="end-start" aria-expanded="false">end-start</button>
+                <div class="menu"><a class="menu-item" href="#menu">Al lado</a></div>
+              </div>
+              <div>
+                <button class="btn-outline theme-primary btn-sm" type="button" data-bs-toggle="menu" data-bs-placement="bottom-start md:end-start" aria-expanded="false">responsive</button>
+                <div class="menu"><a class="menu-item" href="#menu">Abajo en móvil, al lado desde md</a></div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Submenús</h3>
+          <p>Envuelve un <code>menu-item</code> y otro <code>.menu</code> en un <code>&lt;div class="submenu"&gt;</code>. Se abren al pasar el ratón <strong>y</strong> al hacer clic (opción <code>submenuTrigger</code>: <code>"both"</code>, <code>"hover"</code> o <code>"click"</code>). Bootstrap añade solo <code>aria-haspopup</code> y <code>aria-expanded</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div>
+              <button class="btn-solid theme-secondary" type="button" data-bs-toggle="menu" aria-expanded="false">Editar ▾</button>
+              <div class="menu">
+                <a class="menu-item" href="#menu">↩️ Deshacer</a>
+                <div class="submenu">
+                  <button class="menu-item" type="button">🎨 Formato</button>
+                  <div class="menu">
+                    <a class="menu-item" href="#menu">Negrita</a>
+                    <a class="menu-item" href="#menu">Cursiva</a>
+                    <div class="submenu">
+                      <button class="menu-item" type="button">Tamaño</button>
+                      <div class="menu">
+                        <a class="menu-item" href="#menu">Pequeño</a>
+                        <a class="menu-item" href="#menu">Grande</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <hr class="menu-divider">
+                <a class="menu-item" href="#menu">⚙️ Preferencias</a>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">¿Cuándo se cierra? (<code>data-bs-auto-close</code>)</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <div>
+                <button class="btn-outline theme-secondary btn-sm" type="button" data-bs-toggle="menu" aria-expanded="false">true (defecto)</button>
+                <div class="menu"><a class="menu-item" href="#menu">Clic dentro o fuera cierra</a></div>
+              </div>
+              <div>
+                <button class="btn-outline theme-secondary btn-sm" type="button" data-bs-toggle="menu" data-bs-auto-close="inside" aria-expanded="false">inside</button>
+                <div class="menu"><a class="menu-item" href="#menu">Solo clic dentro cierra</a></div>
+              </div>
+              <div>
+                <button class="btn-outline theme-secondary btn-sm" type="button" data-bs-toggle="menu" data-bs-auto-close="outside" aria-expanded="false">outside</button>
+                <div class="menu"><a class="menu-item" href="#menu">Solo clic fuera cierra</a></div>
+              </div>
+              <div>
+                <button class="btn-outline theme-secondary btn-sm" type="button" data-bs-toggle="menu" data-bs-auto-close="false" aria-expanded="false">false</button>
+                <div class="menu"><a class="menu-item" href="#menu">Solo el botón (o Esc) me cierra</a></div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5"><code>"outside"</code> es la clave para menús con <strong>formularios</strong> dentro (si no, al hacer clic en un campo se cerraría). Lo verás en la receta “Feedback rápido”.</p>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Errores típicos:</strong> el <code>.menu</code> tiene que ir <strong>justo después</strong> del botón (hermanos dentro del mismo padre). Si el menú se corta dentro de una caja con <code>overflow: hidden</code>, usa <code>data-bs-strategy="fixed"</code> o <code>data-bs-container="body"</code>. Bootstrap <strong>no</strong> pone <code>role="menu"</code>: para una lista de enlaces de navegación no hace falta; añádelo tú solo si construyes un menú de aplicación de verdad.</p>
+          </div>
+          <div class="nota theme-info mt-4">
+            <p>💡 Más opciones útiles: <code>data-bs-offset="0,8"</code> (separación en px), <code>data-bs-reference="parent"</code> (alinear con el padre en vez del botón), <code>data-bs-theme="dark"</code> en un padre para un menú oscuro, y la clase <code>menu-translucent</code> para un efecto cristal.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="tooltip-popover">
+          <h2 class="fs-3xl fw-bold">10. Tooltip y Popover</h2>
+          <p>Un <strong>tooltip</strong> es una etiqueta pequeña que aparece al pasar el ratón o al enfocar con teclado (“¿qué hace este icono?”). Un <strong>popover</strong> es su hermano mayor: tiene título y cuerpo, y por defecto se abre con <strong>clic</strong>. Popover hereda todo de Tooltip, así que las opciones son casi las mismas.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead><tr><th>Opción</th><th>Tooltip</th><th>Popover</th></tr></thead>
+                <tbody>
+                  <tr><td><code>title</code> (<code>data-bs-title</code>)</td><td>El texto</td><td>La cabecera</td></tr>
+                  <tr><td><code>content</code> (<code>data-bs-content</code>)</td><td>—</td><td>El cuerpo</td></tr>
+                  <tr><td><code>placement</code></td><td><code>"top"</code></td><td><code>"right"</code></td></tr>
+                  <tr><td><code>trigger</code></td><td><code>"hover focus"</code></td><td><code>"click"</code></td></tr>
+                  <tr><td><code>html</code></td><td colspan="2"><code>false</code>: si es <code>true</code>, interpreta HTML (pasado por un <em>sanitizador</em>)</td></tr>
+                  <tr><td><code>delay</code>, <code>offset</code>, <code>customClass</code>, <code>container</code>, <code>selector</code></td><td colspan="2">Retardo, separación, clase extra, dónde insertarlo, delegación</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">¿Hay que inicializarlos?</h3>
+          <p>En Bootstrap 5 era <strong>obligatorio</strong> inicializarlos a mano “por rendimiento”. En esta alpha de v6 el bundle trae una auto-inicialización <em>perezosa</em>: crea la instancia la primera vez que pasas el ratón, enfocas o haces clic. Aun así, te recomendamos <strong>seguir inicializándolos tú</strong>, por tres motivos: te aseguras de que el primer gesto ya lo muestra, puedes pasarles opciones con JS y el código funciona igual en versiones donde esa auto-inicialización no exista. Una sola línea y <code>getOrCreateInstance</code> evita duplicados:</p>
+<pre class="bloque"><code>import { Tooltip, Popover } from '…bootstrap.bundle.min.js'
+
+document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el =&gt; Tooltip.getOrCreateInstance(el))
+document.querySelectorAll('[data-bs-toggle="popover"]').forEach(el =&gt; Popover.getOrCreateInstance(el))</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">Tooltips: ubicación, HTML y elementos desactivados</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Arriba">↑ top</button>
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Abajo">↓ bottom</button>
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-title="Izquierda">← left</button>
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Derecha">right →</button>
+              <button class="btn-outline theme-accent" type="button" data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="<strong>Negrita</strong> y <em>cursiva</em> 🎉">Con HTML</button>
+              <button class="btn-icon btn-text theme-secondary" type="button" data-bs-toggle="tooltip" data-bs-title="Borrar" aria-label="Borrar">🗑️</button>
+              <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="Primero acepta los términos">
+                <button class="btn-solid theme-primary" type="button" disabled>Desactivado</button>
+              </span>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><strong>Botón de solo icono</strong> (🗑️): el tooltip es para quien ve; el <code>aria-label</code> es para quien usa lector de pantalla. Pon los dos.</li>
+            <li><strong>Elemento desactivado:</strong> un <code>disabled</code> no recibe eventos de ratón, así que el tooltip se pone en un <code>&lt;span tabindex="0"&gt;</code> que lo envuelve.</li>
+            <li><strong>HTML:</strong> con <code>data-bs-html="true"</code>. Bootstrap pasa el contenido por un <em>sanitizador</em> que solo deja etiquetas seguras (b, strong, em, a, img, ul, li…) y quita cualquier <code>onclick</code> o <code>&lt;script&gt;</code>. Nunca desactives <code>sanitize</code> con texto escrito por usuarios.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">Popovers: triggers y cierre al siguiente clic</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn-solid theme-primary" type="button" data-bs-toggle="popover" data-bs-title="Soy un popover" data-bs-content="Me abro y cierro con clic en el botón.">Clic (defecto)</button>
+              <button class="btn-solid theme-accent" type="button" data-bs-toggle="popover" data-bs-trigger="focus" data-bs-placement="bottom" data-bs-title="Me cierro solo" data-bs-content="Haz clic en cualquier otro sitio y desaparezco.">Se cierra al hacer clic fuera</button>
+              <button class="btn-outline theme-secondary" type="button" data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-placement="top" data-bs-content="Sin título también vale.">Al pasar el ratón</button>
+            </div>
+          </div>
+          <p class="mt-5"><code>trigger</code> admite <code>click</code>, <code>hover</code>, <code>focus</code> y <code>manual</code> (solo por JS), combinables con espacios. El truco <code>trigger: "focus"</code> es el más usado para “cerrar al siguiente clic”.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Contenido que se añade después: delegación con <code>selector</code></h3>
+          <p>Si generas botones dinámicamente, en vez de inicializar cada uno puedes crear <strong>una sola</strong> instancia en el contenedor con la opción <code>selector</code>: Bootstrap se encarga de cualquier hijo que coincida, exista ya o se añada después.</p>
+          <div class="demo resultado" data-abierto>
+            <div id="zonaDinamica" class="d-flex flex-wrap gap-2 p-4 rounded-5 bg-2">
+              <button class="btn-solid theme-success btn-sm" type="button" id="anadirTip">➕ Añadir botón</button>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>const zona = document.querySelector('#zonaDinamica')
+Tooltip.getOrCreateInstance(zona, { selector: '.tip-dinamico' })   // ¡una sola instancia!
+
+document.querySelector('#anadirTip').addEventListener('click', () =&gt; {
+  const b = document.createElement('button')
+  b.className = 'btn-outline theme-secondary btn-sm tip-dinamico'
+  b.dataset.bsTitle = 'Creado a las ' + new Date().toLocaleTimeString()
+  b.textContent = 'Pásame el ratón'
+  zona.append(b)
+})</code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Errores típicos:</strong> tooltips en elementos <code>display: none</code> (dan error al mostrarse); un mismo botón con <code>data-bs-toggle="tooltip"</code> y <code>data-bs-toggle="dialog"</code> (solo puede haber un <code>toggle</code>: envuelve el botón en un <code>&lt;span&gt;</code> con el tooltip); y meter formularios en un popover: el sanitizador <strong>elimina</strong> <code>&lt;input&gt;</code> y <code>&lt;form&gt;</code>. Para eso usa un menú o un drawer.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="toast">
+          <h2 class="fs-3xl fw-bold">11. Toast: notificaciones que se van solas</h2>
+          <p>Un <strong>toast</strong> (“tostada”, porque salta como de una tostadora 🍞) es un aviso breve que no interrumpe: “Guardado”, “Mensaje enviado”. Empieza <strong>oculto</strong> (<code>display: none</code>) y se muestra con <code>show()</code>. Opciones: <code>autohide</code> (<code>true</code>) y <code>delay</code> (<code>5000</code> ms). Si pasas el ratón por encima o lo enfocas, la cuenta atrás se pausa.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Anatomía y posición</h3>
+          <p>Los toasts van dentro de un <code>toast-container</code>, que los apila con separación. Al contenedor le pones posición con utilidades (<code>position-fixed</code>, <code>top-0</code>, <code>end-0</code>…). Prueba a moverlo dentro de esta caja:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="form-field mb-4" style="max-width: 20rem">
+              <label class="form-label" for="posToast">Posición del contenedor</label>
+              <select class="form-control" id="posToast">
+                <option value="top-0 start-0">Arriba izquierda</option>
+                <option value="top-0 start-50 translate-middle-x">Arriba centro</option>
+                <option value="top-0 end-0">Arriba derecha</option>
+                <option value="top-50 start-50 translate-middle">Centro</option>
+                <option value="bottom-0 start-0">Abajo izquierda</option>
+                <option value="bottom-0 start-50 translate-middle-x">Abajo centro</option>
+                <option value="bottom-0 end-0" selected>Abajo derecha</option>
+              </select>
+            </div>
+            <div class="position-relative zona-toast rounded-5 bg-2">
+              <div class="toast-container p-3 bottom-0 end-0" id="contenedorPos">
+                <div class="toast show" role="status" aria-live="polite" aria-atomic="true">
+                  <div class="toast-header">
+                    <strong class="me-auto">📦 Mi tienda</strong>
+                    <small>ahora</small>
+                  </div>
+                  <div class="toast-body">Tu pedido ha salido del almacén.</div>
+                </div>
+              </div>
+            </div>
+            <pre class="bloque mt-4 mb-0"><code id="codigoPos"></code></pre>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Lanzarlos desde JS (y apilarlos)</h3>
+          <p>En una app real no escribes los toasts a mano: los <strong>creas al vuelo</strong> desde una plantilla, los metes en un contenedor fijo y, cuando se ocultan (<code>hidden.bs.toast</code>), los borras para no llenar el DOM. Pulsa varias veces:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4 align-items-end">
+              <div class="sm:col-4 form-field">
+                <label class="form-label" for="toastTema">Tema</label>
+                <select class="form-control" id="toastTema">
+                  <option value="success">success</option>
+                  <option value="info">info</option>
+                  <option value="warning">warning</option>
+                  <option value="danger">danger</option>
+                </select>
+              </div>
+              <div class="sm:col-4 form-field">
+                <label class="form-label" for="toastDelay">Se oculta a los <strong id="toastDelayValor">4</strong> s</label>
+                <input type="range" id="toastDelay" min="1" max="10" value="4" class="w-100">
+              </div>
+              <div class="sm:col-4 form-field">
+                <input type="checkbox" id="toastFijo" class="check">
+                <label for="toastFijo">No ocultar solo (autohide: false)</label>
+              </div>
+              <div class="col-12">
+                <button class="btn-solid theme-primary" type="button" id="btnNotificar">🔔 Mostrar notificación</button>
+              </div>
+            </div>
+            <template class="fuente">
+              <button class="btn-solid theme-primary" type="button" id="btnNotificar">🔔 Mostrar notificación</button>
+
+              <!-- Contenedor fijo en una esquina (una vez por página) -->
+              <div class="toast-container position-fixed bottom-0 end-0 p-3" id="contenedorToasts"></div>
+
+              <!-- Plantilla que se clona para cada aviso -->
+              <template id="plantillaToast">
+                <div class="toast" role="status" aria-live="polite" aria-atomic="true">
+                  <div class="toast-header">
+                    <strong class="me-auto"></strong>
+                    <small>ahora</small>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+                  </div>
+                  <div class="toast-body"></div>
+                </div>
+              </template>
+            </template>
+          </div>
+<pre class="bloque mt-4"><code>function notificar (titulo, texto, tema = 'success', opciones = {}) {
+  const el = plantilla.content.firstElementChild.cloneNode(true)
+  el.classList.add('theme-' + tema)
+  el.querySelector('strong').textContent = titulo
+  el.querySelector('.toast-body').textContent = texto      // textContent: ¡nada de inyectar HTML!
+  contenedor.append(el)
+
+  const toast = Toast.getOrCreateInstance(el, opciones)   // { autohide, delay }
+  el.addEventListener('hidden.bs.toast', () =&gt; { toast.dispose(); el.remove() })
+  toast.show()
+}</code></pre>
+          <div class="nota theme-info mt-5">
+            <p>💡 <strong>Accesibilidad:</strong> para avisos normales usa <code>role="status" aria-live="polite"</code> (el lector lo dice cuando acaba de hablar). Reserva <code>role="alert" aria-live="assertive"</code> para errores urgentes: interrumpe al usuario. Y no pongas en un toast nada que el usuario <em>tenga</em> que leer o pulsar: desaparece. Si tiene un botón importante, usa <code>autohide: false</code>.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ <strong>Error típico:</strong> escribir el HTML del toast y esperar que salga solo. No: hay que llamar a <code>show()</code>. Y si lo pones sin <code>toast-container</code> con posición, aparecerá en medio del flujo de la página.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="collapse">
+          <h2 class="fs-3xl fw-bold">12. Collapse: mostrar y ocultar con animación</h2>
+          <p><strong>Collapse</strong> anima la altura de un bloque entre 0 y su tamaño natural. Lo usaste en las secciones 2, 3 y 5. Tres detalles más:</p>
+          <h3 class="fs-xl fw-bold mt-8">Un botón, varios paneles</h3>
+          <p><code>data-bs-target</code> es un selector CSS, así que puede apuntar a <strong>varios</strong> elementos con una clase:</p>
+          <div class="demo resultado" data-abierto>
+            <button class="btn-solid theme-primary mb-4" type="button" data-bs-toggle="collapse" data-bs-target=".detalle-precio" aria-expanded="false">Ver detalles de todos los planes</button>
+            <div class="row g-4">
+              <div class="sm:col-6"><div class="card"><div class="card-body"><strong>Básico · 5 €</strong><div class="collapse detalle-precio"><p class="fs-sm fg-2 mt-2 mb-0">1 usuario, 10 GB.</p></div></div></div></div>
+              <div class="sm:col-6"><div class="card"><div class="card-body"><strong>Pro · 12 €</strong><div class="collapse detalle-precio"><p class="fs-sm fg-2 mt-2 mb-0">5 usuarios, 1 TB, soporte.</p></div></div></div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Acordeón alternativo con <code>data-bs-parent</code></h3>
+          <p>En la lección 2 hiciste acordeones con <code>&lt;details name="…"&gt;</code>, que no necesitan JS. Collapse te da otra vía: cada panel lleva <code>data-bs-parent="#grupo"</code> y, al abrir uno, Bootstrap <strong>cierra los demás</strong> del mismo grupo.</p>
+          <div class="demo resultado" data-abierto>
+            <div id="grupoFaq" class="vstack gap-2">
+              <div class="border rounded-5">
+                <button class="btn-text theme-secondary w-100 text-start fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="true" aria-controls="faq1">¿Puedo cancelar cuando quiera?</button>
+                <div class="collapse show" id="faq1" data-bs-parent="#grupoFaq"><p class="px-5 pb-4 mb-0 fg-2">Sí, sin permanencia.</p></div>
+              </div>
+              <div class="border rounded-5">
+                <button class="btn-text theme-secondary w-100 text-start fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">¿Hay periodo de prueba?</button>
+                <div class="collapse" id="faq2" data-bs-parent="#grupoFaq"><p class="px-5 pb-4 mb-0 fg-2">14 días gratis.</p></div>
+              </div>
+              <div class="border rounded-5">
+                <button class="btn-text theme-secondary w-100 text-start fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">¿Aceptáis PayPal?</button>
+                <div class="collapse" id="faq3" data-bs-parent="#grupoFaq"><p class="px-5 pb-4 mb-0 fg-2">Sí, y tarjeta.</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="demo" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead><tr><th></th><th><code>&lt;details name&gt;</code></th><th>Collapse + <code>data-bs-parent</code></th></tr></thead>
+                <tbody>
+                  <tr><td>Necesita JS</td><td>No</td><td>Sí</td></tr>
+                  <tr><td>Buscable con Ctrl+F cerrado</td><td>Sí (en navegadores modernos)</td><td>No</td></tr>
+                  <tr><td>Eventos para reaccionar</td><td>Solo <code>toggle</code> nativo</td><td><code>show/shown/hide/hidden.bs.collapse</code>, cancelables</td></tr>
+                  <tr><td>Disparador libre (cualquier botón, en cualquier sitio)</td><td>No (el <code>&lt;summary&gt;</code>)</td><td>Sí</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 Más: <code>collapse-horizontal</code> anima el ancho en lugar del alto (el hijo necesita un ancho fijo); <code>collapse-instant</code> lo hace sin animación; y si pones <code>data-bs-hash</code> en el panel, se abre solo cuando la URL termina en <code>#su-id</code>.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ <strong>Error típico:</strong> poner padding o margin directamente en el <code>.collapse</code>: la animación da un “salto” al final. Pon el espaciado en un hijo (como hacemos con el <code>&lt;p&gt;</code> de arriba).</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="alert-button">
+          <h2 class="fs-3xl fw-bold">13. Alert y Button: los dos más pequeños</h2>
+          <h3 class="fs-xl fw-bold">Alert: cerrar con atributo o con JS</h3>
+          <p>Una alerta se ve sin JS, pero para <strong>cerrarla</strong> sí hace falta. Con <code>data-bs-dismiss="alert"</code> en un botón de dentro, o con <code>Alert.getOrCreateInstance(el).close()</code>. Al cerrarse se desvanece y <strong>se elimina del DOM</strong>. Eventos: <code>close.bs.alert</code> (antes, cancelable) y <code>closed.bs.alert</code> (después).</p>
+          <div class="demo resultado" data-abierto>
+            <div id="zonaAlerta">
+              <div class="alert theme-warning" role="alert" id="alertaJs">
+                <p>🍪 Usamos cookies solo para recordar tu tema claro/oscuro.</p>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <button class="btn-solid theme-danger btn-sm" type="button" id="cerrarAlerta">Cerrar por JS</button>
+              <button class="btn-outline theme-secondary btn-sm" type="button" id="restaurarAlerta">↺ Restaurar</button>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>document.querySelector('#cerrarAlerta').addEventListener('click', () =&gt; {
+  const alerta = document.querySelector('#alertaJs')
+  if (alerta) Alert.getOrCreateInstance(alerta).close()
+})</code></pre>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ Como la alerta desaparece del DOM, después ya no hay nada que mostrar con <code>show()</code> (Alert no tiene <code>show</code>). Si quieres esconder y volver a enseñar algo, usa Collapse o el atributo <code>hidden</code>.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Button: botones de “encendido / apagado”</h3>
+          <p>Con <code>data-bs-toggle="button"</code>, cada clic alterna la clase <code>active</code> y el atributo <code>aria-pressed</code> (que es lo que entiende el lector de pantalla: “botón Seguir, pulsado”). Ideal para “Seguir”, “Me gusta”, negrita en un editor…</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button class="btn-outline theme-primary" type="button" data-bs-toggle="button" id="btnSeguir">🔔 Seguir</button>
+              <button class="btn-outline theme-danger active" type="button" data-bs-toggle="button" aria-pressed="true">❤️ Me gusta</button>
+              <span class="fs-sm font-monospace fg-2" id="estadoSeguir">aria-pressed="false"</span>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 Si el botón empieza encendido, pon tú <code>class="active"</code> y <code>aria-pressed="true"</code>. Button no dispara eventos propios: para reaccionar, escucha el <code>click</code> normal y lee <code>aria-pressed</code>. Si lo que quieres es un <em>grupo</em> donde solo uno está activo, eso son radios (<code>btn-check</code>), no este plugin.</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="toggler">
+          <h2 class="fs-3xl fw-bold">14. Toggler: alternar una clase o un atributo (nuevo en v6)</h2>
+          <p><strong>Toggler</strong> es una navaja suiza pequeñita: al hacer clic, <strong>pone o quita</strong> una clase o un atributo de un elemento. Es lo que antes hacías con tres líneas de JS (<code>el.classList.toggle(…)</code>) pero sin escribirlas.</p>
+          <ul>
+            <li>El <strong>disparador</strong> lleva <code>data-bs-toggle="toggler"</code> (+ <code>data-bs-target</code> si controla otro elemento).</li>
+            <li>El <strong>elemento que cambia</strong> lleva <code>data-bs-attribute</code> (por defecto <code>"class"</code>) y <code>data-bs-value</code> (qué clase o valor alternar).</li>
+            <li>Eventos: <code>toggle.bs.toggler</code> (antes, cancelable) y <code>toggled.bs.toggler</code> (después), en el elemento que cambia.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">Alternar una clase</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="p-4 rounded-5 border" data-bs-toggle="toggler" data-bs-value="bg-subtle-success">
+              👆 Haz clic en mí: alterno <code>bg-subtle-success</code> en mí mismo.
+            </div>
+            <button class="btn-solid theme-secondary btn-sm mt-4" type="button" data-bs-toggle="toggler" data-bs-target="#textoLectura">Aa Letra grande</button>
+            <p class="mt-3 mb-0" id="textoLectura" data-bs-attribute="class" data-bs-value="fs-xl">Este párrafo cambia de tamaño con el botón. Útil para un modo “lectura cómoda”.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Alternar un atributo: tema oscuro de una tarjeta y un “spoiler”</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="sm:col-6">
+                <div class="card h-100" id="tarjetaTema" data-bs-attribute="data-bs-theme" data-bs-value="dark">
+                  <div class="card-body">
+                    <p class="fw-bold mb-2">🌙 Tarjeta con su propio tema</p>
+                    <button class="btn-solid theme-primary btn-sm" type="button" data-bs-toggle="toggler" data-bs-target="#tarjetaTema">Alternar oscuro</button>
+                  </div>
+                </div>
+              </div>
+              <div class="sm:col-6">
+                <p class="fw-semibold mb-2">¿Quién es el padre de Luke? 🤫</p>
+                <button class="btn-outline theme-accent btn-sm" type="button" data-bs-toggle="toggler" data-bs-target="#spoiler">Ver / ocultar respuesta</button>
+                <p class="mt-3 mb-0 p-3 rounded-5 bg-subtle-accent" id="spoiler" hidden="true" data-bs-attribute="hidden" data-bs-value="true">Darth Vader 😱</p>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>La trampa del atributo:</strong> con atributos, Toggler compara el valor <strong>exacto</strong>. Si el valor actual es igual a <code>data-bs-value</code>, lo quita; si no, lo pone. Por eso el spoiler empieza con <code>hidden="true"</code> y no con <code>hidden</code> a secas (que vale <code>""</code>): si no, el primer clic lo “pondría” otra vez y parecería que no funciona.</p>
+          </div>
+          <div class="nota theme-info mt-4">
+            <p>💡 Por seguridad, Toggler <strong>se niega</strong> a tocar atributos peligrosos: cualquier <code>on…</code> (como <code>onclick</code>), <code>href</code>, <code>src</code>, <code>style</code>, <code>id</code>, <code>action</code>… Y no actualiza <code>aria-expanded</code> ni <code>aria-pressed</code> en el botón: si lo usas para mostrar/ocultar algo importante, Collapse es más accesible.</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="carousel">
+          <h2 class="fs-3xl fw-bold">15. Carousel: el carrusel reinventado</h2>
+          <p>El carrusel de v6 es <strong>muy distinto</strong> al de v5. Ahora la “pista” (<code>carousel-inner</code>) es una fila con <strong>scroll horizontal nativo</strong> y <em>scroll-snap</em> (las diapositivas “encajan”). Consecuencias buenas: en móvil se desliza con el dedo de forma natural, funciona con la rueda/trackpad, y puede mostrar <strong>varias diapositivas a la vez</strong>. Los controles ya no van encima de la imagen por defecto, sino <strong>debajo</strong>, como botones normales.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Marcado completo: controles + indicadores</h3>
+          <div class="demo resultado" data-abierto>
+            <div id="carruselBasico" class="carousel">
+              <div class="carousel-inner rounded-5">
+                <div class="carousel-item active"><img src="https://picsum.photos/seed/montana/800/450" class="foto" alt="Montañas nevadas al amanecer"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/playa/800/450" class="foto" alt="Playa con agua turquesa"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/bosque/800/450" class="foto" alt="Sendero en un bosque"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/ciudad/800/450" class="foto" alt="Ciudad iluminada de noche"></div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselBasico" data-bs-slide="prev">
+                    <span class="carousel-icon-prev" aria-hidden="true"></span>
+                    <span class="visually-hidden">Anterior</span>
+                  </button>
+                  <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselBasico" data-bs-slide="next">
+                    <span class="carousel-icon-next" aria-hidden="true"></span>
+                    <span class="visually-hidden">Siguiente</span>
+                  </button>
+                </div>
+                <div class="carousel-indicators">
+                  <button type="button" data-bs-target="#carruselBasico" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Diapositiva 1"></button>
+                  <button type="button" data-bs-target="#carruselBasico" data-bs-slide-to="1" aria-label="Diapositiva 2"></button>
+                  <button type="button" data-bs-target="#carruselBasico" data-bs-slide-to="2" aria-label="Diapositiva 3"></button>
+                  <button type="button" data-bs-target="#carruselBasico" data-bs-slide-to="3" aria-label="Diapositiva 4"></button>
+                </div>
+              </div>
+            </div>
+            <p class="fs-sm fg-2 mt-3 mb-0" id="estadoCarrusel" aria-live="polite">Diapositiva 1 de 4</p>
+          </div>
+          <ul class="mt-5">
+            <li><code>data-bs-slide="prev|next"</code> mueve una posición; <code>data-bs-slide-to="2"</code> va a la tercera (se cuenta desde 0).</li>
+            <li>Los indicadores: Bootstrap mueve solo la clase <code>active</code> y <code>aria-current</code>. Tú pones un <code>aria-label</code> en cada uno.</li>
+            <li>Una diapositiva con <code>active</code> marca por dónde empieza. El <code>id</code> del carrusel debe ser único y coincidir con todos los <code>data-bs-target</code>.</li>
+            <li>Teclado: con el foco dentro, <kbd>←</kbd> y <kbd>→</kbd> cambian de diapositiva (opción <code>keyboard</code>).</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">Autoplay accesible: con botón de pausa</h3>
+          <p>Un carrusel que se mueve solo es <strong>molesto</strong> para mucha gente (y un problema para quien tiene dificultades de lectura o atención). La norma WCAG 2.2.2 exige poder <strong>pausarlo</strong>, y pausar al pasar el ratón no basta. Por eso Bootstrap trae el botón <code>carousel-control-play-pause</code>, que cambia su icono y su <code>aria-label</code> solo:</p>
+          <div class="demo resultado" data-abierto>
+            <div id="carruselAuto" class="carousel carousel-fade" data-bs-autoplay="true" data-bs-interval="3000">
+              <div class="carousel-inner rounded-5">
+                <div class="carousel-item active"><img src="https://picsum.photos/seed/cafe/800/450" class="foto" alt="Taza de café sobre una mesa"></div>
+                <div class="carousel-item" data-bs-interval="6000"><img src="https://picsum.photos/seed/libros/800/450" class="foto" alt="Estantería con libros (se queda 6 segundos)"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/plantas/800/450" class="foto" alt="Plantas de interior junto a una ventana"></div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="carousel-indicators">
+                  <button type="button" data-bs-target="#carruselAuto" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Diapositiva 1"></button>
+                  <button type="button" data-bs-target="#carruselAuto" data-bs-slide-to="1" aria-label="Diapositiva 2"></button>
+                  <button type="button" data-bs-target="#carruselAuto" data-bs-slide-to="2" aria-label="Diapositiva 3"></button>
+                </div>
+                <div>
+                  <button class="btn-icon btn-sm carousel-control-play-pause" type="button" data-bs-target="#carruselAuto" aria-label="Pausar" data-bs-pause-label="Pausar" data-bs-play-label="Reproducir">
+                    <span class="carousel-icon-pause" aria-hidden="true"></span>
+                    <span class="carousel-icon-play" aria-hidden="true"></span>
+                  </button>
+                  <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselAuto" data-bs-slide="prev">
+                    <span class="carousel-icon-prev" aria-hidden="true"></span>
+                    <span class="visually-hidden">Anterior</span>
+                  </button>
+                  <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselAuto" data-bs-slide="next">
+                    <span class="carousel-icon-next" aria-hidden="true"></span>
+                    <span class="visually-hidden">Siguiente</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><code>data-bs-autoplay="true"</code> en el <code>.carousel</code> lo arranca al cargar la página. <code>data-bs-interval</code> (ms) en el carrusel o en una diapositiva concreta.</li>
+            <li><code>carousel-fade</code>: fundido en vez de deslizamiento. El indicador activo se va “llenando” como barra de progreso mientras reproduce.</li>
+            <li>En cuanto el usuario toca un control, usa el teclado o desliza, el autoplay <strong>se detiene para siempre</strong>: ha tomado el control y no hay que llevarle la contraria.</li>
+            <li><strong>Movimiento reducido:</strong> si el sistema pide <code>prefers-reduced-motion</code>, los fundidos son instantáneos, la barra de progreso desaparece y el bucle “infinito” pasa a salto directo. Tú no tienes que hacer nada.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">Varias a la vez y qué pasa en los extremos</h3>
+          <p>El número de diapositivas visibles no es una opción de JS sino <strong>variables CSS</strong>: <code>--bs-carousel-items</code>, <code>--bs-carousel-items-gap</code> y <code>--bs-carousel-items-peek</code> (cuánto asoma la siguiente). Y la opción <code>ends</code> decide qué pasa al llegar al final: <code>"loop"</code> (por defecto, sigue sin fin), <code>"wrap"</code> (salta al principio) o <code>"stop"</code> (se para y desactiva el botón).</p>
+          <div class="demo resultado" data-abierto>
+            <div id="carruselVarios" class="carousel" data-bs-ends="stop" style="--bs-carousel-items: 2; --bs-carousel-items-gap: 1rem; --bs-carousel-items-peek: 2rem">
+              <div class="carousel-inner">
+                <div class="carousel-item"><div class="card"><div class="card-body">🍕 Pizza</div></div></div>
+                <div class="carousel-item"><div class="card"><div class="card-body">🍔 Hamburguesa</div></div></div>
+                <div class="carousel-item"><div class="card"><div class="card-body">🥗 Ensalada</div></div></div>
+                <div class="carousel-item"><div class="card"><div class="card-body">🍣 Sushi</div></div></div>
+                <div class="carousel-item"><div class="card"><div class="card-body">🌮 Tacos</div></div></div>
+              </div>
+              <div>
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselVarios" data-bs-slide="prev">
+                  <span class="carousel-icon-prev" aria-hidden="true"></span>
+                  <span class="visually-hidden">Anterior</span>
+                </button>
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselVarios" data-bs-slide="next">
+                  <span class="carousel-icon-next" aria-hidden="true"></span>
+                  <span class="visually-hidden">Siguiente</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Controlarlo por JS</h3>
+<pre class="bloque"><code>const el = document.querySelector('#carruselBasico')
+const carrusel = Carousel.getOrCreateInstance(el, { ends: 'wrap' })
+
+carrusel.next()       // siguiente
+carrusel.prev()       // anterior
+carrusel.to(2)        // ir a la tercera
+carrusel.cycle()      // empezar autoplay
+carrusel.pause()      // pararlo
+
+// slide = "voy a moverme" (cancelable) · slid = "ya he llegado"
+el.addEventListener('slid.bs.carousel', event =&gt; {
+  // event.from, event.to, event.direction ("left"/"right"), event.relatedTarget (la diapositiva)
+  estado.textContent = `Diapositiva ${event.to + 1} de 4`
+})</code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Errores típicos:</strong> copiar el marcado de v5 (<code>carousel-control-prev</code>, <code>data-bs-ride</code>…): ya no existen. Olvidar el <code>alt</code> de cada imagen. Y meter texto importante solo en las diapositivas 2, 3, 4…: muchísima gente nunca pasa de la primera. Si el contenido importa, que no esté escondido en un carrusel.</p>
+          </div>
+        </section>
+
+        <!-- ============ 16 ============ -->
+        <section id="buenas-practicas">
+          <h2 class="fs-3xl fw-bold">16. Buenas prácticas: accesibilidad y código limpio</h2>
+          <div class="row g-4">
+            <div class="md:col-6">
+              <div class="card h-100"><div class="card-body">
+                <h3 class="fs-lg fw-bold">♿ Foco y teclado</h3>
+                <ul class="mb-0">
+                  <li>Los disparadores, siempre <code>&lt;button type="button"&gt;</code>. Un <code>&lt;div&gt;</code> clicable no se alcanza con <kbd>Tab</kbd>.</li>
+                  <li>Al abrir un diálogo/drawer, el foco entra; al cerrar, vuelve al botón. Si abres por JS, pasa el botón: <code>dialog.show(boton)</code>.</li>
+                  <li><kbd>Esc</kbd> cierra diálogos, drawers, menús, tooltips y popovers. No lo desactives sin motivo.</li>
+                  <li>Prueba tu página <strong>solo con teclado</strong> al menos una vez.</li>
+                </ul>
+              </div></div>
+            </div>
+            <div class="md:col-6">
+              <div class="card h-100"><div class="card-body">
+                <h3 class="fs-lg fw-bold">🏷️ ARIA justo</h3>
+                <ul class="mb-0">
+                  <li><code>aria-labelledby</code> en cada <code>&lt;dialog&gt;</code>, apuntando a su título.</li>
+                  <li><code>aria-expanded="false"</code> inicial en botones de menu y collapse (Bootstrap lo mantiene después) y <code>aria-controls</code> con el id del panel.</li>
+                  <li><code>aria-label</code> en botones de solo icono, incluida la <code>btn-close</code>.</li>
+                  <li>No añadas ARIA “por si acaso”: un rol mal puesto es peor que ninguno.</li>
+                </ul>
+              </div></div>
+            </div>
+            <div class="md:col-6">
+              <div class="card h-100"><div class="card-body">
+                <h3 class="fs-lg fw-bold">🔁 No inicializar dos veces</h3>
+                <ul class="mb-0">
+                  <li>Usa <code>getOrCreateInstance</code> en vez de <code>new</code>.</li>
+                  <li>Si un elemento ya usa <code>data-bs-toggle</code>, no le crees además una instancia con otras opciones “a mano” sin saber cuál se crea antes.</li>
+                  <li>Antes de borrar un elemento del DOM, <code>dispose()</code> su instancia (ver el toast dinámico).</li>
+                </ul>
+              </div></div>
+            </div>
+            <div class="md:col-6">
+              <div class="card h-100"><div class="card-body">
+                <h3 class="fs-lg fw-bold">🎯 Delegación</h3>
+                <ul class="mb-0">
+                  <li>Un escuchador en un contenedor (o en <code>document</code>) + <code>event.target.closest('…')</code> sirve para elementos presentes y futuros.</li>
+                  <li>Para tooltips/popovers dinámicos, la opción <code>selector</code>.</li>
+                  <li>Los eventos <code>*.bs.*</code> suben: escúchalos una vez arriba y filtra por <code>event.target</code>.</li>
+                </ul>
+              </div></div>
+            </div>
+          </div>
+<pre class="bloque mt-6"><code>// ✅ Delegación: un único escuchador para todos los botones "Borrar", existan ya o no
+document.querySelector('#lista').addEventListener('click', event =&gt; {
+  const boton = event.target.closest('[data-accion="borrar"]')
+  if (!boton) return
+  // …
+})</code></pre>
+          <div class="nota theme-danger mt-5">
+            <p>🚫 <strong>Seguridad:</strong> nunca metas texto escrito por un usuario con <code>innerHTML</code> en un toast, diálogo o popover. Usa <code>textContent</code>. Y no apagues el sanitizador de tooltips/popovers (<code>sanitize: false</code>) salvo que el HTML sea 100 % tuyo.</p>
+          </div>
+        </section>
+
+        <!-- ============ REGISTRO DE EVENTOS ============ -->
+        <section id="registro">
+          <h2 class="fs-3xl fw-bold">🧪 Registro de eventos en vivo</h2>
+          <p>Esta consola escucha en <code>document</code> <strong>todos</strong> los eventos <code>*.bs.*</code> de la página. Juega con los componentes de aquí (o con cualquier demo de la lección y vuelve) y observa el <strong>orden</strong> en que se disparan: siempre <em>show → shown</em> y <em>hide → hidden</em>.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-6">
+              <div class="md:col-5 vstack gap-3">
+                <button class="btn-solid theme-primary" type="button" data-bs-toggle="dialog" data-bs-target="#dlgEventos">Abrir diálogo</button>
+                <button class="btn-solid theme-accent" type="button" data-bs-toggle="drawer" data-bs-target="#drawerEventos">Abrir drawer</button>
+                <div>
+                  <button class="btn-solid theme-secondary w-100" type="button" data-bs-toggle="menu" aria-expanded="false" id="menuEventos">Abrir menú ▾</button>
+                  <div class="menu">
+                    <a class="menu-item" href="#registro">Opción A</a>
+                    <a class="menu-item" href="#registro">Opción B</a>
+                  </div>
+                </div>
+                <button class="btn-outline theme-primary" type="button" data-bs-toggle="collapse" data-bs-target="#colEventos" aria-expanded="false" aria-controls="colEventos">Collapse</button>
+                <div class="collapse" id="colEventos"><div class="p-3 rounded-5 bg-2 fs-sm">Panel abierto</div></div>
+                <div class="d-flex gap-2">
+                  <button class="btn-outline theme-secondary flex-fill" type="button" data-bs-toggle="tooltip" data-bs-title="¡Hola!">Tooltip</button>
+                  <button class="btn-outline theme-secondary flex-fill" type="button" data-bs-toggle="popover" data-bs-title="Popover" data-bs-content="Mira la consola →">Popover</button>
+                </div>
+                <div class="d-flex gap-2">
+                  <button class="btn-outline theme-success flex-fill" type="button" id="toastEventos">Toast</button>
+                  <button class="btn-outline theme-info flex-fill" type="button" data-bs-toggle="toggler" data-bs-target="#objetivoToggler">Toggler</button>
+                </div>
+                <p class="p-2 rounded-5 border fs-sm mb-0" id="objetivoToggler" data-bs-value="bg-subtle-info">Objetivo del toggler</p>
+                <div class="form-field">
+                  <input type="checkbox" id="bloquearDialogo" class="check">
+                  <label for="bloquearDialogo">Bloquear el cierre del diálogo (<code>preventDefault</code> en <code>hide.bs.dialog</code>)</label>
+                </div>
+              </div>
+              <div class="md:col-7">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                  <strong class="me-auto">📟 Consola <span class="badge badge-subtle theme-primary" id="contadorEventos">0</span></strong>
+                  <div class="form-field">
+                    <input type="checkbox" id="ignorarAuto" class="check" checked>
+                    <label for="ignorarAuto">Ignorar carrusel automático</label>
+                  </div>
+                  <div class="form-field">
+                    <input type="checkbox" id="pausarRegistro" class="check">
+                    <label for="pausarRegistro">Pausar</label>
+                  </div>
+                  <button class="btn-subtle theme-secondary btn-sm" type="button" id="limpiarRegistro">Limpiar</button>
+                </div>
+                <div class="consola" id="consola" role="log" aria-live="off" aria-label="Registro de eventos de Bootstrap"></div>
+              </div>
+            </div>
+
+            <dialog class="dialog" id="dlgEventos" aria-labelledby="dlgEventosT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-xl" id="dlgEventosT">Diálogo del registro</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body">
+                <p class="mb-0">Ciérrame con la ✕, con <kbd>Esc</kbd> o haciendo clic fuera, y compara los eventos. Con <kbd>Esc</kbd> verás además <code>cancel.bs.dialog</code>. Si marcaste “Bloquear”, no podrás cerrarme hasta desmarcarlo.</p>
+              </div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-subtle theme-secondary" id="desbloquearDialogo">Desbloquear</button>
+                <button type="button" class="btn-solid theme-primary" data-bs-dismiss="dialog">Cerrar</button>
+              </div>
+            </dialog>
+            <dialog class="drawer drawer-end" id="drawerEventos" aria-labelledby="drawerEventosT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drawerEventosT">Drawer del registro</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body"><p class="mb-0">Ciérrame y mira la consola.</p></div>
+            </dialog>
+          </div>
+          <p class="mt-4">El corazón de esta consola son estas líneas:</p>
+<pre class="bloque"><code>const EVENTOS = {
+  dialog: ['show', 'shown', 'hide', 'hidden', 'hidePrevented', 'cancel'],
+  drawer: ['show', 'shown', 'hide', 'hidden', 'hidePrevented'],
+  menu: ['show', 'shown', 'hide', 'hidden'],
+  collapse: ['show', 'shown', 'hide', 'hidden'],
+  toast: ['show', 'shown', 'hide', 'hidden'],
+  tooltip: ['show', 'inserted', 'shown', 'hide', 'hidden'],
+  popover: ['show', 'inserted', 'shown', 'hide', 'hidden'],
+  carousel: ['slide', 'slid'],
+  alert: ['close', 'closed'],
+  toggler: ['toggle', 'toggled']
+}
+for (const [componente, acciones] of Object.entries(EVENTOS)) {
+  for (const accion of acciones) {
+    document.addEventListener(`${accion}.bs.${componente}`, event =&gt; anotar(event))
+  }
+}</code></pre>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio del diálogo</h2>
+          <p>Combina opciones y clases, pulsa “Abrir” y comprueba cómo se comporta: ¿se cierra al hacer clic fuera?, ¿con <kbd>Esc</kbd>?, ¿puedes usar la página de detrás? Debajo tienes el código exacto, en versión atributos y en versión JS.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-6">
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labBackdrop">backdrop</label>
+                <select class="form-control" id="labBackdrop">
+                  <option value="true">true (clic fuera cierra)</option>
+                  <option value="static">"static" (rebota)</option>
+                  <option value="false">false (fondo transparente)</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labKeyboard">keyboard</label>
+                <select class="form-control" id="labKeyboard">
+                  <option value="true">true (Esc cierra)</option>
+                  <option value="false">false</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labModal">modal</label>
+                <select class="form-control" id="labModal">
+                  <option value="true">true (atrapa el foco)</option>
+                  <option value="false">false (no modal)</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTam">Tamaño</label>
+                <select class="form-control" id="labTam">
+                  <option value="">(normal)</option>
+                  <option>dialog-sm</option>
+                  <option>dialog-lg</option>
+                  <option>dialog-xl</option>
+                  <option>dialog-fullscreen</option>
+                  <option>md-down:dialog-fullscreen</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labAnim">Animación</label>
+                <select class="form-control" id="labAnim">
+                  <option value="">(por defecto)</option>
+                  <option>dialog-slide-up</option>
+                  <option>dialog-slide-down</option>
+                  <option>dialog-instant</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTema">Tema</label>
+                <select class="form-control" id="labTema">
+                  <option value="">(el de la página)</option>
+                  <option value="dark">data-bs-theme="dark"</option>
+                  <option value="light">data-bs-theme="light"</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <button class="btn-solid theme-primary" type="button" id="labAbrir">🚀 Abrir con estas opciones</button>
+              </div>
+            </div>
+            <div class="row g-4">
+              <div class="lg:col-6">
+                <p class="fs-sm fw-semibold mb-2">Con atributos</p>
+                <pre class="bloque mb-0"><code id="labCodigoHtml"></code></pre>
+              </div>
+              <div class="lg:col-6">
+                <p class="fs-sm fw-semibold mb-2">Con JavaScript</p>
+                <pre class="bloque mb-0"><code id="labCodigoJs"></code></pre>
+              </div>
+            </div>
+            <dialog class="dialog" id="dlgLab" aria-labelledby="dlgLabT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-xl" id="dlgLabT">Diálogo de laboratorio 🧪</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="dialog-body">
+                <p class="mb-0" id="dlgLabTexto"></p>
+              </div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-solid theme-primary" data-bs-dismiss="dialog">Cerrar</button>
+              </div>
+            </dialog>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+          <p>Ahora combinamos componentes como en una aplicación de verdad. Cada receta tiene su HTML (abajo) y el JS justo en un bloque aparte.</p>
+
+          <!-- Receta 1 -->
+          <h3 class="fs-xl fw-bold mt-6">1. Confirmar un borrado (dialog + toast con “Deshacer”)</h3>
+          <p>Patrón clásico: un único diálogo de confirmación para toda la lista. En <code>show.bs.dialog</code> leemos qué archivo se quiere borrar desde <code>event.relatedTarget</code>. El foco empieza en “Cancelar” (<code>autofocus</code>), la opción segura.</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-group" id="listaArchivos">
+              <li class="list-group-item d-flex align-items-center gap-3">📄 <span class="flex-grow-1">presupuesto.pdf</span><button class="btn-icon btn-text theme-danger btn-sm" type="button" data-bs-toggle="dialog" data-bs-target="#dlgBorrar" data-archivo="presupuesto.pdf" aria-label="Borrar presupuesto.pdf">🗑️</button></li>
+              <li class="list-group-item d-flex align-items-center gap-3">🖼️ <span class="flex-grow-1">vacaciones.jpg</span><button class="btn-icon btn-text theme-danger btn-sm" type="button" data-bs-toggle="dialog" data-bs-target="#dlgBorrar" data-archivo="vacaciones.jpg" aria-label="Borrar vacaciones.jpg">🗑️</button></li>
+              <li class="list-group-item d-flex align-items-center gap-3">📊 <span class="flex-grow-1">ventas.xlsx</span><button class="btn-icon btn-text theme-danger btn-sm" type="button" data-bs-toggle="dialog" data-bs-target="#dlgBorrar" data-archivo="ventas.xlsx" aria-label="Borrar ventas.xlsx">🗑️</button></li>
+            </ul>
+            <dialog class="dialog dialog-sm" id="dlgBorrar" aria-labelledby="dlgBorrarT" aria-describedby="dlgBorrarD">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="dlgBorrarT">¿Borrar archivo?</h2>
+              </div>
+              <div class="dialog-body">
+                <p class="mb-0" id="dlgBorrarD">Vas a borrar <strong id="nombreBorrar">…</strong>.</p>
+              </div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog" autofocus>Cancelar</button>
+                <button type="button" class="btn-solid theme-danger" id="confirmarBorrar">Sí, borrar</button>
+              </div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>const dlgBorrar = document.querySelector('#dlgBorrar')
+let filaPendiente = null
+
+dlgBorrar.addEventListener('show.bs.dialog', event =&gt; {
+  filaPendiente = event.relatedTarget.closest('li')
+  document.querySelector('#nombreBorrar').textContent = event.relatedTarget.dataset.archivo
+})
+
+document.querySelector('#confirmarBorrar').addEventListener('click', async () =&gt; {
+  const fila = filaPendiente, lista = fila.parentElement, siguiente = fila.nextElementSibling
+  await Dialog.getOrCreateInstance(dlgBorrar).hide()
+  fila.remove()
+  notificarConAccion('Archivo borrado', 'Deshacer', () =&gt; lista.insertBefore(fila, siguiente))
+})</code></pre>
+
+          <!-- Receta 2 -->
+          <h3 class="fs-xl fw-bold mt-10">2. Carrito en un drawer</h3>
+          <p>Los botones “Añadir” actualizan el contador del carrito; el drawer pinta su contenido cada vez que se va a abrir (<code>show.bs.drawer</code>), así siempre está al día.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex align-items-center gap-4 p-4 rounded-7 bg-1 border mb-4">
+              <strong class="fs-lg">🧁 Pastelería</strong>
+              <button class="btn-solid theme-primary btn-sm ms-auto" type="button" data-bs-toggle="drawer" data-bs-target="#drawerCarrito" aria-controls="drawerCarrito">🛒 Carrito <span class="badge theme-danger" id="contadorCarrito">0</span></button>
+            </div>
+            <div class="row g-4">
+              <div class="sm:col-4"><div class="card h-100"><div class="card-body vstack gap-2"><span class="fs-4xl">🥐</span><strong>Cruasán</strong><span class="fg-2">1,50 €</span><button class="btn-outline theme-primary btn-sm mt-auto" type="button" data-producto="Cruasán" data-precio="1.5">Añadir</button></div></div></div>
+              <div class="sm:col-4"><div class="card h-100"><div class="card-body vstack gap-2"><span class="fs-4xl">🍰</span><strong>Tarta de queso</strong><span class="fg-2">4,20 €</span><button class="btn-outline theme-primary btn-sm mt-auto" type="button" data-producto="Tarta de queso" data-precio="4.2">Añadir</button></div></div></div>
+              <div class="sm:col-4"><div class="card h-100"><div class="card-body vstack gap-2"><span class="fs-4xl">🍩</span><strong>Dónut</strong><span class="fg-2">1,80 €</span><button class="btn-outline theme-primary btn-sm mt-auto" type="button" data-producto="Dónut" data-precio="1.8">Añadir</button></div></div></div>
+            </div>
+            <dialog class="drawer drawer-end" id="drawerCarrito" aria-labelledby="drawerCarritoT">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="drawerCarritoT">🛒 Tu carrito</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">
+                <ul class="list-group" id="listaCarrito"></ul>
+              </div>
+              <div class="drawer-footer d-flex align-items-center gap-3">
+                <strong class="me-auto">Total: <span id="totalCarrito">0,00 €</span></strong>
+                <button type="button" class="btn-solid theme-success" id="pagarCarrito">Pagar</button>
+              </div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>const carrito = []   // [{ nombre, precio }]
+
+document.addEventListener('click', event =&gt; {          // delegación
+  const boton = event.target.closest('[data-producto]')
+  if (!boton) return
+  carrito.push({ nombre: boton.dataset.producto, precio: Number(boton.dataset.precio) })
+  contador.textContent = carrito.length
+  notificar('Añadido', boton.dataset.producto + ' está en tu carrito', 'info', { delay: 2000 })
+})
+
+document.querySelector('#drawerCarrito').addEventListener('show.bs.drawer', pintarCarrito)</code></pre>
+
+          <!-- Receta 3 -->
+          <h3 class="fs-xl fw-bold mt-10">3. Menú de usuario</h3>
+          <p>Avatar como disparador, menú alineado a la derecha (<code>bottom-end</code>) para que no se salga por el borde, cabecera con los datos y un ítem que abre un diálogo de confirmación. El menú se cierra solo al pulsar el ítem.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex align-items-center gap-4 p-4 rounded-7 bg-1 border">
+              <strong class="fs-lg me-auto">📝 MisNotas</strong>
+              <div>
+                <button class="btn-text theme-secondary d-flex align-items-center gap-2" type="button" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false" aria-label="Menú de la cuenta de Ana">
+                  <span class="avatar avatar-sm"><img class="avatar-img" src="https://picsum.photos/seed/ana/96/96" alt=""></span>
+                  <span class="d-none sm:d-inline">Ana ▾</span>
+                </button>
+                <div class="menu">
+                  <div class="px-4 py-2">
+                    <strong class="d-block">Ana García</strong>
+                    <span class="fs-sm fg-3">ana@ejemplo.com</span>
+                  </div>
+                  <hr class="menu-divider">
+                  <a class="menu-item" href="#recetas">👤 Mi perfil</a>
+                  <a class="menu-item" href="#recetas">⚙️ Ajustes</a>
+                  <h6 class="menu-header">Plan</h6>
+                  <span class="menu-text">Gratis · 3 de 5 notas</span>
+                  <hr class="menu-divider">
+                  <button class="menu-item fg-danger" type="button" data-bs-toggle="dialog" data-bs-target="#dlgSalir">🚪 Cerrar sesión</button>
+                </div>
+              </div>
+            </div>
+            <dialog class="dialog dialog-sm" id="dlgSalir" aria-labelledby="dlgSalirT">
+              <div class="dialog-header"><h2 class="dialog-title fs-lg" id="dlgSalirT">¿Cerrar sesión?</h2></div>
+              <div class="dialog-body"><p class="mb-0">Tendrás que volver a entrar.</p></div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog" autofocus>Cancelar</button>
+                <button type="button" class="btn-solid theme-danger" data-bs-dismiss="dialog" id="confirmarSalir">Salir</button>
+              </div>
+            </dialog>
+          </div>
+
+          <!-- Receta 4 -->
+          <h3 class="fs-xl fw-bold mt-10">4. Onboarding: tour de bienvenida con carousel dentro de un dialog</h3>
+          <p>Un diálogo con un carrusel <code>ends: "stop"</code>. Los botones del pie llaman a <code>prev()</code>/<code>next()</code> y, escuchando <code>slid.bs.carousel</code>, cambiamos “Siguiente” por “¡Empezar!” en el último paso. El carrusel se crea en <code>shown.bs.dialog</code>, cuando ya es visible y puede medir su tamaño.</p>
+          <div class="demo resultado" data-abierto>
+            <button class="btn-solid theme-accent" type="button" data-bs-toggle="dialog" data-bs-target="#dlgTour">✨ Ver el tour</button>
+            <dialog class="dialog" id="dlgTour" aria-labelledby="dlgTourT">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-xl" id="dlgTourT">Bienvenida a MisNotas</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Saltar el tour"></button>
+              </div>
+              <div class="dialog-body">
+                <div id="carruselTour" class="carousel" data-bs-ends="stop">
+                  <div class="carousel-inner rounded-5 bg-2">
+                    <div class="carousel-item active"><div class="paso-tour"><div class="emoji">📝</div><p class="fs-lg fw-bold mt-4">Escribe</p><p class="fg-2 mb-0">Crea notas en un segundo.</p></div></div>
+                    <div class="carousel-item"><div class="paso-tour"><div class="emoji">🏷️</div><p class="fs-lg fw-bold mt-4">Organiza</p><p class="fg-2 mb-0">Ponles etiquetas y colores.</p></div></div>
+                    <div class="carousel-item"><div class="paso-tour"><div class="emoji">🔄</div><p class="fs-lg fw-bold mt-4">Sincroniza</p><p class="fg-2 mb-0">En el móvil y en el PC.</p></div></div>
+                  </div>
+                  <div class="carousel-indicators">
+                    <button type="button" data-bs-target="#carruselTour" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Paso 1"></button>
+                    <button type="button" data-bs-target="#carruselTour" data-bs-slide-to="1" aria-label="Paso 2"></button>
+                    <button type="button" data-bs-target="#carruselTour" data-bs-slide-to="2" aria-label="Paso 3"></button>
+                  </div>
+                </div>
+              </div>
+              <div class="dialog-footer">
+                <button type="button" class="btn-subtle theme-secondary" id="tourAtras">← Atrás</button>
+                <button type="button" class="btn-solid theme-primary" id="tourSiguiente">Siguiente →</button>
+              </div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>const dlgTour = document.querySelector('#dlgTour')
+const elTour = document.querySelector('#carruselTour')
+let pasoTour = 0
+
+dlgTour.addEventListener('shown.bs.dialog', () =&gt; Carousel.getOrCreateInstance(elTour).to(0))
+elTour.addEventListener('slid.bs.carousel', event =&gt; {
+  pasoTour = event.to
+  botonSiguiente.textContent = pasoTour === 2 ? '¡Empezar! 🚀' : 'Siguiente →'
+})
+botonAtras.addEventListener('click', () =&gt; Carousel.getOrCreateInstance(elTour).prev())
+botonSiguiente.addEventListener('click', async () =&gt; {
+  if (pasoTour &lt; 2) return Carousel.getOrCreateInstance(elTour).next()
+  await Dialog.getOrCreateInstance(dlgTour).hide()
+  notificar('¡Todo listo!', 'Ya puedes crear tu primera nota.')
+})</code></pre>
+
+          <!-- Receta 5 -->
+          <h3 class="fs-xl fw-bold mt-10">5. Feedback rápido: un formulario dentro de un menú</h3>
+          <p>¿Formulario en un popover? <strong>No es buena idea</strong>: el sanitizador borra los <code>&lt;input&gt;</code> y los popovers no gestionan el foco. Un <strong>menú</strong> sí: admite cualquier HTML y, con <code>data-bs-auto-close="outside"</code>, hacer clic en los campos no lo cierra.</p>
+          <div class="demo resultado" data-abierto>
+            <div>
+              <button class="btn-outline theme-primary" type="button" data-bs-toggle="menu" data-bs-auto-close="outside" aria-expanded="false" id="toggleFeedback">💬 ¿Te ayudó esta lección?</button>
+              <div class="menu" style="--bs-menu-min-width: 18rem">
+                <form class="vstack gap-3 p-4" id="formFeedback">
+                  <div class="form-field">
+                    <label class="form-label" for="feedbackNota">Puntuación</label>
+                    <select class="form-control" id="feedbackNota" name="nota">
+                      <option>⭐⭐⭐⭐⭐</option>
+                      <option>⭐⭐⭐⭐</option>
+                      <option>⭐⭐⭐</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="feedbackTexto">Comentario (opcional)</label>
+                    <textarea class="form-control" id="feedbackTexto" name="texto" rows="2"></textarea>
+                  </div>
+                  <button type="submit" class="btn-solid theme-primary">Enviar</button>
+                </form>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>document.querySelector('#formFeedback').addEventListener('submit', event =&gt; {
+  event.preventDefault()
+  Menu.getOrCreateInstance(document.querySelector('#toggleFeedback')).hide()  // ¡la instancia es del BOTÓN!
+  event.target.reset()
+  notificar('¡Gracias!', 'Tu opinión nos ayuda a mejorar el curso.')
+})</code></pre>
+          <div class="nota theme-info mt-4">
+            <p>💡 Fíjate: la instancia del menú pertenece al <strong>botón</strong> (<code>data-bs-toggle="menu"</code>), no al <code>.menu</code>. Es uno de los despistes más comunes.</p>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>Componente</th><th>Atributo disparador</th><th>Instancia en…</th><th>Métodos</th><th>Eventos (<code>.bs.X</code>)</th><th>Opciones clave</th></tr></thead>
+              <tbody>
+                <tr><td>Dialog</td><td><code>data-bs-toggle="dialog"</code> · <code>data-bs-dismiss="dialog"</code></td><td><code>&lt;dialog class="dialog"&gt;</code></td><td>show, hide, toggle, dispose</td><td>show, shown, hide, hidden, hidePrevented, cancel</td><td>backdrop, keyboard, modal</td></tr>
+                <tr><td>Drawer</td><td><code>data-bs-toggle="drawer"</code> · <code>data-bs-dismiss="drawer"</code></td><td><code>&lt;dialog class="drawer"&gt;</code></td><td>show, hide, toggle, dispose</td><td>show, shown, hide, hidden, hidePrevented</td><td>backdrop, keyboard, scroll</td></tr>
+                <tr><td>Menu</td><td><code>data-bs-toggle="menu"</code></td><td>El <strong>botón</strong></td><td>show, hide, toggle, update, dispose</td><td>show, shown, hide, hidden</td><td>placement, autoClose, offset, strategy, submenuTrigger</td></tr>
+                <tr><td>Tooltip</td><td><code>data-bs-toggle="tooltip"</code> + <code>data-bs-title</code></td><td>El disparador</td><td>show, hide, toggle, enable, disable, update, dispose</td><td>show, inserted, shown, hide, hidden</td><td>placement (top), trigger, html, delay, selector</td></tr>
+                <tr><td>Popover</td><td><code>data-bs-toggle="popover"</code> + <code>data-bs-content</code></td><td>El disparador</td><td>igual que Tooltip</td><td>igual que Tooltip</td><td>placement (right), trigger (click)</td></tr>
+                <tr><td>Toast</td><td><code>data-bs-dismiss="toast"</code> (mostrar: JS)</td><td><code>.toast</code></td><td>show, hide, isShown, dispose</td><td>show, shown, hide, hidden</td><td>autohide (true), delay (5000)</td></tr>
+                <tr><td>Collapse</td><td><code>data-bs-toggle="collapse"</code></td><td><code>.collapse</code></td><td>show, hide, toggle, dispose</td><td>show, shown, hide, hidden</td><td>parent</td></tr>
+                <tr><td>Alert</td><td><code>data-bs-dismiss="alert"</code></td><td><code>.alert</code></td><td>close, dispose</td><td>close, closed</td><td>—</td></tr>
+                <tr><td>Button</td><td><code>data-bs-toggle="button"</code></td><td>El botón</td><td>toggle, dispose</td><td>— (lee <code>aria-pressed</code>)</td><td>—</td></tr>
+                <tr><td>Toggler</td><td><code>data-bs-toggle="toggler"</code></td><td>El elemento que cambia</td><td>toggle, dispose</td><td>toggle, toggled</td><td>attribute (class), value</td></tr>
+                <tr><td>Carousel</td><td><code>data-bs-slide</code>, <code>data-bs-slide-to</code>, <code>data-bs-autoplay</code></td><td><code>.carousel</code></td><td>next, prev, to, cycle, pause, nextWhenVisible, dispose</td><td>slide, slid</td><td>autoplay, interval (5000), ends (loop), keyboard, pause (hover)</td></tr>
+              </tbody>
+            </table>
+          </div>
+<pre class="bloque"><code>import { Dialog } from '…bootstrap.bundle.min.js'          // en &lt;script type="module"&gt;
+const d = Dialog.getOrCreateInstance('#id', { backdrop: 'static' })
+await d.show()                                             // promesa: espera la animación
+el.addEventListener('hidden.bs.dialog', e =&gt; { … })        // reaccionar
+el.addEventListener('hide.bs.dialog', e =&gt; e.preventDefault())  // impedir</code></pre>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <p>Piensa la respuesta antes de abrirla 😉</p>
+          <div class="vstack gap-3">
+            <details class="p-4 border rounded-5">
+              <summary class="fw-semibold">1. Quieres ejecutar código cuando un diálogo ha terminado de cerrarse. ¿Qué evento escuchas: <code>hide.bs.dialog</code> o <code>hidden.bs.dialog</code>?</summary>
+              <p class="mt-3 mb-0"><code>hidden.bs.dialog</code>. El participio (“hidden”) significa “ya está”. <code>hide</code> se dispara <em>antes</em> y sirve para impedir el cierre con <code>preventDefault()</code>.</p>
+            </details>
+            <details class="p-4 border rounded-5">
+              <summary class="fw-semibold">2. ¿Qué diferencia hay entre <code>new Toast(el)</code> y <code>Toast.getOrCreateInstance(el)</code>?</summary>
+              <p class="mt-3 mb-0"><code>new</code> crea siempre una instancia nueva (destruyendo la anterior si existía). <code>getOrCreateInstance</code> reutiliza la existente y solo crea si no hay ninguna. Es la opción segura para no inicializar dos veces.</p>
+            </details>
+            <details class="p-4 border rounded-5">
+              <summary class="fw-semibold">3. Cambias con JS <code>data-bs-delay="10000"</code> en un toast que ya se mostró una vez, pero sigue ocultándose a los 5 s. ¿Por qué?</summary>
+              <p class="mt-3 mb-0">Porque las opciones se leen al <strong>crear</strong> la instancia. Hay que hacer <code>Toast.getInstance(el)?.dispose()</code> y crear otra, o pasar las opciones desde el principio.</p>
+            </details>
+            <details class="p-4 border rounded-5">
+              <summary class="fw-semibold">4. Tu menú tiene un formulario y se cierra al hacer clic en el primer campo. ¿Qué atributo falta?</summary>
+              <p class="mt-3 mb-0"><code>data-bs-auto-close="outside"</code> en el botón del menú: así solo se cierra con clics fuera (o con <kbd>Esc</kbd> / el propio botón).</p>
+            </details>
+            <details class="p-4 border rounded-5">
+              <summary class="fw-semibold">5. ¿Por qué un carrusel con autoplay debe tener botón de pausa, si ya se pausa al pasar el ratón?</summary>
+              <p class="mt-3 mb-0">Porque quien usa teclado, pantalla táctil o lector de pantalla no “pasa el ratón”. La pauta WCAG 2.2.2 exige un control explícito para parar el movimiento: <code>carousel-control-play-pause</code>.</p>
+            </details>
+            <details class="p-4 border rounded-5">
+              <summary class="fw-semibold">6. ¿Dónde se disparan los eventos <code>show.bs.menu</code>: en el <code>.menu</code> o en el botón?</summary>
+              <p class="mt-3 mb-0">En el <strong>botón</strong> con <code>data-bs-toggle="menu"</code>, que es también el elemento al que pertenece la instancia. Como los eventos suben, también puedes escucharlos en un padre o en <code>document</code>.</p>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: gestor de tareas interactivo</h2>
+              <p>Construye una mini app de tareas usando solo Bootstrap y tu propio JS:</p>
+              <ul>
+                <li>Un botón “➕ Nueva tarea” que abre un <strong>dialog</strong> con un formulario (título obligatorio + prioridad). Al guardar, ciérralo con <code>await hide()</code> y añade la tarea a una lista.</li>
+                <li>Cada tarea tiene un <strong>menú</strong> “⋯” (alineado <code>bottom-end</code>) con “Editar”, “Marcar como hecha” y “Borrar”.</li>
+                <li>“Borrar” pide confirmación con un <strong>único</strong> dialog reutilizado (usa <code>relatedTarget</code>) y muestra un <strong>toast</strong> con “Deshacer”.</li>
+                <li>Un <strong>drawer</strong> lateral de filtros que en escritorio sea una columna fija (<code>lg:drawer</code>).</li>
+                <li>Un botón <strong>Toggler</strong> para el “modo compacto” de la lista (alterna una clase de espaciado).</li>
+                <li>Extra ⭐: un registro de actividad con los eventos <code>*.bs.*</code>, como el de esta lección, y que todo se pueda usar <strong>solo con teclado</strong>.</li>
+              </ul>
+              <p class="mb-0">Pista: usa delegación de eventos en la lista; las tareas nuevas no existían cuando cargó la página.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-navegacion-contenido.html" class="btn-outline theme-secondary">← Lección 7: Navegación y contenido</a>
+            <a href="leccion-03-colores-y-temas.html" class="btn-solid theme-inverse">Lección 9: Colores y temas →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Contenedor global de notificaciones + plantilla (usados por notificar()) -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="contenedorToasts"></div>
+  <template id="plantillaToast">
+    <div class="toast" role="status" aria-live="polite" aria-atomic="true">
+      <div class="toast-header">
+        <strong class="me-auto"></strong>
+        <small>ahora</small>
+        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+      </div>
+      <div class="toast-body"></div>
+    </div>
+  </template>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+    import { Alert, Carousel, Collapse, Dialog, Menu, Popover, Toast, Tooltip } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const $ = sel => document.querySelector(sel)
+
+    // ---------- Tooltips y popovers (inicialización explícita) ----------
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => Tooltip.getOrCreateInstance(el))
+    document.querySelectorAll('[data-bs-toggle="popover"]').forEach(el => Popover.getOrCreateInstance(el))
+
+    // ---------- Notificaciones ----------
+    const contenedor = $('#contenedorToasts')
+    const plantilla = $('#plantillaToast')
+
+    function crearToast (titulo, texto, tema) {
+      const el = plantilla.content.firstElementChild.cloneNode(true)
+      el.classList.add('theme-' + tema)
+      el.querySelector('strong').textContent = titulo
+      el.querySelector('.toast-body').textContent = texto
+      contenedor.append(el)
+      return el
+    }
+
+    function notificar (titulo, texto, tema = 'success', opciones = {}) {
+      const el = crearToast(titulo, texto, tema)
+      const toast = Toast.getOrCreateInstance(el, opciones)
+      el.addEventListener('hidden.bs.toast', () => { toast.dispose(); el.remove() })
+      toast.show()
+      return el
+    }
+
+    function notificarConAccion (titulo, textoBoton, accion) {
+      const el = crearToast(titulo, '', 'warning')
+      const boton = document.createElement('button')
+      boton.type = 'button'
+      boton.className = 'btn-solid theme-warning btn-sm'
+      boton.textContent = textoBoton
+      el.querySelector('.toast-body').append(boton)
+      const toast = Toast.getOrCreateInstance(el, { delay: 7000 })
+      boton.addEventListener('click', () => { accion(); toast.hide() })
+      el.addEventListener('hidden.bs.toast', () => { toast.dispose(); el.remove() })
+      toast.show()
+    }
+
+    // ---------- 3. API JS ----------
+    const panelJs = $('#panelJs')
+    const jsEstado = $('#jsEstado')
+    $('#jsMostrar').addEventListener('click', () => Collapse.getOrCreateInstance(panelJs).show())
+    $('#jsOcultar').addEventListener('click', () => Collapse.getOrCreateInstance(panelJs).hide())
+    $('#jsAlternar').addEventListener('click', () => Collapse.getOrCreateInstance(panelJs).toggle())
+    $('#jsInstancia').addEventListener('click', () => {
+      jsEstado.textContent = Collapse.getInstance(panelJs) ? 'Estado: sí, ya existe una instancia.' : 'Estado: no hay instancia (getInstance devuelve undefined).'
+    })
+    $('#jsDispose').addEventListener('click', () => {
+      const inst = Collapse.getInstance(panelJs)
+      if (inst) { inst.dispose(); jsEstado.textContent = 'Estado: instancia destruida con dispose().' }
+      else jsEstado.textContent = 'Estado: no había instancia que destruir.'
+    })
+
+    // ---------- 5. Eventos con candado ----------
+    const panelEventos = $('#panelEventos')
+    const salidaEventos = $('#salidaEventos')
+    for (const tipo of ['show', 'shown', 'hide', 'hidden']) {
+      panelEventos.addEventListener(tipo + '.bs.collapse', () => { salidaEventos.textContent = 'Último evento: ' + tipo + '.bs.collapse' })
+    }
+    panelEventos.addEventListener('hide.bs.collapse', event => {
+      if ($('#candado').checked) {
+        event.preventDefault()
+        salidaEventos.textContent = 'Último evento: hide.bs.collapse → ¡cancelado con preventDefault()! 🔒'
+      }
+    })
+
+    // ---------- 6. Tamaños del diálogo ----------
+    const dlgTam = $('#dlgTam')
+    dlgTam.addEventListener('show.bs.dialog', event => {
+      const tam = event.relatedTarget?.dataset.tam ?? ''
+      dlgTam.classList.remove('dialog-sm', 'dialog-lg', 'dialog-xl', 'dialog-fullscreen')
+      if (tam) dlgTam.classList.add(tam)
+      dlgTam.querySelector('.dialog-title').textContent = 'Tamaño: ' + (tam || 'normal')
+    })
+
+    // ---------- 7. Diálogo con formulario ----------
+    const dlgContacto = $('#dlgContacto')
+    const formContacto = $('#formContacto')
+    $('#abrirContacto').addEventListener('click', event => Dialog.getOrCreateInstance(dlgContacto).show(event.currentTarget))
+    formContacto.addEventListener('submit', async event => {
+      event.preventDefault()
+      const datos = new FormData(formContacto)
+      await Dialog.getOrCreateInstance(dlgContacto).hide()
+      $('#ultimoContacto').textContent = 'Último guardado: ' + datos.get('nombre')
+      notificar('Contacto guardado', `${datos.get('nombre')} (${datos.get('email')})`, 'success')
+    })
+    dlgContacto.addEventListener('hidden.bs.dialog', () => formContacto.reset())
+
+    // ---------- 8. Posiciones del drawer ----------
+    const drawerLados = $('#drawerLados')
+    drawerLados.addEventListener('show.bs.drawer', event => {
+      const lado = event.relatedTarget?.dataset.lado || 'drawer-start'
+      drawerLados.classList.remove('drawer-start', 'drawer-end', 'drawer-top', 'drawer-bottom', 'drawer-sheet')
+      drawerLados.classList.add(...lado.split(' '))
+      drawerLados.querySelector('.drawer-title').textContent = 'Drawer: ' + lado
+    })
+
+    // ---------- 10. Tooltips delegados ----------
+    const zona = $('#zonaDinamica')
+    Tooltip.getOrCreateInstance(zona, { selector: '.tip-dinamico' })
+    let numTip = 0
+    $('#anadirTip').addEventListener('click', () => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.className = 'btn-outline theme-secondary btn-sm tip-dinamico'
+      b.dataset.bsTitle = 'Creado a las ' + new Date().toLocaleTimeString()
+      b.textContent = 'Botón ' + (++numTip)
+      zona.append(b)
+    })
+
+    // ---------- 11. Toasts ----------
+    const posToast = $('#posToast')
+    const pintarPos = () => {
+      $('#contenedorPos').className = 'toast-container p-3 ' + posToast.value
+      $('#codigoPos').textContent = `<div class="toast-container position-fixed ${posToast.value} p-3">\n  <div class="toast" …>…</div>\n</div>`
+    }
+    posToast.addEventListener('change', pintarPos)
+    pintarPos()
+
+    const toastDelay = $('#toastDelay')
+    toastDelay.addEventListener('input', () => { $('#toastDelayValor').textContent = toastDelay.value })
+    let numAviso = 0
+    $('#btnNotificar').addEventListener('click', () => {
+      const tema = $('#toastTema').value
+      notificar('Notificación nº ' + (++numAviso), 'Tema ' + tema + '. Pasa el ratón por encima para pausarla.', tema, {
+        autohide: !$('#toastFijo').checked,
+        delay: Number(toastDelay.value) * 1000
+      })
+    })
+
+    // ---------- 13. Alert y Button ----------
+    const zonaAlerta = $('#zonaAlerta')
+    const alertaOriginal = $('#alertaJs').outerHTML
+    $('#cerrarAlerta').addEventListener('click', () => {
+      const alerta = $('#alertaJs')
+      if (alerta) Alert.getOrCreateInstance(alerta).close()
+    })
+    $('#restaurarAlerta').addEventListener('click', () => {
+      if (!$('#alertaJs')) zonaAlerta.innerHTML = alertaOriginal
+    })
+    // Bootstrap escucha antes que nosotros en document, así que aquí aria-pressed ya está actualizado
+    document.addEventListener('click', event => {
+      if (event.target.closest('#btnSeguir')) {
+        $('#estadoSeguir').textContent = 'aria-pressed="' + $('#btnSeguir').getAttribute('aria-pressed') + '"'
+      }
+    })
+
+    // ---------- 15. Carrusel ----------
+    $('#carruselBasico').addEventListener('slid.bs.carousel', event => {
+      $('#estadoCarrusel').textContent = `Diapositiva ${event.to + 1} de 4`
+    })
+
+    // ---------- 🧪 Registro de eventos ----------
+    const EVENTOS = {
+      dialog: ['show', 'shown', 'hide', 'hidden', 'hidePrevented', 'cancel'],
+      drawer: ['show', 'shown', 'hide', 'hidden', 'hidePrevented'],
+      menu: ['show', 'shown', 'hide', 'hidden'],
+      collapse: ['show', 'shown', 'hide', 'hidden'],
+      toast: ['show', 'shown', 'hide', 'hidden'],
+      tooltip: ['show', 'inserted', 'shown', 'hide', 'hidden'],
+      popover: ['show', 'inserted', 'shown', 'hide', 'hidden'],
+      carousel: ['slide', 'slid'],
+      alert: ['close', 'closed'],
+      toggler: ['toggle', 'toggled']
+    }
+    const COLOR = { show: 'fg-primary', shown: 'fg-success', hide: 'fg-warning', hidden: 'fg-danger', slide: 'fg-primary', slid: 'fg-success', close: 'fg-warning', closed: 'fg-danger', toggle: 'fg-primary', toggled: 'fg-success', inserted: 'fg-info' }
+    const consola = $('#consola')
+    let totalEventos = 0
+
+    const describir = el => {
+      if (!(el instanceof Element)) return '?'
+      if (el.id) return '#' + el.id
+      const clase = [...el.classList][0]
+      return el.tagName.toLowerCase() + (clase ? '.' + clase : '')
+    }
+
+    function anotar (event) {
+      if ($('#pausarRegistro').checked) return
+      if ($('#ignorarAuto').checked && event.target.id === 'carruselAuto') return   // el autoplay "spamea" cada 3 s
+      const accion = event.type.split('.')[0]
+      const linea = document.createElement('div')
+      linea.className = 'linea'
+      const hora = document.createElement('span')
+      hora.className = 'hora'
+      hora.textContent = new Date().toLocaleTimeString()
+      const tipo = document.createElement('span')
+      tipo.className = 'fw-semibold ' + (COLOR[accion] || 'fg-accent')
+      tipo.textContent = event.type
+      const destino = document.createElement('span')
+      let extra = '→ ' + describir(event.target)
+      if (event.relatedTarget) extra += ' · relatedTarget: ' + describir(event.relatedTarget)
+      if (typeof event.to === 'number') extra += ` · from ${event.from} → to ${event.to}`
+      if (event.defaultPrevented) extra += ' · ⛔ cancelado'
+      destino.textContent = extra
+      linea.append(hora, tipo, destino)
+      consola.append(linea)
+      consola.scrollTop = consola.scrollHeight
+      $('#contadorEventos').textContent = ++totalEventos
+    }
+
+    for (const [componente, acciones] of Object.entries(EVENTOS)) {
+      for (const accion of acciones) document.addEventListener(`${accion}.bs.${componente}`, anotar)
+    }
+    $('#limpiarRegistro').addEventListener('click', () => { consola.textContent = ''; totalEventos = 0; $('#contadorEventos').textContent = '0' })
+    $('#toastEventos').addEventListener('click', () => notificar('Toast del registro', 'Mira la consola 👀', 'info', { delay: 2500 }))
+
+    // Bloquear el cierre del diálogo del registro
+    $('#dlgEventos').addEventListener('hide.bs.dialog', event => {
+      if ($('#bloquearDialogo').checked) event.preventDefault()
+    })
+    $('#desbloquearDialogo').addEventListener('click', () => { $('#bloquearDialogo').checked = false })
+
+    // ---------- 🧪 Laboratorio del diálogo ----------
+    const dlgLab = $('#dlgLab')
+    const lab = ['#labBackdrop', '#labKeyboard', '#labModal', '#labTam', '#labAnim', '#labTema'].map($)
+    const CLASES_LAB = ['dialog-sm', 'dialog-lg', 'dialog-xl', 'dialog-fullscreen', 'md-down:dialog-fullscreen', 'dialog-slide-up', 'dialog-slide-down', 'dialog-instant']
+
+    function leerLab () {
+      const [bd, kb, md, tam, anim, tema] = lab.map(s => s.value)
+      return {
+        opciones: { backdrop: bd === 'static' ? 'static' : bd === 'true', keyboard: kb === 'true', modal: md === 'true' },
+        clases: ['dialog', tam, anim].filter(Boolean).join(' '),
+        tema
+      }
+    }
+
+    function pintarCodigoLab () {
+      const { opciones, clases, tema } = leerLab()
+      const attrs = []
+      if (opciones.backdrop !== true) attrs.push(`data-bs-backdrop="${opciones.backdrop}"`)
+      if (!opciones.keyboard) attrs.push('data-bs-keyboard="false"')
+      if (!opciones.modal) attrs.push('data-bs-modal="false"')
+      const temaAttr = tema ? ` data-bs-theme="${tema}"` : ''
+      $('#labCodigoHtml').textContent =
+        `<button type="button" data-bs-toggle="dialog" data-bs-target="#miDialogo"${attrs.length ? '\n        ' + attrs.join('\n        ') : ''}>\n  Abrir\n</button>\n\n<dialog class="${clases}" id="miDialogo"${temaAttr} aria-labelledby="miTitulo">\n  …\n</dialog>`
+      $('#labCodigoJs').textContent =
+        `import { Dialog } from '…bootstrap.bundle.min.js'\n\nconst dialogo = Dialog.getOrCreateInstance('#miDialogo', ${JSON.stringify(opciones, null, 2).replace(/"(\w+)":/g, '$1:').replace(/"/g, "'")})\ndialogo.show()`
+      const partes = []
+      partes.push(opciones.backdrop === 'static' ? 'Clic fuera: rebota.' : opciones.backdrop ? 'Clic fuera: me cierra.' : 'Fondo transparente; clic fuera no hace nada.')
+      partes.push(opciones.keyboard ? 'Esc: me cierra.' : 'Esc: no me cierra.')
+      partes.push(opciones.modal ? 'Soy modal: el foco no sale de aquí.' : 'No soy modal: puedes usar la página de detrás.')
+      $('#dlgLabTexto').textContent = partes.join(' ')
+    }
+
+    lab.forEach(s => s.addEventListener('change', pintarCodigoLab))
+    pintarCodigoLab()
+
+    $('#labAbrir').addEventListener('click', event => {
+      if (dlgLab.open) return
+      const { opciones, clases, tema } = leerLab()
+      Dialog.getInstance(dlgLab)?.dispose()          // las opciones se leen al crear: recreamos
+      dlgLab.classList.remove(...CLASES_LAB)
+      dlgLab.className = clases
+      if (tema) dlgLab.setAttribute('data-bs-theme', tema)
+      else dlgLab.removeAttribute('data-bs-theme')
+      Dialog.getOrCreateInstance(dlgLab, opciones).show(event.currentTarget)
+    })
+
+    // ---------- 🍳 Receta 1: confirmar borrado ----------
+    const dlgBorrar = $('#dlgBorrar')
+    let filaPendiente = null
+    dlgBorrar.addEventListener('show.bs.dialog', event => {
+      filaPendiente = event.relatedTarget?.closest('li') ?? null
+      $('#nombreBorrar').textContent = event.relatedTarget?.dataset.archivo ?? 'este archivo'
+    })
+    $('#confirmarBorrar').addEventListener('click', async () => {
+      const fila = filaPendiente
+      await Dialog.getOrCreateInstance(dlgBorrar).hide()
+      if (!fila) return
+      const lista = fila.parentElement
+      const siguiente = fila.nextElementSibling
+      fila.remove()
+      notificarConAccion('Archivo borrado', '↺ Deshacer', () => lista.insertBefore(fila, siguiente))
+    })
+
+    // ---------- 🍳 Receta 2: carrito ----------
+    const carrito = []
+    const euros = n => n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })
+    function pintarCarrito () {
+      const lista = $('#listaCarrito')
+      lista.textContent = ''
+      if (!carrito.length) {
+        const vacio = document.createElement('li')
+        vacio.className = 'list-group-item fg-2'
+        vacio.textContent = 'Tu carrito está vacío 🥲'
+        lista.append(vacio)
+      }
+      carrito.forEach((item, i) => {
+        const li = document.createElement('li')
+        li.className = 'list-group-item d-flex align-items-center gap-3'
+        const nombre = document.createElement('span')
+        nombre.className = 'flex-grow-1'
+        nombre.textContent = item.nombre
+        const precio = document.createElement('span')
+        precio.textContent = euros(item.precio)
+        const quitar = document.createElement('button')
+        quitar.type = 'button'
+        quitar.className = 'btn-close'
+        quitar.setAttribute('aria-label', 'Quitar ' + item.nombre)
+        quitar.dataset.quitar = i
+        li.append(nombre, precio, quitar)
+        lista.append(li)
+      })
+      $('#totalCarrito').textContent = euros(carrito.reduce((s, it) => s + it.precio, 0))
+      $('#contadorCarrito').textContent = carrito.length
+    }
+    document.addEventListener('click', event => {
+      const boton = event.target.closest('[data-producto]')
+      if (boton) {
+        carrito.push({ nombre: boton.dataset.producto, precio: Number(boton.dataset.precio) })
+        $('#contadorCarrito').textContent = carrito.length
+        notificar('Añadido', boton.dataset.producto + ' está en tu carrito', 'info', { delay: 2000 })
+      }
+      const quitar = event.target.closest('[data-quitar]')
+      if (quitar) {
+        carrito.splice(Number(quitar.dataset.quitar), 1)
+        pintarCarrito()
+      }
+    })
+    $('#drawerCarrito').addEventListener('show.bs.drawer', pintarCarrito)
+    $('#pagarCarrito').addEventListener('click', () => notificar('Solo es una demo', 'Aquí iría la pasarela de pago 💳', 'warning'))
+
+    // ---------- 🍳 Receta 3: salir ----------
+    $('#confirmarSalir').addEventListener('click', () => notificar('Sesión cerrada', '¡Hasta pronto, Ana! 👋', 'info'))
+
+    // ---------- 🍳 Receta 4: onboarding ----------
+    const dlgTour = $('#dlgTour')
+    const elTour = $('#carruselTour')
+    const botonSiguiente = $('#tourSiguiente')
+    let pasoTour = 0
+    const pintarTour = () => { botonSiguiente.textContent = pasoTour === 2 ? '¡Empezar! 🚀' : 'Siguiente →' }
+    dlgTour.addEventListener('shown.bs.dialog', () => Carousel.getOrCreateInstance(elTour).to(0))
+    elTour.addEventListener('slid.bs.carousel', event => { pasoTour = event.to; pintarTour() })
+    $('#tourAtras').addEventListener('click', () => Carousel.getOrCreateInstance(elTour).prev())
+    botonSiguiente.addEventListener('click', async () => {
+      if (pasoTour < 2) return Carousel.getOrCreateInstance(elTour).next()
+      await Dialog.getOrCreateInstance(dlgTour).hide()
+      notificar('¡Todo listo!', 'Ya puedes crear tu primera nota.')
+    })
+
+    // ---------- 🍳 Receta 5: feedback ----------
+    $('#formFeedback').addEventListener('submit', event => {
+      event.preventDefault()
+      Menu.getOrCreateInstance($('#toggleFeedback')).hide()
+      event.target.reset()
+      notificar('¡Gracias!', 'Tu opinión nos ayuda a mejorar el curso.')
+    })
+  </script>
+</body>
+</html>

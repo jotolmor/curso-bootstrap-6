@@ -1,0 +1,1547 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 4 · Utilidades a fondo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN para ver los ejemplos (no son utilidades):
+       .zona  = contenedor con borde punteado
+       .caja  = cajitas de colores
+       .relleno = el "contenido" dentro de una caja con padding
+       Van dentro de @layer custom para que las utilidades de
+       Bootstrap les ganen (lo explicamos en la sección 3).
+       ========================================================== */
+    @layer custom {
+      .zona {
+        border: 2px dashed light-dark(oklch(75% 0.08 280), oklch(45% 0.1 280));
+        border-radius: .75rem;
+        background: light-dark(oklch(97% 0.015 280), oklch(22% 0.03 280));
+      }
+      .caja {
+        border-radius: .5rem;
+        font-weight: 600;
+        font-size: .9rem;
+        color: #fff;
+        text-align: center;
+        padding: .5rem .9rem;
+      }
+      .caja:nth-child(5n+1) { background: oklch(60% 0.2 260); }
+      .caja:nth-child(5n+2) { background: oklch(62% 0.2 330); }
+      .caja:nth-child(5n+3) { background: oklch(64% 0.17 160); }
+      .caja:nth-child(5n+4) { background: oklch(70% 0.16 70); }
+      .caja:nth-child(5n+5) { background: oklch(60% 0.2 25); }
+      .relleno {
+        background: repeating-linear-gradient(45deg, light-dark(oklch(85% 0.08 260), oklch(40% 0.1 260)) 0 6px, transparent 6px 12px);
+        border-radius: .25rem;
+        padding: .4rem .6rem;
+        font-size: .85rem;
+        font-weight: 600;
+      }
+      .etiqueta-valor { font-family: var(--bs-font-mono, monospace); font-size: .8rem; color: var(--bs-fg-2); margin: 1rem 0 .35rem; }
+      .modelo-svg text { font: 600 13px Inter, sans-serif; }
+      .barra-escala { height: .8rem; border-radius: 2px; }
+    }
+  </style>
+
+  <style data-efecto="etiqueta-oferta">
+    /* Tu componente, dentro de la capa "custom":
+       las utilidades de Bootstrap SIGUEN pudiendo ajustarlo */
+    @layer custom {
+      .etiqueta-oferta {
+        display: inline-flex;
+        align-items: center;
+        gap: .375rem;
+        padding: .25rem .75rem;
+        border-radius: 50rem;
+        font-size: .8rem;
+        font-weight: 700;
+        background: var(--bs-danger-bg);
+        color: var(--bs-danger-contrast);
+      }
+    }
+  </style>
+
+  <style data-efecto="etiqueta-terca">
+    /* ⚠️ El mismo CSS pero SIN capa:
+       ahora gana incluso a las utilidades */
+    .etiqueta-terca {
+      display: inline-flex;
+      padding: .25rem .75rem;
+      border-radius: 50rem;
+      font-size: .8rem;
+      font-weight: 700;
+      background: var(--bs-danger-bg);
+      color: var(--bs-danger-contrast);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 4 · Básico → Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Utilidades a fondo 🧰</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Espaciado, tamaños, bordes, redondeos, posición, visibilidad… Las clases pequeñitas con las que se maqueta el 80 % de una web, explicadas una a una y con un laboratorio para jugar.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. ¿Qué es una utilidad?</a>
+          <a href="#nombres">2. Cómo se lee un nombre</a>
+          <a href="#capas">3. Por qué ganan siempre</a>
+          <a href="#espaciado">4. Margin y padding</a>
+          <a href="#separar">5. gap, space, divide, vr</a>
+          <a href="#tamanos">6. Anchos y altos</a>
+          <a href="#bordes">7. Bordes</a>
+          <a href="#redondeo">8. Esquinas redondeadas</a>
+          <a href="#display">9. Display y responsive</a>
+          <a href="#visibilidad">10. Visibilidad</a>
+          <a href="#posicion">11. Posición y capas (z)</a>
+          <a href="#overflow">12. Overflow y texto cortado</a>
+          <a href="#imagenes">13. Imágenes, vídeo y float</a>
+          <a href="#interaccion">14. Opacidad e interacción</a>
+          <a href="#enlaces">15. Enlaces y subrayados</a>
+          <a href="#otros">16. Otras utilidades</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#abusar">🚦 Cuándo NO abusar</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>En los ejemplos, el <strong>borde punteado</strong> (<code>.zona</code>), las <strong>cajas de colores</strong> (<code>.caja</code>) y el <strong>rayado</strong> (<code>.relleno</code>) son solo decoración para que veas los espacios. <strong>Todo lo que se mueve, crece o cambia lo hacen las clases de Bootstrap</strong> que ves en el código.</p>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. ¿Qué es una utilidad? La filosofía “utility-first”</h2>
+          <p>Imagina que vas a decorar una habitación. Tienes dos opciones:</p>
+          <ul>
+            <li><strong>Comprar muebles a medida</strong> para cada rincón (escribir CSS propio para cada cosa): queda perfecto, pero cada mueble nuevo es un encargo nuevo.</li>
+            <li><strong>Usar piezas de LEGO</strong> estándar (utilidades): cada pieza hace una sola cosa, pero combinándolas construyes casi cualquier cosa, rápido y sin salir de casa.</li>
+          </ul>
+          <p>Una <strong>utilidad</strong> es una clase CSS que hace <strong>una sola cosa</strong> y casi siempre cambia <strong>una sola propiedad</strong>. Por ejemplo, esto es <em>literalmente</em> lo que hay dentro de <code>bootstrap.css</code>:</p>
+<pre class="bloque"><code>.mt-5          { margin-block-start: 1rem; }   /* margen arriba */
+.rounded-circle { border-radius: 50%; }         /* esquinas en círculo */
+.d-none        { display: none; }              /* ocultar */
+.w-100         { width: 100%; }                /* ancho completo */</code></pre>
+          <p>La filosofía <strong>“utility-first”</strong> (primero utilidades) consiste en maquetar <strong>en el propio HTML</strong>, componiendo piezas pequeñas, en vez de inventar un nombre de clase y escribir CSS para cada elemento. Compara:</p>
+          <div class="row g-4">
+            <div class="md:col-6"><div class="card h-100 border-danger"><div class="card-body">
+              <strong class="fg-danger">😩 A la antigua (CSS propio)</strong>
+<pre class="bloque mb-0"><code>&lt;div class="aviso-bonito"&gt;…&lt;/div&gt;
+
+/* en style.css */
+.aviso-bonito {
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: .75rem;
+}</code></pre>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100 border-success"><div class="card-body">
+              <strong class="fg-success">😎 Utility-first</strong>
+<pre class="bloque mb-0"><code>&lt;div class="p-5 mb-7 border rounded-7"&gt;
+  …
+&lt;/div&gt;
+
+/* style.css: ¡nada! */</code></pre>
+            </div></div></div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">¿Por qué es tan cómodo?</h3>
+          <ul>
+            <li><strong>No inventas nombres.</strong> Ponerle nombre a las cosas es de lo más difícil en programación (¿<code>.caja-info</code>? ¿<code>.panel-aviso</code>?).</li>
+            <li><strong>No saltas de archivo.</strong> Ves el aspecto de un elemento leyendo su HTML.</li>
+            <li><strong>Es coherente.</strong> Todos los espacios salen de la misma escala, así que la web “respira” igual en todas partes.</li>
+            <li><strong>No rompes nada.</strong> Cambiar <code>p-5</code> por <code>p-8</code> en un elemento no afecta a ningún otro. Con CSS propio, tocar <code>.aviso-bonito</code> cambia todos los avisos de la web… y a veces cosas que no esperabas.</li>
+            <li><strong>Tu CSS no crece sin control.</strong> Las utilidades ya están escritas; reutilizas siempre las mismas.</li>
+          </ul>
+          <h3 class="fs-xl fw-bold mt-8">¿Y cuándo conviene una clase propia?</h3>
+          <p>Las utilidades no son una religión. Crea tu propia clase cuando:</p>
+          <ul>
+            <li>Repites <strong>la misma ristra de 8–10 clases</strong> en muchos sitios (una “tarjeta de producto” que aparece 40 veces).</li>
+            <li>Necesitas algo que <strong>no existe como utilidad</strong>: un degradado, una animación propia, un <code>:hover</code> complejo, un valor muy concreto (<code>height: 17.5rem</code>).</li>
+            <li>El elemento tiene <strong>estados</strong> (abierto/cerrado, activo…) que se expresan mejor en CSS.</li>
+          </ul>
+          <p>Lo verás con calma en <a href="#abusar">🚦 Cuándo NO abusar</a>. La regla práctica: <strong>empieza con utilidades; cuando algo se repite mucho, conviértelo en componente</strong>.</p>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="nombres">
+          <h2 class="fs-3xl fw-bold">2. Cómo se lee el nombre de una utilidad</h2>
+          <p>Los nombres parecen jeroglíficos (<code>md:pt-5</code>, <code>border-end-0</code>…) pero siguen <strong>siempre el mismo patrón</strong>. Aprende el patrón y podrás <em>adivinar</em> clases sin mirar la documentación:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="d-flex flex-wrap align-items-end gap-2 font-monospace fs-2xl justify-content-center">
+              <div class="text-center"><span class="d-block p-3 rounded-5 bg-subtle-warning">md:</span><span class="d-block fs-xs mt-2 fg-2">prefijo<br>(opcional)</span></div>
+              <div class="text-center"><span class="d-block p-3 rounded-5 bg-subtle-primary">p</span><span class="d-block fs-xs mt-2 fg-2">propiedad<br>(padding)</span></div>
+              <div class="text-center"><span class="d-block p-3 rounded-5 bg-subtle-success">t</span><span class="d-block fs-xs mt-2 fg-2">lado<br>(top)</span></div>
+              <div class="text-center"><span class="d-block p-3 fg-3">-</span><span class="d-block fs-xs mt-2">&nbsp;<br>&nbsp;</span></div>
+              <div class="text-center"><span class="d-block p-3 rounded-5 bg-subtle-danger">5</span><span class="d-block fs-xs mt-2 fg-2">valor<br>(paso 5 = 1rem)</span></div>
+            </div>
+            <p class="text-center mt-5 mb-0">“<strong>Desde tablet (md) en adelante</strong>, <strong>padding</strong> <strong>arriba</strong> de <strong>1rem</strong>”.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">El diccionario de abreviaturas</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Letra</th><th>Significa</th><th>Propiedad CSS real</th></tr></thead>
+              <tbody>
+                <tr><td><code>m</code></td><td>margin (margen, espacio <strong>fuera</strong>)</td><td><code>margin</code></td></tr>
+                <tr><td><code>p</code></td><td>padding (relleno, espacio <strong>dentro</strong>)</td><td><code>padding</code></td></tr>
+                <tr><td><code>t</code></td><td>top (arriba)</td><td><code>*-block-start</code></td></tr>
+                <tr><td><code>b</code></td><td>bottom (abajo)</td><td><code>*-block-end</code></td></tr>
+                <tr><td><code>s</code></td><td>start (inicio: izquierda en español)</td><td><code>*-inline-start</code></td></tr>
+                <tr><td><code>e</code></td><td>end (final: derecha en español)</td><td><code>*-inline-end</code></td></tr>
+                <tr><td><code>x</code></td><td>eje horizontal (izquierda + derecha)</td><td><code>*-inline</code></td></tr>
+                <tr><td><code>y</code></td><td>eje vertical (arriba + abajo)</td><td><code>*-block</code></td></tr>
+                <tr><td>(sin letra)</td><td>los cuatro lados</td><td><code>margin</code> / <code>padding</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Y el mismo patrón se repite en otras familias:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Clase</th><th>Léela así</th></tr></thead>
+              <tbody>
+                <tr><td><code>mx-auto</code></td><td>margen horizontal automático (centra un bloque)</td></tr>
+                <tr><td><code>border-top-0</code></td><td>borde · arriba · ninguno</td></tr>
+                <tr><td><code>rounded-start-pill</code></td><td>redondeo · lado inicio · forma de píldora</td></tr>
+                <tr><td><code>w-50</code></td><td>ancho (width) · 50 %</td></tr>
+                <tr><td><code>position-absolute</code></td><td>posición · absoluta</td></tr>
+                <tr><td><code>lg:d-none</code></td><td>desde pantallas grandes · display · none</td></tr>
+                <tr><td><code>hover:link-100</code></td><td>al pasar el ratón · color de enlace · al 100 %</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning">
+            <p>🧭 <strong>¿Por qué “start/end” y no “left/right”?</strong> Porque Bootstrap usa <strong>propiedades lógicas</strong>. En español o inglés, <em>start</em> es la izquierda; pero en árabe o hebreo (que se escriben de derecha a izquierda) <em>start</em> es la derecha. Así, la misma web funciona en ambos sentidos sin tocar nada. Mira cómo <code>ms-auto</code> (“margen al inicio, automático”) cambia de lado con <code>dir="rtl"</code>:</p>
+          </div>
+          <div class="demo resultado mt-5" data-abierto>
+            <div class="zona d-flex p-2 gap-2">
+              <div class="caja">Logo</div>
+              <div class="caja ms-auto">Menú</div>
+            </div>
+            <div dir="rtl" class="zona d-flex p-2 gap-2 mt-3">
+              <div class="caja">Logo</div>
+              <div class="caja ms-auto">Menú</div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <strong>Prefijos:</strong> en v6 los breakpoints van <strong>delante</strong> y con dos puntos (<code>md:p-8</code>). En v5 iban en medio (<code>p-md-8</code>): si copias código antiguo de internet, no funcionará. Los únicos prefijos de estado que existen son <code>hover:</code> (solo para <code>link-*</code> y <code>underline-*</code>, lo verás en la sección 15).</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="capas">
+          <h2 class="fs-3xl fw-bold">3. Por qué las utilidades ganan siempre (las capas)</h2>
+          <p>Un problema clásico de CSS: le pones una clase a un botón y… no hace caso, porque otra regla “más fuerte” (más específica) la pisa. Bootstrap 6 lo resuelve con <strong>capas en cascada</strong> (<code>@layer</code>). La primera línea de su CSS declara el orden:</p>
+<pre class="bloque"><code>@layer colors, config, root, reboot, layout, content, forms, components, custom, helpers, utilities;</code></pre>
+          <p>La regla de oro de las capas es sencilla: <strong>gana la capa que va más tarde en la lista</strong>, da igual lo específico que sea el selector de la capa anterior. Y la última es… <code>utilities</code>.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="badge badge-subtle theme-secondary">colors</span><span class="fg-3">→</span>
+              <span class="badge badge-subtle theme-secondary">config</span><span class="fg-3">→</span>
+              <span class="badge badge-subtle theme-secondary">root</span><span class="fg-3">→</span>
+              <span class="badge badge-subtle theme-secondary">reboot</span><span class="fg-3">→</span>
+              <span class="badge badge-subtle theme-secondary">layout</span><span class="fg-3">→</span>
+              <span class="badge badge-subtle theme-secondary">content</span><span class="fg-3">→</span>
+              <span class="badge badge-subtle theme-secondary">forms</span><span class="fg-3">→</span>
+              <span class="badge badge-subtle theme-primary">components</span><span class="fg-3">→</span>
+              <span class="badge badge-subtle theme-accent">custom (tú)</span><span class="fg-3">→</span>
+              <span class="badge badge-subtle theme-info">helpers</span><span class="fg-3">→</span>
+              <span class="badge theme-success">utilities 🏆</span><span class="fg-3">→</span>
+              <span class="badge theme-danger">CSS sin capa ⚠️</span>
+            </div>
+            <p class="fs-sm fg-2 mt-4 mb-0">De izquierda a derecha, cada capa gana a todas las anteriores. El CSS que escribes <strong>sin</strong> <code>@layer</code> va “fuera de la lista” y gana a todo.</p>
+          </div>
+          <p class="mt-5">Consecuencia práctica: <strong>una utilidad siempre puede ajustar un componente</strong>. Un botón trae su propio redondeo y su propio relleno, pero <code>rounded-pill</code> y <code>px-8</code> mandan sobre ellos:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+              <button class="btn-solid theme-primary">Botón normal</button>
+              <button class="btn-solid theme-primary rounded-pill px-8">Con rounded-pill px-8</button>
+              <button class="btn-solid theme-primary rounded-0 shadow-lg">Con rounded-0 shadow-lg</button>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Helpers y utilities: primas hermanas</h3>
+          <p>Justo antes de <code>utilities</code> está la capa <code>helpers</code>. La diferencia:</p>
+          <ul>
+            <li><strong>Utilities</strong>: una propiedad, una clase (<code>p-5</code>, <code>d-none</code>, <code>z-1</code>…). Casi todas tienen escala y muchas tienen versión responsive.</li>
+            <li><strong>Helpers</strong>: pequeños “atajos” de <strong>varias propiedades</strong> juntas: <code>fixed-top</code>, <code>sticky-top</code>, <code>hstack</code>/<code>vstack</code>, <code>visually-hidden</code>, <code>stretched-link</code>, <code>text-truncate</code>, <code>vr</code>, <code>hover-lift</code>, <code>icon-link</code>, <code>focus-ring</code>. Como van antes, una utilidad puede corregir a un helper.</li>
+          </ul>
+
+          <div class="nota theme-danger mt-5">
+            <p>🧠 <strong>La trampa nº 1:</strong> si en tu <code>style.css</code> escribes <code>.tarjeta { padding: 2rem; }</code> <strong>sin capa</strong>, ese CSS gana a <code>p-0</code>, y pensarás que Bootstrap está roto. Solución: mete tu CSS en <code>@layer custom { … }</code>. Así tu componente queda por encima de los de Bootstrap, pero <strong>las utilidades pueden seguir ajustándolo</strong>. Lo practicarás en <a href="#abusar">🚦 Cuándo NO abusar</a>.</p>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Las utilidades de Bootstrap 6 <strong>no usan <code>!important</code></strong> (la única excepción es <code>visually-hidden</code>, que tiene que ser a prueba de bombas). Ya no lo necesitan: la capa hace el trabajo. Y los estilos en línea (<code>style="…"</code>) siguen ganando a todo, como siempre.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="espaciado">
+          <h2 class="fs-3xl fw-bold">4. Espaciado: margin y padding</h2>
+          <p>Toda caja de una web se compone de cuatro capas, como una fruta: el <strong>contenido</strong> (la pulpa), el <strong>padding</strong> (la piel por dentro), el <strong>borde</strong> (la cáscara) y el <strong>margin</strong> (el aire que la separa de las demás frutas). Es el famoso <strong>modelo de caja</strong>:</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="modelo-svg w-100" viewBox="0 0 640 330" role="img" aria-label="Modelo de caja: margin por fuera, luego border, luego padding y el contenido en el centro">
+              <rect x="20" y="20" width="600" height="290" rx="10" fill="oklch(78% 0.13 70 / .25)" stroke="oklch(70% 0.16 70)" stroke-width="2" stroke-dasharray="7 6"/>
+              <text x="36" y="44" fill="oklch(60% 0.16 70)">MARGIN · m-*  (espacio por FUERA, transparente)</text>
+              <rect x="80" y="65" width="480" height="200" rx="8" fill="none" stroke="currentColor" stroke-width="8"/>
+              <text x="96" y="58" fill="currentColor">BORDER · border</text>
+              <rect x="84" y="69" width="472" height="192" rx="5" fill="oklch(64% 0.17 160 / .25)"/>
+              <text x="100" y="94" fill="oklch(52% 0.17 160)">PADDING · p-*  (espacio por DENTRO, coge el fondo)</text>
+              <rect x="160" y="115" width="320" height="105" rx="6" fill="oklch(60% 0.2 260)"/>
+              <text x="320" y="173" text-anchor="middle" fill="#fff">CONTENIDO</text>
+              <text x="320" y="292" text-anchor="middle" fill="currentColor" opacity=".7">El fondo (bg-*) pinta contenido + padding, nunca el margin</text>
+            </svg>
+          </div>
+          <ul class="mt-5">
+            <li><strong>padding</strong> (<code>p-*</code>) separa el contenido de su propio borde. Se ve “de color” porque el fondo lo cubre.</li>
+            <li><strong>margin</strong> (<code>m-*</code>) separa la caja de sus vecinas. Siempre es transparente.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">p-5 → 1rem de relleno: el fondo se extiende alrededor del contenido</p>
+            <div class="zona">
+              <div class="p-5 bg-subtle-primary border border-primary rounded-5"><div class="relleno">contenido</div></div>
+            </div>
+            <p class="etiqueta-valor">m-5 → 1rem de margen: la caja se separa del borde punteado (su padre)</p>
+            <div class="zona">
+              <div class="m-5 bg-subtle-primary border border-primary rounded-5"><div class="relleno">contenido</div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Los lados</h3>
+          <p>Combina <code>m</code>/<code>p</code> con un lado (<code>t</code>, <code>b</code>, <code>s</code>, <code>e</code>, <code>x</code>, <code>y</code>):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-2 md:row-cols-3 g-4">
+              <div class="col"><p class="etiqueta-valor">pt-8</p><div class="pt-8 bg-subtle-success rounded-5"><div class="relleno">contenido</div></div></div>
+              <div class="col"><p class="etiqueta-valor">pb-8</p><div class="pb-8 bg-subtle-success rounded-5"><div class="relleno">contenido</div></div></div>
+              <div class="col"><p class="etiqueta-valor">ps-8</p><div class="ps-8 bg-subtle-success rounded-5"><div class="relleno">contenido</div></div></div>
+              <div class="col"><p class="etiqueta-valor">pe-8</p><div class="pe-8 bg-subtle-success rounded-5"><div class="relleno">contenido</div></div></div>
+              <div class="col"><p class="etiqueta-valor">px-8</p><div class="px-8 bg-subtle-success rounded-5"><div class="relleno">contenido</div></div></div>
+              <div class="col"><p class="etiqueta-valor">py-8</p><div class="py-8 bg-subtle-success rounded-5"><div class="relleno">contenido</div></div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">La escala: del 0 al 12</h3>
+          <p>Los números <strong>no son píxeles</strong>: son <strong>pasos</strong> de una escala. Esta es la tabla real sacada de <code>bootstrap.css</code> (sirve igual para <code>m-*</code>, <code>p-*</code>, <code>gap-*</code> y <code>space-*</code>). La barra está dibujada con el propio <code>ps-*</code>:</p>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead><tr><th>Paso</th><th>Valor</th><th>≈ px</th><th>Tamaño real</th></tr></thead>
+              <tbody>
+                <tr><td><code>0</code></td><td>0</td><td>0</td><td><span class="d-inline-block ps-0 bg-primary barra-escala"></span></td></tr>
+                <tr><td><code>1</code></td><td>0.25rem</td><td>4</td><td><span class="d-inline-block ps-1 bg-primary barra-escala"></span></td></tr>
+                <tr><td><code>2</code></td><td>0.375rem</td><td>6</td><td><span class="d-inline-block ps-2 bg-primary barra-escala"></span></td></tr>
+                <tr><td><code>3</code></td><td>0.5rem</td><td>8</td><td><span class="d-inline-block ps-3 bg-primary barra-escala"></span></td></tr>
+                <tr><td><code>4</code></td><td>0.75rem</td><td>12</td><td><span class="d-inline-block ps-4 bg-primary barra-escala"></span></td></tr>
+                <tr class="bg-subtle-primary"><td><code>5</code></td><td><strong>1rem</strong></td><td>16</td><td><span class="d-inline-block ps-5 bg-primary barra-escala"></span> ← el “paso estándar”</td></tr>
+                <tr><td><code>6</code></td><td>1.25rem</td><td>20</td><td><span class="d-inline-block ps-6 bg-primary barra-escala"></span></td></tr>
+                <tr><td><code>7</code></td><td>1.5rem</td><td>24</td><td><span class="d-inline-block ps-7 bg-primary barra-escala"></span></td></tr>
+                <tr><td><code>8</code></td><td>1.75rem</td><td>28</td><td><span class="d-inline-block ps-8 bg-primary barra-escala"></span></td></tr>
+                <tr><td><code>9</code></td><td>2rem</td><td>32</td><td><span class="d-inline-block ps-9 bg-primary barra-escala"></span></td></tr>
+                <tr><td><code>10</code></td><td>2.25rem</td><td>36</td><td><span class="d-inline-block ps-10 bg-primary barra-escala"></span></td></tr>
+                <tr><td><code>11</code></td><td>2.5rem</td><td>40</td><td><span class="d-inline-block ps-11 bg-primary barra-escala"></span></td></tr>
+                <tr><td><code>12</code></td><td>3rem</td><td>48</td><td><span class="d-inline-block ps-12 bg-primary barra-escala"></span></td></tr>
+                <tr><td><code>auto</code></td><td>auto</td><td>—</td><td>Solo en márgenes: “cómete todo el espacio libre”</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Si vienes de Bootstrap 5, ojo:</strong> allí la escala iba de 0 a 5 y <code>p-3</code> era 1rem. En v6 la escala es más fina (0–12) y <strong>1rem es <code>p-5</code></strong>. Copiar clases de un tutorial de v5 te dará espacios más pequeños de lo esperado.</p>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <strong>¿Por qué rem?</strong> 1rem = el tamaño de letra del documento (16px por defecto). Si alguien sube la letra del navegador porque ve mal, tus espacios crecen en proporción y el diseño no se descompone. Con píxeles fijos, eso no pasaría.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>mx-auto</code>: centrar un bloque</h3>
+          <p>Un margen <code>auto</code> reparte el espacio libre. Con <code>mx-auto</code> (izquierda y derecha automáticos) un bloque se centra… <strong>siempre que tenga un ancho menor que su padre</strong>. Sin ancho, un bloque ocupa el 100 % y no hay nada que repartir:</p>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">mx-auto sin ancho → no se nota nada (ocupa todo)</p>
+            <div class="zona p-2"><div class="caja mx-auto">mx-auto</div></div>
+            <p class="etiqueta-valor">w-50 mx-auto → centrado</p>
+            <div class="zona p-2"><div class="caja w-50 mx-auto">w-50 mx-auto</div></div>
+          </div>
+          <p class="mt-5">También existen <code>m-auto</code>, <code>mt-auto</code>, <code>mb-auto</code>, <code>ms-auto</code>, <code>me-auto</code> y <code>my-auto</code>. Dentro de un flex son mágicos (empujan elementos): lo viste en la lección de Flexbox.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Márgenes negativos (solo cuatro)</h3>
+          <p>A diferencia de v5, v6 <strong>no tiene</strong> una escala completa de márgenes negativos (<code>mt-n3</code> y compañía no existen). Solo hay cuatro, horizontales y pequeños, pensados para “montar” un elemento sobre otro unos píxeles: <code>ms--1</code> (−0.25rem), <code>ms--2</code> (−0.5rem), <code>me--1</code> y <code>me--2</code>. Fíjate en el <strong>doble guion</strong>: el segundo es el signo menos.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex">
+              <span class="d-inline-block p-5 rounded-circle bg-primary border border-3 border-bg"></span>
+              <span class="d-inline-block p-5 rounded-circle bg-accent border border-3 border-bg ms--2"></span>
+              <span class="d-inline-block p-5 rounded-circle bg-success border border-3 border-bg ms--2"></span>
+              <span class="d-inline-block p-5 rounded-circle bg-warning border border-3 border-bg ms--2"></span>
+            </div>
+          </div>
+          <p class="mt-5">Para solapes más grandes, usa posición (sección 11) o el componente <code>avatar-stack</code>.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Espaciado responsive</h3>
+          <p>Todas las clases de margen y padding aceptan prefijo. Patrón típico: <strong>poco aire en móvil, mucho en escritorio</strong>. Cambia el ancho de la ventana:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="p-3 md:p-8 lg:p-12 bg-subtle-accent rounded-7">
+              <div class="relleno">p-3 en móvil · md:p-8 en tablet · lg:p-12 en escritorio</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="separar">
+          <h2 class="fs-3xl fw-bold">5. Separar hijos: <code>gap</code>, <code>space-*</code>, <code>divide-*</code> y <code>vr</code></h2>
+          <p>Muchas veces no quieres espaciar <em>un</em> elemento, sino <strong>separar a todos los hijos de un contenedor</strong>. Poner <code>mb-4</code> a cada hijo funciona, pero es pesado y al último le sobra. Bootstrap tiene cuatro herramientas que se ponen <strong>en el padre</strong>:</p>
+
+          <h3 class="fs-xl fw-bold mt-6"><code>gap</code>, <code>row-gap</code> y <code>column-gap</code></h3>
+          <p>Hueco <strong>entre</strong> hijos (nunca en los bordes), con la misma escala 0–12. <strong>Solo funciona si el padre es flex o grid</strong> (<code>d-flex</code>, <code>d-grid</code>, <code>row</code>, <code>vstack</code>…). <code>row-gap-*</code> separa filas y <code>column-gap-*</code> columnas, por separado:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="zona p-2 d-flex flex-wrap row-gap-1 column-gap-8">
+              <div class="caja">row-gap-1</div><div class="caja">column-gap-8</div><div class="caja">Etiqueta</div><div class="caja">Otra</div><div class="caja">Más</div><div class="caja">Y más</div><div class="caja">Última</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>space-x-*</code> y <code>space-y-*</code>: el “gap” sin flex</h3>
+          <p>He investigado qué hace exactamente esta familia. Su CSS real es:</p>
+<pre class="bloque"><code>:where(.space-y-4 &gt; :not(:last-child)) { margin-block-end: 0.75rem; }
+:where(.space-x-4 &gt; :not(:last-child)) { margin-inline-end: 0.75rem; }</code></pre>
+          <p>Traducido: <strong>a cada hijo, menos al último, le pone un margen abajo</strong> (<code>space-y</code>) <strong>o a la derecha</strong> (<code>space-x</code>). Sirve para separar párrafos, elementos de una lista o bloques normales <strong>sin convertir el padre en flex</strong>. Escala 0–12, con versión responsive (<code>md:space-y-8</code>).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="space-y-5">
+              <p class="p-3 bg-2 rounded-5">Párrafo uno: tiene 1rem de margen debajo.</p>
+              <p class="p-3 bg-2 rounded-5">Párrafo dos: también.</p>
+              <p class="p-3 bg-2 rounded-5">Párrafo tres: el último no lleva margen.</p>
+            </div>
+            <p class="etiqueta-valor">space-x-3 con elementos en línea</p>
+            <div class="space-x-3">
+              <span class="badge theme-primary">HTML</span><span class="badge theme-accent">CSS</span><span class="badge theme-success">Bootstrap</span>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>🔍 <strong>Detalle fino:</strong> el <code>:where()</code> hace que la regla tenga <strong>especificidad cero</strong>. Así, si un hijo concreto lleva su propio <code>mb-0</code> o <code>mb-9</code>, gana el del hijo. Las excepciones son fáciles.</p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>¿gap o space?</strong> Si el padre ya es flex o grid, usa <code>gap</code>: es más robusto (funciona aunque los hijos salten de línea o cambies el orden). <code>space-*</code> es para flujo normal. Y no los mezcles: en un flex, <code>space-x</code> + <code>gap</code> suman los dos espacios.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>divide-x</code> y <code>divide-y</code>: líneas entre hijos</h3>
+          <p>Igual que <code>space-*</code>, pero en vez de margen ponen un <strong>borde</strong> a cada hijo <strong>menos al primero</strong>: <code>divide-y</code> traza líneas horizontales entre filas, <code>divide-x</code> líneas verticales entre columnas. <code>divide-y-0</code> / <code>divide-x-0</code> las quitan (útil en responsive).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="divide-y border rounded-7">
+              <div class="p-4">📥 Bandeja de entrada</div>
+              <div class="p-4">⭐ Destacados</div>
+              <div class="p-4">🗑️ Papelera</div>
+            </div>
+            <p class="etiqueta-valor">d-flex divide-x → estadísticas separadas</p>
+            <div class="d-flex divide-x text-center border rounded-7 py-4">
+              <div class="flex-fill px-4"><strong class="d-block fs-xl">128</strong><span class="fs-xs fg-3">Posts</span></div>
+              <div class="flex-fill px-4"><strong class="d-block fs-xl">4,2k</strong><span class="fs-xs fg-3">Seguidores</span></div>
+              <div class="flex-fill px-4"><strong class="d-block fs-xl">310</strong><span class="fs-xs fg-3">Siguiendo</span></div>
+            </div>
+          </div>
+          <p class="mt-5">Las líneas usan el color de borde por defecto (<code>--bs-border-color</code>). Para cambiarlo en todas a la vez, redefine esa variable en el padre: <code>style="--bs-border-color: var(--bs-primary-border)"</code>.</p>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>vr</code>: la línea vertical suelta</h3>
+          <p><code>vr</code> (<em>vertical rule</em>) es un helper que dibuja un separador vertical de 1px que se estira a la altura de su fila. Es el hermano vertical de <code>&lt;hr&gt;</code>. Brilla dentro de <code>hstack</code> o <code>d-flex</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="hstack gap-4 align-items-center">
+              <span>Inicio</span>
+              <div class="vr"></div>
+              <span>Blog</span>
+              <div class="vr"></div>
+              <span>Contacto</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="tamanos">
+          <h2 class="fs-3xl fw-bold">6. Anchos y altos: <code>w-*</code>, <code>h-*</code>, <code>min-*</code>, <code>max-*</code></h2>
+          <p>Por defecto, un bloque ocupa todo el ancho de su padre y tan alto como su contenido. Las utilidades de tamaño cambian eso. La escala real es esta (¡atención, que tiene trampa!):</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Clases</th><th>Valor</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>w-1</code> … <code>w-12</code></td><td><strong>1rem … 12rem</strong> (el número son rem)</td><td>Anchos fijos pequeños: iconos, avatares, columnas laterales</td></tr>
+                <tr><td><code>w-25</code>, <code>w-50</code>, <code>w-75</code>, <code>w-100</code></td><td>25 %, 50 %, 75 %, 100 % del padre</td><td>Anchos relativos</td></tr>
+                <tr><td><code>w-auto</code></td><td>auto</td><td>Volver al comportamiento normal</td></tr>
+                <tr><td><code>w-min</code> / <code>w-max</code> / <code>w-fit</code></td><td>min-content / max-content / fit-content</td><td>Ajustarse al contenido</td></tr>
+                <tr><td><code>h-25</code>, <code>h-50</code>, <code>h-75</code>, <code>h-100</code></td><td>% de la altura del padre</td><td>Solo funciona si el padre tiene altura definida</td></tr>
+                <tr><td><code>h-auto</code>, <code>h-min</code>, <code>h-max</code>, <code>h-fit</code></td><td>igual que los de ancho</td><td></td></tr>
+                <tr><td><code>max-w-100</code> / <code>max-h-100</code></td><td>máximo 100 %</td><td>Que una imagen no se salga</td></tr>
+                <tr><td><code>min-w-0</code> / <code>min-h-0</code></td><td>mínimo 0</td><td>Dejar que un hijo flex encoja (truco en la sección 12)</td></tr>
+                <tr><td><code>min-w-100</code> / <code>min-h-100</code></td><td>mínimo 100 %</td><td>Al menos tan grande como el padre</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-danger">
+            <p>🧠 <strong>La trampa:</strong> <code>w-5</code> mide <strong>5rem</strong>, pero <code>p-5</code> mide <strong>1rem</strong>. ¡Son escalas distintas! En los anchos el número son rem “tal cual”; en el espaciado es un paso de la escala. Y otra: <strong>no existen <code>h-1</code>…<code>h-12</code></strong>. Para un alto fijo en rem, usa <code>style</code> o tu propia clase (o, mejor aún, <code>ratio-*</code>, sección 13).</p>
+          </div>
+          <div class="demo resultado mt-5" data-abierto>
+            <div class="zona p-2 vstack gap-2">
+              <div class="caja w-4">w-4</div>
+              <div class="caja w-12">w-12 (12rem)</div>
+              <div class="caja w-25">w-25</div>
+              <div class="caja w-50">w-50</div>
+              <div class="caja w-75">w-75</div>
+              <div class="caja w-100">w-100</div>
+              <div class="caja w-fit">w-fit (lo que mida el texto)</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Alturas en porcentaje: necesitan un padre con altura</h3>
+          <p><code>h-50</code> significa “la mitad de la altura de mi padre”. Si el padre mide “lo que mida su contenido”, el navegador no puede calcularlo y lo ignora. Aquí el padre tiene una altura fija (10rem, con <code>style</code>):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="zona p-2 d-flex gap-2 align-items-end" style="height: 10rem">
+              <div class="caja h-25 w-25">h-25</div>
+              <div class="caja h-50 w-25">h-50</div>
+              <div class="caja h-75 w-25">h-75</div>
+              <div class="caja h-100 w-25">h-100</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Tamaños de pantalla: <code>vw</code>, <code>vh</code>, <code>dvw</code>, <code>dvh</code></h3>
+          <p>Estas no miden respecto al padre sino respecto a la <strong>ventana</strong> (el <em>viewport</em>):</p>
+          <ul>
+            <li><code>vw-100</code> (ancho = 100 % de la ventana), <code>min-vw-100</code>.</li>
+            <li><code>vh-100</code> (alto = 100 % de la ventana), <code>min-vh-100</code>: ideal para una portada que llena la pantalla.</li>
+            <li><code>dvw-100</code>, <code>min-dvw-100</code>, <code>dvh-100</code>, <code>min-dvh-100</code>: versiones <strong>dinámicas</strong>.</li>
+          </ul>
+          <div class="nota theme-warning">
+            <p>📱 <strong>¿Por qué existe <code>dvh</code>?</strong> En el móvil, la barra de direcciones aparece y desaparece al hacer scroll. <code>100vh</code> mide la pantalla <em>sin</em> la barra, así que una portada <code>vh-100</code> queda cortada por abajo. <code>100dvh</code> (<em>dynamic</em>) se ajusta en cada momento al espacio realmente visible. <strong>Para pantallas completas en móvil, prefiere <code>min-dvh-100</code>.</strong></p>
+          </div>
+<pre class="bloque"><code>&lt;!-- Portada que llena la pantalla, también en móvil --&gt;
+&lt;section class="min-dvh-100 d-flex align-items-center justify-content-center"&gt;
+  &lt;h1&gt;¡Hola!&lt;/h1&gt;
+&lt;/section&gt;</code></pre>
+          <div class="nota">
+            <p>💡 Las utilidades de tamaño <strong>no tienen versión responsive</strong> (no existe <code>md:w-50</code>). Para anchos que cambian según la pantalla, usa el grid (<code>col-12 md:col-6</code>).</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="bordes">
+          <h2 class="fs-3xl fw-bold">7. Bordes</h2>
+          <p>Un borde tiene tres ingredientes: <strong>dónde</strong> (qué lados), <strong>cuánto</strong> (grosor) y <strong>de qué color</strong>. Bootstrap los separa en clases distintas que se combinan.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">Dónde: añadir y quitar lados</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-2 md:row-cols-4 g-4 text-center">
+              <div class="col"><div class="border p-4 rounded-3">border</div></div>
+              <div class="col"><div class="border-top p-4">border-top</div></div>
+              <div class="col"><div class="border-end p-4">border-end</div></div>
+              <div class="col"><div class="border-bottom p-4">border-bottom</div></div>
+              <div class="col"><div class="border-start p-4">border-start</div></div>
+              <div class="col"><div class="border-x p-4">border-x</div></div>
+              <div class="col"><div class="border-y p-4">border-y</div></div>
+              <div class="col"><div class="border border-top-0 p-4">border border-top-0</div></div>
+            </div>
+          </div>
+          <p class="mt-5">Para <strong>quitar</strong>: <code>border-0</code> (todos), <code>border-top-0</code>, <code>border-end-0</code>, <code>border-bottom-0</code>, <code>border-start-0</code>, <code>border-x-0</code>, <code>border-y-0</code>. Muy útil para quitarle el borde a un componente que lo trae (una tarjeta “plana”: <code>card border-0</code>).</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Cuánto: grosor</h3>
+          <p><code>border-1</code> a <code>border-5</code> son 1px a 5px. <code>border-keyline</code> es una línea “de pelo” de <strong>0.5px</strong> (en pantallas de alta densidad se ve finísima, perfecta para separadores elegantes).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-4">
+              <div class="border border-keyline p-4 rounded-3">keyline</div>
+              <div class="border border-1 p-4 rounded-3">border-1</div>
+              <div class="border border-2 p-4 rounded-3">border-2</div>
+              <div class="border border-3 p-4 rounded-3">border-3</div>
+              <div class="border border-4 p-4 rounded-3">border-4</div>
+              <div class="border border-5 p-4 rounded-3">border-5</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">De qué color</h3>
+          <p>Los colores de tema (<code>border-primary</code>, <code>border-accent</code>, <code>border-success</code>, <code>border-danger</code>, <code>border-warning</code>, <code>border-info</code>, <code>border-secondary</code>, <code>border-inverse</code>), sus versiones suaves (<code>border-subtle-primary</code>…) y unos neutros muy prácticos:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-2 md:row-cols-4 g-3 text-center fs-sm">
+              <div class="col"><div class="border border-2 border-primary p-3 rounded-5">border-primary</div></div>
+              <div class="col"><div class="border border-2 border-subtle-primary p-3 rounded-5">border-subtle-primary</div></div>
+              <div class="col"><div class="border border-2 border-danger p-3 rounded-5">border-danger</div></div>
+              <div class="col"><div class="border border-2 border-success p-3 rounded-5">border-success</div></div>
+              <div class="col"><div class="border border-2 border-subtle p-3 rounded-5">border-subtle</div></div>
+              <div class="col"><div class="border border-2 border-muted p-3 rounded-5">border-muted</div></div>
+              <div class="col"><div class="border border-2 p-3 rounded-5">(por defecto)</div></div>
+              <div class="col"><div class="border border-2 border-emphasized p-3 rounded-5">border-emphasized</div></div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><code>border-subtle</code>: gris muy suave, casi un susurro. Para separar zonas sin “dibujar cajas”.</li>
+            <li><code>border-muted</code> y <code>border-body</code>: grises intermedios.</li>
+            <li><code>border-emphasized</code>: gris marcado, para cuando el borde tiene que verse sí o sí.</li>
+            <li><code>border-bg</code>: <strong>del color del fondo de la página</strong>. Parece inútil… hasta que pones un avatar encima de otro y quieres un “aro” que los separe (lo usamos en las recetas).</li>
+            <li><code>border-white</code>, <code>border-black</code>: fijos, no cambian con el modo oscuro.</li>
+            <li><code>border-opacity-10</code> … <code>border-opacity-100</code>: transparencia del color de borde. <strong>Necesita una clase de color</strong> al lado (<code>border-primary border-opacity-30</code>).</li>
+          </ul>
+          <div class="nota theme-danger">
+            <p>🧠 <strong>Error típico:</strong> poner solo <code>border-primary</code> y no ver nada. Las clases de color y grosor <strong>solo cambian un borde que ya existe</strong>; el borde lo crea <code>border</code> (o <code>border-top</code>, etc.). Receta completa: <code>border border-2 border-primary</code>.</p>
+          </div>
+          <p class="mt-5">Los colores en profundidad (temas, <code>-subtle</code>, modo oscuro) están en la <a href="leccion-03-colores-y-temas.html">lección de colores y temas</a>.</p>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="redondeo">
+          <h2 class="fs-3xl fw-bold">8. Esquinas redondeadas: la gran familia <code>rounded-*</code></h2>
+          <p>Es de las familias más grandes de Bootstrap 6 (¡más de 80 clases!), pero se entiende en tres pasos.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">Paso 1: la escala (todas las esquinas)</h3>
+          <p>Valores reales del CSS:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-3 sm:row-cols-4 md:row-cols-6 g-3 text-center fs-xs">
+              <div class="col"><div class="rounded-0 bg-primary p-7"></div>rounded-0<br>0</div>
+              <div class="col"><div class="rounded-1 bg-primary p-7"></div>rounded-1<br>.125rem</div>
+              <div class="col"><div class="rounded-2 bg-primary p-7"></div>rounded-2<br>.1875rem</div>
+              <div class="col"><div class="rounded-3 bg-primary p-7"></div>rounded-3<br>.25rem</div>
+              <div class="col"><div class="rounded-4 bg-primary p-7"></div>rounded-4<br>.375rem</div>
+              <div class="col"><div class="rounded-5 bg-primary p-7"></div>rounded-5<br>.5rem</div>
+              <div class="col"><div class="rounded bg-primary p-7"></div>rounded<br>= rounded-5</div>
+              <div class="col"><div class="rounded-6 bg-primary p-7"></div>rounded-6<br>.625rem</div>
+              <div class="col"><div class="rounded-7 bg-primary p-7"></div>rounded-7<br>.75rem</div>
+              <div class="col"><div class="rounded-8 bg-primary p-7"></div>rounded-8<br>.875rem</div>
+              <div class="col"><div class="rounded-9 bg-primary p-7"></div>rounded-9<br>1rem</div>
+              <div class="col"><div class="rounded-pill bg-primary p-7"></div>rounded-pill<br>50rem</div>
+              <div class="col"><div class="rounded-circle bg-primary p-7"></div>rounded-circle<br>50%</div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><code>rounded-pill</code>: radio enorme (50rem). En algo alargado da forma de <strong>píldora</strong> (botones, etiquetas).</li>
+            <li><code>rounded-circle</code>: 50 %. En algo <strong>cuadrado</strong> da un círculo perfecto (avatares); en un rectángulo, un óvalo.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">Paso 2: los lados</h3>
+          <p>Cada “lado” redondea <strong>sus dos esquinas</strong>: <code>rounded-top-*</code> (las dos de arriba), <code>rounded-end-*</code>, <code>rounded-bottom-*</code> y <code>rounded-start-*</code>. Aceptan la misma escala (<code>0</code>–<code>9</code>, <code>circle</code>, <code>pill</code>):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-2 md:row-cols-4 g-3 text-center fs-xs">
+              <div class="col"><div class="rounded-top-9 bg-accent p-8"></div>rounded-top-9</div>
+              <div class="col"><div class="rounded-end-9 bg-accent p-8"></div>rounded-end-9</div>
+              <div class="col"><div class="rounded-bottom-9 bg-accent p-8"></div>rounded-bottom-9</div>
+              <div class="col"><div class="rounded-start-9 bg-accent p-8"></div>rounded-start-9</div>
+            </div>
+          </div>
+          <p class="mt-5">Truco: para “todas menos un lado”, combina: <code>rounded-9 rounded-bottom-0</code> → arriba redondeado, abajo recto. Ideal para una pestaña o la imagen de cabecera de una tarjeta. Y en los grupos de botones: <code>rounded-end-0</code> en el primero, <code>rounded-start-0</code> en el último.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Paso 3: <code>rounded-size-*</code> (solo el tamaño)</h3>
+          <p>Los lados sin número (<code>rounded-top</code>, <code>rounded-end</code>…) usan un radio guardado en la variable <code>--bs-rounded-size</code> (por defecto 0.5rem). Las clases <code>rounded-size-0</code> … <code>rounded-size-9</code>, <code>rounded-size-circle</code> y <code>rounded-size-pill</code> <strong>solo cambian esa variable</strong>, sin redondear nada por sí mismas. Se usan juntas:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3 text-center fs-xs">
+              <div><div class="rounded-start bg-success p-8"></div>rounded-start</div>
+              <div><div class="rounded-start rounded-size-9 bg-success p-8"></div>rounded-start rounded-size-9</div>
+              <div><div class="rounded-start rounded-size-pill bg-success p-8"></div>rounded-start rounded-size-pill</div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 En la práctica, <code>rounded-start-9</code> y <code>rounded-start rounded-size-9</code> dan lo mismo. La segunda forma es útil cuando quieres que <em>varios</em> lados compartan un tamaño que cambias en un solo sitio.</p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>El contenido se sale de las esquinas:</strong> si una caja redondeada contiene una imagen en su borde, la imagen tapa la curva. Solución: <code>overflow-hidden</code> en la caja (lo verás en la tarjeta de perfil de las recetas).</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="display">
+          <h2 class="fs-3xl fw-bold">9. Display (<code>d-*</code>) y responsive</h2>
+          <p>La propiedad <code>display</code> decide <strong>cómo se comporta una caja</strong>: si ocupa toda la fila, si va en línea con el texto, si organiza a sus hijos… o si directamente no existe. Valores disponibles:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Clase</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>d-none</code></td><td>Lo hace desaparecer por completo (no ocupa espacio ni lo leen los lectores de pantalla)</td></tr>
+                <tr><td><code>d-block</code></td><td>Bloque: ocupa toda la fila, admite ancho y alto</td></tr>
+                <tr><td><code>d-inline</code></td><td>En línea con el texto, ignora ancho/alto</td></tr>
+                <tr><td><code>d-inline-block</code></td><td>En línea, pero admite ancho, alto y padding vertical</td></tr>
+                <tr><td><code>d-flex</code> / <code>d-inline-flex</code></td><td>Flexbox (ver lección de Flexbox)</td></tr>
+                <tr><td><code>d-grid</code> / <code>d-inline-grid</code></td><td>CSS Grid (ver lección de Grid)</td></tr>
+                <tr><td><code>d-table</code>, <code>d-table-row</code>, <code>d-table-cell</code></td><td>Comportarse como una tabla (rara vez se usa hoy)</td></tr>
+                <tr><td><code>d-flow-root</code></td><td>Crea un “contexto” que <strong>contiene los floats</strong> de dentro (el sustituto moderno del clearfix, sección 13)</td></tr>
+                <tr><td><code>d-contents</code></td><td>La caja “desaparece” pero sus hijos se quedan, como si fueran hijos del abuelo</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Mostrar y ocultar según la pantalla</h3>
+          <p>Todas las <code>d-*</code> aceptan prefijo de breakpoint. Recuerda que Bootstrap es <strong>mobile first</strong>: la clase sin prefijo vale “desde 0”, y cada prefijo vale “<strong>desde</strong> ese ancho en adelante”.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Prefijo</th><th>Desde</th><th>Piensa en…</th></tr></thead>
+              <tbody>
+                <tr><td>(ninguno)</td><td>0px</td><td>Móvil y todo lo demás</td></tr>
+                <tr><td><code>sm:</code></td><td>576px</td><td>Móvil grande / horizontal</td></tr>
+                <tr><td><code>md:</code></td><td>768px</td><td>Tablet</td></tr>
+                <tr><td><code>lg:</code></td><td>1024px</td><td>Portátil</td></tr>
+                <tr><td><code>xl:</code></td><td>1280px</td><td>Escritorio</td></tr>
+                <tr><td><code>2xl:</code></td><td>1536px</td><td>Pantalla grande</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Cambia el ancho de la ventana y mira qué cajas aparecen y desaparecen:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="zona p-2 d-flex flex-wrap gap-2">
+              <div class="caja">Siempre</div>
+              <div class="caja md:d-none">Solo móvil (md:d-none)</div>
+              <div class="caja d-none md:d-block">Desde tablet (d-none md:d-block)</div>
+              <div class="caja d-none lg:d-block xl:d-none">Solo portátil (d-none lg:d-block xl:d-none)</div>
+              <div class="caja d-none xl:d-block">Desde escritorio (d-none xl:d-block)</div>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 <strong>Cómo pensarlo:</strong> “ocultar en X” no existe como tal; lo que haces es <strong>encender y apagar por tramos</strong>. Para “solo en tablet”: apagado desde 0 (<code>d-none</code>), encendido desde md (<code>md:d-block</code>), apagado desde lg (<code>lg:d-none</code>). Y ojo: si el elemento es flex, enciéndelo con <code>md:d-flex</code>, no con <code>md:d-block</code>, o perderás el flexbox.</p>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <strong>¿Qué utilidades tienen prefijo responsive?</strong> Lo he comprobado en el CSS: display (<code>d-*</code>), todo el espaciado (<code>m-*</code>, <code>p-*</code>, <code>gap-*</code>, <code>space-*</code>), <code>divide-*</code>, flexbox, grid, <code>order-*</code>, <code>float-*</code>, <code>object-fit-*</code>, <code>text-start/center/end</code> y <code>sticky-top/bottom</code>. <strong>No lo tienen</strong>: tamaños, bordes, redondeo, posición, <code>z-*</code>, overflow, opacidad ni visibilidad.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="visibilidad">
+          <h2 class="fs-3xl fw-bold">10. Visibilidad: <code>invisible</code>, <code>d-none</code> y <code>visually-hidden</code></h2>
+          <p>Hay <strong>tres formas</strong> de “esconder” algo, y cada una esconde a <strong>quién</strong> y <strong>qué</strong> de manera diferente. Fíjate en la caja B:</p>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">invisible → no se ve, pero SIGUE OCUPANDO su hueco</p>
+            <div class="zona p-2 d-flex gap-2"><div class="caja">A</div><div class="caja invisible">B</div><div class="caja">C</div></div>
+            <p class="etiqueta-valor">d-none → no se ve y NO ocupa sitio (como si no existiera)</p>
+            <div class="zona p-2 d-flex gap-2"><div class="caja">A</div><div class="caja d-none">B</div><div class="caja">C</div></div>
+            <p class="etiqueta-valor">visually-hidden → no se ve, no ocupa, pero el lector de pantalla SÍ lo lee</p>
+            <div class="zona p-2 d-flex gap-2"><div class="caja">A</div><div class="caja visually-hidden">B</div><div class="caja">C</div></div>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table">
+              <thead><tr><th>Clase</th><th>¿Se ve?</th><th>¿Ocupa espacio?</th><th>¿Lo lee un lector de pantalla?</th><th>Úsala para…</th></tr></thead>
+              <tbody>
+                <tr><td><code>invisible</code></td><td>No</td><td>Sí</td><td>No</td><td>Reservar el hueco (que nada “salte” al aparecer)</td></tr>
+                <tr><td><code>visible</code></td><td>Sí</td><td>Sí</td><td>Sí</td><td>Deshacer un <code>invisible</code></td></tr>
+                <tr><td><code>d-none</code></td><td>No</td><td>No</td><td>No</td><td>Quitar algo de verdad (o según la pantalla)</td></tr>
+                <tr><td><code>visually-hidden</code></td><td>No</td><td>No</td><td><strong>Sí</strong></td><td>Texto extra para accesibilidad</td></tr>
+                <tr><td><code>visually-hidden-focusable</code></td><td>Solo al recibir foco</td><td>Solo al recibir foco</td><td>Sí</td><td>Enlaces “Saltar al contenido”</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">El gran aliado de la accesibilidad</h3>
+          <p>Un icono de 🛒 con un “3” es obvio para quien lo ve, pero un lector de pantalla diría solo “tres”. Con <code>visually-hidden</code> le das contexto sin cambiar el diseño:</p>
+          <div class="demo resultado" data-abierto>
+            <button class="btn-outline theme-secondary">
+              🛒 <span class="badge theme-danger">3</span><span class="visually-hidden">productos en el carrito</span>
+            </button>
+          </div>
+          <p class="mt-5">Y el clásico enlace para saltar el menú, que solo aparece si navegas con teclado. <strong>Haz clic aquí y pulsa Tab</strong>:</p>
+          <div class="demo resultado" data-abierto>
+            <a class="visually-hidden-focusable btn-solid theme-primary" href="#visibilidad">Saltar al contenido principal</a>
+            <p class="fs-sm fg-3 mb-0">(El botón aparece aquí arriba cuando recibe el foco.)</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="posicion">
+          <h2 class="fs-3xl fw-bold">11. Posición: colocar cosas “encima” de otras</h2>
+          <p>Por defecto, cada caja va en su sitio del “flujo” (una debajo de otra, o en fila). Con <code>position</code> puedes <strong>sacarla del flujo</strong> y clavarla en un punto exacto. Las cinco opciones:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Clase</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>position-static</code></td><td>Lo normal. Ignora <code>top</code>/<code>start</code>…</td></tr>
+                <tr><td><code>position-relative</code></td><td>Se queda en su sitio, pero se convierte en el <strong>punto de referencia</strong> de sus hijos absolutos</td></tr>
+                <tr><td><code>position-absolute</code></td><td>Sale del flujo y se coloca respecto al antepasado <code>relative</code> más cercano</td></tr>
+                <tr><td><code>position-fixed</code></td><td>Se clava respecto a la <strong>ventana</strong>: no se mueve al hacer scroll</td></tr>
+                <tr><td><code>position-sticky</code></td><td>Normal… hasta que al hacer scroll llega al borde, y entonces se queda pegado</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Y para decir <strong>dónde</strong>: <code>top-*</code>, <code>bottom-*</code>, <code>start-*</code> y <code>end-*</code> con tres valores: <code>0</code>, <code>50</code> (50 %) y <code>100</code> (100 %).</p>
+          <div class="nota theme-danger">
+            <p>🧠 <strong>La pareja inseparable:</strong> padre con <code>position-relative</code> + hijo con <code>position-absolute</code>. Si te olvidas del <code>relative</code> en el padre, el hijo se irá a buscar referencia más arriba… y aparecerá en la esquina de la página. Es el error nº 1 con posiciones.</p>
+          </div>
+          <div class="demo resultado mt-5" data-abierto>
+            <div class="zona position-relative" style="height: 13rem">
+              <div class="caja position-absolute top-0 start-0">top-0 start-0</div>
+              <div class="caja position-absolute top-0 end-0">top-0 end-0</div>
+              <div class="caja position-absolute top-50 start-50 translate-middle">top-50 start-50 translate-middle</div>
+              <div class="caja position-absolute bottom-0 start-0">bottom-0 start-0</div>
+              <div class="caja position-absolute bottom-0 end-0">bottom-0 end-0</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>translate-middle</code>: centrar de verdad</h3>
+          <p><code>top-50 start-50</code> pone la <strong>esquina superior izquierda</strong> del hijo en el centro, así que el hijo queda descentrado hacia abajo-derecha. <code>translate-middle</code> lo desplaza la mitad de su propio tamaño hacia atrás (<code>transform: translate(-50%, -50%)</code>) y lo centra perfecto. Existen también <code>translate-middle-x</code> (solo horizontal) y <code>translate-middle-y</code> (solo vertical).</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Ejemplo estrella: insignia en la esquina de un avatar</h3>
+          <p>Con <code>top-0 start-100 translate-middle</code> el centro de la insignia cae justo <strong>sobre la esquina superior derecha</strong>. Y con <code>bottom-0 end-0</code>, un punto de estado queda dentro de la esquina inferior:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex gap-8 align-items-center">
+              <span class="position-relative d-inline-block">
+                <img src="https://picsum.photos/seed/lucia/160/160" alt="Lucía" class="w-4 ratio-1x1 object-fit-cover rounded-circle">
+                <span class="position-absolute top-0 start-100 translate-middle badge theme-danger rounded-pill">3<span class="visually-hidden"> mensajes nuevos</span></span>
+              </span>
+              <span class="position-relative d-inline-block">
+                <img src="https://picsum.photos/seed/marcos/160/160" alt="Marcos" class="w-4 ratio-1x1 object-fit-cover rounded-circle">
+                <span class="position-absolute bottom-0 end-0 p-2 bg-success border border-2 border-bg rounded-circle"><span class="visually-hidden">En línea</span></span>
+              </span>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Para avatares de verdad, Bootstrap 6 también tiene el componente <code>avatar</code> con <code>avatar-status</code> y <code>status-online</code>/<code>status-busy</code>… (lo ves en la lección de Componentes). Aquí lo hacemos a mano para que entiendas <em>cómo</em> funciona por dentro.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Capas: <code>z-*</code></h3>
+          <p>Cuando dos cosas se solapan, <code>z-index</code> decide cuál queda encima (más alto = más cerca de ti). Bootstrap ofrece dos grupos:</p>
+          <ul>
+            <li><strong>Pequeños, para tus solapes</strong>: <code>z-n1</code> (−1, detrás), <code>z-0</code>, <code>z-1</code>, <code>z-2</code>, <code>z-3</code>.</li>
+            <li><strong>Con nombre, los de los componentes</strong>: <code>z-menu</code> (1000), <code>z-sticky</code> (1010), <code>z-fixed</code> (1020), <code>z-drawer</code> (1030), <code>z-dialog</code> (1040), <code>z-popover</code> (1050), <code>z-tooltip</code> (1060), <code>z-toast</code> (1070). Útiles para que tu elemento quede justo por encima o por debajo de uno de ellos.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="zona position-relative" style="height: 8rem">
+              <div class="caja position-absolute z-3 top-0 start-0 m-3">z-3 (encima)</div>
+              <div class="caja position-absolute z-2 top-0 start-0" style="margin: 2rem 0 0 4rem">z-2</div>
+              <div class="caja position-absolute z-1 top-0 start-0" style="margin: 3.5rem 0 0 7rem">z-1 (debajo)</div>
+            </div>
+          </div>
+          <p class="mt-5 fs-sm fg-3">(Los márgenes con <code>style</code> solo sirven para escalonar las cajas en el ejemplo.)</p>
+          <div class="nota theme-warning">
+            <p>⚠️ <code>z-index</code> <strong>solo funciona en elementos posicionados</strong> (relative, absolute, fixed, sticky) o hijos de flex/grid. Si pones <code>z-3</code> a un <code>div</code> normal y no pasa nada, es por eso.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Pegados a la pantalla: <code>sticky-top</code>, <code>fixed-top</code> y compañía</h3>
+          <p>Cuatro helpers que combinan posición + lado + z-index de una vez:</p>
+          <ul>
+            <li><code>fixed-top</code> / <code>fixed-bottom</code>: clavado arriba/abajo de la ventana, a todo el ancho, con <code>z-index</code> de 1020. <strong>Sale del flujo</strong>: el contenido se mete por debajo, así que tienes que dejarle hueco (<code>pt-*</code> en el <code>body</code>).</li>
+            <li><code>sticky-top</code> / <code>sticky-bottom</code>: se comporta normal hasta que, al hacer scroll, toca el borde; entonces se queda pegado. <strong>No sale del flujo</strong>, así que no tapa nada. Tienen versión responsive: <code>md:sticky-top</code>, <code>lg:sticky-top</code>…</li>
+          </ul>
+          <p>Haz scroll dentro de esta “mini página”:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="overflow-auto border rounded-7" style="height: 14rem">
+              <div class="sticky-top z-1 bg-1 border-bottom p-4 fw-bold">📌 Cabecera sticky-top</div>
+              <div class="p-4 space-y-4">
+                <p>Haz scroll: la cabecera se queda pegada arriba.</p>
+                <p>Párrafo de relleno número dos.</p>
+                <p>Párrafo de relleno número tres.</p>
+                <p>Párrafo de relleno número cuatro.</p>
+                <p>Párrafo de relleno número cinco.</p>
+                <p>Párrafo de relleno número seis.</p>
+              </div>
+              <div class="sticky-bottom z-1 bg-subtle-primary border-top p-3 fs-sm">🍪 Barra sticky-bottom</div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Por qué a veces sticky “no funciona”:</strong> si algún antepasado tiene <code>overflow-hidden</code> (u <code>overflow-auto</code>), el sticky se pega a <em>ese</em> antepasado, no a la ventana. En el ejemplo lo hacemos a propósito; en tu web, revisa los padres.</p>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 ¿Te has fijado en el <code>z-1</code> junto a <code>sticky-top</code>? <code>sticky-top</code> trae <code>z-index: 1010</code>, el mismo que la barra de navegación de esta página. Como la mini página va después en el HTML, su cabecera se pintaría <em>encima</em> de nuestra barra al hacer scroll. <code>z-1</code> (capa utilities) gana al helper y la deja por debajo. Un buen ejemplo de “utilidad que corrige a un helper”.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="overflow">
+          <h2 class="fs-3xl fw-bold">12. Overflow y texto cortado</h2>
+          <p>¿Qué pasa cuando el contenido <strong>no cabe</strong> en su caja? Eso decide <code>overflow</code>:</p>
+          <ul>
+            <li><code>overflow-visible</code>: se sale y se ve (lo normal).</li>
+            <li><code>overflow-hidden</code>: lo que sobra se recorta.</li>
+            <li><code>overflow-auto</code>: aparece una barra de scroll <strong>solo si hace falta</strong>.</li>
+            <li><code>overflow-scroll</code>: barra de scroll siempre.</li>
+            <li>Y por ejes: <code>overflow-x-*</code> y <code>overflow-y-*</code> con los mismos cuatro valores.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-6">
+                <p class="etiqueta-valor">overflow-hidden</p>
+                <div class="overflow-hidden border rounded-5 p-3" style="height: 6rem">Este texto es demasiado largo para su caja. Este texto es demasiado largo para su caja. Este texto es demasiado largo para su caja. Este texto es demasiado largo para su caja.</div>
+              </div>
+              <div class="md:col-6">
+                <p class="etiqueta-valor">overflow-auto</p>
+                <div class="overflow-auto border rounded-5 p-3" style="height: 6rem">Este texto es demasiado largo para su caja. Este texto es demasiado largo para su caja. Este texto es demasiado largo para su caja. Este texto es demasiado largo para su caja.</div>
+              </div>
+            </div>
+            <p class="etiqueta-valor">overflow-x-auto + flex-nowrap → fila de “chips” con scroll horizontal (típico en móvil)</p>
+            <div class="d-flex flex-nowrap gap-2 overflow-x-auto pb-2">
+              <span class="badge badge-subtle theme-primary text-nowrap">Todo</span><span class="badge badge-subtle theme-primary text-nowrap">Camisetas</span><span class="badge badge-subtle theme-primary text-nowrap">Pantalones</span><span class="badge badge-subtle theme-primary text-nowrap">Zapatillas</span><span class="badge badge-subtle theme-primary text-nowrap">Accesorios</span><span class="badge badge-subtle theme-primary text-nowrap">Rebajas</span><span class="badge badge-subtle theme-primary text-nowrap">Novedades</span><span class="badge badge-subtle theme-primary text-nowrap">Deporte</span><span class="badge badge-subtle theme-primary text-nowrap">Infantil</span>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Una tabla ancha en móvil: envuélvela en un <code>div</code> con <code>overflow-x-auto</code> (o en <code>table-responsive</code>, que hace lo mismo) y no romperá el diseño.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>text-truncate</code>: cortar con “…”</h3>
+          <p>El helper <code>text-truncate</code> junta tres propiedades: no saltar de línea, ocultar lo que sobra y poner puntos suspensivos. Necesita que el elemento tenga un <strong>ancho limitado</strong> y sea de bloque (o <code>d-inline-block</code>):</p>
+          <div class="demo resultado" data-abierto>
+            <p class="text-truncate w-12 mb-0 border rounded-3 p-2">Un título larguísimo que no cabe en 12rem de ancho</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">El truco de <code>min-w-0</code> (cuando truncate “no funciona” en un flex)</h3>
+          <p>Un hijo flex, por defecto, <strong>no encoge por debajo del ancho de su contenido</strong>. Así que un texto largo empuja y desborda en vez de cortarse. <code>min-w-0</code> le da permiso para encoger:</p>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">Sin min-w-0 → el texto empuja y se sale</p>
+            <div class="zona p-2 d-flex gap-3 align-items-center w-75">
+              <span class="d-inline-block p-5 rounded-circle bg-accent flex-shrink-0"></span>
+              <div>
+                <p class="text-truncate fw-bold mb-0">archivo-con-un-nombre-larguisimo-de-verdad-final-v2.pdf</p>
+              </div>
+            </div>
+            <p class="etiqueta-valor">Con min-w-0 en el hijo flex → se corta con “…”</p>
+            <div class="zona p-2 d-flex gap-3 align-items-center w-75">
+              <span class="d-inline-block p-5 rounded-circle bg-accent flex-shrink-0"></span>
+              <div class="min-w-0">
+                <p class="text-truncate fw-bold mb-0">archivo-con-un-nombre-larguisimo-de-verdad-final-v2.pdf</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="imagenes">
+          <h2 class="fs-3xl fw-bold">13. Imágenes, vídeo y float</h2>
+
+          <h3 class="fs-xl fw-bold mt-6"><code>ratio-*</code>: proporciones fijas</h3>
+          <p>En Bootstrap 6, <code>ratio-*</code> aplica directamente la propiedad moderna <code>aspect-ratio</code> <strong>al propio elemento</strong> (ya no hace falta el envoltorio <code>.ratio</code> de v5). Opciones: <code>ratio-1x1</code>, <code>ratio-4x3</code>, <code>ratio-16x9</code>, <code>ratio-21x9</code> y <code>ratio-auto</code>. Le das el ancho y él calcula el alto:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-2 md:row-cols-4 g-3 align-items-start fs-sm fw-semibold">
+              <div class="col"><div class="ratio-1x1 w-100 bg-subtle-primary rounded-5 d-flex align-items-center justify-content-center">1x1</div></div>
+              <div class="col"><div class="ratio-4x3 w-100 bg-subtle-primary rounded-5 d-flex align-items-center justify-content-center">4x3</div></div>
+              <div class="col"><div class="ratio-16x9 w-100 bg-subtle-primary rounded-5 d-flex align-items-center justify-content-center">16x9</div></div>
+              <div class="col"><div class="ratio-21x9 w-100 bg-subtle-primary rounded-5 d-flex align-items-center justify-content-center">21x9</div></div>
+            </div>
+          </div>
+          <p class="mt-5"><strong>Vídeo de YouTube responsive</strong> (lo típico que se sale en móvil): el <code>iframe</code> trae un tamaño fijo de 300×150; con <code>w-100 ratio-16x9</code> ocupa todo el ancho y mantiene la proporción:</p>
+<pre class="bloque"><code>&lt;iframe class="w-100 ratio-16x9 rounded-7 border-0"
+        src="https://www.youtube-nocookie.com/embed/ID_DEL_VIDEO"
+        title="Título del vídeo" allowfullscreen&gt;&lt;/iframe&gt;</code></pre>
+          <p>¿Otra proporción, como 3:2? Usa una clase <code>ratio-*</code> y cambia la variable: <code>class="ratio-auto" style="--bs-ratio: 3 / 2"</code>, o directamente <code>style="aspect-ratio: 3 / 2"</code>.</p>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>object-fit-*</code>: cómo encaja una imagen en su caja</h3>
+          <p>Cuando fuerzas a una imagen a un tamaño que no es el suyo (aquí, un cuadrado con <code>ratio-1x1</code>), <code>object-fit</code> decide qué hacer. La foto original es apaisada (3:2):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-2 md:row-cols-5 g-3 text-center fs-xs">
+              <div class="col"><img src="https://picsum.photos/seed/playa/600/400" alt="" class="w-100 ratio-1x1 object-fit-cover bg-3 rounded-5">object-fit-cover</div>
+              <div class="col"><img src="https://picsum.photos/seed/playa/600/400" alt="" class="w-100 ratio-1x1 object-fit-contain bg-3 rounded-5">object-fit-contain</div>
+              <div class="col"><img src="https://picsum.photos/seed/playa/600/400" alt="" class="w-100 ratio-1x1 object-fit-fill bg-3 rounded-5">object-fit-fill</div>
+              <div class="col"><img src="https://picsum.photos/seed/playa/600/400" alt="" class="w-100 ratio-1x1 object-fit-scale bg-3 rounded-5">object-fit-scale</div>
+              <div class="col"><img src="https://picsum.photos/seed/playa/600/400" alt="" class="w-100 ratio-1x1 object-fit-none bg-3 rounded-5">object-fit-none</div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><code>object-fit-cover</code>: <strong>llena la caja y recorta</strong> lo que sobre. El más usado (miniaturas, avatares, cabeceras).</li>
+            <li><code>object-fit-contain</code>: <strong>cabe entera</strong>; deja franjas vacías. Para logos o productos que no se pueden cortar.</li>
+            <li><code>object-fit-fill</code>: estira y <strong>deforma</strong>. Casi nunca lo quieres.</li>
+            <li><code>object-fit-scale</code> (<em>scale-down</em>): como <code>contain</code>, pero nunca la agranda por encima de su tamaño real.</li>
+            <li><code>object-fit-none</code>: tamaño real, centrada y recortada.</li>
+          </ul>
+          <p>Tienen versión responsive: <code>object-fit-contain md:object-fit-cover</code>.</p>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>float-*</code>: el texto rodea a la imagen</h3>
+          <p><code>float-start</code> y <code>float-end</code> empujan un elemento a un lado y dejan que el texto fluya alrededor, como en una revista. <code>float-none</code> lo anula. Para que el contenedor “abrace” al elemento flotante y no se le salga por abajo, ponle <code>d-flow-root</code> (el sustituto moderno del viejo <em>clearfix</em>):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flow-root border rounded-7 p-4">
+              <img src="https://picsum.photos/seed/cafe/300/300" alt="Taza de café" class="float-start w-8 ratio-1x1 object-fit-cover rounded-5 me-5 mb-3">
+              <p class="mb-0">El café de especialidad se elabora con granos seleccionados y tostados con mimo. Fíjate en cómo este texto rodea la imagen por la derecha gracias a <code>float-start</code>, y en el margen <code>me-5</code> que la separa del texto. Cuando el texto termina por debajo de la imagen, ocupa todo el ancho de nuevo.</p>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>No uses float para maquetar columnas</strong> (así se hacía hace 15 años). Para eso tienes flexbox y grid. Float hoy sirve para lo que se inventó: texto alrededor de una imagen. En móvil, suele ir mejor <code>float-none md:float-start</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="interaccion">
+          <h2 class="fs-3xl fw-bold">14. Opacidad e interacción</h2>
+
+          <h3 class="fs-xl fw-bold mt-6"><code>opacity-*</code></h3>
+          <p>Transparenta el elemento <strong>entero</strong> (fondo, texto, hijos…): <code>opacity-0</code>, <code>opacity-25</code>, <code>opacity-50</code>, <code>opacity-75</code>, <code>opacity-100</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <div class="caja opacity-100">100</div>
+              <div class="caja opacity-75">75</div>
+              <div class="caja opacity-50">50</div>
+              <div class="caja opacity-25">25</div>
+              <div class="caja opacity-0">0</div>
+            </div>
+          </div>
+          <p class="mt-5">Si solo quieres transparentar el <strong>fondo</strong> o el <strong>texto</strong> (y no los hijos), usa <code>bg-opacity-*</code> o <code>fg-opacity-*</code>, de la <a href="leccion-03-colores-y-temas.html">lección de colores</a>.</p>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>pe-none</code> y <code>pe-auto</code>: atravesar con el ratón</h3>
+          <p><code>pe-none</code> (<em>pointer-events: none</em>) hace que el elemento <strong>ignore el ratón</strong>: los clics lo atraviesan. <code>pe-auto</code> lo devuelve a la normalidad (útil en un hijo de un padre <code>pe-none</code>).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <a href="#interaccion" class="btn-solid theme-primary">Puedes pulsarme</a>
+              <a href="#interaccion" class="btn-solid theme-primary pe-none opacity-50" tabindex="-1" aria-disabled="true">pe-none: no reacciona</a>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 <strong>Ojo, dos trampas:</strong> (1) <code>pe-none</code> <strong>no</strong> bloquea el teclado: con Tab se puede llegar y pulsar Enter. Por eso en el ejemplo hay <code>tabindex="-1"</code> y <code>aria-disabled="true"</code>. Para botones de verdad, usa el atributo <code>disabled</code>. (2) <code>pe-*</code> también es <strong>padding-end</strong> (<code>pe-5</code>). <code>pe-none</code>/<code>pe-auto</code> son pointer-events; <code>pe-0</code>…<code>pe-12</code> son relleno.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>user-select-*</code>: qué se puede seleccionar</h3>
+          <ul>
+            <li><code>user-select-all</code>: <strong>un clic selecciona todo</strong>. Genial para códigos de descuento, comandos o enlaces para copiar.</li>
+            <li><code>user-select-none</code>: no se puede seleccionar (botones, iconos, cosas que se arrastran).</li>
+            <li><code>user-select-text</code> / <code>user-select-auto</code>: comportamiento normal.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <p class="mb-2">Tu código de descuento (haz clic una vez):</p>
+            <code class="user-select-all d-inline-block p-3 bg-2 rounded-5 fs-lg">VERANO-2026-XK7</code>
+            <p class="mt-4 mb-0 user-select-none fg-3">Y este texto no se puede seleccionar, inténtalo.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>stretched-link</code>: toda la tarjeta es clicable</h3>
+          <p>Este helper estira el área clicable de un enlace hasta cubrir <strong>su antepasado posicionado más cercano</strong> (usa un <code>::after</code> absoluto con <code>inset: 0</code>). Las <code>card</code> ya son <code>position: relative</code>; en cualquier otro contenedor, añade <code>position-relative</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-6">
+                <div class="card h-100">
+                  <img src="https://picsum.photos/seed/montana/600/300" alt="" class="card-img-top ratio-16x9 object-fit-cover">
+                  <div class="card-body">
+                    <strong>Ruta por los Picos de Europa</strong>
+                    <p class="fg-2 mb-0">Pasa el ratón por cualquier parte de la tarjeta: toda ella es un enlace.</p>
+                    <a href="#interaccion" class="stretched-link">Leer más</a>
+                  </div>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <div class="position-relative d-flex gap-4 p-4 border rounded-7 h-100">
+                  <span class="fs-3xl">📦</span>
+                  <div>
+                    <strong>Pedido #1042</strong>
+                    <p class="fg-2 mb-0">Un div con <code>position-relative</code> también vale.</p>
+                    <a href="#interaccion" class="stretched-link">Ver pedido</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Pon <strong>un solo</strong> <code>stretched-link</code> por tarjeta, y evita otros botones dentro: el enlace estirado los tapa. Si los necesitas, dales <code>position-relative z-2</code> para que queden por encima.</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="enlaces">
+          <h2 class="fs-3xl fw-bold">15. Enlaces y subrayados (y el prefijo <code>hover:</code>)</h2>
+          <p>Bootstrap 6 tiene una familia para afinar los enlaces:</p>
+          <ul>
+            <li><code>link-10</code> … <code>link-100</code>: el <strong>color de enlace</strong> con cierta opacidad (10 %, 20 %… 100 %).</li>
+            <li><code>underline-primary</code>, <code>underline-accent</code>, <code>underline-success</code>, <code>underline-danger</code>, <code>underline-warning</code>, <code>underline-info</code>, <code>underline-secondary</code>, <code>underline-inverse</code>: color <strong>solo de la raya</strong>.</li>
+            <li><code>underline-opacity-10</code> … <code>underline-opacity-100</code>: transparencia de la raya.</li>
+            <li><code>underline-offset-1</code>, <code>-2</code>, <code>-3</code>: separación entre el texto y la raya (0.125em, 0.25em, 0.375em).</li>
+            <li><code>underline-thickness-1</code> … <code>-5</code>: grosor de la raya (1px a 5px).</li>
+          </ul>
+          <p>Y aquí aparece el único prefijo de estado de Bootstrap: <strong><code>hover:</code></strong>, que aplica la clase <strong>solo al pasar el ratón</strong>. Existe únicamente para <code>link-*</code>, <code>underline-offset-*</code>, <code>underline-opacity-*</code> y <code>underline-thickness-*</code>. Pasa el ratón por estos enlaces:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-4 align-items-start">
+              <a href="#enlaces" class="link-60 hover:link-100">Gris azulado que se enciende (link-60 hover:link-100)</a>
+              <a href="#enlaces" class="underline-primary underline-opacity-30 hover:underline-opacity-100 underline-offset-2">Raya tenue que se marca al pasar</a>
+              <a href="#enlaces" class="underline-offset-1 hover:underline-offset-3 underline-thickness-2">La raya “baja” al pasar el ratón</a>
+              <a href="#enlaces" class="underline-danger underline-thickness-1 hover:underline-thickness-4">La raya engorda (underline-danger)</a>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ No existe <code>hover:bg-*</code>, <code>hover:shadow</code> ni <code>hover:</code> para nada más (como sí pasa en Tailwind). Para efectos al pasar el ratón en otras propiedades, usa el helper <code>hover-lift</code> (sección 16) o tu propio CSS, como se explica en la <a href="leccion-05-efectos.html">lección de efectos</a>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 16 ============ -->
+        <section id="otros">
+          <h2 class="fs-3xl fw-bold">16. Otras utilidades que conviene conocer</h2>
+          <p>He repasado la capa <code>@layer utilities</code> (y <code>helpers</code>) completa de <code>bootstrap.css</code>. Además de todo lo anterior, estos grupos están ahí esperándote:</p>
+
+          <h3 class="fs-xl fw-bold mt-6"><code>align-*</code>: alineación vertical en línea</h3>
+          <p>Ojo, no son de flexbox: cambian <code>vertical-align</code>, que funciona en elementos <strong>en línea</strong> y en <strong>celdas de tabla</strong>: <code>align-baseline</code>, <code>align-top</code>, <code>align-middle</code>, <code>align-bottom</code>, <code>align-text-top</code>, <code>align-text-bottom</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <p class="fs-2xl mb-0">Texto <span class="badge theme-primary align-top">top</span> <span class="badge theme-primary align-middle">middle</span> <span class="badge theme-primary align-baseline">baseline</span> <span class="badge theme-primary align-bottom">bottom</span></p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Sombras: <code>shadow-*</code></h3>
+          <p><code>shadow-xs</code>, <code>shadow-sm</code>, <code>shadow</code>, <code>shadow-lg</code>, <code>shadow-xl</code> y <code>shadow-none</code>; colores (<code>shadow-primary</code>, <code>shadow-danger</code>…) e intensidad (<code>shadow-opacity-10</code> … <code>-100</code>). Las verás en el laboratorio y, a fondo, en la <a href="leccion-05-efectos.html">lección de efectos</a>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-5 p-3">
+              <div class="p-5 bg-1 rounded-7 shadow-xs">xs</div>
+              <div class="p-5 bg-1 rounded-7 shadow-sm">sm</div>
+              <div class="p-5 bg-1 rounded-7 shadow">shadow</div>
+              <div class="p-5 bg-1 rounded-7 shadow-lg">lg</div>
+              <div class="p-5 bg-1 rounded-7 shadow-xl">xl</div>
+              <div class="p-5 bg-1 rounded-7 shadow-lg shadow-primary">lg + primary</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Helpers con un toque de magia</h3>
+          <ul>
+            <li><code>hover-lift</code>: al pasar el ratón (o con el foco), el elemento sube 0.25rem y gana sombra. Respeta a quien prefiere menos movimiento.</li>
+            <li><code>icon-link</code> + <code>icon-link-hover</code>: enlace con icono SVG (clase <code>bi</code>) bien alineado; con <code>-hover</code>, la flecha se desplaza al pasar el ratón.</li>
+            <li><code>focus-ring</code>: anillo de foco visible al navegar con teclado (pulsa Tab hasta el enlace).</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-6 align-items-center">
+              <div class="hover-lift p-5 border rounded-7 bg-1">Pasa el ratón 🎈</div>
+              <a class="icon-link icon-link-hover" href="#otros">
+                Seguir leyendo
+                <svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.6 2.6 7.2 4l3 3H2v2h8.2l-3 3 1.4 1.4L14 8z"/></svg>
+              </a>
+              <a class="focus-ring p-2 rounded-5" href="#otros">Enlace con focus-ring</a>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Animaciones y transiciones</h3>
+          <p><code>animation-shake</code> (sacudida, ideal para “contraseña incorrecta”), <code>animation-pop</code> (aparece creciendo), <code>animation-none</code> y <code>transition-none</code> (quitan animaciones/transiciones a un elemento). Las dos primeras se desactivan solas si el usuario pidió “reducir movimiento” en su sistema.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-4 align-items-center">
+              <div id="animSacudir" class="caja animation-shake">animation-shake</div>
+              <div id="animPop" class="caja animation-pop">animation-pop</div>
+            </div>
+          </div>
+          <button type="button" class="btn-outline theme-secondary btn-sm mt-4" id="repetirAnimaciones">▶ Repetir animaciones</button>
+
+          <h3 class="fs-xl fw-bold mt-8">Otras más avanzadas</h3>
+          <ul>
+            <li><code>color-scheme-light</code>, <code>color-scheme-dark</code>, <code>color-scheme-auto</code>: dicen al navegador de qué color pintar <strong>sus</strong> controles nativos (barras de scroll, calendarios de <code>input type="date"</code>…).</li>
+            <li><code>contains-inline</code> y <code>contains-size</code>: convierten un elemento en <strong>contenedor</strong> para las <em>container queries</em> (que sus hijos respondan al ancho de la caja, no de la pantalla). <code>stack-container</code> hace lo mismo para los <code>md:hstack</code>/<code>md:vstack</code>.</li>
+            <li><code>font-tabular-nums</code>: números de ancho fijo, para que las cifras de una tabla queden alineadas.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">Las que tienen lección propia</h3>
+          <div class="row g-4">
+            <div class="md:col-4"><div class="card h-100"><div class="card-body">
+              <strong>🎨 Colores</strong>
+              <p class="fg-2 mb-0"><code>fg-*</code>, <code>bg-*</code>, <code>bg-subtle-*</code>, <code>fg-contrast-*</code>, opacidades… → <a href="leccion-03-colores-y-temas.html">Colores y temas</a></p>
+            </div></div></div>
+            <div class="md:col-4"><div class="card h-100"><div class="card-body">
+              <strong>🔤 Tipografía</strong>
+              <p class="fg-2 mb-0"><code>fs-*</code>, <code>fw-*</code>, <code>lh-*</code>, <code>text-*</code>… → <a href="leccion-04-tipografia.html">Tipografía</a></p>
+            </div></div></div>
+            <div class="md:col-4"><div class="card h-100"><div class="card-body">
+              <strong>📐 Maquetación</strong>
+              <p class="fg-2 mb-0">Flexbox (<code>flex-*</code>, <code>justify-*</code>…) y grid (<code>grid-cols-*</code>, <code>g-*</code>…) → <a href="leccion-flexbox.html">Flexbox</a> y <a href="leccion-grid.html">Grid</a></p>
+            </div></div></div>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio de utilidades</h2>
+          <p>Combina utilidades sobre una caja y mira el resultado al instante. Debajo aparece el <strong>HTML exacto</strong> que tendrías que escribir.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-6">
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labPadding">Padding (relleno)</label>
+                <select class="form-control" id="labPadding">
+                  <option value="p-0">p-0</option>
+                  <option value="p-3">p-3 (0.5rem)</option>
+                  <option value="p-5" selected>p-5 (1rem)</option>
+                  <option value="p-8">p-8 (1.75rem)</option>
+                  <option value="p-12">p-12 (3rem)</option>
+                  <option value="px-8 py-3">px-8 py-3</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labMargin">Margin (margen)</label>
+                <select class="form-control" id="labMargin">
+                  <option value="">(sin margen)</option>
+                  <option value="m-5">m-5</option>
+                  <option value="m-12">m-12</option>
+                  <option value="mx-auto">mx-auto (necesita un ancho)</option>
+                  <option value="ms-auto">ms-auto (necesita un ancho)</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labAncho">Ancho</label>
+                <select class="form-control" id="labAncho">
+                  <option value="">(auto: todo el ancho)</option>
+                  <option value="w-fit" selected>w-fit</option>
+                  <option value="w-12">w-12 (12rem)</option>
+                  <option value="w-50">w-50</option>
+                  <option value="w-100">w-100</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labBorde">Borde</label>
+                <select class="form-control" id="labBorde">
+                  <option value="">(sin borde)</option>
+                  <option value="border" selected>border</option>
+                  <option value="border border-3">border border-3</option>
+                  <option value="border border-5">border border-5</option>
+                  <option value="border-start border-5">border-start border-5</option>
+                  <option value="border-bottom border-3">border-bottom border-3</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labColorBorde">Color del borde</label>
+                <select class="form-control" id="labColorBorde">
+                  <option value="">(por defecto)</option>
+                  <option value="border-primary" selected>border-primary</option>
+                  <option value="border-accent">border-accent</option>
+                  <option value="border-success">border-success</option>
+                  <option value="border-danger">border-danger</option>
+                  <option value="border-subtle">border-subtle</option>
+                  <option value="border-emphasized">border-emphasized</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labRedondeo">Redondeo</label>
+                <select class="form-control" id="labRedondeo">
+                  <option value="rounded-0">rounded-0</option>
+                  <option value="rounded-3">rounded-3</option>
+                  <option value="rounded">rounded</option>
+                  <option value="rounded-9" selected>rounded-9</option>
+                  <option value="rounded-pill">rounded-pill</option>
+                  <option value="rounded-circle">rounded-circle</option>
+                  <option value="rounded-top-9">rounded-top-9</option>
+                  <option value="rounded-9 rounded-start-0">rounded-9 rounded-start-0</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labSombra">Sombra</label>
+                <select class="form-control" id="labSombra">
+                  <option value="">(sin sombra)</option>
+                  <option value="shadow-xs">shadow-xs</option>
+                  <option value="shadow-sm">shadow-sm</option>
+                  <option value="shadow">shadow</option>
+                  <option value="shadow-lg" selected>shadow-lg</option>
+                  <option value="shadow-xl">shadow-xl</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labColorSombra">Color de la sombra</label>
+                <select class="form-control" id="labColorSombra">
+                  <option value="">(por defecto)</option>
+                  <option value="shadow-primary">shadow-primary</option>
+                  <option value="shadow-accent">shadow-accent</option>
+                  <option value="shadow-danger">shadow-danger</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labInsignia">Insignia “3” (posición)</label>
+                <select class="form-control" id="labInsignia">
+                  <option value="">(sin insignia)</option>
+                  <option value="top-0 start-100 translate-middle" selected>top-0 start-100 translate-middle</option>
+                  <option value="top-0 end-0">top-0 end-0</option>
+                  <option value="top-0 start-0 translate-middle">top-0 start-0 translate-middle</option>
+                  <option value="bottom-0 end-0">bottom-0 end-0</option>
+                  <option value="top-50 start-50 translate-middle">top-50 start-50 translate-middle</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labOpacidad">Opacidad</label>
+                <select class="form-control" id="labOpacidad">
+                  <option value="">(100 %)</option>
+                  <option value="opacity-75">opacity-75</option>
+                  <option value="opacity-50">opacity-50</option>
+                  <option value="opacity-25">opacity-25</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="zona p-8">
+              <div id="labCaja"></div>
+            </div>
+            <pre class="bloque mt-4 mb-0"><code id="labCodigo"></code></pre>
+          </div>
+          <div class="nota mt-5">
+            <p>🔬 Experimentos: pon <code>rounded-circle</code> con <code>w-fit</code> (sale un óvalo, porque la caja no es cuadrada); quita el borde y deja solo el color (no pasa nada, ¿recuerdas por qué?); prueba <code>mx-auto</code> con y sin ancho.</p>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales (solo con utilidades)</h2>
+          <p>Ni una línea de CSS propio. Lee las clases de cada receta en voz alta: ya sabes “traducirlas”.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Tarjeta de perfil</h3>
+          <p>Cabecera con <code>ratio-21x9 object-fit-cover</code>, avatar montado sobre el borde con <code>position-absolute top-0 start-50 translate-middle</code>, “aro” con <code>border-bg</code>, estadísticas con <code>divide-x</code> y <code>overflow-hidden</code> para que la foto respete las esquinas:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row justify-content-center">
+              <div class="sm:col-8 lg:col-6">
+                <article class="bg-1 border rounded-9 shadow-sm overflow-hidden text-center">
+                  <img src="https://picsum.photos/seed/montana/600/260" alt="" class="d-block w-100 ratio-21x9 object-fit-cover">
+                  <div class="position-relative px-6 pb-6 pt-12">
+                    <img src="https://picsum.photos/seed/lucia/160/160" alt="Foto de Lucía" class="position-absolute top-0 start-50 translate-middle w-6 ratio-1x1 object-fit-cover rounded-circle border border-4 border-bg shadow">
+                    <h3 class="fs-xl fw-bold mt-3 mb-1">Lucía Romero</h3>
+                    <p class="fs-sm fg-3 mb-5">Diseñadora UX · Valencia</p>
+                    <div class="d-flex justify-content-center divide-x mb-6">
+                      <div class="px-5"><strong class="d-block fs-lg">128</strong><span class="fs-xs fg-3">Proyectos</span></div>
+                      <div class="px-5"><strong class="d-block fs-lg">4,2k</strong><span class="fs-xs fg-3">Seguidores</span></div>
+                      <div class="px-5"><strong class="d-block fs-lg">87</strong><span class="fs-xs fg-3">Siguiendo</span></div>
+                    </div>
+                    <div class="d-flex justify-content-center gap-2">
+                      <a href="#recetas" class="btn-solid theme-primary btn-sm px-6">Seguir</a>
+                      <a href="#recetas" class="btn-outline theme-secondary btn-sm px-6">Mensaje</a>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Notificación con punto rojo</h3>
+          <p>El botón es el padre <code>position-relative</code>; el punto es un <code>span</code> vacío con <code>p-2</code> (que le da tamaño), <code>rounded-circle</code> y un aro <code>border-bg</code> que lo “recorta” del botón. El texto oculto avisa a los lectores de pantalla:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-8 align-items-center p-3">
+              <button type="button" class="btn-outline theme-secondary btn-icon position-relative">
+                🔔
+                <span class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-2 border-bg rounded-circle"></span>
+                <span class="visually-hidden">Notificaciones (hay nuevas)</span>
+              </button>
+              <button type="button" class="btn-outline theme-secondary position-relative">
+                Mensajes
+                <span class="position-absolute top-0 start-100 translate-middle badge theme-danger rounded-pill">99+<span class="visually-hidden"> mensajes sin leer</span></span>
+              </button>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Vídeo responsive</h3>
+          <p>Un reproductor de 16:9 que se adapta a cualquier ancho. Aquí usamos un <code>div</code> de muestra (para no cargar YouTube); con un vídeo real, cambia el <code>div</code> por el <code>iframe</code> de la sección 13 y mantén las mismas clases:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="w-100 ratio-16x9 rounded-7 overflow-hidden bg-inverse fg-contrast-inverse d-flex align-items-center justify-content-center position-relative">
+              <span class="d-inline-flex align-items-center justify-content-center w-4 ratio-1x1 rounded-circle bg-danger fg-contrast-danger fs-2xl">▶</span>
+              <span class="position-absolute bottom-0 start-0 m-4 fs-sm opacity-75">Cómo usar utilidades · 12:34</span>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">4. Cabecera fija</h3>
+          <p>Dos opciones según lo que quieras:</p>
+<pre class="bloque"><code>&lt;!-- A) sticky-top: ocupa su sitio y se pega al hacer scroll (la más cómoda) --&gt;
+&lt;header class="sticky-top bg-1 border-bottom"&gt;…&lt;/header&gt;
+
+&lt;!-- B) fixed-top: siempre clavada y FUERA del flujo → deja hueco en el body --&gt;
+&lt;body class="pt-12"&gt;
+  &lt;header class="fixed-top bg-1 border-bottom shadow-sm"&gt;…&lt;/header&gt;
+  …
+&lt;/body&gt;</code></pre>
+          <p>Una mini página con cabecera <code>sticky-top</code> traslúcida y un botón flotante con <code>position-sticky bottom-0</code> (haz scroll dentro):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="overflow-auto border rounded-7" style="height: 16rem">
+              <header class="sticky-top z-1 bg-1 border-bottom shadow-sm d-flex align-items-center gap-3 px-5 py-3">
+                <strong>🚀 MiApp</strong>
+                <nav class="d-none sm:d-flex gap-4 ms-auto fs-sm">
+                  <a href="#recetas">Inicio</a><a href="#recetas">Precios</a><a href="#recetas">Blog</a>
+                </nav>
+                <button type="button" class="btn-solid theme-primary btn-sm ms-auto sm:ms-0">Entrar</button>
+              </header>
+              <div class="p-5 space-y-5">
+                <p>Contenido de la página. Haz scroll hacia abajo.</p>
+                <p class="p-5 bg-2 rounded-5">Bloque de contenido 1</p>
+                <p class="p-5 bg-2 rounded-5">Bloque de contenido 2</p>
+                <p class="p-5 bg-2 rounded-5">Bloque de contenido 3</p>
+                <p class="p-5 bg-2 rounded-5">Bloque de contenido 4</p>
+              </div>
+              <div class="position-sticky bottom-0 d-flex justify-content-end p-4 pe-none">
+                <button type="button" class="btn-solid theme-accent rounded-pill shadow-lg pe-auto">💬 Ayuda</button>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5 fs-sm fg-3">Fíjate en el truco de <code>pe-none</code> en la barra del botón (para que no bloquee los clics del contenido) y <code>pe-auto</code> en el botón (para que él sí reciba clics).</p>
+        </section>
+
+        <!-- ============ ABUSAR ============ -->
+        <section id="abusar">
+          <h2 class="fs-3xl fw-bold">🚦 Cuándo NO abusar de las utilidades</h2>
+          <p>Las utilidades son geniales… hasta que te encuentras esto <strong>repetido 40 veces</strong> en tu tienda online:</p>
+<pre class="bloque"><code>&lt;span class="d-inline-flex align-items-center gap-2 px-4 py-1 rounded-pill fs-xs fw-bold bg-danger fg-contrast-danger shadow-sm"&gt;-20%&lt;/span&gt;</code></pre>
+          <p>Problemas: es <strong>difícil de leer</strong>, si el diseñador decide que las ofertas ahora son naranjas tienes que <strong>cambiar 40 sitios</strong> (y seguro que se te escapa uno), y el HTML pesa más. Señales de alarma:</p>
+          <ul>
+            <li>Una lista de <strong>más de 8–10 clases</strong> en un mismo elemento.</li>
+            <li>La <strong>misma combinación copiada</strong> en varios sitios.</li>
+            <li>Mezclas utilidades con <code>style="…"</code> porque te falta algo.</li>
+          </ul>
+          <h3 class="fs-xl fw-bold mt-8">La solución: tu propia clase, dentro de <code>@layer custom</code></h3>
+          <p>Bootstrap reservó una capa llamada <code>custom</code> justo <strong>después de <code>components</code></strong> y <strong>antes de <code>helpers</code> y <code>utilities</code></strong>. Si escribes tu CSS ahí:</p>
+          <ul>
+            <li>Tu clase gana a los componentes de Bootstrap (puedes personalizar una <code>card</code> sin pelearte).</li>
+            <li>Las utilidades <strong>siguen pudiendo ajustarla</strong> en un caso concreto (<code>class="etiqueta-oferta rounded-0"</code>).</li>
+          </ul>
+          <div class="demo resultado" data-abierto data-css="etiqueta-oferta">
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+              <span class="etiqueta-oferta">-20%</span>
+              <span class="etiqueta-oferta">🔥 Oferta</span>
+              <span class="etiqueta-oferta rounded-0">rounded-0 gana ✅</span>
+              <span class="etiqueta-oferta shadow-lg">+ shadow-lg ✅</span>
+            </div>
+          </div>
+          <p class="mt-5">Y ahora la versión <strong>sin capa</strong> del mismo CSS. Mira cómo <code>rounded-0</code> ya no consigue nada:</p>
+          <div class="demo resultado" data-abierto data-css="etiqueta-terca">
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+              <span class="etiqueta-terca">-20%</span>
+              <span class="etiqueta-terca rounded-0">rounded-0 pierde ❌</span>
+            </div>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>✅ <strong>Receta para tu <code>style.css</code>:</strong> envuelve TODO tu CSS en <code>@layer custom { … }</code>. Solo deja fuera de capa algo que quieras que gane a todo, a sabiendas.</p>
+          </div>
+<pre class="bloque"><code>/* style.css (cárgalo DESPUÉS de bootstrap.css) */
+@layer custom {
+  .etiqueta-oferta {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    padding: .25rem .75rem;
+    border-radius: var(--bs-radius-pill);   /* usa las variables de Bootstrap */
+    font-size: .8rem;
+    font-weight: 700;
+    background: var(--bs-danger-bg);
+    color: var(--bs-danger-contrast);
+  }
+}</code></pre>
+          <div class="nota mt-5">
+            <p>💡 <strong>Punto medio sano:</strong> usa clase propia para la <em>identidad</em> de un componente que se repite (qué es una “etiqueta de oferta”) y utilidades para la <em>colocación</em> de cada caso (<code>ms-auto</code>, <code>mt-5</code>, <code>d-none md:d-inline-flex</code>). Así cada cosa vive donde tiene sentido.</p>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de utilidades en Bootstrap 6</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Grupo</th><th>Clases</th><th>¿md:?</th></tr></thead>
+              <tbody>
+                <tr><td>Margin</td><td><code>m-*</code>, <code>mt|mb|ms|me|mx|my-*</code> (0–12, <code>auto</code>), <code>ms--1|-2</code>, <code>me--1|-2</code></td><td>✅</td></tr>
+                <tr><td>Padding</td><td><code>p-*</code>, <code>pt|pb|ps|pe|px|py-*</code> (0–12)</td><td>✅</td></tr>
+                <tr><td>Escala</td><td>1=.25 · 2=.375 · 3=.5 · 4=.75 · <strong>5=1rem</strong> · 6=1.25 · 7=1.5 · 8=1.75 · 9=2 · 10=2.25 · 11=2.5 · 12=3</td><td></td></tr>
+                <tr><td>Separar hijos</td><td><code>gap-*</code>, <code>row-gap-*</code>, <code>column-gap-*</code>, <code>space-x|y-*</code>, <code>divide-x|y</code>, <code>vr</code></td><td>✅ (salvo vr)</td></tr>
+                <tr><td>Ancho</td><td><code>w-1…12</code> (rem), <code>w-25|50|75|100</code>, <code>w-auto|min|max|fit</code>, <code>max-w-100</code>, <code>min-w-0|100</code></td><td>❌</td></tr>
+                <tr><td>Alto</td><td><code>h-25|50|75|100</code>, <code>h-auto|min|max|fit</code>, <code>max-h-100</code>, <code>min-h-0|100</code></td><td>❌</td></tr>
+                <tr><td>Ventana</td><td><code>vw-100</code>, <code>vh-100</code>, <code>dvw-100</code>, <code>dvh-100</code> y sus <code>min-</code></td><td>❌</td></tr>
+                <tr><td>Bordes</td><td><code>border</code>, <code>border-top|end|bottom|start|x|y</code>, <code>-0</code>, <code>border-1…5</code>, <code>border-keyline</code>, <code>border-{color}</code>, <code>border-subtle</code>, <code>border-bg</code>, <code>border-opacity-*</code></td><td>❌</td></tr>
+                <tr><td>Redondeo</td><td><code>rounded</code>, <code>rounded-0…9|circle|pill</code>, <code>rounded-top|end|bottom|start-*</code>, <code>rounded-size-*</code></td><td>❌</td></tr>
+                <tr><td>Display</td><td><code>d-none|block|inline|inline-block|flex|inline-flex|grid|inline-grid|flow-root|contents|table…</code></td><td>✅</td></tr>
+                <tr><td>Visibilidad</td><td><code>visible</code>, <code>invisible</code>, <code>visually-hidden</code>, <code>visually-hidden-focusable</code></td><td>❌</td></tr>
+                <tr><td>Posición</td><td><code>position-static|relative|absolute|fixed|sticky</code>, <code>top|bottom|start|end-0|50|100</code>, <code>translate-middle(-x|-y)</code></td><td>❌</td></tr>
+                <tr><td>Fijar</td><td><code>fixed-top|bottom</code>, <code>sticky-top|bottom</code></td><td>sticky ✅</td></tr>
+                <tr><td>Capas</td><td><code>z-n1|0|1|2|3</code>, <code>z-menu|sticky|fixed|drawer|dialog|popover|tooltip|toast</code></td><td>❌</td></tr>
+                <tr><td>Overflow</td><td><code>overflow(-x|-y)-auto|hidden|visible|scroll</code>, <code>text-truncate</code></td><td>❌</td></tr>
+                <tr><td>Medios</td><td><code>ratio-1x1|4x3|16x9|21x9|auto</code>, <code>object-fit-cover|contain|fill|scale|none</code>, <code>float-start|end|none</code></td><td>object-fit y float ✅</td></tr>
+                <tr><td>Interacción</td><td><code>opacity-0|25|50|75|100</code>, <code>pe-none|auto</code>, <code>user-select-all|none|text|auto</code>, <code>stretched-link</code></td><td>❌</td></tr>
+                <tr><td>Enlaces</td><td><code>link-10…100</code>, <code>underline-{color}</code>, <code>underline-opacity|offset|thickness-*</code></td><td><code>hover:</code> ✅</td></tr>
+                <tr><td>Extras</td><td><code>align-top|middle|…</code>, <code>shadow-*</code>, <code>hover-lift</code>, <code>icon-link</code>, <code>focus-ring</code>, <code>animation-shake|pop|none</code>, <code>transition-none</code>, <code>color-scheme-*</code>, <code>contains-inline|size</code></td><td>❌</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <p>Piensa la respuesta antes de abrir cada pregunta.</p>
+          <div class="vstack gap-3">
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">1. ¿Qué hace exactamente <code>px-5</code>?</summary>
+              <p class="mt-3 mb-0">Pone <strong>padding de 1rem a izquierda y derecha</strong> (eje x = <code>padding-inline</code>). <code>p</code> = padding, <code>x</code> = horizontal, <code>5</code> = paso 5 de la escala = 1rem.</p>
+            </details>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">2. ¿<code>w-5</code> y <code>p-5</code> miden lo mismo?</summary>
+              <p class="mt-3 mb-0">No. <code>w-5</code> son <strong>5rem</strong> (en los anchos, el número son rem) y <code>p-5</code> es <strong>1rem</strong> (paso 5 de la escala de espaciado).</p>
+            </details>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">3. Has escrito <code>.tarjeta { padding: 2rem }</code> en tu style.css y <code>class="tarjeta p-0"</code> no quita el padding. ¿Por qué?</summary>
+              <p class="mt-3 mb-0">Porque tu CSS está <strong>fuera de capa</strong>, y el CSS sin capa gana a todas las capas, incluida <code>utilities</code>. Solución: envuélvelo en <code>@layer custom { … }</code>.</p>
+            </details>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">4. Quieres un menú que se vea solo desde portátil (lg) en adelante, y es un flex. ¿Qué clases pones?</summary>
+              <p class="mt-3 mb-0"><code>d-none lg:d-flex</code>. Apagado desde 0, encendido como flex desde 1024px. (Con <code>lg:d-block</code> perderías el flexbox.)</p>
+            </details>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">5. ¿Diferencia entre <code>invisible</code>, <code>d-none</code> y <code>visually-hidden</code>?</summary>
+              <p class="mt-3 mb-0"><code>invisible</code>: no se ve pero <strong>ocupa su hueco</strong>. <code>d-none</code>: desaparece del todo (ni se ve, ni ocupa, ni se lee). <code>visually-hidden</code>: no se ve ni ocupa, pero <strong>los lectores de pantalla sí lo leen</strong>.</p>
+            </details>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">6. Has puesto <code>position-absolute top-0 end-0</code> a una insignia y aparece en la esquina de la página, no de su tarjeta. ¿Qué falta?</summary>
+              <p class="mt-3 mb-0">Falta <code>position-relative</code> en el <strong>padre</strong> (la tarjeta o el envoltorio). Sin él, el absoluto busca referencia más arriba, hasta llegar a la página.</p>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto de utilidades</h2>
+              <p>Maqueta una <strong>tarjeta de producto</strong> de una tienda usando <strong>solo utilidades</strong> (sin CSS propio):</p>
+              <ul>
+                <li>Foto cuadrada con <code>ratio-1x1</code> + <code>object-fit-cover</code>, y la tarjeta con esquinas <code>rounded-9</code> que la foto respete (<code>overflow-hidden</code>).</li>
+                <li>Una etiqueta “-20%” en la <strong>esquina superior izquierda</strong> de la foto (posición absoluta) y un botón ♡ en la <strong>superior derecha</strong>.</li>
+                <li>El nombre del producto cortado con “…” si es largo (<code>text-truncate</code>).</li>
+                <li>Precio y precio tachado separados con <code>space-x-3</code>, y debajo una fila de estrellas.</li>
+                <li>Toda la tarjeta clicable con <code>stretched-link</code>, pero el botón ♡ debe seguir funcionando (pista: <code>position-relative z-2</code>… ¡o ya es absoluto!).</li>
+                <li>Más aire en escritorio que en móvil: <code>p-4 md:p-6</code>.</li>
+              </ul>
+              <p class="mb-0"><strong>Nivel extra:</strong> repite la tarjeta 6 veces en una rejilla, detecta qué combinación de clases se repite y conviértela en una clase <code>.etiqueta-descuento</code> dentro de <code>@layer custom</code>. Comprueba que <code>rounded-0</code> sigue pudiendo cambiarla.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-grid.html" class="btn-outline theme-secondary">← Lección 3: Grid</a>
+            <a href="leccion-02-componentes.html" class="btn-solid theme-primary">Lección 5: Componentes →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    // ---- Laboratorio de utilidades ----
+    const $ = id => document.getElementById(id)
+    const controles = ['labPadding', 'labMargin', 'labAncho', 'labBorde', 'labColorBorde', 'labRedondeo', 'labSombra', 'labColorSombra', 'labInsignia', 'labOpacidad']
+
+    function pintarLaboratorio () {
+      const insignia = $('labInsignia').value
+      const clases = [
+        'bg-subtle-primary',
+        insignia ? 'position-relative' : '',
+        $('labPadding').value,
+        $('labMargin').value,
+        $('labAncho').value,
+        $('labBorde').value,
+        $('labColorBorde').value,
+        $('labRedondeo').value,
+        $('labSombra').value,
+        $('labColorSombra').value,
+        $('labOpacidad').value
+      ].filter(Boolean).join(' ')
+
+      const caja = $('labCaja')
+      caja.className = clases
+      caja.textContent = 'Mi caja'
+
+      let codigoInsignia = ''
+      if (insignia) {
+        const badge = document.createElement('span')
+        badge.className = 'position-absolute ' + insignia + ' badge theme-danger rounded-pill'
+        badge.textContent = '3'
+        caja.append(badge)
+        codigoInsignia = `\n  <span class="position-absolute ${insignia} badge theme-danger rounded-pill">3</span>`
+      }
+
+      $('labCodigo').textContent = `<div class="${clases}">\n  Mi caja${codigoInsignia}\n</div>`
+    }
+
+    controles.forEach(id => $(id).addEventListener('change', pintarLaboratorio))
+    pintarLaboratorio()
+
+    // ---- Repetir animaciones de la sección 16 ----
+    $('repetirAnimaciones').addEventListener('click', () => {
+      ['animSacudir', 'animPop'].forEach(id => {
+        const el = $(id)
+        const clase = id === 'animSacudir' ? 'animation-shake' : 'animation-pop'
+        el.classList.remove(clase)
+        void el.offsetWidth          // fuerza al navegador a "olvidar" la animación
+        el.classList.add(clase)
+      })
+    })
+  </script>
+</body>
+</html>

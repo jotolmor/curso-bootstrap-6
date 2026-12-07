@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 12 · Tipografía</title>
+
+  <!-- 1) Cargamos varias fuentes de Google Fonts en UNA sola petición -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Bebas+Neue&family=Fraunces:opsz,wght@9..144,300..900&family=Work+Sans:wght@300..700&family=JetBrains+Mono:wght@400;700&family=Pacifico&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* 2) Utilidades de fuente PROPIAS (Bootstrap solo trae font-monospace y font-body) */
+    .font-serif    { font-family: "Playfair Display", Georgia, serif; }
+    .font-grotesk  { font-family: "Space Grotesk", sans-serif; }
+    .font-display  { font-family: "Bebas Neue", Impact, sans-serif; letter-spacing: .02em; font-weight: 400; }
+    .font-fraunces { font-family: "Fraunces", serif; }
+    .font-work     { font-family: "Work Sans", sans-serif; }
+    .font-mono-jb  { font-family: "JetBrains Mono", monospace; }
+    .font-script   { font-family: "Pacifico", cursive; font-weight: 400; }
+    .font-roboto   { font-family: "Roboto", sans-serif; }
+
+    /* Espaciado entre letras (tracking) */
+    .tracking-tight { letter-spacing: -0.04em; }
+    .tracking-wide  { letter-spacing: 0.15em; }
+
+    /* 3) Efectos de texto */
+    .texto-degradado {
+      background: linear-gradient(90deg, var(--bs-pink-500), var(--bs-violet-500), var(--bs-blue-500));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .texto-degradado-animado {
+      background: linear-gradient(90deg, var(--bs-amber-400), var(--bs-pink-500), var(--bs-cyan-400), var(--bs-amber-400));
+      background-size: 300% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: deslizar 6s linear infinite;
+    }
+    @keyframes deslizar { to { background-position: 300% 0; } }
+
+    .texto-contorno { -webkit-text-stroke: 2px var(--bs-primary-fg); color: transparent; }
+    .texto-neon {
+      color: #fff;
+      text-shadow: 0 0 4px #fff, 0 0 12px var(--bs-cyan-400), 0 0 28px var(--bs-cyan-500), 0 0 48px var(--bs-blue-500);
+    }
+    .texto-sombra-3d {
+      color: var(--bs-amber-400);
+      text-shadow: 1px 1px 0 var(--bs-orange-600), 2px 2px 0 var(--bs-orange-700), 3px 3px 0 var(--bs-orange-800), 4px 4px 0 var(--bs-red-900), 6px 6px 12px rgb(0 0 0 / .4);
+    }
+    .texto-subrayado-marca {
+      background: linear-gradient(transparent 60%, color-mix(in oklch, var(--bs-yellow-400) 70%, transparent) 60%);
+      padding: 0 .15em;
+    }
+    .texto-maquina {
+      overflow: hidden; white-space: nowrap; border-right: .12em solid currentColor;
+      width: 22ch; animation: escribir 3s steps(22) infinite alternate, cursor .7s step-end infinite;
+    }
+    @keyframes escribir { from { width: 0; } }
+    @keyframes cursor { 50% { border-color: transparent; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .texto-degradado-animado, .texto-maquina { animation: none; }
+    }
+
+    .fondo-oscuro { background: oklch(18% 0.03 260); border-radius: 1rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-warning mb-4">Lección 12 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Tipografía</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">El 90 % del diseño web es texto. Si dominas la tipografía, tu web ya parece profesional.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#tamanos">1. Tamaños</a>
+          <a href="#pesos">2. Pesos y estilos</a>
+          <a href="#utilidades">3. Utilidades de texto</a>
+          <a href="#fuentes">4. Google Fonts</a>
+          <a href="#probador">5. Probador de fuentes</a>
+          <a href="#parejas">6. Parejas tipográficas</a>
+          <a href="#efectos">7. Efectos de texto</a>
+          <a href="#prose">8. Artículos con .prose</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- 1 TAMAÑOS -->
+        <section id="tamanos">
+          <h2 class="fs-3xl fw-bold">1. La escala de tamaños</h2>
+          <p>Bootstrap 6 usa tallas de ropa 👕. De <code>lg</code> hacia arriba son <strong>fluidas</strong>: se hacen más grandes cuanto más ancha es la pantalla (usan <code>clamp()</code>). Cambia el tamaño de la ventana y mira.</p>
+          <div class="demo vstack gap-1">
+            <div class="fs-xs">.fs-xs — Texto diminuto</div>
+            <div class="fs-sm">.fs-sm — Texto pequeño</div>
+            <div class="fs-md">.fs-md — Texto normal</div>
+            <div class="fs-lg">.fs-lg — Grande</div>
+            <div class="fs-xl">.fs-xl — Más grande</div>
+            <div class="fs-2xl">.fs-2xl — Titular</div>
+            <div class="fs-3xl">.fs-3xl — Titular grande</div>
+            <div class="fs-4xl">.fs-4xl — Enorme</div>
+            <div class="fs-5xl lh-1">.fs-5xl — Gigante</div>
+            <div class="fs-6xl lh-1">.fs-6xl — ¡Hola!</div>
+          </div>
+          <div class="nota mt-5">
+            <p>¿Echas de menos <code>display-1</code> y <code>lead</code> de v5? Ahora se componen: <code>fs-6xl fw-bold lh-1</code> para un titular gigante y <code>fs-lg fw-light</code> para una entradilla.</p>
+          </div>
+        </section>
+
+        <!-- 2 PESOS -->
+        <section id="pesos">
+          <h2 class="fs-3xl fw-bold">2. Pesos y estilos</h2>
+          <div class="demo fs-xl">
+            <p class="fw-light mb-1">.fw-light (300) — Ligero y elegante</p>
+            <p class="fw-normal mb-1">.fw-normal (400) — El de siempre</p>
+            <p class="fw-medium mb-1">.fw-medium (500) — Un pelín más</p>
+            <p class="fw-semibold mb-1">.fw-semibold (600) — Para subtítulos</p>
+            <p class="fw-bold mb-1">.fw-bold (700) — Titulares</p>
+            <p class="fst-italic mb-0">.fst-italic — Cursiva</p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Un peso solo se ve si <strong>la fuente lo tiene cargado</strong>. En Google Fonts pide los pesos que vayas a usar (por ejemplo <code>wght@300..800</code>).</p>
+          </div>
+        </section>
+
+        <!-- 3 UTILIDADES -->
+        <section id="utilidades">
+          <h2 class="fs-3xl fw-bold">3. Utilidades de texto</h2>
+          <div class="demo">
+            <div class="row g-4">
+              <div class="md:col-6 vstack gap-2">
+                <p class="text-start mb-0 p-2 bg-2 rounded-3">.text-start</p>
+                <p class="text-center mb-0 p-2 bg-2 rounded-3">.text-center</p>
+                <p class="text-end mb-0 p-2 bg-2 rounded-3">.text-end</p>
+                <p class="text-center md:text-start mb-0 p-2 bg-2 rounded-3">.text-center md:text-start</p>
+              </div>
+              <div class="md:col-6 vstack gap-2">
+                <p class="text-uppercase tracking-wide fw-semibold fs-sm mb-0">.text-uppercase + tracking</p>
+                <p class="text-capitalize mb-0">.text-capitalize pone mayúscula inicial</p>
+                <p class="text-decoration-underline underline-offset-3 mb-0">.text-decoration-underline</p>
+                <p class="text-decoration-line-through fg-3 mb-0">.text-decoration-line-through</p>
+                <p class="text-truncate mb-0" style="max-width: 260px">.text-truncate corta los textos larguísimos con puntos suspensivos…</p>
+                <p class="font-monospace mb-0">.font-monospace → código</p>
+              </div>
+            </div>
+            <hr>
+            <h3 class="text-balance fs-2xl" style="max-width: 32rem">.text-balance reparte las líneas de un titular para que queden equilibradas</h3>
+            <p class="lh-lg mb-0" style="max-width: 40rem">.lh-lg da más aire entre líneas. Úsalo en párrafos largos: la lectura se vuelve mucho más cómoda. La longitud ideal de una línea es de 60–75 caracteres, por eso conviene limitar el ancho de los textos.</p>
+          </div>
+        </section>
+
+        <!-- 4 GOOGLE FONTS -->
+        <section id="fuentes">
+          <h2 class="fs-3xl fw-bold">4. Usar Google Fonts en 3 pasos</h2>
+          <div class="row g-4">
+            <div class="md:col-4"><div class="card h-100"><div class="card-body">
+              <span class="badge theme-primary align-self-start">Paso 1</span>
+              <p class="mb-0">Entra en <a href="https://fonts.google.com" target="_blank" rel="noopener">fonts.google.com</a>, elige fuente y pesos y copia el <code>&lt;link&gt;</code>.</p>
+            </div></div></div>
+            <div class="md:col-4"><div class="card h-100"><div class="card-body">
+              <span class="badge theme-primary align-self-start">Paso 2</span>
+              <p class="mb-0">Pégalo en el <code>&lt;head&gt;</code> de tu página.</p>
+            </div></div></div>
+            <div class="md:col-4"><div class="card h-100"><div class="card-body">
+              <span class="badge theme-primary align-self-start">Paso 3</span>
+              <p class="mb-0">Dile a Bootstrap que la use cambiando <code>--bs-body-font-family</code>.</p>
+            </div></div></div>
+          </div>
+<pre class="bloque mt-5"><code>&lt;!-- En el &lt;head&gt; --&gt;
+&lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
+&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;
+&lt;link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&amp;family=Playfair+Display:wght@700;900&amp;display=swap" rel="stylesheet"&gt;
+
+&lt;style&gt;
+  /* Texto de toda la web */
+  :root { --bs-body-font-family: "Inter", system-ui, sans-serif; }
+
+  /* Títulos con otra fuente */
+  h1, h2, h3 { font-family: "Playfair Display", Georgia, serif; }
+
+  /* Tu propia utilidad */
+  .font-serif { font-family: "Playfair Display", serif; }
+&lt;/style&gt;</code></pre>
+          <p class="fg-3 fs-sm">💡 <code>display=swap</code> hace que el texto se vea con una fuente de sistema mientras carga la tuya (nada de páginas en blanco).</p>
+        </section>
+
+        <!-- 5 PROBADOR -->
+        <section id="probador">
+          <h2 class="fs-3xl fw-bold">5. 🔤 Probador de fuentes</h2>
+          <p>Escribe tu texto y elige fuente, tamaño y peso:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-6">
+              <div class="md:col-5 form-field">
+                <label class="form-label" for="pTexto">Texto</label>
+                <input class="form-control" id="pTexto" value="El veloz murciélago hindú">
+              </div>
+              <div class="md:col-3 form-field">
+                <label class="form-label" for="pFuente">Fuente</label>
+                <select class="form-control" id="pFuente">
+                  <option value="font-body">Inter (body)</option>
+                  <option value="font-serif">Playfair Display</option>
+                  <option value="font-grotesk">Space Grotesk</option>
+                  <option value="font-display">Bebas Neue</option>
+                  <option value="font-fraunces">Fraunces</option>
+                  <option value="font-work">Work Sans</option>
+                  <option value="font-roboto">Roboto</option>
+                  <option value="font-mono-jb">JetBrains Mono</option>
+                  <option value="font-script">Pacifico</option>
+                </select>
+              </div>
+              <div class="md:col-2 form-field">
+                <label class="form-label" for="pTam">Tamaño</label>
+                <select class="form-control" id="pTam">
+                  <option>fs-xl</option><option>fs-2xl</option><option>fs-3xl</option><option selected>fs-4xl</option><option>fs-5xl</option><option>fs-6xl</option>
+                </select>
+              </div>
+              <div class="md:col-2 form-field">
+                <label class="form-label" for="pPeso">Peso</label>
+                <select class="form-control" id="pPeso">
+                  <option>fw-light</option><option>fw-normal</option><option>fw-semibold</option><option selected>fw-bold</option>
+                </select>
+              </div>
+            </div>
+            <p id="pSalida" class="mb-4 lh-sm"></p>
+            <code id="pClases" class="fs-sm"></code>
+          </div>
+        </section>
+
+        <!-- 6 PAREJAS -->
+        <section id="parejas">
+          <h2 class="fs-3xl fw-bold">6. Parejas tipográficas que funcionan</h2>
+          <p>Regla de oro: <strong>máximo 2 fuentes</strong>. Una con personalidad para títulos y otra muy legible para texto.</p>
+          <div class="demo">
+            <div class="row row-cols-1 md:row-cols-2 g-4">
+              <div class="col"><div class="card h-100"><div class="card-body">
+                <span class="fs-xs text-uppercase tracking-wide fg-3">Elegante · editorial</span>
+                <h3 class="font-serif fs-3xl fw-bold mb-0">El arte de la pausa</h3>
+                <p class="font-body fg-2 mb-0">Playfair Display + Inter. Perfecta para revistas, restaurantes y moda.</p>
+              </div></div></div>
+              <div class="col"><div class="card h-100"><div class="card-body">
+                <span class="fs-xs text-uppercase tracking-wide fg-3">Tech · startup</span>
+                <h3 class="font-grotesk fs-3xl fw-bold tracking-tight mb-0">Ship faster.</h3>
+                <p class="font-body fg-2 mb-0">Space Grotesk + Inter. Apps, SaaS y productos digitales.</p>
+              </div></div></div>
+              <div class="col"><div class="card h-100"><div class="card-body">
+                <span class="fs-xs text-uppercase tracking-wide fg-3">Impacto · deporte</span>
+                <h3 class="font-display fs-5xl lh-1 mb-0">SIN EXCUSAS</h3>
+                <p class="font-roboto fg-2 mb-0">Bebas Neue + Roboto. Gimnasios, eventos, música.</p>
+              </div></div></div>
+              <div class="col"><div class="card h-100"><div class="card-body">
+                <span class="fs-xs text-uppercase tracking-wide fg-3">Cálido · artesanal</span>
+                <h3 class="font-fraunces fs-3xl fw-bold mb-0">Pan de masa madre</h3>
+                <p class="font-work fg-2 mb-0">Fraunces + Work Sans. Panaderías, cafeterías, productos hechos a mano.</p>
+              </div></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7 EFECTOS -->
+        <section id="efectos">
+          <h2 class="fs-3xl fw-bold">7. Efectos de texto</h2>
+          <p>Bootstrap te da la estructura; los efectos los añades con unas líneas de CSS (mira el <code>&lt;style&gt;</code> de esta página).</p>
+          <div class="demo vstack gap-6">
+            <p class="fs-5xl fw-bold lh-1 mb-0 texto-degradado">Texto degradado</p>
+            <p class="fs-5xl fw-bold lh-1 mb-0 texto-degradado-animado">Degradado animado</p>
+            <p class="fs-5xl fw-bold lh-1 mb-0 font-display texto-contorno">TEXTO CONTORNO</p>
+            <div class="fondo-oscuro p-6"><p class="fs-5xl lh-1 mb-0 font-script texto-neon">Neón</p></div>
+            <p class="fs-5xl lh-1 mb-0 font-display texto-sombra-3d">SOMBRA 3D</p>
+            <p class="fs-2xl mb-0">Un texto con <span class="texto-subrayado-marca fw-semibold">subrayado tipo rotulador</span> para destacar.</p>
+            <p class="fs-2xl mb-0 font-mono-jb texto-maquina">Escribiendo como una máquina…</p>
+          </div>
+        </section>
+
+        <!-- 8 PROSE -->
+        <section id="prose">
+          <h2 class="fs-3xl fw-bold">8. Artículos largos con <code>.prose</code></h2>
+          <p>Para un blog o documentación envuelve el contenido en <code>.prose</code> (nuevo en v6) y todos los elementos quedan con márgenes y ritmo tipográfico cuidados.</p>
+          <div class="demo">
+            <article class="prose">
+              <h2>Cómo preparar el café perfecto</h2>
+              <p>El secreto está en tres cosas: <strong>buen grano</strong>, <em>molienda fresca</em> y agua a la temperatura correcta.</p>
+              <ul>
+                <li>Usa 60 g de café por litro de agua.</li>
+                <li>Agua entre 90 y 96 °C.</li>
+              </ul>
+              <blockquote><p>“El café es el lenguaje común de la humanidad.”</p></blockquote>
+              <p>Y recuerda: <code>siempre recién molido</code>.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- RETO -->
+        <section id="reto">
+          <div class="card bg-subtle-info border-info">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto de la lección 4</h2>
+              <ul>
+                <li>Elige una pareja tipográfica en Google Fonts que encaje con tu proyecto.</li>
+                <li>Configúrala con <code>--bs-body-font-family</code> y una regla para los títulos.</li>
+                <li>Crea un hero con un titular <code>fs-6xl</code> con texto degradado y una entradilla <code>fs-lg fw-light</code>.</li>
+                <li>Escribe un pequeño artículo dentro de <code>.prose</code>.</li>
+              </ul>
+              <div class="d-flex flex-wrap gap-3"><a href="leccion-degradados.html" class="btn-outline theme-secondary">← Lección 11: Degradados</a><a href="leccion-05-efectos.html" class="btn-solid theme-info">Lección 13: Efectos y animaciones →</a></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    // Probador de fuentes: junta las clases elegidas y las aplica
+    const campos = ['pTexto', 'pFuente', 'pTam', 'pPeso'].map(id => document.getElementById(id))
+    const salida = document.getElementById('pSalida')
+    const clases = document.getElementById('pClases')
+    function pintar () {
+      const [texto, fuente, tam, peso] = campos.map(c => c.value)
+      salida.className = `mb-4 lh-sm ${fuente} ${tam} ${peso}`
+      salida.textContent = texto || '…'
+      clases.textContent = `class="${fuente} ${tam} ${peso}"`
+    }
+    campos.forEach(c => c.addEventListener('input', pintar))
+    pintar()
+  </script>
+</body>
+</html>

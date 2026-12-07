@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 39 · Personalización avanzada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN de esta página (no forma parte de las lecciones):
+       diagramas, cajas de ejemplo y fondos de colores.
+       ========================================================== */
+    .nivel {
+      border: 1px solid var(--bs-border-color);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      height: 100%;
+      background: var(--bs-bg-body);
+    }
+    .nivel .num-nivel {
+      display: inline-grid; place-items: center;
+      width: 2.25rem; height: 2.25rem; border-radius: 50%;
+      font-weight: 700; color: #fff; margin-bottom: .5rem;
+    }
+    .flecha-nivel { font-size: 1.5rem; color: var(--bs-fg-3); align-self: center; }
+
+    .pila-capas { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; }
+    .pila-capas > div {
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+      padding: .45rem .9rem; border-radius: .5rem;
+      background: light-dark(oklch(95% 0.03 280), oklch(26% 0.04 280));
+      border: 1px solid light-dark(oklch(85% 0.06 280), oklch(38% 0.07 280));
+    }
+    .pila-capas > div span:last-child { color: var(--bs-fg-3); font-size: .78rem; text-align: right; }
+    .pila-capas .fuerte { background: light-dark(oklch(92% 0.08 30), oklch(32% 0.08 30)); border-color: light-dark(oklch(78% 0.13 30), oklch(48% 0.12 30)); }
+    .pila-capas .tuya { background: light-dark(oklch(93% 0.08 150), oklch(30% 0.07 150)); border-color: light-dark(oklch(78% 0.13 150), oklch(48% 0.12 150)); font-weight: 600; }
+    .pila-capas .vacia { opacity: .6; }
+
+    .fondo-vivo {
+      padding: 2rem;
+      border-radius: 1rem;
+      background:
+        radial-gradient(circle at 20% 25%, oklch(72% 0.2 330 / .9), transparent 45%),
+        radial-gradient(circle at 80% 70%, oklch(72% 0.18 200 / .9), transparent 45%),
+        radial-gradient(circle at 60% 10%, oklch(85% 0.17 90 / .9), transparent 40%),
+        oklch(55% 0.15 280);
+    }
+    .lienzo-oscuro { padding: 1.5rem; border-radius: 1rem; background: oklch(18% 0.03 270); }
+    .etiqueta-valor { font-family: var(--bs-font-mono, monospace); font-size: .8rem; color: var(--bs-fg-2); margin: 0 0 .35rem; }
+    .muestra-lab { transition: none; }
+    .muestra-lab strong, .muestra-lab p { font-family: inherit; }
+    #labCss { max-height: 22rem; }
+  </style>
+
+  <!-- ===== CSS de las demos (lo muestra el botón "Ver código") ===== -->
+
+  <style data-efecto="sin-capa">
+    /* CSS normal, SIN capa */
+    .aviso-sin-capa {
+      background: oklch(70% 0.17 45);
+      color: #fff;
+      padding: 2rem;
+    }
+  </style>
+  <style data-efecto="con-capa">
+    /* El mismo CSS, pero dentro de @layer custom */
+    @layer custom {
+      .aviso-con-capa {
+        background: oklch(70% 0.17 45);
+        color: #fff;
+        padding: 2rem;
+      }
+    }
+  </style>
+  <style data-efecto="especificidad">
+    /* ¡Un ID! Especificidad altísima... pero dentro de una capa */
+    @layer custom {
+      #zonaCapa .aviso-especifico.muy.especifico {
+        background: oklch(70% 0.17 45);
+        color: #fff;
+        padding: 2rem;
+      }
+    }
+  </style>
+  <style data-efecto="capa-propia">
+    /* Una capa NUEVA: como Bootstrap ya declaró las suyas,
+       "marca" se añade al final, DESPUÉS de utilities */
+    @layer marca {
+      .aviso-marca {
+        background: oklch(70% 0.17 45);
+        color: #fff;
+        padding: 2rem;
+      }
+    }
+  </style>
+
+  <style data-efecto="zona-promo">
+    /* Personalizar componentes SOLO dentro de .zona-promo */
+    @layer custom {
+      .zona-promo .btn-solid {
+        --bs-btn-padding-x: 1.75rem;
+        --bs-btn-border-radius: var(--bs-radius-pill);
+        --bs-btn-font-weight: var(--bs-font-weight-bold);
+      }
+      .zona-promo .card {
+        --bs-card-border-radius: var(--bs-radius-9);
+        --bs-card-spacer-x: var(--bs-spacer-8);
+        --bs-card-bg: var(--bs-bg-1);
+        --bs-card-border-color: transparent;
+        --bs-card-box-shadow: var(--bs-box-shadow-lg);
+      }
+      .zona-promo .badge {
+        --bs-badge-border-radius: var(--bs-radius-pill);
+        --bs-badge-padding-x: 1em;
+      }
+    }
+  </style>
+
+  <style data-efecto="btn-neon">
+    @layer custom {
+      .btn-neon {
+        /* Si el botón lleva theme-*, usa ese color; si no, verde neón */
+        --neon: var(--bs-theme-base, oklch(85% 0.2 160));
+        --neon-texto: oklch(16% 0.02 260);
+
+        --bs-btn-bg: transparent;
+        --bs-btn-color: var(--neon);
+        --bs-btn-border-color: var(--neon);
+        --bs-btn-font-weight: var(--bs-font-weight-bold);
+        --bs-btn-hover-bg: var(--neon);
+        --bs-btn-hover-color: var(--neon-texto);
+        --bs-btn-hover-border-color: var(--neon);
+        --bs-btn-active-bg: var(--neon);
+        --bs-btn-active-color: var(--neon-texto);
+        --bs-btn-active-border-color: var(--neon);
+
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        box-shadow:
+          0 0 .6rem color-mix(in oklch, var(--neon) 60%, transparent),
+          inset 0 0 .6rem color-mix(in oklch, var(--neon) 35%, transparent);
+      }
+      .btn-neon:hover {
+        box-shadow: 0 0 1.5rem var(--neon);
+      }
+    }
+  </style>
+
+  <style data-efecto="card-glass">
+    @layer custom {
+      .card-glass {
+        --bs-card-bg: color-mix(in oklch, var(--bs-bg-body) 45%, transparent);
+        --bs-card-border-color: color-mix(in oklch, var(--bs-white) 50%, transparent);
+        --bs-card-border-radius: var(--bs-radius-9);
+        --bs-card-box-shadow: var(--bs-box-shadow-lg);
+        --bs-card-cap-bg: transparent;
+        backdrop-filter: blur(14px) saturate(160%);
+      }
+    }
+  </style>
+
+  <style data-efecto="theme-marca">
+    /* 1) La paleta de tu marca (sin capa, como el :root de Bootstrap) */
+    :root {
+      --marca: oklch(66% 0.19 35);   /* ← tu color. Cambia SOLO esta línea */
+      --marca-100: color-mix(in oklch, var(--bs-white) 80%, var(--marca));
+      --marca-200: color-mix(in oklch, var(--bs-white) 60%, var(--marca));
+      --marca-300: color-mix(in oklch, var(--bs-white) 40%, var(--marca));
+      --marca-400: color-mix(in oklch, var(--bs-white) 20%, var(--marca));
+      --marca-600: color-mix(in oklch, var(--bs-black) 16%, var(--marca));
+      --marca-800: color-mix(in oklch, var(--bs-black) 48%, var(--marca));
+      --marca-900: color-mix(in oklch, var(--bs-black) 64%, var(--marca));
+    }
+
+    /* 2) El tema: los 9 roles, en la MISMA capa que .theme-primary */
+    @layer helpers {
+      .theme-marca {
+        --bs-theme-base: var(--marca);
+        --bs-theme-fg: light-dark(var(--marca-600), var(--marca-400));
+        --bs-theme-fg-emphasis: light-dark(var(--marca-800), var(--marca-200));
+        --bs-theme-bg: var(--marca);
+        --bs-theme-bg-subtle: light-dark(var(--marca-100), var(--marca-900));
+        --bs-theme-bg-muted: light-dark(var(--marca-200), var(--marca-800));
+        --bs-theme-border: light-dark(var(--marca-300), var(--marca-600));
+        --bs-theme-focus-ring: color-mix(in oklch, var(--marca) 50%, transparent);
+        --bs-theme-contrast: var(--bs-white);
+      }
+    }
+
+    /* 3) Utilidades a juego, en la capa de utilidades de Bootstrap */
+    @layer utilities {
+      .bg-marca { --bs-bg: var(--marca); background-color: var(--bs-bg); }
+      .bg-subtle-marca { background-color: light-dark(var(--marca-100), var(--marca-900)); }
+      .fg-marca { --bs-fg: light-dark(var(--marca-600), var(--marca-400)); color: var(--bs-fg); }
+      .border-marca { --bs-bc: var(--marca); border-color: var(--bs-bc); }
+    }
+  </style>
+
+  <style data-efecto="modo-sepia">
+    /* Lo común a los dos modos sepia: cada token con light-dark(día, noche) */
+    [data-bs-theme^="sepia"] {
+      --bs-bg-body: light-dark(oklch(96% 0.025 85), oklch(23% 0.02 60));
+      --bs-bg-1:    light-dark(oklch(93% 0.03 85),  oklch(27% 0.025 60));
+      --bs-bg-2:    light-dark(oklch(90% 0.035 82), oklch(31% 0.03 60));
+      --bs-bg-3:    light-dark(oklch(86% 0.04 80),  oklch(35% 0.035 60));
+      --bs-fg-body: light-dark(oklch(30% 0.04 55),  oklch(90% 0.03 85));
+      --bs-fg-2:    light-dark(oklch(42% 0.04 55),  oklch(80% 0.03 80));
+      --bs-fg-3:    light-dark(oklch(52% 0.04 60),  oklch(68% 0.03 75));
+      --bs-border-color: light-dark(oklch(84% 0.04 75), oklch(40% 0.035 60));
+
+      --bs-primary-base: oklch(55% 0.12 50);
+      --bs-primary-bg: oklch(55% 0.12 50);
+      --bs-primary-fg: light-dark(oklch(48% 0.12 50), oklch(76% 0.1 65));
+      --bs-primary-bg-subtle: light-dark(oklch(91% 0.05 70), oklch(32% 0.05 55));
+      --bs-primary-border: light-dark(oklch(78% 0.08 60), oklch(50% 0.09 55));
+      --bs-primary-focus-ring: oklch(55% 0.12 50 / .45);
+
+      /* Derivadas: Bootstrap las calculó en :root, hay que repetirlas */
+      --bs-btn-input-bg: var(--bs-bg-body);
+      --bs-btn-input-fg: var(--bs-fg-body);
+      --bs-link-color: var(--bs-primary-fg);
+      --bs-focus-ring-color: var(--bs-primary-focus-ring);
+      --bs-control-checked-bg: var(--bs-primary-base);
+      --bs-control-checked-border-color: var(--bs-primary-base);
+
+      background-color: var(--bs-bg-body);
+      color: var(--bs-fg-body);
+    }
+    /* Cada modo solo decide qué mitad de light-dark() se usa */
+    [data-bs-theme="sepia"] {
+      color-scheme: light;
+      --bs-shadow-strength: 1;
+    }
+    [data-bs-theme="sepia-noche"] {
+      color-scheme: dark;
+      --bs-shadow-strength: 2.4;
+    }
+  </style>
+
+  <style data-efecto="receta-pildora">
+    /* En tu web, quita ".pildoras" para que afecte a TODOS los botones */
+    @layer custom {
+      .pildoras :is(.btn, .btn-solid, .btn-outline, .btn-subtle, .btn-text) {
+        --bs-btn-border-radius: var(--bs-radius-pill);
+      }
+    }
+  </style>
+  <style data-efecto="receta-denso">
+    /* Modo compacto: todo lo que hay dentro ocupa menos */
+    .denso {
+      --bs-btn-input-min-height: 1.875rem;
+      --bs-btn-input-padding-y: .2rem;
+      --bs-btn-input-padding-x: .5rem;
+      --bs-btn-input-font-size: .875rem;
+      --bs-spacer-6: .75rem;   /* lo usa la card para su relleno */
+      --bs-spacer-3: .25rem;
+    }
+  </style>
+  <style data-efecto="receta-elevable">
+    @layer custom {
+      .card-elevable {
+        transition: box-shadow .2s, translate .2s;
+      }
+      .card-elevable:hover {
+        --bs-card-box-shadow: var(--bs-box-shadow-xl);
+        --bs-card-border-color: var(--bs-primary-border);
+        translate: 0 -4px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-danger mb-4">Lección 39 · Experto</span>
+      <h1 class="fs-5xl fw-bold lh-1">Personalización avanzada 🛠️</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Haz que Bootstrap deje de parecer Bootstrap: capas <code>@layer</code>, variables globales, tokens de cada componente, variantes y modos de color propios… y, cuando haga falta, Sass con npm y Vite.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. La idea</a>
+          <a href="#niveles">2. Los 3 niveles</a>
+          <a href="#capas">3. Las capas @layer</a>
+          <a href="#capas-demo">4. Capas en acción</a>
+          <a href="#root">5. Variables globales</a>
+          <a href="#derivadas">6. Variables “congeladas”</a>
+          <a href="#tokens">7. Tokens por componente</a>
+          <a href="#variantes">8. Variantes propias</a>
+          <a href="#tema-marca">9. Un tema completo</a>
+          <a href="#modos">10. Modos de color propios</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#sass">11. Sass con npm</a>
+          <a href="#mapas">12. Mapas de Sass</a>
+          <a href="#vite">13. Proyecto con Vite</a>
+          <a href="#optimizar">14. Optimizar</a>
+          <a href="#errores">15. Errores típicos</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>Esta lección da por sabido lo de la <a href="leccion-03-colores-y-temas.html">lección de colores</a> (cambiar <code>--bs-primary-*</code> en un trozo de página y el generador de <code>.theme-marca</code>) y lo de la <a href="leccion-05-efectos.html">lección de efectos</a> (la idea básica de <code>@layer custom</code>). Aquí vamos <strong>un paso más allá</strong>: entender <em>por qué</em> funciona cada cosa, para que puedas personalizar cualquier parte de Bootstrap sin pelearte con él.</p>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. La idea: tunear el coche sin abrir el motor</h2>
+          <p>Imagina que te compras un coche. Hay tres formas de hacerlo “tuyo”:</p>
+          <ul>
+            <li>🎨 <strong>Ajustes del salpicadero</strong>: cambias el color de las luces, la posición del asiento… Al momento, sin herramientas. → Son las <strong>variables CSS</strong> (<code>--bs-*</code>).</li>
+            <li>🔧 <strong>Accesorios</strong>: le pones unas llantas nuevas o un alerón. Añades piezas propias que encajan con las que ya hay. → Es <strong>tu CSS</strong>, bien colocado con <code>@layer</code>.</li>
+            <li>🏭 <strong>Pedirlo de fábrica</strong>: eliges motor, color de carrocería y qué extras NO quieres antes de que lo fabriquen. → Es <strong>Sass</strong>: compilas tu propio Bootstrap.</li>
+          </ul>
+          <p>El error típico del principiante es ir directamente a la opción “bruta”: escribir CSS con <code>!important</code> por todas partes para “ganarle” a Bootstrap. Funciona un rato… hasta que el proyecto crece y nadie sabe por qué un botón es de un color. Bootstrap 6 está diseñado para que <strong>nunca necesites pelearte con él</strong>: casi todo lo que ves en pantalla sale de una variable que puedes cambiar, y su CSS vive en capas que dejan sitio al tuyo.</p>
+          <p>Al terminar sabrás:</p>
+          <div class="row g-4">
+            <div class="md:col-6"><div class="p-4 rounded-7 bg-1 border h-100">🧅 Por qué tu CSS a veces gana y a veces pierde (capas).</div></div>
+            <div class="md:col-6"><div class="p-4 rounded-7 bg-1 border h-100">🎛️ Qué variables globales y de componente existen y cuáles se pueden cambiar en un trozo de página.</div></div>
+            <div class="md:col-6"><div class="p-4 rounded-7 bg-1 border h-100">🧪 Crear botones, tarjetas, temas y modos de color que no existen en Bootstrap.</div></div>
+            <div class="md:col-6"><div class="p-4 rounded-7 bg-1 border h-100">🏭 Montar un proyecto con npm + Vite + Sass y quitar lo que no uses.</div></div>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="niveles">
+          <h2 class="fs-3xl fw-bold">2. Los 3 niveles de personalización</h2>
+          <p>Ordenados de “más fácil y más rápido” a “más potente pero necesita herramientas”:</p>
+
+          <div class="demo" data-sin-codigo>
+            <div class="d-flex flex-column md:flex-row gap-3">
+              <div class="nivel flex-grow-1">
+                <span class="num-nivel" style="background: oklch(62% 0.17 150)">1</span>
+                <strong class="d-block fs-lg">Variables CSS</strong>
+                <p class="fs-sm fg-2 mb-2">En el navegador, <strong>en tiempo de ejecución</strong>.</p>
+                <code class="fs-xs">:root { --bs-radius-5: 0; }</code>
+                <p class="fs-xs fg-3 mt-3 mb-0">✔ Con el CDN · ✔ por zonas · ✔ cambiables con JS · ✘ no quita peso</p>
+              </div>
+              <div class="flecha-nivel d-none md:d-block">→</div>
+              <div class="nivel flex-grow-1">
+                <span class="num-nivel" style="background: oklch(62% 0.17 260)">2</span>
+                <strong class="d-block fs-lg">Tu CSS con <code>@layer</code></strong>
+                <p class="fs-sm fg-2 mb-2">Clases nuevas que <strong>reutilizan los tokens</strong>.</p>
+                <code class="fs-xs">@layer custom { .btn-neon {…} }</code>
+                <p class="fs-xs fg-3 mt-3 mb-0">✔ Con el CDN · ✔ variantes nuevas · ✔ convive con utilidades</p>
+              </div>
+              <div class="flecha-nivel d-none md:d-block">→</div>
+              <div class="nivel flex-grow-1">
+                <span class="num-nivel" style="background: oklch(60% 0.2 25)">3</span>
+                <strong class="d-block fs-lg">Sass</strong>
+                <p class="fs-sm fg-2 mb-2">Antes de publicar, <strong>en compilación</strong>.</p>
+                <code class="fs-xs">@use "bootstrap" with (…)</code>
+                <p class="fs-xs fg-3 mt-3 mb-0">✔ Cambia utilidades · ✔ genera clases · ✔ quita lo que sobra · ✘ necesita npm</p>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">¿Cuál uso? La tabla de decisión</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Quiero…</th><th>Nivel</th><th>Por qué</th></tr></thead>
+              <tbody>
+                <tr><td>Cambiar el color principal, la fuente, los radios</td><td>1 · Variables</td><td>Una línea de CSS, sin compilar.</td></tr>
+                <tr><td>Que una sección (o un cliente) tenga otro aspecto</td><td>1 · Variables</td><td>Las variables se heredan: las cambias en un contenedor y afecta solo a lo de dentro.</td></tr>
+                <tr><td>Modo oscuro, modo sepia, “modo alto contraste”…</td><td>1 · Variables</td><td>Es solo otro juego de valores.</td></tr>
+                <tr><td>Un botón o tarjeta que Bootstrap no trae</td><td>2 · <code>@layer custom</code></td><td>Reutilizas los tokens del componente y las utilidades siguen funcionando encima.</td></tr>
+                <tr><td>Que <code>p-5</code> o <code>rounded-7</code> valgan otra cosa</td><td>3 · Sass</td><td>Las utilidades llevan el valor “escrito a fuego” (ahora lo verás).</td></tr>
+                <tr><td>Generar <code>.bg-marca</code>, <code>.fg-marca</code>, <code>.border-marca</code>… de golpe</td><td>3 · Sass</td><td>Sass recorre los mapas y crea todas las clases por ti.</td></tr>
+                <tr><td>Que la web pese menos</td><td>3 · Sass (+ JS a la carta)</td><td>Solo compilas los componentes que usas.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>💡 <strong>Regla de oro:</strong> empieza siempre por el nivel 1. La propia documentación de Bootstrap 6 dice que las variables CSS son su “capa de personalización de primera clase”. Solo baja al nivel 3 cuando el 1 y el 2 no te dejen hacer algo (cambiar utilidades, generar clases o adelgazar).</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="capas">
+          <h2 class="fs-3xl fw-bold">3. Las capas <code>@layer</code> a fondo</h2>
+          <p>Antes de las capas, la pelea en CSS se decidía por <strong>especificidad</strong> (cuántos IDs, clases y etiquetas tiene un selector) y, en empate, por <strong>orden</strong> (gana lo último). Por eso en Bootstrap 4 y 5 había que escribir selectores larguísimos o <code>!important</code> para cambiar algo.</p>
+          <p><code>@layer</code> añade un escalón <strong>por encima</strong> de la especificidad: primero se mira <em>en qué capa</em> está cada regla, y solo si están en la misma capa se mira la especificidad. Es como los pisos de un edificio: alguien del 5º piso siempre está más alto que alguien del 2º, por muy alto que sea el del 2º.</p>
+
+          <p>Esta es la primera línea “de verdad” del CSS de Bootstrap 6 (búscala tú mismo en <code>bootstrap.css</code>):</p>
+<pre class="bloque"><code>@layer colors, config, root, reboot, layout, content, forms, components, custom, helpers, utilities;</code></pre>
+          <p>Esa línea no tiene estilos: solo <strong>declara el orden</strong>. Las capas que aparecen antes pierden contra las que aparecen después. Así queda la pila, de más débil (abajo) a más fuerte (arriba):</p>
+
+          <div class="demo" data-sin-codigo>
+            <div class="pila-capas">
+              <div class="fuerte"><span>💪 <code>style="…"</code> en el HTML</span><span>atributo en línea</span></div>
+              <div class="fuerte"><span>💪 CSS <strong>sin capa</strong></span><span>tu CSS normal, <code>curso.css</code>… y el <code>:root</code> de Bootstrap</span></div>
+              <div><span>11 · <code>utilities</code></span><span><code>p-5</code>, <code>bg-primary</code>, <code>d-flex</code>…</span></div>
+              <div><span>10 · <code>helpers</code></span><span><code>.theme-*</code>, <code>hstack</code>, <code>ratio</code>…</span></div>
+              <div class="tuya"><span>9 · <code>custom</code> ← ¡reservada para ti!</span><span>vacía: Bootstrap no mete nada aquí</span></div>
+              <div><span>8 · <code>components</code></span><span><code>.btn-solid</code>, <code>.card</code>, <code>.alert</code>…</span></div>
+              <div><span>7 · <code>forms</code></span><span><code>.form-control</code>, <code>.check</code>…</span></div>
+              <div><span>6 · <code>content</code></span><span>tablas, imágenes, tipografía</span></div>
+              <div><span>5 · <code>layout</code></span><span><code>container</code>, <code>row</code>, <code>col</code></span></div>
+              <div><span>4 · <code>reboot</code></span><span>normaliza <code>body</code>, <code>a</code>, <code>h1</code>…</span></div>
+              <div class="vacia"><span>1-3 · <code>colors</code>, <code>config</code>, <code>root</code></span><span>declaradas, pero vacías en el CSS del CDN</span></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Las 4 reglas que tienes que recordar</h3>
+          <ol>
+            <li><strong>Gana la capa más alta</strong>, sin importar la especificidad. Un <code>#id .clase .otra</code> en <code>components</code> pierde contra un simple <code>.p-5</code> de <code>utilities</code>. Por eso en v6 las utilidades no necesitan <code>!important</code>.</li>
+            <li><strong>El CSS sin capa gana a todas las capas.</strong> Es la decisión del estándar CSS: lo que escribes “a pelo” se considera lo más importante. Por eso tu CSS normal le gana a Bootstrap sin esfuerzo… <em>y también a sus utilidades</em> (y ahí está la trampa).</li>
+            <li><strong><code>custom</code> está entre los componentes y las utilidades.</strong> Si metes ahí tu CSS, le ganas a los componentes, pero las utilidades siguen ganándote a ti. Es justo lo que quieres casi siempre: tu <code>.btn-neon</code> manda sobre <code>.btn</code>, pero si le pones <code>rounded-0</code>, <code>rounded-0</code> manda.</li>
+            <li><strong>Una capa con nombre nuevo se añade al final.</strong> El orden lo fija la primera vez que aparece cada nombre. Como Bootstrap se carga antes que tu CSS, cualquier capa nueva tuya (<code>@layer marca</code>) queda <em>por encima</em> de <code>utilities</code> (pero por debajo del CSS sin capa).</li>
+          </ol>
+
+          <div class="nota theme-warning mt-5">
+            <p>🔎 <strong>Detalle que casi nadie sabe:</strong> en el CSS compilado de Bootstrap, el bloque <code>:root { --bs-… }</code> con todas las variables globales <strong>no está dentro de ninguna capa</strong>. Consecuencia práctica: si quieres cambiar una variable global, hazlo <strong>sin capa</strong> (<code>:root { --bs-radius-5: 0; }</code> cargado después de Bootstrap). Si lo metes en <code>@layer custom { :root {…} }</code>, ¡pierde contra el <code>:root</code> de Bootstrap y no pasa nada!</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Y si quiero meter una capa en medio…</h3>
+          <p>Imagina que quieres una capa <code>base</code> con tus estilos de etiquetas (<code>h1</code>, <code>p</code>…) que quede <em>por debajo</em> de los componentes. Como el orden lo fija la primera aparición, tienes que declarar la lista completa <strong>antes</strong> de cargar Bootstrap:</p>
+<pre class="bloque"><code>&lt;head&gt;
+  &lt;!-- 1) Primero, el orden (con tus capas donde quieras) --&gt;
+  &lt;style&gt;
+    @layer colors, config, root, reboot, base, layout, content, forms,
+           components, custom, helpers, utilities, overrides;
+  &lt;/style&gt;
+
+  &lt;!-- 2) Luego Bootstrap: su "@layer …;" ya no cambia nada, el orden ya existe --&gt;
+  &lt;link href="…/bootstrap.min.css" rel="stylesheet"&gt;
+
+  &lt;!-- 3) Y tu CSS, repartido en capas --&gt;
+  &lt;link href="css/mi-web.css" rel="stylesheet"&gt;
+&lt;/head&gt;</code></pre>
+<pre class="bloque"><code>/* css/mi-web.css */
+@layer base      { h1 { letter-spacing: -.02em; } }          /* pierde contra componentes */
+@layer custom    { .btn-neon { … } }                         /* gana a componentes */
+@layer overrides { .solo-impresion { display: none; } }      /* gana incluso a utilidades */</code></pre>
+          <p>También puedes <strong>añadir reglas a una capa de Bootstrap</strong>: escribir <code>@layer utilities { .bg-marca {…} }</code> mete tu clase en la misma capa que <code>.bg-primary</code>, con sus mismas reglas del juego. Lo usaremos en la sección 9.</p>
+          <div class="nota mt-5">
+            <p>🛠️ <strong>Cómo comprobarlo:</strong> en las DevTools de Chrome/Edge/Firefox, al inspeccionar un elemento, cada regla muestra la capa en la que vive (“Layer components”, “Layer utilities”…). Y en la pestaña Estilos hay un botón para ver el árbol de capas en orden. Si algo “no se aplica”, mira primero la capa, después la especificidad.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="capas-demo">
+          <h2 class="fs-3xl fw-bold">4. Capas en acción: 4 experimentos</h2>
+          <p>En los cuatro experimentos el elemento lleva <strong>las mismas utilidades de Bootstrap</strong>: <code>bg-primary</code> (fondo azul) y <code>p-1</code> (relleno mínimo). Y mi CSS intenta ponerle <strong>fondo naranja y mucho relleno</strong>. ¿Quién gana? Solo cambia <em>dónde</em> está mi CSS.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">Experimento A · Sin capa → gano yo (y las utilidades no sirven)</h3>
+          <div class="demo resultado" data-css="sin-capa" data-abierto>
+            <div class="aviso-sin-capa bg-primary p-1 rounded-5">🟠 Naranja y con 2rem de relleno: <code>bg-primary</code> y <code>p-1</code> se ignoran.</div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Experimento B · En <code>@layer custom</code> → ganan las utilidades</h3>
+          <div class="demo resultado" data-css="con-capa" data-abierto>
+            <div class="aviso-con-capa bg-primary fg-contrast-primary p-1 rounded-5">🔵 Azul y apretado: las utilidades están en una capa más alta que <code>custom</code>.</div>
+            <div class="aviso-con-capa rounded-5 mt-3">🟠 Sin utilidades, mi estilo se ve tal cual.</div>
+          </div>
+          <p class="mt-4">Este es el comportamiento que quieres para tus componentes: un estilo por defecto que se puede retocar con utilidades en el HTML.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Experimento C · Un ID no te salva</h3>
+          <div class="demo resultado" data-css="especificidad" data-abierto id="zonaCapa">
+            <div class="aviso-especifico muy especifico bg-primary fg-contrast-primary p-1 rounded-5">🔵 Sigue azul. Especificidad (1,3,0) en <code>custom</code> &lt; especificidad (0,1,0) en <code>utilities</code>.</div>
+          </div>
+          <p class="mt-4">Primero se compara la capa; la especificidad solo desempata <em>dentro</em> de la misma capa. Adiós a la “guerra de selectores”.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Experimento D · Una capa nueva queda por encima de <code>utilities</code></h3>
+          <div class="demo resultado" data-css="capa-propia" data-abierto>
+            <div class="aviso-marca bg-primary p-1 rounded-5">🟠 Naranja: la capa <code>marca</code> nació después de <code>utilities</code>, así que está más arriba.</div>
+          </div>
+
+          <div class="nota theme-warning mt-6">
+            <p>⚠️ <strong>¿Entonces por qué el CSS del curso (<code>curso.css</code>) va sin capa?</strong> Porque son estilos “del campus” que nunca queremos que una utilidad pise. Para tu web, la recomendación es: <strong>variables globales y modos de color, sin capa</strong>; <strong>clases propias (componentes, variantes), en <code>@layer custom</code></strong>; y una capa extra al final solo si de verdad necesitas ganar a las utilidades.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="root">
+          <h2 class="fs-3xl fw-bold">5. Las variables globales de <code>:root</code></h2>
+          <p>Bootstrap define <strong>cientos de variables</strong> en <code>:root</code>. La paleta (<code>--bs-blue-500</code>…) y los colores de tema (<code>--bs-primary-*</code>) ya los viste en la lección de colores. Estas son las <strong>otras</strong>, sacadas tal cual del <code>bootstrap.css</code> de la 6.0.0-alpha.2:</p>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Grupo</th><th>Variables</th><th>Valor por defecto</th></tr></thead>
+              <tbody>
+                <tr><td>🔵 Radios</td><td><code>--bs-radius-0</code> … <code>--bs-radius-9</code>, <code>--bs-radius-pill</code></td><td>0 · .125 · .1875 · .25 · .375 · <strong>.5</strong> · .625 · .75 · .875 · 1rem · 50rem</td></tr>
+                <tr><td>📏 Espaciado</td><td><code>--bs-spacer</code>, <code>--bs-spacer-0</code> … <code>--bs-spacer-12</code></td><td>1rem · (0 · .25 · .375 · .5 · .75 · <strong>1</strong> · 1.25 · 1.5 · 1.75 · 2 · 2.25 · 2.5 · 3rem)</td></tr>
+                <tr><td>🔤 Fuentes</td><td><code>--bs-body-font-family</code>, <code>--bs-font-mono</code>, <code>--bs-body-font-size</code>, <code>--bs-body-line-height</code></td><td>pila de sistema · <code>ui-monospace, …</code> · 1rem · 1.5</td></tr>
+                <tr><td>🔤 Escala</td><td><code>--bs-font-size-xs</code> … <code>--bs-font-size-6xl</code>, <code>--bs-font-weight-light</code> … <code>-bold</code></td><td>.75rem … <code>clamp(3.75rem, …, 5rem)</code> · 300 … 700</td></tr>
+                <tr><td>➖ Bordes</td><td><code>--bs-border-width</code>, <code>--bs-border-style</code>, <code>--bs-border-color</code></td><td>1px · solid · <code>light-dark(gray-200, gray-700)</code></td></tr>
+                <tr><td>🌫️ Sombras</td><td><code>--bs-box-shadow-xs/sm/(nada)/lg/xl</code>, <code>--bs-shadow-color</code>, <code>--bs-shadow-strength</code></td><td>#000 · 1 (2.4 en oscuro)</td></tr>
+                <tr><td>🔘 Botones + campos</td><td><code>--bs-btn-input-padding-x/y</code>, <code>--bs-btn-input-min-height</code>, <code>--bs-btn-input-font-size</code> (y <code>-sm-</code>, <code>-lg-</code>, <code>-xs-</code>)</td><td>.75rem · .375rem · 2.375rem · 1rem</td></tr>
+                <tr><td>🎯 Foco</td><td><code>--bs-focus-ring-width</code>, <code>--bs-focus-ring-offset</code>, <code>--bs-focus-ring-color</code></td><td>3px · 1px · <code>var(--bs-primary-focus-ring)</code></td></tr>
+                <tr><td>🔗 Enlaces</td><td><code>--bs-link-color</code>, <code>--bs-link-decoration</code>, <code>--bs-link-underline-offset</code></td><td>primary · underline · .2em</td></tr>
+                <tr><td>🧱 Capas z</td><td><code>--bs-z-menu</code>, <code>--bs-z-sticky</code>, <code>--bs-z-dialog</code>, <code>--bs-z-toast</code>…</td><td>1000 · 1010 · 1040 · 1070</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">El mismo HTML con otros valores</h3>
+          <p>A la izquierda, Bootstrap tal cual. A la derecha, <strong>el mismo HTML</strong> dentro de un contenedor que redefine 7 variables (estilo “brutalista”: sin redondeos, bordes gordos, letra con serifa, sombras fuertes):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-6">
+                <div class="card shadow">
+                  <div class="card-body">
+                    <strong class="fs-lg">Bootstrap normal</strong>
+                    <input class="form-control" placeholder="Tu email" aria-label="Email">
+                    <button class="btn-solid theme-primary">Enviar</button>
+                  </div>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <div style="--bs-radius-5: 0; --bs-radius-7: 0; --bs-border-width: 3px; --bs-shadow-strength: 4; --bs-spacer-6: 2rem; --bs-body-font-family: Georgia, serif; font-family: var(--bs-body-font-family)">
+                  <div class="card shadow">
+                    <div class="card-body">
+                      <strong class="fs-lg">Bootstrap brutalista</strong>
+                      <input class="form-control" placeholder="Tu email" aria-label="Email">
+                      <button class="btn-solid theme-primary">Enviar</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="mt-5">¿Por qué funciona solo en ese trozo? Porque las variables CSS <strong>se heredan</strong> como el color del texto: lo que declaras en un elemento lo ven todos sus descendientes. Y cada componente lee la variable <em>en sí mismo</em>: la <code>.card</code> dice <code>--bs-card-border-radius: var(--bs-radius-7)</code>, el botón <code>--bs-btn-border-radius: var(--bs-radius-5)</code>, el campo <code>--bs-control-border-radius: var(--bs-radius-5)</code>… y como encuentran <code>0</code> en su contenedor, se quedan cuadrados.</p>
+          <p>Para toda la web, lo mismo en <code>:root</code> (sin capa, después de Bootstrap):</p>
+<pre class="bloque"><code>:root {
+  --bs-radius-5: 0;
+  --bs-radius-7: 0;
+  --bs-border-width: 3px;
+  --bs-shadow-strength: 4;
+  --bs-body-font-family: Georgia, serif;
+}</code></pre>
+
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Dos trampas de esta demo:</strong></p>
+            <ul class="mb-0">
+              <li><strong>La fuente</strong>: <code>--bs-body-font-family</code> solo la “lee” el <code>&lt;body&gt;</code>. Si la cambias en un contenedor, ese contenedor tiene que volver a leerla: por eso lleva también <code>font-family: var(--bs-body-font-family)</code>. En <code>:root</code> no hace falta.</li>
+              <li><strong>Las utilidades no escuchan a las variables.</strong> En el CSS de Bootstrap, <code>.p-5</code> es literalmente <code>padding: 1rem</code> y <code>.rounded-7</code> es <code>0.75rem</code>. Cambiar <code>--bs-spacer-5</code> o <code>--bs-radius-7</code> afecta a los <strong>componentes</strong>, pero no a <code>p-5</code> ni a <code>rounded-7</code>. Para eso necesitas Sass (sección 12).</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="derivadas">
+          <h2 class="fs-3xl fw-bold">6. Variables “congeladas”: la trampa de las derivadas</h2>
+          <p>Esto es lo que diferencia a quien “copia variables” de quien entiende cómo funcionan. Mira este bloque real de <code>:root</code>:</p>
+<pre class="bloque"><code>:root {
+  --bs-primary-base: var(--bs-blue-500);
+  --bs-link-color: light-dark(var(--bs-primary-base), var(--bs-primary-fg));   /* ← derivada */
+  --bs-focus-ring-color: var(--bs-primary-focus-ring);                         /* ← derivada */
+  --bs-control-checked-bg: var(--bs-primary-base);                             /* ← derivada */
+  --bs-btn-input-bg: var(--bs-bg-body);                                        /* ← derivada */
+}</code></pre>
+          <p><strong>Regla del CSS:</strong> cuando una variable usa <code>var()</code>, ese <code>var()</code> se resuelve <strong>en el elemento donde se declara</strong>, y lo que heredan los hijos es el <em>resultado</em> ya calculado. <code>--bs-link-color</code> se declara en <code>:root</code>, así que se calcula con el primary de <code>:root</code> (azul) y baja “congelado” a toda la página.</p>
+          <p>Resultado: si cambias <code>--bs-primary-*</code> en un contenedor, los botones <code>theme-primary</code> cambian (porque <code>.theme-primary</code> lee las variables en el propio botón), pero el <strong>enlace</strong> y el <strong>check</strong> siguen azules:</p>
+
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-6">
+                <div class="p-5 rounded-7 border vstack gap-3" style="--bs-primary-base: var(--bs-pink-500); --bs-primary-bg: var(--bs-pink-500); --bs-primary-fg: var(--bs-pink-600)">
+                  <strong>❌ Solo el primary</strong>
+                  <button class="btn-solid theme-primary align-self-start">Botón rosa</button>
+                  <a href="#derivadas">Enlace… azul 😕</a>
+                  <div class="form-field"><input type="checkbox" id="derA" class="check" checked><label for="derA">Check azul 😕</label></div>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <div class="p-5 rounded-7 border vstack gap-3" style="--bs-primary-base: var(--bs-pink-500); --bs-primary-bg: var(--bs-pink-500); --bs-primary-fg: var(--bs-pink-600); --bs-link-color: var(--bs-primary-fg); --bs-control-checked-bg: var(--bs-primary-base); --bs-control-checked-border-color: var(--bs-primary-base)">
+                  <strong>✅ Primary + derivadas</strong>
+                  <button class="btn-solid theme-primary align-self-start">Botón rosa</button>
+                  <a href="#derivadas">Enlace rosa 🎉</a>
+                  <div class="form-field"><input type="checkbox" id="derB" class="check" checked><label for="derB">Check rosa 🎉</label></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="nota theme-success mt-5">
+            <p>💡 <strong>Cuándo te afecta y cuándo no:</strong></p>
+            <ul class="mb-0">
+              <li>Si cambias las variables en <code>:root</code> → <strong>no te afecta</strong>: tus valores y las derivadas están en el mismo elemento, y todo se recalcula con lo tuyo.</li>
+              <li>Si cambias las variables en <strong>un contenedor</strong> (una sección, un modo de color propio, un “tema de cliente”) → <strong>repite las derivadas</strong> en ese mismo contenedor. Las que más se olvidan: <code>--bs-link-color</code>, <code>--bs-focus-ring-color</code>, <code>--bs-control-checked-bg</code> y <code>--bs-btn-input-bg</code>/<code>-fg</code>.</li>
+              <li>¿Y por qué el modo oscuro de Bootstrap no sufre esto? Porque usa <code>light-dark()</code>: el valor se guarda “sin decidir” y cada elemento elige la mitad clara u oscura <em>cuando lo pinta</em>. Lo aprovecharemos en la sección 10.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="tokens">
+          <h2 class="fs-3xl fw-bold">7. Tokens por componente</h2>
+          <p>Cada componente empieza declarando <strong>sus propias variables</strong> (Bootstrap las llama <em>tokens</em>) y después las usa. Así es el principio real de <code>.card</code> en <code>bootstrap.css</code>:</p>
+<pre class="bloque"><code>@layer components {
+  .card {
+    --bs-card-spacer-y: var(--bs-spacer-6);
+    --bs-card-spacer-x: var(--bs-spacer-6);
+    --bs-card-border-width: var(--bs-border-width);
+    --bs-card-border-color: var(--bs-border-color);
+    --bs-card-border-radius: var(--bs-radius-7);
+    --bs-card-box-shadow: none;
+    --bs-card-cap-bg: var(--bs-bg-1);
+    --bs-card-bg: var(--bs-bg-body);
+    /* … */
+    background-color: var(--bs-card-bg);
+    border-radius: var(--bs-card-border-radius);
+    box-shadow: var(--bs-card-box-shadow);
+  }
+}</code></pre>
+          <p>Fíjate en el patrón: <strong>token global → token del componente → propiedad CSS</strong>. Eso te da dos “palancas”: cambiar el global (afecta a todos los componentes que lo usan) o cambiar el del componente (afecta solo a ese componente).</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Los tokens más útiles (nombres reales)</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Componente</th><th>Tokens</th></tr></thead>
+              <tbody>
+                <tr><td><code>.btn-*</code></td><td><code>--bs-btn-padding-x/y</code>, <code>--bs-btn-min-height</code>, <code>--bs-btn-gap</code>, <code>--bs-btn-font-size</code>, <code>--bs-btn-font-weight</code>, <code>--bs-btn-border-radius</code>, <code>--bs-btn-border-width</code>, <code>--bs-btn-bg</code>, <code>--bs-btn-color</code>, <code>--bs-btn-border-color</code>, <code>--bs-btn-hover-bg/-color/-border-color</code>, <code>--bs-btn-active-bg/-color/-border-color</code>, <code>--bs-btn-disabled-opacity</code>, <code>--bs-btn-transition-duration</code></td></tr>
+                <tr><td><code>.card</code></td><td><code>--bs-card-spacer-x/y</code>, <code>--bs-card-bg</code>, <code>--bs-card-color</code>, <code>--bs-card-border-width/-color/-radius</code>, <code>--bs-card-box-shadow</code>, <code>--bs-card-cap-bg</code>, <code>--bs-card-cap-padding-x/y</code>, <code>--bs-card-body-gap</code></td></tr>
+                <tr><td><code>.alert</code></td><td><code>--bs-alert-gap</code>, <code>--bs-alert-bg</code>, <code>--bs-alert-padding-x/y</code>, <code>--bs-alert-color</code>, <code>--bs-alert-border-width/-color/-radius</code></td></tr>
+                <tr><td><code>.badge</code></td><td><code>--bs-badge-padding-x/y</code>, <code>--bs-badge-font-size</code>, <code>--bs-badge-font-weight</code>, <code>--bs-badge-bg</code>, <code>--bs-badge-border-radius</code></td></tr>
+                <tr><td><code>.form-control</code></td><td><code>--bs-control-min-height</code>, <code>--bs-control-padding-x/y</code>, <code>--bs-control-bg</code>, <code>--bs-control-fg</code>, <code>--bs-control-border-color</code>, <code>--bs-control-border-radius</code>, <code>--bs-control-box-shadow</code>, <code>--bs-control-placeholder-color</code></td></tr>
+                <tr><td><code>.check</code></td><td><code>--bs-check-size</code>, <code>--bs-check-bg</code>, <code>--bs-check-border-color</code>, <code>--bs-check-border-radius</code>, <code>--bs-check-checked-bg</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>¿Y los demás? Abre <code>bootstrap.css</code>, busca el componente (por ejemplo <code>.dialog {</code> o <code>.nav-tabs {</code>) y lee el bloque de variables con que empieza: ese es su “panel de control”.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">La trampa: el componente “tapa” sus propios tokens</h3>
+          <p>Como <code>.btn-solid</code> declara <code>--bs-btn-border-radius</code> <strong>en el propio botón</strong>, si tú lo pones en el contenedor, el botón lo tapa con el suyo. Tienes tres caminos:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-4 align-items-center">
+              <div style="--bs-btn-border-radius: 0">
+                <button class="btn-solid theme-primary">❌ Token en el padre</button>
+              </div>
+              <div style="--bs-radius-5: 0">
+                <button class="btn-solid theme-primary">✅ Global en el padre</button>
+              </div>
+              <button class="btn-solid theme-primary" style="--bs-btn-border-radius: 0">✅ Token en el botón</button>
+            </div>
+          </div>
+          <ol class="mt-4">
+            <li><strong>Token del componente en el padre</strong> → no funciona: el botón lo redeclara.</li>
+            <li><strong>Token global en el padre</strong> → funciona, porque el botón hace <code>var(--bs-radius-5)</code> en sí mismo y encuentra tu 0 heredado. Pero ojo: afecta a todo lo que use <code>--bs-radius-5</code> (también los campos de formulario).</li>
+            <li><strong>Token del componente en el propio componente</strong> → funciona siempre. La forma limpia de hacerlo para una zona entera es un selector descendiente:</li>
+          </ol>
+
+          <h3 class="fs-xl fw-bold mt-8">Personalizar componentes solo en una zona, sin tocar su CSS</h3>
+          <div class="demo resultado" data-css="zona-promo" data-abierto>
+            <div class="zona-promo p-6 rounded-7 bg-subtle-primary">
+              <div class="card">
+                <div class="card-body">
+                  <span class="badge theme-primary align-self-start">Oferta</span>
+                  <strong class="fs-xl">Black Friday 🛍️</strong>
+                  <p class="mb-0 fg-2">Botones píldora y tarjetas más mullidas… solo dentro de <code>.zona-promo</code>.</p>
+                  <button class="btn-solid theme-primary">Ver ofertas</button>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex gap-3 align-items-center mt-4">
+              <span class="badge theme-primary">Fuera</span>
+              <button class="btn-solid theme-primary">Botón normal (fuera de la zona)</button>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Fíjate en que <strong>no hemos escrito ni un <code>border-radius</code> ni un <code>padding</code></strong>: solo hemos cambiado tokens. El componente sigue funcionando igual (hover, foco, tamaños <code>btn-sm</code>/<code>btn-lg</code>, modo oscuro) porque toda su lógica sigue siendo la de Bootstrap. Esa es la gran ventaja frente a pisar propiedades a mano.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="variantes">
+          <h2 class="fs-3xl fw-bold">8. Crear variantes propias</h2>
+          <p>Una <strong>variante</strong> es una clase que, igual que <code>btn-solid</code> o <code>btn-outline</code>, solo da valores nuevos a los tokens del componente. La receta siempre es la misma:</p>
+          <ol>
+            <li>Mira qué tokens usa el componente (sección 7).</li>
+            <li>Crea una clase en <code>@layer custom</code> que les dé valor.</li>
+            <li>Añade como mucho un par de propiedades extra (sombra, filtro…) si los tokens no llegan.</li>
+            <li>Si puedes, haz que lea <code>--bs-theme-*</code>: así funcionará con <code>theme-danger</code>, <code>theme-success</code>… gratis.</li>
+          </ol>
+
+          <h3 class="fs-xl fw-bold mt-8">🟢 <code>.btn-neon</code>: un botón que brilla</h3>
+          <p>Se apoya en la clase base <code>.btn</code> (que trae toda la mecánica: hover, foco, deshabilitado) y solo cambia tokens. Con <code>var(--bs-theme-base, …)</code> usa el color del tema si lo hay, y un verde neón si no.</p>
+          <div class="demo resultado" data-css="btn-neon" data-abierto>
+            <div class="lienzo-oscuro d-flex flex-wrap gap-4">
+              <button class="btn btn-neon">Neón</button>
+              <button class="btn btn-neon theme-danger">Peligro</button>
+              <button class="btn btn-neon theme-info btn-lg">Grande</button>
+              <button class="btn btn-neon theme-warning rounded-0">Con rounded-0</button>
+              <button class="btn btn-neon" disabled>Deshabilitado</button>
+            </div>
+          </div>
+          <p class="mt-4">Fíjate en el cuarto: <code>rounded-0</code> le gana a nuestra variante porque estamos en <code>custom</code> y las utilidades están más arriba. Y <code>btn-lg</code> funciona porque solo cambia tokens de tamaño que nosotros no tocamos.</p>
+          <div class="nota theme-info mt-4">
+            <p>🏷️ <strong>Nombres de tus variables:</strong> las tuyas (<code>--neon</code>, <code>--neon-texto</code>) no llevan <code>--bs-</code>. Así nunca chocarán con una variable que Bootstrap añada en una versión futura y se ve a simple vista qué es tuyo y qué es de Bootstrap.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🧊 <code>.card-glass</code>: tarjeta de cristal</h3>
+          <p>Bootstrap 6 ya trae <code>.card-translucent</code> (fondo al 80 % y desenfoque de 5px). Nuestra variante va más lejos: más transparente, más desenfoque, más redondeo y sombra grande. Solo funciona bien sobre un fondo con color o imagen (el fondo de colores es decoración).</p>
+          <div class="demo resultado" data-css="card-glass" data-abierto>
+            <div class="fondo-vivo">
+              <div class="row g-4">
+                <div class="md:col-6">
+                  <div class="card card-translucent h-100">
+                    <div class="card-body">
+                      <strong>card-translucent</strong>
+                      <p class="mb-0">La de serie de Bootstrap.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="md:col-6">
+                  <div class="card card-glass h-100">
+                    <div class="card-header">🧊 Cristal</div>
+                    <div class="card-body">
+                      <strong>card-glass</strong>
+                      <p class="mb-0">Nuestra variante: 9 tokens y un <code>backdrop-filter</code>.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Contraste:</strong> el cristal queda precioso, pero el texto encima de un fondo variable puede leerse mal. Úsalo para tarjetas con poco texto y comprueba el contraste en claro <em>y</em> en oscuro (pulsa 🌓 arriba).</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="tema-marca">
+          <h2 class="fs-3xl fw-bold">9. Un tema completo: <code>.theme-marca</code> “como lo haría Bootstrap”</h2>
+          <p>En la lección de colores generaste un <code>.theme-marca</code> con deslizadores. Ahora vamos a construirlo <strong>igual que Bootstrap construye <code>.theme-primary</code></strong>, en tres pisos:</p>
+          <ol>
+            <li><strong>Paleta</strong>: una escala de tonos a partir de UN color, con <code>color-mix()</code> (Bootstrap hace exactamente eso: mezcla el color con blanco para los tonos 025–400 y con negro para 600–975).</li>
+            <li><strong>Roles</strong>: los 9 papeles que entiende cualquier componente “con tema”.</li>
+            <li><strong>Utilidades</strong> a juego, dentro de la capa <code>utilities</code>.</li>
+          </ol>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Rol <code>--bs-theme-…</code></th><th>Lo usan…</th><th>Valor típico</th></tr></thead>
+              <tbody>
+                <tr><td><code>base</code></td><td>el color “puro” de referencia</td><td>tono 500</td></tr>
+                <tr><td><code>fg</code></td><td>texto de color: <code>btn-outline</code>, <code>btn-text</code>, alertas, enlaces dentro del tema</td><td>600 / 400 en oscuro</td></tr>
+                <tr><td><code>fg-emphasis</code></td><td>texto más intenso (hover de <code>btn-subtle</code>)</td><td>800 / 200</td></tr>
+                <tr><td><code>bg</code></td><td>fondos sólidos: <code>btn-solid</code>, <code>badge</code></td><td>500</td></tr>
+                <tr><td><code>bg-subtle</code></td><td>fondos suaves: <code>alert</code>, <code>btn-subtle</code></td><td>100 / 900</td></tr>
+                <tr><td><code>bg-muted</code></td><td>fondos intermedios (hover suave)</td><td>200 / 800</td></tr>
+                <tr><td><code>border</code></td><td>bordes de <code>btn-outline</code>, alertas</td><td>300 / 600</td></tr>
+                <tr><td><code>focus-ring</code></td><td>el anillo de foco al tabular</td><td>500 al 50 %</td></tr>
+                <tr><td><code>contrast</code></td><td>texto encima de <code>bg</code></td><td>blanco (o casi negro si el color es claro)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="demo resultado" data-css="theme-marca" data-abierto>
+            <div class="vstack gap-4">
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn-solid theme-marca">Solid</button>
+                <button class="btn-outline theme-marca">Outline</button>
+                <button class="btn-subtle theme-marca">Subtle</button>
+                <button class="btn-text theme-marca">Text</button>
+                <span class="badge theme-marca align-self-center">Badge</span>
+              </div>
+              <div class="alert theme-marca"><p>🧡 Alerta con el tema de la marca.</p></div>
+              <div class="d-flex flex-wrap gap-3">
+                <div class="bg-marca fg-contrast-primary p-4 rounded-7">bg-marca</div>
+                <div class="bg-subtle-marca fg-marca p-4 rounded-7 border border-marca">bg-subtle-marca + fg-marca + border-marca</div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>💡 <strong>Por qué en <code>@layer helpers</code> y <code>@layer utilities</code>:</strong> así tu tema juega con las mismas reglas que los de Bootstrap. Si <code>.theme-marca</code> fuera sin capa, le ganaría a cualquier <code>.theme-*</code> que pusieras en un hijo y no podrías anidar temas. Y si <code>.bg-marca</code> estuviera en <code>custom</code>, perdería contra otras utilidades de fondo de forma rara. Mismo sitio, mismo comportamiento.</p>
+            <p>Además: como la paleta sale de <code>--marca</code>, <strong>cambiar de marca es cambiar una línea</strong>. Prueba en las DevTools a poner <code>--marca: oklch(60% 0.2 150)</code> en <code>:root</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="modos">
+          <h2 class="fs-3xl fw-bold">10. Modos de color propios con <code>light-dark()</code></h2>
+          <p>El modo oscuro de Bootstrap 6 funciona así (lo viste en la lección 3): cada color se define una sola vez como <code>light-dark(valor-claro, valor-oscuro)</code>, y <code>data-bs-theme="dark"</code> solo hace <code>color-scheme: dark</code>. El navegador elige la mitad que toca.</p>
+          <p>Pues un <strong>modo propio</strong> es lo mismo: un <code>[data-bs-theme="lo-que-quieras"]</code> que redefine variables. Vamos a crear un modo <strong>sepia</strong> (para leer de noche sin cansar la vista) con dos sabores, <code>sepia</code> (papel) y <code>sepia-noche</code> (cuero oscuro), escribiendo los colores <strong>una sola vez</strong>:</p>
+          <ul>
+            <li><code>[data-bs-theme^="sepia"]</code> (“empieza por sepia”) define todos los tokens con <code>light-dark(día, noche)</code>.</li>
+            <li><code>[data-bs-theme="sepia"]</code> y <code>[data-bs-theme="sepia-noche"]</code> solo cambian <code>color-scheme</code> (y la fuerza de las sombras, que es un número y no admite <code>light-dark()</code>).</li>
+          </ul>
+
+          <div class="demo resultado" data-css="modo-sepia" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-6">
+                <div data-bs-theme="sepia" class="p-5 rounded-7 vstack gap-3">
+                  <strong>📜 data-bs-theme="sepia"</strong>
+                  <p class="mb-0 fg-2">Texto suave sobre papel. <a href="#modos">Un enlace</a>.</p>
+                  <input class="form-control" placeholder="Buscar en el libro…" aria-label="Buscar">
+                  <div class="form-field"><input type="checkbox" id="sepA" class="check" checked><label for="sepA">Recordar página</label></div>
+                  <button class="btn-solid theme-primary align-self-start">Seguir leyendo</button>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <div data-bs-theme="sepia-noche" class="p-5 rounded-7 vstack gap-3">
+                  <strong>🌙 data-bs-theme="sepia-noche"</strong>
+                  <p class="mb-0 fg-2">Los mismos tokens, la otra mitad. <a href="#modos">Un enlace</a>.</p>
+                  <input class="form-control" placeholder="Buscar en el libro…" aria-label="Buscar">
+                  <div class="form-field"><input type="checkbox" id="sepB" class="check" checked><label for="sepB">Recordar página</label></div>
+                  <button class="btn-solid theme-primary align-self-start">Seguir leyendo</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Pruébalo en un trozo de página</h3>
+          <p>Estos botones solo cambian el atributo <code>data-bs-theme</code> de la caja de abajo:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="d-flex flex-wrap gap-2 mb-4" id="selectorModo">
+              <button class="btn-outline theme-secondary btn-sm" data-modo="light">☀️ light</button>
+              <button class="btn-outline theme-secondary btn-sm" data-modo="dark">🌑 dark</button>
+              <button class="btn-solid theme-secondary btn-sm" data-modo="sepia">📜 sepia</button>
+              <button class="btn-outline theme-secondary btn-sm" data-modo="sepia-noche">🌙 sepia-noche</button>
+            </div>
+            <div id="cajaModo" data-bs-theme="sepia" class="p-6 rounded-7 border bg-body fg-body">
+              <div class="card mb-4">
+                <div class="card-header">Capítulo 3</div>
+                <div class="card-body">
+                  <p class="mb-0">Era una noche oscura y tormentosa… <a href="#modos">nota al pie</a></p>
+                </div>
+              </div>
+              <div class="alert theme-primary"><p>🔖 Has leído el 42 % del libro.</p></div>
+            </div>
+            <p class="etiqueta-valor mt-3 mb-0" id="textoModo">&lt;div data-bs-theme="sepia"&gt;</p>
+          </div>
+          <p class="mt-4">Para ofrecer el modo en toda la web, ponlo en <code>&lt;html data-bs-theme="sepia"&gt;</code> y amplía el conmutador de 🌓 para que tenga un tercer valor (guárdalo en <code>localStorage</code> igual que el claro/oscuro).</p>
+
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Tres claves de los modos propios:</strong></p>
+            <ul class="mb-0">
+              <li><strong>Pon siempre <code>color-scheme</code></strong>. Las variables que no redefinas (gris, bordes, la paleta) seguirán su <code>light-dark()</code> con ese valor. Si no lo pones, tu modo heredará el claro/oscuro de fuera y tendrás mezclas raras.</li>
+              <li><strong>Repite las derivadas</strong> (sección 6): <code>--bs-btn-input-bg</code>, <code>--bs-link-color</code>, <code>--bs-control-checked-bg</code>… Sin ellas, el campo de texto saldría blanco sobre el papel sepia.</li>
+              <li><strong>Sin capa.</strong> Si algún día pones <code>data-bs-theme="sepia"</code> en el <code>&lt;html&gt;</code>, tu regla compite con el <code>:root</code> de Bootstrap (que no tiene capa). Dentro de <code>@layer</code> perdería.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: diseña tu Bootstrap</h2>
+          <p>Mueve los controles y mira cómo cambia una mini-web hecha <strong>solo con componentes de Bootstrap</strong>. Debajo tienes el CSS exacto para pegar en tu proyecto (después del <code>&lt;link&gt;</code> de Bootstrap).</p>
+
+          <div class="demo" data-sin-codigo>
+            <div class="row g-6">
+              <div class="lg:col-5 vstack gap-4">
+                <div class="form-field">
+                  <label class="form-label" for="labRadio">Radio base (<code>--bs-radius-5</code>): <strong id="labRadioValor">0.5rem</strong></label>
+                  <input type="range" id="labRadio" min="0" max="1.25" step="0.0625" value="0.5" class="w-100">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="labEsp">Espaciado base (<code>--bs-spacer</code>): <strong id="labEspValor">1rem</strong></label>
+                  <input type="range" id="labEsp" min="0.75" max="1.5" step="0.0625" value="1" class="w-100">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="labFuente">Fuente</label>
+                  <select class="form-control" id="labFuente">
+                    <option value="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">Sistema (la de Bootstrap)</option>
+                    <option value="'Inter', system-ui, sans-serif" selected>Inter</option>
+                    <option value="'Space Grotesk', system-ui, sans-serif">Space Grotesk</option>
+                    <option value="Georgia, 'Times New Roman', serif">Georgia (serifa)</option>
+                    <option value="ui-monospace, 'Cascadia Mono', Consolas, monospace">Monoespaciada</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="labTono">Tono del primary: <strong id="labTonoValor">240</strong>° <span class="fg-3 fs-sm">0 rojo · 140 verde · 240 azul · 300 morado</span></label>
+                  <input type="range" id="labTono" min="0" max="360" value="240" class="w-100">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="labSombra">Fuerza de las sombras (<code>--bs-shadow-strength</code>): <strong id="labSombraValor">1</strong></label>
+                  <input type="range" id="labSombra" min="0" max="5" step="0.2" value="1" class="w-100">
+                </div>
+                <button type="button" class="btn-outline theme-secondary btn-sm align-self-start" id="labReset">↺ Valores iniciales</button>
+              </div>
+
+              <div class="lg:col-7">
+                <div id="labPreview" class="muestra-lab p-5 rounded-7 border bg-1" style="font-family: var(--bs-body-font-family)">
+                  <div class="d-flex align-items-center justify-content-between mb-5">
+                    <strong class="fs-lg">☕ Café Nube</strong>
+                    <div class="d-flex gap-3 fs-sm"><a href="#laboratorio">Carta</a><a href="#laboratorio">Tiendas</a></div>
+                  </div>
+                  <div class="card shadow mb-5">
+                    <div class="card-body">
+                      <span class="badge theme-primary align-self-start">Nuevo</span>
+                      <strong class="fs-lg">Plan Barista</strong>
+                      <p class="mb-0 fg-2">Café de especialidad recién tostado, cada semana en tu puerta.</p>
+                      <div class="d-flex flex-wrap gap-2">
+                        <button class="btn-solid theme-primary">Suscribirme</button>
+                        <button class="btn-outline theme-primary">Detalles</button>
+                        <button class="btn-subtle theme-primary btn-sm align-self-center">Regalar</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="alert theme-primary mb-5"><p>🚚 Envío gratis a partir de 2 bolsas.</p></div>
+                  <div class="vstack gap-3">
+                    <div class="form-field">
+                      <label class="form-label" for="labEmail">Newsletter</label>
+                      <input type="email" id="labEmail" class="form-control" placeholder="tu@email.com">
+                    </div>
+                    <div class="form-field">
+                      <input type="checkbox" id="labAcepto" class="check" checked>
+                      <label for="labAcepto">Quiero recibir recetas</label>
+                    </div>
+                    <button class="btn-solid theme-primary align-self-start">Apuntarme</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-6 mb-2">
+              <strong>Tu CSS (pégalo sin capa, después de Bootstrap):</strong>
+              <button type="button" class="btn-text theme-primary btn-sm" id="labCopiar">📋 Copiar</button>
+            </div>
+            <pre class="bloque mb-0" id="labCss"><code id="labCodigo"></code></pre>
+          </div>
+          <div class="nota mt-5">
+            <p>🔬 <strong>Qué observar:</strong></p>
+            <ul class="mb-0">
+              <li>El <strong>radio</strong> escala los 9 radios (<code>--bs-radius-1</code> … <code>-9</code>) en la misma proporción que Bootstrap. Botones y campos usan el 5, la card y la alerta el 7.</li>
+              <li>El <strong>espaciado</strong> cambia el relleno de card, alerta, botones y campos… pero <strong>no</strong> los <code>gap-*</code> ni <code>mb-5</code> de la mini-web: las utilidades tienen el valor fijo (sección 5).</li>
+              <li>En la vista previa el código también repite las <strong>derivadas</strong> (enlace, check, foco), porque las variables se aplican en un contenedor. En tu <code>:root</code> no harían falta.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="sass">
+          <h2 class="fs-3xl fw-bold">11. Nivel 3: Sass con npm</h2>
+          <p>Hasta aquí todo funciona con el CDN. Sass entra en juego cuando quieres cosas que las variables CSS <strong>no pueden</strong> hacer:</p>
+          <ul>
+            <li>Que las <strong>utilidades</strong> cambien (<code>p-5</code>, <code>rounded-7</code>, <code>gap-4</code>…).</li>
+            <li><strong>Generar clases</strong> nuevas automáticamente (<code>.theme-marca</code>, <code>.bg-marca</code>, <code>.fg-marca</code>, <code>.border-marca</code>… de un tirón).</li>
+            <li><strong>Quitar</strong> lo que no usas para que el CSS pese menos.</li>
+          </ul>
+          <div class="nota theme-info">
+            <p>🧰 <strong>Qué necesitas:</strong> <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> instalado (trae <code>npm</code>) y una terminal. Sass no se puede ejecutar en esta página, así que esta parte es de “leer y copiar”: los bloques de código son los ficheros reales de tu proyecto.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">1) Instalar</h3>
+<pre class="bloque"><code># En una carpeta vacía
+npm init -y
+
+# Bootstrap (versión exacta: es una alpha, mejor fijarla)
+npm i bootstrap@6.0.0-alpha.2
+
+# Las dependencias del JS: Floating UI (menús, tooltips, popovers)
+# y Vanilla Calendar Pro (datepicker). Si no usas esos componentes, sobran.
+npm i @floating-ui/dom vanilla-calendar-pro
+
+# El compilador de Sass (solo para desarrollo)
+npm i -D sass</code></pre>
+          <p>Ahora en <code>node_modules/bootstrap/</code> tienes el código fuente: <code>scss/</code> (todos los ficheros Sass), <code>js/</code> y <code>dist/</code> (lo mismo que sirve el CDN).</p>
+
+          <h3 class="fs-xl fw-bold mt-8">2) Estructura del proyecto</h3>
+<pre class="bloque"><code>mi-web/
+├── node_modules/
+│   └── bootstrap/
+│       ├── scss/          ← el código fuente de Bootstrap (¡no lo toques!)
+│       └── js/
+├── scss/
+│   └── estilos.scss       ← TU fichero: aquí configuras Bootstrap
+├── css/
+│   └── estilos.css        ← lo genera Sass (no lo edites a mano)
+├── index.html
+└── package.json</code></pre>
+          <div class="nota theme-danger">
+            <p>🚫 <strong>Nunca edites <code>node_modules/bootstrap</code>.</strong> Al actualizar (<code>npm update</code>) o al clonar el proyecto en otro ordenador, tus cambios desaparecen. Todo se configura desde fuera, en tu <code>estilos.scss</code>.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3) Configurar con <code>@use … with (…)</code></h3>
+          <p>Bootstrap 6 usa el sistema moderno de módulos de Sass: <code>@use</code>. Las variables se configuran <strong>en el mismo momento de cargarlo</strong>, con <code>with (…)</code>:</p>
+<pre class="bloque"><code>// scss/estilos.scss
+@use "bootstrap/scss/bootstrap" as bs with (
+  // Escalas base: de ellas salen --spacer-1…12, --radius-1…9 ¡Y LAS UTILIDADES!
+  $spacer: 1.125rem,       // p-5 pasa a valer 1.125rem
+  $radius: .75rem,         // rounded-5 y --radius-5 pasan a valer .75rem
+
+  // Interruptores globales
+  $enable-gradients: false,
+
+  // Tokens globales de :root (sin el prefijo bs-, ver más abajo)
+  $root-tokens: (
+    --body-font-family: "'Inter', system-ui, sans-serif",
+    --body-line-height: 1.6,
+  ),
+
+  // Tokens de un componente concreto
+  $card-tokens: (
+    --card-border-radius: var(--radius-9),
+    --card-box-shadow: var(--box-shadow-sm),
+  )
+);
+
+// Tu propio Sass, usando las herramientas de Bootstrap con el prefijo "bs."
+.hero {
+  padding: bs.$spacer * 2;
+
+  @include bs.media-breakpoint-up(md) {
+    padding: bs.$spacer * 5;
+  }
+}</code></pre>
+          <p>Y compilas:</p>
+<pre class="bloque"><code># Una vez
+npx sass --load-path=node_modules scss/estilos.scss css/estilos.css
+
+# O vigilando cambios mientras trabajas
+npx sass --watch --load-path=node_modules scss/estilos.scss css/estilos.css</code></pre>
+          <p><code>--load-path=node_modules</code> es lo que permite escribir <code>"bootstrap/scss/bootstrap"</code> en vez de <code>"../node_modules/bootstrap/scss/bootstrap"</code>. En el HTML cambias el <code>&lt;link&gt;</code> del CDN por <code>&lt;link href="css/estilos.css" rel="stylesheet"&gt;</code>.</p>
+
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>El prefijo <code>--bs-</code> NO lo pone Sass.</strong> En los ficheros <code>.scss</code> de Bootstrap 6 los tokens se llaman <code>--primary-base</code>, <code>--radius-5</code>, <code>--card-bg</code>… El <code>--bs-</code> que ves en el CSS del CDN lo añade después un plugin de PostCSS (<code>postcss-prefix-custom-properties</code>) en el proceso de construcción de Bootstrap. Consecuencias:</p>
+            <ul class="mb-0">
+              <li>Dentro de <code>with (…)</code> escribe los nombres <strong>sin</strong> <code>bs-</code>.</li>
+              <li>Si compilas solo con Sass, tu CSS final tendrá <code>--primary-base</code> (sin prefijo), y todo tu CSS que diga <code>var(--bs-primary-base)</code> dejará de funcionar. O usas los nombres sin prefijo en tu CSS, o añades ese mismo plugin de PostCSS a tu proyecto (lo verás con Vite en la sección 13). Elige uno y sé coherente.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="mapas">
+          <h2 class="fs-3xl fw-bold">12. Mapas que se fusionan: añadir, cambiar y quitar</h2>
+          <p>Casi toda la configuración de Bootstrap 6 son <strong>mapas</strong> de Sass (listas de <code>clave: valor</code>). Lo bonito es que <strong>no tienes que copiar el mapa entero</strong>: Bootstrap usa una función <code>defaults()</code> que <strong>fusiona</strong> lo que tú le pasas con sus valores por defecto. Pasas solo lo que cambia; lo que pongas a <code>null</code> se elimina.</p>
+
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Mapa</th><th>Qué contiene</th><th>Genera…</th></tr></thead>
+              <tbody>
+                <tr><td><code>$colors</code></td><td>los 16 tonos base (<code>"blue": oklch(60% 0.24 240)</code>…)</td><td><code>--blue-025</code> … <code>--blue-975</code> (13 pasos por color)</td></tr>
+                <tr><td><code>$theme-colors</code></td><td>los temas (<code>primary</code>, <code>accent</code>…) con sus 9 roles</td><td><code>--primary-*</code>, <code>.theme-*</code>, <code>.bg-*</code>, <code>.fg-*</code>, <code>.border-*</code>…</td></tr>
+                <tr><td><code>$theme-bgs</code>, <code>$theme-fgs</code>, <code>$theme-borders</code></td><td>superficies, textos y bordes neutros</td><td><code>--bg-1</code>…, <code>--fg-2</code>…, <code>--border-muted</code>…</td></tr>
+                <tr><td><code>$root-tokens</code></td><td>todos los tokens globales de <code>:root</code></td><td>el bloque <code>:root { … }</code></td></tr>
+                <tr><td><code>$card-tokens</code>, <code>$alert-tokens</code>, <code>$button-tokens</code>…</td><td>los tokens de cada componente</td><td>el bloque de variables de <code>.card</code>, <code>.alert</code>…</td></tr>
+                <tr><td><code>$button-variants</code>, <code>$button-sizes</code></td><td>variantes (<code>solid</code>, <code>outline</code>…) y tamaños (<code>xs</code>, <code>sm</code>, <code>lg</code>)</td><td><code>.btn-solid</code>…, <code>.btn-sm</code>…</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Añadir un color nuevo y convertirlo en tema</h3>
+<pre class="bloque"><code>// scss/estilos.scss
+@use "bootstrap/scss/bootstrap" with (
+  // 1) Un tono nuevo en la paleta → genera --coral-025 … --coral-975
+  $colors: (
+    "coral": oklch(68% 0.19 35),
+  ),
+
+  // 2) Un tema nuevo que usa ese tono → genera .theme-marca, .bg-marca,
+  //    .fg-marca, .border-marca, .bg-subtle-marca… (los 9 roles, obligatorios)
+  $theme-colors: (
+    "marca": (
+      "base": var(--coral-500),
+      "fg": light-dark(var(--coral-600), var(--coral-400)),
+      "fg-emphasis": light-dark(var(--coral-800), var(--coral-300)),
+      "bg": var(--coral-500),
+      "bg-subtle": light-dark(var(--coral-100), var(--coral-900)),
+      "bg-muted": light-dark(var(--coral-200), var(--coral-800)),
+      "border": light-dark(var(--coral-300), var(--coral-600)),
+      "focus-ring": light-dark(color-mix(in oklch, var(--coral-500) 50%, var(--bg-body)), color-mix(in oklch, var(--coral-500) 75%, var(--bg-body))),
+      "contrast": var(--white)
+    ),
+    // 3) Quitar un tema que no usas
+    "info": null
+  )
+);</code></pre>
+
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>La fusión es de un solo nivel.</strong> Si quieres cambiar <em>solo</em> el <code>"bg"</code> de <code>primary</code>, no basta con pasar <code>"primary": ("bg": …)</code>: ese mini-mapa <strong>sustituye</strong> a todo el de primary y perderías los otros 8 roles. Hay que pasar el sub-mapa completo. Y no elimines <code>primary</code>, <code>success</code> ni <code>danger</code>: los usan enlaces, botones y validación de formularios.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Cambiar un color base y regenerar su escala</h3>
+<pre class="bloque"><code>@use "bootstrap/scss/bootstrap" with (
+  // Todo el azul (blue-025 … blue-975) se recalcula a partir de este valor,
+  // y con él primary, enlaces, foco…
+  $blue: oklch(55% 0.2 265),
+);</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">Quitar variantes, tamaños y componentes</h3>
+<pre class="bloque"><code>// Quitar variantes y tamaños concretos
+@use "bootstrap/scss/bootstrap" with (
+  $button-variants: ("text": null, "subtle": null),   // adiós .btn-text y .btn-subtle
+  $button-sizes: ("xs": null),                        // adiós .btn-xs
+);</code></pre>
+          <p>Para quitar <strong>componentes enteros</strong>, en vez de cargar <code>bootstrap</code> (que lo trae todo) cargas las piezas una a una. Este es el orden oficial; comenta lo que no uses:</p>
+<pre class="bloque"><code>// scss/estilos.scss — Bootstrap "a la carta"
+@forward "bootstrap/scss/config";
+@forward "bootstrap/scss/colors";
+@forward "bootstrap/scss/theme";
+@forward "bootstrap/scss/root";        // :root, capas… (obligatorio)
+
+@forward "bootstrap/scss/content";
+@forward "bootstrap/scss/layout";
+@forward "bootstrap/scss/forms";
+@forward "bootstrap/scss/buttons";
+
+// Componentes: solo los que uso
+@forward "bootstrap/scss/alert";
+@forward "bootstrap/scss/badge";
+@forward "bootstrap/scss/card";
+@forward "bootstrap/scss/dialog";
+@forward "bootstrap/scss/navbar";
+@forward "bootstrap/scss/nav";
+// @forward "bootstrap/scss/accordion";   // no lo uso
+// @forward "bootstrap/scss/carousel";    // no lo uso
+// @forward "bootstrap/scss/toasts";      // no lo uso
+
+@forward "bootstrap/scss/helpers";
+@forward "bootstrap/scss/utilities/api"; // las utilidades, siempre al final</code></pre>
+          <div class="nota theme-danger mt-5">
+            <p>🚫 <strong>Adiós a <code>@import</code>.</strong> En Bootstrap 4 y 5 se hacía así: declarar <code>$primary: red;</code> y <em>después</em> <code>@import "bootstrap";</code>. En v6 eso <strong>no funciona</strong>: Bootstrap usa <code>@use</code>/<code>@forward</code>, cada fichero tiene su propio “espacio” de variables, y una variable que declares antes no le llega. Además, Sass ha marcado <code>@import</code> como obsoleto y lo eliminará. La única forma de configurar es <code>@use "…" with (…)</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="vite">
+          <h2 class="fs-3xl fw-bold">13. Un proyecto real con Vite</h2>
+          <p><strong>Vite</strong> es la herramienta más cómoda hoy para proyectos web: un servidor de desarrollo que recarga al instante al guardar, compila Sass solo (si tienes <code>sass</code> instalado) y empaqueta todo optimizado para publicar. Es lo que propone la guía oficial de Bootstrap 6.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">Comandos</h3>
+<pre class="bloque"><code>mkdir mi-web
+cd mi-web
+npm init -y
+npm i bootstrap@6.0.0-alpha.2 @floating-ui/dom vanilla-calendar-pro
+npm i -D vite sass postcss-prefix-custom-properties</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-6">Estructura</h3>
+<pre class="bloque"><code>mi-web/
+├── src/
+│   ├── index.html
+│   ├── js/
+│   │   └── main.js
+│   └── scss/
+│       └── styles.scss
+├── package.json
+├── postcss.config.js      ← opcional: para recuperar el prefijo --bs-
+└── vite.config.js</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-6"><code>package.json</code></h3>
+<pre class="bloque"><code>{
+  "name": "mi-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "…",
+    "bootstrap": "6.0.0-alpha.2",
+    "vanilla-calendar-pro": "…"
+  },
+  "devDependencies": {
+    "postcss-prefix-custom-properties": "…",
+    "sass": "…",
+    "vite": "…"
+  }
+}</code></pre>
+          <p class="fs-sm fg-3">Los “…” los rellena <code>npm i</code> con la versión que instale. No hace falta escribirlos a mano.</p>
+
+          <h3 class="fs-xl fw-bold mt-6"><code>vite.config.js</code></h3>
+<pre class="bloque"><code>import { resolve } from 'node:path'
+
+export default {
+  root: resolve(import.meta.dirname, 'src'),  // el index.html vive en src/
+  build: { outDir: '../dist', emptyOutDir: true },
+  server: { port: 8080 }
+}</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-6"><code>src/scss/styles.scss</code></h3>
+<pre class="bloque"><code>@use "bootstrap/scss/bootstrap" as bs with (
+  $spacer: 1.125rem,
+  $radius: .625rem,
+  $colors: ("coral": oklch(68% 0.19 35)),
+  $theme-colors: (
+    "marca": ( /* … los 9 roles de la sección 12 … */ )
+  )
+);
+
+// Tu CSS, en la capa reservada para ti
+@layer custom {
+  .btn-neon { /* … */ }
+}</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-6"><code>src/js/main.js</code></h3>
+<pre class="bloque"><code>// 1) Los estilos: Vite ve el .scss, lo compila con Sass y lo inyecta
+import '../scss/styles.scss'
+
+// 2) Solo los componentes JS que usas (el resto no se empaqueta)
+import { Dialog, Tooltip } from 'bootstrap'
+
+// Tooltip hay que inicializarlo a mano, como siempre
+document.querySelectorAll('[data-bs-toggle="tooltip"]')
+  .forEach(el =&gt; new Tooltip(el))</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-6"><code>src/index.html</code></h3>
+<pre class="bloque"><code>&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+  &lt;head&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+    &lt;title&gt;Mi web&lt;/title&gt;
+    &lt;!-- Sin &lt;link&gt; a Bootstrap: lo trae main.js --&gt;
+    &lt;script type="module" src="./js/main.js"&gt;&lt;/script&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;div class="container py-8"&gt;
+      &lt;h1&gt;¡Hola, Vite!&lt;/h1&gt;
+      &lt;button class="btn-solid theme-marca"&gt;Mi tema&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-6"><code>postcss.config.js</code> (opcional): mismo prefijo que el CDN</h3>
+<pre class="bloque"><code>// Vite lee este fichero solo. Hace lo mismo que el build oficial de Bootstrap:
+// --primary-base → --bs-primary-base (las que ya empiezan por --bs- se dejan igual)
+import prefix from 'postcss-prefix-custom-properties'
+
+export default {
+  plugins: [
+    prefix({ prefix: 'bs-', ignore: [/^--bs-/] })
+  ]
+}</code></pre>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ Este plugin prefija <strong>todas</strong> las variables del CSS que procesa, también las tuyas (<code>--neon</code> pasaría a <code>--bs-neon</code>, cambiando a la vez la declaración y sus <code>var()</code>). Si quieres conservar tus nombres, añádelos a <code>ignore</code> (por ejemplo <code>/^--mi-/</code>). Revisa siempre el CSS de <code>dist/</code> la primera vez.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-6">Trabajar y publicar</h3>
+<pre class="bloque"><code>npm run dev       # servidor en http://localhost:8080 que recarga al guardar
+npm run build     # genera dist/ con el CSS y JS minificados, listo para subir
+npm run preview   # sirve dist/ para comprobar la versión final</code></pre>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="optimizar">
+          <h2 class="fs-3xl fw-bold">14. Optimizar: que pese lo justo</h2>
+          <p>Para que te hagas una idea, esto pesan los ficheros del CDN de la 6.0.0-alpha.2 (medidos al preparar esta lección):</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Fichero</th><th>Tamaño</th><th>Comprimido (gzip)</th></tr></thead>
+              <tbody>
+                <tr><td><code>bootstrap.min.css</code></td><td>≈ 409 KB</td><td>≈ 54 KB</td></tr>
+                <tr><td><code>bootstrap.bundle.min.js</code> (con Floating UI y el calendario)</td><td>≈ 262 KB</td><td>≈ 70 KB</td></tr>
+                <tr><td><code>bootstrap.min.js</code> (sin dependencias)</td><td>≈ 184 KB</td><td>≈ 46 KB</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>No es dramático (una foto suele pesar más), pero si tu web solo usa botones, tarjetas y un diálogo, estás descargando muchísimo que no se usa. Tres herramientas:</p>
+
+          <h3 class="fs-xl fw-bold mt-6">1) JavaScript a la carta</h3>
+<pre class="bloque"><code>// ❌ Todo (19 componentes)
+import * as bootstrap from 'bootstrap'
+
+// ✅ Solo lo que usas: Vite/Webpack descartan el resto ("tree-shaking")
+import { Dialog } from 'bootstrap'
+
+// ✅ O fichero a fichero (cada uno se activa solo con sus data-bs-*)
+import 'bootstrap/js/dist/dialog'
+import Dialog from 'bootstrap/js/dist/dialog'   // export por defecto, para usar la API</code></pre>
+          <p>Recuerda: menús, tooltips y popovers necesitan <code>@floating-ui/dom</code>, y el datepicker <code>vanilla-calendar-pro</code>. Si no usas ninguno, ni los instales.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">2) CSS a la carta (Sass)</h3>
+          <p>La sección 12: <code>@forward</code> solo de los componentes que usas, y <code>null</code> en las variantes y tamaños que sobran. Es lo que más ahorra porque los componentes son la parte gorda.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">3) PurgeCSS: borrar las clases que no aparecen en tu HTML</h3>
+<pre class="bloque"><code>npm i -D purgecss</code></pre>
+<pre class="bloque"><code>// purgecss.config.js
+export default {
+  content: ['./dist/**/*.html', './dist/**/*.js'],   // dónde buscar clases usadas
+  css: ['./dist/assets/*.css'],
+  output: './dist/assets/',
+  // ¡Importante en v6! Las clases llevan ":" (md:col-6, lg:d-none)
+  defaultExtractor: contenido =&gt; contenido.match(/[\w-/:]+(?&lt;!:)/g) || [],
+  safelist: {
+    // Clases que pone el JS de Bootstrap y nunca están en tu HTML
+    standard: ['show', 'active', 'hiding', 'dialog-open'],
+    greedy: [/^dialog/, /^drawer/, /^menu/, /^tooltip/, /^popover/, /^carousel/]
+  }
+}</code></pre>
+<pre class="bloque"><code>npx purgecss --config purgecss.config.js</code></pre>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ <strong>PurgeCSS es una motosierra.</strong> Si una clase solo aparece en tu JS como texto armado (<code>'theme-' + color</code>) o la añade Bootstrap al abrir algo, PurgeCSS no la ve y la borra. Por eso existe la <code>safelist</code>. Prueba la web entera (abre menús, diálogos, toasts…) después de purgar.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-6">Y lo básico, que es gratis</h3>
+          <ul>
+            <li>Usa siempre los ficheros <code>.min</code> y que tu servidor envíe comprimido (gzip o brotli). El CDN de jsDelivr ya lo hace.</li>
+            <li>El <code>&lt;script type="module"&gt;</code> no bloquea el pintado de la página (los módulos se cargan como <code>defer</code>).</li>
+            <li>Ajusta <code>.browserslistrc</code> a los navegadores que de verdad soportas: Autoprefixer dejará de añadir prefijos innecesarios.</li>
+          </ul>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="errores">
+          <h2 class="fs-3xl fw-bold">15. Errores típicos (y cómo evitarlos)</h2>
+
+          <div class="vstack gap-5">
+            <div class="card border-danger">
+              <div class="card-body">
+                <strong>❌ 1. Arreglarlo todo con <code>!important</code></strong>
+                <p class="mb-0">En v6 casi nunca hace falta: el CSS sin capa ya gana. Y con capas, <code>!important</code> se comporta <strong>al revés</strong> de lo que esperas: un <code>!important</code> en una capa <em>baja</em> gana a uno en una capa alta, y cualquier <code>!important</code> dentro de una capa gana a un <code>!important</code> sin capa. Si lo usas, acabarás sin saber quién gana. Usa la capa adecuada.</p>
+<pre class="bloque mt-3 mb-0"><code>/* ❌ */ .mi-boton { border-radius: 0 !important; }
+/* ✅ */ .mi-boton { --bs-btn-border-radius: 0; }   /* token, en @layer custom */</code></pre>
+              </div>
+            </div>
+
+            <div class="card border-danger">
+              <div class="card-body">
+                <strong>❌ 2. Usar <code>@import</code> de Sass como en Bootstrap 5</strong>
+<pre class="bloque mt-3 mb-0"><code>// ❌ v5: ya no configura nada en v6
+$primary: #e63946;
+@import "bootstrap/scss/bootstrap";
+
+// ✅ v6
+@use "bootstrap/scss/bootstrap" with (
+  $blue: oklch(60% 0.2 20)
+);</code></pre>
+              </div>
+            </div>
+
+            <div class="card border-danger">
+              <div class="card-body">
+                <strong>❌ 3. Mezclar nombres con y sin <code>--bs-</code></strong>
+                <p>La documentación de Sass de Bootstrap 6 escribe los tokens sin prefijo (<code>--primary-base</code>, <code>--card-bg</code>), pero el CSS del CDN los tiene <strong>con</strong> prefijo. Si usas el CDN y escribes <code>:root { --primary-base: red; }</code>, no pasa <em>nada</em>: estás creando una variable que nadie lee. Y el navegador no avisa.</p>
+<pre class="bloque mb-0"><code>/* Con el CDN */
+:root { --primary-base: red; }      /* ❌ no hace nada */
+:root { --bs-primary-base: red; }   /* ✅ */</code></pre>
+              </div>
+            </div>
+
+            <div class="card border-danger">
+              <div class="card-body">
+                <strong>❌ 4. Meter las variables globales dentro de una capa</strong>
+                <p class="mb-0"><code>@layer custom { :root { --bs-radius-5: 0; } }</code> pierde contra el <code>:root</code> de Bootstrap, que no tiene capa. Las variables globales y los modos de color, <strong>sin capa</strong> y cargados después de Bootstrap.</p>
+              </div>
+            </div>
+
+            <div class="card border-danger">
+              <div class="card-body">
+                <strong>❌ 5. Cambiar el primary en un contenedor y olvidar las derivadas</strong>
+                <p class="mb-0">Enlaces, checks, foco y campos siguen con el color viejo (sección 6). Repite <code>--bs-link-color</code>, <code>--bs-focus-ring-color</code>, <code>--bs-control-checked-bg</code>, <code>--bs-btn-input-bg</code>.</p>
+              </div>
+            </div>
+
+            <div class="card border-danger">
+              <div class="card-body">
+                <strong>❌ 6. Poner tokens de componente en el padre</strong>
+                <p class="mb-0"><code>&lt;div style="--bs-btn-bg: red"&gt;</code> no cambia los botones de dentro: cada botón redeclara sus tokens. Usa <code>.zona .btn-solid { --bs-btn-bg: red; }</code> (sección 7).</p>
+              </div>
+            </div>
+
+            <div class="card border-danger">
+              <div class="card-body">
+                <strong>❌ 7. Esperar que <code>--bs-spacer-5</code> cambie <code>p-5</code></strong>
+                <p class="mb-0">Las utilidades del CSS compilado tienen valores fijos. Para cambiar utilidades: Sass (<code>$spacer</code>, <code>$radius</code>).</p>
+              </div>
+            </div>
+
+            <div class="card border-danger">
+              <div class="card-body">
+                <strong>❌ 8. Un error tipográfico en una variable</strong>
+                <p class="mb-0"><code>var(--bs-primay-bg)</code> no da error: la propiedad simplemente se ignora (o usa su valor heredado). Si algo “no hace nada”, revisa el nombre en las DevTools: las variables inexistentes aparecen tachadas o en gris.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+
+          <h3 class="fs-xl fw-bold mt-4">1. Todos los botones de la web en forma de píldora</h3>
+          <p>Una regla en <code>custom</code> que toca un único token. Como solo cambia el token, siguen funcionando los tamaños, el hover y el foco. Aquí la he limitado a la caja <code>.pildoras</code> para no cambiar todos los botones de esta lección; en tu web, quita <code>.pildoras</code> del selector.</p>
+          <div class="demo resultado" data-css="receta-pildora" data-abierto>
+            <div class="pildoras d-flex flex-wrap gap-2">
+              <button class="btn-solid theme-primary">Solid</button>
+              <button class="btn-outline theme-accent">Outline</button>
+              <button class="btn-subtle theme-success btn-sm">Subtle sm</button>
+              <button class="btn-text theme-danger btn-lg">Text lg</button>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Modo compacto para un panel de administración</h3>
+          <p>En un panel con muchos datos interesa que todo ocupe menos. Bajamos los tokens globales de botones y campos (que son valores fijos en <code>:root</code>, así que se pueden cambiar en un contenedor sin problemas) y un par de espaciados:</p>
+          <div class="demo resultado" data-css="receta-denso" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-6">
+                <p class="etiqueta-valor">Normal</p>
+                <div class="card"><div class="card-body">
+                  <input class="form-control" placeholder="Filtrar pedidos…" aria-label="Filtrar">
+                  <div class="d-flex gap-2"><button class="btn-solid theme-primary">Aplicar</button><button class="btn-outline theme-secondary">Limpiar</button></div>
+                </div></div>
+              </div>
+              <div class="md:col-6 denso">
+                <p class="etiqueta-valor">Dentro de .denso</p>
+                <div class="card"><div class="card-body">
+                  <input class="form-control" placeholder="Filtrar pedidos…" aria-label="Filtrar">
+                  <div class="d-flex gap-2"><button class="btn-solid theme-primary">Aplicar</button><button class="btn-outline theme-secondary">Limpiar</button></div>
+                </div></div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Tarjetas que se elevan al pasar el ratón</h3>
+          <p>En vez de escribir <code>box-shadow</code>, cambiamos el token <code>--bs-card-box-shadow</code> en <code>:hover</code>: la card ya sabe pintarlo.</p>
+          <div class="demo resultado" data-css="receta-elevable" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-4"><div class="card card-elevable h-100"><div class="card-body"><strong>🚀 Rápido</strong><p class="mb-0 fg-2">Pasa el ratón.</p></div></div></div>
+              <div class="md:col-4"><div class="card card-elevable h-100"><div class="card-body"><strong>🔒 Seguro</strong><p class="mb-0 fg-2">Pasa el ratón.</p></div></div></div>
+              <div class="md:col-4"><div class="card card-elevable h-100"><div class="card-body"><strong>🌍 Global</strong><p class="mb-0 fg-2">Pasa el ratón.</p></div></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de personalización</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Quiero…</th><th>Cómo</th><th>Dónde</th></tr></thead>
+              <tbody>
+                <tr><td>Cambiar algo global (radio, fuente, color)</td><td><code>:root { --bs-radius-5: …; }</code></td><td>Sin capa, después de Bootstrap</td></tr>
+                <tr><td>Cambiarlo en una zona</td><td><code>.zona { --bs-… }</code> + repetir derivadas</td><td>Sin capa o <code>style=""</code></td></tr>
+                <tr><td>Retocar un componente en una zona</td><td><code>.zona .card { --bs-card-… }</code></td><td><code>@layer custom</code></td></tr>
+                <tr><td>Variante nueva</td><td><code>.btn-neon { --bs-btn-… }</code> sobre <code>.btn</code></td><td><code>@layer custom</code></td></tr>
+                <tr><td>Tema nuevo</td><td><code>.theme-marca { --bs-theme-* (9 roles) }</code></td><td><code>@layer helpers</code></td></tr>
+                <tr><td>Utilidad nueva</td><td><code>.bg-marca { … }</code></td><td><code>@layer utilities</code></td></tr>
+                <tr><td>Ganar incluso a las utilidades</td><td>CSS sin capa o <code>@layer mi-capa</code> nueva</td><td>—</td></tr>
+                <tr><td>Modo de color</td><td><code>[data-bs-theme="x"] { color-scheme; tokens con light-dark() }</code></td><td>Sin capa</td></tr>
+                <tr><td>Que <code>p-5</code>/<code>rounded-7</code> cambien</td><td><code>with ($spacer: …, $radius: …)</code></td><td>Sass</td></tr>
+                <tr><td>Color o tema nuevo con todas sus clases</td><td><code>with ($colors: (…), $theme-colors: (…))</code></td><td>Sass</td></tr>
+                <tr><td>Quitar algo</td><td><code>null</code> en el mapa · <code>@forward</code> por partes</td><td>Sass</td></tr>
+                <tr><td>JS ligero</td><td><code>import { Dialog } from 'bootstrap'</code></td><td>npm + Vite</td></tr>
+                <tr><td>Nombres</td><td>CDN: <code>--bs-x</code> · Sass: <code>--x</code> · las tuyas: <code>--mi-x</code></td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="p-4 rounded-7 border">
+              <summary class="fw-semibold">1. Escribes <code>.aviso { padding: 3rem; }</code> sin capa y en el HTML pones <code>class="aviso p-2"</code>. ¿Qué relleno tiene?</summary>
+              <p class="mt-3 mb-0">3rem. El CSS sin capa gana a todas las capas de Bootstrap, utilidades incluidas. Si quieres que <code>p-2</code> pueda ganar, mete <code>.aviso</code> en <code>@layer custom</code>.</p>
+            </details>
+            <details class="p-4 rounded-7 border">
+              <summary class="fw-semibold">2. ¿Por qué <code>&lt;div style="--bs-btn-border-radius: 0"&gt;</code> no cuadra los botones que contiene?</summary>
+              <p class="mt-3 mb-0">Porque cada botón declara su propio <code>--bs-btn-border-radius</code> (con <code>var(--bs-radius-5)</code>) y tapa el heredado. Soluciones: <code>--bs-radius-5: 0</code> en el padre, o <code>.zona .btn-solid { --bs-btn-border-radius: 0; }</code>.</p>
+            </details>
+            <details class="p-4 rounded-7 border">
+              <summary class="fw-semibold">3. Cambias <code>--bs-primary-*</code> en una sección y los enlaces siguen azules. ¿Por qué?</summary>
+              <p class="mt-3 mb-0"><code>--bs-link-color</code> se calcula en <code>:root</code> con el primary de <code>:root</code> y baja ya resuelto. Hay que repetir <code>--bs-link-color: var(--bs-primary-fg)</code> (y las demás derivadas) en la sección.</p>
+            </details>
+            <details class="p-4 rounded-7 border">
+              <summary class="fw-semibold">4. Usas el CDN y pones <code>:root { --radius-5: 0; }</code>. ¿Qué pasa?</summary>
+              <p class="mt-3 mb-0">Nada. En el CSS del CDN la variable se llama <code>--bs-radius-5</code>. Los nombres sin prefijo son los de los ficheros Sass.</p>
+            </details>
+            <details class="p-4 rounded-7 border">
+              <summary class="fw-semibold">5. Quieres que <code>gap-4</code> valga 1rem en toda la web. ¿Variables o Sass?</summary>
+              <p class="mt-3 mb-0">Sass: las utilidades tienen el valor escrito en el CSS compilado. Configurando <code>$spacer</code> (o el mapa de espaciados) con <code>@use "bootstrap/scss/bootstrap" with (…)</code> se regeneran todas.</p>
+            </details>
+            <details class="p-4 rounded-7 border">
+              <summary class="fw-semibold">6. ¿Qué hace exactamente <code>[data-bs-theme="sepia-noche"] { color-scheme: dark; }</code> en nuestro modo sepia?</summary>
+              <p class="mt-3 mb-0">Hace que todos los <code>light-dark(día, noche)</code> definidos en <code>[data-bs-theme^="sepia"]</code> (y los de Bootstrap que no tocamos) elijan su segunda mitad. Los colores se escriben una vez; el modo solo elige.</p>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-danger border-danger">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: el kit de marca de “Verdulería Lechuga Feliz” 🥬</h2>
+              <p>Tu cliente ficticio quiere su web con Bootstrap, pero que <strong>no parezca Bootstrap</strong>. Crea un fichero <code>marca.css</code> (y una página de muestra que lo use) con:</p>
+              <ol>
+                <li><strong>Globales</strong> (sin capa): fuente redondeada (por ejemplo <em>Nunito</em> de Google Fonts), <code>--bs-radius-*</code> más grandes y el primary en verde lechuga (los 9 <code>--bs-primary-*</code>).</li>
+                <li><strong>Un tema <code>.theme-tomate</code></strong> con los 9 roles en <code>@layer helpers</code> y sus utilidades <code>.bg-tomate</code> y <code>.fg-tomate</code> en <code>@layer utilities</code>.</li>
+                <li><strong>Dos variantes</strong> en <code>@layer custom</code>: <code>.btn-hoja</code> (un botón con una esquina sin redondear, tipo hoja 🍃) y <code>.card-caja</code> (una tarjeta que parezca una caja de fruta: borde grueso, sombra marcada).</li>
+                <li><strong>Una zona <code>.zona-ofertas</code></strong> donde los botones son más grandes y las badges píldora, solo con tokens.</li>
+                <li><strong>Un modo de color <code>data-bs-theme="huerta"</code></strong> (fondo crema de día, verde muy oscuro de noche) con <code>light-dark()</code> y sus derivadas.</li>
+                <li><strong>Extra (nivel 3):</strong> el mismo kit con Vite + Sass, añadiendo <code>"lechuga"</code> y <code>"tomate"</code> a <code>$colors</code> y <code>$theme-colors</code> para que Bootstrap genere todas las clases por ti.</li>
+              </ol>
+              <p class="mb-0">Pista: empieza en el 🧪 laboratorio para elegir radio, espaciado y tono, copia el CSS y construye encima. Prueba todo en claro, oscuro y “huerta”.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-badges.html" class="btn-outline theme-secondary">← Lección 38: Badges</a>
+            <a href="leccion-accesibilidad.html" class="btn-solid theme-inverse">Lección 40: Accesibilidad y buenas prácticas →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    // ---- Selector de modo de color (sección 10) ----
+    const cajaModo = document.getElementById('cajaModo')
+    const textoModo = document.getElementById('textoModo')
+    document.querySelectorAll('#selectorModo [data-modo]').forEach(boton => {
+      boton.addEventListener('click', () => {
+        cajaModo.dataset.bsTheme = boton.dataset.modo
+        textoModo.textContent = `<div data-bs-theme="${boton.dataset.modo}">`
+        document.querySelectorAll('#selectorModo [data-modo]').forEach(b => {
+          b.classList.toggle('btn-solid', b === boton)
+          b.classList.toggle('btn-outline', b !== boton)
+        })
+      })
+    })
+
+    // ---- Laboratorio "diseña tu Bootstrap" ----
+    const $ = id => document.getElementById(id)
+    const vista = $('labPreview')
+    const FACTORES_RADIO = [0.25, 0.375, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]                 // --bs-radius-1…9 (como Bootstrap)
+    const FACTORES_ESPACIO = [0.25, 0.375, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3] // --bs-spacer-1…12
+    const POR_DEFECTO = { labRadio: 0.5, labEsp: 1, labTono: 240, labSombra: 1, labFuente: "'Inter', system-ui, sans-serif" }
+    const rem = n => (n === 0 ? '0' : +n.toFixed(4) + 'rem')
+    let cssGenerado = ''
+
+    function pintarLaboratorio () {
+      const radio = +$('labRadio').value
+      const esp = +$('labEsp').value
+      const h = +$('labTono').value
+      const sombra = +$('labSombra').value
+      const fuente = $('labFuente').value
+
+      $('labRadioValor').textContent = rem(radio)
+      $('labEspValor').textContent = rem(esp)
+      $('labTonoValor').textContent = h
+      $('labSombraValor').textContent = sombra
+
+      const grupos = []
+      const radios = {}
+      FACTORES_RADIO.forEach((f, i) => { radios[`--bs-radius-${i + 1}`] = rem(radio * f) })
+      grupos.push(['Radios', radios])
+
+      const espacios = { '--bs-spacer': rem(esp) }
+      FACTORES_ESPACIO.forEach((f, i) => { espacios[`--bs-spacer-${i + 1}`] = rem(esp * f) })
+      espacios['--bs-btn-input-padding-y'] = rem(esp * 0.375)
+      espacios['--bs-btn-input-padding-x'] = rem(esp * 0.75)
+      grupos.push(['Espaciado (componentes, no utilidades)', espacios])
+
+      grupos.push(['Fuente', { '--bs-body-font-family': fuente }])
+
+      grupos.push(['Color primary: los 9 roles', {
+        '--bs-primary-base': `oklch(56% 0.2 ${h})`,
+        '--bs-primary-bg': `oklch(56% 0.2 ${h})`,
+        '--bs-primary-fg': `light-dark(oklch(50% 0.19 ${h}), oklch(74% 0.14 ${h}))`,
+        '--bs-primary-fg-emphasis': `light-dark(oklch(36% 0.14 ${h}), oklch(87% 0.08 ${h}))`,
+        '--bs-primary-bg-subtle': `light-dark(oklch(95% 0.035 ${h}), oklch(28% 0.07 ${h}))`,
+        '--bs-primary-bg-muted': `light-dark(oklch(90% 0.07 ${h}), oklch(35% 0.09 ${h}))`,
+        '--bs-primary-border': `light-dark(oklch(80% 0.11 ${h}), oklch(48% 0.15 ${h}))`,
+        '--bs-primary-focus-ring': `oklch(56% 0.2 ${h} / .5)`,
+        '--bs-primary-contrast': 'var(--bs-white)'
+      }])
+
+      grupos.push(['Sombras', { '--bs-shadow-strength': String(sombra) }])
+
+      // Derivadas: solo hacen falta porque la vista previa es un contenedor, no :root
+      const derivadas = {
+        '--bs-link-color': 'light-dark(var(--bs-primary-base), var(--bs-primary-fg))',
+        '--bs-focus-ring-color': 'var(--bs-primary-focus-ring)',
+        '--bs-control-checked-bg': 'var(--bs-primary-base)',
+        '--bs-control-checked-border-color': 'var(--bs-primary-base)'
+      }
+
+      grupos.forEach(([, vars]) => Object.entries(vars).forEach(([k, v]) => vista.style.setProperty(k, v)))
+      Object.entries(derivadas).forEach(([k, v]) => vista.style.setProperty(k, v))
+
+      cssGenerado = ':root {\n' + grupos.map(([titulo, vars]) =>
+        `  /* ${titulo} */\n` + Object.entries(vars).map(([k, v]) => `  ${k}: ${v};`).join('\n')
+      ).join('\n\n') + '\n}'
+      $('labCodigo').textContent = cssGenerado
+    }
+
+    ;['labRadio', 'labEsp', 'labTono', 'labSombra', 'labFuente'].forEach(id => {
+      $(id).addEventListener('input', pintarLaboratorio)
+      $(id).addEventListener('change', pintarLaboratorio)
+    })
+
+    $('labReset').addEventListener('click', () => {
+      Object.entries(POR_DEFECTO).forEach(([id, valor]) => { $(id).value = valor })
+      pintarLaboratorio()
+    })
+
+    $('labCopiar').addEventListener('click', async () => {
+      const boton = $('labCopiar')
+      try {
+        await navigator.clipboard.writeText(cssGenerado)
+        boton.textContent = '✅ ¡Copiado!'
+      } catch {
+        boton.textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { boton.textContent = '📋 Copiar' }, 1800)
+    })
+
+    pintarLaboratorio()
+  </script>
+</body>
+</html>

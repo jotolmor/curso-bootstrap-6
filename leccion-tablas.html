@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 23 · Tablas de todo tipo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="fijas">
+    /* Primera columna y cabecera fijas */
+    .caja-fija { max-height: 16rem; overflow: auto; }
+    .caja-fija tr > :first-child { border-inline-end: 1px solid var(--bs-border-color); }
+  </style>
+  <style data-efecto="tarjetas">
+    /* Por debajo de 576px (ancho de la CAJA, no de la pantalla),
+       cada fila apilada se dibuja como una tarjeta */
+    @container (width < 576px) {
+      .filas-tarjeta > tbody > tr {
+        border: 1px solid var(--bs-border-color);
+        border-radius: .75rem;
+        margin-bottom: .75rem;
+        overflow: hidden;
+      }
+      .filas-tarjeta > tbody > tr > td { text-align: start !important; }
+    }
+  </style>
+  <style data-efecto="horario">
+    .horario { table-layout: fixed; min-width: 36rem; }
+    .horario th:first-child { width: 5rem; }
+  </style>
+  <style>
+    /* Cabeceras ordenables: el botón hereda el aspecto de la celda */
+    .btn-orden { all: unset; cursor: pointer; white-space: nowrap; }
+    .btn-orden:focus-visible { outline: 2px solid var(--bs-primary-base); outline-offset: 2px; }
+    /* Interruptor "ver animaciones" (para quien tiene movimiento reducido) */
+    .ver-anim .placeholder-glow .placeholder { animation: placeholder-pulse 2s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 23 · Intermedio → Avanzado</span>
+      <h1 class="fs-5xl fw-bold lh-1">Tablas de todo tipo 📊</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">De la tabla sencilla al panel de administración: ordenar, filtrar, paginar, seleccionar, editar, exportar… y que se vea bien en el móvil.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-1 fs-sm overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. Cuándo usar una tabla</a>
+          <a href="#semantica">2. Semántica</a>
+          <a href="#variantes">3. Variantes y alineación</a>
+          <a href="#colores">4. Colores y temas</a>
+          <a href="#scroll">5. Scroll horizontal</a>
+          <a href="#fijas">6. Cabecera y columna fijas</a>
+          <a href="#tarjetas">7. Tarjetas en móvil</a>
+          <a href="#ricas">8. Celdas ricas y acciones</a>
+          <a href="#intl">9. Números, fechas, totales</a>
+          <a href="#ordenar">10. Ordenar columnas</a>
+          <a href="#filtrar">11. Buscar, filtrar, paginar</a>
+          <a href="#seleccion">12. Selección y lote</a>
+          <a href="#expandir">13. Filas expandibles</a>
+          <a href="#editar">14. Edición en línea</a>
+          <a href="#csv">15. Exportar a CSV</a>
+          <a href="#estados">16. Vacío, cargando, error</a>
+          <a href="#planes">17. Comparativa de planes</a>
+          <a href="#horario">18. Horario semanal</a>
+          <a href="#a11y">19. Accesibilidad</a>
+          <a href="#laboratorio">🧪 Constructor de tablas</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12 min-w-0">
+
+        <div class="nota theme-info">
+          <p>En la <a href="leccion-navegacion-contenido.html#tablas">lección de navegación y contenido</a> ya viste <code>.table</code>, sus variantes básicas, <code>table-responsive</code> y <code>table-stacked</code>. Aquí las repasamos en un suspiro y vamos a por lo que hace falta en un proyecto real. Cuando una demo lleva JavaScript, <strong>debajo aparece el script exacto que la hace funcionar</strong>.</p>
+        </div>
+
+        <!-- 1 -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. Cuándo usar una tabla (y cuándo no)</h2>
+          <p>Una tabla es como el tablero de “hundir la flota”: cada dato se localiza cruzando <strong>una fila y una columna</strong>. “B-4” significa algo porque existen la B y el 4. Si tus datos funcionan así, usa <code>&lt;table&gt;</code>. Si no, estás usando la herramienta equivocada.</p>
+          <p>¿Por qué importa tanto? Porque la etiqueta no es solo un dibujo: el navegador y los lectores de pantalla <strong>entienden la cuadrícula</strong>. Permiten saltar de celda en celda y anuncian a qué columna pertenece cada valor. Un montón de <code>div</code> con aspecto de tabla pierde todo eso.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th scope="col">Quiero mostrar…</th><th scope="col">Usa</th><th scope="col">Por qué</th></tr></thead>
+              <tbody>
+                <tr><td>Facturas con número, fecha, importe y estado</td><td>✅ Tabla</td><td>Se comparan en columnas</td></tr>
+                <tr><td>Horario, clasificación, tarifas</td><td>✅ Tabla</td><td>Se leen en cruz</td></tr>
+                <tr><td>Colocar el logo, el menú y el contenido</td><td>❌ <a href="leccion-grid.html">Grid</a> / <a href="leccion-flexbox.html">flexbox</a></td><td>Es maquetación, no datos</td></tr>
+                <tr><td>Catálogo de productos con foto grande</td><td>❌ <a href="leccion-tarjetas.html">Tarjetas</a></td><td>Cada ficha va por libre</td></tr>
+                <tr><td>Una lista de ajustes o mensajes</td><td>❌ List group</td><td>Solo hay una dimensión</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>La prueba rápida:</strong> ¿tendría sentido ordenar por cualquiera de las columnas, o sumar una de ellas? Si la respuesta es sí, es una tabla.</p>
+          </div>
+        </section>
+
+        <!-- 2 -->
+        <section id="semantica">
+          <h2 class="fs-3xl fw-bold">2. Semántica: las piezas y para qué sirve cada una</h2>
+          <p>Una tabla bien hecha se entiende <strong>aunque no la veas</strong>:</p>
+          <ul>
+            <li><code>&lt;caption&gt;</code>: el título. Va justo después de <code>&lt;table&gt;</code>. Es el “nombre” de la tabla para un lector de pantalla. Con <code>caption-top</code> se pinta arriba.</li>
+            <li><code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code>, <code>&lt;tfoot&gt;</code>: cabecera, datos y resumen. Además de ordenar el código, te permiten dar estilo o recorrer con JS solo los datos.</li>
+            <li><code>&lt;th scope="col"&gt;</code> encabeza una columna; <code>&lt;th scope="row"&gt;</code> encabeza una fila.</li>
+            <li><code>colspan</code> / <code>rowspan</code>: celdas que ocupan varias columnas o filas. Con cabeceras de grupo usa <code>scope="colgroup"</code> o <code>scope="rowgroup"</code>.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <table class="table table-bordered caption-top">
+              <caption>Ventas por trimestre (miles de €)</caption>
+              <thead>
+                <tr><th scope="col" rowspan="2">Tienda</th><th scope="colgroup" colspan="2" class="text-center">2026</th></tr>
+                <tr><th scope="col" class="text-end">T1</th><th scope="col" class="text-end">T2</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Centro</th><td class="text-end">42</td><td class="text-end">51</td></tr>
+                <tr><th scope="row">Puerto</th><td class="text-end">37</td><td class="text-end">40</td></tr>
+              </tbody>
+              <tfoot class="table-group-divider">
+                <tr><th scope="row">Total</th><td class="text-end fw-bold">79</td><td class="text-end fw-bold">91</td></tr>
+              </tfoot>
+            </table>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🚫 <strong>Errores típicos:</strong> usar <code>&lt;td&gt;&lt;strong&gt;</code> como cabecera (se ve igual, pero no significa nada) y poner el título de la tabla en un <code>&lt;h3&gt;</code> suelto sin conexión con ella. Si necesitas el encabezado fuera, únelo con <code>aria-labelledby="id-del-titulo"</code> en la tabla.</p>
+          </div>
+        </section>
+
+        <!-- 3 -->
+        <section id="variantes">
+          <h2 class="fs-3xl fw-bold">3. Variantes v6 y alineación</h2>
+          <p>Repaso exprés: <code>table-striped</code>, <code>table-striped-columns</code>, <code>table-hover</code>, <code>table-bordered</code>, <code>table-borderless</code> y <code>table-sm</code> van en la <code>&lt;table&gt;</code>; <code>table-active</code> en una fila o celda; <code>table-group-divider</code> en <code>tbody</code> o <code>tfoot</code>. Lo importante es <strong>no ponerlas todas</strong>: cada línea y cada sombra compite con los datos.</p>
+          <p>La alineación es lo que más distingue una tabla profesional de una amateur:</p>
+          <ul>
+            <li><strong>Texto</strong> a la izquierda (<code>text-start</code>, lo normal).</li>
+            <li><strong>Números</strong> a la derecha (<code>text-end</code>) con <code>font-tabular-nums</code>: todas las cifras miden lo mismo y las unidades quedan debajo de las unidades.</li>
+            <li><strong>La cabecera, igual que su columna.</strong></li>
+            <li>En vertical: <code>align-middle</code> cuando hay avatares o botones. Va en la tabla, en la fila o en la celda.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <table class="table table-hover table-sm align-middle caption-top">
+              <caption>Gastos de la oficina</caption>
+              <thead>
+                <tr><th scope="col">Concepto</th><th scope="col" class="text-center">Pagado</th><th scope="col" class="text-end">Importe</th></tr>
+              </thead>
+              <tbody class="table-group-divider font-tabular-nums">
+                <tr><th scope="row" class="fw-normal">Alquiler</th><td class="text-center">✅ <span class="visually-hidden">Sí</span></td><td class="text-end">1.250,00 €</td></tr>
+                <tr><th scope="row" class="fw-normal">Fibra</th><td class="text-center">✅ <span class="visually-hidden">Sí</span></td><td class="text-end">49,90 €</td></tr>
+                <tr class="table-active"><th scope="row" class="fw-normal">Café ☕</th><td class="text-center">⏳ <span class="visually-hidden">Pendiente</span></td><td class="text-end">111,11 €</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Un icono solo (✅) puede ser ambiguo al oírlo. Por eso lleva un texto oculto con <code>visually-hidden</code>: no se ve, pero se lee.</p>
+          </div>
+        </section>
+
+        <!-- 4 -->
+        <section id="colores">
+          <h2 class="fs-3xl fw-bold">4. Colores: temas en tabla, fila o celda</h2>
+          <p>En v6 no hay <code>table-success</code> ni <code>table-danger</code>. Se usa <code>theme-*</code>, igual que en botones. El CSS de las celdas lee las variables <code>--bs-theme-bg-subtle</code> y <code>--bs-theme-fg</code>, que cada tema define para claro y oscuro: por eso funciona en los dos modos sin hacer nada.</p>
+          <div class="demo resultado" data-abierto>
+            <table class="table align-middle">
+              <thead class="theme-inverse"><tr><th scope="col">Servidor</th><th scope="col">Estado</th><th scope="col" class="text-end">Latencia</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">web-01</th><td>Operativo</td><td class="text-end">38 ms</td></tr>
+                <tr class="theme-warning"><th scope="row">web-02</th><td>⚠️ Lento</td><td class="text-end">420 ms</td></tr>
+                <tr class="theme-danger"><th scope="row">db-01</th><td>⛔ Caído</td><td class="text-end">—</td></tr>
+                <tr><th scope="row">cdn-01</th><td>Operativo</td><td class="text-end theme-success fw-bold">12 ms (récord)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-5">Para un color de marca propio, cambia las variables de la tabla en lugar de pintar celda a celda:</p>
+<pre class="bloque"><code>.mi-tabla {
+  --bs-table-bg: var(--bs-bg-1);
+  --bs-table-border-color: var(--bs-primary-border);
+  --bs-table-striped-bg-factor: 8%;   /* cebra más marcada */
+  --bs-table-cell-padding-y: .75rem;  /* filas más aireadas */
+}</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>El color nunca puede ser la única pista.</strong> Escribe el estado con palabras. Y no pintes media tabla: si todo destaca, nada destaca.</p>
+          </div>
+        </section>
+
+        <!-- 5 -->
+        <section id="scroll">
+          <h2 class="fs-3xl fw-bold">5. Responsive 1: scroll horizontal (bien hecho)</h2>
+          <p>Una tabla no se puede “estrechar” indefinidamente. <code>table-responsive</code> crea una ventana que se desliza, para que <strong>no se mueva la página entera</strong>. Hay variantes <code>sm:</code>, <code>md:</code>, <code>lg:</code>, <code>xl:</code> y <code>2xl:</code>, que activan el scroll solo por debajo de ese ancho.</p>
+          <p>Falta un detalle que casi todo el mundo olvida: quien navega con teclado también tiene que poder desplazarla. Se arregla con <code>tabindex="0"</code>, <code>role="region"</code> y un nombre.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="table-responsive" tabindex="0" role="region" aria-labelledby="tituloConsumo">
+              <table class="table text-nowrap caption-top">
+                <caption id="tituloConsumo">Consumo eléctrico por mes (kWh): desliza →</caption>
+                <thead><tr><th scope="col">Casa</th><th scope="col">Ene</th><th scope="col">Feb</th><th scope="col">Mar</th><th scope="col">Abr</th><th scope="col">May</th><th scope="col">Jun</th><th scope="col">Jul</th><th scope="col">Ago</th><th scope="col">Sep</th><th scope="col">Oct</th><th scope="col">Nov</th><th scope="col">Dic</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Piso</th><td>310</td><td>290</td><td>260</td><td>230</td><td>210</td><td>240</td><td>330</td><td>340</td><td>250</td><td>220</td><td>270</td><td>320</td></tr>
+                  <tr><th scope="row">Chalet</th><td>620</td><td>580</td><td>500</td><td>430</td><td>400</td><td>520</td><td>710</td><td>730</td><td>490</td><td>440</td><td>540</td><td>640</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="mt-5">Otra estrategia complementaria es <strong>esconder columnas secundarias</strong> en pantallas pequeñas. Hay que ocultar la cabecera <em>y</em> sus celdas:</p>
+          <div class="demo resultado" data-abierto>
+            <table class="table">
+              <thead><tr><th scope="col">Cliente</th><th scope="col" class="d-none md:d-table-cell">Correo</th><th scope="col" class="text-end">Saldo</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Marta</th><td class="d-none md:d-table-cell">marta@ejemplo.com</td><td class="text-end">120 €</td></tr>
+                <tr><th scope="row">Iván</th><td class="d-none md:d-table-cell">ivan@ejemplo.com</td><td class="text-end">45 €</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🚫 No pongas <code>table-responsive</code> en la propia <code>&lt;table&gt;</code>: va en un <code>div</code> que la envuelve. Y no escondas en móvil datos imprescindibles sin ofrecer otra forma de verlos.</p>
+          </div>
+        </section>
+
+        <!-- 6 -->
+        <section id="fijas">
+          <h2 class="fs-3xl fw-bold">6. Responsive 2: cabecera y primera columna fijas</h2>
+          <p>En una tabla grande, al bajar olvidas qué era cada columna; al ir a la derecha, de quién era la fila. La solución es <code>position: sticky</code> (“pégate cuando llegues al borde”):</p>
+          <ul>
+            <li>Cabecera: <code>sticky-top</code> en el <code>&lt;thead&gt;</code>.</li>
+            <li>Primera columna: <code>position-sticky start-0</code> en la primera celda de <em>cada</em> fila, y <code>z-1</code> en las del cuerpo.</li>
+            <li>La caja necesita <strong>altura máxima y scroll propio</strong>: sticky se pega respecto al contenedor con scroll más cercano.</li>
+          </ul>
+          <div class="demo resultado" data-abierto data-css="fijas">
+            <div class="table-responsive table-card caja-fija position-relative z-0" tabindex="0" role="region" aria-label="Notas del grupo">
+              <table class="table table-striped text-nowrap mb-0">
+                <thead class="sticky-top">
+                  <tr><th scope="col" class="position-sticky start-0">Alumno</th><th scope="col">Mates</th><th scope="col">Lengua</th><th scope="col">Inglés</th><th scope="col">Historia</th><th scope="col">Biología</th><th scope="col">Física</th><th scope="col">Música</th><th scope="col">Tecnología</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row" class="position-sticky start-0 z-1">Alba</th><td>8,5</td><td>7,0</td><td>9,0</td><td>6,5</td><td>8,0</td><td>7,5</td><td>9,5</td><td>8,0</td></tr>
+                  <tr><th scope="row" class="position-sticky start-0 z-1">Bruno</th><td>6,0</td><td>8,0</td><td>7,5</td><td>9,0</td><td>6,5</td><td>5,5</td><td>7,0</td><td>8,5</td></tr>
+                  <tr><th scope="row" class="position-sticky start-0 z-1">Carla</th><td>9,5</td><td>8,5</td><td>8,0</td><td>7,5</td><td>9,0</td><td>9,0</td><td>6,5</td><td>9,0</td></tr>
+                  <tr><th scope="row" class="position-sticky start-0 z-1">Diego</th><td>5,0</td><td>6,5</td><td>6,0</td><td>7,0</td><td>5,5</td><td>6,0</td><td>8,5</td><td>7,5</td></tr>
+                  <tr><th scope="row" class="position-sticky start-0 z-1">Elena</th><td>7,5</td><td>9,0</td><td>9,5</td><td>8,5</td><td>8,0</td><td>7,0</td><td>8,0</td><td>6,5</td></tr>
+                  <tr><th scope="row" class="position-sticky start-0 z-1">Fran</th><td>8,0</td><td>5,5</td><td>6,5</td><td>6,0</td><td>7,5</td><td>8,5</td><td>7,0</td><td>9,5</td></tr>
+                  <tr><th scope="row" class="position-sticky start-0 z-1">Gema</th><td>6,5</td><td>7,5</td><td>8,5</td><td>9,5</td><td>7,0</td><td>6,5</td><td>9,0</td><td>7,0</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ ¿“Sticky no funciona”? Mira dos cosas: que la caja tenga <code>max-height</code> (si crece sin límite, nunca hay scroll vertical dentro) y que las celdas fijas tengan fondo opaco (las de <code>.table</code> ya lo tienen). El <code>position-relative z-0</code> evita que la cabecera pase por encima de la navbar.</p>
+          </div>
+        </section>
+
+        <!-- 7 -->
+        <section id="tarjetas">
+          <h2 class="fs-3xl fw-bold">7. Responsive 3: convertir filas en tarjetas en móvil</h2>
+          <p>Cuando cada fila es “una cosa” (un pedido, una persona), en móvil se lee mejor como ficha. Bootstrap 6 trae <code>table-stacked</code> (y <code>sm:table-stacked</code>, <code>md:table-stacked</code>…). Ojo a sus reglas:</p>
+          <ul>
+            <li>El envoltorio <code>table-responsive</code> es obligatorio con prefijo: mide el ancho de <strong>esa caja</strong> (container query), no el de la pantalla.</li>
+            <li>Todas las celdas del cuerpo deben ser <code>&lt;td&gt;</code>: el CSS apilado no transforma los <code>&lt;th&gt;</code>.</li>
+            <li>Las etiquetas salen de <code>data-cell</code>. La primera celda hace de título.</li>
+          </ul>
+          <p>Con unas líneas propias, además, cada fila parece una tarjeta de verdad:</p>
+          <div class="demo resultado" data-abierto data-css="tarjetas">
+            <div class="table-responsive">
+              <table class="table sm:table-stacked filas-tarjeta">
+                <thead><tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Estado</th><th scope="col" class="text-end">Total</th></tr></thead>
+                <tbody>
+                  <tr><td data-cell="Pedido">#3051</td><td data-cell="Cliente">Lucía Peña</td><td data-cell="Estado"><span class="badge badge-subtle theme-success">Enviado</span></td><td data-cell="Total" class="text-end">64,90 €</td></tr>
+                  <tr><td data-cell="Pedido">#3052</td><td data-cell="Cliente">Omar Haddad</td><td data-cell="Estado"><span class="badge badge-subtle theme-warning">Preparando</span></td><td data-cell="Total" class="text-end">18,00 €</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Al apilar se cambia el <code>display</code> de las filas, y algunos navegadores dejan entonces de anunciarlas como tabla. Además la cabecera queda oculta a la vista: si tiene botones de ordenar, en móvil ofrece un <code>&lt;select&gt;</code> “Ordenar por”. Pruébalo a 375 px.</p>
+          </div>
+        </section>
+
+        <!-- 8 -->
+        <section id="ricas">
+          <h2 class="fs-3xl fw-bold">8. Celdas ricas: avatares, badges, progreso, acciones y menús</h2>
+          <p>Dentro de una celda cabe cualquier componente. La regla de oro: <strong>cada columna cuenta una sola cosa</strong> y la fila se tiene que poder leer de un vistazo. Usa <code>align-middle</code> para que todo quede centrado en vertical.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle text-nowrap">
+                <thead><tr><th scope="col">Persona</th><th scope="col">Rol</th><th scope="col">Avance</th><th scope="col" class="text-end">Acciones</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">
+                      <div class="d-flex align-items-center gap-3">
+                        <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/nora/80/80" alt=""><span class="avatar-status status-online" role="img" aria-label="En línea"></span></span>
+                        <div>Nora Vidal<div class="fs-sm fg-3 fw-normal">nora@ejemplo.com</div></div>
+                      </div>
+                    </th>
+                    <td><span class="badge badge-subtle theme-primary">Diseño</span></td>
+                    <td>
+                      <div class="d-flex align-items-center gap-2" style="min-width: 9rem">
+                        <div class="progress flex-grow-1 theme-success" role="progressbar" aria-label="Avance de Nora" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100">
+                          <div class="progress-bar" style="width: 80%"></div>
+                        </div>
+                        <span class="fs-sm">80 %</span>
+                      </div>
+                    </td>
+                    <td class="text-end">
+                      <button type="button" class="btn-text theme-secondary btn-sm btn-icon" aria-label="Editar a Nora"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+                      <button type="button" class="btn-text theme-secondary btn-sm btn-icon" data-bs-toggle="menu" data-bs-strategy="fixed" aria-expanded="false" aria-label="Más acciones para Nora"><i class="bi bi-three-dots-vertical" aria-hidden="true"></i></button>
+                      <div class="menu">
+                        <button class="menu-item" type="button">Ver perfil</button>
+                        <button class="menu-item" type="button">Duplicar</button>
+                        <hr class="menu-divider">
+                        <button class="menu-item theme-danger" type="button">Eliminar</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <div class="d-flex align-items-center gap-3">
+                        <span class="avatar avatar-subtle theme-accent" aria-hidden="true">JR</span>
+                        <div>Joel Ríos<div class="fs-sm fg-3 fw-normal">joel@ejemplo.com</div></div>
+                      </div>
+                    </th>
+                    <td><span class="badge badge-subtle theme-accent">Código</span></td>
+                    <td>
+                      <div class="d-flex align-items-center gap-2" style="min-width: 9rem">
+                        <div class="progress flex-grow-1 theme-warning" role="progressbar" aria-label="Avance de Joel" aria-valuenow="35" aria-valuemin="0" aria-valuemax="100">
+                          <div class="progress-bar" style="width: 35%"></div>
+                        </div>
+                        <span class="fs-sm">35 %</span>
+                      </div>
+                    </td>
+                    <td class="text-end">
+                      <button type="button" class="btn-text theme-secondary btn-sm btn-icon" aria-label="Editar a Joel"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 <strong>El menú cortado.</strong> Una caja con scroll recorta todo lo que sobresale, también los menús desplegables. <code>data-bs-strategy="fixed"</code> posiciona el menú respecto a la ventana y así se libra del recorte.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ Veinte botones “Editar” suenan idénticos en un lector de pantalla. Pon el nombre de la fila en el <code>aria-label</code>: “Editar a Nora”.</p>
+          </div>
+        </section>
+
+        <!-- 9 -->
+        <section id="intl">
+          <h2 class="fs-3xl fw-bold">9. Números, fechas y totales con <code>Intl</code></h2>
+          <p>No escribas a mano <code>precio + ' €'</code>. El navegador ya sabe cómo se escribe en cada país (coma decimal, punto de millares, orden de la fecha) gracias a <code>Intl</code>. El truco profesional es separar <strong>el dato</strong> (en un atributo, en formato máquina) de <strong>cómo se muestra</strong>. Los totales se calculan a partir del dato, nunca leyendo el texto bonito.</p>
+          <div class="demo resultado" data-abierto>
+            <table class="table caption-top" id="tFactura">
+              <caption>Factura 2026-114</caption>
+              <thead><tr><th scope="col">Fecha</th><th scope="col">Servicio</th><th scope="col" class="text-end">Importe</th></tr></thead>
+              <tbody class="font-tabular-nums">
+                <tr><td><time datetime="2026-03-02">2026-03-02</time></td><td>Diseño web</td><td class="text-end" data-valor="1450">1450</td></tr>
+                <tr><td><time datetime="2026-03-18">2026-03-18</time></td><td>Fotografías</td><td class="text-end" data-valor="380.5">380.5</td></tr>
+                <tr><td><time datetime="2026-04-01">2026-04-01</time></td><td>Alojamiento</td><td class="text-end" data-valor="96">96</td></tr>
+              </tbody>
+              <tfoot class="table-group-divider font-tabular-nums">
+                <tr><th scope="row" colspan="2" class="text-end fw-normal">Base</th><td class="text-end" data-total="base">—</td></tr>
+                <tr><th scope="row" colspan="2" class="text-end fw-normal">IVA 21 %</th><td class="text-end" data-total="iva">—</td></tr>
+                <tr><th scope="row" colspan="2" class="text-end">Total</th><td class="text-end fw-bold" data-total="total">—</td></tr>
+              </tfoot>
+            </table>
+          </div>
+          <pre class="bloque mt-3" data-js="intl"></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Dos sorpresas: en <code>es-ES</code>, los números de 4 cifras salen sin punto (<code>1450 €</code>) salvo que pidas <code>useGrouping: 'always'</code>; y <code>new Date('2026-03-02')</code> es medianoche UTC, así que sin <code>timeZone: 'UTC'</code> en América verías el día anterior. Con dinero real, suma en céntimos (enteros): <code>0.1 + 0.2</code> no da exactamente 0,3.</p>
+          </div>
+        </section>
+
+        <!-- 10 -->
+        <section id="ordenar">
+          <h2 class="fs-3xl fw-bold">10. Ordenar columnas con <code>aria-sort</code></h2>
+          <p>Tres ingredientes: (1) dentro del <code>&lt;th&gt;</code> hay un <strong>botón</strong>, porque un <code>th</code> clicable no se puede usar con teclado; (2) el <code>th</code> ordenado lleva <code>aria-sort="ascending"</code> o <code>"descending"</code>, y <strong>solo él</strong>; (3) el JS reordena las filas existentes: hacer <code>append</code> de un elemento que ya está en la página lo mueve.</p>
+          <div class="demo resultado" data-abierto>
+            <table class="table table-striped" id="tOrden">
+              <thead>
+                <tr>
+                  <th scope="col" aria-sort="ascending"><button type="button" class="btn-orden">Película <i class="bi bi-sort-up" aria-hidden="true"></i></button></th>
+                  <th scope="col"><button type="button" class="btn-orden" data-tipo="numero">Año <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                  <th scope="col" class="text-end"><button type="button" class="btn-orden" data-tipo="numero">Minutos <i class="bi bi-arrow-down-up" aria-hidden="true"></i></button></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Ámbar</td><td>2019</td><td class="text-end">104</td></tr>
+                <tr><td>Brújula</td><td>2024</td><td class="text-end">96</td></tr>
+                <tr><td>El faro</td><td>2011</td><td class="text-end">132</td></tr>
+                <tr><td>Nómadas</td><td>2022</td><td class="text-end">88</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre class="bloque mt-3" data-js="orden"></pre>
+          <p>El botón <code>.btn-orden</code> es CSS propio (<code>all: unset</code> + un contorno visible al enfocar) para que parezca el texto de la cabecera.</p>
+          <div class="nota theme-danger">
+            <p>🚫 <strong>El error clásico:</strong> ordenar números como texto (“100” queda antes que “9”). Usa <code>Number()</code> para números y <code>localeCompare(…, 'es')</code> para textos, que coloca bien las tildes y la ñ.</p>
+          </div>
+        </section>
+
+        <!-- 11 -->
+        <section id="filtrar">
+          <h2 class="fs-3xl fw-bold">11. Buscar, filtrar y paginar</h2>
+          <p>Los tres son el mismo proceso en cadena: <strong>todas las filas → filtrar → cortar la página → pintar</strong>. Si lo haces en ese orden, todo encaja. Dos detalles que marcan la diferencia: al cambiar un filtro se vuelve a la página 1, y siempre se informa de cuántos resultados hay.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-3 mb-3">
+              <div class="sm:col-8"><input type="search" class="form-control" id="fBuscar" placeholder="Buscar libro o autor…" aria-label="Buscar libro o autor"></div>
+              <div class="sm:col-4">
+                <select class="form-control" id="fGenero" aria-label="Filtrar por género">
+                  <option value="">Todos los géneros</option><option>Novela</option><option>Ensayo</option><option>Poesía</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table" id="tLibros">
+                <thead><tr><th scope="col">Título</th><th scope="col">Firma</th><th scope="col">Género</th></tr></thead>
+                <tbody>
+                  <tr><td>La casa azul</td><td>M. Ortega</td><td>Novela</td></tr>
+                  <tr><td>Pensar despacio</td><td>J. Lamas</td><td>Ensayo</td></tr>
+                  <tr><td>Mareas</td><td>L. Iglesias</td><td>Poesía</td></tr>
+                  <tr><td>El último tren</td><td>R. Cano</td><td>Novela</td></tr>
+                  <tr><td>Ciudades vivas</td><td>P. Núñez</td><td>Ensayo</td></tr>
+                  <tr><td>Cuaderno de lluvia</td><td>M. Ortega</td><td>Poesía</td></tr>
+                  <tr><td>Los nombres</td><td>S. Duarte</td><td>Novela</td></tr>
+                  <tr><td>Atlas íntimo</td><td>J. Lamas</td><td>Ensayo</td></tr>
+                  <tr><td>Sal y humo</td><td>R. Cano</td><td>Novela</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-center fg-2" id="fVacio" hidden>🔎 Ningún libro coincide. <button type="button" class="btn-text theme-primary btn-sm" id="fLimpiar">Quitar filtros</button></p>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <span class="fs-sm fg-3" id="fResumen" role="status"></span>
+              <nav aria-label="Páginas de libros"><ul class="pagination pagination-sm mb-0" id="fPaginas"></ul></nav>
+            </div>
+          </div>
+          <pre class="bloque mt-3" data-js="filtro"></pre>
+          <div class="nota theme-info">
+            <p>💡 <code>normalize('NFD')</code> separa las tildes de las letras para poder quitarlas: así “intimo” encuentra “íntimo”. Con miles de registros, buscar, ordenar y paginar se hacen en el <strong>servidor</strong>; la interfaz es la misma.</p>
+          </div>
+        </section>
+
+        <!-- 12 -->
+        <section id="seleccion">
+          <h2 class="fs-3xl fw-bold">12. Seleccionar filas: “marcar todo” y acciones en lote</h2>
+          <p>La casilla de la cabecera tiene <strong>tres estados</strong>: vacía, marcada e <em>indeterminada</em> (una rayita: “solo algunas”). Ese tercer estado no tiene atributo HTML, solo se activa con JavaScript (<code>casilla.indeterminate = true</code>). La barra de acciones aparece solo cuando hay algo seleccionado.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3" style="min-height: 2.5rem">
+              <span class="fw-semibold" id="sCuenta" role="status">Nada seleccionado</span>
+              <div class="ms-auto d-flex flex-wrap gap-2">
+                <div class="d-flex flex-wrap gap-2" id="sAcciones" hidden>
+                  <button type="button" class="btn-outline theme-secondary btn-sm" id="sLeido">Marcar leídos</button>
+                  <button type="button" class="btn-subtle theme-danger btn-sm" id="sBorrar">Eliminar</button>
+                </div>
+                <button type="button" class="btn-text theme-primary btn-sm" id="sDeshacer" hidden>Deshacer</button>
+              </div>
+            </div>
+            <table class="table align-middle" id="tCorreo">
+              <thead><tr><th scope="col"><input type="checkbox" class="check" id="sTodo" aria-label="Seleccionar todos los mensajes"></th><th scope="col">Asunto</th><th scope="col">Estado</th></tr></thead>
+              <tbody>
+                <tr><td><input type="checkbox" class="check" aria-label="Seleccionar: Reunión del lunes"></td><td>Reunión del lunes</td><td>Nuevo</td></tr>
+                <tr><td><input type="checkbox" class="check" aria-label="Seleccionar: Tu factura"></td><td>Tu factura</td><td>Nuevo</td></tr>
+                <tr><td><input type="checkbox" class="check" aria-label="Seleccionar: Fotos del viaje"></td><td>Fotos del viaje</td><td>Nuevo</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre class="bloque mt-3" data-js="seleccion"></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Una acción destructiva en lote necesita red: pide confirmación (con un <code>dialog</code>) o permite <strong>deshacer</strong>, como aquí. Y si la tabla está paginada, aclara si “todo” significa esta página o los 500 resultados.</p>
+          </div>
+        </section>
+
+        <!-- 13 -->
+        <section id="expandir">
+          <h2 class="fs-3xl fw-bold">13. Filas expandibles</h2>
+          <p>Para no meter 12 columnas, muestra lo esencial y deja el detalle plegado en una segunda fila con <code>colspan</code>. El botón anuncia su estado con <code>aria-expanded</code> y señala qué controla con <code>aria-controls</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <table class="table align-middle" id="tEnvios">
+              <thead><tr><th scope="col"><span class="visually-hidden">Detalle</span></th><th scope="col">Envío</th><th scope="col">Destino</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><button type="button" class="btn-text theme-secondary btn-sm btn-icon" aria-expanded="false" aria-controls="det1" aria-label="Detalle del envío A-17"><i class="bi bi-chevron-right" aria-hidden="true"></i></button></td>
+                  <th scope="row">A-17</th><td>Granada</td>
+                </tr>
+                <tr id="det1" hidden><td></td><td colspan="2" class="bg-1">📦 3 bultos · 12,4 kg<br>🚚 Entrega prevista el jueves</td></tr>
+                <tr>
+                  <td><button type="button" class="btn-text theme-secondary btn-sm btn-icon" aria-expanded="false" aria-controls="det2" aria-label="Detalle del envío B-02"><i class="bi bi-chevron-right" aria-hidden="true"></i></button></td>
+                  <th scope="row">B-02</th><td>Vigo</td>
+                </tr>
+                <tr id="det2" hidden><td></td><td colspan="2" class="bg-1">📦 1 bulto · 0,8 kg<br>✅ Entregado ayer</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre class="bloque mt-3" data-js="expandir"></pre>
+          <div class="nota">
+            <p>💡 Para esto no hace falta el Collapse de Bootstrap: una fila de tabla no se anima bien en altura. El atributo <code>hidden</code> es simple y accesible. Cuidado: si tu tabla se ordena, la fila de detalle tiene que viajar pegada a la suya.</p>
+          </div>
+        </section>
+
+        <!-- 14 -->
+        <section id="editar">
+          <h2 class="fs-3xl fw-bold">14. Edición en línea</h2>
+          <p>Editar sin salir de la tabla: el valor se convierte en un campo. <kbd>Enter</kbd> guarda, <kbd>Esc</kbd> cancela y el foco <strong>vuelve al botón</strong> (si no, quien usa teclado acaba perdido al principio de la página). El total se recalcula solo.</p>
+          <div class="demo resultado" data-abierto>
+            <table class="table align-middle" id="tStock">
+              <thead><tr><th scope="col">Producto</th><th scope="col" class="text-end">Unidades</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Tornillos</th><td class="text-end"><button type="button" class="btn-text theme-primary btn-sm" aria-label="Editar unidades de Tornillos: 120"><span>120</span> <i class="bi bi-pencil" aria-hidden="true"></i></button></td></tr>
+                <tr><th scope="row">Tuercas</th><td class="text-end"><button type="button" class="btn-text theme-primary btn-sm" aria-label="Editar unidades de Tuercas: 85"><span>85</span> <i class="bi bi-pencil" aria-hidden="true"></i></button></td></tr>
+              </tbody>
+              <tfoot class="table-group-divider"><tr><th scope="row">Total</th><td class="text-end fw-bold" id="stockTotal">205</td></tr></tfoot>
+            </table>
+          </div>
+          <pre class="bloque mt-3" data-js="editar"></pre>
+          <div class="nota theme-danger">
+            <p>🚫 No metas lo que escribe el usuario con <code>innerHTML</code>: alguien podría inyectar código. Usa <code>textContent</code> y <code>value</code>. Y en una app real, valida también en el servidor y avisa si no se pudo guardar.</p>
+          </div>
+        </section>
+
+        <!-- 15 -->
+        <section id="csv">
+          <h2 class="fs-3xl fw-bold">15. Exportar a CSV</h2>
+          <p>CSV es texto plano que abre cualquier hoja de cálculo: una línea por fila y un separador entre celdas. Se genera en el propio navegador, sin servidor. En España Excel suele esperar <strong>punto y coma</strong> (la coma ya es el decimal), y el carácter invisible <code>﻿</code> (BOM) le indica que es UTF-8 para que no destroce las tildes.</p>
+          <div class="demo resultado" data-abierto>
+            <table class="table" id="tExport">
+              <thead><tr><th scope="col">Ciudad</th><th scope="col">Alumnado</th><th scope="col">Nota</th></tr></thead>
+              <tbody>
+                <tr><td>Cádiz</td><td>32</td><td>7,8</td></tr>
+                <tr><td>Logroño</td><td>27</td><td>8,1</td></tr>
+                <tr><td>A Coruña; centro "Mar"</td><td>41</td><td>7,5</td></tr>
+              </tbody>
+            </table>
+            <button type="button" class="btn-solid theme-inverse btn-sm" id="btnCsv"><i class="bi bi-download" aria-hidden="true"></i> Descargar CSV</button>
+          </div>
+          <pre class="bloque mt-3" data-js="csv"></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Si los datos vienen de usuarios, un texto que empiece por <code>=</code>, <code>+</code>, <code>-</code> o <code>@</code> puede ejecutarse como <em>fórmula</em> al abrirlo. El script le antepone un apóstrofo (salvo a los números).</p>
+          </div>
+        </section>
+
+        <!-- 16 -->
+        <section id="estados">
+          <h2 class="fs-3xl fw-bold">16. Estados: cargando, vacío y error</h2>
+          <p>Una tabla con datos reales no siempre tiene datos. Si no diseñas esos momentos, el usuario ve un hueco y piensa que la web está rota. Cada estado debe responder a: <em>¿qué pasa?</em> y <em>¿qué puedo hacer?</em></p>
+          <div class="demo resultado" data-abierto>
+            <table class="table" aria-busy="true">
+              <caption class="visually-hidden">Reservas (cargando)</caption>
+              <thead><tr><th scope="col">Cliente</th><th scope="col">Fecha</th><th scope="col">Mesa</th></tr></thead>
+              <tbody class="placeholder-glow" aria-hidden="true">
+                <tr><td><span class="placeholder w-75"></span></td><td><span class="placeholder w-50"></span></td><td><span class="placeholder w-25"></span></td></tr>
+                <tr><td><span class="placeholder w-50"></span></td><td><span class="placeholder w-75"></span></td><td><span class="placeholder w-25"></span></td></tr>
+              </tbody>
+            </table>
+            <table class="table">
+              <thead><tr><th scope="col">Cliente</th><th scope="col">Fecha</th><th scope="col">Mesa</th></tr></thead>
+              <tbody>
+                <tr><td colspan="3" class="text-center py-8">
+                  <div class="fs-4xl" aria-hidden="true">🍽️</div>
+                  <p class="fw-semibold mb-1">Todavía no hay reservas</p>
+                  <p class="fg-3">Cuando llegue la primera aparecerá aquí.</p>
+                  <button type="button" class="btn-solid theme-inverse btn-sm">Crear reserva</button>
+                </td></tr>
+              </tbody>
+            </table>
+            <table class="table mb-0">
+              <tbody>
+                <tr class="theme-danger"><td class="text-center">⛔ No se han podido cargar las reservas. <button type="button" class="btn-outline theme-danger btn-sm">Reintentar</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="form-field mt-4">
+            <input type="checkbox" class="check" id="verAnim">
+            <label for="verAnim">Ver la animación de carga aunque tenga activado “reducir movimiento”</label>
+          </div>
+          <div class="nota mt-4">
+            <p>💡 Bootstrap detiene el parpadeo de <code>placeholder-glow</code> si el sistema pide reducir movimiento: es lo correcto. La casilla es solo para que puedas verlo en la lección. Distingue además “vacío” (no hay nada aún) de “sin resultados” (hay datos, pero el filtro los esconde). Si el error aparece de golpe, anúncialo con <code>role="alert"</code> en un <code>div</code> dentro de la celda.</p>
+          </div>
+        </section>
+
+        <!-- 17 -->
+        <section id="planes">
+          <h2 class="fs-3xl fw-bold">17. Tabla comparativa de planes</h2>
+          <p>Aquí las <strong>columnas son los productos</strong> y las filas, las características. Se compara en horizontal fila a fila. Destaca <em>un solo</em> plan, escribe qué significa cada símbolo para quien no lo ve y pon el botón de compra al final de cada columna.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="table-responsive table-card">
+              <table class="table text-center align-middle caption-top">
+                <caption class="px-3">Compara los planes</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" class="text-start">Incluye</th>
+                    <th scope="col">Gratis<div class="fs-xl">0 €</div></th>
+                    <th scope="col" class="theme-primary">Pro ⭐<div class="fs-xl">9 €</div></th>
+                    <th scope="col">Equipo<div class="fs-xl">29 €</div></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row" class="text-start fw-normal">Proyectos</th><td>3</td><td class="theme-primary">Sin límite</td><td>Sin límite</td></tr>
+                  <tr><th scope="row" class="text-start fw-normal">Dominio propio</th><td><i class="bi bi-dash-lg fg-3" aria-hidden="true"></i><span class="visually-hidden">No</span></td><td class="theme-primary"><i class="bi bi-check-lg" aria-hidden="true"></i><span class="visually-hidden">Sí</span></td><td><i class="bi bi-check-lg fg-success" aria-hidden="true"></i><span class="visually-hidden">Sí</span></td></tr>
+                  <tr><th scope="row" class="text-start fw-normal">Roles y permisos</th><td><i class="bi bi-dash-lg fg-3" aria-hidden="true"></i><span class="visually-hidden">No</span></td><td class="theme-primary"><i class="bi bi-dash-lg" aria-hidden="true"></i><span class="visually-hidden">No</span></td><td><i class="bi bi-check-lg fg-success" aria-hidden="true"></i><span class="visually-hidden">Sí</span></td></tr>
+                </tbody>
+                <tfoot>
+                  <tr><td></td><td><button type="button" class="btn-outline theme-secondary btn-sm">Empezar</button></td><td class="theme-primary"><button type="button" class="btn-solid theme-inverse btn-sm">Elegir Pro</button></td><td><button type="button" class="btn-outline theme-secondary btn-sm">Contactar</button></td></tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ En móvil, 4 columnas van justas. Con scroll horizontal, fija la primera columna (apartado 6); otra opción habitual es mostrar tres <a href="leccion-tarjetas.html">tarjetas de precios</a> apiladas y dejar la tabla para escritorio.</p>
+          </div>
+        </section>
+
+        <!-- 18 -->
+        <section id="horario">
+          <h2 class="fs-3xl fw-bold">18. Horario semanal</h2>
+          <p>El ejemplo perfecto de tabla “en cruz”: hora × día. Las clases largas usan <code>rowspan</code> (y entonces la fila siguiente tiene <strong>una celda menos</strong>, el despiste número uno). <code>table-layout: fixed</code> reparte las columnas por igual.</p>
+          <div class="demo resultado" data-abierto data-css="horario">
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Horario del gimnasio">
+              <table class="table table-bordered text-center align-middle horario caption-top">
+                <caption>Horario del gimnasio</caption>
+                <thead><tr><th scope="col">Hora</th><th scope="col">Lun</th><th scope="col">Mar</th><th scope="col">Mié</th><th scope="col">Jue</th><th scope="col">Vie</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">09:00</th><td class="theme-success">Yoga</td><td rowspan="2" class="theme-primary">Natación<br><span class="fs-xs">2 horas</span></td><td class="theme-success">Yoga</td><td>—</td><td class="theme-warning">Spinning</td></tr>
+                  <tr><th scope="row">10:00</th><td class="theme-warning">Spinning</td><td>—</td><td class="theme-accent">Baile</td><td>—</td></tr>
+                  <tr><th scope="row">11:00</th><td colspan="5" class="bg-1 fg-2">Limpieza de salas</td></tr>
+                  <tr><th scope="row">12:00</th><td class="theme-accent">Baile</td><td class="theme-warning">Spinning</td><td>—</td><td class="theme-success">Yoga</td><td class="theme-accent">Baile</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 19 -->
+        <section id="a11y">
+          <h2 class="fs-3xl fw-bold">19. Accesibilidad: tu lista de control</h2>
+          <p>Imagina que lees la tabla por teléfono a alguien. Si necesitas decir “la cosa verde de la tercera columna”, hay algo que arreglar. Repasa antes de publicar:</p>
+          <ul>
+            <li>✅ Tiene <code>&lt;caption&gt;</code> o <code>aria-label</code> / <code>aria-labelledby</code>.</li>
+            <li>✅ Cabeceras con <code>&lt;th&gt;</code> y <code>scope</code>. Ninguna cabecera vacía sin texto oculto.</li>
+            <li>✅ Las zonas con scroll son enfocables (<code>tabindex="0"</code> + <code>role="region"</code> + nombre).</li>
+            <li>✅ Todo lo clicable es un <code>&lt;button&gt;</code> o un <code>&lt;a&gt;</code>, no un <code>tr</code> con <code>onclick</code>. Si quieres que “la fila sea clicable”, pon un enlace en la celda principal.</li>
+            <li>✅ Ordenación con <code>aria-sort</code>; recuento de resultados con <code>role="status"</code>, que se anuncia sin mover el foco.</li>
+            <li>✅ Casillas e iconos con el nombre de su fila.</li>
+            <li>✅ Estado escrito, no solo coloreado. Prueba con zoom al 200 % y solo con el teclado.</li>
+          </ul>
+          <div class="nota theme-info">
+            <p>💡 No añadas <code>role="grid"</code> “para que sea más accesible”: promete navegación con flechas que tendrías que programar tú. Una <code>&lt;table&gt;</code> normal es lo correcto casi siempre. Más en la <a href="leccion-accesibilidad.html">lección de accesibilidad</a>.</p>
+          </div>
+        </section>
+
+        <!-- LABORATORIO -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: constructor de tablas</h2>
+          <p>Elige filas, columnas y opciones. La vista previa y el HTML se actualizan al instante; cópialo y pégalo en tu proyecto.</p>
+          <div class="demo" data-sin-codigo>
+            <form id="lab" class="row g-4 mb-5" onsubmit="return false">
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labTitulo">Título (caption)</label>
+                <input class="form-control" id="labTitulo" value="Mi tabla">
+              </div>
+              <div class="col-6 sm:col-3 form-field">
+                <label class="form-label" for="labFilas">Filas</label>
+                <input class="form-control" type="number" id="labFilas" min="1" max="12" value="3">
+              </div>
+              <div class="col-6 sm:col-3 form-field">
+                <label class="form-label" for="labCols">Columnas</label>
+                <input class="form-control" type="number" id="labCols" min="2" max="8" value="3">
+              </div>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labTema">Tema</label>
+                <select class="form-control" id="labTema">
+                  <option value="">(ninguno)</option><option>theme-primary</option><option>theme-accent</option><option>theme-success</option><option>theme-warning</option><option>theme-danger</option><option>theme-inverse</option>
+                </select>
+              </div>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labResp">En pantallas estrechas</label>
+                <select class="form-control" id="labResp">
+                  <option value="scroll">Scroll horizontal</option>
+                  <option value="apilada">Apilada (sm:table-stacked)</option>
+                  <option value="">Nada</option>
+                </select>
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-4">
+                <div class="form-field"><input type="checkbox" class="check" id="labStriped" value="table-striped" checked><label for="labStriped">Rayas</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labHover" value="table-hover" checked><label for="labHover">Hover</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labBordered" value="table-bordered"><label for="labBordered">Bordes</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labSm" value="table-sm"><label for="labSm">Compacta</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labMiddle" value="align-middle"><label for="labMiddle">align-middle</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labCard"><label for="labCard">table-card</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labTotal"><label for="labTotal">Fila de totales</label></div>
+              </div>
+            </form>
+            <div id="labVista"></div>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4 mb-2">
+              <strong>HTML generado</strong>
+              <button type="button" class="btn-outline theme-primary btn-sm" id="labCopiar">📋 Copiar HTML</button>
+            </div>
+            <pre class="bloque mb-0" style="max-height: 24rem"><code id="labCodigo"></code></pre>
+          </div>
+        </section>
+
+        <!-- RECETAS -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Tarjeta de panel con título y enlace</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="card">
+              <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <strong id="tituloUltimos">Últimos pagos</strong>
+                <a href="#recetas" class="btn-text theme-primary btn-sm">Ver todos</a>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle text-nowrap mb-0" aria-labelledby="tituloUltimos">
+                  <thead><tr><th scope="col">Cliente</th><th scope="col">Estado</th><th scope="col" class="text-end">Importe</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row"><a href="#recetas">Taller Ruiz</a></th><td><span class="badge badge-subtle theme-success">Cobrado</span></td><td class="text-end">340,00 €</td></tr>
+                    <tr><th scope="row"><a href="#recetas">Café Luna</a></th><td><span class="badge badge-subtle theme-danger">Vencido</span></td><td class="text-end">89,50 €</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Ficha técnica (solo cabeceras de fila)</h3>
+          <div class="demo resultado" data-abierto>
+            <table class="table table-sm table-striped caption-top" style="max-width: 26rem">
+              <caption>Bicicleta urbana</caption>
+              <tbody>
+                <tr><th scope="row">Peso</th><td>12,8 kg</td></tr>
+                <tr><th scope="row">Cuadro</th><td>Aluminio</td></tr>
+                <tr><th scope="row">Velocidades</th><td>8</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Clasificación con podio</h3>
+          <div class="demo resultado" data-abierto>
+            <table class="table align-middle text-center">
+              <thead><tr><th scope="col">Pos.</th><th scope="col" class="text-start">Equipo</th><th scope="col"><abbr title="Partidos ganados">G</abbr></th><th scope="col"><abbr title="Puntos">Pts</abbr></th></tr></thead>
+              <tbody>
+                <tr class="theme-warning"><td><span aria-hidden="true">🥇</span><span class="visually-hidden">1</span></td><th scope="row" class="text-start">Leones</th><td>10</td><td class="fw-bold">30</td></tr>
+                <tr><td><span aria-hidden="true">🥈</span><span class="visually-hidden">2</span></td><th scope="row" class="text-start">Halcones</th><td>9</td><td class="fw-bold">27</td></tr>
+                <tr><td><span aria-hidden="true">🥉</span><span class="visually-hidden">3</span></td><th scope="row" class="text-start">Tiburones</th><td>7</td><td class="fw-bold">22</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- CHULETA -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th scope="col">Necesito…</th><th scope="col">Clases / atributos</th></tr></thead>
+              <tbody>
+                <tr><td>Base y variantes</td><td><code>table</code>, <code>table-striped</code>(<code>-columns</code>), <code>table-hover</code>, <code>table-bordered</code>, <code>table-borderless</code>, <code>table-sm</code></td></tr>
+                <tr><td>Marcar y separar</td><td><code>table-active</code>, <code>table-group-divider</code>, <code>theme-*</code></td></tr>
+                <tr><td>Título</td><td><code>&lt;caption&gt;</code>, <code>caption-top</code></td></tr>
+                <tr><td>Alineación</td><td><code>text-end</code>, <code>text-center</code>, <code>align-middle</code>, <code>font-tabular-nums</code>, <code>text-nowrap</code></td></tr>
+                <tr><td>Responsive</td><td><code>table-responsive</code>, <code>md:table-responsive</code>, <code>sm:table-stacked</code> + <code>data-cell</code>, <code>d-none md:d-table-cell</code></td></tr>
+                <tr><td>Fijar</td><td><code>sticky-top</code> (thead), <code>position-sticky start-0 z-1</code> (columna)</td></tr>
+                <tr><td>Aspecto tarjeta</td><td><code>table-card</code> (en el envoltorio)</td></tr>
+                <tr><td>Menú en tabla con scroll</td><td><code>data-bs-toggle="menu" data-bs-strategy="fixed"</code></td></tr>
+                <tr><td>Accesibilidad</td><td><code>scope</code>, <code>aria-sort</code>, <code>aria-expanded</code>, <code>role="status"</code>, <code>aria-busy</code></td></tr>
+                <tr><td>Formato</td><td><code>Intl.NumberFormat</code>, <code>Intl.DateTimeFormat</code>, <code>localeCompare</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TEST -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">1. ¿Para qué sirve <code>scope="row"</code>?</summary><p class="mt-3 mb-0">Indica que ese <code>th</code> es la cabecera de su fila, para que los lectores de pantalla lo asocien con las demás celdas.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">2. Pones <code>sticky-top</code> en el thead y no se queda fijo dentro de tu caja <code>table-responsive</code>. ¿Por qué?</summary><p class="mt-3 mb-0">La caja crece sin límite y no tiene scroll vertical propio. Dale <code>max-height</code> y <code>overflow: auto</code>.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">3. Al ordenar, 100 aparece antes que 9. ¿Qué pasa?</summary><p class="mt-3 mb-0">Estás comparando textos. Convierte a número antes de comparar.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">4. ¿Cómo se pone una casilla en estado “algunas marcadas”?</summary><p class="mt-3 mb-0">Solo con JavaScript: <code>casilla.indeterminate = true</code>. No hay atributo HTML.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">5. ¿Qué necesita <code>sm:table-stacked</code> para funcionar?</summary><p class="mt-3 mb-0">Un envoltorio <code>table-responsive</code> (el contenedor que se mide), celdas <code>td</code> y <code>data-cell</code> para las etiquetas.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">6. ¿Por qué un menú sale recortado dentro de una tabla y cómo se arregla?</summary><p class="mt-3 mb-0">La caja con scroll recorta lo que sobresale. Se arregla con <code>data-bs-strategy="fixed"</code> en el botón.</p></details>
+          </div>
+        </section>
+
+        <!-- RETO -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: el panel de pedidos de tu tienda</h2>
+              <p>Construye una sola página con una tabla de al menos 12 pedidos que:</p>
+              <ul>
+                <li>Tenga <code>caption</code>, <code>scope</code>, números alineados y fechas e importes con <code>Intl</code>.</li>
+                <li>Se ordene por fecha e importe con <code>aria-sort</code>.</li>
+                <li>Se filtre por estado, se busque por cliente y se pagine de 5 en 5.</li>
+                <li>Permita marcar todo y exportar a CSV <strong>solo lo seleccionado</strong>.</li>
+                <li>Muestre el total de lo filtrado en el <code>tfoot</code> y un estado “sin resultados”.</li>
+                <li>A 375 px se convierta en tarjetas y se vea bien en modo oscuro.</li>
+              </ul>
+              <p class="mb-0">Pista: guarda los pedidos en un array y escribe <strong>una única función</strong> <code>pintar()</code> que haga filtrar → ordenar → cortar → mostrar.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-tarjetas.html" class="btn-outline theme-secondary">← Lección 22: Tarjetas</a>
+            <a href="leccion-galerias.html" class="btn-solid theme-inverse">Lección 24: Galerías de imágenes →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+
+  <script data-demo="intl">
+  {
+    const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' })
+    const fecha = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    const tabla = document.querySelector('#tFactura')
+
+    tabla.querySelectorAll('time').forEach(t => { t.textContent = fecha.format(new Date(t.dateTime)) })
+
+    let base = 0
+    tabla.querySelectorAll('[data-valor]').forEach(td => {
+      const valor = Number(td.dataset.valor)
+      base += valor
+      td.textContent = euros.format(valor)
+    })
+
+    const totales = { base, iva: base * 0.21, total: base * 1.21 }
+    tabla.querySelectorAll('[data-total]').forEach(td => { td.textContent = euros.format(totales[td.dataset.total]) })
+  }
+  </script>
+
+  <script data-demo="orden">
+  {
+    const tabla = document.querySelector('#tOrden')
+    const cabeceras = [...tabla.tHead.rows[0].cells]
+
+    cabeceras.forEach((th, columna) => th.querySelector('button').addEventListener('click', () => {
+      const asc = th.getAttribute('aria-sort') !== 'ascending'
+      const esNumero = th.querySelector('button').dataset.tipo === 'numero'
+      const filas = [...tabla.tBodies[0].rows].sort((a, b) => {
+        const x = a.cells[columna].textContent.trim()
+        const y = b.cells[columna].textContent.trim()
+        const r = esNumero ? Number(x) - Number(y) : x.localeCompare(y, 'es')
+        return asc ? r : -r
+      })
+      tabla.tBodies[0].append(...filas)
+
+      cabeceras.forEach(otra => {
+        otra.removeAttribute('aria-sort')
+        otra.querySelector('i').className = 'bi bi-arrow-down-up'
+      })
+      th.setAttribute('aria-sort', asc ? 'ascending' : 'descending')
+      th.querySelector('i').className = asc ? 'bi bi-sort-up' : 'bi bi-sort-down'
+    }))
+  }
+  </script>
+
+  <script data-demo="filtro">
+  {
+    const $ = id => document.getElementById(id)
+    const todas = [...$('tLibros').tBodies[0].rows]
+    const POR_PAGINA = 4
+    let pagina = 1
+    const simple = t => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+
+    function pintar () {
+      const texto = simple($('fBuscar').value.trim())
+      const genero = $('fGenero').value
+      const filtradas = todas.filter(f =>
+        simple(f.cells[0].textContent + ' ' + f.cells[1].textContent).includes(texto) &&
+        (!genero || f.cells[2].textContent === genero))
+
+      const paginas = Math.max(1, Math.ceil(filtradas.length / POR_PAGINA))
+      pagina = Math.min(pagina, paginas)
+      const visibles = filtradas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
+
+      todas.forEach(f => { f.hidden = !visibles.includes(f) })
+      $('fVacio').hidden = filtradas.length > 0
+      $('fResumen').textContent = `${filtradas.length} resultados · página ${pagina} de ${paginas}`
+
+      // Los botones se crean una vez y luego solo se actualizan (así no se pierde el foco)
+      const lista = $('fPaginas')
+      while (lista.children.length < paginas) {
+        const n = lista.children.length + 1
+        const li = document.createElement('li')
+        li.className = 'page-item'
+        li.innerHTML = `<button type="button" class="page-link" aria-label="Página ${n}">${n}</button>`
+        li.firstChild.addEventListener('click', () => { pagina = n; pintar() })
+        lista.append(li)
+      }
+      Array.from(lista.children).forEach((li, i) => {
+        const actual = i + 1 === pagina
+        li.hidden = i >= paginas
+        li.classList.toggle('active', actual)
+        if (actual) li.firstChild.setAttribute('aria-current', 'page')
+        else li.firstChild.removeAttribute('aria-current')
+      })
+    }
+
+    const reiniciar = () => { pagina = 1; pintar() }
+    $('fBuscar').addEventListener('input', reiniciar)
+    $('fGenero').addEventListener('change', reiniciar)
+    $('fLimpiar').addEventListener('click', () => {
+      $('fBuscar').value = ''
+      $('fGenero').value = ''
+      reiniciar()
+      $('fBuscar').focus()
+    })
+    pintar()
+  }
+  </script>
+
+  <script data-demo="seleccion">
+  {
+    const $ = id => document.getElementById(id)
+    const cuerpo = $('tCorreo').tBodies[0]
+    const casillas = () => [...cuerpo.querySelectorAll('.check')]
+    const marcadas = () => casillas().filter(c => c.checked).map(c => c.closest('tr'))
+    let borradas = []
+
+    function actualizar () {
+      const total = casillas().length
+      const n = marcadas().length
+      $('sTodo').checked = total > 0 && n === total
+      $('sTodo').indeterminate = n > 0 && n < total
+      $('sCuenta').textContent = n ? `${n} de ${total} seleccionados` : 'Nada seleccionado'
+      $('sAcciones').hidden = n === 0
+      casillas().forEach(c => c.closest('tr').classList.toggle('table-active', c.checked))
+    }
+
+    $('sTodo').addEventListener('change', () => {
+      casillas().forEach(c => { c.checked = $('sTodo').checked })
+      actualizar()
+    })
+    cuerpo.addEventListener('change', actualizar)
+    $('sLeido').addEventListener('click', () => {
+      marcadas().forEach(tr => { tr.cells[2].textContent = 'Leído' })
+    })
+    $('sBorrar').addEventListener('click', () => {
+      borradas = marcadas()
+      borradas.forEach(tr => tr.remove())
+      actualizar()
+      $('sDeshacer').hidden = false
+      $('sDeshacer').focus()
+    })
+    $('sDeshacer').addEventListener('click', () => {
+      cuerpo.append(...borradas)
+      $('sDeshacer').hidden = true
+      actualizar()
+      $('sTodo').focus()
+    })
+    actualizar()
+  }
+  </script>
+
+  <script data-demo="expandir">
+  document.querySelector('#tEnvios').addEventListener('click', e => {
+    const boton = e.target.closest('button[aria-controls]')
+    if (!boton) return
+    const abrir = boton.getAttribute('aria-expanded') === 'false'
+    boton.setAttribute('aria-expanded', abrir)
+    document.getElementById(boton.getAttribute('aria-controls')).hidden = !abrir
+    boton.querySelector('i').className = abrir ? 'bi bi-chevron-down' : 'bi bi-chevron-right'
+  })
+  </script>
+
+  <script data-demo="editar">
+  {
+    const tabla = document.querySelector('#tStock')
+
+    tabla.tBodies[0].addEventListener('click', e => {
+      const boton = e.target.closest('button')
+      if (!boton) return
+      const celda = boton.parentElement
+      const nombre = celda.parentElement.cells[0].textContent
+      const valor = boton.querySelector('span')
+
+      const campo = document.createElement('input')
+      campo.type = 'number'
+      campo.min = 0
+      campo.value = valor.textContent
+      campo.className = 'form-control form-control-sm text-end ms-auto'
+      campo.style.maxWidth = '7rem'
+      campo.setAttribute('aria-label', 'Unidades de ' + nombre)
+      boton.hidden = true
+      celda.append(campo)
+      campo.select()
+
+      let terminado = false
+      function cerrar (guardar, devolverFoco) {
+        if (terminado) return
+        terminado = true
+        const n = Number(campo.value)
+        if (guardar && campo.value !== '' && Number.isInteger(n) && n >= 0) valor.textContent = n
+        boton.setAttribute('aria-label', `Editar unidades de ${nombre}: ${valor.textContent}`)
+        campo.remove()
+        boton.hidden = false
+        if (devolverFoco) boton.focus()
+        document.querySelector('#stockTotal').textContent =
+          [...tabla.tBodies[0].querySelectorAll('span')].reduce((suma, s) => suma + Number(s.textContent), 0)
+      }
+      campo.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter') { ev.preventDefault(); cerrar(true, true) }
+        if (ev.key === 'Escape') cerrar(false, true)
+      })
+      campo.addEventListener('blur', () => cerrar(true, false))
+    })
+  }
+  </script>
+
+  <script data-demo="csv">
+  document.querySelector('#btnCsv').addEventListener('click', () => {
+    const celda = td => {
+      let t = td.textContent.trim()
+      if (/^[=+\-@]/.test(t) && !/^-?\d+([.,]\d+)?$/.test(t)) t = "'" + t  // anti-fórmulas
+      return `"${t.replaceAll('"', '""')}"`                                // comillas dobladas
+    }
+    const lineas = [...document.querySelector('#tExport').rows]
+      .map(fila => [...fila.cells].map(celda).join(';'))
+
+    const archivo = new Blob(['﻿' + lineas.join('\r\n')], { type: 'text/csv;charset=utf-8' })
+    const enlace = document.createElement('a')
+    enlace.href = URL.createObjectURL(archivo)
+    enlace.download = 'ciudades.csv'
+    enlace.click()
+    setTimeout(() => URL.revokeObjectURL(enlace.href), 1000)
+  })
+  </script>
+
+  <script>
+    // Muestra debajo de cada demo el script que la hace funcionar
+    document.querySelectorAll('pre[data-js]').forEach(pre => {
+      const script = document.querySelector(`script[data-demo="${pre.dataset.js}"]`)
+      const code = document.createElement('code')
+      code.textContent = limpiarIndentacion(script.textContent)
+      pre.append(code)
+      pre.style.maxHeight = '24rem'
+      pre.tabIndex = 0
+      pre.setAttribute('aria-label', 'JavaScript de la demo')
+    })
+
+    // Ver animaciones con movimiento reducido
+    document.getElementById('verAnim').addEventListener('change', e => {
+      document.body.classList.toggle('ver-anim', e.target.checked)
+    })
+
+    // ---- Constructor de tablas ----
+    {
+      const $ = id => document.getElementById(id)
+      const escapar = t => t.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+      const entre = (v, min, max) => Math.min(max, Math.max(min, Math.round(+v) || min))
+
+      function construir () {
+        const filas = entre($('labFilas').value, 1, 12)
+        const cols = entre($('labCols').value, 2, 8)
+        const resp = $('labResp').value
+        const apilada = resp === 'apilada'
+        const clases = ['table',
+          ...['labStriped', 'labHover', 'labBordered', 'labSm', 'labMiddle'].filter(id => $(id).checked).map(id => $(id).value),
+          $('labTema').value, 'caption-top', apilada ? 'sm:table-stacked' : ''].filter(Boolean).join(' ')
+        const nombres = Array.from({ length: cols }, (_, c) => c === 0 ? 'Nombre' : 'Dato ' + c)
+        const num = c => c === 0 ? '' : ' class="text-end"'
+
+        const lineas = [`<table class="${clases}">`,
+          `  <caption>${escapar($('labTitulo').value.trim() || 'Tabla')}</caption>`,
+          '  <thead>', '    <tr>',
+          ...nombres.map((n, c) => `      <th scope="col"${num(c)}>${n}</th>`),
+          '    </tr>', '  </thead>', '  <tbody>']
+
+        for (let f = 1; f <= filas; f++) {
+          lineas.push('    <tr>', ...nombres.map((n, c) => {
+            const texto = c === 0 ? 'Elemento ' + f : f * 10 + c
+            const dato = apilada ? ` data-cell="${n}"` : ''
+            // table-stacked solo apila celdas td
+            return c === 0 && !apilada
+              ? `      <th scope="row">${texto}</th>`
+              : `      <td${dato}${num(c)}>${texto}</td>`
+          }), '    </tr>')
+        }
+        lineas.push('  </tbody>')
+
+        if ($('labTotal').checked) {
+          // En modo apilado la fila de totales también usa celdas td con etiqueta
+          const titulo = apilada ? '      <td data-cell="Nombre">Total</td>' : '      <th scope="row">Total</th>'
+          const sumas = nombres.slice(1).map((n, i) => {
+            const dato = apilada ? ` data-cell="${n}"` : ''
+            return `      <td${dato} class="text-end fw-bold">${10 * filas * (filas + 1) / 2 + (i + 1) * filas}</td>`
+          })
+          // table-stacked solo apila filas de tbody, por eso ahí no usamos tfoot
+          const etiqueta = apilada ? 'tbody' : 'tfoot'
+          lineas.push(`  <${etiqueta} class="table-group-divider">`, '    <tr>', titulo, ...sumas, '    </tr>', `  </${etiqueta}>`)
+        }
+        lineas.push('</table>')
+
+        const envoltorio = [resp ? 'table-responsive' : '', $('labCard').checked ? 'table-card' : ''].filter(Boolean).join(' ')
+        const html = envoltorio
+          ? [`<div class="${envoltorio}">`, ...lineas.map(l => '  ' + l), '</div>'].join('\n')
+          : lineas.join('\n')
+
+        // El título va escapado, así que es seguro pintarlo con innerHTML
+        $('labVista').innerHTML = html
+        $('labCodigo').textContent = html
+      }
+
+      $('lab').addEventListener('input', construir)
+      $('lab').addEventListener('change', construir)
+      $('labCopiar').addEventListener('click', async e => {
+        const boton = e.currentTarget
+        try {
+          await navigator.clipboard.writeText($('labCodigo').textContent)
+          boton.textContent = '✅ ¡Copiado!'
+        } catch {
+          boton.textContent = 'Selecciona y copia a mano'
+        }
+        setTimeout(() => { boton.textContent = '📋 Copiar HTML' }, 1800)
+      })
+      construir()
+    }
+  </script>
+</body>
+</html>

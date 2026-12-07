@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 36 · Notificaciones toast</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* SOLO DECORACIÓN: la "pantalla" de mentira donde colocamos toasts */
+    .pantalla {
+      position: relative; min-height: 18rem; overflow: hidden;
+      border: 2px dashed var(--bs-border-color); border-radius: .75rem;
+      background: var(--bs-bg-2);
+    }
+    .registro { max-height: 11rem; overflow: auto; min-height: 5rem; }
+    #labCodigo, #codigoNotificar { max-height: 28rem; }
+  </style>
+
+  <style data-efecto="barra">
+    /* Barra de tiempo: JavaScript solo cambia su ancho */
+    .barra-tiempo {
+      height: .3rem;
+      width: 100%;
+      background: var(--bs-theme-base, currentColor);
+    }
+  </style>
+
+  <style data-efecto="animacion">
+    /* Solo hay desplazamiento si NO se ha pedido reducir el movimiento */
+    @media (prefers-reduced-motion: no-preference) {
+      .toast.desde-lado,
+      .toast.desde-abajo {
+        transition: opacity .35s ease, translate .35s ease, display .35s allow-discrete;
+      }
+      .toast.desde-lado:not(.show) { translate: 110% 0; }
+      .toast.desde-abajo:not(.show) { translate: 0 100%; }
+      /* Punto de partida de la ENTRADA (venimos de display: none) */
+      @starting-style {
+        .toast.desde-lado.show { translate: 110% 0; }
+        .toast.desde-abajo.show { translate: 0 100%; }
+      }
+    }
+  </style>
+
+  <style>
+    /* Interruptor del campus: ver las animaciones aunque haya movimiento reducido */
+    .forzar-anim .toast:not(.toast-instant) { transition: opacity .35s ease, display .35s allow-discrete; }
+    .forzar-anim .toast.desde-lado,
+    .forzar-anim .toast.desde-abajo { transition: opacity .35s ease, translate .35s ease, display .35s allow-discrete; }
+    .forzar-anim .toast.desde-lado:not(.show) { translate: 110% 0; }
+    .forzar-anim .toast.desde-abajo:not(.show) { translate: 0 100%; }
+    @starting-style {
+      .forzar-anim .toast.desde-lado.show { translate: 110% 0; }
+      .forzar-anim .toast.desde-abajo.show { translate: 0 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button type="button" class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar entre modo claro y oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 36 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Notificaciones toast 🔔</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Avisos pequeños que confirman, informan y se apartan solos. Cómo hacerlos bonitos, útiles y que nadie se los pierda.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-1 fs-sm overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#cual">1. ¿Toast u otra cosa?</a>
+          <a href="#anatomia">2. Anatomía</a>
+          <a href="#mostrar">3. Mostrarlo con JS</a>
+          <a href="#posiciones">4. Posiciones y contenedor</a>
+          <a href="#apilado">5. Apilado y límite</a>
+          <a href="#tiempo">6. autohide, delay y pausa</a>
+          <a href="#colores">7. Colores e iconos</a>
+          <a href="#acciones">8. Acciones: “Deshacer”</a>
+          <a href="#barra">9. Barra de tiempo</a>
+          <a href="#carga">10. De cargando a éxito o error</a>
+          <a href="#notificar">11. Tu función notificar()</a>
+          <a href="#formulario">12. Tras enviar un formulario</a>
+          <a href="#animacion">13. Animación</a>
+          <a href="#api">14. Eventos y API</a>
+          <a href="#accesibilidad">15. Accesibilidad</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div>
+          <p>Imagina a un buen camarero. Deja el café en la mesa, dice “aquí tiene” en voz baja y se va. No te interrumpe la conversación ni te pide que firmes que lo has recibido. Eso es un <strong>toast</strong>: un aviso breve, en una esquina, que confirma que algo ha pasado y <strong>se retira solo</strong>. El nombre viene de la tostada que salta de la tostadora 🍞.</p>
+          <p>Ya lo has conocido de pasada: la API básica en <a href="leccion-javascript.html#toast">JavaScript</a> y el apilado y el “Deshacer” en <a href="leccion-alertas.html#toasts">Alertas y avisos</a>. Aquí vamos a fondo: cómo funciona su reloj por dentro, cómo cambia de “cargando” a “hecho”, cómo construir una función reutilizable y segura, y cómo evitar que alguien se quede sin leerlo.</p>
+          <div class="nota theme-info">
+            <p>🧪 Los botones de esta página lanzan toasts <strong>de verdad</strong>. Casi todos aparecen en la esquina inferior derecha de tu pantalla.</p>
+          </div>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="cual">
+          <h2 class="fs-3xl fw-bold">1. ¿Toast, alerta, modal o popover?</h2>
+          <p>Los cuatro “enseñan un mensaje”, pero responden a preguntas distintas. Antes de elegir, pregúntate: <strong>¿qué pasa si la persona no lo ve?</strong></p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Componente</th><th>Dónde sale</th><th>¿Interrumpe?</th><th>¿Se va solo?</th><th>Úsalo para…</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Toast</th><td>Flotando en una esquina</td><td>No</td><td>Sí (configurable)</td><td>“Guardado”, “Enlace copiado”</td></tr>
+                <tr><th scope="row"><a href="leccion-alertas.html">Alerta</a></th><td>Dentro de la página, junto a lo que afecta</td><td>Poco</td><td>No</td><td>“Tu tarjeta caduca este mes”</td></tr>
+                <tr><th scope="row"><a href="leccion-modales.html">Modal</a></th><td>Encima de todo</td><td>Sí, bloquea</td><td>No</td><td>“¿Borrar la cuenta para siempre?”</td></tr>
+                <tr><th scope="row"><a href="leccion-popovers.html">Popover</a></th><td>Pegado a un botón</td><td>No</td><td>No: lo abre y cierra la persona</td><td>Detalles que alguien <em>pide</em> ver</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Fíjate en la diferencia clave con el popover: el popover aparece porque <strong>tú lo pides</strong>; el toast aparece porque <strong>el sistema tiene algo que contarte</strong>. Por eso el toast necesita más cuidado: puede salir mientras miras a otro lado.</p>
+          <div class="nota theme-danger">
+            <p>⚠️ <strong>Error típico:</strong> usar un toast para errores de formulario (“El email no es válido”). Cuando la persona llega al campo, el mensaje ya se ha ido. Los errores van <strong>junto al campo</strong> y se quedan hasta que se arreglan.</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">2. Anatomía</h2>
+          <p>Un toast es una caja <code>toast</code> con dos piezas: la cabecera <code>toast-header</code> (opcional) y el cuerpo <code>toast-body</code>. Dentro de la cabecera, <code>me-auto</code> en el título empuja la hora y la ✕ a la derecha.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="toast show">
+              <div class="toast-header">
+                <i class="bi bi-box-seam me-2" aria-hidden="true"></i>
+                <strong class="me-auto">Mi tienda</strong>
+                <small>hace 2 min</small>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+              </div>
+              <div class="toast-body">Tu pedido ha salido del almacén.</div>
+            </div>
+          </div>
+          <p class="mt-5">Para mensajes de una línea, la cabecera sobra. Pon todo en el cuerpo con flexbox:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="toast show">
+              <div class="toast-body d-flex align-items-center gap-3">
+                <span class="me-auto">Enlace copiado.</span>
+                <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Hay dos clases modificadoras: <code>toast-translucent</code> desenfoca lo que hay detrás (solo se nota si además el fondo deja pasar la luz) y <code>toast-instant</code> quita el fundido, así que aparece y desaparece de golpe.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="p-5 rounded-5" style="background: linear-gradient(120deg, oklch(70% 0.2 300), oklch(75% 0.17 200))">
+              <div class="toast show toast-translucent" style="--bs-toast-bg: color-mix(in oklab, var(--bs-bg-body) 70%, transparent)">
+                <div class="toast-body">Soy translúcido: se intuye el degradado.</div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ La clase <code>show</code> está puesta aquí <strong>solo para que veas las piezas</strong>. Un toast nace oculto (<code>display: none</code>) y en una web real lo muestra JavaScript. Si lo cierras con la ✕, recarga la página para recuperarlo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="mostrar">
+          <h2 class="fs-3xl fw-bold">3. Mostrarlo con JavaScript</h2>
+          <p>A diferencia de los diálogos o los menús, <strong>no existe <code>data-bs-toggle="toast"</code></strong>. Tiene sentido: un toast suele ser la respuesta a algo que ha ocurrido (se ha guardado, ha llegado un mensaje), no a un simple clic. Así que se muestra con código, en tres pasos:</p>
+          <ol>
+            <li>Importar la clase <code>Toast</code>.</li>
+            <li>Crear (o recuperar) la <em>instancia</em> ligada al elemento: <code>Toast.getOrCreateInstance(elemento)</code>.</li>
+            <li>Llamar a <code>show()</code>.</li>
+          </ol>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse mb-3" id="btnHola">Mostrar el toast</button>
+            <div class="toast" id="toastHola" role="status" aria-atomic="true">
+              <div class="toast-body d-flex align-items-center gap-3">
+                <span class="me-auto">¡Hola! Me iré en 5 segundos.</span>
+                <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>&lt;script type="module"&gt;
+  import { Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+  const toast = Toast.getOrCreateInstance('#toastHola')   // acepta selector o elemento
+  document.querySelector('#btnHola').addEventListener('click', () =&gt; toast.show())
+&lt;/script&gt;</code></pre>
+          <p>Para <strong>cerrar</strong> no hace falta código: <code>data-bs-dismiss="toast"</code> se escucha en todo el documento y cierra el toast que lo contiene (también en toasts creados después). Si el botón está <em>fuera</em>, indícale cuál con <code>data-bs-target="#toastHola"</code>.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Errores típicos:</strong> olvidar <code>type="module"</code> (el <code>import</code> falla) y escribir <code>bootstrap.Toast</code> como en v5: el bundle de v6 es un módulo y no crea ninguna variable global <code>bootstrap</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="posiciones">
+          <h2 class="fs-3xl fw-bold">4. Posiciones y <code>toast-container</code></h2>
+          <p>El toast por sí solo no sabe dónde ponerse: ocupa el sitio que le toca en el HTML. De colocarlo se encarga el <strong>contenedor</strong>:</p>
+          <ul>
+            <li><code>toast-container</code>: es <code>position: absolute</code>, tiene un <code>z-index</code> alto (1070) y separa los toasts entre sí.</li>
+            <li><code>position-fixed</code>: para que se pegue a la <em>ventana</em> y no se vaya al hacer scroll.</li>
+            <li><code>top-0 / bottom-0</code> + <code>start-0 / end-0</code>: la esquina. Para centrar, <code>start-50 translate-middle-x</code>.</li>
+            <li><code>p-3</code>: aire respecto al borde.</li>
+          </ul>
+          <div class="demo" data-sin-codigo>
+            <div class="form-field mb-3" style="max-width: 20rem">
+              <label class="form-label" for="selPos">Posición</label>
+              <select class="form-control" id="selPos">
+                <option value="top-0 start-0">Arriba izquierda</option>
+                <option value="top-0 start-50 translate-middle-x">Arriba centro</option>
+                <option value="top-0 end-0">Arriba derecha</option>
+                <option value="top-50 start-50 translate-middle">Centro</option>
+                <option value="bottom-0 start-0">Abajo izquierda</option>
+                <option value="bottom-0 start-50 translate-middle-x">Abajo centro</option>
+                <option value="bottom-0 end-0" selected>Abajo derecha</option>
+              </select>
+            </div>
+            <div class="pantalla">
+              <div class="toast-container p-3 bottom-0 end-0" id="zonaPos">
+                <div class="toast show"><div class="toast-body">Estoy aquí 👋</div></div>
+              </div>
+            </div>
+            <pre class="bloque mt-3 mb-0"><code id="codigoPos">&lt;div class="toast-container position-fixed p-3 bottom-0 end-0"&gt;&lt;/div&gt;</code></pre>
+          </div>
+          <div class="row g-4 mt-4">
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <strong>🖥️ Escritorio</strong>
+              <p class="mb-0">Arriba o abajo a la derecha: es donde el sistema operativo enseña sus avisos y no tapa el inicio del texto.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <strong>📱 Móvil</strong>
+              <p class="mb-0">El toast mide como máximo 350px y nunca más que la pantalla. Abajo queda cerca del pulgar; comprueba que no tape la barra de navegación ni el botón principal.</p>
+            </div></div></div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Dos trampas. <strong>1)</strong> “Centro” tapa justo lo que se estaba mirando: evítalo. <strong>2)</strong> Un <a href="leccion-modales.html">diálogo modal</a> abierto vive en la capa superior del navegador y <strong>tapa los toasts</strong>, sea cual sea su <code>z-index</code>. Si el aviso es sobre el diálogo, ponlo dentro de él.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="apilado">
+          <h2 class="fs-3xl fw-bold">5. Apilado y límite</h2>
+          <p>Varios toasts dentro del mismo contenedor se apilan solos. La separación la marca la variable <code>--bs-toast-spacing</code> (1.5rem de serie; bájala si te parece mucha).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="toast-container position-static" style="--bs-toast-spacing: .5rem">
+              <div class="toast show"><div class="toast-body">1. Foto subida</div></div>
+              <div class="toast show"><div class="toast-body">2. Álbum creado</div></div>
+              <div class="toast show"><div class="toast-body">3. Enlace copiado</div></div>
+            </div>
+          </div>
+          <p class="mt-5">El problema: Bootstrap <strong>no pone límite</strong>. Diez avisos seguidos tapan media pantalla y nadie los lee. La solución habitual es dejar como mucho <strong>3</strong> y retirar los más antiguos. Pulsa varias veces:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button type="button" class="btn-solid theme-inverse btn-sm" id="apilarBtn">Añadir aviso</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="apilarVaciar">Cerrar todos</button>
+            </div>
+            <div class="pantalla" style="min-height: 17rem">
+              <div class="toast-container p-3 bottom-0 end-0" id="zonaPila" style="--bs-toast-spacing: .5rem"></div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>zona.append(el)                        // append: el nuevo abajo · prepend: arriba
+Toast.getOrCreateInstance(el).show()
+
+const visibles = [...zona.querySelectorAll('.toast.show')]
+visibles.slice(0, -3).forEach(viejo =&gt; Toast.getInstance(viejo)?.hide())
+
+// Limpieza: hide() solo OCULTA, el elemento sigue en el DOM
+el.addEventListener('hidden.bs.toast', () =&gt; {
+  Toast.getInstance(el)?.dispose()
+  el.remove()
+})</code></pre>
+          <div class="nota theme-info">
+            <p>💡 ¿Por qué <code>hide()</code> y no borrarlos a la fuerza? Porque <code>hide()</code> lanza <code>hidden.bs.toast</code>, y quizá tengas ahí algo pendiente (como confirmar un borrado, punto 8). <code>dispose()</code> y <code>remove()</code> se saltan los eventos.</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="tiempo">
+          <h2 class="fs-3xl fw-bold">6. <code>autohide</code>, <code>delay</code> y la pausa</h2>
+          <p>Toast solo tiene <strong>dos opciones</strong>:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Opción</th><th>Por defecto</th><th>En HTML</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>autohide</code></td><td><code>true</code></td><td><code>data-bs-autohide="false"</code></td><td>Si se cierra solo</td></tr>
+                <tr><td><code>delay</code></td><td><code>5000</code></td><td><code>data-bs-delay="8000"</code></td><td>Milisegundos antes de cerrarse</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>El reloj tiene truco: <strong>se detiene</strong> mientras el ratón está encima o el foco del teclado está dentro. Y cuando sales, <strong>no continúa donde iba: empieza de cero</strong>. Pruébalo: lanza este toast de 4 segundos, pasa el ratón, sácalo y mira el cronómetro.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse btn-sm mb-3" id="btnReloj">Lanzar (4 s)</button>
+            <div class="toast" id="toastReloj" role="status" aria-atomic="true" data-bs-delay="4000">
+              <div class="toast-body d-flex align-items-center gap-3">
+                <span class="me-auto">Pasa el ratón por encima o llega con Tab.</span>
+                <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+              </div>
+            </div>
+            <p class="fs-sm fg-2 mt-3 mb-0" id="relojTexto">Cronómetro: parado.</p>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">¿Cuánto tiempo pongo?</h3>
+          <p>Una regla práctica: <strong>5 segundos como mínimo, más 1 segundo por cada 10 caracteres de más</strong> a partir de 40. No es una norma oficial, solo un punto de partida:</p>
+<pre class="bloque"><code>const duracion = mensaje =&gt; 5000 + Math.max(0, mensaje.length - 40) * 100</code></pre>
+          <p>Y usa <code>autohide: false</code> cuando el aviso sea un <strong>error</strong>, tenga un botón importante o contenga algo que haya que copiar.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ Las opciones se leen <strong>al crear la instancia</strong>. Cambiar después <code>data-bs-delay</code> no hace nada: tienes que llamar a <code>dispose()</code> y crear otra. Y si pasas <code>delay: '8000'</code> (texto) desde JS, verás un <code>TypeError</code> en la consola: tiene que ser un número.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="colores">
+          <h2 class="fs-3xl fw-bold">7. Variantes de color e iconos</h2>
+          <p>Añade <code>theme-*</code> al <code>toast</code>. En v6 eso tiñe el <strong>borde</strong> y la <strong>cabecera</strong>. El icono no es un adorno: quien no distingue bien los colores necesita la <strong>forma</strong> (✔ frente a ✖) y la <strong>palabra</strong>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-3">
+              <div class="sm:col-6">
+                <div class="toast show theme-success w-100">
+                  <div class="toast-header"><i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i><strong class="me-auto">Guardado</strong></div>
+                  <div class="toast-body">Los cambios están a salvo.</div>
+                </div>
+              </div>
+              <div class="sm:col-6">
+                <div class="toast show theme-danger w-100">
+                  <div class="toast-header"><i class="bi bi-x-octagon-fill me-2" aria-hidden="true"></i><strong class="me-auto">Error</strong></div>
+                  <div class="toast-body">No se ha podido guardar.</div>
+                </div>
+              </div>
+              <div class="sm:col-6">
+                <div class="toast show theme-warning w-100">
+                  <div class="toast-header"><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i><strong class="me-auto">Atención</strong></div>
+                  <div class="toast-body">Te queda poco espacio.</div>
+                </div>
+              </div>
+              <div class="sm:col-6">
+                <div class="toast show theme-info w-100">
+                  <div class="toast-header"><i class="bi bi-info-circle-fill me-2" aria-hidden="true"></i><strong class="me-auto">Novedad</strong></div>
+                  <div class="toast-body">Ya hay modo oscuro.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Sin cabecera, el cuerpo no se tiñe solo. Usa la pareja <code>bg-subtle-*</code> + <code>fg-emphasis-*</code> (buen contraste en claro y en oscuro), o <code>bg-inverse</code> para el clásico toast oscuro. En ese caso, haz que la ✕ herede el color del texto con <code>--bs-btn-close-color: currentColor</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-3">
+              <div class="toast show theme-success bg-subtle-success fg-emphasis-success">
+                <div class="toast-body d-flex align-items-center gap-3">
+                  <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                  <span class="me-auto">Suave: pago recibido.</span>
+                  <button type="button" class="btn-close flex-shrink-0" style="--bs-btn-close-color: currentColor" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+                </div>
+              </div>
+              <div class="toast show bg-inverse fg-contrast-inverse border-0">
+                <div class="toast-body d-flex align-items-center gap-3">
+                  <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+                  <span class="me-auto">Oscuro: copiado al portapapeles.</span>
+                  <button type="button" class="btn-close flex-shrink-0" style="--bs-btn-close-color: currentColor" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <code>bg-inverse</code> se invierte con el tema: oscuro sobre una página clara y claro sobre una página oscura. Siempre destaca.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="acciones">
+          <h2 class="fs-3xl fw-bold">8. Toasts con acciones: “Deshacer”</h2>
+          <p>En <a href="leccion-alertas.html#deshacer">Alertas, punto 9</a> viste por qué “Deshacer” suele ser mejor que “¿Seguro?”. Aquí está la parte que falta: <strong>cuándo se borra de verdad</strong>. La idea es <em>aplazar</em> el borrado: ocultas la fila al momento y solo avisas al servidor cuando el toast desaparece sin que se haya pulsado “Deshacer”.</p>
+          <div class="demo" data-sin-codigo>
+            <ul class="list-group mb-3" id="listaCorreos">
+              <li class="list-group-item d-flex align-items-center gap-2"><span class="me-auto">Factura de marzo</span><button type="button" class="btn-subtle theme-secondary btn-sm archivar">Archivar</button></li>
+              <li class="list-group-item d-flex align-items-center gap-2"><span class="me-auto">Reunión del jueves</span><button type="button" class="btn-subtle theme-secondary btn-sm archivar">Archivar</button></li>
+              <li class="list-group-item d-flex align-items-center gap-2"><span class="me-auto">Fotos del viaje</span><button type="button" class="btn-subtle theme-secondary btn-sm archivar">Archivar</button></li>
+            </ul>
+            <p class="fs-sm fg-2 mb-0" id="servidorTexto" aria-live="polite">Servidor: todavía no ha recibido nada.</p>
+          </div>
+<pre class="bloque mt-4"><code>fila.classList.add('d-none')               // 1. Parece hecho al instante
+let deshecho = false
+
+const aviso = notificar({                  // la función del punto 11
+  mensaje: 'Correo archivado',
+  accion: { texto: 'Deshacer', alPulsar: () =&gt; {
+    deshecho = true
+    fila.classList.remove('d-none')        // 2a. Vuelve
+  } }
+})
+
+aviso.el.addEventListener('hidden.bs.toast', () =&gt; {
+  if (!deshecho) archivarEnServidor(id)    // 2b. Ahora sí, de verdad
+})</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Cada aviso guarda <strong>su propia</strong> fila: si usas un único toast para todo, al archivar dos seguidos pierdes el primero. Y si la persona cierra la pestaña antes, el servidor no se entera: para datos importantes, archiva ya y que “Deshacer” lo restaure.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="barra">
+          <h2 class="fs-3xl fw-bold">9. Con barra de tiempo</h2>
+          <p>Una barra que se vacía responde a “¿cuánto me queda para pulsar Deshacer?”. Bootstrap no trae esta barra, y además su reloj no te dice cuánto falta. Por eso aquí ponemos <code>autohide: false</code> y <strong>llevamos el reloj nosotros</strong>, que así puede <em>continuar</em> tras la pausa en vez de reiniciarse.</p>
+          <div class="demo resultado" data-abierto data-css="barra">
+            <button type="button" class="btn-solid theme-inverse btn-sm mb-3" id="btnBarra">Lanzar con barra (8 s)</button>
+            <div class="toast theme-info" id="toastBarra" role="status" aria-atomic="true" data-bs-autohide="false">
+              <div class="toast-body d-flex align-items-center gap-2">
+                <span class="me-auto">Informe enviado.</span>
+                <button type="button" class="btn-text theme-secondary btn-sm pausar" aria-pressed="false">Pausar</button>
+                <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+              </div>
+              <div class="barra-tiempo" aria-hidden="true"></div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>function conBarra (el, total = 8000) {
+  const toast = Toast.getOrCreateInstance(el, { autohide: false })
+  const barra = el.querySelector('.barra-tiempo')
+  const boton = el.querySelector('.pausar')
+  let queda = total, raton = false, foco = false, fijada = false
+
+  el.onmouseenter = () =&gt; { raton = true }
+  el.onmouseleave = () =&gt; { raton = false }
+  el.onfocusin = () =&gt; { foco = true }
+  el.onfocusout = e =&gt; { foco = el.contains(e.relatedTarget) }
+  boton.onclick = () =&gt; {
+    fijada = !fijada
+    boton.setAttribute('aria-pressed', fijada)
+  }
+
+  const reloj = setInterval(() =&gt; {
+    if (raton || foco || fijada) return          // en pausa: no resta
+    queda -= 100
+    barra.style.width = `${queda / total * 100}%`
+    if (queda &lt;= 0) toast.hide()
+  }, 100)
+  el.addEventListener('hide.bs.toast', () =&gt; clearInterval(reloj), { once: true })
+  toast.show()
+}</code></pre>
+          <div class="nota theme-info">
+            <p>💡 El botón “Pausar” no sobra: en un móvil no existe “pasar el ratón por encima”. Ojo: aunque reanudes, la barra sigue quieta mientras el ratón o el foco estén dentro. Con movimiento reducido, esta demo hace avanzar la barra a saltos de un segundo en lugar de deslizarla.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="carga">
+          <h2 class="fs-3xl fw-bold">10. De cargando a éxito o error</h2>
+          <p>Para tareas que tardan (subir un archivo, exportar un informe), un solo toast puede contar toda la historia: <strong>girando</strong> mientras trabaja y después <strong>✔ o ✖</strong>. Es mejor que tres toasts distintos. El indicador es un <a href="leccion-spinners.html">spinner</a>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button type="button" class="btn-solid theme-inverse btn-sm" data-subida="ok">Subida que funciona</button>
+              <button type="button" class="btn-outline theme-danger btn-sm" data-subida="mal">Subida que falla</button>
+            </div>
+            <div class="toast show">
+              <div class="toast-body d-flex align-items-center gap-3">
+                <span class="spinner-border flex-shrink-0" aria-hidden="true"></span>
+                <span class="me-auto">Subiendo foto…</span>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>// 1. Mientras carga: NO se cierra solo
+Toast.getOrCreateInstance(el, { autohide: false }).show()
+
+try {
+  await subirFoto()
+  icono.className = 'bi bi-check-circle-fill fg-success'
+  texto.textContent = 'Foto subida'
+  // 2. Éxito: ahora sí queremos que se vaya. Instancia nueva con otras opciones
+  Toast.getInstance(el)?.dispose()
+  new Toast(el, { delay: 4000 }).show()
+} catch {
+  // 3. Error: se queda hasta que lo cierren
+  icono.className = 'bi bi-x-octagon-fill fg-danger'
+  texto.textContent = 'No se ha podido subir la foto'
+}</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ La persona puede cerrar el toast <strong>mientras</strong> se sube. Antes de actualizarlo, comprueba <code>el.isConnected</code>; si ya no está, lanza un aviso nuevo con el resultado, sobre todo si es un error.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="notificar">
+          <h2 class="fs-3xl fw-bold">11. Tu función <code>notificar()</code></h2>
+          <p>En un proyecto no querrás copiar el HTML del toast veinte veces. Escribe <strong>una función</strong> y llámala desde donde haga falta. La nuestra decide cosas sensatas por ti: los errores no se cierran solos, los avisos con botón duran más, se limitan a 3 (retirando antes los que no son errores) y el lector de pantalla se entera.</p>
+          <div class="nota theme-danger">
+            <p>🚫 <strong>La regla de seguridad:</strong> nunca hagas <code>el.innerHTML = '&lt;div&gt;' + mensaje + '&lt;/div&gt;'</code>. Si el mensaje contiene texto escrito por alguien (un nombre de archivo, un comentario) como <code>&lt;img src=x onerror="…"&gt;</code>, el navegador <strong>ejecutará ese código</strong> (ataque XSS). Crea los elementos con <code>createElement</code> y pon el texto con <code>textContent</code>: así siempre se ve como texto.</p>
+          </div>
+          <div class="demo" data-sin-codigo>
+            <label class="form-label" for="xssTexto">Prueba a meter HTML</label>
+            <input class="form-control mb-3" id="xssTexto" value="&lt;img src=x onerror=alert('ups')&gt;">
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn-solid theme-inverse btn-sm" id="xssBtn">Notificar ese texto</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-demo="success">Éxito</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-demo="info">Con título</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-demo="danger">Error</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-demo="accion">Con acción</button>
+            </div>
+          </div>
+          <p class="mt-5">Antes que nada, en el HTML de la página (<strong>desde el principio y vacíos</strong>):</p>
+<pre class="bloque"><code>&lt;div id="zonaGlobal" class="toast-container position-fixed bottom-0 end-0 p-3"&gt;&lt;/div&gt;
+
+&lt;!-- Solo para lectores de pantalla --&gt;
+&lt;div id="vozCortes" class="visually-hidden" role="status" aria-atomic="false"&gt;&lt;/div&gt;
+&lt;div id="vozUrgente" class="visually-hidden" role="alert" aria-atomic="false"&gt;&lt;/div&gt;</code></pre>
+          <p>Y el JavaScript (este código es exactamente el que está funcionando en esta página):</p>
+          <div class="d-flex justify-content-end mb-2"><button type="button" class="btn-text theme-primary btn-sm" data-copiar="codigoNotificar">📋 Copiar</button></div>
+          <pre class="bloque"><code id="codigoNotificar"></code></pre>
+          <p>Se usa así:</p>
+<pre class="bloque"><code>notificar({ mensaje: 'Cambios guardados', tema: 'success' })
+notificar({ titulo: 'Sin conexión', mensaje: 'Revisa tu red.', tema: 'danger' })
+notificar({ mensaje: 'Nota borrada', accion: { texto: 'Deshacer', alPulsar: restaurar } })</code></pre>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="formulario">
+          <h2 class="fs-3xl fw-bold">12. Tras enviar un formulario</h2>
+          <p>El reparto correcto de papeles es este:</p>
+          <ul>
+            <li><strong>Datos mal escritos</strong> → mensaje junto al campo (<code>invalid-feedback</code>, ver <a href="leccion-formularios.html">Formularios</a>). Nada de toast.</li>
+            <li><strong>Enviando</strong> → botón desactivado con spinner, para que no pulsen dos veces.</li>
+            <li><strong>Ha ido bien</strong> → toast de éxito.</li>
+            <li><strong>Ha fallado el servidor</strong> → aviso que no se va, con “Reintentar”, y <strong>sin borrar lo escrito</strong>.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <form id="formContacto" class="vstack gap-4" data-bs-validate novalidate>
+              <div class="form-field">
+                <label class="form-label" for="ctoEmail">Email</label>
+                <input type="email" class="form-control" id="ctoEmail" name="email" required aria-describedby="ctoEmailError">
+                <div class="invalid-feedback" id="ctoEmailError">Escribe un email válido, como ana@ejemplo.com.</div>
+              </div>
+              <div class="form-field">
+                <input type="checkbox" class="check" id="ctoFallar">
+                <label for="ctoFallar">Simular que el servidor falla</label>
+              </div>
+              <div><button type="submit" class="btn-solid theme-inverse">Suscribirme</button></div>
+            </form>
+          </div>
+<pre class="bloque mt-4"><code>form.addEventListener('submit', async event =&gt; {
+  event.preventDefault()
+  if (!form.checkValidity()) {                 // errores: junto al campo, sin toast
+    form.querySelector(':invalid').focus()
+    return
+  }
+  boton.disabled = true
+  boton.innerHTML = '&lt;span class="spinner-border spinner-sm" aria-hidden="true"&gt;&lt;/span&gt; Enviando…'
+  try {
+    const respuesta = await fetch('/suscribir', { method: 'POST', body: new FormData(form) })
+    if (!respuesta.ok) throw new Error()       // fetch NO falla solo con un 500
+    form.reset()
+    notificar({ mensaje: '¡Suscripción confirmada!', tema: 'success' })
+  } catch {
+    notificar({ mensaje: 'No se ha podido enviar. Tus datos siguen ahí.', tema: 'danger',
+      accion: { texto: 'Reintentar', alPulsar: () =&gt; form.requestSubmit() } })
+  } finally {
+    boton.disabled = false
+    boton.textContent = 'Suscribirme'
+  }
+})</code></pre>
+          <div class="nota theme-info">
+            <p>💡 Ese <code>innerHTML</code> es seguro porque es un texto fijo escrito por ti. El peligro está en mezclarlo con datos de fuera. En la demo, <code>fetch</code> está simulado: no se envía nada.</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="animacion">
+          <h2 class="fs-3xl fw-bold">13. Animación</h2>
+          <p>De serie, Toast hace un fundido muy corto (0,15 s). El movimiento ayuda a notar que ha llegado algo, pero a algunas personas les marea: por eso Bootstrap solo anima si el sistema <strong>no</strong> pide <code>prefers-reduced-motion</code>, y tu CSS debe hacer lo mismo.</p>
+          <div class="form-field mb-3">
+            <div class="switch"><input type="checkbox" role="switch" switch id="verAnimaciones"></div>
+            <label for="verAnimaciones">Ver las animaciones aunque tenga activado el movimiento reducido</label>
+          </div>
+          <div class="demo resultado" data-abierto data-css="animacion">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-anim="animDefecto">Fundido de serie</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-anim="animLado">Desde el lado</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-anim="animAbajo">Desde abajo</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-anim="animYa">Instantáneo</button>
+            </div>
+            <div class="vstack gap-2 overflow-hidden" style="min-height: 14rem">
+              <div class="toast" id="animDefecto"><div class="toast-body">Fundido de serie</div></div>
+              <div class="toast desde-lado" id="animLado"><div class="toast-body">Entro desde el lado</div></div>
+              <div class="toast desde-abajo" id="animAbajo"><div class="toast-body">Entro desde abajo</div></div>
+              <div class="toast toast-instant" id="animYa"><div class="toast-body">toast-instant: sin transición</div></div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Para que la <strong>salida</strong> se vea hay que incluir <code>display … allow-discrete</code> en la transición; si no, el <code>display: none</code> corta de golpe. Da la <strong>misma duración</strong> a todo: Bootstrap mira la primera para calcular cuándo lanzar <code>shown</code> y <code>hidden</code>. Los navegadores sin <code>allow-discrete</code> simplemente no animan la salida.</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="api">
+          <h2 class="fs-3xl fw-bold">14. Eventos y API</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>Toast.getOrCreateInstance(el, opciones)</code></td><td>Devuelve la instancia o la crea. Si ya existía, <strong>ignora las opciones nuevas</strong></td></tr>
+                <tr><td><code>Toast.getInstance(el)</code></td><td>La instancia, o nada si no hay</td></tr>
+                <tr><td><code>show()</code></td><td>Muestra. Si ya estaba visible, reinicia el reloj</td></tr>
+                <tr><td><code>hide()</code></td><td>Oculta (no borra)</td></tr>
+                <tr><td><code>isShown()</code></td><td><code>true</code> si está visible</td></tr>
+                <tr><td><code>dispose()</code></td><td>Destruye la instancia y, si estaba visible, lo oculta <em>sin eventos</em></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Evento</th><th>Cuándo</th><th>¿Cancelable?</th></tr></thead>
+              <tbody>
+                <tr><td><code>show.bs.toast</code></td><td>Justo antes de mostrarse</td><td>Sí</td></tr>
+                <tr><td><code>shown.bs.toast</code></td><td>Ya visible (animación terminada). Aquí empieza el reloj</td><td>No</td></tr>
+                <tr><td><code>hide.bs.toast</code></td><td>Justo antes de ocultarse</td><td>Sí</td></tr>
+                <tr><td><code>hidden.bs.toast</code></td><td>Ya oculto: buen momento para borrarlo</td><td>No</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="demo" data-sin-codigo>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button type="button" class="btn-solid theme-inverse btn-sm" id="apiShow">show()</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="apiHide">hide()</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="apiIs">isShown()</button>
+            </div>
+            <div class="form-field mb-3">
+              <input type="checkbox" class="check" id="apiBloquear">
+              <label for="apiBloquear">Cancelar el cierre con <code>preventDefault()</code></label>
+            </div>
+            <div class="toast mb-3" id="toastApi" data-bs-autohide="false">
+              <div class="toast-body d-flex align-items-center gap-3">
+                <span class="me-auto">Mira el registro 👇</span>
+                <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+              </div>
+            </div>
+            <pre class="bloque registro mb-0"><code id="apiRegistro"></code></pre>
+          </div>
+<pre class="bloque mt-4"><code>el.addEventListener('hide.bs.toast', event =&gt; {
+  if (hayCambiosSinGuardar) event.preventDefault()   // no se cierra
+})
+
+await toast.show()   // en v6, show() y hide() devuelven una promesa
+console.log('ya está visible del todo')</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Cancelar <code>hide</code> también bloquea la ✕. Úsalo poco: un aviso que no se puede cerrar desespera.</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">15. Accesibilidad</h2>
+          <p>Un toast aparece lejos de donde está la atención. Quien usa lector de pantalla no lo “ve” salvo que se lo digamos con una <strong>región viva</strong> (<em>live region</em>): una zona que el lector vigila y anuncia cuando cambia.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th></th><th><code>role="status"</code></th><th><code>role="alert"</code></th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Equivale a</th><td><code>aria-live="polite"</code></td><td><code>aria-live="assertive"</code></td></tr>
+                <tr><th scope="row">El lector…</th><td>Espera a terminar la frase</td><td>Interrumpe</td></tr>
+                <tr><th scope="row">Para</th><td>Casi todo: guardado, copiado</td><td>Solo errores urgentes</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>El detalle que casi todos fallan:</strong> la región tiene que existir <em>antes</em> de que cambie su contenido. Si insertas de golpe un elemento nuevo que ya trae <code>role="status"</code> y el texto, muchos lectores no dicen nada. Dos formas correctas:</p>
+          <ul>
+            <li><strong>Toast escrito en el HTML</strong> (oculto): <code>role="status" aria-atomic="true"</code> en el propio toast.</li>
+            <li><strong>Toasts creados con JS</strong>: una región fija y vacía donde escribes el texto, como hace <code>notificar()</code>. Así no se lee “botón Cerrar” ni se repiten los avisos anteriores.</li>
+          </ul>
+          <h3 class="fs-xl fw-bold mt-8">El tiempo y las WCAG</h3>
+          <p>Las pautas de accesibilidad (WCAG 2.2, criterio <strong>2.2.1 Tiempo ajustable</strong>, nivel A) dicen que, si pones un límite de tiempo, la persona debe poder <strong>desactivarlo, ajustarlo o ampliarlo</strong> (con sus excepciones). Un toast que se borra con información que no está en ningún otro sitio puede incumplirlo. En la práctica:</p>
+          <ul>
+            <li>La información de un toast que se va solo debe ser <strong>prescindible</strong> o estar también en la página o en un <a href="leccion-alertas.html#centro">historial de avisos</a>.</li>
+            <li>Errores y avisos con acciones: <code>autohide: false</code> o un ajuste “no ocultar los avisos”.</li>
+            <li>La pausa al pasar o enfocar ayuda, pero <strong>no basta sola</strong>: hay que llegar a tiempo.</li>
+          </ul>
+          <h3 class="fs-xl fw-bold mt-8">El foco</h3>
+          <ul>
+            <li><strong>No muevas el foco</strong> a un toast: cortarías a alguien en mitad de lo que escribe.</li>
+            <li>Si el botón “Deshacer” solo está en el toast, llegar con Tab puede ser largo. Ofrece también otra vía (un menú, una papelera o un atajo).</li>
+            <li>Si se cierra un toast que <em>tenía</em> el foco, devuélvelo a un sitio lógico; si no, salta al principio de la página.</li>
+          </ul>
+          <div class="nota theme-danger">
+            <p>⚠️ No pongas a la vez <code>role="status"</code> en el contenedor, en cada toast y en una región oculta: se leerá dos o tres veces. <strong>Una sola</strong> región por mensaje.</p>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: construye tu toast</h2>
+          <p>Elige las piezas, mira la vista previa, lánzalo y copia el código.</p>
+          <div class="demo" data-sin-codigo>
+            <form id="lab" class="row g-4 mb-4">
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labTexto">Mensaje</label>
+                <input class="form-control" id="labTexto" value="Los cambios se han guardado.">
+              </div>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labTitulo">Título (vacío = sin cabecera)</label>
+                <input class="form-control" id="labTitulo" value="Mi app">
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTema">Tipo</label>
+                <select class="form-control" id="labTema">
+                  <option value="success">Éxito</option>
+                  <option value="info">Información</option>
+                  <option value="warning">Atención</option>
+                  <option value="danger">Error</option>
+                  <option value="">Neutro</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labEstilo">Fondo</label>
+                <select class="form-control" id="labEstilo">
+                  <option value="">Normal</option>
+                  <option value="suave">Suave (del color)</option>
+                  <option value="oscuro">Invertido</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labPos">Posición</label>
+                <select class="form-control" id="labPos">
+                  <option value="top-0 start-0">Arriba izquierda</option>
+                  <option value="top-0 start-50 translate-middle-x">Arriba centro</option>
+                  <option value="top-0 end-0">Arriba derecha</option>
+                  <option value="bottom-0 start-0">Abajo izquierda</option>
+                  <option value="bottom-0 start-50 translate-middle-x">Abajo centro</option>
+                  <option value="bottom-0 end-0" selected>Abajo derecha</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labDelay">Duración: <strong id="labDelayValor">5</strong> s</label>
+                <input type="range" class="w-100" id="labDelay" min="2" max="15" value="5">
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-5">
+                <div class="form-field"><input type="checkbox" class="check" id="labAuto" checked><label for="labAuto">Se cierra solo</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labIcono" checked><label for="labIcono">Icono</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labCerrar" checked><label for="labCerrar">Botón ✕</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labAccion"><label for="labAccion">Acción “Deshacer”</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labInstant"><label for="labInstant">Sin fundido</label></div>
+              </div>
+            </form>
+            <div class="p-4 rounded-5 bg-2 mb-3" id="labVista"></div>
+            <p class="fs-sm fg-2" id="labNota"></p>
+            <button type="button" class="btn-solid theme-inverse mb-3" id="labLanzar">Lanzar de verdad</button>
+            <div class="d-flex justify-content-between align-items-center">
+              <strong>Código</strong>
+              <button type="button" class="btn-text theme-primary btn-sm" data-copiar="labCodigo">📋 Copiar</button>
+            </div>
+            <pre class="bloque mb-0"><code id="labCodigo"></code></pre>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+
+          <h3 class="fs-xl fw-bold mt-6">1. “Copiar enlace”</h3>
+          <p>La confirmación perfecta: copiar no cambia nada en la pantalla, así que hay que decir que ha funcionado.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-outline theme-secondary" id="recetaCopiar"><i class="bi bi-link-45deg" aria-hidden="true"></i> Copiar enlace</button>
+          </div>
+<pre class="bloque mt-4"><code>boton.addEventListener('click', async () =&gt; {
+  try {
+    await navigator.clipboard.writeText(location.href)
+    notificar({ mensaje: 'Enlace copiado', tema: 'success' })
+  } catch {
+    notificar({ mensaje: 'No he podido copiar. Cópialo de la barra de direcciones.', tema: 'danger' })
+  }
+})</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Mensaje de chat</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="toast show">
+              <div class="toast-header">
+                <span class="avatar avatar-xs me-2"><img class="avatar-img" src="https://picsum.photos/seed/marta/64/64" alt=""></span>
+                <strong class="me-auto">Marta</strong>
+                <small>ahora</small>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+              </div>
+              <div class="toast-body">
+                <p class="mb-3">¿Quedamos a las 6?</p>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn-solid theme-inverse btn-sm">Responder</button>
+                  <button type="button" class="btn-outline theme-secondary btn-sm" data-bs-dismiss="toast">Luego</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Aviso después de cambiar de página</h3>
+          <p>Si tras guardar redirigiste a otra página, el toast se pierde con la anterior. Deja una “nota” en <code>sessionStorage</code> y léela al llegar:</p>
+<pre class="bloque"><code>// Página del formulario
+sessionStorage.setItem('aviso', 'Artículo publicado')
+location.href = 'articulos.html'
+
+// Página de destino
+const pendiente = sessionStorage.getItem('aviso')
+if (pendiente) {
+  sessionStorage.removeItem('aviso')            // que salga una sola vez
+  notificar({ mensaje: pendiente, tema: 'success' })
+}</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">4. Sin conexión</h3>
+<pre class="bloque"><code>let avisoRed
+addEventListener('offline', () =&gt; {
+  avisoRed = notificar({ mensaje: 'Sin conexión', tema: 'danger' })   // no se va solo
+})
+addEventListener('online', () =&gt; {
+  avisoRed?.cerrar()
+  notificar({ mensaje: 'Conexión recuperada', tema: 'success' })
+})</code></pre>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Qué</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>toast</code>, <code>toast-header</code>, <code>toast-body</code></td><td>Piezas</td></tr>
+                <tr><td><code>show</code></td><td>Visible (la gestiona <code>show()</code> / <code>hide()</code>)</td></tr>
+                <tr><td><code>toast-container position-fixed p-3 bottom-0 end-0</code></td><td>Apilar y colocar</td></tr>
+                <tr><td><code>start-50 translate-middle-x</code></td><td>Centrado horizontal</td></tr>
+                <tr><td><code>theme-*</code></td><td>Color de borde y cabecera</td></tr>
+                <tr><td><code>toast-translucent</code>, <code>toast-instant</code></td><td>Desenfoque / sin fundido</td></tr>
+                <tr><td><code>--bs-toast-spacing</code>, <code>--bs-toast-max-width</code></td><td>Separación y ancho</td></tr>
+                <tr><td><code>data-bs-dismiss="toast"</code></td><td>Cerrar</td></tr>
+                <tr><td><code>data-bs-autohide</code>, <code>data-bs-delay</code></td><td>Opciones (<code>true</code>, <code>5000</code>)</td></tr>
+                <tr><td><code>show()</code>, <code>hide()</code>, <code>isShown()</code>, <code>dispose()</code></td><td>Métodos</td></tr>
+                <tr><td><code>show / shown / hide / hidden .bs.toast</code></td><td>Eventos</td></tr>
+                <tr><td><code>role="status"</code> / <code>role="alert"</code></td><td>Anuncio cortés / urgente</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <details class="mb-3"><summary class="fw-semibold">1. Has escrito el HTML de un toast y no aparece. ¿Por qué?</summary><p class="mt-3 mb-0">Porque nace oculto y no hay <code>data-bs-toggle</code> para toasts: hay que llamar a <code>Toast.getOrCreateInstance(el).show()</code>.</p></details>
+          <details class="mb-3"><summary class="fw-semibold">2. Con <code>delay: 5000</code>, quitas el ratón cuando quedaba 1 segundo. ¿Cuánto tarda en cerrarse?</summary><p class="mt-3 mb-0">5 segundos: el reloj de Bootstrap vuelve a empezar, no continúa.</p></details>
+          <details class="mb-3"><summary class="fw-semibold">3. ¿Por qué <code>textContent</code> y no <code>innerHTML</code> para el mensaje?</summary><p class="mt-3 mb-0"><code>innerHTML</code> interpreta etiquetas: un texto malicioso podría ejecutar código en la página (XSS). <code>textContent</code> lo muestra tal cual.</p></details>
+          <details class="mb-3"><summary class="fw-semibold">4. “No se ha podido cobrar”. ¿Toast de 3 segundos?</summary><p class="mt-3 mb-0">No. Es grave: debe quedarse, mejor como alerta junto al pago. Si es un toast, <code>autohide: false</code> y <code>role="alert"</code>.</p></details>
+          <details class="mb-3"><summary class="fw-semibold">5. Tras muchos avisos, el inspector está lleno de <code>div.toast</code> invisibles. ¿Qué falta?</summary><p class="mt-3 mb-0">Borrarlos en <code>hidden.bs.toast</code> (<code>dispose()</code> y <code>remove()</code>). <code>hide()</code> solo oculta.</p></details>
+          <details><summary class="fw-semibold">6. ¿Por qué la región <code>role="status"</code> debe estar en la página desde el principio?</summary><p class="mt-3 mb-0">El lector de pantalla anuncia <em>cambios</em> en regiones que ya vigila. Una región recién insertada con texto puede pasar desapercibida.</p></details>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: el gestor de archivos</h2>
+              <p>Crea una lista de archivos con estos avisos:</p>
+              <ul>
+                <li>“Subir archivo”: un toast con spinner que a los 2 s pasa a éxito, o a error con “Reintentar”.</li>
+                <li>“Borrar”: toast con “Deshacer” y barra de tiempo de 8 s; el borrado definitivo ocurre al ocultarse.</li>
+                <li>Máximo 3 toasts, contenedor abajo a la derecha, y que en 375px no tape el botón de subir.</li>
+                <li>Nombres de archivo siempre con <code>textContent</code>. Pruébalo con uno llamado <code>&lt;b&gt;hola&lt;/b&gt;.txt</code>.</li>
+                <li><strong>Extra:</strong> un interruptor “No ocultar los avisos solos” que recuerde la elección.</li>
+              </ul>
+              <p class="mb-0">Pista: parte de <code>notificar()</code> y ve añadiendo opciones.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-spinners.html" class="btn-outline theme-secondary">← Lección 35: Spinners</a>
+            <a href="leccion-listas.html" class="btn-solid theme-inverse">Lección 37: Listas →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Contenedor global y regiones para lectores de pantalla (punto 11) -->
+  <div id="zonaGlobal" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+  <div id="zonaLab" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+  <div id="vozCortes" class="visually-hidden" role="status" aria-atomic="false"></div>
+  <div id="vozUrgente" class="visually-hidden" role="alert" aria-atomic="false"></div>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+    import { Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const $ = id => document.getElementById(id)
+    const esperar = ms => new Promise(resolve => setTimeout(resolve, ms))
+    const ICONOS = {
+      success: 'bi-check-circle-fill',
+      info: 'bi-info-circle-fill',
+      warning: 'bi-exclamation-triangle-fill',
+      danger: 'bi-x-octagon-fill'
+    }
+
+    // ================= Función reutilizable =================
+    function crear (etiqueta, clases = '', texto = '') {
+      const el = document.createElement(etiqueta)
+      el.className = clases
+      el.textContent = texto          // siempre como texto, nunca como HTML
+      return el
+    }
+
+    function anunciar (texto, urgente = false) {
+      const linea = crear('p', '', texto)
+      document.getElementById(urgente ? 'vozUrgente' : 'vozCortes').append(linea)
+      setTimeout(() => linea.remove(), 10000)
+    }
+
+    function notificar ({ mensaje, titulo = '', tema = 'info', accion, duracion }) {
+      if (!Object.hasOwn(ICONOS, tema)) tema = 'info'
+      const zona = document.getElementById('zonaGlobal')
+      const origen = document.activeElement
+      const fijo = tema === 'danger' && duracion === undefined
+
+      const el = crear('div', `toast theme-${tema}`)
+      const cuerpo = crear('div', 'toast-body d-flex align-items-start gap-3')
+      const icono = crear('i', `bi ${ICONOS[tema]} fg-${tema} flex-shrink-0`)
+      icono.setAttribute('aria-hidden', 'true')
+      const textos = crear('div', 'me-auto min-w-0 text-break')
+      if (titulo) textos.append(crear('strong', 'd-block', titulo))
+      textos.append(crear('span', '', mensaje))
+
+      const cerrar = crear('button', 'btn-close flex-shrink-0')
+      cerrar.type = 'button'
+      cerrar.dataset.bsDismiss = 'toast'
+      cerrar.setAttribute('aria-label', 'Cerrar')
+
+      if (accion) {
+        const boton = crear('button', 'btn-outline theme-secondary btn-sm d-block mt-2', accion.texto)
+        boton.type = 'button'
+        boton.addEventListener('click', () => {
+          accion.alPulsar()
+          Toast.getInstance(el)?.hide()
+        }, { once: true })
+        textos.append(boton)
+      }
+
+      cuerpo.append(icono, textos, cerrar)
+      el.append(cuerpo)
+      zona.append(el)
+
+      el.addEventListener('hide.bs.toast', () => {
+        // Si el foco estaba dentro, devolverlo a donde estaba
+        if (el.contains(document.activeElement) && origen?.isConnected) origen.focus({ preventScroll: true })
+      })
+      el.addEventListener('hidden.bs.toast', () => {
+        Toast.getInstance(el)?.dispose()
+        el.remove()
+      })
+
+      const toast = new Toast(el, {
+        autohide: !fijo,
+        delay: duracion ?? (accion ? 10000 : 5000)
+      })
+      toast.show()
+      anunciar(`${titulo} ${mensaje}${accion ? `. Disponible: ${accion.texto}` : ''}`.trim(), tema === 'danger')
+
+      // Máximo 3: se retiran los más antiguos (los errores se respetan)
+      const visibles = [...zona.querySelectorAll('.toast.show')]
+      visibles.filter(t => !t.classList.contains('theme-danger'))
+        .slice(0, Math.max(0, visibles.length - 3))
+        .forEach(viejo => Toast.getInstance(viejo)?.hide())
+
+      return { el, cerrar: () => Toast.getInstance(el)?.hide() }
+    }
+
+    // Mostrar el código real de la función
+    $('codigoNotificar').textContent = [
+      "import { Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'",
+      `const ICONOS = {\n${Object.entries(ICONOS).map(([k, v]) => `  ${k}: '${v}'`).join(',\n')}\n}`,
+      ...[crear, anunciar, notificar].map(f => f.toString().replace(/\n {4}/g, '\n'))
+    ].join('\n\n')
+
+    // ---- Botones de copiar ----
+    document.querySelectorAll('[data-copiar]').forEach(boton => boton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($(boton.dataset.copiar).textContent)
+        boton.textContent = '✅ ¡Copiado!'
+      } catch {
+        boton.textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { boton.textContent = '📋 Copiar' }, 1800)
+    }))
+
+    // ---- 3. Hola ----
+    $('btnHola').addEventListener('click', () => Toast.getOrCreateInstance($('toastHola')).show())
+
+    // ---- 4. Posiciones ----
+    $('selPos').addEventListener('change', () => {
+      $('zonaPos').className = 'toast-container p-3 ' + $('selPos').value
+      $('codigoPos').textContent = `<div class="toast-container position-fixed p-3 ${$('selPos').value}"></div>`
+    })
+
+    // ---- 5. Apilado ----
+    let numero = 0
+    $('apilarBtn').addEventListener('click', () => {
+      const zona = $('zonaPila')
+      const el = crear('div', 'toast')
+      el.append(crear('div', 'toast-body', `Aviso número ${++numero}`))
+      zona.append(el)
+      el.addEventListener('hidden.bs.toast', () => {
+        Toast.getInstance(el)?.dispose()
+        el.remove()
+      })
+      Toast.getOrCreateInstance(el, { delay: 8000 }).show()
+      const visibles = [...zona.querySelectorAll('.toast.show')]
+      visibles.slice(0, -3).forEach(viejo => Toast.getInstance(viejo)?.hide())
+    })
+    $('apilarVaciar').addEventListener('click', () => {
+      $('zonaPila').querySelectorAll('.toast').forEach(el => Toast.getInstance(el)?.hide())
+    })
+
+    // ---- 6. Cronómetro (imita el reloj interno para que lo veas) ----
+    const reloj = $('toastReloj')
+    let cuenta, segundos = 0, raton = false, foco = false
+    function pintarReloj () {
+      clearInterval(cuenta)
+      if (!reloj.classList.contains('show')) {
+        $('relojTexto').textContent = 'Cronómetro: parado.'
+        return
+      }
+      if (raton || foco) {
+        $('relojTexto').textContent = 'Cronómetro: en pausa ⏸️'
+        return
+      }
+      segundos = 4
+      const escribir = () => { $('relojTexto').textContent = `Cronómetro: se cierra en ${Math.max(segundos, 0)} s` }
+      escribir()
+      cuenta = setInterval(() => { segundos--; escribir() }, 1000)
+    }
+    $('btnReloj').addEventListener('click', () => {
+      Toast.getOrCreateInstance(reloj).show()
+      pintarReloj()
+    })
+    reloj.addEventListener('mouseenter', () => { raton = true; pintarReloj() })
+    reloj.addEventListener('mouseleave', () => { raton = false; pintarReloj() })
+    reloj.addEventListener('focusin', () => { foco = true; pintarReloj() })
+    reloj.addEventListener('focusout', e => { foco = reloj.contains(e.relatedTarget); pintarReloj() })
+    reloj.addEventListener('hidden.bs.toast', () => { raton = false; foco = false; pintarReloj() })
+
+    // ---- 8. Archivar con Deshacer ----
+    $('listaCorreos').addEventListener('click', event => {
+      const boton = event.target.closest('.archivar')
+      if (!boton) return
+      const fila = boton.closest('li')
+      const nombre = fila.querySelector('span').textContent
+      let deshecho = false
+      fila.classList.add('d-none')
+      $('servidorTexto').textContent = `Servidor: esperando por “${nombre}”…`
+      const aviso = notificar({
+        mensaje: `Archivado: ${nombre}`,
+        accion: {
+          texto: 'Deshacer',
+          alPulsar: () => {
+            deshecho = true
+            fila.classList.remove('d-none')
+            boton.focus({ preventScroll: true })
+          }
+        }
+      })
+      aviso.el.addEventListener('hidden.bs.toast', () => {
+        $('servidorTexto').textContent = deshecho
+          ? `Servidor: no recibe nada, “${nombre}” sigue en la bandeja.`
+          : `Servidor: “${nombre}” archivado de verdad.`
+      })
+    })
+
+    // ---- 9. Barra de tiempo ----
+    const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)')
+    let relojBarra
+    $('btnBarra').addEventListener('click', () => {
+      const el = $('toastBarra')
+      const toast = Toast.getOrCreateInstance(el, { autohide: false })
+      const barra = el.querySelector('.barra-tiempo')
+      const boton = el.querySelector('.pausar')
+      const total = 8000
+      let queda = total, encima = false, dentro = false, fijada = false
+      clearInterval(relojBarra)
+      barra.style.width = '100%'
+      boton.setAttribute('aria-pressed', 'false')
+
+      el.onmouseenter = () => { encima = true }
+      el.onmouseleave = () => { encima = false }
+      el.onfocusin = () => { dentro = true }
+      el.onfocusout = e => { dentro = el.contains(e.relatedTarget) }
+      boton.onclick = () => {
+        fijada = !fijada
+        boton.setAttribute('aria-pressed', fijada)
+      }
+
+      relojBarra = setInterval(() => {
+        if (encima || dentro || fijada) return
+        queda -= 100
+        const aSaltos = movimientoReducido.matches && !document.body.classList.contains('forzar-anim')
+        const visible = aSaltos ? Math.ceil(queda / 1000) * 1000 : queda
+        barra.style.width = `${Math.max(visible, 0) / total * 100}%`
+        if (queda <= 0) toast.hide()
+      }, 100)
+      toast.show()
+    })
+    $('toastBarra').addEventListener('hide.bs.toast', () => clearInterval(relojBarra))
+
+    // ---- 10. Cargando → éxito / error ----
+    async function simularSubida (falla) {
+      const el = crear('div', 'toast')
+      const cuerpo = crear('div', 'toast-body d-flex align-items-center gap-3')
+      const icono = crear('span', 'spinner-border flex-shrink-0')
+      icono.setAttribute('aria-hidden', 'true')
+      const texto = crear('span', 'me-auto', 'Subiendo foto…')
+      const cerrar = crear('button', 'btn-close flex-shrink-0')
+      cerrar.type = 'button'
+      cerrar.dataset.bsDismiss = 'toast'
+      cerrar.setAttribute('aria-label', 'Cerrar')
+      cuerpo.append(icono, texto, cerrar)
+      el.append(cuerpo)
+      $('zonaGlobal').append(el)
+      el.addEventListener('hidden.bs.toast', () => {
+        Toast.getInstance(el)?.dispose()
+        el.remove()
+      })
+      new Toast(el, { autohide: false }).show()
+      anunciar('Subiendo foto…')
+
+      await esperar(2500)
+      const resultado = falla ? 'No se ha podido subir la foto' : 'Foto subida'
+      if (!el.isConnected || !el.classList.contains('show')) {
+        notificar({ mensaje: resultado, tema: falla ? 'danger' : 'success' })
+        return
+      }
+      icono.className = falla ? 'bi bi-x-octagon-fill fg-danger' : 'bi bi-check-circle-fill fg-success'
+      texto.textContent = resultado
+      el.classList.add(falla ? 'theme-danger' : 'theme-success')
+      anunciar(resultado, falla)
+      if (!falla) {
+        Toast.getInstance(el)?.dispose()
+        new Toast(el, { delay: 4000 }).show()
+      }
+    }
+    document.querySelectorAll('[data-subida]').forEach(boton => {
+      boton.addEventListener('click', () => simularSubida(boton.dataset.subida === 'mal'))
+    })
+
+    // ---- 11. Probar notificar() ----
+    $('xssBtn').addEventListener('click', () => notificar({ mensaje: $('xssTexto').value || 'Mensaje vacío' }))
+    const EJEMPLOS = {
+      success: { mensaje: 'Cambios guardados', tema: 'success' },
+      info: { titulo: 'Novedad', mensaje: 'Ya puedes usar el modo oscuro.', tema: 'info' },
+      danger: { titulo: 'Sin conexión', mensaje: 'Revisa tu red.', tema: 'danger' },
+      accion: { mensaje: 'Nota borrada', accion: { texto: 'Deshacer', alPulsar: () => notificar({ mensaje: 'Nota recuperada', tema: 'success' }) } }
+    }
+    document.querySelectorAll('[data-demo]').forEach(boton => {
+      boton.addEventListener('click', () => notificar(EJEMPLOS[boton.dataset.demo]))
+    })
+
+    // ---- 12. Formulario ----
+    $('formContacto').addEventListener('submit', async event => {
+      event.preventDefault()
+      const form = event.currentTarget
+      const boton = form.querySelector('[type="submit"]')
+      if (boton.disabled) return
+      if (!form.checkValidity()) {
+        form.querySelector(':invalid').focus()
+        return
+      }
+      boton.disabled = true
+      boton.innerHTML = '<span class="spinner-border spinner-sm" aria-hidden="true"></span> Enviando…'
+      await esperar(1500)
+      boton.disabled = false
+      boton.textContent = 'Suscribirme'
+      if ($('ctoFallar').checked) {
+        notificar({
+          mensaje: 'No se ha podido enviar. Tus datos siguen ahí.',
+          tema: 'danger',
+          accion: { texto: 'Reintentar', alPulsar: () => form.requestSubmit() }
+        })
+      } else {
+        form.reset()
+        notificar({ mensaje: '¡Suscripción confirmada!', tema: 'success' })
+      }
+    })
+
+    // ---- 13. Animación ----
+    $('verAnimaciones').addEventListener('change', event => {
+      document.body.classList.toggle('forzar-anim', event.target.checked)
+    })
+    document.querySelectorAll('[data-anim]').forEach(boton => boton.addEventListener('click', () => {
+      const toast = Toast.getOrCreateInstance($(boton.dataset.anim), { delay: 2500 })
+      if (toast.isShown()) toast.hide()
+      else toast.show()
+    }))
+
+    // ---- 14. API ----
+    const api = $('toastApi')
+    const toastApi = Toast.getOrCreateInstance(api)
+    function registrar (texto) {
+      $('apiRegistro').textContent += texto + '\n'
+      const caja = $('apiRegistro').parentElement
+      caja.scrollTop = caja.scrollHeight
+    }
+    ;['show', 'shown', 'hide', 'hidden'].forEach(nombre => api.addEventListener(`${nombre}.bs.toast`, event => {
+      if (nombre === 'hide' && $('apiBloquear').checked) {
+        event.preventDefault()
+        registrar('hide.bs.toast → cancelado con preventDefault()')
+        return
+      }
+      registrar(`${nombre}.bs.toast`)
+    }))
+    $('apiShow').addEventListener('click', () => toastApi.show())
+    $('apiHide').addEventListener('click', () => toastApi.hide())
+    $('apiIs').addEventListener('click', () => registrar(`isShown() → ${toastApi.isShown()}`))
+
+    // ---- Laboratorio ----
+    const escapar = texto => texto.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+    function montarLab () {
+      const tema = $('labTema').value
+      const estilo = $('labEstilo').value
+      const titulo = escapar($('labTitulo').value.trim())
+      const texto = escapar($('labTexto').value.trim() || 'Mensaje')
+      const urgente = tema === 'danger'
+      const auto = $('labAuto').checked
+      const segundos = +$('labDelay').value
+      $('labDelayValor').textContent = segundos
+      $('labDelay').disabled = !auto
+
+      const clases = ['toast']
+      if (tema) clases.push(`theme-${tema}`)
+      if (estilo === 'suave' && tema) clases.push(`bg-subtle-${tema}`, `fg-emphasis-${tema}`)
+      if (estilo === 'oscuro') clases.push('bg-inverse', 'fg-contrast-inverse', 'border-0')
+      if ($('labInstant').checked) clases.push('toast-instant')
+
+      const icono = $('labIcono').checked
+        ? `<i class="bi ${ICONOS[tema] || 'bi-bell-fill'} flex-shrink-0" aria-hidden="true"></i>` : ''
+      const color = !titulo && estilo ? ' style="--bs-btn-close-color: currentColor"' : ''
+      const cerrar = $('labCerrar').checked
+        ? `<button type="button" class="btn-close flex-shrink-0"${color} data-bs-dismiss="toast" aria-label="Cerrar"></button>` : ''
+      const accion = $('labAccion').checked
+        ? `<button type="button" class="btn-outline theme-secondary btn-sm d-block mt-2${estilo === 'oscuro' ? ' bg-body fg-body' : ''}">Deshacer</button>` : ''
+
+      const sangrar = (lineas, n) => lineas.filter(Boolean).map(l => ' '.repeat(n) + l).join('\n')
+      const cabecera = titulo
+        ? `  <div class="toast-header">\n${sangrar([icono && icono.replace('flex-shrink-0', 'me-2'), `<strong class="me-auto">${titulo}</strong>`, cerrar.replace(' flex-shrink-0', '')], 4)}\n  </div>\n` : ''
+      const contenido = [`<span>${texto}</span>`, accion]
+      const cuerpo = `  <div class="toast-body d-flex align-items-start gap-3">\n${sangrar([!titulo && icono, '<div class="me-auto">', ...contenido.filter(Boolean).map(l => '  ' + l), '</div>', !titulo && cerrar], 4)}\n  </div>`
+
+      const rol = urgente ? 'alert' : 'status'
+      const marcado = `<div id="miToast" class="${clases.join(' ')}" role="${rol}" aria-atomic="true">\n${cabecera}${cuerpo}\n</div>`
+      const opciones = auto ? `{ delay: ${segundos * 1000} }` : '{ autohide: false }'
+
+      $('labCodigo').textContent =
+        `<div class="toast-container position-fixed p-3 ${$('labPos').value}">\n${marcado.replace(/^/gm, '  ')}\n</div>\n\n` +
+        `<script type="module">\n  import { Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'\n  Toast.getOrCreateInstance('#miToast', ${opciones}).show()\n</` + 'script>'
+
+      const avisos = []
+      if (urgente && auto) avisos.push('⚠️ Un error que se cierra solo se puede perder: desmarca “Se cierra solo”.')
+      if ($('labAccion').checked && auto && segundos < 8) avisos.push('⚠️ Con un botón, da al menos 8 segundos.')
+      if (!$('labCerrar').checked && !auto) avisos.push('⚠️ Sin ✕ y sin autocierre no hay forma de quitarlo.')
+      if (estilo === 'suave' && !tema) avisos.push('El fondo suave necesita un tipo con color.')
+      $('labNota').textContent = avisos.join(' ')
+
+      // El texto del usuario ya va escapado con escapar()
+      const plantilla = document.createElement('template')
+      plantilla.innerHTML = marcado
+      return { el: plantilla.content.firstElementChild, auto, delay: segundos * 1000 }
+    }
+
+    function pintarLab () {
+      const { el } = montarLab()
+      el.removeAttribute('id')
+      el.removeAttribute('role')
+      el.classList.add('show')
+      el.querySelector('[data-bs-dismiss]')?.removeAttribute('data-bs-dismiss')
+      $('labVista').replaceChildren(el)
+    }
+
+    $('lab').addEventListener('input', pintarLab)
+    $('lab').addEventListener('change', pintarLab)
+    $('lab').addEventListener('submit', event => event.preventDefault())
+    $('labLanzar').addEventListener('click', () => {
+      const { el, auto, delay } = montarLab()
+      el.removeAttribute('id')
+      el.removeAttribute('role')
+      const zona = $('zonaLab')
+      // Para que no se solapen con los avisos del resto de la página
+      $('zonaGlobal').querySelectorAll('.toast').forEach(t => Toast.getInstance(t)?.hide())
+      zona.querySelectorAll('.toast').forEach(viejo => {
+        Toast.getInstance(viejo)?.dispose()
+        viejo.remove()
+      })
+      zona.className = 'toast-container position-fixed p-3 ' + $('labPos').value
+      zona.append(el)
+      el.addEventListener('hidden.bs.toast', () => {
+        Toast.getInstance(el)?.dispose()
+        el.remove()
+      })
+      el.querySelector('.btn-outline')?.addEventListener('click', () => Toast.getInstance(el)?.hide())
+      new Toast(el, { autohide: auto, delay }).show()
+      anunciar(el.querySelector('.toast-body span').textContent, el.classList.contains('theme-danger'))
+    })
+    pintarLab()
+
+    // ---- Receta: copiar enlace ----
+    $('recetaCopiar').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(location.href)
+        notificar({ mensaje: 'Enlace copiado', tema: 'success' })
+      } catch {
+        notificar({ mensaje: 'No he podido copiar. Cópialo de la barra de direcciones.', tema: 'danger' })
+      }
+    })
+  </script>
+</body>
+</html>

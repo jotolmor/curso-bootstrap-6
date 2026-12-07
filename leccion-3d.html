@@ -1,0 +1,2747 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 17 · Efectos 3D con movimiento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN DE LA LECCIÓN (no es parte de los efectos)
+       - .escenario  = el "suelo" con puntitos donde viven las demos
+       - .cartel     = cuadrado de color para ver los giros
+       - .etiqueta-valor = rótulo pequeño encima de cada variante
+       ========================================================== */
+    .escenario {
+      border-radius: 1rem;
+      padding: 2.5rem 1rem;
+      background:
+        radial-gradient(circle, light-dark(oklch(80% 0.03 280), oklch(40% 0.04 280)) 1px, transparent 1.5px) 0 0 / 18px 18px,
+        light-dark(oklch(97% 0.012 280), oklch(21% 0.03 280));
+    }
+    .cartel {
+      width: 6.5rem; height: 6.5rem;
+      display: grid; place-items: center;
+      border-radius: .75rem;
+      font-weight: 700; color: #fff; text-align: center; font-size: .85rem;
+      background: linear-gradient(135deg, oklch(55% 0.2 270), oklch(60% 0.2 330));
+    }
+    .cartel.alt { background: linear-gradient(135deg, oklch(60% 0.16 170), oklch(62% 0.15 220)); }
+    .hueco {
+      border: 2px dashed light-dark(oklch(70% 0.05 280), oklch(50% 0.06 280));
+      border-radius: .75rem;
+    }
+    .etiqueta-valor { font-family: var(--bs-font-mono, monospace); font-size: .8rem; color: var(--bs-fg-2); margin: 0 0 .5rem; }
+    .eje-svg text { font: 600 13px Inter, sans-serif; }
+    .eje-svg .peque { font-size: 11px; font-weight: 500; }
+    .codigo-js-titulo { font-size: .7rem; font-weight: 700; letter-spacing: .12em; color: var(--bs-fg-3); margin: 1rem 0 .25rem; }
+
+    /* Visor del punto 1 */
+    .visor-escena { height: 20rem; display: grid; place-items: center; overflow: hidden; }
+    .visor-objeto { position: relative; transition: transform .15s ease-out; }
+    .visor-objeto[data-objeto="tarjeta"] { width: 12rem; height: 8rem; }
+    .visor-objeto[data-objeto="caja"] { width: 8rem; height: 8rem; }
+    .visor-cara {
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      border-radius: .75rem; color: #fff; font-weight: 700; font-size: 1.1rem;
+      border: 2px solid rgb(255 255 255 / .55);
+    }
+    .visor-objeto.sin-dorso .visor-cara { backface-visibility: hidden; }
+    .visor-objeto[data-objeto="tarjeta"] .vc,
+    .visor-objeto[data-objeto="caja"] .vt { display: none; }
+    .vt-delante { background: oklch(55% 0.2 270); }
+    .vt-detras  { background: oklch(62% 0.18 30); transform: rotateY(180deg); }
+    .vc { border-radius: .25rem; background: oklch(58% 0.16 calc(var(--i) * 60) / .9); transform: var(--t) translateZ(4rem); }
+    .visor-eje { position: absolute; left: 50%; top: 50%; display: none; pointer-events: none; }
+    .visor-objeto.con-ejes .visor-eje { display: block; }
+    .visor-eje::after { position: absolute; font: 700 .8rem Inter, sans-serif; }
+    .eje-x { width: 14rem; height: 3px; margin: -1.5px 0 0 -7rem; background: oklch(62% 0.22 25); }
+    .eje-x::after { content: "X"; right: -1rem; top: -.5rem; color: oklch(62% 0.22 25); }
+    .eje-y { width: 3px; height: 14rem; margin: -7rem 0 0 -1.5px; background: oklch(65% 0.18 145); }
+    .eje-y::after { content: "Y"; bottom: -1.2rem; left: -.2rem; color: oklch(65% 0.18 145); }
+    .eje-z { width: 14rem; height: 3px; margin: -1.5px 0 0 -7rem; background: oklch(60% 0.2 255); transform: rotateY(90deg); }
+    .eje-z::after { content: "Z"; left: -1rem; top: -.5rem; color: oklch(60% 0.2 255); }
+
+    /* Laboratorio (punto 12) */
+    #labEscena { border-radius: 1rem; outline-offset: 4px; }
+    .lab-aviso { font-size: .85rem; }
+
+    /* Aviso para navegadores sin animaciones ligadas al scroll */
+    @supports (animation-timeline: view()) { .sin-soporte-scroll { display: none; } }
+
+    #labEscena { padding: 0; }
+
+    /* Hero espacial del punto 7 */
+    .hero-espacio {
+      min-height: 24rem;
+      background:
+        radial-gradient(circle at 80% 20%, oklch(45% 0.15 300 / .6), transparent 40%),
+        radial-gradient(circle at 15% 85%, oklch(45% 0.13 220 / .6), transparent 45%),
+        oklch(18% 0.05 280);
+    }
+    .forma { width: 9rem; height: 9rem; border-radius: 50%; }
+    .forma-1 { background: radial-gradient(circle at 35% 35%, oklch(75% 0.15 330 / .55), transparent 70%); }
+    .forma-2 { width: 13rem; height: 13rem; background: radial-gradient(circle at 35% 35%, oklch(75% 0.13 200 / .45), transparent 70%); }
+
+    /* Caja con scroll propio del punto 7 */
+    .caja-scroll {
+      height: 24rem; overflow-y: auto;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      border: 1px solid var(--bs-border-color);
+      background: var(--bs-bg-1);
+    }
+
+    /* Libro del punto 4 */
+    .libro-papel {
+      padding: 1rem; font-size: .85rem; line-height: 1.45;
+      color: oklch(28% 0.02 60);
+      background: linear-gradient(90deg, oklch(93% 0.03 85), oklch(97% 0.02 85) 12%);
+      border-radius: 0 .5rem .5rem 0;
+    }
+    .libro-dorso.libro-papel { background: linear-gradient(270deg, oklch(93% 0.03 85), oklch(97% 0.02 85) 12%); border-radius: .5rem 0 0 .5rem; }
+    .libro-papel code { color: oklch(40% 0.15 330); }
+    .libro-tapa-diseno {
+      display: grid; place-content: center; text-align: center; gap: .35rem;
+      padding: 1rem;
+      color: oklch(90% 0.08 85);
+      background: linear-gradient(135deg, oklch(42% 0.12 25), oklch(30% 0.1 25));
+      border-radius: 0 .5rem .5rem 0;
+      box-shadow: inset 6px 0 8px rgb(0 0 0 / .3);
+    }
+
+    /* Caja de té del punto 5 */
+    .caja-te, .caja-te-lado, .caja-te-tapa { color: #fff; }
+    .caja-te {
+      display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .25rem;
+      padding: 1rem; text-align: center;
+      background: linear-gradient(160deg, oklch(62% 0.14 140), oklch(45% 0.12 150));
+    }
+    .caja-te-lado {
+      display: grid; place-items: center;
+      background: oklch(48% 0.12 148);
+      writing-mode: vertical-rl; font-weight: 700; letter-spacing: .2em;
+    }
+    .caja-te-tapa { background: oklch(40% 0.1 150); }
+
+    /* Caras del cubo y del prisma (solo colores) */
+    .dado { background: oklch(58% 0.17 calc(var(--i) * 60)); color: #fff; font-size: 2.75rem; border: 2px solid rgb(255 255 255 / .6); }
+  </style>
+
+  <!-- ==========================================================
+       CSS DE LOS EFECTOS: cada bloque se muestra en el "Ver código"
+       de su ejemplo (data-css="nombre"). Cópialo tal cual.
+       ========================================================== -->
+
+  <!-- 1. El espacio 3D -->
+  <style data-efecto="perspectiva-padre-funcion">
+    /* A) perspective como PROPIEDAD del padre:
+          una sola cámara para todos los hijos (un único punto de fuga) */
+    .fila-con-camara { perspective: 600px; }
+    .fila-con-camara .cartel { transform: rotateY(50deg); }
+
+    /* B) perspective() como FUNCIÓN dentro de transform:
+          cada elemento lleva su propia cámara delante */
+    .cartel-con-camara { transform: perspective(600px) rotateY(50deg); }
+  </style>
+  <style data-efecto="perspectiva-distancia">
+    /* La perspectiva va en el PADRE; el hijo solo gira */
+    .girado-50 { transform: rotateY(50deg); }
+  </style>
+  <style data-efecto="camara">
+    /* La cámara va en el PADRE DIRECTO de lo que gira (no en el abuelo) */
+    .camara { perspective: 700px; }
+  </style>
+  <style data-efecto="preserve-3d">
+    .mesa {
+      width: 9rem; height: 9rem;
+      transform: rotateX(55deg) rotateZ(-30deg);   /* la tumbamos como una mesa */
+    }
+    .mesa .flotante {
+      width: 4.5rem; height: 4.5rem; margin: 2.25rem;
+      transform: translateZ(70px);                  /* la levantamos 70px hacia ti */
+    }
+    /* Sin esto, el hijo se "aplasta" contra el padre */
+    .mesa.en-3d { transform-style: preserve-3d; }
+  </style>
+  <style data-efecto="backface">
+    .de-espaldas { transform: rotateY(180deg); }         /* le damos la vuelta */
+    .sin-reverso { backface-visibility: hidden; }        /* de espaldas = invisible */
+  </style>
+  <style data-efecto="bisagra">
+    .puerta { transform: rotateY(-65deg); }
+    .bisagra-izquierda { transform-origin: left; }      /* gira sobre su borde izquierdo */
+    .bisagra-centro    { transform-origin: center; }    /* valor por defecto */
+    .bisagra-derecha   { transform-origin: right; }
+  </style>
+  <style data-efecto="orden">
+    /* A) Primero GIRA y luego avanza en la dirección a la que mira: ÓRBITA */
+    .orden-a { transform: rotateY(60deg) translateZ(90px); }
+    /* B) Primero avanza hacia ti y luego gira sobre sí mismo: PEONZA */
+    .orden-b { transform: translateZ(90px) rotateY(60deg); }
+  </style>
+
+  <!-- 2. Tilt -->
+  <style data-efecto="tilt">
+    /* La ZONA no se mueve: es la cámara y la que escucha al ratón */
+    .tilt-zona {
+      perspective: 900px;
+      touch-action: pan-y;         /* móvil: arrastrar en horizontal inclina, en vertical hace scroll */
+    }
+    /* La TARJETA solo lee las variables que le manda JavaScript */
+    .tilt {
+      --rx: 0deg; --ry: 0deg;      /* giro en X y en Y */
+      --mx: 50%;  --my: 50%;       /* dónde está el puntero (para la luz) */
+      transform: rotateX(var(--rx)) rotateY(var(--ry));
+      transition: transform .6s cubic-bezier(.22, 1, .36, 1);   /* vuelta suave al salir */
+    }
+    .tilt.siguiendo { transition-duration: .12s; }             /* mientras sigue al puntero: ágil */
+
+    /* Reflejo de luz: un degradado radial centrado en el puntero */
+    .tilt-luz {
+      position: absolute; inset: 0;
+      border-radius: inherit;
+      pointer-events: none;        /* que no robe los clics */
+      background: radial-gradient(circle at var(--mx) var(--my), rgb(255 255 255 / .45), transparent 55%);
+      opacity: 0;
+      transition: opacity .4s;
+    }
+    .tilt.siguiendo .tilt-luz { opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tilt { transition: none; }
+    }
+  </style>
+
+  <!-- 3. Capas -->
+  <style data-efecto="capas">
+    /* preserve-3d NO se hereda: hace falta en CADA nivel que tenga hijos en 3D */
+    .capas,
+    .capas .card-body { transform-style: preserve-3d; }
+
+    /* Cada capa sale hacia ti una distancia distinta */
+    .capa { transform: translateZ(calc(var(--z) * var(--separacion, 1))); }
+    .capa-1 { --z: 25px; }
+    .capa-2 { --z: 50px; }
+    .capa-3 { --z: 80px; }
+
+    /* Vista "despiece": giramos la tarjeta de lado y separamos más las capas */
+    .capas.despiece {
+      --separacion: 2.5;
+      transform: rotateX(50deg) rotateZ(-25deg);
+    }
+    .capas { transition: transform .8s cubic-bezier(.22, 1, .36, 1); }
+    .capa  { transition: transform .8s cubic-bezier(.22, 1, .36, 1); }
+    @media (prefers-reduced-motion: reduce) {
+      .capas, .capa { transition: none; }
+    }
+  </style>
+
+  <!-- 4. Voltear -->
+  <style data-efecto="volteo">
+    .volteo { perspective: 1000px; }
+    .volteo-interior {
+      display: grid;                      /* las dos caras en la MISMA celda... */
+      transform-style: preserve-3d;
+      transition: transform .7s cubic-bezier(.3, .7, .3, 1);
+    }
+    .volteo-cara {
+      grid-area: 1 / 1;                   /* ...así el alto lo marca la cara más alta */
+      backface-visibility: hidden;
+    }
+
+    /* Horizontal (eje Y): el reverso empieza girado en Y */
+    .volteo-detras { transform: rotateY(180deg); }
+    .volteo.volteada .volteo-interior { transform: rotateY(180deg); }
+
+    /* Vertical (eje X): el reverso tiene que empezar girado en X */
+    .volteo-vertical .volteo-detras { transform: rotateX(180deg); }
+    .volteo-vertical.volteada .volteo-interior { transform: rotateX(180deg); }
+
+    /* Movimiento reducido: sigue volteando, pero al instante */
+    @media (prefers-reduced-motion: reduce) {
+      .volteo-interior { transition: none; }
+    }
+  </style>
+  <style data-efecto="volteo-mal">
+    /* ❌ Error: giramos en X pero el reverso estaba preparado en Y */
+    .volteo-mal .volteo-detras { transform: rotateY(180deg); }
+    .volteo-mal.volteada .volteo-interior { transform: rotateX(180deg); }
+  </style>
+  <style data-efecto="libro">
+    .libro {
+      position: relative;
+      width: min(100%, 30rem); aspect-ratio: 3 / 2;
+      margin-inline: auto;
+      perspective: 1600px;
+      transform-style: preserve-3d;          /* las hojas se ordenan por profundidad real */
+    }
+    /* Todas las hojas viven en la mitad derecha, con la bisagra en el lomo */
+    .libro-hoja, .libro-fija {
+      position: absolute; top: 0; left: 50%;
+      width: 50%; height: 100%;
+    }
+    .libro-hoja {
+      transform-origin: left center;         /* el lomo */
+      transform-style: preserve-3d;
+      transform: rotateY(0deg) translateZ(calc(var(--orden) * 1px));   /* 1px de grosor por hoja */
+      transition: transform 1s cubic-bezier(.45, .05, .25, 1);
+    }
+    .libro-hoja.pasada { transform: rotateY(-180deg) translateZ(calc(var(--orden) * 1px)); }
+    .libro-cara {
+      position: absolute; inset: 0;
+      backface-visibility: hidden;
+      overflow: auto;
+    }
+    .libro-dorso { transform: rotateY(180deg); }   /* la cara de atrás de la hoja */
+    @media (prefers-reduced-motion: reduce) {
+      .libro-hoja { transition: none; }
+    }
+  </style>
+
+  <!-- 5. Cubo y prisma -->
+  <style data-efecto="cubo">
+    .cubo-escena {
+      --lado: 9rem;
+      width: var(--lado); height: var(--lado);
+      margin-inline: auto;
+      perspective: 900px;
+      touch-action: none;                    /* para poder arrastrar con el dedo */
+      cursor: grab;
+    }
+    .cubo {
+      --cx: -20deg; --cy: 30deg;             /* giro actual (lo cambia JS) */
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      /* 1º gira en Y, 2º en X y 3º lo empuja hacia atrás medio lado
+         (así la cara de delante no crece al girar) */
+      transform: translateZ(calc(var(--lado) / -2)) rotateX(var(--cx)) rotateY(var(--cy));
+      transition: transform .8s cubic-bezier(.22, 1, .36, 1);
+    }
+    .cubo.arrastrando { transition: none; cursor: grabbing; }
+    .cubo-cara {
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      border-radius: .5rem;
+    }
+    /* Cada cara: primero se orienta y luego sale medio lado hacia fuera */
+    .cara-delante   { transform: rotateY(0deg)   translateZ(calc(var(--lado) / 2)); }
+    .cara-derecha   { transform: rotateY(90deg)  translateZ(calc(var(--lado) / 2)); }
+    .cara-detras    { transform: rotateY(180deg) translateZ(calc(var(--lado) / 2)); }
+    .cara-izquierda { transform: rotateY(-90deg) translateZ(calc(var(--lado) / 2)); }
+    .cara-arriba    { transform: rotateX(90deg)  translateZ(calc(var(--lado) / 2)); }
+    .cara-abajo     { transform: rotateX(-90deg) translateZ(calc(var(--lado) / 2)); }
+    @media (prefers-reduced-motion: reduce) {
+      .cubo { transition: none; }
+    }
+  </style>
+  <style data-efecto="prisma">
+    .prisma-escena { perspective: 1000px; display: grid; place-items: center; height: 18rem; }
+    .prisma {
+      --an: 9rem; --al: 12rem; --fo: 5rem;   /* ancho, alto y fondo de la caja */
+      position: relative; width: var(--an); height: var(--al);
+      transform-style: preserve-3d;
+      transform: rotateX(-15deg) rotateY(-35deg);   /* postura quieta */
+    }
+    .prisma > * { position: absolute; }
+    /* Delante y detrás: an × al, a medio FONDO del centro */
+    .p-delante, .p-detras { inset: 0; }
+    .p-delante { transform: translateZ(calc(var(--fo) / 2)); }
+    .p-detras  { transform: rotateY(180deg) translateZ(calc(var(--fo) / 2)); }
+    /* Laterales: fo × al, centrados, a medio ANCHO del centro */
+    .p-derecha, .p-izquierda {
+      width: var(--fo); height: var(--al);
+      left: calc((var(--an) - var(--fo)) / 2);
+    }
+    .p-derecha   { transform: rotateY(90deg)  translateZ(calc(var(--an) / 2)); }
+    .p-izquierda { transform: rotateY(-90deg) translateZ(calc(var(--an) / 2)); }
+    /* Tapa y base: an × fo, centradas, a medio ALTO del centro */
+    .p-arriba, .p-abajo {
+      width: var(--an); height: var(--fo);
+      top: calc((var(--al) - var(--fo)) / 2);
+    }
+    .p-arriba { transform: rotateX(90deg)  translateZ(calc(var(--al) / 2)); }
+    .p-abajo  { transform: rotateX(-90deg) translateZ(calc(var(--al) / 2)); }
+
+    /* Da vueltas sola... solo si la persona no pidió menos movimiento */
+    @media (prefers-reduced-motion: no-preference) {
+      .prisma { animation: prisma-gira 14s linear infinite; }
+    }
+    .prisma-escena:hover .prisma,
+    .prisma.pausado { animation-play-state: paused; }
+    @keyframes prisma-gira {
+      from { transform: rotateX(-15deg) rotateY(0deg); }
+      to   { transform: rotateX(-15deg) rotateY(-360deg); }
+    }
+  </style>
+
+  <!-- 6. Anillo y cover flow -->
+  <style data-efecto="anillo">
+    .anillo-escena {
+      --n: 8;                                   /* número de fotos */
+      --ancho: 10rem;                           /* ancho de cada foto */
+      --angulo: calc(360deg / var(--n));        /* 45° si hay 8 */
+      /* Radio para que las fotos queden pegadas: (ancho / 2) / tan(180° / n) + un hueco */
+      --radio: calc(var(--ancho) / 2 / tan(180deg / var(--n)) + 1rem);
+      perspective: 1100px;
+      overflow: hidden;
+      padding-block: 2.5rem;
+    }
+    .anillo {
+      --giro: 0deg;
+      position: relative;
+      width: var(--ancho); aspect-ratio: 4 / 3;
+      margin-inline: auto;
+      transform-style: preserve-3d;
+      /* Echamos el anillo hacia atrás un radio para que la foto de delante mida lo normal */
+      transform: translateZ(calc(var(--radio) * -1)) rotateY(var(--giro));
+      transition: transform .9s cubic-bezier(.22, 1, .36, 1);
+    }
+    .anillo-item {
+      position: absolute; inset: 0;
+      border-radius: .75rem; overflow: hidden;
+      /* La foto nº i: gira i × ángulo y avanza un radio hacia fuera */
+      transform: rotateY(calc(var(--i) * var(--angulo))) translateZ(var(--radio));
+      backface-visibility: hidden;              /* las de atrás (de espaldas) no se ven */
+      opacity: .6;
+      transition: opacity .5s;
+      cursor: pointer;
+    }
+    .anillo-item.activa { opacity: 1; }
+    .anillo-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anillo, .anillo-item { transition: none; }
+    }
+  </style>
+  <style data-efecto="coverflow">
+    .coverflow { position: relative; height: 15rem; overflow: hidden; }
+    .cf-item {
+      position: absolute; left: 50%; top: 50%;
+      width: 10rem; aspect-ratio: 1;
+      margin: -5rem 0 0 -5rem;                  /* todas apiladas en el centro */
+      border-radius: .75rem; overflow: hidden;
+      /* perspective() en CADA foto + z-index para el orden de pintado */
+      transform: perspective(900px) translateX(var(--x, 0)) translateZ(var(--z, 0px)) rotateY(var(--r, 0deg));
+      transition: transform .6s cubic-bezier(.22, 1, .36, 1);
+      cursor: pointer;
+    }
+    .cf-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    @media (prefers-reduced-motion: reduce) {
+      .cf-item { transition: none; }
+    }
+  </style>
+
+  <!-- 7. Paralaje -->
+  <style data-efecto="paralaje-raton">
+    .paralaje-hero {
+      --px: 0; --py: 0;                 /* posición del ratón de -1 a 1 (la pone JS) */
+      position: relative;
+      overflow: hidden;
+    }
+    .paralaje-capa {
+      position: absolute;
+      /* Cuanto mayor --d (profundidad), más se desplaza: parece más cerca */
+      translate: calc(var(--px) * var(--d) * -1px) calc(var(--py) * var(--d) * -1px);
+      pointer-events: none;
+    }
+  </style>
+  <style data-efecto="paralaje-scroll">
+    /* Solo si el navegador lo entiende Y la persona no pidió menos movimiento.
+       Si no, todo se ve quieto y completo (mejora progresiva). */
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        /* 1) Tarjetas que "se levantan" en 3D al entrar en pantalla */
+        .se-levanta {
+          transform-origin: 50% 100%;
+          animation: levantarse linear both;
+          animation-timeline: view();                 /* el "reloj" es el scroll */
+          animation-range: entry 0% entry 100%;       /* mientras va entrando */
+        }
+        /* 2) Foto que se desliza más lento que su marco */
+        .marco-paralaje { view-timeline-name: --marco; }
+        .marco-paralaje img {
+          animation: foto-paralaje linear both;
+          animation-timeline: --marco;               /* el reloj es el MARCO, no la foto */
+        }
+      }
+    }
+    @keyframes levantarse {
+      from { opacity: 0; transform: perspective(700px) rotateX(70deg); }
+    }
+    @keyframes foto-paralaje {
+      from { transform: translateY(-12%) scale(1.3); }
+      to   { transform: translateY(12%)  scale(1.3); }
+    }
+    .marco-paralaje { overflow: hidden; border-radius: 1rem; aspect-ratio: 16 / 9; }
+    .marco-paralaje img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  </style>
+
+  <!-- 8. Botones, textos e isométrica -->
+  <style data-efecto="texto-3d">
+    .texto-3d {
+      --canto: oklch(42% 0.17 285);            /* color del "grosor" */
+      color: oklch(78% 0.15 300);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      /* 6 copias desplazadas 1px cada una = un bloque macizo; la última es la sombra */
+      text-shadow:
+        1px 1px 0 var(--canto), 2px 2px 0 var(--canto), 3px 3px 0 var(--canto),
+        4px 4px 0 var(--canto), 5px 5px 0 var(--canto), 6px 6px 0 var(--canto),
+        8px 10px 14px rgb(0 0 0 / .35);
+    }
+    .texto-relieve {                           /* hundido en el papel */
+      color: var(--bs-bg-2);
+      text-shadow: -1px -1px 0 rgb(0 0 0 / .25), 1px 1px 0 rgb(255 255 255 / .6);
+    }
+  </style>
+  <style data-efecto="boton-3d">
+    /* El <button> es el CANTO (la parte de abajo, oscura) */
+    .btn-3d {
+      border: 0; padding: 0;
+      border-radius: .75rem;
+      background: oklch(from var(--bs-theme-bg) calc(l * .6) c h);   /* el color del tema, más oscuro */
+      cursor: pointer;
+    }
+    /* El <span> de dentro es la CARA, levantada 6px */
+    .btn-3d-cara {
+      display: block;
+      padding: .75rem 1.5rem;
+      border-radius: inherit;
+      background: var(--bs-theme-bg);
+      color: var(--bs-theme-contrast);
+      font-weight: 600;
+      transform: translateY(-6px);
+      transition: transform .2s cubic-bezier(.3, .7, .4, 1);
+    }
+    .btn-3d:hover .btn-3d-cara  { transform: translateY(-8px); }
+    .btn-3d:active .btn-3d-cara { transform: translateY(-2px); transition-duration: 40ms; }   /* se hunde */
+    .btn-3d:focus-visible { outline: 3px solid var(--bs-focus-ring-color); outline-offset: 4px; }
+  </style>
+  <style data-efecto="isometrica">
+    .iso-plano {
+      display: grid;
+      grid-template-columns: repeat(4, 3.5rem);
+      /* en móviles muy estrechos, casillas algo menores para que quepa */
+      @media (width < 400px) { grid-template-columns: repeat(4, 3rem); }
+      gap: .4rem;
+      /* Isométrica = SIN perspectiva: tumbamos el suelo y lo giramos 45° */
+      transform: rotateX(55deg) rotateZ(-45deg);
+      transform-style: preserve-3d;
+    }
+    .iso-bloque {
+      --h: 0rem; --tono: 260;                  /* altura y color de cada edificio */
+      position: relative;
+      aspect-ratio: 1;
+      background: oklch(86% 0.04 var(--tono));
+      transform-style: preserve-3d;
+      transition: transform .3s ease;
+    }
+    .iso-bloque.edificio:hover { transform: translateZ(.75rem); }
+    .iso-techo, .iso-frente, .iso-lado { position: absolute; }
+    .iso-techo  { inset: 0; background: oklch(82% 0.11 var(--tono)); transform: translateZ(var(--h)); }
+    /* Pared delantera: nace en el borde de abajo y se levanta 90° */
+    .iso-frente {
+      left: 0; bottom: 0; width: 100%; height: var(--h);
+      background: oklch(62% 0.13 var(--tono));
+      transform-origin: bottom; transform: rotateX(-90deg);
+    }
+    /* Pared lateral: nace en el borde izquierdo y se levanta 90° */
+    .iso-lado {
+      left: 0; top: 0; width: var(--h); height: 100%;
+      background: oklch(50% 0.13 var(--tono));
+      transform-origin: left; transform: rotateY(-90deg);
+    }
+  </style>
+
+  <!-- 10. Rendimiento -->
+  <style data-efecto="sombra-barata">
+    /* ❌ Caro: box-shadow grande animada = repintar cada fotograma */
+    .sombra-cara { transition: transform .3s, box-shadow .3s; }
+    .sombra-cara:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 2rem 4rem rgb(0 0 0 / .35);
+    }
+
+    /* ✅ Barato: la sombra ya está pintada en ::after; solo cambia su opacidad */
+    .sombra-barata { position: relative; transition: transform .3s; }
+    .sombra-barata::after {
+      content: "";
+      position: absolute; inset: 0;
+      border-radius: inherit;
+      box-shadow: 0 2rem 4rem rgb(0 0 0 / .35);
+      opacity: 0;
+      transition: opacity .3s;
+      pointer-events: none;
+    }
+    .sombra-barata:hover { transform: translateY(-6px); }
+    .sombra-barata:hover::after { opacity: 1; }
+  </style>
+
+  <!-- 13. Recetas -->
+  <style data-efecto="tarjeta-credito">
+    .tc {
+      width: min(100%, 22rem); margin-inline: auto;
+      transform-style: preserve-3d;                /* para que el volteo de dentro siga en 3D */
+    }
+    .tc-interior {
+      display: grid;
+      transform-style: preserve-3d;
+      transition: transform .8s cubic-bezier(.3, .7, .3, 1);
+    }
+    .tc.volteada .tc-interior { transform: rotateY(180deg); }
+    @media (prefers-reduced-motion: reduce) {
+      .tc-interior { transition: none; }
+    }
+    .tc-cara {
+      grid-area: 1 / 1;
+      position: relative; overflow: hidden;
+      aspect-ratio: 85.6 / 53.98;                  /* proporción real de una tarjeta */
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 1.25rem;
+      border-radius: 1rem;
+      color: #fff;
+      background: linear-gradient(135deg, oklch(35% 0.12 275), oklch(45% 0.18 320) 60%, oklch(55% 0.16 30));
+      box-shadow: 0 1.5rem 2.5rem rgb(0 0 0 / .3);
+      backface-visibility: hidden;
+    }
+    .tc-dorso { transform: rotateY(180deg); padding-inline: 0; }
+    /* Brillo holográfico que sigue al puntero (usa --mx y --my del tilt) */
+    .tc-cara::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(circle at var(--mx) var(--my), rgb(255 255 255 / .35), transparent 45%),
+        linear-gradient(115deg, transparent 30%, oklch(85% 0.12 200 / .25) 45%, oklch(85% 0.12 330 / .25) 55%, transparent 70%);
+      opacity: .35; transition: opacity .4s;
+    }
+    .tilt.siguiendo .tc-cara::after { opacity: 1; }
+    .tc-chip { width: 2.75rem; height: 2rem; border-radius: .4rem; background: linear-gradient(135deg, oklch(85% 0.1 85), oklch(65% 0.12 70)); }
+    .tc-numero { font-family: var(--bs-font-mono, monospace); font-size: 1.15rem; letter-spacing: .12em; }
+    .tc-banda { height: 2.75rem; background: oklch(15% 0.01 260); margin-top: .5rem; }
+    .tc-firma { margin-inline: 1.25rem; padding: .35rem .6rem; background: oklch(95% 0.01 90); color: oklch(25% 0.02 260); font-family: var(--bs-font-mono, monospace); text-align: end; border-radius: .25rem; }
+  </style>
+  <style data-efecto="producto-cubo">
+    /* Reutiliza .cubo-escena / .cubo / .cubo-cara del punto 5 */
+    .cubo-escena.grande { --lado: 12rem; cursor: auto; touch-action: auto; }   /* este no se arrastra */
+    .cubo-cara img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+    @media (prefers-reduced-motion: no-preference) {
+      .cubo-auto { animation: cubo-vuelta 18s linear infinite; }
+    }
+    .cubo-escena:hover .cubo-auto,
+    .cubo-auto.pausado { animation-play-state: paused; }
+    @keyframes cubo-vuelta {
+      from { transform: translateZ(calc(var(--lado) / -2)) rotateX(-15deg) rotateY(0deg); }
+      to   { transform: translateZ(calc(var(--lado) / -2)) rotateX(-15deg) rotateY(-360deg); }
+    }
+  </style>
+  <style data-efecto="montanas">
+    /* Reutiliza .paralaje-hero y .paralaje-capa del punto 7 (ratón) */
+    .montanas {
+      min-height: 26rem;
+      background: linear-gradient(oklch(28% 0.08 285), oklch(48% 0.12 330) 55%, oklch(75% 0.12 55));
+    }
+    .montanas .paralaje-capa { left: -5%; right: -5%; bottom: -3rem; height: 100%; }   /* sobra un poco por cada lado */
+    .montanas .paralaje-capa svg { width: 100%; height: 100%; display: block; }
+    /* Y además paralaje con el scroll: las capas lejanas se quedan atrás */
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        .montanas { view-timeline-name: --montanas; }
+        .montanas .paralaje-capa {
+          animation: montanas-scroll linear both;
+          animation-timeline: --montanas;
+          animation-range: cover 50% cover 100%;     /* desde que está centrado hasta que se va */
+        }
+      }
+    }
+    @keyframes montanas-scroll {
+      to { transform: translateY(calc((40 - var(--d)) * 2px)); }
+    }
+  </style>
+  <style data-efecto="galeria-anillo">
+    .galeria-escena { perspective: 1100px; overflow: hidden; padding-block: 3rem; }
+    .galeria-anillo {
+      --n: 10; --ancho: 8rem;
+      --radio: calc(var(--ancho) / 2 / tan(180deg / var(--n)) + 1.5rem);
+      position: relative;
+      width: var(--ancho); aspect-ratio: 3 / 4;
+      margin-inline: auto;
+      transform-style: preserve-3d;
+      transform: translateZ(calc(var(--radio) * -1)) rotateX(-8deg) rotateY(0deg);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .galeria-anillo { animation: galeria-gira 40s linear infinite; }
+    }
+    /* Se para con el ratón encima, con el teclado dentro o con el botón */
+    .galeria-escena:hover .galeria-anillo,
+    .galeria-escena:focus-within .galeria-anillo,
+    .galeria-anillo.pausado { animation-play-state: paused; }
+    @keyframes galeria-gira {
+      to { transform: translateZ(calc(var(--radio) * -1)) rotateX(-8deg) rotateY(-360deg); }
+    }
+    .galeria-foto {
+      position: absolute; inset: 0;
+      border-radius: .75rem; overflow: hidden;
+      transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--radio));
+      box-shadow: 0 1rem 2rem rgb(0 0 0 / .25);
+    }
+    .galeria-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-danger mb-4">Lección 17 · Avanzado → Experto</span>
+      <h1 class="fs-5xl fw-bold lh-1">Efectos 3D con movimiento 🧊</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Tarjetas que se inclinan con el ratón, cubos, carruseles en anillo, paralaje y hasta el giroscopio del móvil. Todo con CSS 3D y un poco de JavaScript, sin librerías… y sin marear a nadie.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#intro">Qué vas a aprender</a>
+          <a href="#espacio">1. El espacio 3D</a>
+          <a href="#visor">🧪 Visor 3D</a>
+          <a href="#tilt">2. Tilt con luz</a>
+          <a href="#capas">3. Profundidad por capas</a>
+          <a href="#volteo">4. Voltear avanzado</a>
+          <a href="#cubo">5. Cubo y prisma</a>
+          <a href="#anillo">6. Carrusel en anillo</a>
+          <a href="#paralaje">7. Paralaje</a>
+          <a href="#botones">8. Botones, textos, isométrica</a>
+          <a href="#giroscopio">9. Giroscopio del móvil</a>
+          <a href="#rendimiento">10. Rendimiento</a>
+          <a href="#accesibilidad">11. Accesibilidad</a>
+          <a href="#laboratorio">12. 🧪 Laboratorio</a>
+          <a href="#recetas">13. 🍳 Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- Interruptor de movimiento (arriba del todo) -->
+        <div class="nota theme-warning">
+          <p><strong>🎬 Antes de nada: ¿ves las cosas moverse?</strong> Si tu sistema tiene activado <em>“reducir movimiento”</em>, esta lección <strong>apaga los efectos a propósito</strong> (es justo lo que te voy a enseñar a hacer). Para estudiarlos, activa este interruptor: solo afecta a esta página y puedes apagarlo cuando quieras.</p>
+          <div class="form-field">
+            <div class="switch"><input type="checkbox" id="verAnimaciones1" class="interruptor-movimiento" role="switch" switch></div>
+            <label for="verAnimaciones1">Ver animaciones aunque mi sistema pida reducir movimiento</label>
+          </div>
+          <p class="fs-sm fg-2 mt-3 estado-movimiento" aria-live="polite"></p>
+        </div>
+
+        <!-- ============ INTRO ============ -->
+        <section id="intro">
+          <h2 class="fs-3xl fw-bold">Qué vas a aprender (y por qué importa)</h2>
+          <p>La pantalla es plana, pero nuestro cerebro es un experto en ver profundidad: sombras, cosas que se encogen a lo lejos, objetos cercanos que se mueven más rápido que los lejanos… El 3D de CSS no crea objetos de verdad: <strong>dibuja elementos planos (como láminas de cartón) colocados y girados en un espacio con profundidad</strong>, y el navegador calcula cómo se verían desde una cámara.</p>
+          <p>Piensa en un <strong>teatro de marionetas de papel</strong> 🎭: cada <code>&lt;div&gt;</code> es una lámina de cartón. Tú decides dónde está el público (<code>perspective</code>), si las láminas forman un decorado en 3D o se pegan contra el fondo (<code>transform-style</code>), dónde está la bisagra de cada una (<code>transform-origin</code>) y qué pasa cuando una se da la vuelta (<code>backface-visibility</code>). Con cuatro láminas bien colocadas tienes un cubo; con ocho, un carrusel en anillo.</p>
+          <div class="nota theme-info">
+            <p>📚 En la <a href="leccion-05-efectos.html#s65">Lección 13 · Efectos y animaciones</a> ya viste <code>transform</code>, <code>transition</code>, <code>@keyframes</code>, la tarjeta que se inclina con <code>:hover</code> y la que se voltea. Aquí <strong>no lo repetimos</strong>: partimos de ahí y vamos mucho más lejos.</p>
+          </div>
+          <div class="row row-cols-1 md:row-cols-3 g-4 mt-2">
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>🧠 Entender</strong><p class="fg-2 mb-0">Ejes, perspectiva, el orden de las transformaciones y por qué a veces “no sale en 3D”.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>🛠️ Construir</strong><p class="fg-2 mb-0">Tilt con luz, capas, volteos, libro, cubo, prisma, anillo, cover flow, paralaje, isométrica.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>🧘 Hacerlo bien</strong><p class="fg-2 mb-0">Fluido (solo <code>transform</code>/<code>opacity</code>), accesible y respetuoso con quien se marea.</p></div></div></div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <strong>¿Y Three.js?</strong> CSS 3D es perfecto para <strong>interfaces</strong>: tarjetas, cajas, carruseles, capas. Cuando necesites <strong>modelos 3D reales</strong> (un zapato que gira, un coche con luces y reflejos, miles de partículas, cámaras libres, física), CSS se queda corto: ahí entran WebGL/WebGPU con librerías como Three.js o Babylon.js. Regla rápida: si se puede hacer con láminas planas, CSS; si necesita mallas, luces o texturas reales, Three.js.</p>
+          </div>
+        </section>
+
+        <!-- ============ 1 ============ -->
+        <section id="espacio">
+          <h2 class="fs-3xl fw-bold">1. El espacio 3D en CSS</h2>
+
+          <h3 class="fs-xl fw-bold mt-6">Los tres ejes (¡ojo con la Y!)</h3>
+          <p>En CSS el origen de coordenadas de cada elemento está en su centro (por defecto). La <strong>X</strong> crece hacia la derecha, la <strong>Y crece hacia ABAJO</strong> (al revés que en matemáticas, porque las páginas se leen de arriba abajo) y la <strong>Z</strong> sale de la pantalla <strong>hacia tu nariz</strong>: <code>translateZ(50px)</code> acerca el elemento a ti; <code>translateZ(-50px)</code> lo aleja.</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="eje-svg w-100" viewBox="0 0 680 300" role="img" aria-label="Diagrama de los ejes X, Y y Z en CSS: X hacia la derecha, Y hacia abajo y Z saliendo de la pantalla hacia quien mira">
+              <defs>
+                <marker id="flX" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="oklch(62% 0.22 25)"/></marker>
+                <marker id="flY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="oklch(65% 0.18 145)"/></marker>
+                <marker id="flZ" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="oklch(60% 0.2 255)"/></marker>
+              </defs>
+              <!-- la "pantalla" -->
+              <polygon points="150,40 470,40 470,240 150,240" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-opacity=".35" stroke-width="2" stroke-dasharray="7 6"/>
+              <text x="160" y="60" fill="currentColor" fill-opacity=".6" class="peque">La pantalla (plano X-Y)</text>
+              <circle cx="310" cy="140" r="5" fill="currentColor"/>
+              <text x="318" y="132" fill="currentColor" class="peque">origen (centro del elemento)</text>
+              <line x1="310" y1="140" x2="450" y2="140" stroke="oklch(62% 0.22 25)" stroke-width="4" marker-end="url(#flX)"/>
+              <text x="456" y="145" fill="oklch(62% 0.22 25)">+X → derecha</text>
+              <line x1="310" y1="140" x2="310" y2="228" stroke="oklch(65% 0.18 145)" stroke-width="4" marker-end="url(#flY)"/>
+              <text x="320" y="225" fill="oklch(65% 0.18 145)">+Y ↓ abajo</text>
+              <line x1="310" y1="140" x2="205" y2="250" stroke="oklch(60% 0.2 255)" stroke-width="4" marker-end="url(#flZ)"/>
+              <text x="70" y="275" fill="oklch(60% 0.2 255)">+Z ↙ hacia ti (sale de la pantalla)</text>
+              <!-- el ojo -->
+              <text x="120" y="292" font-size="26">👁️</text>
+              <text x="540" y="70" fill="currentColor" class="peque">translateX(50px) → derecha</text>
+              <text x="540" y="92" fill="currentColor" class="peque">translateY(50px) → abajo</text>
+              <text x="540" y="114" fill="currentColor" class="peque">translateZ(50px) → hacia ti</text>
+              <text x="540" y="136" fill="currentColor" class="peque">translateZ(-50px) → al fondo</text>
+            </svg>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Girar alrededor de cada eje</h3>
+          <p>Girar “alrededor de un eje” es imaginar que <strong>clavas una varilla</strong> en esa dirección y giras la lámina sobre ella:</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="eje-svg w-100" viewBox="0 0 680 230" role="img" aria-label="Tres dibujos: rotateX como una puerta de garaje que bascula, rotateY como una puerta giratoria y rotateZ como un volante">
+              <!-- rotateX -->
+              <g transform="translate(20 20)">
+                <line x1="10" y1="80" x2="190" y2="80" stroke="oklch(62% 0.22 25)" stroke-width="3" stroke-dasharray="6 4"/>
+                <rect x="45" y="30" width="110" height="100" rx="8" fill="oklch(55% 0.2 270)" fill-opacity=".25" stroke="oklch(55% 0.2 270)"/>
+                <polygon points="60,50 140,50 155,110 45,110" fill="oklch(55% 0.2 270)"/>
+                <path d="M170 45 q20 35 0 70" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#flX)"/>
+                <text x="100" y="160" text-anchor="middle" fill="currentColor">rotateX</text>
+                <text x="100" y="180" text-anchor="middle" fill="currentColor" class="peque">varilla horizontal: puerta de garaje,</text>
+                <text x="100" y="196" text-anchor="middle" fill="currentColor" class="peque">asentir con la cabeza</text>
+              </g>
+              <!-- rotateY -->
+              <g transform="translate(250 20)">
+                <line x1="90" y1="5" x2="90" y2="150" stroke="oklch(65% 0.18 145)" stroke-width="3" stroke-dasharray="6 4"/>
+                <rect x="35" y="30" width="110" height="100" rx="8" fill="oklch(62% 0.18 30)" fill-opacity=".25" stroke="oklch(62% 0.18 30)"/>
+                <polygon points="60,30 120,40 120,120 60,130" fill="oklch(62% 0.18 30)"/>
+                <path d="M40 140 q50 25 100 0" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#flY)"/>
+                <text x="90" y="170" text-anchor="middle" fill="currentColor">rotateY</text>
+                <text x="90" y="190" text-anchor="middle" fill="currentColor" class="peque">varilla vertical: puerta giratoria,</text>
+                <text x="90" y="206" text-anchor="middle" fill="currentColor" class="peque">decir “no” con la cabeza</text>
+              </g>
+              <!-- rotateZ -->
+              <g transform="translate(480 20)">
+                <circle cx="90" cy="80" r="4" fill="oklch(60% 0.2 255)"/>
+                <rect x="35" y="30" width="110" height="100" rx="8" fill="oklch(60% 0.16 170)" fill-opacity=".25" stroke="oklch(60% 0.16 170)"/>
+                <rect x="35" y="30" width="110" height="100" rx="8" fill="oklch(60% 0.16 170)" transform="rotate(18 90 80)"/>
+                <path d="M150 40 a70 70 0 0 1 10 70" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#flZ)"/>
+                <text x="90" y="170" text-anchor="middle" fill="currentColor">rotateZ (= rotate)</text>
+                <text x="90" y="190" text-anchor="middle" fill="currentColor" class="peque">varilla que te apunta a ti:</text>
+                <text x="90" y="206" text-anchor="middle" fill="currentColor" class="peque">volante, agujas del reloj</text>
+              </g>
+            </svg>
+          </div>
+          <div class="table-responsive mt-4">
+            <table class="table">
+              <thead><tr><th>Función</th><th>Con un valor positivo…</th></tr></thead>
+              <tbody>
+                <tr><td><code>rotateX(20deg)</code></td><td>El borde de <strong>arriba se aleja</strong> y el de abajo se acerca (como si la lámina cayera de espaldas).</td></tr>
+                <tr><td><code>rotateY(20deg)</code></td><td>El borde <strong>derecho se aleja</strong> y el izquierdo se acerca: la lámina “mira” hacia la derecha.</td></tr>
+                <tr><td><code>rotateZ(20deg)</code></td><td>Gira en el sentido de las <strong>agujas del reloj</strong>, sin salir de la pantalla.</td></tr>
+                <tr><td><code>rotate3d(1, 1, 0, 30deg)</code></td><td>Gira 30° alrededor de una varilla <strong>inclinada</strong> (aquí, en diagonal entre X e Y). Los tres números son la dirección de la varilla.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>perspective</code>: la distancia de la cámara</h3>
+          <p>Sin perspectiva, un giro en 3D se ve “aplastado”: la lámina solo parece más estrecha. La perspectiva dice <strong>a cuántos píxeles de la pantalla están tus ojos</strong>. Con <code>perspective: 200px</code> tienes la nariz pegada al cristal (deformación exagerada, como una foto con gran angular); con <code>2000px</code> miras desde el fondo de la sala (casi plano). Para interfaces, entre <strong>600px y 1200px</strong> suele quedar natural.</p>
+          <div class="demo resultado" data-css="perspectiva-distancia" data-abierto>
+            <div class="d-flex flex-wrap gap-8 justify-content-center escenario">
+              <div class="text-center"><p class="etiqueta-valor">perspective: 150px</p><div style="perspective: 150px"><div class="cartel girado-50">Cerca 😵</div></div></div>
+              <div class="text-center"><p class="etiqueta-valor">perspective: 500px</p><div style="perspective: 500px"><div class="cartel girado-50">Natural 🙂</div></div></div>
+              <div class="text-center"><p class="etiqueta-valor">perspective: 2000px</p><div style="perspective: 2000px"><div class="cartel girado-50">Lejos 😐</div></div></div>
+              <div class="text-center"><p class="etiqueta-valor">sin perspectiva</p><div><div class="cartel girado-50">Plano 🥞</div></div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Propiedad <code>perspective</code> vs función <code>perspective()</code></h3>
+          <p>Las dos crean profundidad, pero no son lo mismo:</p>
+          <ul>
+            <li><strong>Propiedad en el padre</strong> (<code>perspective: 600px</code>): pone <strong>una sola cámara</strong> para todos los hijos. Es como un escenario de teatro: los de la izquierda se ven por un lado y los de la derecha por el otro. Es lo que quieres para un cubo, un anillo o una escena.</li>
+            <li><strong>Función en el propio elemento</strong> (<code>transform: perspective(600px) rotateY(…)</code>): cada elemento lleva <strong>su cámara delante</strong>, así que todos se ven idénticos. Útil para un efecto suelto en un elemento sin tocar a su padre. Va <strong>siempre la primera</strong> dentro de <code>transform</code>.</li>
+          </ul>
+          <div class="demo resultado" data-css="perspectiva-padre-funcion" data-abierto>
+            <p class="etiqueta-valor">A) Propiedad en el padre → una cámara para los tres (cada uno se ve distinto)</p>
+            <div class="fila-con-camara d-flex gap-6 justify-content-center escenario">
+              <div class="cartel">1</div><div class="cartel">2</div><div class="cartel">3</div>
+            </div>
+            <p class="etiqueta-valor mt-6">B) Función en cada uno → tres cámaras (los tres iguales)</p>
+            <div class="d-flex gap-6 justify-content-center escenario">
+              <div class="cartel alt cartel-con-camara">1</div><div class="cartel alt cartel-con-camara">2</div><div class="cartel alt cartel-con-camara">3</div>
+            </div>
+          </div>
+
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Error típico:</strong> poner <code>perspective</code> en el abuelo. La propiedad solo afecta a los <strong>hijos directos</strong>; si entre la cámara y lo que gira hay un <code>&lt;div&gt;</code> intermedio sin <code>preserve-3d</code>, la profundidad se pierde. Por eso en los ejemplos siguientes verás una clase <code>.camara</code> justo en el padre de cada lámina.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>perspective-origin</code>: dónde está tu ojo</h3>
+          <p>Por defecto la cámara mira al <strong>centro</strong> del padre (<code>50% 50%</code>). Si la mueves (<code>perspective-origin: 0% 0%</code> = arriba a la izquierda), ves la escena “desde una esquina”, como si te asomaras. Va en el mismo elemento que <code>perspective</code>. Lo verás en directo en el visor de abajo.</p>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>transform-style: preserve-3d</code>: el decorado no se aplasta</h3>
+          <p>Por defecto (<code>flat</code>), cuando un elemento tiene hijos transformados en 3D, el navegador <strong>los dibuja planos sobre él</strong>, como una pegatina. Para que los hijos vivan en el mismo espacio 3D que el padre (y un cubo sea un cubo) el padre necesita <code>transform-style: preserve-3d</code>.</p>
+          <div class="demo resultado" data-css="camara preserve-3d" data-abierto>
+            <div class="d-flex flex-wrap gap-12 justify-content-center escenario">
+              <div class="text-center camara">
+                <p class="etiqueta-valor">flat (por defecto) → el hijo se aplasta</p>
+                <div class="mesa hueco"><div class="flotante cartel">Hijo</div></div>
+              </div>
+              <div class="text-center camara">
+                <p class="etiqueta-valor">preserve-3d → el hijo flota</p>
+                <div class="mesa en-3d hueco"><div class="flotante cartel">Hijo</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🧨 <strong>El error nº 1 del 3D en CSS:</strong> hay propiedades que <strong>obligan a aplanar</strong> aunque pongas <code>preserve-3d</code>. Si tu 3D “no sale”, busca en ese elemento: <code>overflow: hidden</code> (¡y la clase <code>overflow-hidden</code>!), <code>opacity</code> menor que 1, <code>filter</code>, <code>clip-path</code>, <code>mask</code>, <code>mix-blend-mode</code> o <code>isolation: isolate</code>. Y recuerda: <strong><code>preserve-3d</code> no se hereda</strong>; cada nivel intermedio (por ejemplo un <code>card-body</code>) lo necesita.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>backface-visibility</code>: ¿se ve la espalda?</h3>
+          <p>Las láminas de CSS son de “papel cebolla”: si les das la vuelta, por defecto <strong>se ve su espalda</strong> (el contenido en espejo). Con <code>backface-visibility: hidden</code>, cuando una lámina está de espaldas a ti <strong>desaparece</strong>. Es la base de toda tarjeta que se voltea y del carrusel en anillo.</p>
+          <div class="demo resultado" data-css="camara backface" data-abierto>
+            <div class="d-flex flex-wrap gap-12 justify-content-center escenario">
+              <div class="text-center"><p class="etiqueta-valor">visible (por defecto)</p><div class="hueco camara"><div class="cartel de-espaldas">Hola 👋</div></div></div>
+              <div class="text-center"><p class="etiqueta-valor">hidden</p><div class="hueco camara"><div class="cartel de-espaldas sin-reverso">Hola 👋</div></div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>transform-origin</code>: la bisagra</h3>
+          <p>Todo gira alrededor del <code>transform-origin</code> (por defecto, el centro). Cámbialo y cambias la <strong>bisagra</strong>: una puerta gira sobre su borde, no sobre su centro. También admite un tercer valor para la Z (<code>transform-origin: center center -50px</code>).</p>
+          <div class="demo resultado" data-css="camara bisagra" data-abierto>
+            <div class="d-flex flex-wrap gap-8 justify-content-center escenario">
+              <div class="text-center"><p class="etiqueta-valor">left</p><div class="hueco camara"><div class="cartel puerta bisagra-izquierda">🚪</div></div></div>
+              <div class="text-center"><p class="etiqueta-valor">center</p><div class="hueco camara"><div class="cartel puerta bisagra-centro">🚪</div></div></div>
+              <div class="text-center"><p class="etiqueta-valor">right</p><div class="hueco camara"><div class="cartel puerta bisagra-derecha">🚪</div></div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">El orden de las transformaciones importa (y mucho)</h3>
+          <p><code>transform</code> no es una lista de la compra: el orden cambia el resultado. Dos formas equivalentes de pensarlo:</p>
+          <ul>
+            <li><strong>De izquierda a derecha</strong>: cada función <strong>mueve los ejes</strong> del elemento para la siguiente. Si primero giras 60°, el “hacia delante” de <code>translateZ</code> ya apunta en diagonal.</li>
+            <li><strong>De derecha a izquierda</strong>: la última función se aplica primero al elemento.</li>
+          </ul>
+          <div class="demo resultado" data-css="camara orden" data-abierto>
+            <div class="d-flex flex-wrap gap-12 justify-content-center escenario">
+              <div class="text-center"><p class="etiqueta-valor">rotateY(60deg) translateZ(90px)</p><div class="hueco camara"><div class="cartel orden-a">A · órbita</div></div></div>
+              <div class="text-center"><p class="etiqueta-valor">translateZ(90px) rotateY(60deg)</p><div class="hueco camara"><div class="cartel alt orden-b">B · peonza</div></div></div>
+            </div>
+          </div>
+          <p class="mt-5">La A “gira y luego camina”: se desplaza hacia un lado, como un planeta en su órbita. <strong>Es el truco del cubo y del anillo</strong> (orientar cada cara y luego sacarla hacia fuera). La B “camina hacia ti y luego gira sobre sí misma”, como una peonza.</p>
+          <div class="nota mt-5">
+            <p>💡 <strong>Propiedades sueltas:</strong> CSS moderno tiene <code>translate</code>, <code>rotate</code> y <code>scale</code> como propiedades independientes (<code>rotate: y 30deg</code>, <code>translate: 0 0 50px</code>). Se aplican siempre en el orden <strong>translate → rotate → scale → transform</strong>, y tienen una ventaja enorme: puedes animar una sin pisar las otras. Las usaremos en el paralaje.</p>
+          </div>
+        </section>
+
+        <!-- ============ VISOR ============ -->
+        <section id="visor">
+          <h2 class="fs-3xl fw-bold">🧪 Visor 3D: juega con todo a la vez</h2>
+          <p>Mueve los controles y mira cómo cambia el objeto. Activa <strong>“Ver ejes”</strong> para ver la X (roja), la Y (verde) y la Z (azul) del propio objeto: fíjate en que <strong>los ejes giran con él</strong>. Debajo tienes el CSS exacto.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-6">
+              <div class="lg:col-5 vstack gap-3">
+                <div class="row g-3">
+                  <div class="col-6 form-field">
+                    <label class="form-label" for="vObjeto">Objeto</label>
+                    <select class="form-control" id="vObjeto">
+                      <option value="tarjeta">Tarjeta (2 caras)</option>
+                      <option value="caja">Caja (6 caras)</option>
+                    </select>
+                  </div>
+                  <div class="col-6 form-field">
+                    <label class="form-label" for="vOrigen">transform-origin</label>
+                    <select class="form-control" id="vOrigen">
+                      <option>center</option><option>left</option><option>right</option><option>top</option><option>bottom</option><option>left top</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-field"><label class="form-label" for="vRx">rotateX: <strong id="vRxV"></strong></label><div class="form-range"><input type="range" class="form-range-input" id="vRx" min="-180" max="180" value="-20"></div></div>
+                <div class="form-field"><label class="form-label" for="vRy">rotateY: <strong id="vRyV"></strong></label><div class="form-range"><input type="range" class="form-range-input" id="vRy" min="-180" max="180" value="30"></div></div>
+                <div class="form-field"><label class="form-label" for="vRz">rotateZ: <strong id="vRzV"></strong></label><div class="form-range"><input type="range" class="form-range-input" id="vRz" min="-180" max="180" value="0"></div></div>
+                <div class="form-field"><label class="form-label" for="vTz">translateZ: <strong id="vTzV"></strong></label><div class="form-range"><input type="range" class="form-range-input" id="vTz" min="-300" max="250" value="0"></div></div>
+                <div class="form-field"><label class="form-label" for="vP">perspective: <strong id="vPV"></strong></label><div class="form-range"><input type="range" class="form-range-input" id="vP" min="200" max="2000" step="50" value="800"></div></div>
+                <div class="form-field"><label class="form-label" for="vPox">perspective-origin X: <strong id="vPoxV"></strong></label><div class="form-range"><input type="range" class="form-range-input" id="vPox" min="0" max="100" value="50"></div></div>
+                <div class="form-field"><label class="form-label" for="vPoy">perspective-origin Y: <strong id="vPoyV"></strong></label><div class="form-range"><input type="range" class="form-range-input" id="vPoy" min="0" max="100" value="50"></div></div>
+                <div class="d-flex flex-wrap gap-4">
+                  <div class="form-field"><input type="checkbox" id="vPreserve" class="check" checked><label for="vPreserve">preserve-3d</label></div>
+                  <div class="form-field"><input type="checkbox" id="vBack" class="check"><label for="vBack">backface hidden</label></div>
+                  <div class="form-field"><input type="checkbox" id="vEjes" class="check" checked><label for="vEjes">Ver ejes</label></div>
+                </div>
+                <button type="button" class="btn-outline theme-secondary btn-sm align-self-start" id="vReset">↺ Reiniciar</button>
+              </div>
+              <div class="lg:col-7">
+                <div id="visorEscena" class="visor-escena escenario">
+                  <div id="visorObjeto" class="visor-objeto" data-objeto="tarjeta">
+                    <div class="visor-cara vt vt-delante">Delante 🙂</div>
+                    <div class="visor-cara vt vt-detras">Detrás 🙃</div>
+                    <div class="visor-cara vc" style="--i: 1; --t: rotateY(0deg)">1</div>
+                    <div class="visor-cara vc" style="--i: 2; --t: rotateY(90deg)">2</div>
+                    <div class="visor-cara vc" style="--i: 3; --t: rotateY(180deg)">3</div>
+                    <div class="visor-cara vc" style="--i: 4; --t: rotateY(-90deg)">4</div>
+                    <div class="visor-cara vc" style="--i: 5; --t: rotateX(90deg)">5</div>
+                    <div class="visor-cara vc" style="--i: 6; --t: rotateX(-90deg)">6</div>
+                    <span class="visor-eje eje-x"></span><span class="visor-eje eje-y"></span><span class="visor-eje eje-z"></span>
+                  </div>
+                </div>
+                <pre class="bloque mt-4 mb-0"><code id="visorCodigo"></code></pre>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>🔬 <strong>Experimentos para hacer:</strong> (1) Pon <code>translateZ</code> cerca de la <code>perspective</code>: el objeto se acerca tanto que “atraviesa la cámara” y desaparece. (2) Con la caja, quita <code>preserve-3d</code>: las 6 caras se aplastan en un cuadrado. (3) Con la tarjeta, gira Y a 180° con y sin <code>backface hidden</code>. (4) Pon el origen en <code>left</code> y mueve rotateY: ¡una puerta!</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="tilt">
+          <h2 class="fs-3xl fw-bold">2. Tarjeta que se inclina siguiendo el ratón (tilt) ✨</h2>
+          <p>En la Lección 13 la tarjeta se inclinaba siempre igual con <code>:hover</code>. Ahora va a <strong>mirar hacia el puntero</strong>: si el ratón está arriba a la derecha, la tarjeta gira hacia allí, y un <strong>reflejo de luz</strong> la sigue como si llevaras una linterna. Es el efecto de las tarjetas de las tiendas de apps y de las cartas coleccionables “holográficas”.</p>
+          <h3 class="fs-xl fw-bold mt-6">La idea: JavaScript mide, CSS dibuja</h3>
+          <ol>
+            <li>JavaScript escucha <code>pointermove</code> (funciona igual con <strong>ratón, dedo y lápiz</strong>) y calcula dónde está el puntero dentro de la zona, de 0 a 1.</li>
+            <li>Convierte eso en grados y se lo pasa a CSS como <strong>variables</strong>: <code>--rx</code>, <code>--ry</code> (giro) y <code>--mx</code>, <code>--my</code> (posición de la luz).</li>
+            <li>CSS hace el resto: <code>transform: rotateX(var(--rx)) rotateY(var(--ry))</code> y un <code>radial-gradient</code> centrado en <code>var(--mx) var(--my)</code>.</li>
+          </ol>
+          <p>¿Por qué variables y no <code>element.style.transform = "…"</code>? Porque así <strong>JS no sabe nada del diseño</strong>: si mañana quieres añadir un <code>scale(1.03)</code> o cambiar la luz, solo tocas el CSS. Y las <code>transition</code> siguen funcionando.</p>
+          <div class="demo resultado" data-css="tilt" data-abierto>
+            <div class="tilt-zona escenario" data-max="12">
+              <div class="card tilt mx-auto" style="max-width: 20rem">
+                <img src="https://picsum.photos/seed/glaciar/800/600" class="card-img-top" alt="Paisaje de montaña nevada">
+                <div class="card-body">
+                  <strong class="fs-lg">Ruta del glaciar</strong>
+                  <p class="fg-2 mb-0">Pasa el ratón por encima (en el móvil, arrastra el dedo en horizontal).</p>
+                </div>
+                <div class="tilt-luz"></div>
+              </div>
+            </div>
+          </div>
+          <p class="codigo-js-titulo">JAVASCRIPT (al final del &lt;body&gt;; sirve para todas las .tilt-zona de la página)</p>
+          <pre class="bloque"><code data-js="tilt"></code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">Las cuatro decisiones que lo hacen fino</h3>
+          <div class="row row-cols-1 md:row-cols-2 g-4">
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>1️⃣ Medir la zona, no la tarjeta</strong><p class="fg-2 mb-0">Si mides la tarjeta mientras gira, su caja cambia en cada fotograma y el efecto <strong>tiembla</strong>. La zona exterior está quieta: medimos ella (y además lleva la <code>perspective</code>).</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>2️⃣ Un cálculo por fotograma</strong><p class="fg-2 mb-0">Un ratón “gaming” lanza hasta 1000 <code>pointermove</code> por segundo, pero la pantalla pinta 60. Con <code>requestAnimationFrame</code> solo escribimos una vez por fotograma.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>3️⃣ Dos velocidades de transición</strong><p class="fg-2 mb-0">Mientras sigue al puntero, <code>.12s</code> (ágil, sin tirones). Al salir, <code>.6s</code> con una curva suave: vuelve a su sitio “flotando” en vez de dar un salto.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>4️⃣ Intensidad con mesura</strong><p class="fg-2 mb-0">Entre 8° y 15° es elegante. A 30° la tarjeta parece que se va a caer y marea. Cámbialo con <code>data-max</code> en la zona.</p></div></div></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Versión táctil: <code>touch-action</code></h3>
+          <p>En el móvil no hay “ratón encima”: el dedo solo existe mientras toca. Además, si el dedo se mueve, el navegador quiere <strong>hacer scroll</strong> y cancela los eventos (<code>pointercancel</code>). Tienes tres opciones:</p>
+          <ul>
+            <li><code>touch-action: pan-y</code> (la que usamos): el scroll vertical funciona normal y <strong>arrastrar en horizontal inclina</strong> la tarjeta. Al soltar (<code>pointerup</code>/<code>pointercancel</code>) vuelve a su sitio.</li>
+            <li><code>touch-action: none</code>: el dedo controla el efecto en todas direcciones… pero <strong>bloquea el scroll</strong> encima de la tarjeta. Solo para zonas pequeñas y claramente “arrastrables” (como el cubo del punto 5).</li>
+            <li>Usar el <strong>giroscopio</strong> del móvil (punto 9).</li>
+          </ul>
+          <div class="nota theme-danger mt-5">
+            <p>🐞 <strong>Errores típicos:</strong> poner la <code>perspective</code> en la propia tarjeta en vez de en su padre (la tarjeta no se ve en 3D), olvidar <code>pointer-events: none</code> en la capa de luz (tapa los botones y enlaces de debajo) y ponerle <code>overflow-hidden</code> a una tarjeta con capas en 3D (las aplana; lo verás en el punto 3).</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="capas">
+          <h2 class="fs-3xl fw-bold">3. Profundidad por capas (paralaje dentro de una tarjeta)</h2>
+          <p>Ahora el truco gordo: si la tarjeta tiene <code>preserve-3d</code>, sus hijos pueden <strong>salir hacia ti</strong> a distintas alturas con <code>translateZ</code>. Quieta no se nota nada, pero en cuanto se inclina, las capas cercanas se mueven más que las lejanas. Eso es <strong>paralaje</strong>: lo mismo que ves desde la ventanilla de un tren, donde los postes pasan rapidísimo y las montañas casi no se mueven.</p>
+          <div class="demo resultado" data-css="tilt capas" data-abierto>
+            <div class="tilt-zona escenario" data-max="16">
+              <div class="card tilt capas mx-auto" style="max-width: 18rem">
+                <img src="https://picsum.photos/seed/volcan/800/600" class="card-img-top" alt="Paisaje volcánico">
+                <div class="card-body">
+                  <span class="badge badge-subtle theme-warning align-self-start capa capa-3">🔥 Últimas plazas</span>
+                  <strong class="fs-xl capa capa-2">Volcán al amanecer</strong>
+                  <p class="fg-2 capa capa-1">Excursión guiada de 6 horas.</p>
+                  <button class="btn-solid theme-inverse capa capa-2">Reservar</button>
+                </div>
+                <div class="tilt-luz"></div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Para <strong>ver</strong> las capas, nada mejor que una <strong>vista de despiece</strong>, como los dibujos de las instrucciones de un mueble: giramos la tarjeta de lado y multiplicamos la separación con la variable <code>--separacion</code>.</p>
+          <div class="demo resultado" data-css="camara capas" data-abierto>
+            <div class="escenario camara">
+              <div class="card capas mx-auto" id="tarjetaDespiece" style="max-width: 18rem">
+                <img src="https://picsum.photos/seed/volcan/800/600" class="card-img-top" alt="Paisaje volcánico">
+                <div class="card-body">
+                  <span class="badge badge-subtle theme-warning align-self-start capa capa-3">🔥 Últimas plazas</span>
+                  <strong class="fs-xl capa capa-2">Volcán al amanecer</strong>
+                  <p class="fg-2 capa capa-1">Excursión guiada de 6 horas.</p>
+                  <button class="btn-solid theme-inverse capa capa-2">Reservar</button>
+                </div>
+              </div>
+            </div>
+            <div class="text-center mt-5">
+              <button type="button" class="btn-outline theme-secondary" aria-pressed="false" onclick="this.setAttribute('aria-pressed', document.getElementById('tarjetaDespiece').classList.toggle('despiece'))">🔍 Ver despiece</button>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Tres trampas de las capas:</strong></p>
+            <ul class="mb-0">
+              <li><strong><code>preserve-3d</code> en cada nivel.</strong> El título está dentro de <code>card-body</code>, que está dentro de la <code>card</code>: los dos necesitan <code>preserve-3d</code> o el título se aplasta contra el <code>card-body</code>.</li>
+              <li><strong>Nada de <code>overflow-hidden</code></strong> en la tarjeta (ni <code>opacity</code> &lt; 1, ni <code>filter</code>): aplanan todo. Si necesitas recortar una imagen, recórtala a ella sola.</li>
+              <li><strong>Lo cercano crece.</strong> Con <code>perspective: 900px</code>, algo a <code>translateZ(80px)</code> se ve un 10 % más grande. Deja margen alrededor para que no se salga.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="volteo">
+          <h2 class="fs-3xl fw-bold">4. Voltear a lo grande: horizontal, vertical, tarjetas con reverso y un libro 📖</h2>
+          <p>La tarjeta que se voltea de la Lección 13 tenía tres limitaciones: funcionaba solo con <code>:hover</code> (en el móvil y con teclado <strong>no se puede voltear</strong>), necesitaba una altura fija y solo giraba en horizontal. Las arreglamos todas:</p>
+          <ul>
+            <li><strong>Un botón de verdad</strong> para voltear (ratón, dedo, teclado y lector de pantalla).</li>
+            <li><strong>Altura automática con grid:</strong> las dos caras en la misma celda (<code>grid-area: 1 / 1</code>), así el contenedor mide lo que la cara más alta. Adiós a <code>position: absolute</code> y alturas a ojo.</li>
+            <li><strong><code>inert</code> en la cara oculta:</strong> sus botones no reciben el foco del tabulador y el lector de pantalla no la lee. JS lo cambia al voltear y lleva el foco al botón de la otra cara.</li>
+          </ul>
+          <div class="demo resultado" data-css="volteo volteo-mal" data-abierto>
+            <div class="row row-cols-1 md:row-cols-3 g-6">
+              <div class="col">
+                <p class="etiqueta-valor">Horizontal (rotateY)</p>
+                <div class="volteo">
+                  <div class="volteo-interior">
+                    <div class="volteo-cara card" data-cara>
+                      <div class="card-body"><strong>↔ Horizontal</strong><p class="fg-2">Gira como una puerta giratoria.</p><button class="btn-outline theme-secondary btn-sm mt-auto" data-voltear>Ver reverso</button></div>
+                    </div>
+                    <div class="volteo-cara volteo-detras card bg-subtle-accent" data-cara inert>
+                      <div class="card-body"><strong>¡Reverso! 🎉</strong><p class="fg-2">El texto se lee bien porque el reverso empezó girado en Y.</p><button class="btn-outline theme-secondary btn-sm mt-auto" data-voltear>Volver</button></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col">
+                <p class="etiqueta-valor">Vertical (rotateX)</p>
+                <div class="volteo volteo-vertical">
+                  <div class="volteo-interior">
+                    <div class="volteo-cara card" data-cara>
+                      <div class="card-body"><strong>↕ Vertical</strong><p class="fg-2">Gira como una persiana o un calendario de mesa.</p><button class="btn-outline theme-secondary btn-sm mt-auto" data-voltear>Ver reverso</button></div>
+                    </div>
+                    <div class="volteo-cara volteo-detras card bg-subtle-success" data-cara inert>
+                      <div class="card-body"><strong>¡Reverso! 🎉</strong><p class="fg-2">Aquí el reverso empezó girado en X.</p><button class="btn-outline theme-secondary btn-sm mt-auto" data-voltear>Volver</button></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col">
+                <p class="etiqueta-valor">❌ Ejes mezclados</p>
+                <div class="volteo volteo-mal">
+                  <div class="volteo-interior">
+                    <div class="volteo-cara card" data-cara>
+                      <div class="card-body"><strong>Error típico</strong><p class="fg-2">Volteo en X con el reverso preparado en Y.</p><button class="btn-outline theme-secondary btn-sm mt-auto" data-voltear>Ver reverso</button></div>
+                    </div>
+                    <div class="volteo-cara volteo-detras card bg-subtle-danger" data-cara inert>
+                      <div class="card-body"><strong>¡Boca abajo! 🙃</strong><p class="fg-2">Girar 180° en Y y luego 180° en X equivale a girar 180° en Z.</p><button class="btn-outline theme-secondary btn-sm mt-auto" data-voltear>Volver</button></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="codigo-js-titulo">JAVASCRIPT (vale para todas las tarjetas que se voltean de la página)</p>
+          <pre class="bloque"><code data-js="volteo"></code></pre>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 <strong>La regla de oro del volteo:</strong> el reverso tiene que empezar girado <strong>en el mismo eje</strong> en el que vas a voltear. Si volteas en X y el reverso estaba girado en Y, los dos giros de 180° se combinan y el texto aparece <strong>boca abajo</strong> (tercera tarjeta).</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Tarjetas reales con reverso: perfil y producto</h3>
+          <p>El mismo CSS (<code>.volteo</code>) y el mismo JS, ahora con contenido de verdad. El reverso es ideal para <strong>información secundaria</strong>: estadísticas, especificaciones, contacto. ¡Nunca escondas ahí lo único importante!</p>
+          <div class="demo resultado" data-css="volteo" data-abierto>
+            <div class="row row-cols-1 md:row-cols-2 g-6">
+              <div class="col">
+                <div class="volteo">
+                  <div class="volteo-interior">
+                    <div class="volteo-cara card text-center" data-cara>
+                      <div class="card-body align-items-center">
+                        <img src="https://picsum.photos/seed/retrato/200/200" alt="Foto de Lucía Martín" class="rounded-circle" width="96" height="96">
+                        <strong class="fs-lg mt-3">Lucía Martín</strong>
+                        <p class="fg-2">Diseñadora de producto · Valencia</p>
+                        <button class="btn-solid theme-inverse btn-sm mt-auto" data-voltear>Ver su trabajo</button>
+                      </div>
+                    </div>
+                    <div class="volteo-cara volteo-detras card bg-subtle-primary" data-cara inert>
+                      <div class="card-body">
+                        <strong class="fs-lg">Lucía en números</strong>
+                        <ul class="list-unstyled vstack gap-2 my-4">
+                          <li>🎨 <strong>48</strong> proyectos</li>
+                          <li>⭐ <strong>4,9</strong> de valoración</li>
+                          <li>🕐 Responde en <strong>2 h</strong></li>
+                        </ul>
+                        <div class="d-flex gap-2 mt-auto">
+                          <a href="#volteo" class="btn-solid theme-inverse btn-sm">Contactar</a>
+                          <button class="btn-outline theme-secondary btn-sm" data-voltear>Volver</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="volteo volteo-vertical">
+                  <div class="volteo-interior">
+                    <div class="volteo-cara card" data-cara>
+                      <img src="https://picsum.photos/seed/auriculares/800/600" class="card-img-top" alt="Auriculares inalámbricos">
+                      <div class="card-body">
+                        <strong class="fs-lg">Auriculares Brisa</strong>
+                        <p class="fs-2xl fw-bold mb-2">89 €</p>
+                        <button class="btn-outline theme-secondary btn-sm mt-auto" data-voltear>Ver características</button>
+                      </div>
+                    </div>
+                    <div class="volteo-cara volteo-detras card" data-cara inert>
+                      <div class="card-body">
+                        <strong class="fs-lg">Características</strong>
+                        <table class="table my-4">
+                          <tbody>
+                            <tr><td>Batería</td><td>30 h</td></tr>
+                            <tr><td>Peso</td><td>180 g</td></tr>
+                            <tr><td>Cancelación de ruido</td><td>Sí</td></tr>
+                          </tbody>
+                        </table>
+                        <div class="d-flex flex-wrap gap-2 mt-auto">
+                          <button class="btn-solid theme-inverse btn-sm">Añadir al carrito</button>
+                          <button class="btn-outline theme-secondary btn-sm" data-voltear>Volver</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Un libro que se abre 📖</h3>
+          <p>Cada hoja es una tarjeta de dos caras cuya <strong>bisagra</strong> (<code>transform-origin: left</code>) está en el lomo. Pasar página = <code>rotateY(-180deg)</code>: la hoja viene hacia ti y aterriza a la izquierda. El detalle fino es el <strong>grosor</strong>: cada hoja lleva <code>translateZ(--orden × 1px)</code>. Al girar 180°, ese píxel pasa a estar detrás, así que la última hoja pasada queda <strong>encima</strong> del montón de la izquierda, como en un libro real. Sin ese píxel, dos hojas en el mismo plano “se pelean” y parpadean (en 3D se llama <em>z-fighting</em>).</p>
+          <div class="demo resultado" data-css="libro" data-abierto>
+            <div class="libro" id="libro">
+              <div class="libro-hoja" style="--orden: 2">
+                <div class="libro-cara libro-tapa-diseno">
+                  <span class="fs-3xl">🐉</span>
+                  <strong class="fs-lg">El dragón de CSS</strong>
+                  <span class="fs-xs">Cuentos en 3D</span>
+                </div>
+                <div class="libro-cara libro-dorso libro-papel">
+                  <p><em>Ex libris</em></p>
+                  <p class="mb-0">Para quien se atreve con <code>preserve-3d</code>.</p>
+                </div>
+              </div>
+              <div class="libro-hoja" style="--orden: 1">
+                <div class="libro-cara libro-papel">
+                  <strong>Capítulo 1</strong>
+                  <p class="mb-0">Había una vez un <code>div</code> que soñaba con tener profundidad…</p>
+                </div>
+                <div class="libro-cara libro-dorso libro-papel">
+                  <p class="mb-0">…hasta que un día su padre le regaló <code>transform-style: preserve-3d</code>.</p>
+                </div>
+              </div>
+              <div class="libro-fija libro-papel">
+                <p class="mb-0">Y vivió en 3D para siempre. <strong>Fin.</strong> 🌟</p>
+              </div>
+            </div>
+            <div class="d-flex justify-content-center gap-3 mt-6">
+              <button type="button" class="btn-outline theme-secondary" data-libro="atras">← Atrás</button>
+              <button type="button" class="btn-solid theme-inverse" data-libro="adelante">Pasar página →</button>
+            </div>
+          </div>
+          <p class="codigo-js-titulo">JAVASCRIPT</p>
+          <pre class="bloque"><code data-js="libro"></code></pre>
+          <p class="fs-sm fg-3">Los colores de las páginas y de la tapa (<code>.libro-papel</code>, <code>.libro-tapa-diseno</code>) son solo decoración.</p>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="cubo">
+          <h2 class="fs-3xl fw-bold">5. Un cubo 3D de verdad (y una caja de producto) 🎲</h2>
+          <p>Un cubo son <strong>seis láminas cuadradas</strong> apiladas en el centro. Cada una hace dos cosas, en este orden: <strong>se orienta</strong> (gira hacia su lado) y <strong>sale hacia fuera medio lado</strong> (<code>translateZ(lado / 2)</code>). Es exactamente el “gira y luego camina” del punto 1:</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="eje-svg w-100" viewBox="0 0 680 200" role="img" aria-label="Las seis caras del cubo: delante sin giro, derecha rotateY 90, detrás rotateY 180, izquierda rotateY menos 90, arriba rotateX 90 y abajo rotateX menos 90; todas con translateZ de medio lado">
+              <rect x="250" y="20" width="90" height="50" rx="6" fill="oklch(58% 0.17 300)"/><text x="295" y="42" text-anchor="middle" fill="#fff">⚄ arriba</text><text x="295" y="60" text-anchor="middle" fill="#fff" class="peque">rotateX(90deg)</text>
+              <rect x="60" y="75" width="90" height="50" rx="6" fill="oklch(58% 0.17 240)"/><text x="105" y="97" text-anchor="middle" fill="#fff">⚃ izquierda</text><text x="105" y="115" text-anchor="middle" fill="#fff" class="peque">rotateY(-90deg)</text>
+              <rect x="155" y="75" width="90" height="50" rx="6" fill="oklch(58% 0.17 60)"/><text x="200" y="97" text-anchor="middle" fill="#fff">⚀ delante</text><text x="200" y="115" text-anchor="middle" fill="#fff" class="peque">rotateY(0)</text>
+              <rect x="250" y="75" width="90" height="50" rx="6" fill="oklch(58% 0.17 120)"/><text x="295" y="97" text-anchor="middle" fill="#fff">⚁ derecha</text><text x="295" y="115" text-anchor="middle" fill="#fff" class="peque">rotateY(90deg)</text>
+              <rect x="345" y="75" width="90" height="50" rx="6" fill="oklch(58% 0.17 180)"/><text x="390" y="97" text-anchor="middle" fill="#fff">⚂ detrás</text><text x="390" y="115" text-anchor="middle" fill="#fff" class="peque">rotateY(180deg)</text>
+              <rect x="250" y="130" width="90" height="50" rx="6" fill="oklch(58% 0.17 0)"/><text x="295" y="152" text-anchor="middle" fill="#fff">⚅ abajo</text><text x="295" y="170" text-anchor="middle" fill="#fff" class="peque">rotateX(-90deg)</text>
+              <text x="470" y="90" fill="currentColor">+ translateZ(lado / 2)</text>
+              <text x="470" y="110" fill="currentColor" class="peque">en TODAS: “sal medio lado</text>
+              <text x="470" y="126" fill="currentColor" class="peque">hacia donde miras”</text>
+            </svg>
+          </div>
+          <p>Para girar el cubo entero cambiamos dos variables (<code>--cx</code>, <code>--cy</code>) desde JS. Tres formas de controlarlo: <strong>botones</strong>, <strong>flechas del teclado</strong> (haz clic o tabula hasta el cubo) y <strong>arrastrar</strong> con ratón o dedo. Al soltar, se “imanta” al giro de 90° más cercano.</p>
+          <div class="demo resultado" data-css="cubo" data-abierto>
+            <div class="escenario">
+              <div class="cubo-escena" id="cuboEscena" tabindex="0" role="group" aria-label="Cubo 3D. Usa las flechas del teclado para girarlo.">
+                <div class="cubo">
+                  <div class="cubo-cara dado cara-delante" style="--i: 1">⚀</div>
+                  <div class="cubo-cara dado cara-derecha" style="--i: 2">⚁</div>
+                  <div class="cubo-cara dado cara-detras" style="--i: 3">⚂</div>
+                  <div class="cubo-cara dado cara-izquierda" style="--i: 4">⚃</div>
+                  <div class="cubo-cara dado cara-arriba" style="--i: 5">⚄</div>
+                  <div class="cubo-cara dado cara-abajo" style="--i: 6">⚅</div>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap justify-content-center gap-2 mt-6">
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-girar="izquierda" aria-label="Girar a la izquierda">←</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-girar="arriba" aria-label="Girar hacia arriba">↑</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-girar="abajo" aria-label="Girar hacia abajo">↓</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-girar="derecha" aria-label="Girar a la derecha">→</button>
+            </div>
+            <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+              <button type="button" class="btn-subtle theme-secondary btn-sm" data-ver-cara="0">⚀ Delante</button>
+              <button type="button" class="btn-subtle theme-secondary btn-sm" data-ver-cara="1">⚁ Derecha</button>
+              <button type="button" class="btn-subtle theme-secondary btn-sm" data-ver-cara="2">⚂ Detrás</button>
+              <button type="button" class="btn-subtle theme-secondary btn-sm" data-ver-cara="3">⚃ Izquierda</button>
+              <button type="button" class="btn-subtle theme-secondary btn-sm" data-ver-cara="4">⚄ Arriba</button>
+              <button type="button" class="btn-subtle theme-secondary btn-sm" data-ver-cara="5">⚅ Abajo</button>
+            </div>
+            <p id="cuboAviso" class="text-center fg-2 mt-3 mb-0" aria-live="polite"></p>
+          </div>
+          <p class="codigo-js-titulo">JAVASCRIPT</p>
+          <pre class="bloque"><code data-js="cubo"></code></pre>
+          <div class="nota mt-5">
+            <p>🧮 <strong>¿Qué cara está delante?</strong> El JS lo calcula girando la “flecha hacia fuera” de cada cara con los mismos ángulos que el cubo y quedándose con la que más apunta hacia ti (la Z más grande). Así el aviso para lectores de pantalla siempre dice la verdad, aunque lo hayas arrastrado a mano.</p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Límite del CSS:</strong> si giras mucho en X y luego arrastras en horizontal, el cubo gira “raro” (alrededor de su eje Y, que ya está tumbado). Es el famoso <em>gimbal lock</em>. Para rotaciones totalmente libres (un visor de producto 360°, un globo terráqueo) se usan <strong>cuaterniones</strong>, y ahí ya compensa Three.js.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">El prisma: una caja de producto</h3>
+          <p>Un cubo tiene todas las caras iguales; una caja de té, no. El truco es el mismo, pero cada pareja de caras usa <strong>sus medidas</strong> y sale a <strong>su distancia</strong>: delante/detrás salen medio <em>fondo</em>, los laterales medio <em>ancho</em> y la tapa/base medio <em>alto</em>. Los laterales y la tapa, además, se centran (<code>left</code>/<code>top</code> calculados) porque son más estrechos que la cara delantera.</p>
+          <div class="demo resultado" data-css="prisma" data-abierto>
+            <div class="prisma-escena escenario">
+              <div class="prisma" id="prisma">
+                <div class="p-delante caja-te"><span class="fs-xs">TÉ VERDE</span><strong class="fs-2xl">Matcha</strong><span class="fs-xs">Ceremonial · 20 sobres</span></div>
+                <div class="p-detras caja-te"><span class="fs-xs">Ingredientes: 100 % té matcha de Uji (Japón).</span></div>
+                <div class="p-derecha caja-te-lado">MATCHA</div>
+                <div class="p-izquierda caja-te-lado">🍵</div>
+                <div class="p-arriba caja-te-tapa"></div>
+                <div class="p-abajo caja-te-tapa"></div>
+              </div>
+            </div>
+            <div class="text-center mt-4">
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-pausar="prisma" aria-pressed="false">⏸ Pausar giro</button>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>♿ Gira sola, así que lleva <strong>botón de pausa</strong> (las pautas WCAG piden poder parar cualquier movimiento automático que dure más de 5 segundos), se para al pasar el ratón y, con “reducir movimiento”, se queda quieta mostrando su mejor ángulo. Los colores de la caja (<code>.caja-te…</code>) son decoración. El JS del botón de pausa lo tienes en la receta 2 (punto 13).</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="anillo">
+          <h2 class="fs-3xl fw-bold">6. Carrusel 3D en anillo (y cover flow) 🎠</h2>
+          <p>Un carrusel en anillo es un cubo con más caras: <strong>n fotos repartidas en un círculo</strong>. Cada foto gira <code>i × (360° / n)</code> y luego sale hacia fuera un <strong>radio</strong>. ¿Cuánto radio? El justo para que las fotos queden pegadas por los bordes:</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="eje-svg w-100" viewBox="0 0 680 250" role="img" aria-label="Vista desde arriba del anillo: un octógono de fotos; el radio es la mitad del ancho de una foto dividida entre la tangente de 180 grados entre n">
+              <g transform="translate(170 125)">
+                <polygon points="0,-100 70.7,-70.7 100,0 70.7,70.7 0,100 -70.7,70.7 -100,0 -70.7,-70.7" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="5 5"/>
+                <line x1="-41" y1="98" x2="41" y2="98" stroke="oklch(60% 0.2 255)" stroke-width="8" stroke-linecap="round"/>
+                <line x1="0" y1="0" x2="0" y2="98" stroke="oklch(62% 0.22 25)" stroke-width="2"/>
+                <line x1="0" y1="0" x2="41" y2="98" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5"/>
+                <path d="M0 30 A30 30 0 0 0 11.5 27.7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <text x="8" y="52" fill="currentColor" class="peque">180°/n</text>
+                <text x="-48" y="60" fill="oklch(62% 0.22 25)">radio</text>
+                <text x="-30" y="122" fill="oklch(60% 0.2 255)" class="peque">ancho / 2</text>
+                <circle r="4" fill="currentColor"/>
+                <text x="-70" y="-108" fill="currentColor" class="peque">vista desde arriba (n = 8)</text>
+                <text x="55" y="122" fill="currentColor" class="peque">👁️ tú</text>
+              </g>
+              <text x="340" y="95" fill="currentColor">tan(180° / n) = (ancho / 2) / radio</text>
+              <text x="340" y="125" fill="oklch(62% 0.22 25)">radio = (ancho / 2) / tan(180° / n)</text>
+              <text x="340" y="160" fill="currentColor" class="peque">n = 8 fotos de 10rem → radio ≈ 12,1rem (+ un hueco)</text>
+              <text x="340" y="180" fill="currentColor" class="peque">CSS ya sabe calcular tan(): no hace falta JS</text>
+            </svg>
+          </div>
+          <p>Para girar el carrusel solo cambiamos <code>--giro</code> del anillo: para traer la foto <em>k</em> delante, <code>--giro = -k × ángulo</code>. Y el índice nunca se reinicia a 0: de la foto 8 pasamos a la “9” (que es la 1), así el anillo sigue girando en la misma dirección en vez de dar una vuelta entera hacia atrás.</p>
+          <div class="demo resultado" data-css="anillo" data-abierto>
+            <div data-anillo role="region" aria-roledescription="carrusel" aria-label="Galería en anillo. Usa las flechas izquierda y derecha." tabindex="0">
+              <div class="anillo-escena escenario">
+                <div class="anillo">
+                  <div class="anillo-item" style="--i: 0"><img src="https://picsum.photos/seed/bosque/800/600" alt="Bosque"></div>
+                  <div class="anillo-item" style="--i: 1"><img src="https://picsum.photos/seed/playa/800/600" alt="Playa"></div>
+                  <div class="anillo-item" style="--i: 2"><img src="https://picsum.photos/seed/ciudad/800/600" alt="Ciudad"></div>
+                  <div class="anillo-item" style="--i: 3"><img src="https://picsum.photos/seed/lago/800/600" alt="Lago"></div>
+                  <div class="anillo-item" style="--i: 4"><img src="https://picsum.photos/seed/desierto/800/600" alt="Desierto"></div>
+                  <div class="anillo-item" style="--i: 5"><img src="https://picsum.photos/seed/nieve/800/600" alt="Nieve"></div>
+                  <div class="anillo-item" style="--i: 6"><img src="https://picsum.photos/seed/selva/800/600" alt="Selva"></div>
+                  <div class="anillo-item" style="--i: 7"><img src="https://picsum.photos/seed/faro/800/600" alt="Faro"></div>
+                </div>
+              </div>
+              <div class="d-flex justify-content-center align-items-center gap-4 mt-4">
+                <button type="button" class="btn-outline theme-secondary" data-anterior aria-label="Foto anterior">←</button>
+                <p class="mb-0 fg-2 text-center" data-aviso aria-live="polite"></p>
+                <button type="button" class="btn-outline theme-secondary" data-siguiente aria-label="Foto siguiente">→</button>
+              </div>
+            </div>
+          </div>
+          <p class="codigo-js-titulo">JAVASCRIPT (sirve para todos los [data-anillo] de la página)</p>
+          <pre class="bloque"><code data-js="anillo"></code></pre>
+          <div class="nota theme-info mt-5">
+            <p>📷 Las fotos vienen de <code>picsum.photos</code>, que da imágenes <strong>aleatorias</strong> según la palabra: los <code>alt</code> describen lo que pondrías con fotos reales. Si cambias el número de fotos, cambia también <code>--n</code> (o calcúlalo en JS con <code>anillo.children.length</code>).</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Cover flow</h3>
+          <p>El clásico de los reproductores de música: la portada activa, de frente; las demás, giradas mirando hacia el centro y empujadas hacia atrás. Aquí cada portada lleva <strong>su propia</strong> <code>perspective()</code> (todas parten del mismo centro, así que la cámara coincide) y usamos <code>z-index</code> para decidir quién tapa a quién. ¿Por qué no <code>preserve-3d</code>? Porque las portadas giradas se <strong>atravesarían</strong> unas a otras; con <code>z-index</code> se apilan como naipes.</p>
+          <div class="demo resultado" data-css="coverflow" data-abierto>
+            <div id="coverflow" role="region" aria-roledescription="carrusel" aria-label="Cover flow. Usa las flechas izquierda y derecha." tabindex="0">
+              <div class="coverflow escenario">
+                <div class="cf-item"><img src="https://picsum.photos/seed/disco1/400/400" alt="Portada 1"></div>
+                <div class="cf-item"><img src="https://picsum.photos/seed/disco2/400/400" alt="Portada 2"></div>
+                <div class="cf-item"><img src="https://picsum.photos/seed/disco3/400/400" alt="Portada 3"></div>
+                <div class="cf-item"><img src="https://picsum.photos/seed/disco4/400/400" alt="Portada 4"></div>
+                <div class="cf-item"><img src="https://picsum.photos/seed/disco5/400/400" alt="Portada 5"></div>
+                <div class="cf-item"><img src="https://picsum.photos/seed/disco6/400/400" alt="Portada 6"></div>
+                <div class="cf-item"><img src="https://picsum.photos/seed/disco7/400/400" alt="Portada 7"></div>
+              </div>
+              <div class="d-flex justify-content-center align-items-center gap-4 mt-4">
+                <button type="button" class="btn-outline theme-secondary" data-anterior aria-label="Portada anterior">←</button>
+                <p class="mb-0 fg-2" data-aviso aria-live="polite"></p>
+                <button type="button" class="btn-outline theme-secondary" data-siguiente aria-label="Portada siguiente">→</button>
+              </div>
+            </div>
+          </div>
+          <p class="codigo-js-titulo">JAVASCRIPT</p>
+          <pre class="bloque"><code data-js="coverflow"></code></pre>
+          <div class="nota mt-5">
+            <p>🤔 <strong>¿Y el carrusel de Bootstrap?</strong> El <code>carousel</code> de Bootstrap 6 (Lección 16) usa <em>scroll-snap</em> nativo: es plano, ligero, accesible y funciona con el dedo sin JS propio. Úsalo para el 95 % de los casos. El anillo y el cover flow son para cuando el 3D <strong>es</strong> el mensaje (una galería de portfolio, un selector de productos “wow”).</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="paralaje">
+          <h2 class="fs-3xl fw-bold">7. Paralaje: con el ratón y con el scroll 🏞️</h2>
+          <p>El paralaje engaña al cerebro con una regla muy simple: <strong>lo que está cerca se mueve más que lo que está lejos</strong>. Si separas una escena en capas y mueves cada una a una velocidad distinta, la pantalla plana parece tener fondo.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">Paralaje con el ratón en un hero</h3>
+          <p>Cada capa lleva una profundidad <code>--d</code>. JS solo calcula dónde está el ratón (de -1 a 1) y lo guarda en <code>--px</code> y <code>--py</code>. Cada capa se desplaza <code>posición × profundidad</code> píxeles: el fondo (d = 10) casi no se mueve; el cohete (d = 60), mucho.</p>
+          <p>Esta vez añadimos <strong>inercia</strong>: en lugar de saltar a la posición del ratón, en cada fotograma recorremos solo el 8 % de lo que falta. El movimiento queda “mantecoso”, como si las capas flotaran en agua. Y cuando ya no queda distancia, el bucle de <code>requestAnimationFrame</code> <strong>se detiene</strong> solo (no gasta batería con la escena quieta).</p>
+          <div class="demo resultado" data-css="paralaje-raton" data-abierto>
+            <section class="paralaje-hero hero-espacio fg-body d-flex align-items-center justify-content-center text-center py-12 rounded-7" data-paralaje data-bs-theme="dark">
+              <div class="paralaje-capa forma forma-1" style="--d: 10; top: 10%; left: 6%"></div>
+              <div class="paralaje-capa forma forma-2" style="--d: 22; bottom: 8%; right: 8%"></div>
+              <span class="paralaje-capa fs-4xl" style="--d: 40; top: 14%; right: 16%" aria-hidden="true">🪐</span>
+              <span class="paralaje-capa fs-xl" style="--d: 15; top: 62%; left: 40%" aria-hidden="true">✨</span>
+              <span class="paralaje-capa fs-3xl" style="--d: 60; bottom: 14%; left: 12%" aria-hidden="true">🚀</span>
+              <div class="position-relative px-4">
+                <h3 class="fs-4xl fw-bold lh-1 mb-4">Viaja más lejos</h3>
+                <p class="fg-2 mb-6">Mueve el ratón por esta zona: cada capa va a su velocidad.</p>
+                <a href="#paralaje" class="btn-solid theme-inverse">Reservar plaza</a>
+              </div>
+            </section>
+          </div>
+          <p class="codigo-js-titulo">JAVASCRIPT (sirve para todos los [data-paralaje] de la página)</p>
+          <pre class="bloque"><code data-js="paralaje"></code></pre>
+          <div class="nota mt-5">
+            <p>💡 Usamos la propiedad suelta <code>translate</code> (no <code>transform</code>) a propósito: así la capa puede tener <strong>además</strong> un <code>transform</code> o una animación de scroll sin que se pisen. Lo aprovechamos en la receta de las montañas. Las decoraciones (<code>.hero-espacio</code>, <code>.forma</code>) son solo colores.</p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>El texto, quieto.</strong> Mueve el decorado, nunca el titular ni los botones: el texto que se mueve cuesta de leer y un botón que “huye” del ratón es desesperante. Y las capas decorativas llevan <code>aria-hidden="true"</code> y <code>pointer-events: none</code>.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Paralaje con el scroll, sin JavaScript: <code>animation-timeline</code></h3>
+          <p>Hasta hace poco, para animar algo “según el scroll” había que escuchar el evento <code>scroll</code> en JS (y sufrir tirones). Ahora CSS tiene <strong>animaciones ligadas al scroll</strong>: en vez de un reloj en segundos, la animación avanza con la <strong>posición de scroll</strong>.</p>
+          <ul>
+            <li><code>animation-timeline: view()</code>: el progreso es <strong>cuánto se ve el propio elemento</strong> en su zona de scroll (0 % cuando asoma por abajo, 100 % cuando sale por arriba).</li>
+            <li><code>animation-range: entry 0% entry 100%</code>: solo durante la <strong>entrada</strong> (mientras va apareciendo). Otros tramos: <code>exit</code> (saliendo), <code>contain</code> (completamente visible) y <code>cover</code> (todo el recorrido).</li>
+            <li><code>view-timeline-name: --marco</code>: le pones nombre al progreso de un elemento para que lo use <strong>otro</strong> (sus descendientes). Así la foto se mueve según su <strong>marco</strong>, no según ella misma (que como se mueve, haría un lío).</li>
+          </ul>
+          <div class="demo resultado" data-css="paralaje-scroll" data-abierto>
+            <p class="sin-soporte-scroll nota theme-info">ℹ️ Tu navegador aún no entiende <code>animation-timeline</code>: verás el contenido quieto y completo. ¡Eso es una buena mejora progresiva!</p>
+            <div class="caja-scroll" tabindex="0" role="region" aria-label="Zona con scroll propio">
+              <p class="fg-2 text-center">⬇️ Haz scroll dentro de esta caja ⬇️</p>
+              <div class="vstack gap-6">
+                <div class="card se-levanta"><div class="card-body"><strong>1. Las tarjetas “se levantan”</strong><p class="fg-2 mb-0">Empiezan tumbadas hacia atrás (rotateX 70°) y se ponen de pie al entrar.</p></div></div>
+                <div class="card se-levanta"><div class="card-body"><strong>2. Solo con CSS</strong><p class="fg-2 mb-0">Ni una línea de JS: el scroll es el reloj de la animación.</p></div></div>
+                <div class="marco-paralaje"><img src="https://picsum.photos/seed/acantilado/1200/800" alt="Acantilado junto al mar"></div>
+                <div class="card se-levanta"><div class="card-body"><strong>3. La foto de arriba</strong><p class="fg-2 mb-0">Se desliza más despacio que su marco: parece que está más lejos.</p></div></div>
+                <div class="card se-levanta"><div class="card-body"><strong>4. Con freno</strong><p class="fg-2 mb-0">Todo está dentro de <code>@supports</code> y de <code>prefers-reduced-motion: no-preference</code>.</p></div></div>
+              </div>
+              <div style="height: 8rem"></div>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>🌍 <strong>Soporte:</strong> Chrome y Edge lo tienen desde 2023 y Safari desde 2025; en Firefox, comprueba <a href="https://caniuse.com/css-scroll-driven-animations">caniuse</a>. Por eso va todo dentro de <code>@supports (animation-timeline: view())</code>: quien no lo tenga ve el contenido normal. <strong>Fallback con JS</strong> (si de verdad lo necesitas): un <code>IntersectionObserver</code> que añada una clase cuando el elemento entre en pantalla y una <code>transition</code> hacia su estado final.</p>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🐞 <strong>Errores típicos:</strong> (1) Poner la animación con <code>opacity: 0</code> <strong>fuera</strong> del <code>@supports</code>: en los navegadores sin soporte el contenido se queda invisible para siempre. (2) Olvidar <code>linear</code>: con <code>ease</code> el progreso del scroll y el de la animación no coinciden. (3) Escribir <code>animation-timeline</code> <strong>antes</strong> del atajo <code>animation</code>: el atajo lo resetea. Siempre después.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="botones">
+          <h2 class="fs-3xl fw-bold">8. Botones y textos 3D, y una escena isométrica 🏙️</h2>
+
+          <h3 class="fs-xl fw-bold mt-6">Texto con profundidad: <code>text-shadow</code> apilado</h3>
+          <p>El texto no se puede “extruir” de verdad en CSS, pero podemos fingirlo: varias sombras <strong>sin desenfoque</strong>, desplazadas 1px cada una, forman un bloque macizo, como letras de corpóreo. La última sombra, difuminada, lo despega del fondo.</p>
+          <div class="demo resultado" data-css="texto-3d" data-abierto>
+            <div class="escenario text-center">
+              <p class="texto-3d fs-6xl lh-1 mb-6">¡HOLA 3D!</p>
+              <p class="texto-relieve fs-4xl fw-bold lh-1 mb-0">Grabado en relieve</p>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Úsalo para <strong>titulares cortos</strong>, nunca para párrafos (cuesta leer), y comprueba el contraste del color de la letra con el fondo. Y no animes <code>text-shadow</code>: cada cambio obliga a repintar el texto (punto 10).</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Botón que se hunde</h3>
+          <p>El <code>&lt;button&gt;</code> es el <strong>canto</strong> (oscuro) y un <code>&lt;span&gt;</code> de dentro es la <strong>cara</strong>, levantada 6px. Al pasar el ratón sube un poco más; al pulsar (<code>:active</code>) baja casi hasta el fondo, rapidísimo. Así no animamos ninguna sombra: solo un <code>transform</code>. Los colores salen del tema de Bootstrap (<code>--bs-theme-bg</code> y <code>--bs-theme-contrast</code>), así que funciona con cualquier <code>theme-*</code>.</p>
+          <div class="demo resultado" data-css="boton-3d" data-abierto>
+            <div class="d-flex flex-wrap gap-6 justify-content-center escenario">
+              <button type="button" class="btn-3d theme-inverse"><span class="btn-3d-cara">Comprar ahora</span></button>
+              <button type="button" class="btn-3d theme-accent" style="--bs-accent-bg: var(--bs-indigo-700)"><span class="btn-3d-cara">¡Púlsame!</span></button>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>♿ Este movimiento es pequeño y lo provoca la persona, así que <strong>no hace falta quitarlo</strong> con “reducir movimiento” (no marea; además, da respuesta al clic). Lo que sí añadimos es un <code>:focus-visible</code> claro, porque el botón no usa los estilos de <code>btn-solid</code>. En el segundo botón oscurecemos el color del tema (<code>--bs-indigo-700</code>) para que el texto blanco tenga buen contraste.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Escena isométrica</h3>
+          <p>La vista <strong>isométrica</strong> es la de los juegos de construir ciudades: todo en 3D pero <strong>sin perspectiva</strong> (lo lejano no se encoge). Por eso aquí <strong>no hay <code>perspective</code></strong>: tumbamos un suelo con <code>rotateX(55deg)</code>, lo giramos 45° con <code>rotateZ</code> y levantamos edificios. Cada edificio son tres láminas: el <strong>techo</strong> (subido <code>--h</code>), la pared <strong>delantera</strong> y la <strong>lateral</strong>, que nacen en un borde y se levantan 90° con <code>transform-origin</code> (¡la bisagra del punto 1!). Solo dibujamos las dos paredes que se ven. Pasa el ratón por los edificios.</p>
+          <div class="demo resultado" data-css="isometrica" data-abierto>
+            <div class="escenario d-grid place-items-center" style="min-height: 20rem">
+              <div class="iso-plano">
+                <div class="iso-bloque edificio" style="--h: 3rem; --tono: 260"><div class="iso-techo"></div><div class="iso-frente"></div><div class="iso-lado"></div></div>
+                <div class="iso-bloque"></div>
+                <div class="iso-bloque"></div>
+                <div class="iso-bloque edificio" style="--h: 1.5rem; --tono: 30"><div class="iso-techo"></div><div class="iso-frente"></div><div class="iso-lado"></div></div>
+                <div class="iso-bloque"></div>
+                <div class="iso-bloque edificio" style="--h: 5rem; --tono: 200"><div class="iso-techo"></div><div class="iso-frente"></div><div class="iso-lado"></div></div>
+                <div class="iso-bloque"></div>
+                <div class="iso-bloque"></div>
+                <div class="iso-bloque edificio" style="--h: 2rem; --tono: 140"><div class="iso-techo"></div><div class="iso-frente"></div><div class="iso-lado"></div></div>
+                <div class="iso-bloque"></div>
+                <div class="iso-bloque edificio" style="--h: 4rem; --tono: 330"><div class="iso-techo"></div><div class="iso-frente"></div><div class="iso-lado"></div></div>
+                <div class="iso-bloque"></div>
+                <div class="iso-bloque"></div>
+                <div class="iso-bloque"></div>
+                <div class="iso-bloque"></div>
+                <div class="iso-bloque edificio" style="--h: 2.5rem; --tono: 80"><div class="iso-techo"></div><div class="iso-frente"></div><div class="iso-lado"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 La isometría “de libro” usa <code>rotateX(54.74deg)</code>, pero 55° o 60° quedan igual de bien. Para escenas grandes (un mapa entero) suele compensar dibujar en <strong>SVG</strong> o con imágenes; CSS brilla en piezas pequeñas e interactivas: una ilustración de cabecera, un gráfico de barras en 3D, un icono.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="giroscopio">
+          <h2 class="fs-3xl fw-bold">9. Extra: movimiento con el giroscopio del móvil 📱</h2>
+          <p>Los móviles saben cómo los inclinas. El evento <code>deviceorientation</code> te da tres ángulos: <code>beta</code> (inclinar hacia delante o atrás, de -180 a 180), <code>gamma</code> (inclinar a los lados, de -90 a 90) y <code>alpha</code> (girar como una brújula). Con <code>beta</code> y <code>gamma</code> alimentamos las mismas variables del tilt: <strong>la tarjeta reacciona al inclinar el móvil</strong>.</p>
+          <ul>
+            <li><strong>Calibrar:</strong> nadie sujeta el móvil plano. Guardamos el primer <code>beta</code> como “centro” y medimos la diferencia.</li>
+            <li><strong>Permiso en iPhone/iPad:</strong> desde iOS 13 hay que llamar a <code>DeviceOrientationEvent.requestPermission()</code> <strong>dentro de un clic</strong> (por eso hay un botón). En Android no hace falta.</li>
+            <li><strong>Solo con <code>https</code>:</strong> los sensores no funcionan en páginas sin cifrar. En local, súbelo a un servidor de pruebas (por ejemplo, GitHub Pages).</li>
+            <li><strong>Fallback:</strong> en un ordenador no llegará ningún dato; a los 1000 ms lo detectamos y avisamos. El ratón sigue funcionando porque es la misma <code>.tilt-zona</code>.</li>
+          </ul>
+          <div class="demo resultado" data-css="tilt" data-abierto>
+            <div class="tilt-zona escenario" data-max="12">
+              <div class="card tilt mx-auto" id="giroTarjeta" style="max-width: 18rem">
+                <div class="card-body text-center">
+                  <span class="fs-5xl">📱</span>
+                  <strong class="fs-lg">Inclina el móvil</strong>
+                  <p class="fg-2 mb-0">En el ordenador, usa el ratón.</p>
+                </div>
+                <div class="tilt-luz"></div>
+              </div>
+            </div>
+            <div class="text-center mt-5">
+              <button type="button" id="giroBoton" class="btn-solid theme-inverse" aria-pressed="false">📱 Activar giroscopio</button>
+              <p id="giroEstado" class="fg-2 mt-3 mb-0" aria-live="polite"></p>
+            </div>
+          </div>
+          <p class="codigo-js-titulo">JAVASCRIPT</p>
+          <pre class="bloque"><code data-js="giroscopio"></code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Úsalo como extra, nunca como única forma de ver algo:</strong> mucha gente usa el móvil tumbada en el sofá o en un autobús que se mueve. Y respeta “reducir movimiento”: con esa preferencia el botón no activa nada. Si te parece que la tarjeta se inclina “al revés”, cambia el signo de <code>rx</code> o <code>ry</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="rendimiento">
+          <h2 class="fs-3xl fw-bold">10. Rendimiento: 60 fotogramas por segundo o nada 🏎️</h2>
+          <p>Un efecto 3D que va a tirones es peor que no tener efecto. Para entender por qué unos van finos y otros no, hay que saber qué hace el navegador para pintar cada fotograma (tiene unos <strong>16 ms</strong> si la pantalla va a 60 Hz):</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="eje-svg w-100" viewBox="0 0 680 250" role="img" aria-label="Las cuatro fases de cada fotograma: estilo, layout, paint y composite. Cambiar width o top pasa por todas; cambiar color o box-shadow, por paint y composite; transform y opacity solo por composite">
+              <defs><marker id="flP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
+              <g>
+                <rect x="10" y="20" width="140" height="56" rx="10" fill="oklch(60% 0.15 260)"/><text x="80" y="45" text-anchor="middle" fill="#fff">1. Estilo</text><text x="80" y="63" text-anchor="middle" fill="#fff" class="peque">¿qué CSS aplica?</text>
+                <rect x="180" y="20" width="140" height="56" rx="10" fill="oklch(60% 0.17 25)"/><text x="250" y="45" text-anchor="middle" fill="#fff">2. Layout</text><text x="250" y="63" text-anchor="middle" fill="#fff" class="peque">tamaños y posiciones</text>
+                <rect x="350" y="20" width="140" height="56" rx="10" fill="oklch(66% 0.15 70)"/><text x="420" y="45" text-anchor="middle" fill="#fff">3. Paint</text><text x="420" y="63" text-anchor="middle" fill="#fff" class="peque">pintar píxeles</text>
+                <rect x="520" y="20" width="150" height="56" rx="10" fill="oklch(60% 0.15 150)"/><text x="595" y="45" text-anchor="middle" fill="#fff">4. Composite</text><text x="595" y="63" text-anchor="middle" fill="#fff" class="peque">juntar capas (GPU)</text>
+                <line x1="152" y1="48" x2="176" y2="48" stroke="currentColor" stroke-width="2" marker-end="url(#flP)"/>
+                <line x1="322" y1="48" x2="346" y2="48" stroke="currentColor" stroke-width="2" marker-end="url(#flP)"/>
+                <line x1="492" y1="48" x2="516" y2="48" stroke="currentColor" stroke-width="2" marker-end="url(#flP)"/>
+              </g>
+              <rect x="180" y="105" width="490" height="30" rx="8" fill="oklch(60% 0.17 25)" fill-opacity=".25"/>
+              <text x="10" y="125" fill="currentColor">width, top, margin…</text><text x="190" y="125" fill="currentColor" class="peque">❌ layout + paint + composite: lo más caro (y mueve a los vecinos)</text>
+              <rect x="350" y="150" width="320" height="30" rx="8" fill="oklch(66% 0.15 70)" fill-opacity=".3"/>
+              <text x="10" y="170" fill="currentColor">color, box-shadow, filter…</text><text x="360" y="170" fill="currentColor" class="peque">⚠️ paint + composite</text>
+              <rect x="520" y="195" width="150" height="30" rx="8" fill="oklch(60% 0.15 150)" fill-opacity=".3"/>
+              <text x="10" y="215" fill="currentColor">transform, opacity</text><text x="530" y="215" fill="currentColor" class="peque">✅ solo composite</text>
+            </svg>
+          </div>
+          <div class="row row-cols-1 md:row-cols-2 g-4 mt-2">
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>✅ Anima solo <code>transform</code> y <code>opacity</code></strong><p class="fg-2 mb-0">Todo lo de esta lección (giros, traslaciones, escalas, luces que aparecen) usa esas dos. La GPU mueve la “foto” ya pintada de la capa, sin recalcular nada. En vez de animar <code>top</code>, anima <code>translate</code>; en vez de <code>width</code>, <code>scale</code>.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>🧱 Capas de composición</strong><p class="fg-2 mb-0">Un elemento con transformación 3D o <code>will-change</code> se pinta en su <strong>propia capa</strong> (una textura en la GPU). Es lo que lo hace rápido… pero cada capa gasta memoria: 300 capas en un móvil = tirones o cierre de la pestaña.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>🎯 <code>will-change</code> con mesura</strong><p class="fg-2 mb-0">Avisa al navegador de que algo se va a animar para que prepare la capa antes. Úsalo en pocos elementos y, si puedes, solo cuando va a empezar (al entrar el ratón) y quítalo después. <strong>Nunca</strong> <code>* { will-change: transform }</code>.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>⏱️ <code>requestAnimationFrame</code></strong><p class="fg-2 mb-0">Para todo lo que sigue al ratón o al sensor: guarda el último valor en una variable y escribe en el DOM una sola vez por fotograma. Y no leas medidas (<code>getBoundingClientRect</code>) justo después de escribir estilos: obligas a recalcular el layout.</p></div></div></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">No animes sombras grandes: el truco del <code>::after</code></h3>
+          <p>Una sombra de 4rem de desenfoque es carísima de repintar en cada fotograma. El truco: pinta la sombra grande <strong>una sola vez</strong> en un pseudo-elemento invisible y anima solo su <code>opacity</code>. A la vista son idénticas; en un móvil modesto, la segunda va fina y la primera da tirones.</p>
+          <div class="demo resultado" data-css="sombra-barata" data-abierto>
+            <div class="d-flex flex-wrap gap-6 justify-content-center escenario">
+              <div class="card sombra-cara" style="width: 14rem"><div class="card-body"><strong>❌ Sombra animada</strong><span class="fg-2">Repinta en cada fotograma.</span></div></div>
+              <div class="card sombra-barata" style="width: 14rem"><div class="card-body"><strong>✅ Sombra con opacity</strong><span class="fg-2">Solo compone.</span></div></div>
+            </div>
+          </div>
+          <pre class="bloque mt-5"><code>/* will-change solo mientras hace falta */
+.tilt-zona:hover .tilt { will-change: transform; }
+
+/* ❌ Nunca así: transition de TODO (también de cosas caras) */
+.tarjeta { transition: all .3s; }
+/* ✅ Di exactamente qué se anima */
+.tarjeta { transition: transform .3s, opacity .3s; }</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">Cómo medirlo en las DevTools (Chrome / Edge)</h3>
+          <ol>
+            <li>Abre las herramientas (<kbd>F12</kbd>) → menú ⋮ → <strong>More tools → Rendering</strong>. Activa <strong>Paint flashing</strong>: lo que se repinta parpadea en verde. Mueve la tarjeta tilt: si solo usas <code>transform</code>, ¡no debería parpadear nada!</li>
+            <li>En la misma pestaña, <strong>Layer borders</strong> dibuja el borde de cada capa de composición, y <strong>Frame rendering stats</strong> muestra los FPS en directo.</li>
+            <li>Pestaña <strong>Performance</strong>: activa <strong>CPU: 4× slowdown</strong> (simula un móvil normal), pulsa grabar, mueve el efecto 5 segundos y para. Busca barras rojas en “Frames” y bloques morados (layout) o verdes (paint) largos.</li>
+            <li>Panel <strong>Layers</strong> (More tools → Layers): ves todas las capas en 3D y cuánta memoria gasta cada una.</li>
+            <li>Y lo más importante: <strong>pruébalo en un móvil de verdad</strong>, a ser posible no el último modelo.</li>
+          </ol>
+          <div class="nota theme-danger mt-5">
+            <p>🐞 <strong>Errores típicos de rendimiento:</strong> animar <code>filter: blur()</code> en elementos grandes, <code>backdrop-filter</code> encima de algo que se mueve, cientos de elementos con <code>preserve-3d</code>, imágenes enormes (4000px) en las caras de un cubo de 10rem, y escuchar <code>scroll</code> en JS para hacer paralaje cuando CSS ya lo hace solo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">11. Accesibilidad: 3D sin marear a nadie ♿</h2>
+          <p>Hay personas con <strong>trastornos vestibulares</strong> (el sistema del oído interno que controla el equilibrio) a las que el movimiento grande en pantalla les provoca <strong>mareo, náuseas o migraña</strong>, a veces durante horas. El paralaje y los giros 3D son de los peores culpables, porque el ojo ve un movimiento que el cuerpo no siente (lo mismo que leer en un coche). Por eso los sistemas operativos tienen la opción <strong>“reducir movimiento”</strong>, y CSS y JS pueden leerla.</p>
+          <div class="nota theme-warning">
+            <p><strong>🎬 El interruptor de esta lección (otra vez, por si llegas aquí directamente):</strong></p>
+            <div class="form-field">
+              <div class="switch"><input type="checkbox" id="verAnimaciones2" class="interruptor-movimiento" role="switch" switch></div>
+              <label for="verAnimaciones2">Ver animaciones aunque mi sistema pida reducir movimiento</label>
+            </div>
+            <p class="fs-sm fg-2 mt-3 estado-movimiento"></p>
+            <p class="fs-sm mb-0">Es una herramienta <strong>solo para estudiar</strong>: en tu web no lo copies así. Lo correcto es respetar siempre la preferencia y, como mucho, ofrecer un botón para <strong>pausar o quitar</strong> efectos, nunca para forzarlos.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Qué quitar y qué dejar</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Con “reducir movimiento”…</th><th>Ejemplos de esta lección</th></tr></thead>
+              <tbody>
+                <tr><td>❌ <strong>Quitar</strong>: movimiento grande, automático o ligado al ratón/scroll/sensor</td><td>Tilt, paralaje (ratón y scroll), prisma y galería que giran solos, giroscopio</td></tr>
+                <tr><td>⚡ <strong>Hacer instantáneo</strong> (sin transición, pero que funcione)</td><td>Voltear tarjetas, pasar página, girar el cubo y el anillo con botones</td></tr>
+                <tr><td>✅ <strong>Dejar</strong>: cambios pequeños provocados por la persona</td><td>El botón que se hunde, fundidos suaves de <code>opacity</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Fíjate en que <strong>reducir no es romper</strong>: el cubo sigue girando con los botones (ahora de golpe) y la galería sigue mostrando todas las fotos (quieta). El contenido nunca depende del efecto.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">El código, en CSS y en JS</h3>
+<pre class="bloque"><code>/* Opción A (preferida para lo que se mueve solo):
+   el movimiento solo EXISTE si nadie ha pedido quitarlo */
+@media (prefers-reduced-motion: no-preference) {
+  .prisma { animation: prisma-gira 14s linear infinite; }
+}
+
+/* Opción B: quitarlo cuando lo piden */
+@media (prefers-reduced-motion: reduce) {
+  .tilt, .anillo, .cubo { transition: none; }
+}</code></pre>
+<pre class="bloque"><code>// En JS: consulta la preferencia en el momento de usarla (puede cambiar)
+const reducir = matchMedia('(prefers-reduced-motion: reduce)')
+
+zona.addEventListener('pointermove', e =&gt; {
+  if (reducir.matches) return      // nada de tilt ni paralaje
+  // …
+})
+
+// Si la persona cambia la opción con la página abierta:
+reducir.addEventListener('change', () =&gt; {
+  if (reducir.matches) dejarQuieto()
+})</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">Las cinco reglas</h3>
+          <div class="row row-cols-1 md:row-cols-2 g-4">
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>1. La información no vive en el efecto</strong><p class="fg-2 mb-0">Si el precio solo está en el reverso de una tarjeta que se voltea con <code>:hover</code>, en el móvil y con teclado <strong>no existe</strong>. Botón para voltear + <code>inert</code> en la cara oculta.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>2. Todo se controla con teclado</strong><p class="fg-2 mb-0">Cubo y carruseles con flechas y botones visibles, foco visible (<code>:focus-visible</code>) y avisos con <code>aria-live</code> (“Foto 3 de 8”).</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>3. Lo automático se puede parar</strong><p class="fg-2 mb-0">Lo que se mueve solo más de 5 segundos necesita pausa (WCAG 2.2.2): botón, y además se para con <code>:hover</code> y <code>:focus-within</code>.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>4. Intensidad moderada</strong><p class="fg-2 mb-0">Giros de 8–15°, paralaje de pocos píxeles, nada que ocupe toda la pantalla moviéndose. Si te marea a ti tras 10 segundos, marea a todo el mundo.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>5. No robes el scroll</strong><p class="fg-2 mb-0"><code>touch-action: none</code> solo en zonas pequeñas que se arrastran (el cubo). Nunca en una tarjeta que ocupa toda la pantalla del móvil.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>🔧 Pruébalo de verdad</strong><p class="fg-2 mb-0">Windows: Configuración → Accesibilidad → Efectos visuales → <em>Efectos de animación</em>. macOS/iOS: Accesibilidad → <em>Reducir movimiento</em>. Android: Accesibilidad → <em>Quitar animaciones</em>. DevTools: Rendering → <em>Emulate prefers-reduced-motion</em>.</p></div></div></div>
+          </div>
+        </section>
+
+        <!-- ============ 12 LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">12. 🧪 Laboratorio “escena 3D”</h2>
+          <p>Elige un efecto, ajusta la intensidad, la perspectiva y la luz, y <strong>mueve el ratón</strong> por la escena (en el móvil, arrastra en horizontal; con teclado, tabula hasta la escena y usa las flechas). Debajo tienes el <strong>HTML, CSS y JS completos</strong> para copiar en una página vacía: funcionan solos, sin Bootstrap.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-6">
+              <div class="sm:col-6 lg:col-3 form-field">
+                <label class="form-label" for="labEfecto">Efecto</label>
+                <select class="form-control" id="labEfecto">
+                  <option value="tilt">Tarjeta tilt</option>
+                  <option value="cubo">Cubo</option>
+                  <option value="anillo">Anillo de fotos</option>
+                  <option value="paralaje">Paralaje 3D por capas</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-3 form-field">
+                <label class="form-label" for="labIntensidad">Intensidad: <strong id="labIntensidadV"></strong></label>
+                <div class="form-range"><input type="range" class="form-range-input" id="labIntensidad" min="1" max="10" value="4"></div>
+              </div>
+              <div class="sm:col-6 lg:col-3 form-field">
+                <label class="form-label" for="labPerspectiva">Perspectiva: <strong id="labPerspectivaV"></strong></label>
+                <div class="form-range"><input type="range" class="form-range-input" id="labPerspectiva" min="200" max="2000" step="50" value="800"></div>
+              </div>
+              <div class="sm:col-6 lg:col-3 d-flex align-items-end">
+                <div class="form-field"><input type="checkbox" id="labLuz" class="check" checked><label for="labLuz">💡 Luz</label></div>
+              </div>
+            </div>
+            <div id="labEscena" class="escenario p-0" tabindex="0" role="group" aria-label="Escena del laboratorio. Mueve el ratón encima o usa las flechas del teclado."></div>
+            <p class="lab-aviso fg-2 mt-3 mb-0" id="labAviso" aria-live="polite"></p>
+            <p class="codigo-js-titulo">HTML</p>
+            <pre class="bloque"><code id="labHtml"></code></pre>
+            <p class="codigo-js-titulo">CSS</p>
+            <pre class="bloque"><code id="labCss"></code></pre>
+            <p class="codigo-js-titulo">JAVASCRIPT</p>
+            <pre class="bloque mb-0"><code id="labJs"></code></pre>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>🔬 <strong>Prueba esto:</strong> en el paralaje, baja la perspectiva a 300px y sube la intensidad: las capas cercanas se “despegan” muchísimo (y empieza a marear: ¡ese es el límite!). En el anillo, apaga la luz y compara: el reflejo diagonal hace que las fotos parezcan de cristal. En el cubo, sube la intensidad al máximo: con el ratón en una esquina ves tres caras a la vez.</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">13. 🍳 Recetas listas para usar</h2>
+          <p>Cuatro piezas de web real que combinan todo lo anterior. Cada una reutiliza el CSS y el JS de los puntos de la lección (te lo indico en cada caso).</p>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Tarjeta de crédito 3D (tilt + volteo + holograma)</h3>
+          <p>Combina el <strong>tilt</strong> (punto 2) en la tarjeta exterior con el <strong>volteo</strong> (punto 4) en la de dentro. Para que el volteo siga en 3D dentro del tilt, la tarjeta exterior necesita <code>preserve-3d</code>. El brillo holográfico usa las mismas <code>--mx</code>/<code>--my</code> que el reflejo del tilt.</p>
+          <div class="demo resultado" data-css="tilt tarjeta-credito" data-abierto>
+            <div class="tilt-zona escenario" data-max="14">
+              <div class="tilt tc" id="tc">
+                <div class="tc-interior">
+                  <div class="tc-cara" data-cara>
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div class="tc-chip"></div>
+                      <strong class="fs-lg">◐ Banco 3D</strong>
+                    </div>
+                    <div class="tc-numero">•••• •••• •••• 4821</div>
+                    <div class="d-flex justify-content-between align-items-end fs-xs">
+                      <div><div class="opacity-75">TITULAR</div><strong class="fs-sm">ANA GARCÍA</strong></div>
+                      <div class="text-end"><div class="opacity-75">CADUCA</div><strong class="fs-sm">09/29</strong></div>
+                    </div>
+                  </div>
+                  <div class="tc-cara tc-dorso" data-cara inert>
+                    <div class="tc-banda"></div>
+                    <div class="tc-firma">Firma ····· CVV •••</div>
+                    <p class="fs-xs px-5 mb-0 opacity-75">Tarjeta de ejemplo para la lección: sin datos reales.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="text-center mt-5">
+              <button type="button" class="btn-outline theme-secondary" data-voltear="tc" aria-pressed="false">🔄 Ver el reverso</button>
+            </div>
+          </div>
+          <p class="fs-sm fg-3 mt-3">JS: el del tilt (punto 2) y el del volteo (punto 4), sin cambios. El botón va <strong>fuera</strong> de la tarjeta y la señala con <code>data-voltear="tc"</code>.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Portada de producto con cubo</h3>
+          <p>Un hero de producto donde el cubo enseña <strong>cuatro fotos</strong> girando despacio. Reutiliza el CSS del cubo (punto 5) y solo añade el giro automático, que se para con el ratón encima, con el botón de pausa y con “reducir movimiento” (entonces se queda en escorzo, enseñando dos caras).</p>
+          <div class="demo resultado" data-css="cubo producto-cubo" data-abierto>
+            <section class="p-6 rounded-7 bg-1 overflow-hidden">
+              <div class="row g-8 align-items-center">
+                <div class="md:col-6">
+                  <span class="badge badge-subtle theme-success mb-3">Novedad</span>
+                  <h4 class="fs-4xl fw-bold lh-1 mb-4">Cámara Nómada</h4>
+                  <p class="fg-2 mb-6">Pequeña, resistente al agua y con 4K. Míralo por los cuatro lados antes de decidirte.</p>
+                  <div class="d-flex flex-wrap gap-3">
+                    <a href="#recetas" class="btn-solid theme-inverse">Comprar · 349 €</a>
+                    <button type="button" class="btn-outline theme-secondary" data-pausar="cuboProducto" aria-pressed="false">⏸ Pausar giro</button>
+                  </div>
+                </div>
+                <div class="md:col-6 py-8">
+                  <div class="cubo-escena grande">
+                    <div class="cubo cubo-auto" id="cuboProducto">
+                      <div class="cubo-cara cara-delante"><img src="https://picsum.photos/seed/camara1/600/600" alt="Cámara, vista frontal"></div>
+                      <div class="cubo-cara cara-derecha"><img src="https://picsum.photos/seed/camara2/600/600" alt="Cámara, lateral derecho"></div>
+                      <div class="cubo-cara cara-detras"><img src="https://picsum.photos/seed/camara3/600/600" alt="Cámara, vista trasera"></div>
+                      <div class="cubo-cara cara-izquierda"><img src="https://picsum.photos/seed/camara4/600/600" alt="Cámara, lateral izquierdo"></div>
+                      <div class="cubo-cara cara-arriba dado" style="--i: 4">📷</div>
+                      <div class="cubo-cara cara-abajo dado" style="--i: 4">📷</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <p class="codigo-js-titulo">JAVASCRIPT DEL BOTÓN DE PAUSA (vale para todo [data-pausar] de la página: prisma, cubo y galería)</p>
+          <pre class="bloque"><code data-js="pausa"></code></pre>
+          <div class="nota mt-5">
+            <p>💡 Aquí la <code>section</code> sí lleva <code>overflow-hidden</code>, y no pasa nada: <strong>aplanar solo afecta al propio elemento</strong> si tiene <code>preserve-3d</code>. La sección no es parte del 3D; el que tiene <code>preserve-3d</code> es el <code>.cubo</code>, y a ese no le tocamos el <code>overflow</code>.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Hero con paralaje de montañas en capas (SVG)</h3>
+          <p>Cinco capas SVG (sol, cordillera lejana, montañas medias, colinas y árboles), cada una con su profundidad <code>--d</code>. Tiene <strong>dos paralajes a la vez</strong> que no se pisan: el del <strong>ratón</strong> usa la propiedad <code>translate</code> (JS del punto 7) y el del <strong>scroll</strong> usa <code>transform</code> en una animación ligada a la vista. Haz scroll por la página con el hero a la vista: las capas lejanas se quedan atrás.</p>
+          <div class="demo resultado" data-css="paralaje-raton montanas" data-abierto>
+            <section class="paralaje-hero montanas d-flex align-items-start justify-content-center text-center pt-12 rounded-7 fg-body" data-paralaje data-bs-theme="dark">
+              <div class="paralaje-capa" style="--d: 4"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="860" cy="150" r="55" fill="oklch(93% 0.09 85)"/></svg></div>
+              <div class="paralaje-capa" style="--d: 10"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 290 L140 190 L260 250 L420 150 L560 240 L700 170 L860 250 L1000 160 L1200 240 V400 H0Z" fill="oklch(62% 0.08 300)"/></svg></div>
+              <div class="paralaje-capa" style="--d: 18"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 320 L180 230 L340 300 L520 210 L700 310 L880 230 L1050 290 L1200 250 V400 H0Z" fill="oklch(46% 0.09 295)"/></svg></div>
+              <div class="paralaje-capa" style="--d: 28"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 350 Q220 280 440 340 T880 330 T1320 320 V400 H0Z" fill="oklch(33% 0.07 290)"/></svg></div>
+              <div class="paralaje-capa" style="--d: 40"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M40 400 L75 315 L110 400Z M120 400 L150 340 L180 400Z M960 400 L1000 300 L1040 400Z M1060 400 L1085 345 L1110 400Z M0 385 H1200 V400 H0Z" fill="oklch(20% 0.04 280)"/></svg></div>
+              <div class="position-relative px-4">
+                <h4 class="fs-4xl fw-bold lh-1 mb-4">Rutas de alta montaña</h4>
+                <p class="mb-6">Mueve el ratón por aquí… y luego haz scroll por la página.</p>
+                <a href="#recetas" class="btn-solid theme-inverse">Ver rutas</a>
+              </div>
+            </section>
+          </div>
+          <p class="fs-sm fg-3 mt-3">JS: el del paralaje con el ratón (punto 7), sin cambios. El paralaje del scroll es solo CSS.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">4. Galería en anillo que gira sola</h3>
+          <p>La versión “escaparate” del punto 6: <strong>solo CSS</strong>, con el anillo un poco inclinado (<code>rotateX(-8deg)</code>, lo vemos desde arriba) y girando 360° en 40 segundos. Aquí <strong>no</strong> ocultamos las caras traseras, para que se vea el anillo completo a través del hueco. Se para con el ratón, con el foco y con el botón.</p>
+          <div class="demo resultado" data-css="galeria-anillo" data-abierto>
+            <div class="galeria-escena escenario">
+              <div class="galeria-anillo" id="galeriaAnillo">
+                <div class="galeria-foto" style="--i: 0"><img src="https://picsum.photos/seed/obra0/300/400" alt="Obra 1 del portfolio"></div>
+                <div class="galeria-foto" style="--i: 1"><img src="https://picsum.photos/seed/obra1/300/400" alt="Obra 2 del portfolio"></div>
+                <div class="galeria-foto" style="--i: 2"><img src="https://picsum.photos/seed/obra2/300/400" alt="Obra 3 del portfolio"></div>
+                <div class="galeria-foto" style="--i: 3"><img src="https://picsum.photos/seed/obra3/300/400" alt="Obra 4 del portfolio"></div>
+                <div class="galeria-foto" style="--i: 4"><img src="https://picsum.photos/seed/obra4/300/400" alt="Obra 5 del portfolio"></div>
+                <div class="galeria-foto" style="--i: 5"><img src="https://picsum.photos/seed/obra5/300/400" alt="Obra 6 del portfolio"></div>
+                <div class="galeria-foto" style="--i: 6"><img src="https://picsum.photos/seed/obra6/300/400" alt="Obra 7 del portfolio"></div>
+                <div class="galeria-foto" style="--i: 7"><img src="https://picsum.photos/seed/obra7/300/400" alt="Obra 8 del portfolio"></div>
+                <div class="galeria-foto" style="--i: 8"><img src="https://picsum.photos/seed/obra8/300/400" alt="Obra 9 del portfolio"></div>
+                <div class="galeria-foto" style="--i: 9"><img src="https://picsum.photos/seed/obra9/300/400" alt="Obra 10 del portfolio"></div>
+              </div>
+            </div>
+            <div class="text-center mt-4">
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-pausar="galeriaAnillo" aria-pressed="false">⏸ Pausar giro</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de 3D con movimiento</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Qué</th><th>Código</th><th>Para qué / ojo con…</th></tr></thead>
+              <tbody>
+                <tr><td>Cámara compartida</td><td><code>perspective: 800px</code> (en el padre directo)</td><td>Menor = más exagerado. 600–1200px para interfaces</td></tr>
+                <tr><td>Cámara propia</td><td><code>transform: perspective(800px) rotateY(…)</code></td><td>Siempre la primera función</td></tr>
+                <tr><td>Dónde está el ojo</td><td><code>perspective-origin: 50% 50%</code></td><td>En el mismo elemento que <code>perspective</code></td></tr>
+                <tr><td>Hijos en 3D</td><td><code>transform-style: preserve-3d</code></td><td>No se hereda. Lo rompen <code>overflow</code>, <code>opacity</code> &lt; 1, <code>filter</code>, <code>clip-path</code>, <code>mask</code></td></tr>
+                <tr><td>Ocultar la espalda</td><td><code>backface-visibility: hidden</code></td><td>Volteos y anillos</td></tr>
+                <tr><td>Bisagra</td><td><code>transform-origin: left</code></td><td>Puertas, libros, paredes isométricas</td></tr>
+                <tr><td>Mover / girar en 3D</td><td><code>translateZ()</code>, <code>rotateX/Y/Z()</code>, <code>rotate3d(x, y, z, a)</code></td><td>+Z hacia ti; +Y hacia abajo. El orden importa</td></tr>
+                <tr><td>Propiedades sueltas</td><td><code>translate</code>, <code>rotate: y 30deg</code>, <code>scale</code></td><td>Se combinan con <code>transform</code> sin pisarse</td></tr>
+                <tr><td>Cara de un cubo</td><td><code>rotateY(90deg) translateZ(lado / 2)</code></td><td>Primero orientar, luego sacar</td></tr>
+                <tr><td>Radio de un anillo</td><td><code>calc(ancho / 2 / tan(180deg / n))</code></td><td>Item i: <code>rotateY(i × 360°/n) translateZ(radio)</code></td></tr>
+                <tr><td>Tilt</td><td><code>pointermove</code> → <code>--rx</code>, <code>--ry</code>, <code>--mx</code>, <code>--my</code></td><td>Medir la zona quieta; un cambio por <code>requestAnimationFrame</code></td></tr>
+                <tr><td>Táctil</td><td><code>touch-action: pan-y</code> / <code>none</code></td><td><code>none</code> solo en zonas pequeñas que se arrastran</td></tr>
+                <tr><td>Scroll sin JS</td><td><code>animation-timeline: view()</code> + <code>animation-range</code></td><td>Dentro de <code>@supports</code>; <code>linear</code>; después del atajo <code>animation</code></td></tr>
+                <tr><td>Giroscopio</td><td><code>deviceorientation</code> (<code>beta</code>, <code>gamma</code>)</td><td>iOS: <code>DeviceOrientationEvent.requestPermission()</code> en un clic; solo https</td></tr>
+                <tr><td>Rendimiento</td><td>Solo <code>transform</code> y <code>opacity</code>; <code>will-change</code> con mesura</td><td>Sombras grandes: anima la <code>opacity</code> de un <code>::after</code></td></tr>
+                <tr><td>Accesibilidad</td><td><code>@media (prefers-reduced-motion: reduce)</code>, <code>inert</code>, <code>aria-live</code></td><td>Quitar lo grande/automático; botones y teclado; pausa</td></tr>
+                <tr><td>Bootstrap aquí</td><td><code>card</code>, <code>btn-*</code>, <code>theme-*</code>, <code>row</code>/<code>md:col-*</code>, <code>form-range</code>, <code>switch</code></td><td>Variables <code>--bs-theme-bg</code> y <code>--bs-theme-contrast</code> para colorear efectos propios</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ MINI-TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test: ¿lo has pillado?</h2>
+          <div class="vstack gap-3">
+            <details class="card"><summary class="card-body fw-bold">1. Tienes tres tarjetas en fila con <code>rotateY(40deg)</code>. ¿Dónde pones la perspectiva para que parezcan parte de la misma escena, y dónde para que las tres se vean idénticas?</summary>
+              <div class="card-body pt-0">Misma escena: <code>perspective</code> como <strong>propiedad</strong> en el padre directo (una sola cámara; la de la izquierda y la de la derecha se ven distintas). Idénticas: <code>transform: perspective(…) rotateY(40deg)</code> como <strong>función</strong> en cada tarjeta (cada una con su cámara).</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">2. Has puesto <code>translateZ(60px)</code> al título de una tarjeta que se inclina, pero no se separa nada. Di dos causas posibles.</summary>
+              <div class="card-body pt-0">(1) Falta <code>transform-style: preserve-3d</code> en algún nivel intermedio (por ejemplo, en el <code>card-body</code>): no se hereda. (2) Algún elemento de la cadena tiene algo que obliga a aplanar: <code>overflow-hidden</code>, <code>opacity</code> menor que 1, <code>filter</code>, <code>clip-path</code>…</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">3. Tu tarjeta se voltea en vertical, pero el reverso sale boca abajo. ¿Qué has hecho mal?</summary>
+              <div class="card-body pt-0">El reverso estaba preparado con <code>rotateY(180deg)</code> y volteas con <code>rotateX(180deg)</code>. Los dos giros juntos equivalen a girar 180° en Z. El reverso debe empezar girado en el <strong>mismo eje</strong> del volteo: <code>rotateX(180deg)</code>.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">4. Un anillo tiene 6 fotos de 12rem de ancho. ¿Qué transform lleva la foto nº 2 (empezando en 0)?</summary>
+              <div class="card-body pt-0">Ángulo = 360° / 6 = 60°, así que gira 120°. Radio = 6rem / tan(30°) ≈ 10,4rem (más un hueco si quieres separación). <code>transform: rotateY(120deg) translateZ(10.4rem)</code>; en CSS: <code>translateZ(calc(12rem / 2 / tan(180deg / 6)))</code>. Primero gira, luego avanza.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">5. Tu tilt va a tirones en el móvil. El JS hace <code>getBoundingClientRect()</code> de la tarjeta y le cambia el <code>box-shadow</code> en cada <code>pointermove</code>. ¿Qué tres cosas cambias?</summary>
+              <div class="card-body pt-0">(1) Medir la <strong>zona</strong> exterior que no se mueve (y solo al entrar), no la tarjeta que gira. (2) Agrupar los cambios con <code>requestAnimationFrame</code> (uno por fotograma). (3) No animar <code>box-shadow</code>: deja una sombra grande ya pintada en un <code>::after</code> y anima su <code>opacity</code>; el giro, solo con <code>transform</code>.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">6. Una persona tiene activado “reducir movimiento”. ¿Qué haces con el tilt, con la galería que gira sola y con la tarjeta que se voltea con un botón?</summary>
+              <div class="card-body pt-0">Tilt: desactivado (el JS comprueba <code>matchMedia('(prefers-reduced-motion: reduce)').matches</code> y no hace nada). Galería: la animación solo existe dentro de <code>@media (prefers-reduced-motion: no-preference)</code>, así que queda quieta con todas las fotos visibles. Volteo: sigue funcionando, pero sin transición (cambia de cara al instante). El contenido nunca se pierde.</div>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto final: la entrada de concierto 3D</h2>
+              <p>Crea una <strong>entrada de concierto</strong> con forma de tarjeta (estilo ticket) que cumpla todo esto:</p>
+              <ul>
+                <li>Se <strong>inclina siguiendo el ratón</strong> con un reflejo de luz, y en el móvil con el dedo en horizontal (<code>touch-action: pan-y</code>).</li>
+                <li>Tiene <strong>tres capas</strong> a distinta profundidad: la foto del grupo al fondo, el nombre del grupo en medio y un sello “VIP” muy cerca (<code>translateZ</code> + <code>preserve-3d</code> en cada nivel).</li>
+                <li>Un botón <strong>“Ver detalles”</strong> la voltea en vertical y muestra en el reverso la fecha, el recinto y un QR de mentira; la cara oculta lleva <code>inert</code> y el foco pasa al botón “Volver”.</li>
+                <li>Usa una <code>card</code> de Bootstrap y botones <code>btn-solid theme-inverse</code>; los colores propios salen de <code>--bs-theme-bg</code>.</li>
+                <li>Con <strong>“reducir movimiento”</strong>, no hay tilt y el volteo es instantáneo. Solo animas <code>transform</code> y <code>opacity</code>.</li>
+                <li><strong>Extra ⭐:</strong> activa el giroscopio con un botón en el móvil. <strong>Extra ⭐⭐:</strong> haz que la entrada aparezca “levantándose” con <code>animation-timeline: view()</code>.</li>
+              </ul>
+              <p class="mb-0">Pista: empieza en el 🧪 laboratorio con el efecto “Tarjeta tilt”, copia el código y ve añadiendo las capas y el volteo de los puntos 3 y 4.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-sliders.html" class="btn-outline theme-secondary">← Lección 16: Sliders de imágenes</a>
+            <a href="leccion-iconos-redes.html" class="btn-solid theme-inverse">Lección 18: Iconos y redes sociales →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+
+  <script>
+    // =================================================================
+    // MAQUINARIA DE LA LECCIÓN (no la copies a tu web)
+    // Interruptor "Ver animaciones aunque mi sistema pida reducir movimiento".
+    // Para que el código de los ejemplos sea el de una web real, en vez de
+    // tocar cada ejemplo hacemos dos trucos cuando el interruptor está activo:
+    //  1) matchMedia('(prefers-reduced-motion: …)') responde "no reduzcas".
+    //  2) Las reglas @media (prefers-reduced-motion…) de los <style> de esta
+    //     página se reescriben para que se comporten igual.
+    // =================================================================
+    (() => {
+      const CLAVE = 'curso-ver-animaciones'
+      const sistema = window.matchMedia('(prefers-reduced-motion: reduce)')
+      const matchMediaOriginal = window.matchMedia.bind(window)
+      let forzar = false
+      try { forzar = localStorage.getItem(CLAVE) === '1' } catch {}
+      const oyentes = []
+
+      // 1) matchMedia "con interruptor"
+      window.matchMedia = consulta => {
+        const real = matchMediaOriginal(consulta)
+        if (!/prefers-reduced-motion/.test(consulta)) return real
+        const pideReducir = /:\s*reduce\s*\)/.test(consulta)
+        const envoltorio = {
+          media: real.media,
+          get matches () { return forzar ? !pideReducir : real.matches },
+          onchange: null,
+          addEventListener (tipo, fn) { real.addEventListener(tipo, fn); oyentes.push({ envoltorio, fn }) },
+          removeEventListener (tipo, fn) { real.removeEventListener(tipo, fn) },
+          addListener (fn) { this.addEventListener('change', fn) },
+          removeListener (fn) { this.removeEventListener('change', fn) }
+        }
+        return envoltorio
+      }
+
+      // 2) Reescribir las reglas @media de los <style> de la página
+      const originales = new WeakMap()
+      function reescribir (reglas) {
+        for (const regla of reglas) {
+          if (regla instanceof CSSMediaRule) {
+            if (!originales.has(regla)) originales.set(regla, regla.media.mediaText)
+            const texto = originales.get(regla)
+            if (/prefers-reduced-motion/.test(texto)) {
+              regla.media.mediaText = forzar
+                ? texto.replace(/\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/g, '(max-width: 0px)')
+                       .replace(/\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)/g, '(min-width: 0px)')
+                : texto
+            }
+          }
+          if (regla.cssRules) reescribir(regla.cssRules)
+        }
+      }
+      function aplicarCss () {
+        for (const hoja of document.styleSheets) {
+          try { reescribir(hoja.cssRules) } catch { /* hojas de otro dominio (Bootstrap del CDN): no se pueden leer ni hace falta */ }
+        }
+      }
+
+      function pintarInterruptores () {
+        document.querySelectorAll('.interruptor-movimiento').forEach(i => { i.checked = forzar })
+        const texto = !sistema.matches
+          ? '✅ Tu sistema no pide reducir movimiento: ya ves todas las animaciones (el interruptor no cambia nada).'
+          : forzar
+            ? '🎬 Tu sistema pide reducir movimiento, pero en esta página estás viendo las animaciones para estudiarlas.'
+            : '🧘 Tu sistema pide reducir movimiento: los efectos están apagados o quietos. Activa el interruptor para verlos.'
+        document.querySelectorAll('.estado-movimiento').forEach(p => { p.textContent = texto })
+      }
+
+      function cambiar (valor) {
+        forzar = valor
+        try { localStorage.setItem(CLAVE, valor ? '1' : '0') } catch {}
+        aplicarCss()
+        pintarInterruptores()
+        // Avisamos a los scripts que escuchan 'change' (como haría el sistema)
+        oyentes.forEach(({ envoltorio, fn }) => fn({ matches: envoltorio.matches, media: envoltorio.media }))
+      }
+
+      window.cursoAplicarMovimiento = aplicarCss     // el laboratorio la usa al crear su CSS
+      document.querySelectorAll('.interruptor-movimiento').forEach(i => i.addEventListener('change', () => cambiar(i.checked)))
+      sistema.addEventListener('change', pintarInterruptores)
+      aplicarCss()
+      pintarInterruptores()
+    })()
+  </script>
+
+  <!-- Visor del punto 1 (maquinaria del visor, no es un efecto para copiar) -->
+  <script>
+    {
+      const $ = id => document.getElementById(id)
+      const escena = $('visorEscena')
+      const objeto = $('visorObjeto')
+      const rangos = ['vRx', 'vRy', 'vRz', 'vTz', 'vP', 'vPox', 'vPoy']
+      const unidades = { vRx: 'deg', vRy: 'deg', vRz: 'deg', vTz: 'px', vP: 'px', vPox: '%', vPoy: '%' }
+      const iniciales = { vRx: -20, vRy: 30, vRz: 0, vTz: 0, vP: 800, vPox: 50, vPoy: 50 }
+
+      function pintarVisor () {
+        const v = id => Number($(id).value)
+        rangos.forEach(id => { $(id + 'V').textContent = v(id) + unidades[id] })
+        const origen = $('vOrigen').value
+        const preserve = $('vPreserve').checked
+        const oculta = $('vBack').checked
+        const transform = `translateZ(${v('vTz')}px) rotateX(${v('vRx')}deg) rotateY(${v('vRy')}deg) rotateZ(${v('vRz')}deg)`
+
+        escena.style.perspective = v('vP') + 'px'
+        escena.style.perspectiveOrigin = `${v('vPox')}% ${v('vPoy')}%`
+        objeto.dataset.objeto = $('vObjeto').value
+        objeto.style.transformOrigin = origen
+        objeto.style.transformStyle = preserve ? 'preserve-3d' : 'flat'
+        objeto.style.transform = transform
+        objeto.classList.toggle('sin-dorso', oculta)
+        objeto.classList.toggle('con-ejes', $('vEjes').checked)
+
+        $('visorCodigo').textContent =
+`/* El PADRE: la cámara */
+.escena {
+  perspective: ${v('vP')}px;
+  perspective-origin: ${v('vPox')}% ${v('vPoy')}%;
+}
+
+/* El OBJETO que se mueve (translateZ va primero:
+   así acerca o aleja sin importar el giro) */
+.objeto {
+  transform-style: ${preserve ? 'preserve-3d' : 'flat'};
+  transform-origin: ${origen};
+  transform: ${transform};
+}
+
+/* Cada CARA del objeto */
+.cara {
+  backface-visibility: ${oculta ? 'hidden' : 'visible'};
+}`
+      }
+
+      ;['vObjeto', 'vOrigen', 'vPreserve', 'vBack', 'vEjes', ...rangos].forEach(id => {
+        $(id).addEventListener('input', pintarVisor)
+        $(id).addEventListener('change', pintarVisor)
+      })
+      $('vReset').addEventListener('click', () => {
+        rangos.forEach(id => {
+          $(id).value = iniciales[id]
+          $(id).dispatchEvent(new Event('input', { bubbles: true }))   // para que Bootstrap repinte la barra
+        })
+        $('vOrigen').value = 'center'
+        $('vPreserve').checked = true
+        $('vBack').checked = false
+        pintarVisor()
+      })
+      pintarVisor()
+    }
+  </script>
+
+  <!-- ================= EFECTOS (cada uno se muestra en su "JAVASCRIPT") ================= -->
+  <script data-js="tilt">
+    {
+      // Tarjeta que se inclina siguiendo al puntero (ratón, dedo o lápiz)
+      const reducir = matchMedia('(prefers-reduced-motion: reduce)')
+
+      document.querySelectorAll('.tilt-zona').forEach(zona => {
+        const tarjeta = zona.querySelector('.tilt')
+        const max = Number(zona.dataset.max) || 12   // grados máximos de giro
+        let caja = null                              // medidas de la zona (se toman al entrar)
+        let frame = 0                                // fotograma pendiente
+        let x = 0.5, y = 0.5                         // puntero dentro de la zona (de 0 a 1)
+
+        function pintar () {
+          frame = 0
+          tarjeta.style.setProperty('--ry', ((x - 0.5) * 2 * max).toFixed(2) + 'deg')
+          tarjeta.style.setProperty('--rx', ((0.5 - y) * 2 * max).toFixed(2) + 'deg')
+          tarjeta.style.setProperty('--mx', (x * 100).toFixed(1) + '%')
+          tarjeta.style.setProperty('--my', (y * 100).toFixed(1) + '%')
+        }
+
+        function mover (e) {
+          if (reducir.matches) return                // "reducir movimiento": no hacemos nada
+          caja ??= zona.getBoundingClientRect()      // medimos una vez, no en cada movimiento
+          x = Math.min(Math.max((e.clientX - caja.left) / caja.width, 0), 1)
+          y = Math.min(Math.max((e.clientY - caja.top) / caja.height, 0), 1)
+          tarjeta.classList.add('siguiendo')
+          if (!frame) frame = requestAnimationFrame(pintar)   // como mucho, un cambio por fotograma
+        }
+
+        function soltar () {
+          caja = null
+          cancelAnimationFrame(frame)
+          tarjeta.classList.remove('siguiendo')
+          x = y = 0.5                                // vuelta al centro (la transition la suaviza)
+          pintar()
+        }
+
+        zona.addEventListener('pointerdown', mover)
+        zona.addEventListener('pointermove', mover)
+        zona.addEventListener('pointerleave', soltar)
+        zona.addEventListener('pointercancel', soltar)   // el navegador empezó a hacer scroll
+        zona.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') soltar() })   // el dedo se levantó
+        window.addEventListener('scroll', () => { caja = null }, { passive: true })            // la zona se ha movido
+      })
+    }
+  </script>
+
+  <script data-js="volteo">
+    {
+      // Voltear tarjetas con un botón (ratón, dedo, teclado y lector de pantalla)
+      document.querySelectorAll('[data-voltear]').forEach(boton => {
+        boton.addEventListener('click', () => {
+          // El botón puede estar dentro de la tarjeta o fuera (data-voltear="id")
+          const tarjeta = boton.dataset.voltear
+            ? document.getElementById(boton.dataset.voltear)
+            : boton.closest('.volteo')
+          const girada = tarjeta.classList.toggle('volteada')
+          const [delante, detras] = tarjeta.querySelectorAll('[data-cara]')
+          delante.inert = girada              // la cara oculta no se puede tabular ni se lee
+          detras.inert = !girada
+
+          if (tarjeta.contains(boton)) {
+            // El botón pulsado acaba de quedar oculto: llevamos el foco a la otra cara
+            const destino = (girada ? detras : delante).querySelector('[data-voltear]')
+            if (destino) destino.focus()
+          } else {
+            boton.setAttribute('aria-pressed', girada)
+          }
+        })
+      })
+    }
+  </script>
+
+  <script data-js="libro">
+    {
+      const libro = document.getElementById('libro')
+      const hojas = [...libro.querySelectorAll('.libro-hoja')]   // en orden: tapa, hoja 1…
+
+      document.querySelector('[data-libro="adelante"]').addEventListener('click', () => {
+        // La primera hoja que aún no se ha pasado
+        const hoja = hojas.find(h => !h.classList.contains('pasada'))
+        if (hoja) hoja.classList.add('pasada')
+      })
+      document.querySelector('[data-libro="atras"]').addEventListener('click', () => {
+        // La última hoja pasada vuelve a la derecha
+        const hoja = hojas.findLast(h => h.classList.contains('pasada'))
+        if (hoja) hoja.classList.remove('pasada')
+      })
+    }
+  </script>
+
+  <script data-js="cubo">
+    {
+      const escena = document.getElementById('cuboEscena')
+      const cubo = escena.querySelector('.cubo')
+      const aviso = document.getElementById('cuboAviso')
+      let cx = -20, cy = 30                         // giro actual, en grados
+
+      // Cada cara con su "flecha hacia fuera" (x, y, z). Ojo: arriba es y = -1
+      const caras = [
+        ['⚀ delante', 0, 0, 1], ['⚁ derecha', 1, 0, 0], ['⚂ detrás', 0, 0, -1],
+        ['⚃ izquierda', -1, 0, 0], ['⚄ arriba', 0, -1, 0], ['⚅ abajo', 0, 1, 0]
+      ]
+      // Giro (cx, cy) que pone de frente cada cara
+      const posturas = [[0, 0], [0, -90], [0, -180], [0, 90], [-90, 0], [90, 0]]
+
+      function caraDeFrente () {
+        const r = Math.PI / 180
+        const sx = Math.sin(cx * r), cosx = Math.cos(cx * r)
+        const sy = Math.sin(cy * r), cosy = Math.cos(cy * r)
+        let mejor = caras[0], zMax = -Infinity
+        for (const cara of caras) {
+          const [, x, y, z] = cara
+          // Z de la flecha tras girar primero en Y y luego en X: la mayor es la que te mira
+          const zFinal = y * sx + (z * cosy - x * sy) * cosx
+          if (zFinal > zMax) { zMax = zFinal; mejor = cara }
+        }
+        return mejor[0]
+      }
+
+      function girar (nuevoX, nuevoY, anunciar = true) {
+        cx = nuevoX
+        cy = nuevoY
+        cubo.style.setProperty('--cx', cx + 'deg')
+        cubo.style.setProperty('--cy', cy + 'deg')
+        if (anunciar) aviso.textContent = 'De frente: ' + caraDeFrente()
+      }
+      const imantar = grados => Math.round(grados / 90) * 90
+      // El ángulo equivalente más cercano al actual (para no dar vueltas de más)
+      const cercano = (actual, objetivo) => objetivo + 360 * Math.round((actual - objetivo) / 360)
+
+      // 1) Flechas: botones y teclado
+      const pasos = { arriba: [90, 0], abajo: [-90, 0], izquierda: [0, -90], derecha: [0, 90] }
+      const paso = nombre => girar(imantar(cx) + pasos[nombre][0], imantar(cy) + pasos[nombre][1])
+      document.querySelectorAll('[data-girar]').forEach(b => b.addEventListener('click', () => paso(b.dataset.girar)))
+      const teclas = { ArrowUp: 'arriba', ArrowDown: 'abajo', ArrowLeft: 'izquierda', ArrowRight: 'derecha' }
+      escena.addEventListener('keydown', e => {
+        if (!teclas[e.key]) return
+        e.preventDefault()                          // que las flechas no hagan scroll
+        paso(teclas[e.key])
+      })
+
+      // 2) Botones "ver cara"
+      document.querySelectorAll('[data-ver-cara]').forEach(b => b.addEventListener('click', () => {
+        const [px, py] = posturas[b.dataset.verCara]
+        girar(cercano(cx, px), cercano(cy, py))
+      }))
+
+      // 3) Arrastrar con ratón o dedo
+      let inicio = null
+      escena.addEventListener('pointerdown', e => {
+        inicio = { x: e.clientX, y: e.clientY, cx, cy }
+        escena.setPointerCapture(e.pointerId)       // seguimos recibiendo eventos aunque el puntero salga
+        cubo.classList.add('arrastrando')
+      })
+      escena.addEventListener('pointermove', e => {
+        if (!inicio) return
+        // Medio grado por píxel: arrastrar 180px = media vuelta
+        girar(inicio.cx - (e.clientY - inicio.y) * 0.5, inicio.cy + (e.clientX - inicio.x) * 0.5, false)
+      })
+      function soltar () {
+        if (!inicio) return
+        inicio = null
+        cubo.classList.remove('arrastrando')
+        girar(imantar(cx), imantar(cy))             // se imanta al múltiplo de 90° más cercano
+      }
+      escena.addEventListener('pointerup', soltar)
+      escena.addEventListener('pointercancel', soltar)
+    }
+  </script>
+
+  <script data-js="pausa">
+    {
+      // Botón de pausa para lo que gira solo: data-pausar="id del elemento que se anima"
+      document.querySelectorAll('[data-pausar]').forEach(boton => {
+        boton.addEventListener('click', () => {
+          const pausado = document.getElementById(boton.dataset.pausar).classList.toggle('pausado')
+          boton.setAttribute('aria-pressed', pausado)
+          boton.textContent = pausado ? '▶ Reanudar giro' : '⏸ Pausar giro'
+        })
+      })
+    }
+  </script>
+
+  <script data-js="anillo">
+    {
+      // Carrusel 3D en anillo: botones, teclado y clic en una foto
+      document.querySelectorAll('[data-anillo]').forEach(carrusel => {
+        const anillo = carrusel.querySelector('.anillo')
+        const fotos = [...anillo.children]
+        const n = fotos.length
+        const aviso = carrusel.querySelector('[data-aviso]')
+        let indice = 0                                // puede ser negativo o mayor que n: ¡a propósito!
+
+        const real = () => ((indice % n) + n) % n      // de 0 a n-1 aunque indice sea -3 o 11
+
+        function ir (nuevo) {
+          indice = nuevo
+          anillo.style.setProperty('--giro', (indice * -360 / n) + 'deg')
+          fotos.forEach((foto, i) => foto.classList.toggle('activa', i === real()))
+          aviso.textContent = `Foto ${real() + 1} de ${n}: ${fotos[real()].querySelector('img').alt}`
+        }
+
+        carrusel.querySelector('[data-anterior]').addEventListener('click', () => ir(indice - 1))
+        carrusel.querySelector('[data-siguiente]').addEventListener('click', () => ir(indice + 1))
+        carrusel.addEventListener('keydown', e => {
+          if (e.key === 'ArrowLeft') { e.preventDefault(); ir(indice - 1) }
+          if (e.key === 'ArrowRight') { e.preventDefault(); ir(indice + 1) }
+        })
+        // Clic en una foto: vamos por el camino más corto
+        fotos.forEach((foto, i) => foto.addEventListener('click', () => {
+          let salto = i - real()
+          if (salto > n / 2) salto -= n
+          if (salto < -n / 2) salto += n
+          ir(indice + salto)
+        }))
+        ir(0)
+      })
+    }
+  </script>
+
+  <script data-js="coverflow">
+    {
+      const flujo = document.getElementById('coverflow')
+      const portadas = [...flujo.querySelectorAll('.cf-item')]
+      const aviso = flujo.querySelector('[data-aviso]')
+      let activa = Math.floor(portadas.length / 2)      // empezamos por la del medio
+
+      function colocar () {
+        portadas.forEach((portada, i) => {
+          const d = i - activa                          // distancia a la activa (negativa = a la izquierda)
+          const lado = Math.sign(d)                     // -1, 0 o 1
+          portada.style.setProperty('--x', d * 35 + lado * 25 + '%')
+          portada.style.setProperty('--z', d === 0 ? '0px' : '-150px')
+          portada.style.setProperty('--r', lado * -55 + 'deg')   // miran hacia el centro
+          portada.style.zIndex = portadas.length - Math.abs(d)   // las cercanas tapan a las lejanas
+        })
+        aviso.textContent = `Portada ${activa + 1} de ${portadas.length}`
+      }
+      function ir (i) {
+        activa = Math.max(0, Math.min(portadas.length - 1, i))   // sin dar la vuelta
+        colocar()
+      }
+
+      flujo.querySelector('[data-anterior]').addEventListener('click', () => ir(activa - 1))
+      flujo.querySelector('[data-siguiente]').addEventListener('click', () => ir(activa + 1))
+      flujo.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); ir(activa - 1) }
+        if (e.key === 'ArrowRight') { e.preventDefault(); ir(activa + 1) }
+      })
+      portadas.forEach((portada, i) => portada.addEventListener('click', () => ir(i)))
+      colocar()
+    }
+  </script>
+
+  <script data-js="paralaje">
+    {
+      // Paralaje con el ratón, con inercia
+      const reducir = matchMedia('(prefers-reduced-motion: reduce)')
+
+      document.querySelectorAll('[data-paralaje]').forEach(hero => {
+        let objetivoX = 0, objetivoY = 0     // adónde queremos llegar (de -1 a 1)
+        let x = 0, y = 0                     // dónde estamos ahora
+        let frame = 0
+        let caja = null
+
+        function animar () {
+          // Inercia: en cada fotograma recorremos el 8 % de lo que falta
+          x += (objetivoX - x) * 0.08
+          y += (objetivoY - y) * 0.08
+          hero.style.setProperty('--px', x.toFixed(3))
+          hero.style.setProperty('--py', y.toFixed(3))
+          const falta = Math.abs(objetivoX - x) + Math.abs(objetivoY - y)
+          frame = falta > 0.001 ? requestAnimationFrame(animar) : 0   // si ya llegamos, paramos el bucle
+        }
+        const arrancar = () => { if (!frame) frame = requestAnimationFrame(animar) }
+
+        hero.addEventListener('pointerenter', () => { caja = hero.getBoundingClientRect() })
+        hero.addEventListener('pointermove', e => {
+          if (reducir.matches) return
+          caja ??= hero.getBoundingClientRect()
+          objetivoX = ((e.clientX - caja.left) / caja.width) * 2 - 1
+          objetivoY = ((e.clientY - caja.top) / caja.height) * 2 - 1
+          arrancar()
+        })
+        hero.addEventListener('pointerleave', () => {
+          caja = null
+          objetivoX = objetivoY = 0           // vuelta suave al centro
+          arrancar()
+        })
+        window.addEventListener('scroll', () => { caja = null }, { passive: true })
+
+        // Si piden reducir movimiento con la página abierta: todo al centro, de golpe
+        reducir.addEventListener('change', () => {
+          if (!reducir.matches) return
+          cancelAnimationFrame(frame)
+          frame = 0
+          objetivoX = objetivoY = x = y = 0
+          hero.style.setProperty('--px', 0)
+          hero.style.setProperty('--py', 0)
+        })
+      })
+    }
+  </script>
+
+  <script data-js="giroscopio">
+    {
+      const boton = document.getElementById('giroBoton')
+      const estado = document.getElementById('giroEstado')
+      const tarjeta = document.getElementById('giroTarjeta')
+      const reducir = matchMedia('(prefers-reduced-motion: reduce)')
+      let activo = false, base = null, beta = 0, gamma = 0, frame = 0
+
+      const limitar = (valor, max) => Math.max(-max, Math.min(max, valor))
+
+      function pintar () {
+        frame = 0
+        const rx = limitar(base - beta, 20) * 0.6   // inclinar hacia delante / atrás
+        const ry = limitar(gamma, 20) * 0.6         // inclinar a los lados
+        tarjeta.style.setProperty('--rx', rx.toFixed(2) + 'deg')
+        tarjeta.style.setProperty('--ry', ry.toFixed(2) + 'deg')
+        tarjeta.style.setProperty('--mx', 50 + ry * 3 + '%')
+        tarjeta.style.setProperty('--my', 50 - rx * 3 + '%')
+      }
+
+      function alOrientar (e) {
+        if (e.beta === null || reducir.matches) return
+        if (base === null) base = e.beta           // la postura inicial es el "centro"
+        beta = e.beta
+        gamma = e.gamma
+        tarjeta.classList.add('siguiendo')
+        if (!frame) frame = requestAnimationFrame(pintar)
+      }
+
+      async function activar () {
+        if (reducir.matches) {
+          estado.textContent = 'Tienes activado “reducir movimiento”: el efecto se queda apagado.'
+          return
+        }
+        if (!('DeviceOrientationEvent' in window)) {
+          estado.textContent = 'Este navegador no tiene sensores de orientación. Usa el ratón.'
+          return
+        }
+        // iPhone / iPad (iOS 13+): hay que pedir permiso, y SOLO dentro de un clic
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+          try {
+            const respuesta = await DeviceOrientationEvent.requestPermission()
+            if (respuesta !== 'granted') {
+              estado.textContent = 'Permiso denegado. Puedes seguir usando el dedo.'
+              return
+            }
+          } catch {
+            estado.textContent = 'No se pudo pedir permiso (¿la página va por https?).'
+            return
+          }
+        }
+        window.addEventListener('deviceorientation', alOrientar)
+        activo = true
+        base = null
+        boton.textContent = '⏹ Desactivar giroscopio'
+        boton.setAttribute('aria-pressed', 'true')
+        estado.textContent = 'Inclina el móvil suavemente…'
+        // Si en 1 segundo no llega ningún dato, no hay sensor (lo normal en un ordenador)
+        setTimeout(() => {
+          if (activo && base === null) estado.textContent = 'No llegan datos del sensor: seguramente estás en un ordenador. Usa el ratón.'
+        }, 1000)
+      }
+
+      function desactivar () {
+        window.removeEventListener('deviceorientation', alOrientar)
+        activo = false
+        base = beta = gamma = 0
+        pintar()                                   // vuelve al centro
+        base = null
+        tarjeta.classList.remove('siguiendo')
+        boton.textContent = '📱 Activar giroscopio'
+        boton.setAttribute('aria-pressed', 'false')
+        estado.textContent = 'Giroscopio desactivado.'
+      }
+
+      boton.addEventListener('click', () => { activo ? desactivar() : activar() })
+    }
+  </script>
+
+  <!-- Laboratorio del punto 12 -->
+  <script>
+    {
+      const $ = id => document.getElementById(id)
+      const contenedor = $('labEscena')
+      const aviso = $('labAviso')
+      const estilo = document.createElement('style')
+      document.head.append(estilo)
+      const reducir = matchMedia('(prefers-reduced-motion: reduce)')
+      const FOTOS = ['bosque', 'playa', 'ciudad', 'lago', 'desierto', 'nieve', 'selva', 'faro']
+
+      const cssBase = p => `.escena-3d {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 20rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  perspective: ${p}px;
+  touch-action: pan-y;   /* móvil: arrastrar en horizontal mueve el efecto */
+}`
+      const cssLuz = `/* Luz: un brillo radial que sigue al puntero */
+.luz-3d {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / .5), transparent 55%);
+}`
+
+      // Cada efecto: su HTML, su CSS, lo que hace al mover el puntero (cuerpo)
+      // y "factor" (intensidad 1–10 × factor = MAX)
+      const efectos = {
+        tilt: {
+          factor: 3,
+          usaLuz: true,
+          anima: '.tarjeta-3d',
+          html: luz => `<div class="escena-3d">
+  <div class="tarjeta-3d">
+    <span class="icono-3d">🧊</span>
+    <strong>Tarjeta 3D</strong>
+    <small>Mueve el ratón encima</small>${luz ? '\n    <div class="luz-3d"></div>' : ''}
+  </div>
+</div>`,
+          css: () => `.tarjeta-3d {
+  --rx: 0deg; --ry: 0deg;
+  position: relative;
+  display: grid; place-items: center; align-content: center; gap: .25rem;
+  width: 15rem; aspect-ratio: 4 / 3;
+  border-radius: 1.25rem;
+  color: #fff;
+  background: linear-gradient(135deg, oklch(50% 0.2 280), oklch(58% 0.2 330));
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / .25);
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform .25s ease-out;
+}
+.icono-3d { font-size: 3rem; }`,
+          cuerpo: `const tarjeta = escena.querySelector('.tarjeta-3d')
+tarjeta.style.setProperty('--rx', (-y * 2 * MAX).toFixed(2) + 'deg')
+tarjeta.style.setProperty('--ry', (x * 2 * MAX).toFixed(2) + 'deg')
+tarjeta.style.setProperty('--mx', (x + 0.5) * 100 + '%')
+tarjeta.style.setProperty('--my', (y + 0.5) * 100 + '%')`
+        },
+        cubo: {
+          factor: 9,
+          usaLuz: false,
+          anima: '.cubo-3d',
+          html: luz => `<div class="escena-3d">
+  <div class="cubo-3d${luz ? ' con-luz' : ''}">
+    <div class="cara-3d" style="--i: 1; --t: rotateY(0deg)">⚀</div>
+    <div class="cara-3d" style="--i: 2; --t: rotateY(90deg)">⚁</div>
+    <div class="cara-3d" style="--i: 3; --t: rotateY(180deg)">⚂</div>
+    <div class="cara-3d" style="--i: 4; --t: rotateY(-90deg)">⚃</div>
+    <div class="cara-3d" style="--i: 5; --t: rotateX(90deg)">⚄</div>
+    <div class="cara-3d" style="--i: 6; --t: rotateX(-90deg)">⚅</div>
+  </div>
+</div>`,
+          css: luz => `.cubo-3d {
+  --lado: 8rem; --cx: -20deg; --cy: 30deg;
+  position: relative;
+  width: var(--lado); height: var(--lado);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--cx)) rotateY(var(--cy));
+  transition: transform .25s ease-out;
+}
+.cara-3d {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font-size: 3rem; color: #fff;
+  border: 2px solid rgb(255 255 255 / .6);
+  border-radius: .5rem;
+  background: oklch(58% 0.17 calc(var(--i) * 60));
+  /* --t orienta la cara; luego sale medio lado hacia fuera */
+  transform: var(--t) translateZ(calc(var(--lado) / 2));
+}` + (luz ? `
+/* Luz: un brillo fijo en cada cara */
+.con-luz .cara-3d {
+  background-image: linear-gradient(135deg, rgb(255 255 255 / .45), transparent 60%);
+}` : ''),
+          cuerpo: `const cubo = escena.querySelector('.cubo-3d')
+cubo.style.setProperty('--cx', (-20 - y * 2 * MAX).toFixed(2) + 'deg')
+cubo.style.setProperty('--cy', (30 + x * 2 * MAX).toFixed(2) + 'deg')`
+        },
+        anillo: {
+          factor: 18,
+          usaLuz: false,
+          anima: '.anillo-3d',
+          html: luz => `<div class="escena-3d">
+  <div class="anillo-3d${luz ? ' con-luz' : ''}">
+${FOTOS.map((f, i) => `    <div class="foto-3d" style="--i: ${i}"><img src="https://picsum.photos/seed/${f}/300/400" alt="Foto: ${f}"></div>`).join('\n')}
+  </div>
+</div>`,
+          css: luz => `.anillo-3d {
+  --n: 8; --ancho: 7rem; --giro: 0deg;
+  --radio: calc(var(--ancho) / 2 / tan(180deg / var(--n)) + 1rem);
+  position: relative;
+  width: var(--ancho); aspect-ratio: 3 / 4;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--radio) * -1)) rotateY(var(--giro));
+  transition: transform .4s ease-out;
+}
+.foto-3d {
+  position: absolute; inset: 0;
+  border-radius: .75rem; overflow: hidden;
+  backface-visibility: hidden;
+  transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--radio));
+}
+.foto-3d img { display: block; width: 100%; height: 100%; object-fit: cover; }` + (luz ? `
+/* Luz: reflejo de cristal en cada foto */
+.con-luz .foto-3d::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, rgb(255 255 255 / .5), transparent 45%);
+}` : ''),
+          cuerpo: `const anillo = escena.querySelector('.anillo-3d')
+anillo.style.setProperty('--giro', (-x * 2 * MAX).toFixed(2) + 'deg')`
+        },
+        paralaje: {
+          factor: 1.5,
+          usaLuz: true,
+          anima: '.capas-3d',
+          html: luz => `<div class="escena-3d">
+  <div class="capas-3d">
+    <div class="capa-3d cielo-3d"></div>
+    <div class="capa-3d" style="--z: -80px"><span style="font-size: 4rem; translate: 5rem -4rem">🌕</span></div>
+    <div class="capa-3d" style="--z: -20px"><span style="font-size: 7rem; translate: -4rem 2rem">🏔️</span></div>
+    <div class="capa-3d" style="--z: 50px"><span style="font-size: 3rem; translate: 6rem 5rem">🌲🌲</span></div>
+    <div class="capa-3d" style="--z: 110px"><strong class="titulo-3d">Paralaje 3D</strong></div>
+  </div>${luz ? '\n  <div class="luz-3d"></div>' : ''}
+</div>`,
+          css: (luz, p) => `.capas-3d {
+  --rx: 0deg; --ry: 0deg;
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform .3s ease-out;
+}
+.capa-3d {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  transform: translateZ(var(--z, 0px));   /* cada capa a su profundidad */
+  pointer-events: none;
+}
+.cielo-3d {
+  /* El fondo va muy atrás y la perspectiva lo encoge: lo agrandamos para tapar los bordes */
+  transform: translateZ(-200px) scale(${((p + 200) / p * 1.25).toFixed(2)});
+  background: linear-gradient(oklch(35% 0.12 270), oklch(70% 0.13 40));
+}
+.titulo-3d { font-size: 2rem; color: #fff; text-shadow: 0 .25rem 1rem rgb(0 0 0 / .5); }`,
+          cuerpo: `const capas = escena.querySelector('.capas-3d')
+capas.style.setProperty('--rx', (-y * 2 * MAX).toFixed(2) + 'deg')
+capas.style.setProperty('--ry', (x * 2 * MAX).toFixed(2) + 'deg')
+escena.style.setProperty('--mx', (x + 0.5) * 100 + '%')
+escena.style.setProperty('--my', (y + 0.5) * 100 + '%')`
+        }
+      }
+
+      const sangrar = (texto, espacios) => texto.split('\n').map(l => ' '.repeat(espacios) + l).join('\n')
+      const jsCompleto = (max, cuerpo) => `const escena = document.querySelector('.escena-3d')
+const reducir = matchMedia('(prefers-reduced-motion: reduce)')
+const MAX = ${max}   // intensidad: grados máximos
+let frame = 0
+
+// x e y van de -0.5 a 0.5 (0 = centro de la escena)
+function aplicar (x, y) {
+${sangrar(cuerpo, 2)}
+}
+
+escena.addEventListener('pointermove', e => {
+  if (reducir.matches) return          // respeta "reducir movimiento"
+  const caja = escena.getBoundingClientRect()
+  const x = (e.clientX - caja.left) / caja.width - 0.5
+  const y = (e.clientY - caja.top) / caja.height - 0.5
+  cancelAnimationFrame(frame)
+  frame = requestAnimationFrame(() => aplicar(x, y))   // un cambio por fotograma
+})
+
+escena.addEventListener('pointerleave', () => {
+  cancelAnimationFrame(frame)
+  aplicar(0, 0)                        // vuelve a la postura de reposo
+})`
+
+      // Estado del laboratorio
+      let escena = null, aplicar = null, max = 0, x = 0, y = 0, frame = 0
+
+      function construir () {
+        const ef = efectos[$('labEfecto').value]
+        const intensidad = Number($('labIntensidad').value)
+        const p = Number($('labPerspectiva').value)
+        const luz = $('labLuz').checked
+        max = Number((intensidad * ef.factor).toFixed(1))
+        $('labIntensidadV').textContent = `${intensidad} (máx. ${max}°)`
+        $('labPerspectivaV').textContent = p + 'px'
+
+        const codigoHtml = ef.html(luz)
+        const codigoCss = [
+          cssBase(p),
+          ef.css(luz, p),
+          luz && ef.usaLuz ? cssLuz : '',
+          `@media (prefers-reduced-motion: reduce) {\n  ${ef.anima} { transition: none; }\n}`
+        ].filter(Boolean).join('\n\n')
+
+        // El laboratorio usa EXACTAMENTE el mismo HTML, CSS y "cuerpo" que te enseña
+        contenedor.innerHTML = codigoHtml
+        estilo.textContent = codigoCss
+        if (window.cursoAplicarMovimiento) window.cursoAplicarMovimiento()
+        escena = contenedor.querySelector('.escena-3d')
+        aplicar = new Function('escena', 'x', 'y', 'MAX', ef.cuerpo)
+        x = y = 0
+        aplicar(escena, 0, 0, max)
+
+        $('labHtml').textContent = codigoHtml
+        $('labCss').textContent = codigoCss
+        $('labJs').textContent = jsCompleto(max, ef.cuerpo)
+        avisar()
+      }
+
+      function avisar () {
+        aviso.textContent = reducir.matches
+          ? '🧘 Movimiento reducido activo: la escena se queda quieta. Activa el interruptor del principio de la lección para probarla.'
+          : '👉 Mueve el ratón por la escena (o arrastra el dedo en horizontal). Con teclado: flechas para moverte, Escape para volver al centro.'
+      }
+
+      function mover (nx, ny) {
+        if (reducir.matches) return
+        x = Math.max(-0.5, Math.min(0.5, nx))
+        y = Math.max(-0.5, Math.min(0.5, ny))
+        cancelAnimationFrame(frame)
+        frame = requestAnimationFrame(() => aplicar(escena, x, y, max))
+      }
+
+      contenedor.addEventListener('pointermove', e => {
+        const caja = escena.getBoundingClientRect()
+        mover((e.clientX - caja.left) / caja.width - 0.5, (e.clientY - caja.top) / caja.height - 0.5)
+      })
+      contenedor.addEventListener('pointerleave', () => {
+        cancelAnimationFrame(frame)
+        x = y = 0
+        aplicar(escena, 0, 0, max)
+      })
+      contenedor.addEventListener('keydown', e => {
+        const pasos = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }
+        if (e.key === 'Escape') { x = y = 0; aplicar(escena, 0, 0, max); return }
+        if (!pasos[e.key]) return
+        e.preventDefault()
+        mover(x + pasos[e.key][0], y + pasos[e.key][1])
+      })
+
+      ;['labEfecto', 'labIntensidad', 'labPerspectiva', 'labLuz'].forEach(id => {
+        $(id).addEventListener('input', construir)
+        $(id).addEventListener('change', construir)
+      })
+      reducir.addEventListener('change', () => { avisar(); x = y = 0; aplicar(escena, 0, 0, max) })
+      construir()
+    }
+  </script>
+
+  <!-- Copia el código de cada script con data-js en su bloque "JAVASCRIPT" -->
+  <script>
+    {
+      document.querySelectorAll('code[data-js]').forEach(code => {
+        const script = document.querySelector(`script[data-js="${code.dataset.js}"]`)
+        if (!script) return
+        let lineas = script.textContent.replace(/^\s*\n/, '').replace(/\s+$/, '').split('\n')
+        // Quitamos las llaves { } que envuelven cada script: en esta página solo
+        // sirven para que las variables de un ejemplo no choquen con las de otro
+        if (lineas[0].trim() === '{' && lineas.at(-1).trim() === '}') lineas = lineas.slice(1, -1)
+        const sangria = Math.min(...lineas.filter(l => l.trim()).map(l => l.match(/^\s*/)[0].length))
+        code.textContent = lineas.map(l => l.slice(sangria)).join('\n')
+      })
+    }
+  </script>
+</body>
+</html>

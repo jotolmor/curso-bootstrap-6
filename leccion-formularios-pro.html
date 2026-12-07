@@ -1,0 +1,1689 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 21 · Formularios profesionales de todo tipo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <script>
+    // Seguro de la lección: NINGÚN formulario de esta página sale hacia un servidor,
+    // ni siquiera si falla el resto del JavaScript.
+    document.addEventListener('submit', e => { if (e.target.getAttribute('method') !== 'dialog') e.preventDefault() }, true)
+  </script>
+
+  <style data-efecto="estrellas">
+    .estrellas label { cursor: pointer; font-size: 2rem; line-height: 1; padding: .25rem; color: var(--bs-fg-3); border-radius: .5rem; }
+    .estrellas input:checked + label,
+    .estrellas label:has(~ input:checked) { color: light-dark(oklch(68% 0.17 70), oklch(80% 0.16 80)); }
+    .estrellas input:focus-visible + label { outline: 3px solid var(--bs-primary-base); }
+  </style>
+  <style data-efecto="zona">
+    .zona-soltar { display: block; cursor: pointer; border: 2px dashed var(--bs-border-color); border-radius: 1rem; }
+    .zona-soltar.encima, .zona-soltar:focus-within { border-color: var(--bs-primary-base); background: var(--bs-primary-bg-subtle); }
+    .miniatura { width: 3.5rem; height: 3.5rem; object-fit: cover; }
+  </style>
+  <style data-efecto="trampa">
+    /* Fuera de la pantalla: las personas no lo ven, muchos bots sí lo rellenan */
+    .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  </style>
+  <style data-efecto="exito">
+    @keyframes aparecer { from { transform: scale(.85); opacity: 0; } }
+    .exito-animado { animation: aparecer .45s ease-out; }
+    @media (prefers-reduced-motion: reduce) {
+      body:not(.ver-animaciones) .exito-animado { animation: none; }
+    }
+  </style>
+  <style>
+    /* SOLO DECORACIÓN de esta página: ancho cómodo para los formularios de ejemplo */
+    .estrecho { max-width: 26rem; margin-inline: auto; }
+    .medio { max-width: 38rem; margin-inline: auto; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-danger mb-4">Lección 21 · Avanzado</span>
+      <h1 class="fs-5xl fw-bold lh-1">Formularios profesionales de todo tipo 📝</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Login, registro, pago, reservas, encuestas, subida de archivos, asistentes por pasos… Formularios completos, con sus estados, sus errores en español y pensados para personas de verdad.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#intro">0. De campos a formularios</a>
+          <a href="#ux">1. Principios de UX</a>
+          <a href="#validacion">2. Validación en vivo</a>
+          <a href="#envio">3. Estados de envío</a>
+          <a href="#login">4. Login</a>
+          <a href="#registro">5. Registro</a>
+          <a href="#recuperar">6. Recuperar y OTP</a>
+          <a href="#contacto">7. Contacto y anti-spam</a>
+          <a href="#newsletter">8. Newsletter</a>
+          <a href="#busqueda">9. Búsqueda con filtros</a>
+          <a href="#checkout">10. Checkout de pago</a>
+          <a href="#reserva">11. Reserva con calendario</a>
+          <a href="#selector">12. Selector Combobox</a>
+          <a href="#encuesta">13. Encuesta y estrellas</a>
+          <a href="#archivos">14. Subir archivos</a>
+          <a href="#wizard">15. Multipaso (wizard)</a>
+          <a href="#dialogo">16. Formulario en dialog</a>
+          <a href="#accesibilidad">17. Accesibilidad</a>
+          <a href="#rgpd">18. RGPD y privacidad</a>
+          <a href="#laboratorio">🧪 Constructor</a>
+          <a href="#recetas">🍳 Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <section id="intro">
+          <h2 class="fs-3xl fw-bold">0. De saber hacer campos a saber hacer formularios</h2>
+          <p>En la <a href="leccion-formularios.html">Lección 6: Formularios a fondo</a> aprendiste las <strong>piezas</strong>: <code>form-field</code>, <code>form-control</code>, checks, radios, switches, input groups, <code>data-bs-validate</code> y los componentes <code>Range</code>, <code>OtpInput</code>, <code>Strength</code>, <code>Combobox</code> y <code>Datepicker</code>. No las vamos a repetir: si alguna te suena rara, date una vuelta por allí y vuelve.</p>
+          <p>Ahora toca montar <strong>la casa entera</strong>. Saber qué es un ladrillo no te convierte en arquitecto: hay que decidir cuántas habitaciones, por dónde se entra y qué pasa si se va la luz. En un formulario eso es: qué pides, en qué orden, qué ocurre mientras se envía, qué ves si falla y cómo lo usa alguien con el móvil, con teclado o con lector de pantalla.</p>
+          <div class="nota theme-info">
+            <p>🔒 <strong>Todo lo de esta página es una demo.</strong> Ningún formulario envía nada a ningún servidor: el envío se <em>simula</em> con un temporizador. Aun así, no escribas contraseñas ni tarjetas reales mientras practicas.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>🎨 Los botones principales usan <code>btn-solid theme-inverse</code> porque el blanco sobre <code>theme-primary</code> se queda en 3,56:1 de contraste y no llega al mínimo AA (4,5:1).</p>
+          </div>
+        </section>
+
+        <section id="ux">
+          <h2 class="fs-3xl fw-bold">1. Principios de UX: las reglas de la casa</h2>
+          <p>Cada campo es una pequeña molestia. La persona que rellena tu formulario quiere otra cosa (entrar, comprar, preguntar) y tú estás en medio. Estas reglas reducen la molestia:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Regla</th><th>Por qué</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Pide lo mínimo</strong></td><td>Cada campo extra hace que alguien abandone. Si no vas a usar el dato, no lo pidas.</td></tr>
+                <tr><td><strong>Una columna</strong></td><td>El ojo baja en línea recta. Dos columnas solo para parejas naturales (ciudad + CP).</td></tr>
+                <tr><td><strong>Etiqueta visible siempre</strong></td><td>El <code>placeholder</code> desaparece al escribir.</td></tr>
+                <tr><td><strong>Marca lo opcional</strong></td><td>Suele haber menos campos opcionales que obligatorios: «(opcional)» hace menos ruido que diez asteriscos.</td></tr>
+                <tr><td><strong>El ancho es una pista</strong></td><td>Un CP corto invita a escribir 5 cifras; uno enorme despista.</td></tr>
+                <tr><td><strong>Botón con verbo</strong></td><td>«Crear cuenta» dice qué va a pasar; «Enviar» no.</td></tr>
+                <tr><td><strong>No borres lo escrito</strong></td><td>Si algo falla, los datos siguen ahí. Perderlos es la forma más rápida de perder a la persona.</td></tr>
+                <tr><td><strong>Deja pegar y autorrellenar</strong></td><td>Prohibir pegar la contraseña empuja a usar contraseñas peores.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Mira el mismo formulario mal y bien planteado:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-6">
+              <div class="md:col-6">
+                <p class="fw-bold fg-danger">✗ Mal</p>
+                <div class="vstack gap-3">
+                  <input class="form-control" placeholder="Nombre*" aria-label="Nombre">
+                  <input class="form-control" placeholder="Segundo apellido*" aria-label="Segundo apellido">
+                  <input class="form-control" placeholder="Fax*" aria-label="Fax">
+                  <input class="form-control" placeholder="Email*" aria-label="Email">
+                  <button type="button" class="btn-solid theme-secondary">Enviar</button>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <p class="fw-bold fg-success">✓ Bien</p>
+                <div class="vstack gap-4">
+                  <div class="form-field">
+                    <label class="form-label" for="uxNombre">Nombre</label>
+                    <input class="form-control" id="uxNombre" autocomplete="name">
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="uxEmail">Email</label>
+                    <input type="email" class="form-control" id="uxEmail" autocomplete="email">
+                    <small class="form-text">Solo para enviarte la respuesta.</small>
+                  </div>
+                  <button type="button" class="btn-solid theme-inverse">Pedir presupuesto</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <strong>Truco de profe:</strong> antes de programar, escribe el formulario como una conversación en papel. Si una pregunta te daría vergüenza hacerla en persona («¿tu fecha de nacimiento para bajar un PDF?»), sobra.</p>
+          </div>
+        </section>
+
+        <section id="validacion">
+          <h2 class="fs-3xl fw-bold">2. Validación en vivo y mensajes en español</h2>
+          <p>La Lección 6 usaba <code>data-bs-validate</code>: CSS puro, estupendo para lo básico. En un proyecto serio sueles querer algo más: <strong>un mensaje distinto para cada error, siempre en español</strong>, reglas cruzadas y control sobre <em>cuándo</em> aparece. Para eso usamos la <em>Constraint Validation API</em> del navegador y pintamos nosotros con <code>is-invalid</code>.</p>
+          <p>El «cuándo» es lo importante. La receta que menos molesta se llama <strong>«premia pronto, castiga tarde»</strong>:</p>
+          <ol>
+            <li>Mientras escribes por primera vez, silencio.</li>
+            <li>Al <strong>salir del campo</strong> (o al enviar), se comprueba.</li>
+            <li>Si ya estaba en rojo, se vuelve a comprobar <strong>con cada tecla</strong>, para que el error desaparezca en cuanto lo arregles.</li>
+          </ol>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-4 estrecho" data-demo method="post" data-exito="Datos correctos (no se ha enviado nada).">
+              <div class="form-field">
+                <label class="form-label" for="vvEmail">Email</label>
+                <input type="email" class="form-control" id="vvEmail" name="email" required aria-describedby="vvEmailError">
+                <div class="invalid-feedback" id="vvEmailError"></div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="vvEdad">Edad</label>
+                <input type="number" class="form-control" id="vvEdad" name="edad" min="14" max="120" required aria-describedby="vvEdadError">
+                <div class="invalid-feedback" id="vvEdadError"></div>
+              </div>
+              <button type="submit" class="btn-solid theme-inverse">Comprobar</button>
+              <div data-estado role="status"></div>
+            </form>
+          </div>
+          <p class="mt-5">Los <code>.invalid-feedback</code> están <strong>vacíos</strong>: los rellena este código (una versión corta del motor que usa toda la página):</p>
+<pre class="bloque"><code>function mensajeDe (campo) {
+  const v = campo.validity
+  if (v.valid) return ''
+  if (v.valueMissing)    return campo.type === 'checkbox' ? 'Marca esta casilla.' : 'Este campo es obligatorio.'
+  if (v.typeMismatch)    return campo.type === 'email' ? 'Escribe un email como nombre@dominio.es.' : 'El formato no es correcto.'
+  if (v.tooShort)        return `Necesitas al menos ${campo.minLength} caracteres.`
+  if (v.rangeUnderflow)  return `El mínimo es ${campo.min}.`
+  if (v.rangeOverflow)   return `El máximo es ${campo.max}.`
+  if (v.patternMismatch) return campo.dataset.msg || 'Revisa el formato.'
+  if (v.badInput)        return 'Escribe un número válido.'
+  return campo.validationMessage          // el de setCustomValidity()
+}
+
+function validar (campo) {
+  const texto = mensajeDe(campo)
+  const caja = campo.closest('.form-field, fieldset').querySelector('.invalid-feedback')
+  campo.classList.toggle('is-invalid', texto !== '')
+  campo.setAttribute('aria-invalid', String(texto !== ''))
+  caja.textContent = texto
+  caja.classList.toggle('d-block', texto !== '')
+  return texto === ''
+}
+
+form.noValidate = true   // se pone desde JS: si el JS falla, queda la validación nativa
+form.addEventListener('focusout', e =&gt; { if (e.target.value) validar(e.target) })
+form.addEventListener('input', e =&gt; {
+  if (e.target.classList.contains('is-invalid')) validar(e.target)
+})</code></pre>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ <strong>Errores típicos:</strong> (1) mezclar <code>data-bs-validate</code> y tu propio JS en el mismo formulario: acabas con dos jueces que no se ponen de acuerdo; elige uno. (2) Fiarte solo del navegador: <strong>el servidor tiene que validar otra vez todo</strong>, porque cualquiera puede saltarse tu JavaScript.</p>
+          </div>
+        </section>
+
+        <section id="envio">
+          <h2 class="fs-3xl fw-bold">3. Estados de envío: cargando, éxito y error</h2>
+          <p>Pulsar un botón y que no pase nada es como llamar a un timbre sin oírlo: vuelves a llamar. Y entonces tienes dos pedidos. Todo envío tiene <strong>cuatro estados</strong>:</p>
+          <ul>
+            <li><strong>Reposo:</strong> el botón dice lo que hará.</li>
+            <li><strong>Cargando:</strong> botón desactivado (evita el doble envío) con <code>spinner-border spinner-sm</code> y texto «Enviando…».</li>
+            <li><strong>Éxito:</strong> confirma qué ha pasado y qué viene ahora.</li>
+            <li><strong>Error:</strong> explica, <strong>conserva los datos</strong> y permite reintentar.</li>
+          </ul>
+          <div class="demo resultado" data-abierto data-css="exito">
+            <form class="vstack gap-4 estrecho" data-demo data-exito="Mensaje recibido. Te contestaremos en 24 horas." method="post">
+              <div class="form-field">
+                <label class="form-label" for="enNota">Tu mensaje</label>
+                <input class="form-control" id="enNota" name="nota" required value="Hola, tengo una duda" aria-describedby="enNotaError">
+                <div class="invalid-feedback" id="enNotaError"></div>
+              </div>
+              <div class="form-field">
+                <div class="switch">
+                  <input type="checkbox" id="enFallo" role="switch" switch data-simular-error>
+                </div>
+                <label for="enFallo">Simular que falla el servidor</label>
+              </div>
+              <button type="submit" class="btn-solid theme-inverse">Enviar mensaje</button>
+              <div data-estado role="status"></div>
+            </form>
+          </div>
+<pre class="bloque mt-4"><code>boton.disabled = true
+boton.innerHTML = '&lt;span class="spinner-border spinner-sm" aria-hidden="true"&gt;&lt;/span&gt; Enviando…'
+try {
+  const respuesta = await fetch(form.action, { method: 'POST', body: new FormData(form) })
+  if (!respuesta.ok) throw new Error(respuesta.status)   // fetch NO falla solo con un 500
+  mostrar('success', 'Mensaje recibido.')
+  form.reset()                                           // solo si ha ido bien
+} catch {
+  mostrar('danger', 'No hemos podido enviarlo. Tus datos siguen aquí: inténtalo otra vez.')
+} finally {
+  boton.disabled = false
+  boton.textContent = textoOriginal
+}</code></pre>
+          <p>En esta lección no hay <code>fetch</code>: lo sustituimos por <code>await new Promise(r =&gt; setTimeout(r, 1200))</code>.</p>
+          <div class="form-field mt-4">
+            <div class="switch">
+              <input type="checkbox" id="verAnimaciones" role="switch" switch>
+            </div>
+            <label for="verAnimaciones">Ver animaciones aunque tenga movimiento reducido</label>
+          </div>
+          <p class="fs-sm fg-2 mt-2">La alerta de éxito aparece con un pequeño «salto». Si tu sistema pide movimiento reducido, no se anima (el mensaje se ve igual); activa este interruptor para verlo. El spinner de Bootstrap simplemente gira más despacio en ese caso.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ La región <code>role="status"</code> debe <strong>existir vacía desde el principio</strong>. Si la creas a la vez que el mensaje, muchos lectores de pantalla no lo anuncian.</p>
+          </div>
+        </section>
+
+        <section id="login">
+          <h2 class="fs-3xl fw-bold">4. Login: la puerta de entrada</h2>
+          <p>Un login es el formulario que más veces rellena la misma persona. Objetivo: que el gestor de contraseñas haga todo el trabajo.</p>
+          <ul>
+            <li><code>autocomplete="username"</code> y <code>autocomplete="current-password"</code>.</li>
+            <li><strong>Mostrar contraseña:</strong> escribir a ciegas en un móvil es lotería. Un botón <code>type="button"</code> que cambia el <code>type</code> y actualiza <code>aria-pressed</code>.</li>
+            <li><strong>Error genérico:</strong> «El email o la contraseña no son correctos». Si dices «ese email no existe», regalas a un atacante la lista de tus clientes.</li>
+            <li><strong>Login social:</strong> botones normales (fuera del formulario) que en una web real llevan al proveedor (protocolo OAuth, gestionado por tu servidor). Si usas una marca concreta, sigue su guía de botones.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="card estrecho">
+              <div class="card-body vstack gap-4">
+                <h3 class="fs-2xl fw-bold text-center mb-0">Inicia sesión</h3>
+                <div class="vstack gap-2">
+                  <button type="button" class="btn-outline theme-secondary w-100" data-social><i class="bi bi-person-badge" aria-hidden="true"></i> Continuar con proveedor A</button>
+                  <button type="button" class="btn-outline theme-secondary w-100" data-social><i class="bi bi-building" aria-hidden="true"></i> Continuar con mi empresa</button>
+                  <p class="fs-sm fg-2 mb-0" data-social-aviso role="status"></p>
+                </div>
+                <div class="d-flex align-items-center gap-3 fg-3 fs-sm">
+                  <hr class="flex-grow-1 my-0">o con tu email<hr class="flex-grow-1 my-0">
+                </div>
+                <form class="vstack gap-4" data-demo data-exito="Has entrado (de mentira)." data-fallo="El email o la contraseña no son correctos." method="post">
+                  <div class="form-field">
+                    <label class="form-label" for="lgEmail">Email</label>
+                    <input type="email" class="form-control" id="lgEmail" name="email" autocomplete="username" required aria-describedby="lgEmailError">
+                    <div class="invalid-feedback" id="lgEmailError"></div>
+                  </div>
+                  <div class="form-field">
+                    <div class="d-flex justify-content-between align-items-baseline gap-2">
+                      <label class="form-label" for="lgClave">Contraseña</label>
+                      <a class="fs-sm" href="#recuperar">¿La has olvidado?</a>
+                    </div>
+                    <div class="form-control form-adorn">
+                      <input type="password" class="form-ghost" id="lgClave" name="clave" autocomplete="current-password" required aria-describedby="lgClaveError">
+                      <button type="button" class="btn-icon" data-ver="lgClave" aria-label="Mostrar contraseña" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                    </div>
+                    <div class="invalid-feedback" id="lgClaveError"></div>
+                  </div>
+                  <div class="form-field">
+                    <input type="checkbox" class="check" id="lgRecordar" name="recordar">
+                    <label for="lgRecordar">Recordarme en este equipo</label>
+                  </div>
+                  <div class="form-field">
+                    <input type="checkbox" class="check" id="lgFallo" data-simular-error>
+                    <label for="lgFallo">(Demo) credenciales incorrectas</label>
+                  </div>
+                  <button type="submit" class="btn-solid theme-inverse w-100">Entrar</button>
+                  <div data-estado role="status"></div>
+                </form>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>boton.addEventListener('click', () =&gt; {
+  const ver = campo.type === 'password'
+  campo.type = ver ? 'text' : 'password'
+  boton.setAttribute('aria-pressed', ver)
+  boton.querySelector('i').className = ver ? 'bi bi-eye-slash' : 'bi bi-eye'
+})</code></pre>
+          <div class="nota theme-danger mt-4">
+            <p>🔐 Un formulario con contraseña va siempre con <code>method="post"</code> y por HTTPS. Con <code>GET</code> (el valor por defecto) la contraseña acabaría escrita en la barra de direcciones y en los registros del servidor.</p>
+          </div>
+        </section>
+
+        <section id="registro">
+          <h2 class="fs-3xl fw-bold">5. Registro con medidor de fortaleza</h2>
+          <p>Aquí el enemigo es el abandono. Tres datos bastan: nombre, email y contraseña. Detalles que marcan la diferencia:</p>
+          <ul>
+            <li><code>autocomplete="new-password"</code>: el navegador propone una contraseña segura en vez de rellenar la antigua.</li>
+            <li><strong>Un solo campo de contraseña</strong> con botón «mostrar» suele sustituir bien al «repite la contraseña».</li>
+            <li><code>Strength</code> anima a mejorar; <code>minlength</code> es lo que de verdad obliga. Longitud antes que símbolos raros.</li>
+            <li>Dos casillas distintas: condiciones (obligatoria) y publicidad (opcional y <strong>sin marcar</strong>).</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-4 estrecho" data-demo data-exito="Cuenta creada (simulado). Revisa tu correo para confirmarla." method="post">
+              <div class="form-field">
+                <label class="form-label" for="rgNombre">Nombre</label>
+                <input class="form-control" id="rgNombre" name="nombre" autocomplete="name" required minlength="2" aria-describedby="rgNombreError">
+                <div class="invalid-feedback" id="rgNombreError"></div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="rgEmail">Email</label>
+                <input type="email" class="form-control" id="rgEmail" name="email" autocomplete="email" required aria-describedby="rgEmailError">
+                <div class="invalid-feedback" id="rgEmailError"></div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="rgClave">Contraseña</label>
+                <div class="form-control form-adorn">
+                  <input type="password" class="form-ghost" id="rgClave" name="clave" autocomplete="new-password" required minlength="10" aria-describedby="rgClaveAyuda rgClaveError">
+                  <button type="button" class="btn-icon" data-ver="rgClave" aria-label="Mostrar contraseña" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                </div>
+                <div class="invalid-feedback" id="rgClaveError"></div>
+                <div class="strength" data-bs-strength data-bs-min-length="10">
+                  <div class="strength-segment"></div>
+                  <div class="strength-segment"></div>
+                  <div class="strength-segment"></div>
+                  <div class="strength-segment"></div>
+                </div>
+                <span class="strength-text fs-sm" aria-live="polite"></span>
+                <small class="form-text" id="rgClaveAyuda">Mínimo 10 caracteres. Una frase corta es fácil de recordar y difícil de adivinar.</small>
+              </div>
+              <div class="form-field">
+                <input type="checkbox" class="check" id="rgCondiciones" name="condiciones" required aria-describedby="rgCondicionesError">
+                <div class="form-field-content">
+                  <label for="rgCondiciones">Acepto las <a href="#rgpd">condiciones y la política de privacidad</a></label>
+                  <div class="invalid-feedback" id="rgCondicionesError"></div>
+                </div>
+              </div>
+              <div class="form-field">
+                <input type="checkbox" class="check" id="rgPubli" name="publicidad">
+                <label for="rgPubli">Quiero recibir novedades (opcional)</label>
+              </div>
+              <button type="submit" class="btn-solid theme-inverse">Crear cuenta</button>
+              <div data-estado role="status"></div>
+            </form>
+          </div>
+<pre class="bloque mt-4"><code>import { Strength } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+const medidor = document.querySelector('[data-bs-strength]')
+Strength.getInstance(medidor)?.dispose()       // quita la instancia automática (en inglés)
+new Strength(medidor, {
+  minLength: 10,
+  messages: { weak: 'Débil', fair: 'Regular', good: 'Buena', strong: 'Fuerte' }
+})</code></pre>
+        </section>
+
+        <section id="recuperar">
+          <h2 class="fs-3xl fw-bold">6. Recuperar contraseña y código OTP</h2>
+          <p>Es un viaje de tres paradas: <strong>1)</strong> dime tu email, <strong>2)</strong> escribe el código, <strong>3)</strong> elige contraseña nueva. Cada parada es un formulario pequeño con una sola tarea.</p>
+          <ul>
+            <li>Respuesta neutra: «Si existe una cuenta con ese email, te hemos enviado un código». Nunca confirmes quién está registrado.</li>
+            <li><code>OtpInput</code> permite pegar y autorrellenar desde el SMS; al completarse lanza <code>complete.bs.otpInput</code>.</li>
+            <li>En el servidor: el código caduca (unos minutos) y tiene intentos limitados.</li>
+          </ul>
+          <p>Pruébalo. El «código» de la demo es <strong>123456</strong>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="card estrecho">
+              <div class="card-body">
+                <form class="vstack gap-4" id="recPaso1" data-demo data-conservar data-exito="Si existe una cuenta con ese email, te hemos enviado un código." method="post">
+                  <h3 class="fs-xl fw-bold mb-0">¿Has olvidado la contraseña?</h3>
+                  <div class="form-field">
+                    <label class="form-label" for="recEmail">Email de tu cuenta</label>
+                    <input type="email" class="form-control" id="recEmail" name="email" autocomplete="email" required aria-describedby="recEmailError">
+                    <div class="invalid-feedback" id="recEmailError"></div>
+                  </div>
+                  <button type="submit" class="btn-solid theme-inverse">Enviarme un código</button>
+                  <div data-estado role="status"></div>
+                </form>
+
+                <form class="vstack gap-4" id="recPaso2" data-demo data-conservar data-exito="Código correcto." method="post" hidden>
+                  <h3 class="fs-xl fw-bold mb-0" tabindex="-1">Revisa tu correo</h3>
+                  <div class="form-field">
+                    <label class="form-label" for="recCodigo">Código de 6 cifras</label>
+                    <div class="otp" id="recOtp" data-bs-otp data-bs-groups="[3,3]">
+                      <input type="text" class="otp-input" id="recCodigo" name="codigo" maxlength="6" inputmode="numeric" autocomplete="one-time-code" required data-regla="codigo" aria-describedby="recCodigoError">
+                    </div>
+                    <div class="invalid-feedback" id="recCodigoError"></div>
+                  </div>
+                  <button type="submit" class="btn-solid theme-inverse">Verificar</button>
+                  <button type="button" class="btn-text theme-secondary" id="recReenviar">Reenviar código</button>
+                  <div data-estado role="status"></div>
+                </form>
+
+                <form class="vstack gap-4" id="recPaso3" data-demo data-exito="Contraseña cambiada (simulado). Ya puedes iniciar sesión." method="post" hidden>
+                  <h3 class="fs-xl fw-bold mb-0" tabindex="-1">Elige una contraseña nueva</h3>
+                  <div class="form-field">
+                    <label class="form-label" for="recNueva">Contraseña nueva</label>
+                    <input type="password" class="form-control" id="recNueva" name="nueva" autocomplete="new-password" required minlength="10" aria-describedby="recNuevaError">
+                    <div class="invalid-feedback" id="recNuevaError"></div>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="recRepite">Repítela</label>
+                    <input type="password" class="form-control" id="recRepite" name="repite" autocomplete="new-password" required data-regla="repite" aria-describedby="recRepiteError">
+                    <div class="invalid-feedback" id="recRepiteError"></div>
+                  </div>
+                  <button type="submit" class="btn-solid theme-inverse">Guardar contraseña</button>
+                  <div data-estado role="status"></div>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-4">
+            <p>💡 Al cambiar de parada, <strong>mueve el foco</strong> al título o al primer campo. Si no, quien usa teclado o lector de pantalla se queda en un botón que ya no existe.</p>
+          </div>
+        </section>
+
+        <section id="contacto">
+          <h2 class="fs-3xl fw-bold">7. Contacto y anti-spam (honeypot)</h2>
+          <p>Un formulario de contacto abierto al público atrae robots como una farola a las polillas. Antes de torturar a tus visitantes con un CAPTCHA, prueba el <strong>honeypot</strong> («tarro de miel»): un campo que una persona no ve y que un bot torpe rellena. Si llega relleno, es spam.</p>
+          <ul>
+            <li>Escóndelo sacándolo de la pantalla, con <code>tabindex="-1"</code>, <code>aria-hidden="true"</code> en la caja y <code>autocomplete="off"</code>.</li>
+            <li>Respóndele «todo bien»: si le dices que le has pillado, aprende.</li>
+            <li>La comprobación <strong>de verdad está en el servidor</strong>, junto con un límite de envíos por minuto. El honeypot filtra bots simples, no a los sofisticados.</li>
+          </ul>
+          <div class="demo resultado" data-abierto data-css="trampa">
+            <form class="row g-4 medio" data-demo data-exito="Gracias. Te respondemos en uno o dos días." method="post">
+              <div class="md:col-6 form-field">
+                <label class="form-label" for="ctNombre">Nombre</label>
+                <input class="form-control" id="ctNombre" name="nombre" autocomplete="name" required aria-describedby="ctNombreError">
+                <div class="invalid-feedback" id="ctNombreError"></div>
+              </div>
+              <div class="md:col-6 form-field">
+                <label class="form-label" for="ctEmail">Email</label>
+                <input type="email" class="form-control" id="ctEmail" name="email" autocomplete="email" required aria-describedby="ctEmailError">
+                <div class="invalid-feedback" id="ctEmailError"></div>
+              </div>
+              <div class="col-12 form-field">
+                <label class="form-label" for="ctAsunto">Asunto</label>
+                <select class="form-control" id="ctAsunto" name="asunto" required aria-describedby="ctAsuntoError">
+                  <option value="">Elige un asunto…</option>
+                  <option value="presupuesto">Presupuesto</option>
+                  <option value="soporte">Soporte</option>
+                  <option value="otro">Otra cosa</option>
+                </select>
+                <div class="invalid-feedback" id="ctAsuntoError"></div>
+              </div>
+              <div class="col-12 form-field">
+                <label class="form-label" for="ctMensaje">Mensaje</label>
+                <textarea class="form-control" id="ctMensaje" name="mensaje" rows="4" required minlength="20" maxlength="600" data-contador="ctCuenta" aria-describedby="ctMensajeError ctCuenta"></textarea>
+                <div class="invalid-feedback" id="ctMensajeError"></div>
+                <small class="form-text" id="ctCuenta">0 / 600</small>
+              </div>
+
+              <!-- Honeypot: las personas no lo ven -->
+              <div class="trampa" aria-hidden="true">
+                <label for="ctWeb">No rellenes este campo</label>
+                <input id="ctWeb" name="web_empresa" tabindex="-1" autocomplete="off">
+              </div>
+
+              <div class="col-12 form-field">
+                <input type="checkbox" class="check" id="ctRgpd" name="consentimiento" required aria-describedby="ctRgpdInfo ctRgpdError">
+                <div class="form-field-content">
+                  <label for="ctRgpd">He leído la <a href="#rgpd">política de privacidad</a> y acepto que tratéis mis datos para responderme</label>
+                  <small class="form-text" id="ctRgpdInfo">Responsable: Empresa Ejemplo S.L. · Finalidad: contestar tu consulta · Derechos: acceso, rectificación y supresión.</small>
+                  <div class="invalid-feedback" id="ctRgpdError"></div>
+                </div>
+              </div>
+              <div class="col-12"><button type="submit" class="btn-solid theme-inverse">Enviar mensaje</button></div>
+              <div class="col-12" data-estado role="status"></div>
+            </form>
+          </div>
+        </section>
+
+        <section id="newsletter">
+          <h2 class="fs-3xl fw-bold">8. Newsletter: un campo y gracias</h2>
+          <p>El formulario más corto posible: email y botón, unidos con <code>input-group</code>. Cada campo de más baja las altas. Di <strong>qué</strong> vas a enviar y <strong>cada cuánto</strong>, y usa <em>doble confirmación</em> (la persona pulsa un enlace en el correo): así nadie apunta a otro sin permiso.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="card bg-subtle-primary medio">
+              <div class="card-body">
+                <h3 class="fs-xl fw-bold">Un correo al mes, con trucos de diseño</h3>
+                <form class="vstack gap-3" data-demo data-exito="Casi está: confirma el alta desde el correo que te llegará." method="post">
+                  <div class="form-field">
+                    <label class="visually-hidden" for="nlEmail">Tu email</label>
+                    <div class="input-group">
+                      <input type="email" class="form-control" id="nlEmail" name="email" placeholder="tu@email.es" autocomplete="email" enterkeyhint="send" required aria-describedby="nlError">
+                      <button type="submit" class="btn-solid theme-inverse input-group-btn">Apuntarme</button>
+                    </div>
+                    <div class="invalid-feedback" id="nlError"></div>
+                  </div>
+                  <small class="form-text">Al apuntarte aceptas la <a href="#rgpd">privacidad</a>. Te borras con un clic.</small>
+                  <div data-estado role="status"></div>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ La etiqueta está oculta con <code>visually-hidden</code>, no eliminada. El placeholder no la sustituye.</p>
+          </div>
+        </section>
+
+        <section id="busqueda">
+          <h2 class="fs-3xl fw-bold">9. Búsqueda con filtros</h2>
+          <p>Aquí no hay botón «Enviar»: los resultados cambian <strong>al instante</strong>. Es lo correcto cuando filtrar es barato (datos ya cargados). Si cada cambio consulta al servidor, espera unos 300 ms desde la última tecla (<em>debounce</em>) o pon un botón «Aplicar».</p>
+          <ul>
+            <li><code>role="search"</code> convierte el formulario en una zona que el lector de pantalla puede localizar.</li>
+            <li>El contador de resultados va en <code>aria-live="polite"</code>.</li>
+            <li>Siempre: botón <code>type="reset"</code> y un mensaje útil cuando no hay resultados.</li>
+            <li>En una web real, usa <code>method="get"</code> (aquí sí): así la búsqueda queda en la URL y se puede compartir.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <form id="busForm" role="search" class="row g-5">
+              <div class="md:col-4 vstack gap-4">
+                <div class="form-field">
+                  <label class="form-label" for="busTexto">Buscar</label>
+                  <label class="form-control form-adorn">
+                    <span class="form-adorn-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+                    <input type="search" class="form-ghost" id="busTexto" name="q" enterkeyhint="search" placeholder="color…">
+                  </label>
+                </div>
+                <fieldset class="form-group">
+                  <legend class="form-label">Categoría</legend>
+                  <div class="form-field"><input type="checkbox" class="check" id="busD" name="cat" value="diseño"><label for="busD">Diseño</label></div>
+                  <div class="form-field"><input type="checkbox" class="check" id="busC" name="cat" value="código"><label for="busC">Código</label></div>
+                </fieldset>
+                <div class="form-field">
+                  <label class="form-label" for="busPrecio">Precio máximo</label>
+                  <div class="form-range" id="busRango">
+                    <input type="range" class="form-range-input" id="busPrecio" name="max" min="10" max="100" step="5" value="100">
+                  </div>
+                </div>
+                <button type="reset" class="btn-outline theme-secondary">Limpiar filtros</button>
+              </div>
+              <div class="md:col-8">
+                <p class="fw-semibold" id="busTotal" aria-live="polite"></p>
+                <ul class="list-group" id="busLista">
+                  <li class="list-group-item d-flex justify-content-between gap-3" data-cat="diseño" data-precio="25"><span>Curso de color</span><span>25 €</span></li>
+                  <li class="list-group-item d-flex justify-content-between gap-3" data-cat="diseño" data-precio="60"><span>Curso de tipografía</span><span>60 €</span></li>
+                  <li class="list-group-item d-flex justify-content-between gap-3" data-cat="código" data-precio="40"><span>Curso de Flexbox</span><span>40 €</span></li>
+                  <li class="list-group-item d-flex justify-content-between gap-3" data-cat="código" data-precio="90"><span>Curso de JavaScript</span><span>90 €</span></li>
+                </ul>
+              </div>
+            </form>
+          </div>
+<pre class="bloque mt-4"><code>const filtrar = () =&gt; {
+  const datos = new FormData(form)
+  const q = datos.get('q').toLowerCase()
+  const cats = datos.getAll('cat')            // getAll: todas las casillas marcadas
+  let total = 0
+  for (const li of lista.children) {
+    const ver = li.textContent.toLowerCase().includes(q) &amp;&amp;
+      (!cats.length || cats.includes(li.dataset.cat)) &amp;&amp;
+      +li.dataset.precio &lt;= +datos.get('max')
+    li.classList.toggle('d-none', !ver)       // d-none gana al d-flex
+    if (ver) total++
+  }
+  contador.textContent = total ? `${total} resultados` : 'Nada por aquí. Prueba a quitar filtros.'
+}
+form.addEventListener('input', filtrar)
+form.addEventListener('reset', () =&gt; setTimeout(filtrar))  // reset avisa ANTES de borrar</code></pre>
+        </section>
+
+        <section id="checkout">
+          <h2 class="fs-3xl fw-bold">10. Checkout de pago (solo demo)</h2>
+          <div class="nota theme-danger">
+            <p>💳 <strong>Importante de verdad:</strong> en una web real, <strong>los campos de tarjeta no son tuyos</strong>. Los pone la <em>pasarela de pago</em> (en un iframe o en su propia página), de modo que el número nunca pasa por tu servidor. Manejar tarjetas por tu cuenta te obliga a cumplir la norma PCI DSS. Lo de abajo sirve para aprender atributos: <strong>no escribas tu tarjeta</strong>; usa el número de prueba <code>4242 4242 4242 4242</code>.</p>
+          </div>
+          <p class="mt-4">Lo que hace cómodo un pago en el móvil son dos atributos:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Campo</th><th><code>autocomplete</code></th><th><code>inputmode</code></th></tr></thead>
+              <tbody>
+                <tr><td>Titular</td><td><code>cc-name</code></td><td>(texto)</td></tr>
+                <tr><td>Número</td><td><code>cc-number</code></td><td><code>numeric</code></td></tr>
+                <tr><td>Caducidad</td><td><code>cc-exp</code></td><td><code>numeric</code></td></tr>
+                <tr><td>CVC</td><td><code>cc-csc</code></td><td><code>numeric</code></td></tr>
+                <tr><td>Dirección, CP, ciudad</td><td><code>street-address</code>, <code>postal-code</code>, <code>address-level2</code></td><td><code>numeric</code> en el CP</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Fíjate en otro detalle: los campos de tarjeta <strong>no tienen <code>name</code></strong>, así que ni siquiera entrarían en el <code>FormData</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <form class="row g-6" data-demo data-exito="Pago simulado. No se ha cobrado nada ni enviado ningún dato." method="post">
+              <div class="md:col-7 vstack gap-4">
+                <div class="form-field">
+                  <label class="form-label" for="pgDir">Dirección de envío</label>
+                  <input class="form-control" id="pgDir" name="direccion" autocomplete="street-address" required aria-describedby="pgDirError">
+                  <div class="invalid-feedback" id="pgDirError"></div>
+                </div>
+                <div class="row g-3">
+                  <div class="col-4 form-field">
+                    <label class="form-label" for="pgCp">C.P.</label>
+                    <input class="form-control" id="pgCp" name="cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" data-msg="Son 5 cifras." required aria-describedby="pgCpError">
+                    <div class="invalid-feedback" id="pgCpError"></div>
+                  </div>
+                  <div class="col-8 form-field">
+                    <label class="form-label" for="pgCiudad">Ciudad</label>
+                    <input class="form-control" id="pgCiudad" name="ciudad" autocomplete="address-level2" required aria-describedby="pgCiudadError">
+                    <div class="invalid-feedback" id="pgCiudadError"></div>
+                  </div>
+                </div>
+                <fieldset class="row g-3">
+                  <legend class="fs-lg fw-bold"><i class="bi bi-lock" aria-hidden="true"></i> Tarjeta (demo)</legend>
+                  <div class="col-12 form-field">
+                    <label class="form-label" for="pgTitular">Nombre del titular</label>
+                    <input class="form-control" id="pgTitular" autocomplete="cc-name" required aria-describedby="pgTitularError">
+                    <div class="invalid-feedback" id="pgTitularError"></div>
+                  </div>
+                  <div class="col-12 form-field">
+                    <label class="form-label" for="pgNum">Número de tarjeta</label>
+                    <input class="form-control" id="pgNum" inputmode="numeric" autocomplete="cc-number" maxlength="23" placeholder="4242 4242 4242 4242" required data-regla="tarjeta" aria-describedby="pgNumError">
+                    <div class="invalid-feedback" id="pgNumError"></div>
+                  </div>
+                  <div class="col-7 form-field">
+                    <label class="form-label" for="pgCad">Caduca (MM/AA)</label>
+                    <input class="form-control" id="pgCad" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="MM/AA" required data-regla="caducidad" aria-describedby="pgCadError">
+                    <div class="invalid-feedback" id="pgCadError"></div>
+                  </div>
+                  <div class="col-5 form-field">
+                    <label class="form-label" for="pgCvc">CVC</label>
+                    <input class="form-control" id="pgCvc" inputmode="numeric" autocomplete="cc-csc" maxlength="4" pattern="[0-9]{3,4}" data-msg="3 o 4 cifras." required aria-describedby="pgCvcError">
+                    <div class="invalid-feedback" id="pgCvcError"></div>
+                  </div>
+                </fieldset>
+              </div>
+              <div class="md:col-5">
+                <div class="card">
+                  <div class="card-body vstack gap-3">
+                    <strong>Resumen</strong>
+                    <div class="d-flex justify-content-between"><span>Lámina A3</span><span>18,00 €</span></div>
+                    <div class="d-flex justify-content-between"><span>Envío</span><span>4,00 €</span></div>
+                    <div class="d-flex justify-content-between border-top pt-3 fw-bold fs-lg"><span>Total</span><span>22,00 €</span></div>
+                    <button type="submit" class="btn-solid theme-inverse btn-lg">Pagar 22,00 €</button>
+                    <div data-estado role="status"></div>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+          <p class="mt-4">El número se valida con el <strong>algoritmo de Luhn</strong>, una suma de control que detecta erratas (no dice si la tarjeta existe ni si tiene saldo):</p>
+<pre class="bloque"><code>function luhn (texto) {
+  const cifras = texto.replace(/\s/g, '')
+  if (!/^\d{13,19}$/.test(cifras)) return false
+  let suma = 0
+  ;[...cifras].reverse().forEach((c, i) =&gt; {
+    let n = Number(c)
+    if (i % 2) { n *= 2; if (n &gt; 9) n -= 9 }
+    suma += n
+  })
+  return suma % 10 === 0
+}</code></pre>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ Nunca uses <code>type="number"</code> para tarjetas o CVC: come ceros iniciales, admite «e» y la rueda del ratón cambia el valor.</p>
+          </div>
+        </section>
+
+        <section id="reserva">
+          <h2 class="fs-3xl fw-bold">11. Reserva con Datepicker</h2>
+          <p>Una reserva responde a tres preguntas: <strong>cuándo, a qué hora y cuántos</strong>. Usamos <code>Datepicker</code> porque queremos impedir fechas pasadas y explicar reglas del negocio (los lunes cerramos). Las horas son pocas, así que radios con aspecto de botón (<code>btn-check</code>): se ven todas de un vistazo.</p>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-4 estrecho" data-demo data-exito="Mesa reservada (simulado). Te llegaría un email de confirmación." method="post">
+              <div class="form-field">
+                <label class="form-label" for="rsFecha">Fecha</label>
+                <input class="form-control" id="rsFecha" name="fecha" data-bs-toggle="datepicker" data-bs-locale="es-ES" data-bs-invalid-date-message="Elige una fecha disponible del calendario." autocomplete="off" placeholder="DD/MM/AAAA" required data-regla="lunes" aria-describedby="rsFechaError rsFechaAyuda">
+                <div class="invalid-feedback" id="rsFechaError"></div>
+                <small class="form-text" id="rsFechaAyuda">Los lunes cerramos.</small>
+              </div>
+              <fieldset>
+                <legend class="form-label">Hora</legend>
+                <div class="d-flex flex-wrap gap-2">
+                  <label class="btn-check btn-outline theme-primary"><input type="radio" name="hora" value="13:30" required aria-describedby="rsHoraError"> 13:30</label>
+                  <label class="btn-check btn-outline theme-primary"><input type="radio" name="hora" value="14:30" required> 14:30</label>
+                  <label class="btn-check btn-outline theme-primary"><input type="radio" name="hora" value="21:00" required> 21:00</label>
+                  <label class="btn-check btn-outline theme-primary"><input type="radio" name="hora" value="22:00" required> 22:00</label>
+                </div>
+                <div class="invalid-feedback" id="rsHoraError"></div>
+              </fieldset>
+              <div class="form-field">
+                <label class="form-label" for="rsPersonas">Comensales</label>
+                <input type="number" class="form-control" id="rsPersonas" name="personas" min="1" max="10" value="2" required aria-describedby="rsPersonasError rsPersonasAyuda">
+                <div class="invalid-feedback" id="rsPersonasError"></div>
+                <small class="form-text" id="rsPersonasAyuda">Para grupos de más de 10, llámanos.</small>
+              </div>
+              <button type="submit" class="btn-solid theme-inverse">Reservar mesa</button>
+              <div data-estado role="status"></div>
+            </form>
+          </div>
+<pre class="bloque mt-4"><code>import { Datepicker } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+const campo = document.querySelector('#rsFecha')
+const hoy = new Date()
+const iso = [hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate()]
+  .map(n =&gt; String(n).padStart(2, '0')).join('-')       // AAAA-MM-DD en hora local
+const calendario = Datepicker.getOrCreateInstance(campo, { dateMin: iso })
+
+// Regla del negocio, al validar:
+const [fecha] = calendario.getSelectedDates()           // '2027-03-15'
+if (fecha &amp;&amp; new Date(fecha + 'T12:00').getDay() === 1) mensaje = 'Los lunes cerramos.'</code></pre>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ <code>new Date().toISOString()</code> da la fecha en horario UTC: en España, recién pasada la medianoche, te devolvería «ayer». Y el servidor debe comprobar el aforo: dos personas pueden pedir la última mesa a la vez.</p>
+          </div>
+        </section>
+
+        <section id="selector">
+          <h2 class="fs-3xl fw-bold">12. Un selector con Combobox (y obligatorio)</h2>
+          <p>Cuando la lista es larga (países, especialidades, ciudades), un <code>Combobox</code> con buscador ahorra desplazamientos. Hay una trampa: <strong><code>required</code> no te sirve aquí</strong>, porque el valor viaja en un <code>input type="hidden"</code> que el navegador no valida. Tienes que comprobarlo tú y marcar el botón con <code>is-invalid</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-4 estrecho" data-demo data-exito="Cita solicitada (simulado)." method="post">
+              <div class="form-field">
+                <span class="form-label" id="cbEspEtiqueta">Especialidad</span>
+                <button type="button" class="form-control combobox-toggle" data-bs-toggle="combobox" data-bs-name="especialidad" data-bs-placeholder="Elige especialidad…" data-bs-search="true" data-bs-search-normalize="true" data-regla="combo" aria-labelledby="cbEspEtiqueta" aria-describedby="cbEspError">
+                  <span class="combobox-value">Elige especialidad…</span>
+                  <i class="bi bi-chevron-expand" aria-hidden="true"></i>
+                </button>
+                <div class="menu">
+                  <div class="combobox-search">
+                    <input type="text" class="form-control combobox-search-input" placeholder="Buscar…" autocomplete="off" aria-label="Buscar especialidad">
+                  </div>
+                  <button type="button" class="menu-item" data-bs-value="familia">Medicina de familia</button>
+                  <button type="button" class="menu-item" data-bs-value="fisio">Fisioterapia</button>
+                  <button type="button" class="menu-item" data-bs-value="nutricion">Nutrición</button>
+                  <button type="button" class="menu-item" data-bs-value="odonto">Odontología</button>
+                  <button type="button" class="menu-item" data-bs-value="psico">Psicología</button>
+                  <div class="combobox-no-results d-none">No hay resultados</div>
+                </div>
+                <div class="invalid-feedback" id="cbEspError"></div>
+              </div>
+              <button type="submit" class="btn-solid theme-inverse">Pedir cita</button>
+              <div data-estado role="status"></div>
+            </form>
+          </div>
+<pre class="bloque mt-4"><code>// Al validar: ¿hay valor en el input oculto que crea el componente?
+const valor = new FormData(form).get('especialidad')
+boton.classList.toggle('is-invalid', !valor)
+
+// Y al elegir, revalidar:
+boton.addEventListener('change.bs.combobox', () =&gt; setTimeout(() =&gt; validar(boton)))</code></pre>
+          <div class="nota mt-4">
+            <p>💡 ¿Pocas opciones y sin necesidad de buscar? Un <code>&lt;select class="form-control"&gt;</code> nativo es más simple, funciona sin JavaScript y en el móvil es comodísimo.</p>
+          </div>
+        </section>
+
+        <section id="encuesta">
+          <h2 class="fs-3xl fw-bold">13. Encuesta y valoración con estrellas</h2>
+          <p>Las estrellas <strong>son radios disfrazados</strong>. Si las haces con <code>&lt;span&gt;</code> y clics, no funcionan con teclado, no se envían y el lector de pantalla no sabe que existen. Con radios lo tienes todo gratis: flechas para moverte, un solo valor y <code>required</code>.</p>
+          <p>El truco visual: inputs ocultos con <code>visually-hidden</code>, etiquetas con una estrella y <code>:has()</code> para pintar las anteriores a la marcada.</p>
+          <div class="demo resultado" data-abierto data-css="estrellas">
+            <form class="vstack gap-5 estrecho" data-demo data-exito="¡Gracias por tu opinión! (no se ha enviado nada)" method="post">
+              <fieldset>
+                <legend class="form-label">¿Qué te ha parecido el curso?</legend>
+                <div class="estrellas d-flex">
+                  <input type="radio" class="visually-hidden" name="nota" id="es1" value="1" required aria-describedby="esError"><label for="es1"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">1 estrella</span></label>
+                  <input type="radio" class="visually-hidden" name="nota" id="es2" value="2" required><label for="es2"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">2 estrellas</span></label>
+                  <input type="radio" class="visually-hidden" name="nota" id="es3" value="3" required><label for="es3"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">3 estrellas</span></label>
+                  <input type="radio" class="visually-hidden" name="nota" id="es4" value="4" required><label for="es4"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">4 estrellas</span></label>
+                  <input type="radio" class="visually-hidden" name="nota" id="es5" value="5" required><label for="es5"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">5 estrellas</span></label>
+                </div>
+                <div class="invalid-feedback" id="esError"></div>
+              </fieldset>
+              <fieldset class="form-group">
+                <legend class="form-label">¿Lo recomendarías?</legend>
+                <div class="form-field"><input type="radio" class="radio" id="recSi" name="recomienda" value="si" required aria-describedby="recoError"><label for="recSi">Sí</label></div>
+                <div class="form-field"><input type="radio" class="radio" id="recNo" name="recomienda" value="no" required><label for="recNo">Todavía no</label></div>
+                <div class="invalid-feedback" id="recoError"></div>
+              </fieldset>
+              <div class="form-field">
+                <label class="form-label" for="esComentario">¿Qué mejorarías? (opcional)</label>
+                <textarea class="form-control" id="esComentario" name="comentario" rows="3"></textarea>
+              </div>
+              <button type="submit" class="btn-solid theme-inverse">Enviar valoración</button>
+              <div data-estado role="status"></div>
+            </form>
+          </div>
+          <div class="nota mt-4">
+            <p>💡 Encuestas: preguntas cortas, una idea por pregunta, y las abiertas al final y opcionales. Si es larga, usa el <a href="#wizard">formulario por pasos</a>.</p>
+          </div>
+        </section>
+
+        <section id="archivos">
+          <h2 class="fs-3xl fw-bold">14. Subir archivos: arrastrar y vista previa</h2>
+          <p>Debajo de la zona bonita sigue habiendo un <code>&lt;input type="file"&gt;</code>. La zona es su <code>&lt;label&gt;</code>: un clic (o la barra espaciadora sobre el input enfocado) abre el explorador. Arrastrar es un <strong>extra</strong>, nunca la única forma: en móvil casi no existe.</p>
+          <ul>
+            <li><code>accept</code> filtra el explorador, pero <strong>no filtra lo que se arrastra</strong>: comprueba tipo y tamaño en JS (y otra vez en el servidor).</li>
+            <li>Hay que hacer <code>preventDefault()</code> en <code>dragover</code> y <code>drop</code>; si no, el navegador abre el archivo.</li>
+            <li>La miniatura sale de <code>URL.createObjectURL(archivo)</code>, sin subir nada. Libérala con <code>revokeObjectURL</code>.</li>
+          </ul>
+          <div class="demo resultado" data-abierto data-css="zona">
+            <form class="vstack gap-3 medio" data-demo data-exito="Archivos «subidos» (simulado: no han salido de tu equipo)." method="post">
+              <div class="form-field">
+                <label class="zona-soltar text-center p-8" id="zona">
+                  <i class="bi bi-cloud-arrow-up fs-4xl" aria-hidden="true"></i>
+                  <span class="d-block fw-semibold">Arrastra imágenes aquí o pulsa para elegirlas</span>
+                  <span class="d-block fs-sm fg-2">JPG, PNG o WebP · máximo 3 archivos de 2 MB</span>
+                  <input type="file" class="visually-hidden" id="fotos" name="fotos" accept="image/jpeg,image/png,image/webp" multiple required aria-describedby="fotosError">
+                </label>
+                <div class="invalid-feedback" id="fotosError"></div>
+              </div>
+              <ul class="list-group" id="fotosLista" aria-label="Archivos elegidos"></ul>
+              <p class="fs-sm fg-danger mb-0" id="fotosAviso" role="alert"></p>
+              <button type="submit" class="btn-solid theme-inverse">Subir fotos</button>
+              <div data-estado role="status"></div>
+            </form>
+          </div>
+<pre class="bloque mt-4"><code>let elegidos = []
+
+function anadir (nuevos) {
+  for (const f of nuevos) {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) continue   // y avisa
+    if (f.size &gt; 2 * 1024 * 1024 || elegidos.length === 3) continue
+    elegidos.push(f)
+  }
+  const dt = new DataTransfer()          // la forma de reescribir input.files
+  elegidos.forEach(f =&gt; dt.items.add(f))
+  input.files = dt.files
+  pintarLista()
+}
+
+zona.addEventListener('dragover', e =&gt; { e.preventDefault(); zona.classList.add('encima') })
+zona.addEventListener('dragleave', () =&gt; zona.classList.remove('encima'))
+zona.addEventListener('drop', e =&gt; { e.preventDefault(); zona.classList.remove('encima'); anadir(e.dataTransfer.files) })
+input.addEventListener('change', () =&gt; anadir([...input.files]))</code></pre>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ Para subir archivos de verdad el formulario necesita <code>method="post"</code> y <code>enctype="multipart/form-data"</code>. Sin el <code>enctype</code> solo viaja el nombre del archivo. Escribe los nombres con <code>textContent</code>, nunca con <code>innerHTML</code>.</p>
+          </div>
+        </section>
+
+        <section id="wizard">
+          <h2 class="fs-3xl fw-bold">15. Formulario multipaso (wizard)</h2>
+          <p>Doce campos de golpe asustan; tres pantallas de cuatro, no tanto. Usa pasos cuando haya <strong>grupos lógicos</strong>; no partas un formulario de cinco campos. Las claves:</p>
+          <ul>
+            <li><strong>Un solo <code>&lt;form&gt;</code></strong> con un <code>&lt;fieldset&gt;</code> por paso; se muestran u ocultan con <code>hidden</code>. Así no se pierde nada al ir atrás.</li>
+            <li><code>ol.stepper.stepper-horizontal</code> con <code>stepper-item active</code> en los pasos hechos y el actual, y <code>aria-current="step"</code> en el actual.</li>
+            <li><strong>Validar solo el paso visible</strong> antes de avanzar. «Atrás» nunca valida.</li>
+            <li>Intro en el paso 1 intenta enviar el formulario: trátalo como «Siguiente».</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-5 medio" id="mago" data-demo data-exito="Solicitud enviada (simulado)." method="post">
+              <ol class="stepper stepper-horizontal w-100" id="magoStepper">
+                <li class="stepper-item active" aria-current="step">Tú</li>
+                <li class="stepper-item">Proyecto</li>
+                <li class="stepper-item">Revisar</li>
+              </ol>
+              <fieldset data-paso>
+                <legend class="fs-xl fw-bold" tabindex="-1">Paso 1 de 3: sobre ti</legend>
+                <div class="vstack gap-4">
+                  <div class="form-field">
+                    <label class="form-label" for="mgNombre">Nombre</label>
+                    <input class="form-control" id="mgNombre" name="nombre" autocomplete="name" required aria-describedby="mgNombreError">
+                    <div class="invalid-feedback" id="mgNombreError"></div>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="mgEmail">Email</label>
+                    <input type="email" class="form-control" id="mgEmail" name="email" autocomplete="email" required aria-describedby="mgEmailError">
+                    <div class="invalid-feedback" id="mgEmailError"></div>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset data-paso hidden>
+                <legend class="fs-xl fw-bold" tabindex="-1">Paso 2 de 3: tu proyecto</legend>
+                <div class="vstack gap-4">
+                  <div class="form-field">
+                    <label class="form-label" for="mgTipo">Tipo de web</label>
+                    <select class="form-control" id="mgTipo" name="tipo" required aria-describedby="mgTipoError">
+                      <option value="">Elige…</option>
+                      <option>Portfolio</option>
+                      <option>Tienda</option>
+                      <option>Blog</option>
+                    </select>
+                    <div class="invalid-feedback" id="mgTipoError"></div>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="mgIdea">Cuéntanos la idea</label>
+                    <textarea class="form-control" id="mgIdea" name="idea" rows="3" required minlength="15" aria-describedby="mgIdeaError"></textarea>
+                    <div class="invalid-feedback" id="mgIdeaError"></div>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset data-paso hidden>
+                <legend class="fs-xl fw-bold" tabindex="-1">Paso 3 de 3: revisa y envía</legend>
+                <dl class="row" id="mgResumen"></dl>
+                <div class="form-field">
+                  <input type="checkbox" class="check" id="mgRgpd" name="consentimiento" required aria-describedby="mgRgpdError">
+                  <div class="form-field-content">
+                    <label for="mgRgpd">Acepto la <a href="#rgpd">política de privacidad</a></label>
+                    <div class="invalid-feedback" id="mgRgpdError"></div>
+                  </div>
+                </div>
+              </fieldset>
+              <div class="d-flex justify-content-between gap-3">
+                <button type="button" class="btn-outline theme-secondary" id="mgAtras" disabled>Atrás</button>
+                <button type="button" class="btn-solid theme-inverse" id="mgSiguiente">Siguiente</button>
+                <button type="submit" class="btn-solid theme-inverse d-none" id="mgEnviar">Enviar solicitud</button>
+              </div>
+              <div data-estado role="status"></div>
+            </form>
+          </div>
+<pre class="bloque mt-4"><code>function irA (n) {
+  actual = n
+  pasos.forEach((p, i) =&gt; { p.hidden = i !== n })
+  puntos.forEach((li, i) =&gt; {
+    li.classList.toggle('active', i &lt;= n)
+    i === n ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current')
+  })
+  pasos[n].querySelector('legend').focus()
+}
+
+siguiente.addEventListener('click', () =&gt; {
+  if (validarZona(pasos[actual])) irA(actual + 1)   // solo los campos de este paso
+})</code></pre>
+        </section>
+
+        <section id="dialogo">
+          <h2 class="fs-3xl fw-bold">16. Formulario dentro de un dialog</h2>
+          <p>Para tareas cortas que no merecen cambiar de página (invitar a alguien, renombrar). Bootstrap 6 usa el <code>&lt;dialog&gt;</code> nativo, que en modo modal bloquea el resto de la página y se cierra con Escape.</p>
+          <ul>
+            <li>El <code>&lt;form&gt;</code> envuelve <code>dialog-body</code> y <code>dialog-footer</code>, para que el botón de enviar esté dentro.</li>
+            <li>«Cancelar» y la X: <code>type="button"</code> + <code>data-bs-dismiss="dialog"</code>.</li>
+            <li>Añade <code>data-bs-backdrop="static"</code> al botón disparador si un clic fuera no debe tirar lo escrito.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" data-bs-toggle="dialog" data-bs-target="#dlgInvitar" data-bs-backdrop="static">
+              <i class="bi bi-person-plus" aria-hidden="true"></i> Invitar a alguien
+            </button>
+            <dialog class="dialog" id="dlgInvitar" aria-labelledby="dlgTitulo">
+              <div class="dialog-header">
+                <h3 class="dialog-title fs-xl" id="dlgTitulo">Invitar al equipo</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <form data-demo data-exito="Invitación enviada (simulado)." method="post">
+                <div class="dialog-body vstack gap-4">
+                  <div class="form-field">
+                    <label class="form-label" for="invEmail">Email</label>
+                    <input type="email" class="form-control" id="invEmail" name="email" required aria-describedby="invEmailError">
+                    <div class="invalid-feedback" id="invEmailError"></div>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="invRol">Permiso</label>
+                    <select class="form-control" id="invRol" name="rol">
+                      <option>Solo lectura</option>
+                      <option>Editor</option>
+                    </select>
+                  </div>
+                  <div data-estado role="status"></div>
+                </div>
+                <div class="dialog-footer">
+                  <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">Cancelar</button>
+                  <button type="submit" class="btn-solid theme-inverse">Enviar invitación</button>
+                </div>
+              </form>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>// Al cerrarse, deja el formulario limpio para la próxima vez
+dialogo.addEventListener('hidden.bs.dialog', () =&gt; form.reset())</code></pre>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ Un formulario largo en un dialog es una tortura en móvil, con el teclado tapando media pantalla. Más de 4 o 5 campos: página propia.</p>
+          </div>
+        </section>
+
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">17. Accesibilidad: que lo pueda usar todo el mundo</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Comprueba</th><th>Cómo</th></tr></thead>
+              <tbody>
+                <tr><td>Cada control tiene nombre</td><td><code>label for</code>; grupos con <code>fieldset</code> + <code>legend</code></td></tr>
+                <tr><td>Ayuda y error se leen con el campo</td><td><code>aria-describedby="idAyuda idError"</code></td></tr>
+                <tr><td>El estado de error se anuncia</td><td><code>aria-invalid="true"</code> y texto, no solo color</td></tr>
+                <tr><td>Al enviar con errores</td><td>Foco al primer campo erróneo</td></tr>
+                <tr><td>Resultado del envío</td><td>Región <code>role="status"</code> (o <code>role="alert"</code> si es urgente)</td></tr>
+                <tr><td>Solo teclado</td><td>Recorre todo con Tab, Mayús+Tab, flechas, espacio e Intro</td></tr>
+                <tr><td>Iconos</td><td>Decorativos con <code>aria-hidden</code>; botones de solo icono con <code>aria-label</code></td></tr>
+                <tr><td>Autorrelleno</td><td><code>autocomplete</code> correcto (ayuda a cumplir el criterio 1.3.5 de WCAG)</td></tr>
+                <tr><td>Sin acertijos ni límites de tiempo cortos</td><td>Honeypot, límites en el servidor y avisos antes de caducar</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>En formularios largos, además, ayuda un <strong>resumen de errores</strong> arriba, con enlaces a cada campo:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="alert theme-danger" role="group" aria-labelledby="resTitulo">
+              <div>
+                <p class="fw-bold mb-1" id="resTitulo">Hay 2 cosas que revisar:</p>
+                <ul class="mb-0">
+                  <li><a class="alert-link" href="#uxEmail">Al email le falta la @</a></li>
+                  <li><a class="alert-link" href="#rsPersonas">El máximo de comensales es 10</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-4">
+            <p>💡 La prueba más barata del mundo: guarda el ratón en un cajón y rellena tu formulario. Más en la <a href="leccion-accesibilidad.html">lección de accesibilidad</a>.</p>
+          </div>
+        </section>
+
+        <section id="rgpd">
+          <h2 class="fs-3xl fw-bold">18. RGPD: pedir permiso como es debido</h2>
+          <p>Si recoges datos personales de personas en la UE, se aplica el Reglamento General de Protección de Datos. En la práctica, para un formulario:</p>
+          <ul>
+            <li><strong>Casilla sin marcar.</strong> Una casilla premarcada no es consentimiento.</li>
+            <li><strong>Una finalidad, una casilla:</strong> responder la consulta y mandar publicidad son cosas distintas, y la publicidad no puede ser obligatoria.</li>
+            <li><strong>Información breve a la vista</strong> (quién, para qué, qué derechos) y enlace a la política completa.</li>
+            <li><strong>Minimiza:</strong> pide solo lo necesario.</li>
+            <li><strong>Guarda la prueba</strong> en el servidor (cuándo y qué texto aceptó) y permite retirar el permiso tan fácil como se dio.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <fieldset class="form-group">
+              <legend class="form-label">Privacidad</legend>
+              <p class="fs-sm fg-2 mb-0">Empresa Ejemplo S.L. usará tu email para atender tu solicitud. Puedes ejercer tus derechos en privacidad@ejemplo.es. <a href="#rgpd">Política completa</a>.</p>
+              <div class="form-field">
+                <input type="checkbox" class="check" id="prObligatoria" required>
+                <label for="prObligatoria">Acepto la política de privacidad</label>
+              </div>
+              <div class="form-field">
+                <input type="checkbox" class="check" id="prOpcional">
+                <label for="prOpcional">Quiero recibir ofertas por email (opcional)</label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚖️ Esto es una orientación técnica, no asesoramiento legal. La base legal no siempre es el consentimiento: los textos de tu web debe revisarlos alguien que sepa de protección de datos.</p>
+          </div>
+        </section>
+
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: constructor de formularios</h2>
+          <p>Marca los campos, elige el diseño y copia el HTML. El resultado usa <code>data-bs-validate</code> de la Lección 6, así que <strong>valida sin escribir JavaScript</strong>. Recuerda: antes de usarlo de verdad necesita un <code>action</code> que apunte a tu servidor.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-5" id="labControles">
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labTitulo">Título</label>
+                <input class="form-control" id="labTitulo" value="Contacta con nosotros">
+              </div>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labBoton">Texto del botón</label>
+                <input class="form-control" id="labBoton" value="Enviar mensaje">
+              </div>
+              <fieldset class="col-12">
+                <legend class="form-label">Campos</legend>
+                <div class="d-flex flex-wrap gap-4" id="labCampos"></div>
+              </fieldset>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labColumnas">Diseño</label>
+                <select class="form-control" id="labColumnas">
+                  <option value="1">Una columna</option>
+                  <option value="2">Dos columnas desde md:</option>
+                </select>
+              </div>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labTam">Tamaño</label>
+                <select class="form-control" id="labTam">
+                  <option value="">Normal</option>
+                  <option value=" form-control-lg">Grande</option>
+                </select>
+              </div>
+              <div class="col-12 form-field">
+                <div class="switch"><input type="checkbox" id="labTarjeta" role="switch" switch checked></div>
+                <label for="labTarjeta">Dentro de una tarjeta</label>
+              </div>
+            </div>
+            <div id="labVista"></div>
+            <p class="fw-semibold mt-3 mb-2" id="labEstado" role="status"></p>
+            <div class="d-flex justify-content-between align-items-center gap-2 mt-3">
+              <strong>HTML generado</strong>
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="labCopiar">📋 Copiar</button>
+            </div>
+            <pre class="bloque mt-2 mb-0" style="max-height: 24rem"><code id="labCodigo"></code></pre>
+          </div>
+        </section>
+
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+          <h3 class="fs-xl fw-bold">Editar perfil con barra de guardado</h3>
+          <p>En pantallas de ajustes conviene decir si hay cambios sin guardar y permitir descartarlos:</p>
+          <div class="demo resultado" data-abierto>
+            <form class="card medio" id="perfil" data-demo data-conservar data-exito="Cambios guardados (simulado)." method="post">
+              <div class="card-header fw-bold">Tu perfil</div>
+              <div class="card-body vstack gap-4">
+                <div class="form-field">
+                  <label class="form-label" for="pfNombre">Nombre público</label>
+                  <input class="form-control" id="pfNombre" name="nombre" value="Ada" required aria-describedby="pfNombreError">
+                  <div class="invalid-feedback" id="pfNombreError"></div>
+                </div>
+                <div class="form-field">
+                  <div class="switch"><input type="checkbox" id="pfAvisos" name="avisos" role="switch" switch checked></div>
+                  <label for="pfAvisos">Avisarme por email</label>
+                </div>
+                <div data-estado role="status"></div>
+              </div>
+              <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span class="fs-sm fg-2" id="pfCambios">Sin cambios</span>
+                <div class="d-flex gap-2">
+                  <button type="reset" class="btn-text theme-secondary">Descartar</button>
+                  <button type="submit" class="btn-solid theme-inverse">Guardar</button>
+                </div>
+              </div>
+            </form>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Confirmar una acción peligrosa</h3>
+          <p>Para borrar algo importante, pide escribir una palabra. <code>pattern</code> hace la comprobación sin JavaScript:</p>
+          <div class="demo resultado" data-abierto>
+            <form class="vstack gap-3 estrecho" id="borrar" data-bs-validate novalidate method="post">
+              <div class="form-field">
+                <label class="form-label" for="brConfirma">Escribe <strong>BORRAR</strong> para eliminar el proyecto</label>
+                <input class="form-control" id="brConfirma" required pattern="BORRAR" autocomplete="off">
+                <div class="invalid-feedback">Escribe BORRAR, en mayúsculas.</div>
+              </div>
+              <button type="submit" class="btn-solid theme-danger">Eliminar proyecto</button>
+              <p class="mb-0" data-resultado role="status"></p>
+            </form>
+          </div>
+        </section>
+
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Necesito…</th><th>Uso…</th></tr></thead>
+              <tbody>
+                <tr><td>Error visible con mi JS</td><td><code>is-invalid</code> en el control + <code>invalid-feedback</code> (+ <code>d-block</code> en grupos)</td></tr>
+                <tr><td>Validar sin JS</td><td><code>form[data-bs-validate]</code></td></tr>
+                <tr><td>Leer la validez</td><td><code>validity.valueMissing/typeMismatch/tooShort/patternMismatch…</code></td></tr>
+                <tr><td>Cargando</td><td><code>disabled</code> + <code>spinner-border spinner-sm</code></td></tr>
+                <tr><td>Resultado</td><td><code>alert theme-success|danger</code> dentro de <code>role="status"</code></td></tr>
+                <tr><td>Login</td><td><code>autocomplete="username"</code> / <code>current-password</code></td></tr>
+                <tr><td>Registro</td><td><code>new-password</code>, <code>data-bs-strength</code></td></tr>
+                <tr><td>Código SMS</td><td><code>data-bs-otp</code>, <code>one-time-code</code>, <code>complete.bs.otpInput</code></td></tr>
+                <tr><td>Pago</td><td><code>cc-name</code>, <code>cc-number</code>, <code>cc-exp</code>, <code>cc-csc</code> (en la pasarela)</td></tr>
+                <tr><td>Fecha</td><td><code>data-bs-toggle="datepicker"</code>, <code>dateMin</code>, <code>getSelectedDates()</code></td></tr>
+                <tr><td>Lista con buscador</td><td><code>data-bs-toggle="combobox"</code>, <code>data-bs-name</code>, <code>change.bs.combobox</code></td></tr>
+                <tr><td>Botones de opción</td><td><code>label.btn-check.btn-outline</code> &gt; <code>input[type=radio]</code></td></tr>
+                <tr><td>Pasos</td><td><code>stepper stepper-horizontal</code>, <code>stepper-item active</code>, <code>fieldset[hidden]</code></td></tr>
+                <tr><td>Modal</td><td><code>dialog.dialog</code>, <code>data-bs-toggle="dialog"</code>, <code>hidden.bs.dialog</code></td></tr>
+                <tr><td>Archivos</td><td><code>accept</code>, <code>multiple</code>, <code>enctype="multipart/form-data"</code>, <code>DataTransfer</code></td></tr>
+                <tr><td>Anti-spam</td><td>Honeypot + límites en el servidor</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">1. ¿Por qué el error de login no debe decir «ese email no existe»?</summary>
+              <p class="mt-3 mb-0">Porque permite averiguar quién tiene cuenta (enumeración de usuarios). Lo mismo al recuperar la contraseña.</p>
+            </details>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">2. Confías en <code>required</code> para tu Combobox y se envía vacío. ¿Por qué?</summary>
+              <p class="mt-3 mb-0">El valor va en un <code>input type="hidden"</code>, que no se valida. Hay que comprobarlo en JS (y en el servidor).</p>
+            </details>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">3. ¿Para qué sirve desactivar el botón mientras se envía?</summary>
+              <p class="mt-3 mb-0">Para evitar envíos duplicados. Acompáñalo de spinner y texto, y reactívalo siempre en <code>finally</code>.</p>
+            </details>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">4. ¿El honeypot sustituye a la seguridad del servidor?</summary>
+              <p class="mt-3 mb-0">No. Solo frena bots simples. El servidor valida, limita la frecuencia y decide.</p>
+            </details>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">5. ¿Por qué las estrellas se hacen con radios?</summary>
+              <p class="mt-3 mb-0">Porque dan teclado, lector de pantalla, un único valor, <code>required</code> y envío sin escribir nada.</p>
+            </details>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">6. ¿Dónde se escriben los datos de tarjeta en una tienda real?</summary>
+              <p class="mt-3 mb-0">En los campos de la pasarela de pago (iframe o página propia), nunca en inputs tuyos.</p>
+            </details>
+          </div>
+        </section>
+
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: inscripción a un taller</h2>
+              <p>Construye un formulario de inscripción en tres pasos:</p>
+              <ul>
+                <li><strong>Paso 1:</strong> nombre y email con el <code>autocomplete</code> correcto.</li>
+                <li><strong>Paso 2:</strong> fecha con Datepicker (sin fechas pasadas), turno con <code>btn-check</code> y ciudad con Combobox obligatorio.</li>
+                <li><strong>Paso 3:</strong> resumen, privacidad (obligatoria), publicidad (opcional) y honeypot.</li>
+                <li>Mensajes en español con «premia pronto, castiga tarde», foco al primer error y estados cargando, éxito y error.</li>
+                <li>Pruébalo a 375&nbsp;px, en modo oscuro y <strong>solo con teclado</strong>.</li>
+              </ul>
+              <p class="mb-0">Pista: empieza con el HTML del 🧪 constructor y añade las piezas una a una.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-footer.html" class="btn-outline theme-secondary">← Lección 20: Footers</a>
+            <a href="leccion-tarjetas.html" class="btn-solid theme-inverse">Lección 22: Tarjetas de todo tipo →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+
+  <script type="module">
+    // Componentes que necesitan opciones por JavaScript
+    import { Strength, Range, Datepicker } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const medidor = document.querySelector('#rgClave').closest('.form-field').querySelector('.strength')
+    Strength.getInstance(medidor)?.dispose()
+    new Strength(medidor, { minLength: 10, messages: { weak: 'Débil', fair: 'Regular', good: 'Buena', strong: 'Fuerte' } })
+
+    const rango = document.querySelector('#busRango')
+    Range.getInstance(rango)?.dispose()
+    new Range(rango, { bubble: true, formatter: v => `${v} €` })
+
+    const hoy = new Date()
+    const iso = [hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate()].map(n => String(n).padStart(2, '0')).join('-')
+    const campoFecha = document.querySelector('#rsFecha')
+    Datepicker.getOrCreateInstance(campoFecha, { dateMin: iso })
+
+    // La regla "lunes cerrado" necesita preguntar la fecha al componente
+    window.fechaElegida = campo => Datepicker.getInstance(campo)?.getSelectedDates()[0]
+    campoFecha.addEventListener('change.bs.datepicker', () => setTimeout(() => window.validarCampo(campoFecha)))
+  </script>
+
+  <script>
+    // =========================================================
+    // JS propio de la lección (no es parte de Bootstrap).
+    // Nada se envía: el servidor se simula con un temporizador.
+    // =========================================================
+    const $ = id => document.getElementById(id)
+
+    // ---------- Reglas propias (data-regla="nombre") ----------
+    function luhn (texto) {
+      const cifras = texto.replace(/\s/g, '')
+      if (!/^\d{13,19}$/.test(cifras)) return false
+      let suma = 0
+      ;[...cifras].reverse().forEach((c, i) => {
+        let n = Number(c)
+        if (i % 2) { n *= 2; if (n > 9) n -= 9 }
+        suma += n
+      })
+      return suma % 10 === 0
+    }
+
+    const reglas = {
+      tarjeta: c => luhn(c.value) ? '' : 'Ese número tiene alguna errata. Prueba el de ejemplo.',
+      caducidad: c => {
+        const m = c.value.match(/^(0[1-9]|1[0-2])\/(\d{2})$/)
+        if (!m) return 'Escríbela como MM/AA, por ejemplo 08/29.'
+        const primerDiaTrasCaducar = new Date(2000 + Number(m[2]), Number(m[1]), 1)
+        return primerDiaTrasCaducar > new Date() ? '' : 'Esa tarjeta está caducada.'
+      },
+      codigo: c => c.value === '123456' ? '' : 'El código no coincide (en la demo es 123456).',
+      repite: c => c.value === $('recNueva').value ? '' : 'Las dos contraseñas no son iguales.',
+      lunes: c => {
+        const fecha = window.fechaElegida?.(c)
+        return fecha && new Date(fecha + 'T12:00').getDay() === 1 ? 'Los lunes cerramos. Elige otro día.' : ''
+      },
+      combo: c => new FormData(c.form).get(c.dataset.bsName) ? '' : 'Elige una opción de la lista.'
+    }
+
+    // ---------- Mensajes en español ----------
+    function mensajeDe (c) {
+      if (c.dataset.regla === 'combo') return reglas.combo(c)
+      const v = c.validity
+      if (!v.valid) {
+        if (v.valueMissing) {
+          if (c.type === 'checkbox') return 'Marca esta casilla para continuar.'
+          if (c.type === 'radio') return 'Elige una opción.'
+          if (c.type === 'file') return 'Añade al menos un archivo.'
+          if (c.tagName === 'SELECT') return 'Elige una opción de la lista.'
+          return 'Este campo es obligatorio.'
+        }
+        if (v.typeMismatch) return c.type === 'email' ? 'Escribe un email como nombre@dominio.es.' : 'El formato no es correcto.'
+        if (v.tooShort) return `Necesitas al menos ${c.minLength} caracteres (llevas ${c.value.length}).`
+        if (v.rangeUnderflow) return `El mínimo es ${c.min}.`
+        if (v.rangeOverflow) return `El máximo es ${c.max}.`
+        if (v.stepMismatch) return 'Ese valor no está permitido.'
+        if (v.patternMismatch) return c.dataset.msg || 'Revisa el formato.'
+        if (v.badInput) return 'Escribe un número válido.'
+        return c.validationMessage
+      }
+      // tooShort solo salta cuando se teclea: lo repetimos por si el valor llegó de otra forma
+      if (c.minLength > 0 && c.value && c.value.length < c.minLength) return `Necesitas al menos ${c.minLength} caracteres.`
+      return c.dataset.regla ? reglas[c.dataset.regla](c) : ''
+    }
+
+    function validarCampo (c) {
+      const texto = mensajeDe(c)
+      const grupo = c.type === 'radio' ? c.closest('fieldset') : c.closest('.form-field, fieldset')
+      const caja = grupo?.querySelector('.invalid-feedback')
+      const afectados = c.type === 'radio' ? c.form.querySelectorAll(`input[name="${c.name}"]`) : [c]
+      for (const x of afectados) {
+        x.classList.toggle('is-invalid', texto !== '')
+        if (x.tagName !== 'BUTTON') x.setAttribute('aria-invalid', String(texto !== ''))
+      }
+      if (caja) {
+        caja.textContent = texto
+        caja.classList.toggle('d-block', texto !== '')
+      }
+      return texto === ''
+    }
+    window.validarCampo = validarCampo
+
+    const camposDe = zona => [...zona.querySelectorAll('input, select, textarea, button[data-regla]')]
+      .filter(c => c.type !== 'hidden' && !c.disabled && !c.closest('.menu, .trampa') && !c.hasAttribute('data-simular-error'))
+
+    function validarZona (zona) {
+      const mal = camposDe(zona).filter(c => !validarCampo(c))
+      mal[0]?.focus()
+      return mal.length === 0
+    }
+
+    function limpiarErrores (form) {
+      form.querySelectorAll('.is-invalid').forEach(c => c.classList.remove('is-invalid'))
+      form.querySelectorAll('[aria-invalid]').forEach(c => c.removeAttribute('aria-invalid'))
+      form.querySelectorAll('.invalid-feedback').forEach(c => { c.textContent = ''; c.classList.remove('d-block') })
+    }
+
+    function mostrarEstado (form, tipo, texto) {
+      const zona = form.querySelector('[data-estado]')
+      zona.innerHTML = ''
+      if (!texto) return
+      const aviso = document.createElement('div')
+      aviso.className = `alert theme-${tipo} mb-0${tipo === 'success' ? ' exito-animado' : ''}`
+      const p = document.createElement('p')
+      p.className = 'mb-0'
+      p.textContent = (tipo === 'success' ? '✅ ' : '❌ ') + texto
+      aviso.append(p)
+      zona.append(aviso)
+    }
+
+    // ---------- Motor común: validar, cargar, éxito / error ----------
+    for (const form of document.querySelectorAll('form[data-demo]')) {
+      form.noValidate = true
+
+      form.addEventListener('focusout', e => {
+        const c = e.target
+        // La fecha se revisa al elegirla (evento del calendario) y al enviar
+        if (c.matches('input:not([type="checkbox"], [type="radio"], [type="file"], [data-bs-toggle]), textarea, select') &&
+            c.value && !c.closest('.menu, .trampa')) validarCampo(c)
+      })
+      for (const tipo of ['input', 'change']) {
+        form.addEventListener(tipo, e => {
+          if (e.target.classList.contains('is-invalid')) validarCampo(e.target)
+        })
+      }
+      // reset (botón o código): fuera errores y mensajes
+      form.addEventListener('reset', () => { limpiarErrores(form); mostrarEstado(form) })
+
+      form.addEventListener('submit', async () => {
+        if (form.dataset.enviando) return
+        if (form.id === 'mago' && pasoActual < pasos.length - 1) { $('mgSiguiente').click(); return }
+        mostrarEstado(form)
+        if (!validarZona(form)) return
+
+        // Honeypot relleno: fingimos éxito y no hacemos nada más
+        if (form.elements.web_empresa?.value) { mostrarEstado(form, 'success', form.dataset.exito); return }
+
+        const boton = form.querySelector('[type="submit"]')
+        const original = boton.innerHTML
+        form.dataset.enviando = 'si'
+        boton.disabled = true
+        boton.innerHTML = '<span class="spinner-border spinner-sm" aria-hidden="true"></span> Enviando…'
+        await new Promise(resolve => setTimeout(resolve, 1200))   // aquí iría fetch()
+        delete form.dataset.enviando
+        boton.disabled = false
+        boton.innerHTML = original
+
+        if (form.querySelector('[data-simular-error]')?.checked) {
+          mostrarEstado(form, 'danger', form.dataset.fallo || 'No hemos podido enviarlo. Tus datos siguen aquí: inténtalo otra vez.')
+          return
+        }
+        // Tras un éxito se vacía el formulario (salvo los que deben conservar los datos)
+        if (!form.hasAttribute('data-conservar')) form.reset()
+        form.dispatchEvent(new CustomEvent('curso:exito'))
+        // el evento reset borra el mensaje, así que lo pintamos después
+        mostrarEstado(form, 'success', form.dataset.exito)
+      })
+    }
+
+    // ---------- Mostrar contraseña ----------
+    document.querySelectorAll('[data-ver]').forEach(boton => {
+      boton.addEventListener('click', () => {
+        const campo = $(boton.dataset.ver)
+        const ver = campo.type === 'password'
+        campo.type = ver ? 'text' : 'password'
+        boton.setAttribute('aria-pressed', String(ver))
+        boton.querySelector('i').className = ver ? 'bi bi-eye-slash' : 'bi bi-eye'
+      })
+    })
+
+    document.querySelectorAll('[data-social]').forEach(boton => {
+      boton.addEventListener('click', () => {
+        document.querySelector('[data-social-aviso]').textContent = 'Demo: en una web real irías a la página del proveedor.'
+      })
+    })
+
+    $('verAnimaciones').addEventListener('change', e => document.body.classList.toggle('ver-animaciones', e.target.checked))
+
+    // ---------- Recuperar contraseña ----------
+    function pasarA (desde, hasta) {
+      setTimeout(() => {
+        $(desde).hidden = true
+        $(hasta).hidden = false
+        $(hasta).querySelector('h3').focus()
+      }, 1200)
+    }
+    $('recPaso1').addEventListener('curso:exito', () => pasarA('recPaso1', 'recPaso2'))
+    $('recPaso2').addEventListener('curso:exito', () => pasarA('recPaso2', 'recPaso3'))
+    $('recOtp').addEventListener('complete.bs.otpInput', () => validarCampo($('recCodigo')))
+    $('recReenviar').addEventListener('click', () => mostrarEstado($('recPaso2'), 'success', 'Código reenviado (simulado).'))
+
+    // ---------- Contador de caracteres ----------
+    document.querySelectorAll('[data-contador]').forEach(campo => {
+      const pintar = () => { $(campo.dataset.contador).textContent = `${campo.value.length} / ${campo.maxLength}` }
+      campo.addEventListener('input', pintar)
+      campo.form.addEventListener('reset', () => setTimeout(pintar))
+    })
+
+    // ---------- Búsqueda con filtros ----------
+    function filtrar () {
+      const datos = new FormData($('busForm'))
+      const q = datos.get('q').toLowerCase()
+      const cats = datos.getAll('cat')
+      let total = 0
+      for (const li of $('busLista').children) {
+        const ver = li.textContent.toLowerCase().includes(q) &&
+          (!cats.length || cats.includes(li.dataset.cat)) &&
+          Number(li.dataset.precio) <= Number(datos.get('max'))
+        li.classList.toggle('d-none', !ver)
+        if (ver) total++
+      }
+      $('busTotal').textContent = total ? `${total} resultado${total === 1 ? '' : 's'}` : 'Nada por aquí. Prueba a quitar filtros.'
+    }
+    $('busForm').addEventListener('input', filtrar)
+    $('busForm').addEventListener('change', filtrar)
+    $('busForm').addEventListener('reset', () => setTimeout(filtrar))
+    filtrar()
+
+    // ---------- Tarjeta: espacios y barra automáticos ----------
+    $('pgNum').addEventListener('input', e => {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 19).replace(/(.{4})(?=.)/g, '$1 ')
+    })
+    $('pgCad').addEventListener('input', e => {
+      const n = e.target.value.replace(/\D/g, '').slice(0, 4)
+      e.target.value = n.length > 2 ? `${n.slice(0, 2)}/${n.slice(2)}` : n
+    })
+
+    // ---------- Combobox ----------
+    const combo = document.querySelector('[data-regla="combo"]')
+    combo.addEventListener('change.bs.combobox', () => setTimeout(() => validarCampo(combo)))
+
+    // ---------- Archivos ----------
+    const zona = $('zona')
+    const fotos = $('fotos')
+    let elegidos = []
+
+    function sincronizar () {
+      const dt = new DataTransfer()
+      elegidos.forEach(f => dt.items.add(f))
+      fotos.files = dt.files
+      const lista = $('fotosLista')
+      lista.querySelectorAll('img').forEach(img => URL.revokeObjectURL(img.src))
+      lista.innerHTML = ''
+      elegidos.forEach((f, i) => {
+        const li = document.createElement('li')
+        li.className = 'list-group-item d-flex align-items-center gap-3'
+        const img = document.createElement('img')
+        img.className = 'miniatura rounded-5 flex-shrink-0'
+        img.src = URL.createObjectURL(f)
+        img.alt = ''
+        const texto = document.createElement('span')
+        texto.className = 'flex-grow-1 min-w-0 text-truncate'
+        texto.textContent = `${f.name} · ${Math.ceil(f.size / 1024)} KB`
+        const quitar = document.createElement('button')
+        quitar.type = 'button'
+        quitar.className = 'btn-close flex-shrink-0'
+        quitar.setAttribute('aria-label', `Quitar ${f.name}`)
+        quitar.addEventListener('click', () => { elegidos.splice(i, 1); sincronizar(); fotos.focus() })
+        li.append(img, texto, quitar)
+        lista.append(li)
+      })
+    }
+
+    function anadir (nuevos) {
+      const rechazos = []
+      for (const f of nuevos) {
+        if (elegidos.some(x => x.name === f.name && x.size === f.size)) continue
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) rechazos.push(`${f.name}: no es JPG, PNG ni WebP.`)
+        else if (f.size > 2 * 1024 * 1024) rechazos.push(`${f.name}: pesa más de 2 MB.`)
+        else if (elegidos.length === 3) rechazos.push(`${f.name}: el máximo son 3 archivos.`)
+        else elegidos.push(f)
+      }
+      $('fotosAviso').textContent = rechazos.join(' ')
+      sincronizar()
+      if (elegidos.length) validarCampo(fotos)
+    }
+
+    zona.addEventListener('dragover', e => { e.preventDefault(); zona.classList.add('encima') })
+    zona.addEventListener('dragleave', () => zona.classList.remove('encima'))
+    zona.addEventListener('drop', e => { e.preventDefault(); zona.classList.remove('encima'); anadir(e.dataTransfer.files) })
+    fotos.addEventListener('change', () => anadir([...fotos.files]))
+    fotos.form.addEventListener('reset', () => { elegidos = []; $('fotosAviso').textContent = ''; setTimeout(sincronizar) })
+
+    // ---------- Wizard ----------
+    const pasos = [...document.querySelectorAll('#mago [data-paso]')]
+    const puntos = [...$('magoStepper').children]
+    let pasoActual = 0
+
+    function irA (n) {
+      pasoActual = n
+      pasos.forEach((p, i) => { p.hidden = i !== n })
+      puntos.forEach((li, i) => {
+        li.classList.toggle('active', i <= n)
+        if (i === n) li.setAttribute('aria-current', 'step')
+        else li.removeAttribute('aria-current')
+      })
+      const ultimo = n === pasos.length - 1
+      $('mgAtras').disabled = n === 0
+      $('mgSiguiente').classList.toggle('d-none', ultimo)
+      $('mgEnviar').classList.toggle('d-none', !ultimo)
+      if (ultimo) {
+        const resumen = $('mgResumen')
+        resumen.innerHTML = ''
+        for (const [titulo, id] of [['Nombre', 'mgNombre'], ['Email', 'mgEmail'], ['Tipo', 'mgTipo'], ['Idea', 'mgIdea']]) {
+          const dt = document.createElement('dt')
+          dt.className = 'sm:col-3'
+          dt.textContent = titulo
+          const dd = document.createElement('dd')
+          dd.className = 'sm:col-9 text-break'
+          dd.textContent = $(id).value
+          resumen.append(dt, dd)
+        }
+      }
+      pasos[n].querySelector('legend').focus()
+    }
+    $('mgSiguiente').addEventListener('click', () => { if (validarZona(pasos[pasoActual])) irA(pasoActual + 1) })
+    $('mgAtras').addEventListener('click', () => irA(pasoActual - 1))
+    $('mago').addEventListener('curso:exito', () => irA(0))
+
+    // ---------- Dialog ----------
+    $('dlgInvitar').addEventListener('hidden.bs.dialog', () => $('dlgInvitar').querySelector('form').reset())
+
+    // ---------- Perfil: "hay cambios sin guardar" ----------
+    const perfil = $('perfil')
+    const instantanea = () => JSON.stringify([...new FormData(perfil)])
+    let guardado = instantanea()
+    const marcarCambios = () => { $('pfCambios').textContent = instantanea() === guardado ? 'Sin cambios' : 'Tienes cambios sin guardar' }
+    perfil.addEventListener('input', marcarCambios)
+    perfil.addEventListener('change', marcarCambios)
+    perfil.addEventListener('reset', () => setTimeout(marcarCambios))
+    perfil.addEventListener('curso:exito', () => {
+      // lo guardado pasa a ser el nuevo punto de partida
+      perfil.querySelectorAll('input').forEach(c => { c.defaultValue = c.value; c.defaultChecked = c.checked })
+      guardado = instantanea()
+      marcarCambios()
+    })
+
+    // ---------- Confirmar borrado ----------
+    $('borrar').addEventListener('submit', () => {
+      const ok = $('borrar').checkValidity()
+      if (!ok) $('brConfirma').focus()
+      $('borrar').querySelector('[data-resultado]').textContent = ok ? 'Demo: aquí se borraría el proyecto.' : ''
+    })
+
+    // ---------- Laboratorio: constructor ----------
+    const catalogo = {
+      nombre: { texto: 'Nombre', tipo: 'text', ac: 'name', error: 'Dinos cómo te llamas.', on: true },
+      email: { texto: 'Email', tipo: 'email', ac: 'email', error: 'Escribe un email como nombre@dominio.es.', on: true },
+      telefono: { texto: 'Teléfono', tipo: 'tel', ac: 'tel', opcional: true },
+      clave: { texto: 'Contraseña', tipo: 'password', ac: 'new-password', extra: ' minlength="10"', error: 'Mínimo 10 caracteres.' },
+      fecha: { texto: 'Fecha', tipo: 'date', error: 'Elige una fecha.' },
+      asunto: { texto: 'Asunto', tipo: 'select', error: 'Elige un asunto.' },
+      mensaje: { texto: 'Mensaje', tipo: 'textarea', error: 'Escribe tu mensaje.', on: true },
+      novedades: { texto: 'Quiero recibir novedades (opcional)', tipo: 'check', etiqueta: 'Novedades' },
+      privacidad: { texto: 'Acepto la política de privacidad', tipo: 'check', error: 'Necesitamos tu consentimiento.', etiqueta: 'Privacidad', on: true },
+      trampa: { texto: 'Honeypot', tipo: 'trampa', on: true }
+    }
+
+    for (const [clave, c] of Object.entries(catalogo)) {
+      $('labCampos').insertAdjacentHTML('beforeend',
+        `<div class="form-field"><input type="checkbox" class="check" id="lab_${clave}" value="${clave}"${c.on ? ' checked' : ''}><label for="lab_${clave}">${c.etiqueta || c.texto}</label></div>`)
+    }
+
+    const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+    function campoHtml (clave, dos, tam) {
+      const c = catalogo[clave]
+      const id = 'f-' + clave
+      if (c.tipo === 'trampa') {
+        return `<div class="visually-hidden" aria-hidden="true">
+  <label for="${id}">No rellenes este campo</label>
+  <input id="${id}" name="web_empresa" tabindex="-1" autocomplete="off">
+</div>`
+      }
+      const req = c.error ? ' required' : ''
+      if (c.tipo === 'check') {
+        return `<div class="col-12 form-field">
+  <input type="checkbox" class="check" id="${id}" name="${clave}"${req}>
+  <div class="form-field-content">
+    <label for="${id}">${c.texto}</label>${c.error ? `\n    <div class="invalid-feedback">${c.error}</div>` : ''}
+  </div>
+</div>`
+      }
+      const ancho = !dos || c.tipo === 'textarea' ? 'col-12' : 'md:col-6'
+      const etiqueta = c.texto + (c.opcional ? ' (opcional)' : '')
+      const error = c.error ? `\n  <div class="invalid-feedback">${c.error}</div>` : ''
+      let control
+      if (c.tipo === 'textarea') control = `<textarea class="form-control${tam}" id="${id}" name="${clave}" rows="4"${req}></textarea>`
+      else if (c.tipo === 'select') control = `<select class="form-control${tam}" id="${id}" name="${clave}"${req}>\n    <option value="">Elige…</option>\n    <option>Presupuesto</option>\n    <option>Soporte</option>\n  </select>`
+      else control = `<input type="${c.tipo}" class="form-control${tam}" id="${id}" name="${clave}"${c.ac ? ` autocomplete="${c.ac}"` : ''}${c.extra || ''}${req}>`
+      return `<div class="${ancho} form-field">
+  <label class="form-label" for="${id}">${etiqueta}</label>
+  ${control}${error}
+</div>`
+    }
+
+    function construir () {
+      const dos = $('labColumnas').value === '2'
+      const tam = $('labTam').value
+      const marcados = [...$('labCampos').querySelectorAll('input:checked')].map(i => i.value)
+      const sangrar = (t, n) => t.split('\n').map(l => ' '.repeat(n) + l).join('\n')
+      const boton = `<div class="col-12">\n  <button type="submit" class="btn-solid theme-inverse${tam ? ' btn-lg' : ''}">${esc($('labBoton').value || 'Enviar')}</button>\n</div>`
+      const piezas = [...marcados.map(k => campoHtml(k, dos, tam)), boton]
+      let codigo = `<form class="row g-4" method="post" data-bs-validate novalidate>\n  <h2 class="col-12 fs-2xl fw-bold">${esc($('labTitulo').value || 'Formulario')}</h2>\n${piezas.map(p => sangrar(p, 2)).join('\n')}\n</form>`
+      if ($('labTarjeta').checked) codigo = `<div class="card">\n  <div class="card-body">\n${sangrar(codigo, 4)}\n  </div>\n</div>`
+
+      $('labCodigo').textContent = codigo
+      $('labVista').innerHTML = codigo
+      $('labEstado').textContent = ''
+      const form = $('labVista').querySelector('form')
+      form.addEventListener('submit', () => {
+        const mal = form.querySelector('input:invalid, select:invalid, textarea:invalid')
+        mal?.focus()
+        $('labEstado').textContent = mal ? 'Revisa los campos obligatorios.' : '✅ Todo correcto (no se envía nada).'
+      })
+    }
+    $('labControles').addEventListener('input', construir)
+    $('labControles').addEventListener('change', construir)
+    $('labCopiar').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('labCodigo').textContent)
+        $('labCopiar').textContent = '✅ ¡Copiado!'
+      } catch {
+        $('labCopiar').textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { $('labCopiar').textContent = '📋 Copiar' }, 1800)
+    })
+    construir()
+  </script>
+</body>
+</html>

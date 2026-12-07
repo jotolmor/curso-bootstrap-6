@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 32 · Paginación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="contraste">
+    /* Blanco sobre el azul por defecto no llega a AA: lo oscurecemos */
+    .pag-contraste {
+      --bs-pagination-active-bg: var(--bs-blue-700);
+      --bs-pagination-active-border-color: var(--bs-blue-700);
+      --bs-pagination-active-color: #fff;
+    }
+  </style>
+  <style data-efecto="separada">
+    .pag-separada { gap: .375rem; }
+    .pag-separada .page-link {
+      margin: 0;
+      min-width: var(--bs-pagination-min-height);
+      border-radius: var(--bs-pagination-border-radius);
+    }
+  </style>
+  <style data-efecto="pildora">
+    .pag-pildora { gap: .375rem; }
+    .pag-pildora .page-link {
+      margin: 0;
+      min-width: var(--bs-pagination-min-height);
+      border-radius: 50rem;
+    }
+  </style>
+  <style data-efecto="minima">
+    .pag-minima { gap: .25rem; }
+    .pag-minima .page-link {
+      margin: 0;
+      min-width: var(--bs-pagination-min-height);
+      border-color: transparent;
+      border-radius: var(--bs-pagination-border-radius);
+      background-color: transparent;
+    }
+    .pag-minima .page-item:not(.active) a.page-link:hover { background-color: var(--bs-bg-2); }
+    .pag-minima .active > .page-link { background-color: var(--bs-theme-bg, var(--bs-pagination-active-bg)); }
+  </style>
+  <style data-efecto="subrayada">
+    .pag-subrayada .page-link {
+      margin: 0;
+      border-width: 0 0 3px;
+      border-radius: 0;
+      border-color: transparent;
+      background-color: transparent;
+    }
+    .pag-subrayada .page-item:not(.active) a.page-link:hover { border-color: var(--bs-border-color); }
+    .pag-subrayada .active > .page-link {
+      color: var(--bs-fg-body);
+      font-weight: 700;
+      background-color: transparent;
+      border-color: var(--bs-theme-bg, var(--bs-primary-bg));
+    }
+  </style>
+  <style data-efecto="puntos">
+    .puntos button {
+      width: 2rem;
+      height: 2rem;           /* zona táctil cómoda */
+      display: grid;
+      place-items: center;
+      border: 0;
+      background: none;
+      padding: 0;
+    }
+    .puntos button::before {
+      content: "";
+      width: .75rem;          /* lo que se ve */
+      height: .75rem;
+      border-radius: 50rem;
+      border: 2px solid var(--bs-fg-2);
+    }
+    .puntos button[aria-current="true"]::before {
+      width: 1.5rem;          /* cambia la forma, no solo el color */
+      background: var(--bs-fg-2);
+    }
+  </style>
+  <style>
+    /* SOLO DECORACIÓN de la lección */
+    .barra-url { font-family: var(--bs-font-mono, monospace); font-size: .85rem; overflow-wrap: anywhere; }
+    .escaparate { border: 1px dashed var(--bs-border-color); border-radius: .75rem; padding: 1rem; }
+    pre.bloque { max-height: 460px; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-warning mb-4">Lección 32 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Paginación 🔢</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">De los botones bonitos a la lógica de verdad: elipsis, datos, URL, móvil, SEO y accesibilidad.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-1 fs-sm overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. La idea</a>
+          <a href="#elegir">2. Paginar, cargar más o scroll</a>
+          <a href="#anatomia">3. Anatomía en v6</a>
+          <a href="#tamanos">4. Tamaños y alineación</a>
+          <a href="#estados">5. Activo y deshabilitado</a>
+          <a href="#estilos">6. Estilos propios</a>
+          <a href="#anterior">7. Anterior y siguiente</a>
+          <a href="#elipsis">8. El algoritmo de elipsis</a>
+          <a href="#datos">9. Paginar un array</a>
+          <a href="#porpagina">10. Por página y “X–Y de Z”</a>
+          <a href="#url">11. La página en la URL</a>
+          <a href="#movil">12. En el móvil</a>
+          <a href="#puntos">13. Puntos y cursor</a>
+          <a href="#seo">14. SEO</a>
+          <a href="#cms">15. WordPress y Joomla</a>
+          <a href="#a11y">16. Accesibilidad</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12" style="min-width: 0">
+
+        <!-- 1 -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. La idea: un libro tiene números de página por algo</h2>
+          <p>Imagina un libro de 600 páginas impreso en un solo rollo de papel. Podrías leerlo, pero ¿cómo le dirías a un amigo dónde está tu frase favorita? Paginar es cortar el rollo y <strong>numerar los trozos</strong>.</p>
+          <p>En una web resuelve tres problemas a la vez:</p>
+          <ul>
+            <li><strong>Peso</strong>: enviar 20 productos es mucho más rápido que enviar 2 000.</li>
+            <li><strong>Orientación</strong>: sabes cuánto hay, dónde estás y cuánto te falta.</li>
+            <li><strong>Regreso</strong>: “estaba en la página 4” se puede recordar, guardar y compartir.</li>
+          </ul>
+          <p>En <a href="leccion-navegacion-contenido.html#paginacion">la lección de navegación</a> viste el marcado básico y en <a href="leccion-tablas.html#filtrar">la de tablas</a> filtraste y paginaste filas. Aquí vamos a por lo que falta para hacerlo <strong>de verdad</strong>.</p>
+          <div class="nota theme-info">
+            <p>👩‍🏫 La frase clave: <strong>Bootstrap solo pinta los botones</strong>. No existe ningún plugin JavaScript de paginación. Qué datos se ven al pulsar el “3” lo decide tu servidor, tu CMS o tu JavaScript.</p>
+          </div>
+        </section>
+
+        <!-- 2 -->
+        <section id="elegir">
+          <h2 class="fs-3xl fw-bold">2. ¿Paginar, “cargar más” o scroll infinito?</h2>
+          <p>Antes de dibujar un solo número, pregúntate <strong>qué está haciendo la persona</strong>. ¿Busca algo concreto o está curioseando?</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th scope="col"></th><th scope="col">Paginación</th><th scope="col">Cargar más</th><th scope="col">Scroll infinito</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">La persona…</th><td>busca y compara</td><td>explora a su ritmo</td><td>curiosea sin objetivo</td></tr>
+                <tr><th scope="row">Volver a un punto</th><td>Fácil</td><td>Hay que programarlo</td><td>Difícil</td></tr>
+                <tr><th scope="row">Llegar al pie</th><td>Siempre</td><td>Siempre</td><td>El pie “huye”</td></tr>
+                <tr><th scope="row">Teclado y lector</th><td>Muy bien</td><td>Bien, si se avisa</td><td>Problemático</td></tr>
+                <tr><th scope="row">Ejemplos</th><td>Buscador, panel, tienda grande</td><td>Portfolio, blog, tienda pequeña</td><td>Muro social</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Regla práctica: <strong>ante la duda, pagina</strong>. Cómo programar “cargar más” e <code>IntersectionObserver</code> ya lo hiciste en <a href="leccion-galerias.html#mas">la lección de galerías</a>, así que no lo repetimos.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ Error típico: scroll infinito en una tienda. La clienta entra en un producto, pulsa “atrás” y aparece arriba del todo, habiendo perdido las 8 tandas que había cargado. Suele ser el momento en que se va.</p>
+          </div>
+        </section>
+
+        <!-- 3 -->
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">3. Anatomía real en Bootstrap 6</h2>
+          <p>Son cuatro capas, y cada una tiene su trabajo:</p>
+          <ul>
+            <li><code>&lt;nav aria-label&gt;</code>: dice “esto es navegación, y es la de los resultados”. No lleva clases.</li>
+            <li><code>&lt;ul class="pagination"&gt;</code>: pone los elementos en fila (<code>display: flex</code>) y define las variables <code>--bs-pagination-*</code>.</li>
+            <li><code>&lt;li class="page-item"&gt;</code>: une los bordes y redondea solo el primero y el último.</li>
+            <li><code>&lt;a class="page-link"&gt;</code>: es lo que se ve y se pulsa.</li>
+          </ul>
+          <div class="demo resultado" data-abierto data-css="contraste">
+            <nav aria-label="Páginas de resultados">
+              <ul class="pagination pag-contraste mb-0">
+                <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+                <li class="page-item active"><a class="page-link" href="?page=1" aria-current="page">1</a></li>
+                <li class="page-item"><a class="page-link" href="?page=2">2</a></li>
+                <li class="page-item"><a class="page-link" href="?page=3">3</a></li>
+                <li class="page-item"><a class="page-link" href="?page=2">Siguiente</a></li>
+              </ul>
+            </nav>
+          </div>
+          <p class="mt-5">Fíjate en el <code>href="?page=2"</code>. Un enlace con destino real funciona sin JavaScript, se puede abrir en otra pestaña y lo siguen los buscadores. (En esta página los clics de los ejemplos están anulados para que no te saquen de la lección.)</p>
+          <div class="nota theme-warning">
+            <p>♿ La clase <code>pag-contraste</code> es nuestra, no de Bootstrap. El blanco sobre el azul primario por defecto da un contraste de 3,56:1 y el mínimo AA para texto normal es 4,5:1.</p>
+          </div>
+        </section>
+
+        <!-- 4 -->
+        <section id="tamanos">
+          <h2 class="fs-3xl fw-bold">4. Tamaños, alineación y salto de línea</h2>
+          <p>Hay tres tamaños: <code>pagination-sm</code>, el normal y <code>pagination-lg</code>. Comparten medidas con botones y campos de formulario, así que una paginación <code>-sm</code> queda a la misma altura que un <code>btn-sm</code>.</p>
+          <p>La alineación no es de la paginación: como el <code>ul</code> es flex, usas <code>justify-content-*</code> (con prefijo si quieres: <code>md:justify-content-end</code>).</p>
+          <div class="demo resultado vstack gap-3" data-abierto>
+            <nav aria-label="Ejemplo pequeño a la izquierda">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item"><a class="page-link" href="?page=1">1</a></li>
+                <li class="page-item"><a class="page-link" href="?page=2">2</a></li>
+              </ul>
+            </nav>
+            <nav aria-label="Ejemplo normal centrado">
+              <ul class="pagination justify-content-center mb-0">
+                <li class="page-item"><a class="page-link" href="?page=1">1</a></li>
+                <li class="page-item"><a class="page-link" href="?page=2">2</a></li>
+              </ul>
+            </nav>
+            <nav aria-label="Ejemplo grande: centrado en móvil, a la derecha en escritorio">
+              <ul class="pagination pagination-lg justify-content-center md:justify-content-end mb-0">
+                <li class="page-item"><a class="page-link" href="?page=1">1</a></li>
+                <li class="page-item"><a class="page-link" href="?page=2">2</a></li>
+              </ul>
+            </nav>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🚨 <code>.pagination</code> <strong>no salta de línea</strong> por sí sola. Con diez números en un móvil de 375px, la página entera se desborda hacia un lado. Añade <code>flex-wrap</code> como red de seguridad y, mejor aún, muestra menos números (secciones 8 y 12).</p>
+          </div>
+        </section>
+
+        <!-- 5 -->
+        <section id="estados">
+          <h2 class="fs-3xl fw-bold">5. Activo y deshabilitado (con enlaces y con botones)</h2>
+          <p><code>active</code> y <code>disabled</code> pueden ir en el <code>li</code> o en el propio <code>.page-link</code>. Son <strong>solo pintura</strong>: lo que entienden los lectores de pantalla y el teclado lo pones tú.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th scope="col">Estado</th><th scope="col">Lo visual</th><th scope="col">Lo semántico</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Página actual</th><td><code>active</code></td><td><code>aria-current="page"</code></td></tr>
+                <tr><th scope="row">Enlace no disponible</th><td><code>disabled</code></td><td><code>&lt;span&gt;</code> en vez de <code>&lt;a&gt;</code></td></tr>
+                <tr><th scope="row">Botón no disponible</th><td><code>disabled</code></td><td>atributo <code>disabled</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>¿<code>&lt;a&gt;</code> o <code>&lt;button&gt;</code>? Si cambiar de página <strong>lleva a una dirección</strong>, enlace. Si solo repinta un trocito (una tabla dentro de un diálogo, por ejemplo) y no hay URL, botón:</p>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Páginas del historial">
+              <ul class="pagination mb-0">
+                <li class="page-item disabled"><button type="button" class="page-link" disabled>Anterior</button></li>
+                <li class="page-item active"><button type="button" class="page-link" aria-current="page">1</button></li>
+                <li class="page-item"><button type="button" class="page-link">2</button></li>
+                <li class="page-item"><button type="button" class="page-link">Siguiente</button></li>
+              </ul>
+            </nav>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <code>&lt;a class="page-link disabled" href="…"&gt;</code> parece apagado y el ratón no puede pulsarlo (<code>pointer-events: none</code>), pero con <kbd>Tab</kbd> y <kbd>Enter</kbd> <strong>sigue funcionando</strong>. Por eso: <code>span</code>, o <code>button disabled</code>.</p>
+          </div>
+        </section>
+
+        <!-- 6 -->
+        <section id="estilos">
+          <h2 class="fs-3xl fw-bold">6. Colores y estilos propios</h2>
+          <p>Lo más rápido es un tema: <code>theme-success</code>, <code>theme-danger</code>, <code>theme-accent</code>… en el <code>ul</code>. Cambia el texto, el hover, el activo y el anillo de foco.</p>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Ejemplo con tema">
+              <ul class="pagination theme-accent mb-0">
+                <li class="page-item"><a class="page-link" href="?page=1">1</a></li>
+                <li class="page-item active"><a class="page-link" href="?page=2" aria-current="page">2</a></li>
+                <li class="page-item"><a class="page-link" href="?page=3">3</a></li>
+              </ul>
+            </nav>
+          </div>
+          <p class="mt-5">Para cambiar la <em>forma</em> necesitas unas líneas de CSS. Como <code>curso.css</code> y tus hojas van fuera de las capas de Bootstrap, ganan sin pelearte con la especificidad.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Separada</h3>
+          <p>Por defecto los botones van pegados (con un margen negativo para no duplicar bordes). Para separarlos hay que quitar ese margen y devolver las esquinas a todos.</p>
+          <div class="demo resultado" data-abierto data-css="separada">
+            <nav aria-label="Ejemplo separado">
+              <ul class="pagination pag-separada flex-wrap mb-0">
+                <li class="page-item"><a class="page-link" href="?page=1">1</a></li>
+                <li class="page-item active"><a class="page-link" href="?page=2" aria-current="page">2</a></li>
+                <li class="page-item"><a class="page-link" href="?page=3">3</a></li>
+              </ul>
+            </nav>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Píldora y mínima</h3>
+          <div class="demo resultado vstack gap-3" data-abierto data-css="pildora minima">
+            <nav aria-label="Ejemplo píldora">
+              <ul class="pagination pag-pildora theme-success flex-wrap mb-0">
+                <li class="page-item"><a class="page-link" href="?page=1">1</a></li>
+                <li class="page-item active"><a class="page-link" href="?page=2" aria-current="page">2</a></li>
+                <li class="page-item"><a class="page-link" href="?page=3">3</a></li>
+              </ul>
+            </nav>
+            <nav aria-label="Ejemplo mínimo">
+              <ul class="pagination pag-minima theme-inverse flex-wrap mb-0">
+                <li class="page-item"><a class="page-link" href="?page=1">1</a></li>
+                <li class="page-item active"><a class="page-link" href="?page=2" aria-current="page">2</a></li>
+                <li class="page-item"><a class="page-link" href="?page=3">3</a></li>
+              </ul>
+            </nav>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 Sin tema puedes tocar las variables (<code>--bs-pagination-color</code>, <code>-bg</code>, <code>-border-color</code>, <code>-hover-bg</code>, <code>-active-bg</code>…). Ojo: si hay un <code>theme-*</code> en el elemento o en un antepasado, las variables del tema (<code>--bs-theme-bg</code>, <code>--bs-theme-fg</code>) <strong>tienen prioridad</strong> y parecerá que las tuyas “no hacen nada”.</p>
+          </div>
+        </section>
+
+        <!-- 7 -->
+        <section id="anterior">
+          <h2 class="fs-3xl fw-bold">7. Anterior y siguiente: flechas o tarjetas</h2>
+          <p>Si usas solo iconos, el enlace se queda sin nombre. La receta: icono con <code>aria-hidden="true"</code> y texto con <code>visually-hidden</code> (invisible, pero se lee).</p>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Páginas con flechas">
+              <ul class="pagination mb-0">
+                <li class="page-item">
+                  <a class="page-link" href="?page=1" rel="prev">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    <span class="visually-hidden">Página anterior</span>
+                  </a>
+                </li>
+                <li class="page-item active"><a class="page-link" href="?page=2" aria-current="page">2</a></li>
+                <li class="page-item">
+                  <a class="page-link" href="?page=3" rel="next">
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    <span class="visually-hidden">Página siguiente</span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+          <p class="mt-5">En artículos o en las lecciones de un curso no hacen falta números: lo útil es saber <strong>a dónde vas</strong>. Aquí no usamos <code>.pagination</code>, sino rejilla y botones:</p>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Más artículos">
+              <div class="row g-3">
+                <div class="sm:col-6">
+                  <a class="btn-outline theme-secondary d-block text-start h-100 p-5" href="?articulo=pan" rel="prev">
+                    <span class="d-block fs-sm fg-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Anterior</span>
+                    <span class="fw-semibold">Pan casero sin amasar</span>
+                  </a>
+                </div>
+                <div class="sm:col-6">
+                  <a class="btn-outline theme-secondary d-block text-end h-100 p-5" href="?articulo=masa" rel="next">
+                    <span class="d-block fs-sm fg-3">Siguiente <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                    <span class="fw-semibold">Cómo cuidar tu masa madre</span>
+                  </a>
+                </div>
+              </div>
+            </nav>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 En un blog, “anterior” puede significar “más antiguo” o “el anterior de la lista”. Escribe <strong>“Más antiguos / Más recientes”</strong> y nadie dudará.</p>
+          </div>
+        </section>
+
+        <!-- 8 -->
+        <section id="elipsis">
+          <h2 class="fs-3xl fw-bold">8. El algoritmo de elipsis (los “…”)</h2>
+          <p>Con 80 páginas no puedes pintar 80 botones. El patrón habitual enseña: <strong>la primera, la última, la actual y sus vecinas</strong>. Lo que se salta se resume con “…”.</p>
+          <p>Dos reglas que separan un buen algoritmo de uno casero:</p>
+          <ol>
+            <li><strong>El número de huecos no cambia</strong> al navegar. Así el botón “Siguiente” no se mueve de sitio mientras lo pulsas.</li>
+            <li><strong>Nunca “…” para esconder un solo número</strong>: si ocupa lo mismo, enseña el número.</li>
+          </ol>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-3 mb-4">
+              <div class="col-4"><label class="form-label" for="eTotal">Total</label><input type="number" class="form-control" id="eTotal" value="20" min="1" max="500"></div>
+              <div class="col-4"><label class="form-label" for="eActual">Actual</label><input type="number" class="form-control" id="eActual" value="1" min="1" max="500"></div>
+              <div class="col-4"><label class="form-label" for="eVecinos">Vecinas</label><select class="form-control" id="eVecinos"><option>0</option><option selected>1</option><option>2</option></select></div>
+            </div>
+            <nav aria-label="Probador de elipsis"><ul class="pagination flex-wrap pag-contraste mb-2" id="ePaginas"></ul></nav>
+            <code id="eArray" class="d-block" role="status"></code>
+            <template class="fuente">
+<nav aria-label="Páginas de resultados">
+  <ul class="pagination flex-wrap" id="ePaginas"></ul>
+</nav></template>
+          </div>
+          <p class="mt-4 mb-1">Este es el código que está funcionando arriba:</p>
+          <pre class="bloque" data-js="js-elipsis"></pre>
+          <p>Cómo leerlo: <code>inicio</code> y <code>fin</code> delimitan el bloque central. Los <code>Math.min</code> y <code>Math.max</code> lo <strong>empujan hacia dentro</strong> cuando estás cerca de un extremo, y por eso el total de huecos se mantiene.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ Prueba siempre los bordes: 1 página, 2 páginas, la primera, la última y un total justo por encima del límite. Ahí es donde aparecen los números repetidos.</p>
+          </div>
+        </section>
+
+        <!-- 9 -->
+        <section id="datos">
+          <h2 class="fs-3xl fw-bold">9. Paginar un array de datos</h2>
+          <p>Toda la matemática cabe en tres líneas. Si estás en la página <code>p</code> y caben <code>n</code> por página:</p>
+<pre class="bloque"><code>const totalPaginas = Math.max(1, Math.ceil(datos.length / n))   // 23 / 5 → 4,6 → 5
+const desde = (p - 1) * n                                       // página 3 → empieza en 10
+const trozo = datos.slice(desde, desde + n)                     // del 10 al 14 (el 15 no entra)</code></pre>
+          <p>¿Por qué <code>p - 1</code>? Las personas cuentan páginas desde 1 y los arrays desde 0. Y <code>Math.max(1, …)</code> evita el absurdo “página 1 de 0” cuando no hay datos.</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-group mb-3" id="dLista"></ul>
+            <nav aria-label="Páginas de recetas"><ul class="pagination flex-wrap pag-contraste justify-content-center mb-0" id="dPaginas"></ul></nav>
+            <template class="fuente">
+<ul class="list-group mb-3" id="dLista"></ul>
+<nav aria-label="Páginas de recetas">
+  <ul class="pagination flex-wrap justify-content-center" id="dPaginas"></ul>
+</nav></template>
+          </div>
+          <p class="mt-4 mb-1">La función <code>pintarPaginas</code> sirve para todos los ejemplos de la lección:</p>
+          <pre class="bloque" data-js="js-pintar"></pre>
+          <p class="mb-1">Y el uso concreto de esta lista:</p>
+          <pre class="bloque" data-js="js-datos"></pre>
+          <div class="nota theme-info">
+            <p>💡 Paginar en el navegador está bien hasta unos cientos de elementos, porque <strong>ya los has descargado todos</strong>. Si son miles, pide solo la página (<code>/api/recetas?page=3&amp;per_page=10</code>) y que la API te devuelva también el total.</p>
+          </div>
+        </section>
+
+        <!-- 10 -->
+        <section id="porpagina">
+          <h2 class="fs-3xl fw-bold">10. Elementos por página y “Mostrando X–Y de Z”</h2>
+          <p>“Página 3 de 12” dice poco. “Mostrando 21–30 de 117” lo dice todo. Y quien trabaja con datos agradece elegir cuántos ver.</p>
+<pre class="bloque"><code>const x = total === 0 ? 0 : (p - 1) * n + 1
+const y = Math.min(p * n, total)      // la última página casi nunca está llena</code></pre>
+          <p>El detalle fino: al pasar de 10 a 25 por página, <strong>no vuelvas a la 1 sin más</strong>. Calcula en qué página nueva cae el primer elemento que se estaba viendo:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <label for="pTam" class="text-nowrap">Por página</label>
+                <select class="form-control form-control-sm w-auto" id="pTam"><option>5</option><option selected>10</option><option>25</option><option>50</option></select>
+              </div>
+              <p class="fs-sm fg-2 mb-0" id="pResumen" role="status"></p>
+            </div>
+            <nav aria-label="Páginas de pedidos"><ul class="pagination pagination-sm flex-wrap pag-contraste justify-content-center mb-0" id="pPaginas"></ul></nav>
+            <template class="fuente">
+<label for="pTam">Por página</label>
+<select class="form-control form-control-sm w-auto" id="pTam">
+  <option>5</option><option selected>10</option><option>25</option><option>50</option>
+</select>
+<p id="pResumen" role="status"></p>
+<nav aria-label="Páginas de pedidos">
+  <ul class="pagination pagination-sm flex-wrap" id="pPaginas"></ul>
+</nav></template>
+          </div>
+          <pre class="bloque mt-4" data-js="js-porpagina"></pre>
+          <div class="nota theme-info">
+            <p>💡 Dentro de un <code>role="status"</code>, el lector de pantalla anuncia el texto cuando cambia, sin mover el foco. El elemento debe existir <strong>desde el principio</strong>; si lo creas a la vez que el mensaje, muchas veces no se anuncia.</p>
+          </div>
+        </section>
+
+        <!-- 11 -->
+        <section id="url">
+          <h2 class="fs-3xl fw-bold">11. La página en la URL: <code>?page=</code> e historial</h2>
+          <p>Si la página solo vive en una variable de JavaScript, al recargar vuelves a la 1, no puedes compartirla y el botón “atrás” te echa de la web. La solución: <strong>la URL es la fuente de la verdad</strong>.</p>
+          <ol>
+            <li>Al cargar, <strong>lee</strong> <code>?page=</code> y <strong>desconfía</strong>: puede ser <code>abc</code>, <code>-4</code> o <code>9999</code>.</li>
+            <li>Al pulsar, usa <code>history.pushState</code> (añade una entrada al historial, sin recargar).</li>
+            <li>Al pulsar “atrás” salta el evento <code>popstate</code>: vuelve a leer la URL y repinta.</li>
+          </ol>
+          <p>Este simulador tiene su propia barra de direcciones para no tocar la tuya:</p>
+          <div class="demo resultado" data-sin-codigo>
+            <div class="d-flex gap-2 align-items-center mb-3">
+              <button type="button" class="btn-outline theme-secondary btn-sm btn-icon" id="uAtras" aria-label="Atrás en el simulador"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+              <button type="button" class="btn-outline theme-secondary btn-sm btn-icon" id="uAdelante" aria-label="Adelante en el simulador"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+              <div class="barra-url bg-2 rounded-5 px-3 py-1 flex-grow-1" id="uBarra"></div>
+            </div>
+            <p class="fw-semibold" id="uTitulo" role="status"></p>
+            <nav aria-label="Páginas del simulador"><ul class="pagination flex-wrap pag-contraste mb-0" id="uPaginas"></ul></nav>
+          </div>
+          <p class="mt-4 mb-1">En tu web, con la barra de verdad:</p>
+<pre class="bloque"><code>const TOTAL = 12   // páginas
+
+function leerPagina () {
+  const n = Number(new URLSearchParams(location.search).get('page'))
+  return Number.isInteger(n) &amp;&amp; n &gt;= 1 ? Math.min(n, TOTAL) : 1
+}
+
+function urlDe (n) {
+  const url = new URL(location.href)     // conserva filtros: ?color=rojo
+  if (n === 1) url.searchParams.delete('page')
+  else url.searchParams.set('page', n)
+  url.hash = ''
+  return url
+}
+
+nav.addEventListener('click', e =&gt; {
+  const a = e.target.closest('a.page-link')
+  // Ctrl/⌘/Shift + clic = abrir aparte: no lo secuestres
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  history.pushState(null, '', a.href)
+  pintar(leerPagina())                   // tu función de pintado
+})
+
+addEventListener('popstate', () =&gt; pintar(leerPagina()))
+pintar(leerPagina())                     // primera carga</code></pre>
+          <p>Para que los <code>href</code> salgan bien, genera cada enlace con <code>urlDe(n).href</code>.</p>
+          <div class="nota theme-info">
+            <p>💡 <code>pushState</code> para cambiar de página (quieres poder volver). <code>replaceState</code> para corregir una URL mala o mientras alguien teclea en un buscador (no quieres 12 entradas en el historial). Y al cambiar un filtro, borra <code>page</code>.</p>
+          </div>
+        </section>
+
+        <!-- 12 -->
+        <section id="movil">
+          <h2 class="fs-3xl fw-bold">12. Paginación en el móvil</h2>
+          <p>En 375px caben unos 7 u 8 botones justos, y los dedos no son punteros. Estrategias, de menos a más radical:</p>
+          <ul>
+            <li>Usar 0 vecinas en el algoritmo.</li>
+            <li>Esconder los números y dejar “Anterior · 3 de 20 · Siguiente”.</li>
+            <li>En listados informales, cambiar a un botón “Cargar más”.</li>
+          </ul>
+          <p>El segundo se hace solo con utilidades. Estrecha la ventana por debajo de 576px para verlo:</p>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Paginación adaptable">
+              <ul class="pagination pag-contraste justify-content-center mb-0">
+                <li class="page-item"><a class="page-link" href="?page=2" rel="prev">Anterior</a></li>
+                <li class="page-item d-none sm:d-block"><a class="page-link" href="?page=1">1</a></li>
+                <li class="page-item d-none sm:d-block"><a class="page-link" href="?page=2">2</a></li>
+                <li class="page-item active d-none sm:d-block"><a class="page-link" href="?page=3" aria-current="page">3</a></li>
+                <li class="page-item d-none sm:d-block"><a class="page-link" href="?page=4">4</a></li>
+                <li class="page-item disabled sm:d-none"><span class="page-link text-nowrap">3 de 20</span></li>
+                <li class="page-item"><a class="page-link" href="?page=4" rel="next">Siguiente</a></li>
+              </ul>
+            </nav>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>👆 El tamaño por defecto mide unos 38px de alto y <code>-sm</code> unos 32px. Superan el mínimo de 24px de WCAG 2.2, pero para el pulgar es más cómodo rondar los 44px: usa <code>pagination-lg</code> en móvil o sube <code>--bs-pagination-min-height</code>.</p>
+          </div>
+        </section>
+
+        <!-- 13 -->
+        <section id="puntos">
+          <h2 class="fs-3xl fw-bold">13. Otras dos especies: puntos y cursor</h2>
+          <h3 class="fs-xl fw-bold mt-5">Puntos</h3>
+          <p>Sirven para <strong>pocas pantallas del mismo nivel</strong> (de 3 a 6): un recorrido de bienvenida o un carrusel (el <a href="leccion-carrusel.html">carrusel</a> ya trae sus indicadores). Con 30 elementos son ilegibles. <code>.pagination</code> no tiene variante de puntos, así que es CSS propio:</p>
+          <div class="demo resultado" data-abierto data-css="puntos">
+            <p class="text-center fs-lg" id="oTexto" aria-live="polite">Paso 1: crea tu cuenta</p>
+            <div class="puntos d-flex justify-content-center" id="oPuntos" role="group" aria-label="Elegir paso">
+              <button type="button" aria-label="Paso 1 de 3" aria-current="true"></button>
+              <button type="button" aria-label="Paso 2 de 3"></button>
+              <button type="button" aria-label="Paso 3 de 3"></button>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Paginación por cursor</h3>
+          <p>La paginación por número dice al servidor “sáltate 5 y dame 5” (<em>offset</em>). Si mientras lees alguien publica algo, todo se desplaza una posición y <strong>ves un elemento repetido</strong>. El cursor dice “dame 5 <em>después del número 96</em>”, y eso no se mueve.</p>
+          <div class="demo resultado" data-sin-codigo>
+            <p>Has leído la página 1. Ahora publica algo y compara qué trae cada método como página 2:</p>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button type="button" class="btn-solid theme-inverse btn-sm" id="cPublicar">Publicar un mensaje nuevo</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="cReiniciar">Reiniciar</button>
+            </div>
+            <div class="row g-3" role="status">
+              <div class="md:col-4"><div class="escaparate h-100"><strong>Página 1 que leíste</strong><div id="cLeida"></div></div></div>
+              <div class="md:col-4"><div class="escaparate h-100"><strong>Página 2 por offset</strong><div id="cOffset"></div></div></div>
+              <div class="md:col-4"><div class="escaparate h-100"><strong>Página 2 por cursor</strong><div id="cCursor"></div></div></div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>// Offset:  GET /mensajes?page=2&amp;per_page=5
+// Cursor:  GET /mensajes?despues=96&amp;limite=5
+//   SQL:   SELECT * FROM mensajes WHERE id &lt; 96 ORDER BY id DESC LIMIT 5
+
+let cursor = null
+async function siguienteTanda () {
+  const url = new URL('/mensajes', location.origin)
+  url.searchParams.set('limite', 5)
+  if (cursor) url.searchParams.set('despues', cursor)
+
+  const respuesta = await fetch(url)
+  if (!respuesta.ok) throw new Error('No se pudo cargar')
+  const { elementos, siguiente } = await respuesta.json()
+  cursor = siguiente        // null = no hay más
+  return elementos
+}</code></pre>
+          <div class="nota theme-info">
+            <p>🤔 El precio del cursor: no puedes saltar a la página 37. Es ideal para muros, chats y “cargar más” sobre datos que cambian mucho. Para un catálogo estable, los números son mejores.</p>
+          </div>
+        </section>
+
+        <!-- 14 -->
+        <section id="seo">
+          <h2 class="fs-3xl fw-bold">14. SEO: que Google llegue al producto 300</h2>
+          <p>El buscador no pulsa botones ni hace scroll como tú: <strong>sigue enlaces</strong>. Si la página 2 solo existe tras un clic de JavaScript sin <code>href</code>, lo que hay dentro puede quedarse sin descubrir.</p>
+          <ul>
+            <li>Cada página con <strong>su URL</strong> (<code>?page=2</code> o <code>/pagina/2/</code>) y enlaces <code>&lt;a href&gt;</code> reales.</li>
+            <li>Cada página es <strong>canónica de sí misma</strong>. No apuntes la 2, 3 y 4 a la 1: le estarías diciendo que son copias.</li>
+            <li>Títulos distinguibles: “Zapatillas · Página 2”.</li>
+            <li><code>rel="prev"</code> y <code>rel="next"</code> son HTML válido, pero <strong>Google dejó de usarlos para indexar</strong> (lo anunció en 2019). No hacen daño; no esperes magia.</li>
+            <li>“Cargar más” y scroll infinito necesitan por debajo esas mismas URL paginadas.</li>
+            <li>Una página que no existe (<code>?page=999</code>) debería responder 404, no una lista vacía.</li>
+          </ul>
+<pre class="bloque"><code>&lt;!-- en el &lt;head&gt; de la página 2 --&gt;
+&lt;title&gt;Zapatillas · Página 2 | Mi tienda&lt;/title&gt;
+&lt;link rel="canonical" href="https://ejemplo.com/zapatillas?page=2"&gt;</code></pre>
+        </section>
+
+        <!-- 15 -->
+        <section id="cms">
+          <h2 class="fs-3xl fw-bold">15. En WordPress y en Joomla</h2>
+          <p>En un CMS la parte difícil (contar y cortar) ya está hecha. Tu trabajo es que el HTML salga con las clases de Bootstrap.</p>
+          <h3 class="fs-xl fw-bold mt-5">WordPress</h3>
+          <p><code>paginate_links()</code> genera los enlaces; la página actual llega con la clase <code>current</code> (y ya trae <code>aria-current</code>) y los puntos con <code>dots</code>. Es la función del tema de <a href="leccion-wordpress.html">la lección de WordPress</a>, con los “…” apagados:</p>
+<pre class="bloque"><code>function mtb_paginacion() {
+	$enlaces = paginate_links(
+		array(
+			'type'      =&gt; 'array',
+			'prev_text' =&gt; __( 'Anterior', 'mi-tema-bootstrap' ),
+			'next_text' =&gt; __( 'Siguiente', 'mi-tema-bootstrap' ),
+		)
+	);
+	if ( empty( $enlaces ) ) {
+		return;
+	}
+
+	echo '&lt;nav aria-label="' . esc_attr__( 'Paginación', 'mi-tema-bootstrap' ) . '"&gt;&lt;ul class="pagination flex-wrap"&gt;';
+	foreach ( $enlaces as $enlace ) {
+		$etiqueta = new WP_HTML_Tag_Processor( $enlace );
+		$estado   = '';
+		if ( $etiqueta-&gt;next_tag() ) {
+			if ( $etiqueta-&gt;has_class( 'current' ) ) {
+				$estado = ' active';
+			} elseif ( $etiqueta-&gt;has_class( 'dots' ) ) {
+				$estado = ' disabled';
+			}
+			$etiqueta-&gt;add_class( 'page-link' );
+		}
+		printf(
+			'&lt;li class="page-item%1$s"&gt;%2$s&lt;/li&gt;',
+			esc_attr( $estado ),
+			wp_kses_post( $etiqueta-&gt;get_updated_html() )
+		);
+	}
+	echo '&lt;/ul&gt;&lt;/nav&gt;';
+}</code></pre>
+          <ul>
+            <li>Cuántas entradas por página: <em>Ajustes → Lectura</em>.</li>
+            <li>Con tu propio <code>WP_Query</code>, pásale <code>'paged'</code> y dile a <code>paginate_links()</code> cuántas hay con <code>'total' =&gt; $consulta-&gt;max_num_pages</code>.</li>
+            <li>No inventes tu propio <code>?page=</code>: WordPress ya usa <code>page</code> y <code>paged</code> como variables internas.</li>
+          </ul>
+          <h3 class="fs-xl fw-bold mt-8">Joomla</h3>
+          <p>Joomla ya imprime la paginación con <code>ul.pagination</code>, <code>li.page-item</code> y <code>.page-link</code>, así que con el CSS de tu plantilla suele verse bien sin tocar nada. Para cambiar el marcado, haz un <em>override</em> copiando los diseños del núcleo:</p>
+<pre class="bloque"><code>layouts/joomla/pagination/                          ← originales (no los edites)
+templates/MI_PLANTILLA/html/layouts/joomla/pagination/
+├── links.php   ← el conjunto y el contador
+├── list.php    ← el &lt;nav&gt; y el &lt;ul&gt;
+└── link.php    ← cada &lt;li&gt;</code></pre>
+          <p>El número de artículos por página se elige en las opciones del elemento de menú (o del componente). Los overrides se explican en <a href="leccion-joomla.html">la lección de Joomla</a>.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ El original de Joomla está pensado para Bootstrap 5 y sus propios iconos. Si tu plantilla no carga esos iconos, las flechas saldrán vacías: es justo lo que se arregla en <code>link.php</code>. Revisa el HTML real en tu versión antes de dar nada por hecho.</p>
+          </div>
+        </section>
+
+        <!-- 16 -->
+        <section id="a11y">
+          <h2 class="fs-3xl fw-bold">16. Accesibilidad: tu lista de control</h2>
+          <ul>
+            <li>✅ <code>&lt;nav aria-label="Páginas de productos"&gt;</code>. Si hay dos (arriba y abajo), nombres distintos.</li>
+            <li>✅ <code>aria-current="page"</code> en la actual, y <strong>solo en una</strong>.</li>
+            <li>✅ Nombre claro: un “3” suelto se entiende mejor como <code>aria-label="Página 3"</code>; las flechas, siempre con texto oculto.</li>
+            <li>✅ Los “…” no son enlaces ni botones.</li>
+            <li>✅ El activo se distingue por algo más que el color si usas un estilo discreto (negrita, subrayado, relleno).</li>
+            <li>✅ No quites el anillo de foco.</li>
+          </ul>
+          <h3 class="fs-xl fw-bold mt-5">El foco, la trampa que casi nadie ve</h3>
+          <p>Si repintas con <code>innerHTML</code>, el botón que tenía el foco <strong>desaparece</strong> y el teclado vuelve al principio del documento. Dos salidas correctas:</p>
+          <ul>
+            <li><strong>Devolver el foco</strong> al número actual de la paginación recién pintada (lo hace nuestra <code>pintarPaginas</code>). Va bien con listas cortas.</li>
+            <li><strong>Llevarlo al encabezado de los resultados</strong>, cuando la lista es larga y la persona quiere empezar a leer por arriba:</li>
+          </ul>
+<pre class="bloque"><code>&lt;h2 id="resultados" tabindex="-1"&gt;Resultados, página 3&lt;/h2&gt;
+
+&lt;script&gt;
+  // después de pintar la página nueva
+  document.getElementById('resultados').focus()   // también hace scroll hasta él
+&lt;/script&gt;</code></pre>
+          <div class="nota theme-info">
+            <p>💡 <code>tabindex="-1"</code> permite enfocar con JavaScript algo que no es interactivo, sin añadirlo al recorrido con <kbd>Tab</kbd>.</p>
+          </div>
+        </section>
+
+        <!-- LAB -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: construye tu paginación</h2>
+          <p>Elige, mira y copia. Los números del resultado funcionan: púlsalos para ver cómo se mueven los “…”.</p>
+          <div class="card">
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-6 md:col-4"><label class="form-label" for="lEstilo">Estilo</label>
+                  <select class="form-control" id="lEstilo"><option value="">Clásico</option><option value="separada">Separado</option><option value="pildora">Píldora</option><option value="minima">Mínimo</option><option value="subrayada">Subrayado</option></select></div>
+                <div class="col-6 md:col-4"><label class="form-label" for="lTema">Tema</label>
+                  <select class="form-control" id="lTema"><option value="">Por defecto</option><option value="theme-inverse">theme-inverse</option><option value="theme-accent">theme-accent</option><option value="theme-success">theme-success</option><option value="theme-danger">theme-danger</option></select></div>
+                <div class="col-6 md:col-4"><label class="form-label" for="lTam">Tamaño</label>
+                  <select class="form-control" id="lTam"><option value="pagination-sm">Pequeño</option><option value="" selected>Normal</option><option value="pagination-lg">Grande</option></select></div>
+                <div class="col-6 md:col-4"><label class="form-label" for="lAlinea">Alineación</label>
+                  <select class="form-control" id="lAlinea"><option value="">Izquierda</option><option value="justify-content-center" selected>Centro</option><option value="justify-content-end">Derecha</option></select></div>
+                <div class="col-6 md:col-4"><label class="form-label" for="lFlechas">Anterior / siguiente</label>
+                  <select class="form-control" id="lFlechas"><option value="iconos">Iconos</option><option value="texto">Texto</option><option value="no">Sin ellos</option></select></div>
+                <div class="col-6 md:col-4"><label class="form-label" for="lVecinos">Vecinas</label>
+                  <select class="form-control" id="lVecinos"><option>0</option><option selected>1</option><option>2</option></select></div>
+                <div class="col-6 md:col-4"><label class="form-label" for="lTotal">Total de páginas</label>
+                  <input type="number" class="form-control" id="lTotal" value="12" min="1" max="200"></div>
+              </div>
+              <div class="escaparate mt-4">
+                <nav aria-label="Resultado del laboratorio"><ul id="lResultado"></ul></nav>
+              </div>
+              <div class="codigo rounded-5 border-top mt-4 pb-2" id="lCodigo"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RECETAS -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+          <h3 class="fs-xl fw-bold mt-5">1. Pie de un listado de tienda</h3>
+          <p>Resumen a la izquierda y números a la derecha; en móvil, apilados y centrados.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-column md:flex-row align-items-center justify-content-between gap-3 border-top pt-4">
+              <p class="fs-sm fg-2 mb-0">Mostrando <strong>13–24</strong> de <strong>96</strong> productos</p>
+              <nav aria-label="Páginas de productos">
+                <ul class="pagination pagination-sm flex-wrap theme-inverse mb-0">
+                  <li class="page-item"><a class="page-link" href="?page=1" aria-label="Página anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></a></li>
+                  <li class="page-item"><a class="page-link" href="?page=1" aria-label="Página 1">1</a></li>
+                  <li class="page-item active"><a class="page-link" href="?page=2" aria-label="Página 2" aria-current="page">2</a></li>
+                  <li class="page-item"><a class="page-link" href="?page=3" aria-label="Página 3">3</a></li>
+                  <li class="page-item disabled"><span class="page-link">…</span></li>
+                  <li class="page-item"><a class="page-link" href="?page=8" aria-label="Página 8">8</a></li>
+                  <li class="page-item"><a class="page-link" href="?page=3" aria-label="Página siguiente"><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+                </ul>
+              </nav>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. “Ir a la página” sin JavaScript</h3>
+          <p>En listados enormes, un formulario <code>GET</code> es oro: el navegador construye <code>?page=37</code> él solo.</p>
+          <div class="demo resultado" data-abierto>
+            <form method="get" class="d-flex flex-wrap align-items-center gap-2" id="rIr">
+              <label for="rPagina">Ir a la página</label>
+              <input type="number" class="form-control form-control-sm w-auto" id="rPagina" name="page" min="1" max="250" required>
+              <span class="fg-2">de 250</span>
+              <button type="submit" class="btn-solid theme-inverse btn-sm">Ir</button>
+            </form>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Lección anterior y siguiente</h3>
+          <p>Justo lo que tienes al final de esta página: dos botones en los extremos.</p>
+          <div class="demo resultado" data-abierto>
+            <nav class="d-flex flex-wrap justify-content-between gap-3" aria-label="Navegación entre lecciones">
+              <a href="?leccion=31" class="btn-outline theme-secondary" rel="prev">← Lección 31: Migas de pan</a>
+              <a href="?leccion=33" class="btn-solid theme-inverse" rel="next">Lección 39: Personalización avanzada →</a>
+            </nav>
+          </div>
+        </section>
+
+        <!-- CHULETA -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th scope="col">Quiero…</th><th scope="col">Uso</th></tr></thead>
+              <tbody>
+                <tr><td>Estructura</td><td><code>nav[aria-label] &gt; ul.pagination &gt; li.page-item &gt; a.page-link</code></td></tr>
+                <tr><td>Tamaño</td><td><code>pagination-sm</code>, <code>pagination-lg</code></td></tr>
+                <tr><td>Alinear</td><td><code>justify-content-center</code>, <code>md:justify-content-end</code></td></tr>
+                <tr><td>Que no desborde</td><td><code>flex-wrap</code></td></tr>
+                <tr><td>Color</td><td><code>theme-*</code></td></tr>
+                <tr><td>Actual</td><td><code>active</code> + <code>aria-current="page"</code></td></tr>
+                <tr><td>Apagado</td><td><code>disabled</code> + <code>span</code> (o <code>button disabled</code>)</td></tr>
+                <tr><td>Flecha accesible</td><td><code>aria-hidden</code> en el icono + <code>visually-hidden</code></td></tr>
+                <tr><td>Cortar datos</td><td><code>datos.slice((p-1)*n, p*n)</code></td></tr>
+                <tr><td>Total de páginas</td><td><code>Math.max(1, Math.ceil(total / n))</code></td></tr>
+                <tr><td>URL</td><td><code>URLSearchParams</code>, <code>pushState</code>, <code>popstate</code></td></tr>
+                <tr><td>Variables</td><td><code>--bs-pagination-{color, bg, border-color, border-radius, min-height, active-bg, hover-bg…}</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TEST -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="card card-body"><summary class="fw-semibold">1. ¿Qué JavaScript de Bootstrap hay que cargar para que la paginación cambie de página?</summary>
+              <p class="mt-3 mb-0">Ninguno: no existe plugin de paginación. La lógica es tuya, de tu servidor o del CMS.</p></details>
+            <details class="card card-body"><summary class="fw-semibold">2. ¿Por qué no basta con <code>class="disabled"</code> en un enlace?</summary>
+              <p class="mt-3 mb-0">Solo bloquea el ratón y cambia el aspecto. Con el teclado sigue siendo enfocable y se activa. Usa un <code>span</code>.</p></details>
+            <details class="card card-body"><summary class="fw-semibold">3. 47 elementos, 10 por página. ¿Cuántas páginas hay y qué muestra la última?</summary>
+              <p class="mt-3 mb-0">5 páginas. La última dice “Mostrando 41–47 de 47”.</p></details>
+            <details class="card card-body"><summary class="fw-semibold">4. ¿Qué evento escuchas para que “atrás” repinte la página anterior?</summary>
+              <p class="mt-3 mb-0"><code>popstate</code>. En él vuelves a leer <code>?page=</code> de la URL y pintas.</p></details>
+            <details class="card card-body"><summary class="fw-semibold">5. ¿Cuándo preferirías un cursor a los números de página?</summary>
+              <p class="mt-3 mb-0">Cuando los datos cambian mientras se leen (muros, chats) y no hace falta saltar a una página concreta.</p></details>
+            <details class="card card-body"><summary class="fw-semibold">6. ¿La canónica de la página 3 apunta a la página 1?</summary>
+              <p class="mt-3 mb-0">No. Apunta a sí misma, porque su contenido es distinto.</p></details>
+          </div>
+        </section>
+
+        <!-- RETO -->
+        <section id="reto">
+          <div class="card">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: el buscador de tu videoteca</h2>
+              <p>Crea un array de al menos 60 películas y monta un listado paginado:</p>
+              <ul>
+                <li>Tarjetas en rejilla, 12 por página, con selector 12 / 24 / 48.</li>
+                <li>“Mostrando X–Y de Z películas” en un <code>role="status"</code>.</li>
+                <li>Paginación con elipsis, “Anterior” apagado en la primera y “Siguiente” apagado en la última.</li>
+                <li>Un buscador por título que vuelva a la página 1.</li>
+                <li><code>?page=</code> y <code>?q=</code> en la URL: recargar y “atrás” deben funcionar.</li>
+                <li>En móvil, solo “Anterior · 3 de 5 · Siguiente”.</li>
+              </ul>
+              <p class="mb-0">Prueba final: escribe <code>?page=banana</code> en la barra y después recorre todo con el teclado. Nada debe romperse ni perder el foco.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-breadcrumbs.html" class="btn-outline theme-secondary">← Lección 31: Migas de pan</a>
+            <a href="leccion-tooltips.html" class="btn-solid theme-inverse">Lección 33: Tooltips →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+
+  <script>
+    // Los ejemplos no deben sacarte de la lección
+    document.querySelectorAll('.demo a[href^="?"]').forEach(a => a.addEventListener('click', e => e.preventDefault()))
+    document.getElementById('rIr').addEventListener('submit', e => e.preventDefault())
+  </script>
+
+  <script id="js-elipsis">
+    // Devuelve, por ejemplo: [1, '…', 9, 10, 11, '…', 20]
+    function rangoPaginas (actual, total, vecinas = 1) {
+      const serie = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i)
+      const huecos = vecinas * 2 + 5   // primera, última, actual, dos "…" y vecinas
+      if (total <= huecos) return serie(1, total)
+
+      const inicio = Math.max(Math.min(actual - vecinas, total - vecinas * 2 - 2), 3)
+      const fin = Math.min(Math.max(actual + vecinas, vecinas * 2 + 3), total - 2)
+
+      return [
+        1,
+        inicio > 3 ? '…' : 2,          // si solo faltaba el 2, se enseña
+        ...serie(inicio, fin),
+        fin < total - 2 ? '…' : total - 1,
+        total
+      ]
+    }
+  </script>
+
+  <script id="js-pintar">
+    // ul = la lista; alCambiar = qué hacer al elegir página
+    function pintarPaginas (ul, actual, total, alCambiar, vecinas = 1) {
+      const teniaFoco = ul.contains(document.activeElement)
+
+      function item (texto, pagina, { activa = false, apagada = false, nombre = '' } = {}) {
+        const li = document.createElement('li')
+        li.className = 'page-item' + (activa ? ' active' : '') + (apagada ? ' disabled' : '')
+        const el = document.createElement(apagada ? 'span' : 'a')
+        el.className = 'page-link'
+        el.innerHTML = texto
+        if (!apagada) {
+          el.href = '?page=' + pagina
+          if (nombre) el.setAttribute('aria-label', nombre)
+          if (activa) el.setAttribute('aria-current', 'page')
+          el.addEventListener('click', e => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey) return
+            e.preventDefault()
+            alCambiar(pagina)
+          })
+        }
+        li.append(el)
+        return li
+      }
+
+      ul.replaceChildren(
+        item('‹', actual - 1, { apagada: actual === 1, nombre: 'Página anterior' }),
+        ...rangoPaginas(actual, total, vecinas).map(p => p === '…'
+          ? item('…', null, { apagada: true })
+          : item(p, p, { activa: p === actual, nombre: 'Página ' + p })),
+        item('›', actual + 1, { apagada: actual === total, nombre: 'Página siguiente' })
+      )
+
+      if (teniaFoco) ul.querySelector('[aria-current]').focus()
+    }
+  </script>
+
+  <script>
+    // ---- Probador de elipsis ----
+    function probarElipsis () {
+      const total = Math.min(Math.max(parseInt(eTotal.value) || 1, 1), 500)
+      const actual = Math.min(Math.max(parseInt(eActual.value) || 1, 1), total)
+      const vecinas = Number(eVecinos.value)
+      pintarPaginas(document.getElementById('ePaginas'), actual, total,
+        p => { eActual.value = p; probarElipsis() }, vecinas)
+      eArray.textContent = JSON.stringify(rangoPaginas(actual, total, vecinas))
+    }
+    const eTotal = document.getElementById('eTotal')
+    const eActual = document.getElementById('eActual')
+    const eVecinos = document.getElementById('eVecinos')
+    const eArray = document.getElementById('eArray')
+    ;[eTotal, eActual, eVecinos].forEach(c => c.addEventListener('input', probarElipsis))
+    probarElipsis()
+  </script>
+
+  <script id="js-datos">
+    const recetas = ['Gazpacho', 'Tortilla', 'Paella', 'Croquetas', 'Lentejas', 'Pisto',
+      'Fabada', 'Salmorejo', 'Ensaladilla', 'Albóndigas', 'Torrijas', 'Natillas',
+      'Cocido', 'Empanada', 'Pulpo', 'Migas', 'Flan']
+    const POR_PAGINA = 4
+
+    function verRecetas (p) {
+      const total = Math.max(1, Math.ceil(recetas.length / POR_PAGINA))
+      const desde = (p - 1) * POR_PAGINA
+
+      document.getElementById('dLista').replaceChildren(
+        ...recetas.slice(desde, desde + POR_PAGINA).map(nombre => {
+          const li = document.createElement('li')
+          li.className = 'list-group-item'
+          li.textContent = nombre     // textContent: a salvo de HTML ajeno
+          return li
+        }))
+
+      pintarPaginas(document.getElementById('dPaginas'), p, total, verRecetas)
+    }
+    verRecetas(1)
+  </script>
+
+  <script id="js-porpagina">
+    const TOTAL_PEDIDOS = 117
+    const selector = document.getElementById('pTam')
+    let tamano = Number(selector.value)
+    let pagina = 1
+
+    function verPedidos (p) {
+      pagina = p
+      const desde = (p - 1) * tamano + 1
+      const hasta = Math.min(p * tamano, TOTAL_PEDIDOS)
+      document.getElementById('pResumen').textContent =
+        `Mostrando ${desde}–${hasta} de ${TOTAL_PEDIDOS} pedidos`
+      pintarPaginas(document.getElementById('pPaginas'), p,
+        Math.ceil(TOTAL_PEDIDOS / tamano), verPedidos, 0)
+    }
+
+    selector.addEventListener('change', () => {
+      const primero = (pagina - 1) * tamano        // índice del primero visible
+      tamano = Number(selector.value)
+      verPedidos(Math.floor(primero / tamano) + 1)
+    })
+    verPedidos(1)
+  </script>
+
+  <script>
+    // ---- Simulador de URL e historial ----
+    {
+      const historial = [1]
+      let pos = 0
+      const el = id => document.getElementById(id)
+      function verUrl () {
+        const p = historial[pos]
+        el('uBarra').textContent = 'ejemplo.com/tienda' + (p > 1 ? '?page=' + p : '')
+        el('uTitulo').textContent = `Estás viendo la página ${p} (historial: ${pos + 1} de ${historial.length})`
+        el('uAtras').disabled = pos === 0
+        el('uAdelante').disabled = pos === historial.length - 1
+        pintarPaginas(el('uPaginas'), p, 12, n => {
+          if (n === historial[pos]) return
+          historial.splice(pos + 1, Infinity, n)   // como pushState
+          pos++
+          verUrl()
+        }, 0)
+      }
+      el('uAtras').addEventListener('click', () => { pos--; verUrl() })
+      el('uAdelante').addEventListener('click', () => { pos++; verUrl() })
+      verUrl()
+    }
+
+    // ---- Puntos ----
+    {
+      const pasos = ['Paso 1: crea tu cuenta', 'Paso 2: elige tus gustos', 'Paso 3: ¡a disfrutar!']
+      const puntos = [...document.querySelectorAll('#oPuntos button')]
+      puntos.forEach((boton, i) => boton.addEventListener('click', () => {
+        puntos.forEach(b => b.removeAttribute('aria-current'))
+        boton.setAttribute('aria-current', 'true')
+        document.getElementById('oTexto').textContent = pasos[i]
+      }))
+    }
+
+    // ---- Offset contra cursor ----
+    {
+      let ultimo, mensajes, leida, cursor
+      const lista = (id, ids) => {
+        document.getElementById(id).replaceChildren(...ids.map(n => {
+          const d = document.createElement('div')
+          d.textContent = 'Mensaje ' + n + (id === 'cOffset' && leida.includes(n) ? ' ⚠️ repetido' : '')
+          return d
+        }))
+      }
+      const verCursor = () => {
+        lista('cLeida', leida)
+        lista('cOffset', mensajes.slice(5, 10))
+        lista('cCursor', mensajes.filter(n => n < cursor).slice(0, 5))
+      }
+      const reiniciar = () => {
+        ultimo = 100
+        mensajes = Array.from({ length: 30 }, (_, i) => ultimo - i)
+        leida = mensajes.slice(0, 5)
+        cursor = leida.at(-1)
+        verCursor()
+      }
+      document.getElementById('cPublicar').addEventListener('click', () => { mensajes.unshift(++ultimo); verCursor() })
+      document.getElementById('cReiniciar').addEventListener('click', reiniciar)
+      reiniciar()
+    }
+
+    // ---- Laboratorio ----
+    {
+      const el = id => document.getElementById(id)
+      let actual = 5
+
+      function htmlPaginacion (total, vecinas, clases, flechas) {
+        const flecha = (destino, dir) => {
+          const anterior = dir === 'prev'
+          const nombre = anterior ? 'Anterior' : 'Siguiente'
+          const dentro = flechas === 'texto' ? nombre
+            : `<i class="bi bi-chevron-${anterior ? 'left' : 'right'}" aria-hidden="true"></i><span class="visually-hidden">${nombre}</span>`
+          return destino < 1 || destino > total
+            ? `    <li class="page-item disabled"><span class="page-link">${dentro}</span></li>`
+            : `    <li class="page-item"><a class="page-link" href="?page=${destino}" rel="${dir}">${dentro}</a></li>`
+        }
+        const filas = rangoPaginas(actual, total, vecinas).map(p => {
+          if (p === '…') return '    <li class="page-item disabled"><span class="page-link">…</span></li>'
+          const activa = p === actual
+          return `    <li class="page-item${activa ? ' active' : ''}"><a class="page-link" href="?page=${p}"${activa ? ' aria-current="page"' : ''}>${p}</a></li>`
+        })
+        if (flechas !== 'no') {
+          filas.unshift(flecha(actual - 1, 'prev'))
+          filas.push(flecha(actual + 1, 'next'))
+        }
+        return `<nav aria-label="Páginas de resultados">\n  <ul class="${clases}">\n${filas.join('\n')}\n  </ul>\n</nav>`
+      }
+
+      function pintarLab () {
+        const total = Math.min(Math.max(parseInt(el('lTotal').value) || 1, 1), 200)
+        actual = Math.min(actual, total)
+        const estilo = el('lEstilo').value
+        const tema = el('lTema').value
+        // Sin tema, el azul del activo se oscurece para cumplir el contraste
+        const contraste = !tema && estilo !== 'subrayada'
+        const clases = ['pagination', el('lTam').value, estilo && 'pag-' + estilo,
+          contraste && 'pag-contraste', tema, 'flex-wrap', el('lAlinea').value, 'mb-0'].filter(Boolean).join(' ')
+        const html = htmlPaginacion(total, Number(el('lVecinos').value), clases, el('lFlechas').value)
+
+        const ul = el('lResultado')
+        const teniaFoco = ul.contains(document.activeElement)
+        const molde = document.createElement('template')
+        molde.innerHTML = html
+        const nuevo = molde.content.querySelector('ul')
+        ul.className = nuevo.className
+        ul.innerHTML = nuevo.innerHTML
+        if (teniaFoco) ul.querySelector('[aria-current]').focus()
+
+        const css = [contraste && 'contraste', estilo]
+          .filter(Boolean)
+          .map(n => limpiarIndentacion(document.querySelector(`style[data-efecto="${n}"]`).textContent))
+          .join('\n\n')
+        const icono = el('lFlechas').value === 'iconos'
+          ? '<!-- En el <head>: Bootstrap Icons -->\n<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">\n\n'
+          : ''
+        el('lCodigo').replaceChildren(
+          ...(css ? [bloqueCodigo('CSS', css)] : []),
+          bloqueCodigo('HTML', icono + html))
+      }
+
+      el('lResultado').addEventListener('click', e => {
+        const a = e.target.closest('a')
+        if (!a) return
+        e.preventDefault()
+        actual = Number(new URLSearchParams(a.getAttribute('href')).get('page'))
+        pintarLab()
+      })
+      ;['lEstilo', 'lTema', 'lTam', 'lAlinea', 'lFlechas', 'lVecinos', 'lTotal']
+        .forEach(id => el(id).addEventListener('input', pintarLab))
+      pintarLab()
+    }
+
+    // ---- Enseña el mismo código que se está ejecutando ----
+    document.querySelectorAll('pre[data-js]').forEach(pre => {
+      pre.textContent = limpiarIndentacion(document.getElementById(pre.dataset.js).textContent)
+    })
+  </script>
+</body>
+</html>

@@ -1,0 +1,1964 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 15 · Carrusel de imágenes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN DE LA LECCIÓN (no hace falta en tu web)
+       ========================================================== */
+    .svg-diagrama text { font: 600 13px Inter, sans-serif; }
+    .svg-diagrama .peque { font-size: 11px; font-weight: 500; }
+    .diapo-numero {
+      display: grid; place-items: center;
+      height: 9rem; border-radius: .75rem;
+      font: 700 2.5rem "Space Grotesk", sans-serif; color: #fff;
+    }
+    .diapo-numero.n1 { background: oklch(55% 0.2 260); }
+    .diapo-numero.n2 { background: oklch(55% 0.2 330); }
+    .diapo-numero.n3 { background: oklch(55% 0.15 160); }
+    .diapo-numero.n4 { background: oklch(55% 0.15 60); }
+    .registro { max-height: 9rem; overflow: auto; font-size: .78rem; }
+    #labVista { min-height: 12rem; }
+
+    /* ==========================================================
+       Interruptor "ver animaciones aunque tenga movimiento reducido".
+       Vuelve a activar (solo en esta página) lo que Bootstrap apaga
+       con prefers-reduced-motion. En tu web NO hagas esto: respeta
+       siempre la preferencia de la persona.
+       ========================================================== */
+    html.forzar-movimiento .carousel-inner { scroll-behavior: smooth; }
+    html.forzar-movimiento .carousel-fade .carousel-item {
+      transition: opacity var(--bs-carousel-fade-duration) var(--bs-carousel-fade-timing), visibility 0s linear var(--bs-carousel-fade-duration);
+    }
+    html.forzar-movimiento .carousel-fade .carousel-item.active {
+      transition: opacity var(--bs-carousel-fade-duration) var(--bs-carousel-fade-timing);
+    }
+    html.forzar-movimiento .carousel-indicators [data-bs-target] { transition: width .3s ease, opacity .6s ease; }
+    html.forzar-movimiento .carousel-playing .carousel-indicators .active { position: relative; overflow: hidden; background-color: transparent; }
+    html.forzar-movimiento .carousel-playing .carousel-indicators .active::after {
+      position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 0; content: "";
+      background-color: var(--bs-carousel-indicator-progress-bg);
+      animation: carousel-indicator-progress var(--bs-carousel-interval, 5000ms) linear forwards;
+    }
+    html.forzar-movimiento .carousel-playing .barra-autoplay::after {
+      animation: carousel-indicator-progress var(--bs-carousel-interval, 5000ms) linear forwards;
+    }
+    html.forzar-movimiento .zoom img { transition: transform .25s ease; }
+  </style>
+
+  <!-- ==========================================================
+       CSS QUE SÍ FORMA PARTE DE LOS EJEMPLOS: cada bloque se
+       muestra en el "Ver código" de su ejemplo (data-css="nombre").
+       ========================================================== -->
+  <style data-efecto="pie">
+    /* Pie de foto encima de la imagen: degradado oscuro para que
+       el texto blanco se lea sobre cualquier foto */
+    .pie-foto {
+      background: linear-gradient(to top, oklch(15% 0.02 260 / .88), oklch(15% 0.02 260 / 0));
+    }
+  </style>
+  <style data-efecto="tarjetas">
+    /* Cuántas se ven a la vez según el ancho de pantalla.
+       Bootstrap no trae clases md:/lg: para esto: son variables CSS. */
+    .carrusel-tarjetas {
+      --bs-carousel-items: 1;
+      --bs-carousel-items-gap: 1rem;
+      --bs-carousel-items-peek: 1.5rem;   /* asoma la siguiente */
+    }
+    @media (min-width: 768px) {
+      .carrusel-tarjetas { --bs-carousel-items: 2; }
+    }
+    @media (min-width: 1280px) {
+      .carrusel-tarjetas { --bs-carousel-items: 3; }
+    }
+  </style>
+  <style data-efecto="productos">
+    /* 2 productos en móvil, 3 en tablet, 4 en escritorio */
+    .carrusel-productos {
+      --bs-carousel-items: 2;
+      --bs-carousel-items-gap: .75rem;
+    }
+    @media (min-width: 768px) {
+      .carrusel-productos { --bs-carousel-items: 3; --bs-carousel-items-gap: 1rem; }
+    }
+    @media (min-width: 1280px) {
+      .carrusel-productos { --bs-carousel-items: 4; }
+    }
+  </style>
+  <style data-efecto="portfolio">
+    /* Todas las fotos con la misma altura; el ancho sale de cada foto
+       (por eso son imprescindibles los atributos width y height) */
+    .foto-alta {
+      height: clamp(12rem, 40vw, 22rem);
+      width: auto;
+    }
+  </style>
+  <style data-efecto="barra">
+    /* Barra de progreso del autoplay. Reutiliza la animación
+       de Bootstrap y su variable --bs-carousel-interval */
+    .barra-autoplay {
+      height: .25rem;
+      border-radius: 1rem;
+      background: var(--bs-bg-3);
+      overflow: hidden;
+    }
+    .barra-autoplay::after {
+      content: "";
+      display: block;
+      height: 100%;
+      inline-size: 0;
+      background: var(--bs-primary-base);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .carousel-playing .barra-autoplay::after {
+        animation: carousel-indicator-progress var(--bs-carousel-interval, 5000ms) linear forwards;
+      }
+    }
+  </style>
+  <style data-efecto="miniaturas">
+    /* Botón-miniatura: sin estilos de botón, la activa resaltada */
+    .miniatura {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: .5rem;
+      overflow: hidden;
+      background: none;
+      opacity: .6;
+      cursor: pointer;
+    }
+    .miniatura:hover { opacity: .9; }
+    .miniatura[aria-current="true"] {
+      opacity: 1;
+      border-color: var(--bs-primary-base);
+    }
+  </style>
+  <style data-efecto="zoom">
+    /* Zoom al pasar el ratón (solo con ratón: en móvil no hay "hover") */
+    .zoom { overflow: hidden; }
+    @media (hover: hover) {
+      .zoom { cursor: zoom-in; }
+      .zoom img { transform-origin: var(--x, 50%) var(--y, 50%); }
+      .zoom:hover img { transform: scale(2); }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .zoom img { transition: transform .25s ease; }
+    }
+  </style>
+  <style data-efecto="lightbox">
+    /* La foto ampliada cabe entera en la pantalla, sin recortarse */
+    .lightbox-img {
+      width: 100%;
+      height: calc(100dvh - 9rem);
+      object-fit: contain;
+    }
+    /* Los botones-foto de la cuadrícula */
+    .boton-foto {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: .75rem;
+      overflow: hidden;
+      background: none;
+      cursor: zoom-in;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-warning mb-4">Lección 15 · Avanzado</span>
+      <h1 class="fs-5xl fw-bold lh-1">Carrusel de imágenes 🎠</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">El componente Carousel de Bootstrap 6 por dentro y por fuera: cuándo usarlo (y cuándo no), galerías de producto, miniaturas, lightbox a pantalla completa, autoplay accesible y un configurador para jugar.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#que-es">1. Qué es y cuándo usarlo</a>
+          <a href="#por-dentro">2. Cómo funciona por dentro</a>
+          <a href="#anatomia">3. Anatomía y marcado</a>
+          <a href="#opciones">4. Opciones</a>
+          <a href="#disenos">5. Fade, varias a la vez e imágenes</a>
+          <a href="#accesible">6. Autoplay accesible</a>
+          <a href="#api">7. API, eventos y miniaturas</a>
+          <a href="#producto">8. Galería de producto</a>
+          <a href="#lightbox">9. Lightbox</a>
+          <a href="#tarjetas">10. Testimonios, tarjetas y vídeo</a>
+          <a href="#rendimiento">11. Rendimiento</a>
+          <a href="#laboratorio">12. 🧪 Laboratorio</a>
+          <a href="#recetas">13. 🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- ============ INTRO ============ -->
+        <section id="intro">
+          <p class="fs-lg">Piensa en el <strong>expositor giratorio de postales</strong> de una tienda de recuerdos: en poco espacio caben muchas postales, pero solo ves unas pocas a la vez y tienes que girarlo para descubrir el resto. Un carrusel es eso mismo en una web. Muy útil cuando la persona <strong>quiere</strong> ver más (las fotos de un piso, de unas zapatillas), y muy inútil cuando lo usamos para <strong>esconder</strong> cosas importantes que nadie va a girar a buscar.</p>
+          <p>En la <a href="leccion-javascript.html#carousel">lección de JavaScript</a> viste lo básico del Carousel. Aquí vamos <strong>a fondo</strong>: cómo funciona por dentro, todas sus opciones reales, imágenes que no saltan, accesibilidad, eventos para construir contadores y miniaturas, una galería de tienda con zoom, un lightbox a pantalla completa y recetas listas para copiar.</p>
+
+          <div class="nota theme-warning mt-6">
+            <p>🎬 <strong>Sobre el movimiento:</strong> Bootstrap respeta la preferencia del sistema “reducir movimiento”. Si la tienes activada, verás los carruseles <strong>saltar</strong> de una foto a otra sin deslizarse, sin fundidos y sin barras de progreso. ¡Es lo correcto! Pero para que puedas <em>estudiar</em> las animaciones, en esta página puedes forzarlas:</p>
+            <div class="form-field mt-3">
+              <div class="switch">
+                <input type="checkbox" id="forzarMovimiento" role="switch" switch>
+              </div>
+              <label for="forzarMovimiento">Ver las animaciones aunque mi sistema pida movimiento reducido</label>
+            </div>
+            <p class="fs-sm fg-2 mt-2" id="estadoMovimiento" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <!-- ============ 1 ============ -->
+        <section id="que-es">
+          <h2 class="fs-3xl fw-bold">1. Qué es un carrusel y cuándo SÍ (y cuándo NO)</h2>
+          <p>Un carrusel (o <em>slider</em>) muestra <strong>una serie de elementos en el mismo hueco</strong>, uno (o unos pocos) cada vez, con botones o gestos para pasar al siguiente. Ahorra espacio vertical a cambio de <strong>esconder contenido</strong>. Y ese es el punto clave: todo lo que no está en la primera diapositiva, <strong>la mayoría de la gente no lo verá</strong>.</p>
+
+          <div class="row g-4 mt-2">
+            <div class="md:col-6">
+              <div class="card h-100 border-success"><div class="card-body">
+                <h3 class="fs-xl fw-bold">✅ Cuándo SÍ</h3>
+                <ul class="mb-0">
+                  <li><strong>Galería de producto</strong>: quien mira unas zapatillas <em>quiere</em> verlas por todos los lados. La primera foto vende; las demás resuelven dudas.</li>
+                  <li><strong>Fotos de un piso o un hotel</strong>: el usuario va a pasar las 20 fotos, seguro.</li>
+                  <li><strong>Portfolio</strong> de fotógrafo, ilustrador o arquitecto.</li>
+                  <li><strong>Testimonios o logos de clientes</strong>: son “bonus”; si alguien solo ve uno, no pasa nada.</li>
+                  <li><strong>Tarjetas relacionadas</strong> (“también te puede gustar”, “últimas noticias”) en móvil, donde una fila horizontal ahorra mucho scroll.</li>
+                </ul>
+              </div></div>
+            </div>
+            <div class="md:col-6">
+              <div class="card h-100 border-danger"><div class="card-body">
+                <h3 class="fs-xl fw-bold">❌ Cuándo NO</h3>
+                <ul class="mb-0">
+                  <li><strong>El hero de la portada</strong> con 5 mensajes distintos (“¡Rebajas!”, “Nuevo servicio”, “Conócenos”…). Es el uso más habitual… y el peor.</li>
+                  <li>Para meter <strong>información importante</strong> (precios, avisos, condiciones): si es importante, que esté a la vista.</li>
+                  <li>Para “contentar a todos los departamentos” dándole a cada uno una diapositiva. Eso no es diseño, es diplomacia 😅.</li>
+                  <li>Con <strong>autoplay rápido</strong> y texto largo: nadie lee una frase que se va a los 3 segundos.</li>
+                </ul>
+              </div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Los datos: casi nadie pasa de la primera diapositiva</h3>
+          <p>Hay estudios muy citados sobre carruseles de portada. El más conocido lo publicó en 2013 Erik Runyon, de la Universidad de Notre Dame: midió que <strong>alrededor del 1 % de las visitas</strong> hacía clic en el carrusel de la portada, y que de esos pocos clics, <strong>cerca del 84 % eran en la primera diapositiva</strong>. Las demás apenas recibían atención. Los estudios de usabilidad de Nielsen Norman Group llegan a conclusiones parecidas con los carruseles que avanzan solos: la gente los ignora o se frustra porque el texto “se le escapa”.</p>
+          <p>A esto se suma la <strong><em>banner blindness</em></strong> (“ceguera ante los banners”): después de años de publicidad, nuestro cerebro ha aprendido a <strong>saltarse</strong> todo lo que parece un anuncio: cajas grandes y llamativas, con imagen y texto corto, que además se mueven. Un carrusel de portada tiene <em>exactamente</em> ese aspecto.</p>
+
+          <div class="demo" data-sin-codigo>
+            <svg class="svg-diagrama w-100" viewBox="0 0 640 210" role="img" aria-label="Gráfico de barras: la primera diapositiva recibe casi todos los clics; la segunda, tercera, cuarta y quinta, muy pocos">
+              <text x="20" y="24" fill="currentColor">¿Qué diapositiva recibe los clics? (aprox., estudio de Notre Dame, 2013)</text>
+              <g fill="oklch(60% 0.2 260)">
+                <rect x="60" y="45" width="420" height="24" rx="5"/>
+                <rect x="60" y="79" width="22" height="24" rx="5" fill-opacity=".6"/>
+                <rect x="60" y="113" width="20" height="24" rx="5" fill-opacity=".5"/>
+                <rect x="60" y="147" width="18" height="24" rx="5" fill-opacity=".45"/>
+                <rect x="60" y="181" width="16" height="24" rx="5" fill-opacity=".4"/>
+              </g>
+              <g fill="currentColor">
+                <text x="20" y="62">1ª</text><text x="490" y="62">≈ 84 %</text>
+                <text x="20" y="96">2ª</text><text x="92" y="96">≈ 4 %</text>
+                <text x="20" y="130">3ª</text><text x="90" y="130">≈ 4 %</text>
+                <text x="20" y="164">4ª</text><text x="88" y="164">≈ 4 %</text>
+                <text x="20" y="198">5ª</text><text x="86" y="198">≈ 4 %</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="nota theme-info mt-5">
+            <p>💡 <strong>La regla de oro:</strong> usa un carrusel cuando el usuario <strong>busca activamente</strong> ver más elementos del mismo tipo (más fotos, más tarjetas). No lo uses para <strong>empujar</strong> mensajes distintos que tú quieres que vea. Para el hero de portada, un solo mensaje fuerte (lo viste en la <a href="leccion-hero.html">lección 12</a>) gana casi siempre.</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="por-dentro">
+          <h2 class="fs-3xl fw-bold">2. Cómo funciona el Carousel de v6 por dentro</h2>
+          <p>Aquí está el gran cambio respecto a Bootstrap 5. El carrusel de v5 era una <strong>ilusión hecha con JavaScript</strong>: todas las diapositivas estaban apiladas, escondidas, y el JS movía una con <code>transform: translateX()</code> mientras escondía la otra. Para que funcionara el dedo en el móvil, Bootstrap tenía su propio código que detectaba el gesto de deslizar.</p>
+          <p>En v6, el carrusel es <strong>una fila con scroll horizontal de verdad</strong>, como cuando deslizas las fotos de una app de móvil. El navegador hace casi todo el trabajo:</p>
+          <ul>
+            <li><code>.carousel-inner</code> es un <strong>contenedor con scroll</strong> horizontal (<code>overflow-x: auto</code>) con la barra de scroll oculta.</li>
+            <li>Tiene <strong><em>scroll-snap</em></strong> (<code>scroll-snap-type: x mandatory</code>): cuando sueltas, el scroll “encaja” en la diapositiva más cercana, como los imanes de una puerta.</li>
+            <li>Cada <code>.carousel-item</code> es un punto de encaje (<code>scroll-snap-align: start</code>) y lleva <code>scroll-snap-stop: always</code> para no saltarse diapositivas con un deslizamiento fuerte.</li>
+            <li>Un <strong><code>IntersectionObserver</code></strong> (un “vigilante” del navegador) mira qué diapositiva se ve más y le pone <code>.active</code>, actualiza los indicadores y dispara el evento <code>slid.bs.carousel</code>.</li>
+            <li>Los botones solo piden: “haz scroll hasta la diapositiva X” (con una animación de 300 ms, o instantánea si hay movimiento reducido).</li>
+          </ul>
+
+          <div class="demo" data-sin-codigo>
+            <svg class="svg-diagrama w-100" viewBox="0 0 680 300" role="img" aria-label="Diagrama: la ventana del carrusel muestra una diapositiva; las demás están a la derecha, fuera de la vista, en la misma fila. El scroll horizontal las trae y el scroll-snap las encaja.">
+              <defs>
+                <marker id="flechaCar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="oklch(62% 0.2 330)"/></marker>
+              </defs>
+              <text x="20" y="28" fill="currentColor">.carousel-inner = la “ventana” (overflow-x: auto · scroll-snap-type: x mandatory)</text>
+              <rect x="20" y="48" width="200" height="130" rx="12" fill="none" stroke="oklch(62% 0.2 330)" stroke-width="4"/>
+              <rect x="32" y="60" width="176" height="106" rx="8" fill="oklch(55% 0.2 260)"/>
+              <text x="88" y="118" fill="#fff">Diapo 1 ✔</text>
+              <rect x="232" y="60" width="176" height="106" rx="8" fill="oklch(55% 0.2 260)" fill-opacity=".35"/>
+              <text x="290" y="118" fill="currentColor">Diapo 2</text>
+              <rect x="432" y="60" width="176" height="106" rx="8" fill="oklch(55% 0.2 260)" fill-opacity=".2"/>
+              <text x="490" y="118" fill="currentColor">Diapo 3</text>
+              <text x="618" y="118" fill="currentColor">…</text>
+              <g stroke="currentColor" stroke-opacity=".5" stroke-dasharray="4 4">
+                <line x1="32" y1="52" x2="32" y2="190"/><line x1="232" y1="52" x2="232" y2="190"/><line x1="432" y1="52" x2="432" y2="190"/>
+              </g>
+              <text class="peque" x="34" y="205" fill="currentColor">imán (snap)</text>
+              <text class="peque" x="234" y="205" fill="currentColor">imán (snap)</text>
+              <text class="peque" x="434" y="205" fill="currentColor">imán (snap)</text>
+              <line x1="420" y1="232" x2="240" y2="232" stroke="oklch(62% 0.2 330)" stroke-width="3" marker-end="url(#flechaCar)"/>
+              <text x="250" y="254" fill="currentColor">el dedo, la rueda o un botón hacen scroll ←</text>
+              <rect x="20" y="266" width="640" height="28" rx="8" fill="oklch(64% 0.17 160)" fill-opacity=".2"/>
+              <text x="32" y="285" fill="currentColor">👁️ IntersectionObserver: “la 2 se ve al 100 %” → .active + indicadores + evento slid.bs.carousel</text>
+            </svg>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">¿Por qué es mejor que el de v5?</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th></th><th>Bootstrap 5</th><th>Bootstrap 6</th></tr></thead>
+              <tbody>
+                <tr><td>Movimiento</td><td>JS mueve diapositivas con <code>transform</code></td><td><strong>Scroll nativo</strong> + scroll-snap</td></tr>
+                <tr><td>Táctil (dedo)</td><td>Código propio que detecta el gesto</td><td><strong>Gratis</strong>: es scroll, el móvil ya sabe hacerlo (con inercia y todo)</td></tr>
+                <tr><td>Rueda / trackpad</td><td>No</td><td><strong>Sí</strong>, desplazamiento horizontal del trackpad</td></tr>
+                <tr><td>Varias visibles</td><td>No (había que inventarlo)</td><td><strong>Sí</strong>, con <code>--bs-carousel-items</code></td></tr>
+                <tr><td>Rendimiento</td><td>Animaciones JS en cada cambio</td><td>El navegador desplaza en su hilo optimizado; el JS solo vigila</td></tr>
+                <tr><td>Sin JavaScript</td><td>Se queda congelado en la 1ª</td><td><strong>Sigue funcionando</strong> con el dedo o el trackpad</td></tr>
+                <tr><td>Controles</td><td>Flechas encima de la foto (<code>carousel-control-prev</code>)</td><td>Botones normales donde quieras (debajo, arriba o encima con <code>carousel-overlay</code>)</td></tr>
+                <tr><td>Arranque</td><td><code>data-bs-ride="carousel"</code></td><td><code>data-bs-autoplay="true"</code></td></tr>
+                <tr><td>Al llegar al final</td><td><code>data-bs-wrap</code> (sí/no)</td><td><code>data-bs-ends</code>: <code>loop</code>, <code>wrap</code> o <code>stop</code></td></tr>
+                <tr><td>Pie de foto</td><td><code>carousel-caption</code></td><td>No existe: lo haces tú con utilidades (lo vemos en el punto 3)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Error típico n.º 1:</strong> copiar un carrusel de un tutorial antiguo. Si ves <code>carousel-control-prev</code>, <code>carousel-caption</code>, <code>data-bs-ride</code>, <code>data-bs-wrap</code>, <code>data-bs-touch</code> o la clase <code>slide</code>… es marcado de v5 y en v6 no hace nada. (Ojo: ¡hasta la documentación oficial de la alpha 2 lleva todavía la clase <code>slide</code> en sus ejemplos! No existe en el CSS; sobra.)</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">3. Anatomía y marcado mínimo</h2>
+          <p>El carrusel más pequeño que funciona tiene solo tres piezas: el contenedor <code>.carousel</code> (con un <code>id</code> único), la ventana <code>.carousel-inner</code> y las diapositivas <code>.carousel-item</code>. Sin botones ya se puede deslizar con el dedo o el trackpad:</p>
+          <div class="demo resultado" data-abierto>
+            <div id="carruselMinimo" class="carousel">
+              <div class="carousel-inner rounded-5">
+                <div class="carousel-item active">
+                  <img src="https://picsum.photos/seed/faro/1200/800" width="1200" height="800" class="d-block w-100 h-auto" alt="Faro sobre un acantilado">
+                </div>
+                <div class="carousel-item">
+                  <img src="https://picsum.photos/seed/dunas/1200/800" width="1200" height="800" class="d-block w-100 h-auto" alt="Dunas de arena al atardecer" loading="lazy">
+                </div>
+                <div class="carousel-item">
+                  <img src="https://picsum.photos/seed/glaciar/1200/800" width="1200" height="800" class="d-block w-100 h-auto" alt="Glaciar azul junto al mar" loading="lazy">
+                </div>
+              </div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><code>active</code> en una diapositiva marca <strong>por cuál empieza</strong> (si no hay ninguna, empieza por la primera).</li>
+            <li><code>d-block w-100 h-auto</code> en la imagen: ocupa todo el ancho y mantiene su proporción. En Bootstrap 6 las imágenes <strong>no</strong> se encogen solas (el reboot no les pone <code>max-width</code>): sin <code>w-100</code> una foto de 1200 px se sale.</li>
+            <li><code>width</code> y <code>height</code> en el <code>&lt;img&gt;</code> y <code>loading="lazy"</code> a partir de la 2ª: lo explicamos en el <a href="#rendimiento">punto 11</a>.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">Controles anterior / siguiente e indicadores</h3>
+          <p>Los controles son <strong>botones normales</strong> que puedes poner donde quieras, dentro del <code>.carousel</code>. Se conectan con dos atributos: <code>data-bs-target="#id"</code> (a qué carrusel mandan) y <code>data-bs-slide="prev|next"</code> o <code>data-bs-slide-to="N"</code> (contando desde 0). Los iconos son <code>span</code> con <code>carousel-icon-prev</code>/<code>carousel-icon-next</code> (un SVG pintado con <code>currentColor</code>, así que toman el color del texto).</p>
+          <div class="demo resultado" data-abierto>
+            <div id="carruselControles" class="carousel" role="region" aria-roledescription="carrusel" aria-label="Paisajes del norte">
+              <div class="carousel-inner rounded-5">
+                <div class="carousel-item active" role="group" aria-roledescription="diapositiva" aria-label="1 de 4">
+                  <img src="https://picsum.photos/seed/bosque/1200/800" width="1200" height="800" class="d-block w-100 h-auto" alt="Bosque con niebla por la mañana">
+                </div>
+                <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="2 de 4">
+                  <img src="https://picsum.photos/seed/lago/1200/800" width="1200" height="800" class="d-block w-100 h-auto" alt="Lago de montaña en calma" loading="lazy">
+                </div>
+                <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="3 de 4">
+                  <img src="https://picsum.photos/seed/cascada/1200/800" width="1200" height="800" class="d-block w-100 h-auto" alt="Cascada entre rocas cubiertas de musgo" loading="lazy">
+                </div>
+                <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="4 de 4">
+                  <img src="https://picsum.photos/seed/pradera/1200/800" width="1200" height="800" class="d-block w-100 h-auto" alt="Pradera verde con flores amarillas" loading="lazy">
+                </div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselControles" data-bs-slide="prev">
+                  <span class="carousel-icon-prev" aria-hidden="true"></span>
+                  <span class="visually-hidden">Anterior</span>
+                </button>
+                <div class="carousel-indicators">
+                  <button type="button" data-bs-target="#carruselControles" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Diapositiva 1"></button>
+                  <button type="button" data-bs-target="#carruselControles" data-bs-slide-to="1" aria-label="Diapositiva 2"></button>
+                  <button type="button" data-bs-target="#carruselControles" data-bs-slide-to="2" aria-label="Diapositiva 3"></button>
+                  <button type="button" data-bs-target="#carruselControles" data-bs-slide-to="3" aria-label="Diapositiva 4"></button>
+                </div>
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselControles" data-bs-slide="next">
+                  <span class="carousel-icon-next" aria-hidden="true"></span>
+                  <span class="visually-hidden">Siguiente</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li>Los <strong>indicadores</strong> van dentro de <code>.carousel-indicators</code>. Bootstrap les mueve solo la clase <code>active</code> y el <code>aria-current</code>; el <code>aria-label</code> lo pones tú.</li>
+            <li>El texto <code>visually-hidden</code> de las flechas es <strong>obligatorio</strong>: un botón con solo un icono no tiene nombre para un lector de pantalla.</li>
+            <li>Ponlos <strong>dentro</strong> del <code>.carousel</code>: Bootstrap busca ahí los indicadores, el botón de pausa y las flechas que debe desactivar con <code>ends: "stop"</code>. Fuera también funcionan al hacer clic, pero no se actualizan.</li>
+            <li>Los <code>role</code>/<code>aria-roledescription</code> los explicamos en el <a href="#accesible">punto 6</a>.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">Controles encima de la foto: <code>carousel-overlay</code></h3>
+          <p>Si prefieres las flechas y los puntos <strong>sobre</strong> la imagen (ahorra altura), añade <code>carousel-overlay</code> al carrusel y mete los controles en <code>.carousel-overlay-controls</code>: queda fijado abajo, a 1rem de los bordes, con las flechas a los lados. En modo overlay los indicadores pasan a ser <strong>blancos</strong> (o negros si pones <code>data-bs-theme="dark"</code> en el carrusel, para fotos muy claras).</p>
+          <div class="demo resultado" data-abierto>
+            <div id="carruselOverlay" class="carousel carousel-overlay">
+              <div class="carousel-inner rounded-5">
+                <div class="carousel-item active"><img src="https://picsum.photos/seed/tokio/1200/675" width="1200" height="675" class="d-block w-100 h-auto" alt="Calle de Tokio con letreros luminosos"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/lisboa/1200/675" width="1200" height="675" class="d-block w-100 h-auto" alt="Tranvía amarillo en una cuesta de Lisboa" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/marrakech/1200/675" width="1200" height="675" class="d-block w-100 h-auto" alt="Mercado de especias de colores" loading="lazy"></div>
+              </div>
+              <div class="carousel-overlay-controls">
+                <button class="btn-icon btn-sm btn-subtle theme-secondary" type="button" data-bs-target="#carruselOverlay" data-bs-slide="prev">
+                  <span class="carousel-icon-prev" aria-hidden="true"></span>
+                  <span class="visually-hidden">Anterior</span>
+                </button>
+                <div class="carousel-indicators">
+                  <button type="button" data-bs-target="#carruselOverlay" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Foto 1"></button>
+                  <button type="button" data-bs-target="#carruselOverlay" data-bs-slide-to="1" aria-label="Foto 2"></button>
+                  <button type="button" data-bs-target="#carruselOverlay" data-bs-slide-to="2" aria-label="Foto 3"></button>
+                </div>
+                <button class="btn-icon btn-sm btn-subtle theme-secondary" type="button" data-bs-target="#carruselOverlay" data-bs-slide="next">
+                  <span class="carousel-icon-next" aria-hidden="true"></span>
+                  <span class="visually-hidden">Siguiente</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Los puntos blancos sobre una foto con zonas blancas (nieve, cielo, playa) <strong>desaparecen</strong>. Elige fotos con la parte de abajo oscura, usa <code>data-bs-theme="dark"</code> para puntos negros, o pon un pequeño degradado abajo (el mismo truco del pie de foto de aquí abajo).</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Pies de foto (captions)</h3>
+          <p>La clase <code>carousel-caption</code> de v5 <strong>ya no existe</strong>. ¿Por qué? Porque en v6 una diapositiva es una caja normal donde cabe cualquier HTML, y las utilidades ya hacen el trabajo. Tienes dos opciones:</p>
+          <p><strong>A) Debajo de la foto</strong> (lo más legible y accesible): un <code>&lt;figure&gt;</code> con su <code>&lt;figcaption&gt;</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div id="carruselPieDebajo" class="carousel">
+              <div class="carousel-inner">
+                <figure class="carousel-item figure active mb-0">
+                  <img src="https://picsum.photos/seed/catedral/1200/675" width="1200" height="675" class="d-block w-100 h-auto rounded-5" alt="Fachada de una catedral gótica">
+                  <figcaption class="figure-caption"><strong>Día 1 · Burgos.</strong> La catedral, con sus agujas de encaje de piedra.</figcaption>
+                </figure>
+                <figure class="carousel-item figure mb-0">
+                  <img src="https://picsum.photos/seed/vinedo/1200/675" width="1200" height="675" class="d-block w-100 h-auto rounded-5" alt="Viñedo en filas sobre colinas suaves" loading="lazy">
+                  <figcaption class="figure-caption"><strong>Día 2 · La Rioja.</strong> Viñedos hasta donde alcanza la vista.</figcaption>
+                </figure>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselPieDebajo" data-bs-slide="prev">
+                  <span class="carousel-icon-prev" aria-hidden="true"></span>
+                  <span class="visually-hidden">Anterior</span>
+                </button>
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselPieDebajo" data-bs-slide="next">
+                  <span class="carousel-icon-next" aria-hidden="true"></span>
+                  <span class="visually-hidden">Siguiente</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="mt-6"><strong>B) Encima de la foto</strong>: la diapositiva con <code>position-relative</code> y el texto con <code>position-absolute bottom-0 start-0 w-100</code>, más un degradado oscuro (<code>.pie-foto</code>, 3 líneas de CSS) y <code>data-bs-theme="dark"</code> para que el texto sea claro.</p>
+          <div class="demo resultado" data-css="pie" data-abierto>
+            <div id="carruselPieEncima" class="carousel">
+              <div class="carousel-inner rounded-5">
+                <div class="carousel-item active position-relative">
+                  <img src="https://picsum.photos/seed/aurora/1200/675" width="1200" height="675" class="d-block w-100 h-auto" alt="Aurora boreal verde sobre un lago helado">
+                  <div class="pie-foto position-absolute bottom-0 start-0 w-100 p-6 pt-12" data-bs-theme="dark">
+                    <p class="fs-xl fw-bold fg-1 mb-1">Laponia en invierno</p>
+                    <p class="fg-2 mb-0">Cinco noches para cazar auroras boreales.</p>
+                  </div>
+                </div>
+                <div class="carousel-item position-relative">
+                  <img src="https://picsum.photos/seed/safari/1200/675" width="1200" height="675" class="d-block w-100 h-auto" alt="Sabana africana con acacias" loading="lazy">
+                  <div class="pie-foto position-absolute bottom-0 start-0 w-100 p-6 pt-12" data-bs-theme="dark">
+                    <p class="fs-xl fw-bold fg-1 mb-1">Safari en Tanzania</p>
+                    <p class="fg-2 mb-0">Ocho días por el Serengeti.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="d-flex justify-content-end gap-2">
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselPieEncima" data-bs-slide="prev">
+                  <span class="carousel-icon-prev" aria-hidden="true"></span>
+                  <span class="visually-hidden">Anterior</span>
+                </button>
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselPieEncima" data-bs-slide="next">
+                  <span class="carousel-icon-next" aria-hidden="true"></span>
+                  <span class="visually-hidden">Siguiente</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Errores típicos:</strong> texto blanco sobre la foto <strong>sin</strong> degradado (en fotos claras no se lee: contraste por debajo de 4,5:1); pies de foto largos que en móvil tapan media imagen (en móvil, mejor la opción A); y combinar pie encima <strong>+</strong> <code>carousel-overlay</code>: los controles se montan sobre el texto. Si los quieres juntos, deja hueco abajo en el pie (<code>pb-12</code>).</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="opciones">
+          <h2 class="fs-3xl fw-bold">4. Opciones: con atributos <code>data-bs-*</code> o con JavaScript</h2>
+          <p>El Carousel de v6 tiene <strong>solo cinco opciones</strong> de JavaScript (las he sacado directamente del código de Bootstrap, del objeto <code>Default</code>). Todo lo visual (cuántas se ven, separación, fundido) se controla con CSS.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Opción</th><th>Atributo</th><th>Por defecto</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>autoplay</code></td><td><code>data-bs-autoplay="true"</code></td><td><code>false</code></td><td>Avanza solo al cargar la página.</td></tr>
+                <tr><td><code>interval</code></td><td><code>data-bs-interval="4000"</code></td><td><code>5000</code></td><td>Milisegundos que dura cada diapositiva en autoplay. También en una <strong>diapositiva concreta</strong> (<code>.carousel-item</code>) para que esa dure más o menos.</td></tr>
+                <tr><td><code>ends</code></td><td><code>data-bs-ends="stop"</code></td><td><code>"loop"</code></td><td>Qué pasa en los extremos: <code>loop</code>, <code>wrap</code> o <code>stop</code> (mira la demo).</td></tr>
+                <tr><td><code>pause</code></td><td><code>data-bs-pause="false"</code></td><td><code>"hover"</code></td><td>Pausa el autoplay mientras el ratón está encima. Con <code>false</code>, no.</td></tr>
+                <tr><td><code>keyboard</code></td><td><code>data-bs-keyboard="false"</code></td><td><code>true</code></td><td>Flechas <kbd>←</kbd> <kbd>→</kbd> cuando el foco está dentro del carrusel.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Y dos atributos más para el botón de reproducir/pausar: <code>data-bs-play-label</code> y <code>data-bs-pause-label</code> (los vemos en el punto 6).</p>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>ends</code>: ¿qué pasa al llegar a la última?</h3>
+          <p>Pulsa “siguiente” varias veces en cada uno y fíjate en lo que pasa al llegar a la 3:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-4">
+                <p class="fw-bold mb-2"><code>loop</code> (por defecto)</p>
+                <div id="carruselLoop" class="carousel">
+                  <div class="carousel-inner">
+                    <div class="carousel-item active"><div class="diapo-numero n1">1</div></div>
+                    <div class="carousel-item"><div class="diapo-numero n2">2</div></div>
+                    <div class="carousel-item"><div class="diapo-numero n3">3</div></div>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselLoop" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                    <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselLoop" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+                  </div>
+                </div>
+                <p class="fs-sm fg-2 mt-2 mb-0">De la 3 sigue <strong>hacia delante</strong> y aparece la 1, como una cinta sin fin.</p>
+              </div>
+              <div class="md:col-4">
+                <p class="fw-bold mb-2"><code>wrap</code></p>
+                <div id="carruselWrap" class="carousel" data-bs-ends="wrap">
+                  <div class="carousel-inner">
+                    <div class="carousel-item active"><div class="diapo-numero n1">1</div></div>
+                    <div class="carousel-item"><div class="diapo-numero n2">2</div></div>
+                    <div class="carousel-item"><div class="diapo-numero n3">3</div></div>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselWrap" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                    <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselWrap" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+                  </div>
+                </div>
+                <p class="fs-sm fg-2 mt-2 mb-0">De la 3 <strong>rebobina</strong> hasta la 1 (se ve pasar la 2 hacia atrás).</p>
+              </div>
+              <div class="md:col-4">
+                <p class="fw-bold mb-2"><code>stop</code></p>
+                <div id="carruselStop" class="carousel" data-bs-ends="stop">
+                  <div class="carousel-inner">
+                    <div class="carousel-item active"><div class="diapo-numero n1">1</div></div>
+                    <div class="carousel-item"><div class="diapo-numero n2">2</div></div>
+                    <div class="carousel-item"><div class="diapo-numero n3">3</div></div>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselStop" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                    <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselStop" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+                  </div>
+                </div>
+                <p class="fs-sm fg-2 mt-2 mb-0">Se <strong>para</strong> y desactiva la flecha (atributo <code>disabled</code>).</p>
+              </div>
+            </div>
+            <template class="fuente">
+<!-- Lo único que cambia entre los tres es el atributo data-bs-ends:
+     loop (por defecto) → sin atributo
+     wrap               → data-bs-ends="wrap"
+     stop               → data-bs-ends="stop" -->
+<div id="carruselStop" class="carousel" data-bs-ends="stop">
+  <div class="carousel-inner">
+    <div class="carousel-item active">…1…</div>
+    <div class="carousel-item">…2…</div>
+    <div class="carousel-item">…3…</div>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselStop" data-bs-slide="prev">
+      <span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span>
+    </button>
+    <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselStop" data-bs-slide="next">
+      <span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span>
+    </button>
+  </div>
+</div>
+            </template>
+          </div>
+          <ul class="mt-5">
+            <li><strong><code>loop</code></strong> hace un truco: <strong>clona</strong> la primera diapositiva, la pega al final, se desliza hasta ella y, al terminar, salta sin que lo notes a la original. El clon lleva <code>aria-hidden="true"</code> e <code>inert</code> para que el lector de pantalla no lo lea dos veces.</li>
+            <li>El <code>loop</code> solo es posible con <strong>una diapositiva visible</strong> y sin “asomar” (<em>peek</em>), sin <code>carousel-center</code> ni <code>carousel-auto</code>, y sin movimiento reducido. En los demás casos, Bootstrap usa <code>wrap</code> automáticamente.</li>
+            <li><strong><code>stop</code></strong> es el más honesto para <strong>galerías y listas de tarjetas</strong>: el usuario sabe que ha llegado al final. Si el foco estaba en la flecha que se desactiva, Bootstrap lo mueve a la flecha contraria para que no se pierda.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">Lo mismo, con JavaScript</h3>
+          <p>Si prefieres configurarlo desde código (por ejemplo, porque las opciones dependen de algo), importa <code>Carousel</code> del bundle y crea la instancia. Las opciones que pases ganan a los <code>data-bs-*</code>:</p>
+<pre class="bloque"><code>&lt;script type="module"&gt;
+  import { Carousel } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+  const el = document.querySelector('#miCarrusel')
+  const carrusel = new Carousel(el, {
+    autoplay: true,     // arranca solo
+    interval: 4000,     // 4 s por diapositiva
+    ends: 'wrap',       // al final, vuelve al principio
+    pause: 'hover',     // se para con el ratón encima (o false)
+    keyboard: true      // flechas del teclado
+  })
+&lt;/script&gt;</code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Error típico:</strong> cambiar <code>data-bs-ends</code> (o cualquier opción) <strong>después</strong> de que el carrusel exista y esperar que se note. Las opciones se leen <strong>una sola vez</strong>, al crear la instancia. Para reconfigurar: <code>Carousel.getInstance(el).dispose()</code> y crear otra. Es justo lo que hace el 🧪 <a href="#laboratorio">laboratorio</a> cada vez que tocas un control.</p>
+          </div>
+          <div class="nota theme-danger mt-4">
+            <p>🐞 <strong>Detalle importante de la alpha 2:</strong> Bootstrap solo crea la instancia automáticamente en los carruseles con <code>data-bs-autoplay="true"</code> (al cargar la página) o cuando haces <strong>clic</strong> en un control. Hasta entonces, si el usuario desliza con el dedo, <strong>los indicadores no se actualizan</strong> y las flechas del teclado no funcionan. La solución es una línea: crea tú las instancias al cargar.</p>
+<pre class="bloque mt-3 mb-0"><code>for (const el of document.querySelectorAll('.carousel')) {
+  Carousel.getOrCreateInstance(el)
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="disenos">
+          <h2 class="fs-3xl fw-bold">5. Fundido, varias a la vez y fotos que no saltan</h2>
+
+          <h3 class="fs-xl fw-bold mt-6">Fundido: <code>carousel-fade</code></h3>
+          <p>En vez de deslizarse, la foto nueva aparece <strong>fundiéndose</strong> sobre la anterior. ¿Cómo, si el carrusel es scroll? Con <code>carousel-fade</code>, la ventana deja de hacer scroll y pasa a ser una <strong>rejilla</strong> (<code>display: grid</code>) donde todas las diapositivas ocupan la <strong>misma celda</strong>, una encima de otra; solo la <code>.active</code> tiene <code>opacity: 1</code>. Es más elegante para fotos de ambiente (una boda, un restaurante), pero se pierde el deslizar con el dedo.</p>
+          <div class="demo resultado" data-abierto>
+            <div id="carruselFade" class="carousel carousel-fade">
+              <div class="carousel-inner rounded-5">
+                <div class="carousel-item active"><img src="https://picsum.photos/seed/boda/1200/675" width="1200" height="675" class="d-block w-100 h-auto" alt="Mesa de banquete decorada con flores"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/velas/1200/675" width="1200" height="675" class="d-block w-100 h-auto" alt="Velas encendidas en un jardín de noche" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/tarta/1200/675" width="1200" height="675" class="d-block w-100 h-auto" alt="Tarta de varios pisos con frutas" loading="lazy"></div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="carousel-indicators">
+                  <button type="button" data-bs-target="#carruselFade" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Foto 1"></button>
+                  <button type="button" data-bs-target="#carruselFade" data-bs-slide-to="1" aria-label="Foto 2"></button>
+                  <button type="button" data-bs-target="#carruselFade" data-bs-slide-to="2" aria-label="Foto 3"></button>
+                </div>
+                <div class="d-flex gap-2">
+                  <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselFade" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                  <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselFade" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Con diapositivas de <strong>solo texto</strong> y fondo transparente, durante el fundido se ven los dos textos mezclados. Dale fondo a cada diapositiva (<code>bg-body</code>, <code>bg-1</code>…). La duración se cambia con <code>--bs-carousel-fade-duration</code> (por defecto <code>.6s</code>) y, con movimiento reducido, el cambio es instantáneo.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Varias visibles a la vez (y responsive)</h3>
+          <p>Tres variables CSS en el <code>.carousel</code> lo controlan todo, sin JavaScript:</p>
+          <ul>
+            <li><code>--bs-carousel-items</code>: cuántas diapositivas <strong>enteras</strong> se ven (por defecto 1).</li>
+            <li><code>--bs-carousel-items-gap</code>: separación entre ellas.</li>
+            <li><code>--bs-carousel-items-peek</code>: cuánto <strong>asoman</strong> las vecinas por los lados. Ese trocito cortado es una pista visual muy potente: “aquí hay más, desliza”.</li>
+          </ul>
+          <p>Bootstrap calcula el ancho de cada diapositiva con <code>calc((100% - (items - 1) × gap) / items)</code>. No hay clases tipo <code>md:carousel-items-3</code>, así que para que cambie según la pantalla escribimos una clase propia con <strong>media queries</strong> que cambia la variable (redimensiona la ventana para verlo):</p>
+          <div class="demo resultado" data-css="tarjetas" data-abierto>
+            <div id="carruselVarias" class="carousel carrusel-tarjetas" data-bs-ends="stop">
+              <div class="carousel-inner">
+                <div class="carousel-item"><img src="https://picsum.photos/seed/taza/600/400" width="600" height="400" class="d-block w-100 h-auto rounded-5" alt="Taza de cerámica azul"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/jarron/600/400" width="600" height="400" class="d-block w-100 h-auto rounded-5" alt="Jarrón de barro con ramas secas"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/cuenco/600/400" width="600" height="400" class="d-block w-100 h-auto rounded-5" alt="Cuencos apilados de colores" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/plato/600/400" width="600" height="400" class="d-block w-100 h-auto rounded-5" alt="Plato llano esmaltado en verde" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/tetera/600/400" width="600" height="400" class="d-block w-100 h-auto rounded-5" alt="Tetera blanca de porcelana" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/vela/600/400" width="600" height="400" class="d-block w-100 h-auto rounded-5" alt="Vela en un vaso de cerámica" loading="lazy"></div>
+              </div>
+              <div class="d-flex justify-content-end gap-2">
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselVarias" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselVarias" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 <strong>¿Por qué funciona “mi CSS” si Bootstrap ya pone <code>--bs-carousel-items: 1</code>?</strong> Porque Bootstrap mete todo su CSS en capas (<code>@layer components</code>) y tu CSS sin capa <strong>siempre gana</strong>. Para un solo valor fijo te basta con un <code>style="--bs-carousel-items: 3"</code> en línea.</p>
+            <p>Truco pro: si el carrusel vive dentro de una columna estrecha, mejor <em>container queries</em> (<code>container-type: inline-size</code> en el padre + <code>@container (min-width: 40rem)</code>): así cuenta el ancho de su caja y no el de la pantalla.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Centrado con vecinas asomando: <code>carousel-center</code></h3>
+          <p>Con <code>carousel-center</code>, la diapositiva activa encaja en el <strong>centro</strong> (en vez de a la izquierda). Combinado con <em>peek</em> queda el típico aspecto de app móvil:</p>
+          <div class="demo resultado" data-abierto>
+            <div id="carruselCentro" class="carousel carousel-center" data-bs-ends="stop" style="--bs-carousel-items-peek: 3rem; --bs-carousel-items-gap: .75rem">
+              <div class="carousel-inner">
+                <div class="carousel-item active"><img src="https://picsum.photos/seed/surf/1200/675" width="1200" height="675" class="d-block w-100 h-auto rounded-5" alt="Surfista sobre una ola"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/kayak/1200/675" width="1200" height="675" class="d-block w-100 h-auto rounded-5" alt="Kayak en un río de aguas tranquilas" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/escalada/1200/675" width="1200" height="675" class="d-block w-100 h-auto rounded-5" alt="Escaladora en una pared de roca" loading="lazy"></div>
+              </div>
+              <div class="d-flex justify-content-center gap-2">
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselCentro" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselCentro" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+              </div>
+            </div>
+          </div>
+          <p class="mt-4">Existe también <code>carousel-auto</code>: cada diapositiva mide <strong>lo que tú digas</strong> (o lo que mida su foto). Lo usamos en la receta del <a href="#receta-portfolio">portfolio de fotógrafo</a>.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Fotos de distintos tamaños: <code>ratio-*</code> + <code>object-fit-cover</code></h3>
+          <p>Como todas las diapositivas están en la misma fila, la ventana mide lo que la diapositiva <strong>más alta</strong>. Si mezclas fotos horizontales, verticales y panorámicas, las bajitas dejan un hueco vacío debajo. La solución es obligar a todas a la <strong>misma proporción</strong> y recortar lo que sobre:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-6">
+              <div class="md:col-6">
+                <p class="fw-bold mb-2">❌ Sin proporción fija</p>
+                <div id="carruselSinRatio" class="carousel">
+                  <div class="carousel-inner bg-2 rounded-5">
+                    <div class="carousel-item active"><img src="https://picsum.photos/seed/cuadro/800/600" width="800" height="600" class="d-block w-100 h-auto" alt="Foto horizontal"></div>
+                    <div class="carousel-item"><img src="https://picsum.photos/seed/retrato/600/900" width="600" height="900" class="d-block w-100 h-auto" alt="Foto vertical muy alta" loading="lazy"></div>
+                    <div class="carousel-item"><img src="https://picsum.photos/seed/panorama/1200/400" width="1200" height="400" class="d-block w-100 h-auto" alt="Foto panorámica" loading="lazy"></div>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselSinRatio" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                    <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselSinRatio" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+                  </div>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <p class="fw-bold mb-2">✅ Con <code>ratio-4x3 object-fit-cover</code></p>
+                <div id="carruselConRatio" class="carousel">
+                  <div class="carousel-inner rounded-5">
+                    <div class="carousel-item active"><img src="https://picsum.photos/seed/cuadro/800/600" width="800" height="600" class="d-block w-100 h-auto ratio-4x3 object-fit-cover" alt="Foto horizontal"></div>
+                    <div class="carousel-item"><img src="https://picsum.photos/seed/retrato/600/900" width="600" height="900" class="d-block w-100 h-auto ratio-4x3 object-fit-cover" alt="Foto vertical recortada" loading="lazy"></div>
+                    <div class="carousel-item"><img src="https://picsum.photos/seed/panorama/1200/400" width="1200" height="400" class="d-block w-100 h-auto ratio-4x3 object-fit-cover" alt="Foto panorámica recortada" loading="lazy"></div>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselConRatio" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                    <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselConRatio" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><code>ratio-1x1</code>, <code>ratio-4x3</code>, <code>ratio-16x9</code>, <code>ratio-21x9</code> (y <code>ratio-auto</code> para quitarla) ponen <code>aspect-ratio</code> <strong>en el propio elemento</strong>. En v6 no hay contenedor <code>.ratio</code> como en v5.</li>
+            <li><code>object-fit-cover</code>: la foto <strong>llena</strong> la caja y se recorta lo que sobra (ideal para ambiente, paisajes). <code>object-fit-contain</code>: la foto se ve <strong>entera</strong> y quedan bandas (ideal para productos y lightbox: no quieres cortar la suela de un zapato). Las de <code>object-fit</code> sí tienen versión responsive (<code>md:object-fit-contain</code>).</li>
+            <li>Las <code>ratio-*</code> <strong>no</strong> tienen versión con prefijo: si quieres 1:1 en móvil y 16:9 en escritorio, escribe tu CSS con <code>aspect-ratio</code> en una media query.</li>
+            <li>¿Por qué <code>h-auto</code>? Porque el atributo <code>height="900"</code> fijaría 900 px de alto; <code>h-auto</code> deja que mande el <code>aspect-ratio</code> (y el atributo sigue sirviendo para reservar el hueco mientras carga).</li>
+          </ul>
+          <div class="nota theme-info mt-5">
+            <p>💡 <strong>Fotos que no “saltan” al cargar:</strong> pon siempre <code>width</code> y <code>height</code> reales en cada <code>&lt;img&gt;</code>. Con ellos, el navegador sabe la proporción <strong>antes</strong> de descargar la foto y reserva el hueco exacto; sin ellos, el carrusel mide 0 px de alto, la foto llega y empuja todo lo de abajo. Ese salto se llama <strong>CLS</strong> (<em>Cumulative Layout Shift</em>), Google lo mide y molesta muchísimo (¿nunca has ido a pulsar un enlace y se te ha movido?).</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="accesible">
+          <h2 class="fs-3xl fw-bold">6. Autoplay accesible (y todo el ARIA)</h2>
+          <p>La recomendación oficial de Bootstrap es <strong>no usar autoplay</strong>. Si aun así lo necesitas (un muro de logos, testimonios), la pauta <strong>WCAG 2.2.2 “Pausar, detener, ocultar”</strong> es clara: todo lo que se mueve solo durante más de 5 segundos junto a otro contenido debe tener un mecanismo para <strong>pausarlo</strong>. Y “pausar al pasar el ratón” <strong>no cuenta</strong>: en el móvil no hay ratón y con teclado tampoco.</p>
+          <p>¿Por qué tanto lío? Porque a una persona con dificultades de atención (TDAH), de lectura (dislexia) o que lee despacio o con lupa, el texto se le <strong>escapa</strong> antes de terminar. Y el movimiento constante en un lado de la pantalla hace muy difícil concentrarse en el resto.</p>
+
+          <div class="demo resultado" data-abierto>
+            <div id="carruselAccesible" class="carousel carousel-overlay" data-bs-autoplay="true" data-bs-interval="4000"
+                 role="region" aria-roledescription="carrusel" aria-label="Nuestros clientes">
+              <div class="carousel-inner rounded-5">
+                <div class="carousel-item active" role="group" aria-roledescription="diapositiva" aria-label="1 de 3">
+                  <img src="https://picsum.photos/seed/oficina/1200/600" width="1200" height="600" class="d-block w-100 h-auto ratio-21x9 object-fit-cover" alt="Equipo trabajando en una oficina luminosa">
+                </div>
+                <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="2 de 3" data-bs-interval="8000">
+                  <img src="https://picsum.photos/seed/taller/1200/600" width="1200" height="600" class="d-block w-100 h-auto ratio-21x9 object-fit-cover" alt="Carpintero en su taller (esta dura 8 segundos)" loading="lazy">
+                </div>
+                <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="3 de 3">
+                  <img src="https://picsum.photos/seed/cocina/1200/600" width="1200" height="600" class="d-block w-100 h-auto ratio-21x9 object-fit-cover" alt="Cocinera emplatando en un restaurante" loading="lazy">
+                </div>
+              </div>
+              <div class="carousel-overlay-controls">
+                <button class="btn-icon btn-sm btn-subtle theme-secondary carousel-control-play-pause" type="button" data-bs-target="#carruselAccesible"
+                        aria-label="Pausar" data-bs-pause-label="Pausar" data-bs-play-label="Reproducir">
+                  <span class="carousel-icon-pause" aria-hidden="true"></span>
+                  <span class="carousel-icon-play" aria-hidden="true"></span>
+                </button>
+                <div class="carousel-indicators">
+                  <button type="button" data-bs-target="#carruselAccesible" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Diapositiva 1"></button>
+                  <button type="button" data-bs-target="#carruselAccesible" data-bs-slide-to="1" aria-label="Diapositiva 2"></button>
+                  <button type="button" data-bs-target="#carruselAccesible" data-bs-slide-to="2" aria-label="Diapositiva 3"></button>
+                </div>
+                <div class="d-flex gap-2">
+                  <button class="btn-icon btn-sm btn-subtle theme-secondary" type="button" data-bs-target="#carruselAccesible" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                  <button class="btn-icon btn-sm btn-subtle theme-secondary" type="button" data-bs-target="#carruselAccesible" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Lo que hace Bootstrap por ti</h3>
+          <ul>
+            <li>El botón <code>carousel-control-play-pause</code> (dentro del carrusel) alterna reproducir/pausar, muestra el icono que toca (<code>carousel-icon-pause</code> o <code>carousel-icon-play</code>; le pone la clase <code>paused</code>) y cambia su <code>aria-label</code> usando <code>data-bs-pause-label</code> / <code>data-bs-play-label</code>.</li>
+            <li>En cuanto el usuario <strong>toca algo</strong> (flecha, indicador, teclado o deslizar con el dedo), el autoplay se para <strong>para siempre</strong>: ha tomado el control y no hay que llevarle la contraria.</li>
+            <li>Se pausa con el ratón encima (<code>pause: "hover"</code>) y cuando la pestaña o el carrusel no están visibles.</li>
+            <li>Mientras reproduce, el carrusel lleva la clase <code>carousel-playing</code> y el indicador activo se “llena” como cuenta atrás.</li>
+            <li>Con <code>prefers-reduced-motion</code>: cambios instantáneos, sin barra de progreso y <code>loop</code> pasa a <code>wrap</code>. <strong>Ojo:</strong> el autoplay sigue funcionando; si quieres que no arranque, hazlo tú (abajo).</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">El ARIA: qué pone Bootstrap y qué pones tú</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Dónde</th><th>Atributo</th><th>¿Quién?</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>.carousel</code></td><td><code>role="region" aria-roledescription="carrusel" aria-label="…"</code></td><td>🧑 Tú</td><td>El lector anuncia “Nuestros clientes, carrusel” y lo puedes encontrar en la lista de regiones.</td></tr>
+                <tr><td><code>.carousel-item</code></td><td><code>role="group" aria-roledescription="diapositiva" aria-label="2 de 3"</code></td><td>🧑 Tú</td><td>Dice en qué diapositiva estás y cuántas hay.</td></tr>
+                <tr><td>Flechas</td><td>texto <code>visually-hidden</code> (o <code>aria-label</code>)</td><td>🧑 Tú</td><td>Que el botón tenga nombre.</td></tr>
+                <tr><td>Indicadores</td><td><code>aria-label="Diapositiva N"</code></td><td>🧑 Tú</td><td>Ídem.</td></tr>
+                <tr><td>Indicador activo</td><td><code>aria-current="true"</code></td><td>🤖 Bootstrap</td><td>“Diapositiva 2, actual”. Tú solo lo pones en el primero.</td></tr>
+                <tr><td>Play/pausa</td><td><code>aria-label</code> (cambia solo)</td><td>🤖 Bootstrap</td><td>Con los textos de <code>data-bs-*-label</code>.</td></tr>
+                <tr><td>Flechas con <code>stop</code></td><td><code>disabled</code></td><td>🤖 Bootstrap</td><td>No se pueden pulsar en el extremo.</td></tr>
+                <tr><td>Clon del <code>loop</code></td><td><code>aria-hidden="true"</code> + <code>inert</code></td><td>🤖 Bootstrap</td><td>Que no se lea dos veces.</td></tr>
+                <tr><td>Imágenes</td><td><code>alt</code> descriptivo</td><td>🧑 Tú</td><td>Sin <code>alt</code>, la diapositiva está vacía para quien no ve.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><code>aria-roledescription</code> solo cambia el <strong>nombre del tipo</strong> que se anuncia (“carrusel” en lugar de “región”); escríbelo en el idioma de la página. Es el patrón que recomienda la guía oficial ARIA (<em>ARIA Authoring Practices</em>).</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Tres mejoras que añades tú (5 líneas cada una)</h3>
+<pre class="bloque"><code>const el = document.querySelector('#carruselAccesible')
+const carrusel = Carousel.getOrCreateInstance(el)
+const botonPausa = el.querySelector('.carousel-control-play-pause')
+
+// 1) Pausar mientras el foco del teclado está dentro (Bootstrap solo pausa con el ratón)
+el.addEventListener('focusin', () =&gt; carrusel.pause())
+el.addEventListener('focusout', event =&gt; {
+  const sigueDentro = el.contains(event.relatedTarget)
+  const enPausa = botonPausa.classList.contains('paused')   // el usuario lo paró
+  if (!sigueDentro &amp;&amp; !enPausa &amp;&amp; !el.matches(':hover')) carrusel.cycle()
+})
+
+// 2) "Reducir movimiento": que ni siquiera arranque
+//    (quita data-bs-autoplay del HTML y créalo así)
+const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches
+new Carousel(otroCarrusel, { autoplay: !reducir })
+
+// 3) Anunciar "Diapositiva 2 de 3" SOLO cuando no está en autoplay
+//    (si lo anunciara cada 4 s, el lector de pantalla no se callaría nunca)
+el.addEventListener('slid.bs.carousel', event =&gt; {
+  if (!el.classList.contains('carousel-playing')) {
+    estado.textContent = `Diapositiva ${event.to + 1} de 3`   // estado tiene aria-live="polite"
+  }
+})</code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Errores típicos:</strong> autoplay <strong>sin</strong> botón de pausa (incumple WCAG 2.2.2); intervalos de 2–3 s con texto (pon al menos 5–7 s, o más en diapositivas con texto largo usando <code>data-bs-interval</code> en esa diapositiva); el botón de pausa escondido o diminuto; y poner <code>aria-live</code> en el <code>.carousel-inner</code>: no sirve, porque deslizar no cambia el texto del DOM, solo la posición del scroll. Usa un texto de estado aparte, como en la mejora 3.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="api">
+          <h2 class="fs-3xl fw-bold">7. API de JavaScript y eventos: contador, progreso y miniaturas</h2>
+          <p>Con <code>Carousel.getOrCreateInstance(el)</code> tienes un mando a distancia con estos botones:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>next()</code> / <code>prev()</code></td><td>Siguiente / anterior (respetando <code>ends</code>).</td></tr>
+                <tr><td><code>to(n)</code></td><td>Ir a la diapositiva <code>n</code> (desde 0).</td></tr>
+                <tr><td><code>cycle()</code> / <code>pause()</code></td><td>Arrancar / parar el temporizador. Son de “bajo nivel”: no cambian el botón de play/pausa. Para el usuario, usa el botón.</td></tr>
+                <tr><td><code>nextWhenVisible()</code></td><td>Siguiente, pero solo si la página y el carrusel se ven.</td></tr>
+                <tr><td><code>dispose()</code></td><td>Destruye la instancia (para reconfigurar o al borrar el carrusel del DOM).</td></tr>
+                <tr><td><code>Carousel.getInstance(el)</code></td><td>Devuelve la instancia si existe (o <code>null</code>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Y dos <strong>eventos</strong>, que se disparan en el <code>.carousel</code> y traen <code>event.from</code>, <code>event.to</code> (índices), <code>event.direction</code> (<code>"left"</code>/<code>"right"</code>) y <code>event.relatedTarget</code> (la diapositiva nueva):</p>
+          <ul>
+            <li><code>slide.bs.carousel</code>: “voy a moverme”. Se dispara al llamar a <code>next/prev/to</code> y se puede <strong>cancelar</strong> con <code>event.preventDefault()</code>. ¡Ojo! Si el usuario desliza con el dedo, este evento <strong>no</strong> se dispara (no hay ninguna orden que cancelar).</li>
+            <li><code>slid.bs.carousel</code>: “ya he llegado”. Se dispara siempre, también al deslizar con el dedo o el trackpad. <strong>Es el que debes usar</strong> para contadores, miniaturas, etc.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">Panel de control: contador “3 / 8”, ir a, barra de progreso y registro</h3>
+          <div class="demo resultado" data-css="barra" data-abierto>
+            <div id="carruselApi" class="carousel" data-bs-interval="3500" data-bs-ends="wrap" role="region" aria-roledescription="carrusel" aria-label="Recetas de la semana">
+              <div class="carousel-inner rounded-5">
+                <div class="carousel-item active"><img src="https://picsum.photos/seed/paella/1200/600" width="1200" height="600" class="d-block w-100 h-auto ratio-21x9 object-fit-cover" alt="Paella en la paellera"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/gazpacho/1200/600" width="1200" height="600" class="d-block w-100 h-auto ratio-21x9 object-fit-cover" alt="Gazpacho en un cuenco" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/tortilla/1200/600" width="1200" height="600" class="d-block w-100 h-auto ratio-21x9 object-fit-cover" alt="Tortilla de patatas cortada" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/croquetas/1200/600" width="1200" height="600" class="d-block w-100 h-auto ratio-21x9 object-fit-cover" alt="Croquetas en un plato" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/ensalada/1200/600" width="1200" height="600" class="d-block w-100 h-auto ratio-21x9 object-fit-cover" alt="Ensalada fresca de temporada" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/pulpo/1200/600" width="1200" height="600" class="d-block w-100 h-auto ratio-21x9 object-fit-cover" alt="Pulpo a la gallega" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/flan/1200/600" width="1200" height="600" class="d-block w-100 h-auto ratio-21x9 object-fit-cover" alt="Flan con caramelo" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/churros/1200/600" width="1200" height="600" class="d-block w-100 h-auto ratio-21x9 object-fit-cover" alt="Churros con chocolate" loading="lazy"></div>
+              </div>
+              <div class="barra-autoplay" aria-hidden="true"></div>
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-2">
+                  <button class="btn-icon btn-sm carousel-control-play-pause" type="button" data-bs-target="#carruselApi" aria-label="Reproducir" data-bs-pause-label="Pausar" data-bs-play-label="Reproducir">
+                    <span class="carousel-icon-pause" aria-hidden="true"></span>
+                    <span class="carousel-icon-play" aria-hidden="true"></span>
+                  </button>
+                  <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselApi" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                  <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselApi" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+                  <span class="font-tabular-nums fw-bold ms-2" id="apiContador" aria-live="polite">1 / 8</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <label class="fs-sm" for="apiIr">Ir a</label>
+                  <select class="form-control form-control-sm w-auto" id="apiIr">
+                    <option value="0">1 · Paella</option><option value="1">2 · Gazpacho</option><option value="2">3 · Tortilla</option><option value="3">4 · Croquetas</option>
+                    <option value="4">5 · Ensalada</option><option value="5">6 · Pulpo</option><option value="6">7 · Flan</option><option value="7">8 · Churros</option>
+                  </select>
+                  <button type="button" class="btn-outline theme-primary btn-sm" id="apiIrBoton">Ir</button>
+                </div>
+              </div>
+            </div>
+            <div class="form-field mt-4">
+              <input type="checkbox" id="apiBloquear" class="check">
+              <label for="apiBloquear">🔒 Cancelar los cambios con <code>event.preventDefault()</code> en <code>slide.bs.carousel</code></label>
+            </div>
+            <pre class="registro bloque mt-3 mb-0" id="apiRegistro" aria-label="Registro de eventos">(los eventos aparecerán aquí)</pre>
+            <template class="fuente">
+<div id="carruselApi" class="carousel" data-bs-interval="3500" data-bs-ends="wrap"
+     role="region" aria-roledescription="carrusel" aria-label="Recetas de la semana">
+  <div class="carousel-inner rounded-5">
+    <div class="carousel-item active"><img src="…/paella" class="d-block w-100 h-auto ratio-21x9 object-fit-cover" alt="Paella"></div>
+    <!-- … 8 diapositivas … -->
+  </div>
+  <div class="barra-autoplay" aria-hidden="true"></div>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn-icon btn-sm carousel-control-play-pause" type="button" data-bs-target="#carruselApi"
+              aria-label="Reproducir" data-bs-pause-label="Pausar" data-bs-play-label="Reproducir">
+        <span class="carousel-icon-pause" aria-hidden="true"></span>
+        <span class="carousel-icon-play" aria-hidden="true"></span>
+      </button>
+      <!-- flechas prev/next como siempre -->
+      <span class="font-tabular-nums fw-bold" id="apiContador" aria-live="polite">1 / 8</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <label for="apiIr">Ir a</label>
+      <select class="form-control form-control-sm w-auto" id="apiIr">
+        <option value="0">1 · Paella</option> <!-- … -->
+      </select>
+      <button type="button" class="btn-outline theme-primary btn-sm" id="apiIrBoton">Ir</button>
+    </div>
+  </div>
+</div>
+            </template>
+          </div>
+          <p class="mt-5">Y el JavaScript que lo mueve todo:</p>
+<pre class="bloque"><code>const el = document.querySelector('#carruselApi')
+const carrusel = Carousel.getOrCreateInstance(el)
+const total = el.querySelectorAll('.carousel-item').length
+
+// Contador "3 / 8" (slid = ya ha llegado; funciona también deslizando con el dedo)
+el.addEventListener('slid.bs.carousel', event =&gt; {
+  contador.textContent = `${event.to + 1} / ${total}`
+  selector.value = event.to
+})
+
+// Ir a una diapositiva concreta
+botonIr.addEventListener('click', () =&gt; carrusel.to(Number(selector.value)))
+
+// Barra de progreso: la animación CSS dura --bs-carousel-interval (Bootstrap la
+// pone en el carrusel). Para reiniciarla en cada cambio, cambiamos la barra por un clon.
+el.addEventListener('slide.bs.carousel', () =&gt; {
+  requestAnimationFrame(() =&gt; {
+    const barra = el.querySelector('.barra-autoplay')
+    barra.replaceWith(barra.cloneNode())
+  })
+})
+
+// Cancelar un cambio
+el.addEventListener('slide.bs.carousel', event =&gt; {
+  if (bloquear.checked) event.preventDefault()
+})</code></pre>
+          <div class="nota theme-info mt-5">
+            <p>💡 <strong>¿Por qué “clonar” la barra?</strong> Una animación CSS no vuelve a empezar solo porque tú lo desees. Trucos para reiniciarla: quitarle la animación, forzar al navegador a recalcular y ponérsela otra vez… o, más sencillo, cambiar el elemento por una copia: el nuevo empieza su animación desde cero. La barra solo se anima con la clase <code>carousel-playing</code> que pone Bootstrap, así que al pausar se vacía sola.</p>
+            <p><code>font-tabular-nums</code> en el contador hace que todos los números midan lo mismo: así el “1 / 8” no baila al pasar a “2 / 8”.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Sincronizar un carrusel de miniaturas con el principal</h3>
+          <p>Las miniaturas (<em>thumbnails</em>) son un <strong>segundo carrusel</strong> con varias visibles, cuyos elementos son <strong>botones</strong> que apuntan al principal con <code>data-bs-target</code> + <code>data-bs-slide-to</code>. ¡Bootstrap ya sabe manejar ese clic aunque el botón esté fuera del carrusel principal! Solo nos falta el camino de vuelta: cuando el principal cambia (también con el dedo), marcar la miniatura activa con <code>aria-current</code> y desplazar la tira para que se vea.</p>
+          <div class="demo resultado" data-css="miniaturas" data-abierto>
+            <div id="carruselGaleria" class="carousel carousel-overlay" data-bs-ends="stop" role="region" aria-roledescription="carrusel" aria-label="Fotos del viaje a Islandia">
+              <div class="carousel-inner rounded-5">
+                <div class="carousel-item active"><img src="https://picsum.photos/seed/islandia1/1200/800" width="1200" height="800" class="d-block w-100 h-auto ratio-16x9 object-fit-cover" alt="Cascada de Islandia"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/islandia2/1200/800" width="1200" height="800" class="d-block w-100 h-auto ratio-16x9 object-fit-cover" alt="Playa de arena negra" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/islandia3/1200/800" width="1200" height="800" class="d-block w-100 h-auto ratio-16x9 object-fit-cover" alt="Iceberg flotando en una laguna" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/islandia4/1200/800" width="1200" height="800" class="d-block w-100 h-auto ratio-16x9 object-fit-cover" alt="Casita roja junto a un fiordo" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/islandia5/1200/800" width="1200" height="800" class="d-block w-100 h-auto ratio-16x9 object-fit-cover" alt="Géiser en erupción" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/islandia6/1200/800" width="1200" height="800" class="d-block w-100 h-auto ratio-16x9 object-fit-cover" alt="Caballos islandeses en un prado" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/islandia7/1200/800" width="1200" height="800" class="d-block w-100 h-auto ratio-16x9 object-fit-cover" alt="Carretera solitaria entre montañas" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/islandia8/1200/800" width="1200" height="800" class="d-block w-100 h-auto ratio-16x9 object-fit-cover" alt="Iglesia de hormigón en Reikiavik" loading="lazy"></div>
+              </div>
+              <div class="carousel-overlay-controls">
+                <button class="btn-icon btn-sm btn-subtle theme-secondary" type="button" data-bs-target="#carruselGaleria" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                <button class="btn-icon btn-sm btn-subtle theme-secondary" type="button" data-bs-target="#carruselGaleria" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+              </div>
+            </div>
+
+            <div id="carruselMiniaturas" class="carousel mt-3" data-bs-ends="stop" style="--bs-carousel-items: 5; --bs-carousel-items-gap: .5rem" role="group" aria-label="Miniaturas">
+              <div class="carousel-inner">
+                <div class="carousel-item"><button type="button" class="miniatura" data-bs-target="#carruselGaleria" data-bs-slide-to="0" aria-current="true" aria-label="Ver foto 1"><img src="https://picsum.photos/seed/islandia1/240/160" width="240" height="160" class="d-block w-100 h-auto" alt=""></button></div>
+                <div class="carousel-item"><button type="button" class="miniatura" data-bs-target="#carruselGaleria" data-bs-slide-to="1" aria-label="Ver foto 2"><img src="https://picsum.photos/seed/islandia2/240/160" width="240" height="160" class="d-block w-100 h-auto" alt=""></button></div>
+                <div class="carousel-item"><button type="button" class="miniatura" data-bs-target="#carruselGaleria" data-bs-slide-to="2" aria-label="Ver foto 3"><img src="https://picsum.photos/seed/islandia3/240/160" width="240" height="160" class="d-block w-100 h-auto" alt=""></button></div>
+                <div class="carousel-item"><button type="button" class="miniatura" data-bs-target="#carruselGaleria" data-bs-slide-to="3" aria-label="Ver foto 4"><img src="https://picsum.photos/seed/islandia4/240/160" width="240" height="160" class="d-block w-100 h-auto" alt=""></button></div>
+                <div class="carousel-item"><button type="button" class="miniatura" data-bs-target="#carruselGaleria" data-bs-slide-to="4" aria-label="Ver foto 5"><img src="https://picsum.photos/seed/islandia5/240/160" width="240" height="160" class="d-block w-100 h-auto" alt=""></button></div>
+                <div class="carousel-item"><button type="button" class="miniatura" data-bs-target="#carruselGaleria" data-bs-slide-to="5" aria-label="Ver foto 6"><img src="https://picsum.photos/seed/islandia6/240/160" width="240" height="160" class="d-block w-100 h-auto" alt="" loading="lazy"></button></div>
+                <div class="carousel-item"><button type="button" class="miniatura" data-bs-target="#carruselGaleria" data-bs-slide-to="6" aria-label="Ver foto 7"><img src="https://picsum.photos/seed/islandia7/240/160" width="240" height="160" class="d-block w-100 h-auto" alt="" loading="lazy"></button></div>
+                <div class="carousel-item"><button type="button" class="miniatura" data-bs-target="#carruselGaleria" data-bs-slide-to="7" aria-label="Ver foto 8"><img src="https://picsum.photos/seed/islandia8/240/160" width="240" height="160" class="d-block w-100 h-auto" alt="" loading="lazy"></button></div>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>const principal = document.querySelector('#carruselGaleria')
+const tira = document.querySelector('#carruselMiniaturas')
+const botones = tira.querySelectorAll('[data-bs-slide-to]')
+
+principal.addEventListener('slid.bs.carousel', event =&gt; {
+  // 1) marcar la miniatura activa (aria-current: el lector dice "actual")
+  botones.forEach((boton, i) =&gt; boton.setAttribute('aria-current', i === event.to))
+  // 2) desplazar la tira para que la miniatura activa quede a la vista
+  Carousel.getOrCreateInstance(tira).to(event.to)
+})</code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Las miniaturas llevan <code>alt=""</code> (vacío) porque el botón ya tiene nombre (<code>aria-label="Ver foto 3"</code>): si no, el lector diría dos veces lo mismo. Y no uses <code>.carousel-indicators</code> para las miniaturas: esos estilos son para los puntitos.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="producto">
+          <h2 class="fs-3xl fw-bold">8. Galería de producto tipo tienda (con zoom)</h2>
+          <p>La galería de una ficha de producto es el <strong>mejor uso</strong> de un carrusel: el cliente quiere ver el producto desde todos los ángulos antes de pagar. Las tiendas grandes repiten siempre la misma receta:</p>
+          <ol>
+            <li>Una <strong>foto grande</strong> cuadrada (las fotos de producto suelen ser 1:1) que se puede deslizar con el dedo en el móvil.</li>
+            <li><strong>Miniaturas</strong> debajo: con pocas fotos (4–6) no hace falta que sean un carrusel; una fila de botones basta.</li>
+            <li><strong>Zoom al pasar el ratón</strong> en el ordenador, para ver la textura de la tela o las costuras.</li>
+          </ol>
+          <div class="demo resultado" data-css="miniaturas zoom" data-abierto>
+            <div class="row g-8">
+              <div class="md:col-7">
+                <div id="carruselProducto" class="carousel carousel-overlay" data-bs-ends="wrap" role="region" aria-roledescription="carrusel" aria-label="Fotos de la zapatilla">
+                  <div class="carousel-inner rounded-5 bg-2">
+                    <div class="carousel-item active zoom"><img src="https://picsum.photos/seed/zapatilla1/900/900" width="900" height="900" class="d-block w-100 h-auto ratio-1x1 object-fit-cover" alt="Zapatilla vista de lado"></div>
+                    <div class="carousel-item zoom"><img src="https://picsum.photos/seed/zapatilla2/900/900" width="900" height="900" class="d-block w-100 h-auto ratio-1x1 object-fit-cover" alt="Zapatilla vista desde arriba" loading="lazy"></div>
+                    <div class="carousel-item zoom"><img src="https://picsum.photos/seed/zapatilla3/900/900" width="900" height="900" class="d-block w-100 h-auto ratio-1x1 object-fit-cover" alt="Detalle de la suela" loading="lazy"></div>
+                    <div class="carousel-item zoom"><img src="https://picsum.photos/seed/zapatilla4/900/900" width="900" height="900" class="d-block w-100 h-auto ratio-1x1 object-fit-cover" alt="Zapatilla puesta en el pie" loading="lazy"></div>
+                  </div>
+                  <div class="carousel-overlay-controls">
+                    <button class="btn-icon btn-sm btn-subtle theme-secondary" type="button" data-bs-target="#carruselProducto" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Foto anterior</span></button>
+                    <button class="btn-icon btn-sm btn-subtle theme-secondary" type="button" data-bs-target="#carruselProducto" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Foto siguiente</span></button>
+                  </div>
+                </div>
+                <div class="row g-2 mt-1" id="miniaturasProducto">
+                  <div class="col-3"><button type="button" class="miniatura" data-bs-target="#carruselProducto" data-bs-slide-to="0" aria-current="true" aria-label="Ver foto 1: de lado"><img src="https://picsum.photos/seed/zapatilla1/200/200" width="200" height="200" class="d-block w-100 h-auto" alt=""></button></div>
+                  <div class="col-3"><button type="button" class="miniatura" data-bs-target="#carruselProducto" data-bs-slide-to="1" aria-label="Ver foto 2: desde arriba"><img src="https://picsum.photos/seed/zapatilla2/200/200" width="200" height="200" class="d-block w-100 h-auto" alt=""></button></div>
+                  <div class="col-3"><button type="button" class="miniatura" data-bs-target="#carruselProducto" data-bs-slide-to="2" aria-label="Ver foto 3: suela"><img src="https://picsum.photos/seed/zapatilla3/200/200" width="200" height="200" class="d-block w-100 h-auto" alt=""></button></div>
+                  <div class="col-3"><button type="button" class="miniatura" data-bs-target="#carruselProducto" data-bs-slide-to="3" aria-label="Ver foto 4: puesta"><img src="https://picsum.photos/seed/zapatilla4/200/200" width="200" height="200" class="d-block w-100 h-auto" alt=""></button></div>
+                </div>
+              </div>
+              <div class="md:col-5 vstack gap-3">
+                <span class="badge badge-subtle theme-success align-self-start">Nueva temporada</span>
+                <h3 class="fs-3xl fw-bold mb-0">Zapatilla Trail Nube</h3>
+                <p class="fs-sm fg-2 mb-0">★★★★☆ 4,6 · 312 opiniones</p>
+                <p class="fs-2xl fw-bold mb-0">89,90 €</p>
+                <p class="fg-2 mb-0">Ligera, transpirable y con suela de agarre para caminos de tierra. Pasa el ratón por la foto para ver el detalle.</p>
+                <button type="button" class="btn-solid theme-inverse btn-lg">Añadir a la cesta</button>
+                <p class="fs-sm fg-3 mb-0">🚚 Envío gratis · ↩️ 30 días para devolver</p>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>// Zoom que sigue al ratón: la variable --x/--y es el punto de origen del scale(2)
+for (const caja of document.querySelectorAll('.zoom')) {
+  caja.addEventListener('mousemove', event =&gt; {
+    const r = caja.getBoundingClientRect()
+    caja.style.setProperty('--x', `${(event.clientX - r.left) / r.width * 100}%`)
+    caja.style.setProperty('--y', `${(event.clientY - r.top) / r.height * 100}%`)
+  })
+}
+
+// Miniaturas: igual que en el punto 7, pero sin segundo carrusel
+const producto = document.querySelector('#carruselProducto')
+const minis = document.querySelectorAll('#miniaturasProducto [data-bs-slide-to]')
+producto.addEventListener('slid.bs.carousel', event =&gt; {
+  minis.forEach((boton, i) =&gt; boton.setAttribute('aria-current', i === event.to))
+})</code></pre>
+          <div class="nota theme-info mt-5">
+            <p>💡 <strong>¿Por qué el zoom solo con ratón?</strong> El CSS está dentro de <code>@media (hover: hover)</code>: en un móvil no existe “pasar por encima”, y un zoom que se activa al tocar se pelearía con el gesto de deslizar. En móvil, el zoom natural es el <strong>lightbox</strong> (siguiente punto), donde la persona puede pellizcar.</p>
+            <p>Con <code>ends: "wrap"</code> (y no <code>loop</code>) evitamos el clon del bucle infinito, que duplicaría también la foto grande. Para productos, <code>stop</code> también es buena opción.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="lightbox">
+          <h2 class="fs-3xl fw-bold">9. Lightbox: la galería a pantalla completa</h2>
+          <p>Un <strong>lightbox</strong> es esa capa oscura a pantalla completa que se abre al pulsar una foto, con flechas para pasar las demás y una ✕ para cerrar. Con Bootstrap 6 lo montamos con dos piezas que ya conoces: un <strong><code>&lt;dialog class="dialog dialog-fullscreen"&gt;</code></strong> (que ya trae el foco atrapado, <kbd>Esc</kbd> para cerrar y la vuelta del foco a la foto que pulsaste) y un <strong>carrusel dentro</strong>. Solo tenemos que decirle en qué foto empezar y añadir las flechas del teclado.</p>
+          <div class="demo resultado" data-css="lightbox" data-abierto>
+            <div class="row g-2">
+              <div class="col-6 md:col-4"><button type="button" class="boton-foto" data-bs-toggle="dialog" data-bs-target="#lightboxGaleria" data-foto="0"><img src="https://picsum.photos/seed/salon/600/400" width="600" height="400" class="d-block w-100 h-auto" alt="Salón con sofá gris y ventanal" loading="lazy"></button></div>
+              <div class="col-6 md:col-4"><button type="button" class="boton-foto" data-bs-toggle="dialog" data-bs-target="#lightboxGaleria" data-foto="1"><img src="https://picsum.photos/seed/cocinapiso/600/400" width="600" height="400" class="d-block w-100 h-auto" alt="Cocina abierta con isla de madera" loading="lazy"></button></div>
+              <div class="col-6 md:col-4"><button type="button" class="boton-foto" data-bs-toggle="dialog" data-bs-target="#lightboxGaleria" data-foto="2"><img src="https://picsum.photos/seed/dormitorio/600/400" width="600" height="400" class="d-block w-100 h-auto" alt="Dormitorio con cama doble y luz natural" loading="lazy"></button></div>
+              <div class="col-6 md:col-4"><button type="button" class="boton-foto" data-bs-toggle="dialog" data-bs-target="#lightboxGaleria" data-foto="3"><img src="https://picsum.photos/seed/bano/600/400" width="600" height="400" class="d-block w-100 h-auto" alt="Baño con ducha de obra" loading="lazy"></button></div>
+              <div class="col-6 md:col-4"><button type="button" class="boton-foto" data-bs-toggle="dialog" data-bs-target="#lightboxGaleria" data-foto="4"><img src="https://picsum.photos/seed/terraza/600/400" width="600" height="400" class="d-block w-100 h-auto" alt="Terraza con plantas y vistas" loading="lazy"></button></div>
+              <div class="col-6 md:col-4"><button type="button" class="boton-foto" data-bs-toggle="dialog" data-bs-target="#lightboxGaleria" data-foto="5"><img src="https://picsum.photos/seed/portal/600/400" width="600" height="400" class="d-block w-100 h-auto" alt="Portal del edificio" loading="lazy"></button></div>
+            </div>
+
+            <dialog class="dialog dialog-fullscreen" id="lightboxGaleria" aria-labelledby="lightboxTitulo" data-bs-theme="dark">
+              <div class="dialog-header">
+                <h2 class="dialog-title fs-lg" id="lightboxTitulo">Fotos del piso · <span id="lightboxCuenta" class="font-tabular-nums">1 / 6</span></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar galería"></button>
+              </div>
+              <div class="dialog-body">
+                <div id="carruselLightbox" class="carousel" data-bs-ends="wrap" role="region" aria-roledescription="carrusel" aria-label="Fotos ampliadas">
+                  <div class="carousel-inner">
+                    <div class="carousel-item"><img src="https://picsum.photos/seed/salon/1600/1067" width="1600" height="1067" class="lightbox-img d-block" alt="Salón con sofá gris y ventanal" loading="lazy"></div>
+                    <div class="carousel-item"><img src="https://picsum.photos/seed/cocinapiso/1600/1067" width="1600" height="1067" class="lightbox-img d-block" alt="Cocina abierta con isla de madera" loading="lazy"></div>
+                    <div class="carousel-item"><img src="https://picsum.photos/seed/dormitorio/1600/1067" width="1600" height="1067" class="lightbox-img d-block" alt="Dormitorio con cama doble y luz natural" loading="lazy"></div>
+                    <div class="carousel-item"><img src="https://picsum.photos/seed/bano/1600/1067" width="1600" height="1067" class="lightbox-img d-block" alt="Baño con ducha de obra" loading="lazy"></div>
+                    <div class="carousel-item"><img src="https://picsum.photos/seed/terraza/1600/1067" width="1600" height="1067" class="lightbox-img d-block" alt="Terraza con plantas y vistas" loading="lazy"></div>
+                    <div class="carousel-item"><img src="https://picsum.photos/seed/portal/1600/1067" width="1600" height="1067" class="lightbox-img d-block" alt="Portal del edificio" loading="lazy"></div>
+                  </div>
+                  <div class="d-flex justify-content-center align-items-center gap-4">
+                    <button class="btn-icon btn-subtle theme-secondary" type="button" data-bs-target="#carruselLightbox" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Foto anterior</span></button>
+                    <span class="fs-sm fg-2">Usa <kbd>←</kbd> <kbd>→</kbd> · <kbd>Esc</kbd> para cerrar</span>
+                    <button class="btn-icon btn-subtle theme-secondary" type="button" data-bs-target="#carruselLightbox" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Foto siguiente</span></button>
+                  </div>
+                </div>
+              </div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>const lightbox = document.querySelector('#lightboxGaleria')
+const carruselEl = document.querySelector('#carruselLightbox')
+const ventana = carruselEl.querySelector('.carousel-inner')
+const carrusel = Carousel.getOrCreateInstance(carruselEl)
+
+// 1) ¿Qué foto se pulsó? event.relatedTarget es el botón que abrió el diálogo
+lightbox.addEventListener('show.bs.dialog', event =&gt; {
+  const indice = Number(event.relatedTarget?.dataset.foto ?? 0)
+  // el diálogo ya está abierto en el siguiente fotograma: saltamos SIN animación
+  requestAnimationFrame(() =&gt; {
+    ventana.scrollTo({ left: indice * ventana.clientWidth, behavior: 'instant' })
+  })
+})
+
+// 2) Flechas del teclado aunque el foco esté en la ✕
+//    (dentro del carrusel ya las gestiona Bootstrap)
+lightbox.addEventListener('keydown', event =&gt; {
+  if (carruselEl.contains(event.target)) return
+  if (event.key === 'ArrowRight') carrusel.next()
+  if (event.key === 'ArrowLeft') carrusel.prev()
+})
+
+// 3) Contador "2 / 6" en el título
+carruselEl.addEventListener('slid.bs.carousel', event =&gt; {
+  cuenta.textContent = `${event.to + 1} / 6`
+})</code></pre>
+          <ul class="mt-5">
+            <li>Cada miniatura es un <strong><code>&lt;button&gt;</code></strong> (no un <code>&lt;div&gt;</code> ni un <code>&lt;a href="#"&gt;</code>): se alcanza con <kbd>Tab</kbd>, se activa con <kbd>Enter</kbd> y Bootstrap le devuelve el foco al cerrar.</li>
+            <li><code>dialog-fullscreen</code> ocupa toda la pantalla; <code>data-bs-theme="dark"</code> lo vuelve oscuro (las fotos lucen más sobre negro). Las fotos grandes usan <code>object-fit: contain</code> para verse <strong>enteras</strong>.</li>
+            <li>Todas las fotos grandes llevan <code>loading="lazy"</code>: el diálogo está cerrado al cargar, así que no se descarga nada hasta que alguien lo abre.</li>
+            <li>Saltamos con <code>scrollTo(…, behavior: 'instant')</code> en vez de <code>carrusel.to()</code> para que al abrir la foto 5 no se vean pasar volando la 1, 2, 3 y 4.</li>
+          </ul>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Error típico:</strong> abrir el lightbox con un enlace a la imagen (<code>&lt;a href="foto.jpg"&gt;</code>) y un script que lo intercepta. Si el script falla, el usuario sale de tu web a una foto suelta. Con un <code>&lt;button&gt;</code> + <code>&lt;dialog&gt;</code>, la semántica es la correcta desde el principio.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="tarjetas">
+          <h2 class="fs-3xl fw-bold">10. Testimonios, tarjetas y vídeo</h2>
+          <p>Una diapositiva puede contener <strong>cualquier HTML</strong>, no solo imágenes. Tres usos muy habituales:</p>
+
+          <h3 class="fs-xl fw-bold mt-6">a) Testimonios con fundido</h3>
+          <p>Una cita grande, foto y nombre. Con <code>carousel-fade</code> el cambio es suave y, como cada diapositiva tiene fondo (<code>bg-1</code>), los textos no se mezclan. Sin autoplay: <strong>leer una opinión lleva su tiempo</strong> y cada persona lee a su ritmo.</p>
+          <div class="demo resultado" data-abierto>
+            <div id="carruselTestimonios" class="carousel carousel-fade" role="region" aria-roledescription="carrusel" aria-label="Opiniones de clientes">
+              <div class="carousel-inner">
+                <div class="carousel-item active bg-1 rounded-7 p-8" role="group" aria-roledescription="diapositiva" aria-label="1 de 3">
+                  <figure class="mb-0 text-center">
+                    <blockquote class="fs-xl text-balance mb-5">“Pedí el lunes y el miércoles ya tenía la mesa montada en casa. Calidad de tienda cara a precio normal.”</blockquote>
+                    <figcaption class="d-flex justify-content-center align-items-center gap-3">
+                      <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/marta/96/96" width="96" height="96" alt=""></span>
+                      <span class="text-start"><strong class="d-block">Marta Gil</strong><span class="fs-sm fg-2">Valencia</span></span>
+                    </figcaption>
+                  </figure>
+                </div>
+                <div class="carousel-item bg-1 rounded-7 p-8" role="group" aria-roledescription="diapositiva" aria-label="2 de 3">
+                  <figure class="mb-0 text-center">
+                    <blockquote class="fs-xl text-balance mb-5">“La atención por chat es de diez: me ayudaron a elegir la medida del sofá con fotos de mi salón.”</blockquote>
+                    <figcaption class="d-flex justify-content-center align-items-center gap-3">
+                      <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/javier/96/96" width="96" height="96" alt="" loading="lazy"></span>
+                      <span class="text-start"><strong class="d-block">Javier Ruiz</strong><span class="fs-sm fg-2">Zaragoza</span></span>
+                    </figcaption>
+                  </figure>
+                </div>
+                <div class="carousel-item bg-1 rounded-7 p-8" role="group" aria-roledescription="diapositiva" aria-label="3 de 3">
+                  <figure class="mb-0 text-center">
+                    <blockquote class="fs-xl text-balance mb-5">“Tuve que devolver una lámpara y no me pusieron ni una pega. Volveré a comprar seguro.”</blockquote>
+                    <figcaption class="d-flex justify-content-center align-items-center gap-3">
+                      <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/lucia/96/96" width="96" height="96" alt="" loading="lazy"></span>
+                      <span class="text-start"><strong class="d-block">Lucía Prieto</strong><span class="fs-sm fg-2">Sevilla</span></span>
+                    </figcaption>
+                  </figure>
+                </div>
+              </div>
+              <div class="d-flex justify-content-center align-items-center gap-4">
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselTestimonios" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Opinión anterior</span></button>
+                <div class="carousel-indicators">
+                  <button type="button" data-bs-target="#carruselTestimonios" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Opinión 1"></button>
+                  <button type="button" data-bs-target="#carruselTestimonios" data-bs-slide-to="1" aria-label="Opinión 2"></button>
+                  <button type="button" data-bs-target="#carruselTestimonios" data-bs-slide-to="2" aria-label="Opinión 3"></button>
+                </div>
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselTestimonios" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Opinión siguiente</span></button>
+              </div>
+            </div>
+          </div>
+          <p class="fs-sm fg-2 mt-3">La foto del avatar lleva <code>alt=""</code> porque el nombre ya está escrito al lado: repetirlo no aporta nada.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">b) Tarjetas (varias visibles) con los controles arriba</h3>
+          <p>El clásico “Del blog” o “También te puede gustar”: una cabecera con el título y las flechas a la derecha, y debajo tarjetas que asoman. Reutilizamos la clase <code>.carrusel-tarjetas</code> del punto 5 (1 en móvil, 2 en tablet, 3 en pantallas grandes) y <code>ends: "stop"</code>, porque en una lista el usuario quiere saber cuándo se acaba.</p>
+          <div class="demo resultado" data-css="tarjetas" data-abierto>
+            <div id="carruselBlog" class="carousel carrusel-tarjetas" data-bs-ends="stop" role="region" aria-roledescription="carrusel" aria-labelledby="tituloBlog">
+              <div class="d-flex justify-content-between align-items-center">
+                <h3 class="fs-2xl fw-bold mb-0" id="tituloBlog">Del blog</h3>
+                <div class="d-flex gap-2">
+                  <button class="btn-icon btn-sm btn-outline theme-secondary" type="button" data-bs-target="#carruselBlog" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anteriores</span></button>
+                  <button class="btn-icon btn-sm btn-outline theme-secondary" type="button" data-bs-target="#carruselBlog" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguientes</span></button>
+                </div>
+              </div>
+              <div class="carousel-inner py-2">
+                <div class="carousel-item"><article class="card h-100 position-relative">
+                  <img src="https://picsum.photos/seed/huerto/600/400" width="600" height="400" class="card-img-top h-auto" alt="">
+                  <div class="card-body"><p class="fs-xs fw-bold fg-3 mb-1">JARDÍN</p><h4 class="fs-lg fw-bold"><a href="#tarjetas" class="stretched-link">Cómo empezar un huerto en el balcón</a></h4><p class="fg-2 mb-0">Cinco plantas que aguantan casi todo.</p></div>
+                </article></div>
+                <div class="carousel-item"><article class="card h-100 position-relative">
+                  <img src="https://picsum.photos/seed/pan/600/400" width="600" height="400" class="card-img-top h-auto" alt="">
+                  <div class="card-body"><p class="fs-xs fw-bold fg-3 mb-1">COCINA</p><h4 class="fs-lg fw-bold"><a href="#tarjetas" class="stretched-link">Pan casero sin amasar</a></h4><p class="fg-2 mb-0">Harina, agua, sal y paciencia.</p></div>
+                </article></div>
+                <div class="carousel-item"><article class="card h-100 position-relative">
+                  <img src="https://picsum.photos/seed/bici/600/400" width="600" height="400" class="card-img-top h-auto" alt="" loading="lazy">
+                  <div class="card-body"><p class="fs-xs fw-bold fg-3 mb-1">VIAJES</p><h4 class="fs-lg fw-bold"><a href="#tarjetas" class="stretched-link">La Vía Verde del Aceite en bici</a></h4><p class="fg-2 mb-0">128 km entre olivos, sin coches.</p></div>
+                </article></div>
+                <div class="carousel-item"><article class="card h-100 position-relative">
+                  <img src="https://picsum.photos/seed/lectura/600/400" width="600" height="400" class="card-img-top h-auto" alt="" loading="lazy">
+                  <div class="card-body"><p class="fs-xs fw-bold fg-3 mb-1">LIBROS</p><h4 class="fs-lg fw-bold"><a href="#tarjetas" class="stretched-link">Diez novelas para el verano</a></h4><p class="fg-2 mb-0">Cortas, ligeras y que enganchan.</p></div>
+                </article></div>
+                <div class="carousel-item"><article class="card h-100 position-relative">
+                  <img src="https://picsum.photos/seed/yoga/600/400" width="600" height="400" class="card-img-top h-auto" alt="" loading="lazy">
+                  <div class="card-body"><p class="fs-xs fw-bold fg-3 mb-1">SALUD</p><h4 class="fs-lg fw-bold"><a href="#tarjetas" class="stretched-link">Estiramientos para la oficina</a></h4><p class="fg-2 mb-0">Diez minutos que tu espalda agradecerá.</p></div>
+                </article></div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 Las tarjetas tienen la <strong>misma altura</strong> sin hacer nada: las diapositivas son hijos de un flex (la ventana), que por defecto los estira (<code>align-items: stretch</code>), y la tarjeta con <code>h-100</code> llena su diapositiva. El <code>py-2</code> de la ventana deja sitio al anillo de foco de los enlaces, que si no quedaría cortado por el <code>overflow</code>.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">c) Un vídeo dentro del carrusel</h3>
+          <p>Útil en fichas de producto (“míralo en acción”). Tres reglas: el vídeo <strong>no</strong> arranca solo (<code>controls</code> y sin <code>autoplay</code>), lleva <code>poster</code> y <code>preload="none"</code> (no descarga nada hasta que alguien pulsa ▶), y <strong>se pausa al cambiar de diapositiva</strong>, que si no sigue sonando donde no se ve. Y, por supuesto, nada de autoplay en un carrusel con vídeo.</p>
+          <div class="demo resultado" data-abierto>
+            <div id="carruselVideo" class="carousel" data-bs-ends="stop" role="region" aria-roledescription="carrusel" aria-label="Flores de temporada">
+              <div class="carousel-inner rounded-5">
+                <div class="carousel-item active">
+                  <video class="d-block w-100 h-auto ratio-16x9 object-fit-cover bg-black" controls preload="none" playsinline
+                         poster="https://picsum.photos/seed/flores/1200/675" width="1200" height="675">
+                    <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm" type="video/webm">
+                    <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+                  </video>
+                </div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/ramo/1200/675" width="1200" height="675" class="d-block w-100 h-auto ratio-16x9 object-fit-cover" alt="Ramo de flores silvestres" loading="lazy"></div>
+                <div class="carousel-item"><img src="https://picsum.photos/seed/tulipanes/1200/675" width="1200" height="675" class="d-block w-100 h-auto ratio-16x9 object-fit-cover" alt="Campo de tulipanes" loading="lazy"></div>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselVideo" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselVideo" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>// Pausar cualquier vídeo de la diapositiva que se va
+carruselVideo.addEventListener('slid.bs.carousel', () =&gt; {
+  for (const video of carruselVideo.querySelectorAll('video')) {
+    if (!video.closest('.carousel-item').classList.contains('active')) video.pause()
+  }
+})</code></pre>
+          <div class="nota theme-info mt-5">
+            <p>📼 Es el mismo clip libre (CC0) de MDN que usamos en la lección del hero. Si algún día el enlace falla, verás el póster: nada se rompe. Usamos <code>slid</code> (y no <code>slide</code>) porque, al deslizar con el dedo, solo se dispara <code>slid</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="rendimiento">
+          <h2 class="fs-3xl fw-bold">11. Rendimiento: que el carrusel no hunda tu web</h2>
+          <p>Un carrusel de 8 fotos de 400 KB son <strong>3,2 MB</strong>… para que la mayoría vea solo la primera (¿recuerdas el punto 1?). Cuatro hábitos lo arreglan:</p>
+          <div class="row g-4">
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <h3 class="fs-lg fw-bold">1️⃣ <code>loading="lazy"</code> en todas menos la primera</h3>
+              <p class="mb-0">El navegador no descarga las fotos lazy hasta que van a entrar en pantalla (también dentro del scroll horizontal del carrusel). <strong>Nunca</strong> en la primera: ya está a la vista y la retrasarías. Si el carrusel está arriba del todo y es lo más grande de la página (el elemento LCP), dale a la primera <code>fetchpriority="high"</code>.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <h3 class="fs-lg fw-bold">2️⃣ <code>srcset</code> + <code>sizes</code></h3>
+              <p class="mb-0">Ofrece varios tamaños de la misma foto y deja que el navegador elija: un móvil de 400 px no necesita una foto de 1600 px. <code>sizes</code> le dice cuánto medirá la foto en pantalla.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <h3 class="fs-lg fw-bold">3️⃣ <code>width</code> y <code>height</code> siempre</h3>
+              <p class="mb-0">Reservan el hueco antes de que llegue la foto: el carrusel no “salta” (CLS = 0). Ya lo vimos en el punto 5.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <h3 class="fs-lg fw-bold">4️⃣ Peso y formato</h3>
+              <p class="mb-0">Exporta a <strong>WebP o AVIF</strong> (30–50 % menos que JPG), comprime a calidad 75–80 y apunta a <strong>menos de 150–200 KB</strong> por foto grande. Y pocas diapositivas: 5 buenas fotos venden más que 15 regulares.</p>
+            </div></div></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Una diapositiva “perfecta”</h3>
+          <div class="demo resultado" data-abierto>
+            <div id="carruselSrcset" class="carousel">
+              <div class="carousel-inner rounded-5">
+                <div class="carousel-item active">
+                  <img src="https://picsum.photos/seed/montanas/1200/800"
+                       srcset="https://picsum.photos/seed/montanas/600/400 600w,
+                               https://picsum.photos/seed/montanas/1200/800 1200w,
+                               https://picsum.photos/seed/montanas/1800/1200 1800w"
+                       sizes="(min-width: 1280px) 900px, (min-width: 1024px) 70vw, 100vw"
+                       width="1200" height="800" fetchpriority="high"
+                       class="d-block w-100 h-auto" alt="Cordillera nevada al amanecer">
+                </div>
+                <div class="carousel-item">
+                  <img src="https://picsum.photos/seed/valle/1200/800"
+                       srcset="https://picsum.photos/seed/valle/600/400 600w,
+                               https://picsum.photos/seed/valle/1200/800 1200w,
+                               https://picsum.photos/seed/valle/1800/1200 1800w"
+                       sizes="(min-width: 1280px) 900px, (min-width: 1024px) 70vw, 100vw"
+                       width="1200" height="800" loading="lazy"
+                       class="d-block w-100 h-auto" alt="Valle verde con un río">
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselSrcset" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                <button class="btn-icon btn-sm" type="button" data-bs-target="#carruselSrcset" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+              </div>
+            </div>
+          </div>
+          <p class="fs-sm fg-2 mt-3 mb-0" id="srcsetInfo" aria-live="polite">Calculando qué tamaño ha elegido tu navegador…</p>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Errores típicos:</strong> <code>loading="lazy"</code> en la primera foto (la más importante, retrasada a propósito); <code>sizes</code> olvidado (el navegador supone que la foto ocupa el 100 % de la pantalla y descarga la más grande); subir la foto tal cual sale de la cámara (5 MB); y meter 20 diapositivas “por si acaso”.</p>
+            <p>💡 Truco del modo <code>loop</code>: el clon que Bootstrap añade al final es una copia de la primera, que <strong>ya está descargada</strong>, así que no cuesta nada extra.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">12. 🧪 Laboratorio: configura tu carrusel</h2>
+          <p>Toca los controles: el carrusel de abajo se <strong>destruye y se vuelve a crear</strong> con tu configuración (<code>dispose()</code> + nueva instancia), y debajo tienes el HTML listo para copiar. Prueba combinaciones “prohibidas” para ver qué hace Bootstrap (fundido con 3 visibles, <code>loop</code> con peek…).</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-6">
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labNum">Número de imágenes: <strong id="labNumValor">5</strong></label>
+                <input type="range" id="labNum" min="2" max="10" value="5" class="w-100">
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labVis">Visibles a la vez (<code>--bs-carousel-items</code>)</label>
+                <select class="form-control" id="labVis">
+                  <option value="1" selected>1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labEnds">Al llegar al final (<code>ends</code>)</label>
+                <select class="form-control" id="labEnds">
+                  <option value="loop" selected>loop (cinta sin fin)</option>
+                  <option value="wrap">wrap (vuelve al principio)</option>
+                  <option value="stop">stop (se para)</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labInt">Intervalo del autoplay: <strong id="labIntValor">5</strong> s</label>
+                <input type="range" id="labInt" min="2000" max="10000" step="500" value="5000" class="w-100">
+              </div>
+              <div class="sm:col-12 lg:col-8 d-flex flex-wrap align-items-end column-gap-6 row-gap-2">
+                <div class="form-field"><input type="checkbox" id="labAuto" class="check"><label for="labAuto">Autoplay</label></div>
+                <div class="form-field"><input type="checkbox" id="labFade" class="check"><label for="labFade">Fundido (<code>carousel-fade</code>)</label></div>
+                <div class="form-field"><input type="checkbox" id="labPeek" class="check"><label for="labPeek">Asomar vecinas (peek)</label></div>
+                <div class="form-field"><input type="checkbox" id="labCtrl" class="check" checked><label for="labCtrl">Flechas</label></div>
+                <div class="form-field"><input type="checkbox" id="labInd" class="check" checked><label for="labInd">Indicadores</label></div>
+                <div class="form-field"><input type="checkbox" id="labOverlay" class="check"><label for="labOverlay">Controles encima (overlay)</label></div>
+                <div class="form-field"><input type="checkbox" id="labPies" class="check"><label for="labPies">Pies de foto</label></div>
+              </div>
+            </div>
+
+            <p class="fs-sm fw-bold fg-3 mb-2">VISTA PREVIA</p>
+            <div id="labVista"></div>
+            <ul id="labAvisos" class="fs-sm fg-2 mt-3 mb-0"></ul>
+
+            <div class="d-flex justify-content-between align-items-center mt-6 mb-2">
+              <span class="fs-sm fw-bold fg-3">HTML</span>
+              <button type="button" class="btn-text theme-primary btn-sm" id="labCopiar">📋 Copiar HTML</button>
+            </div>
+            <pre class="bloque mb-0"><code id="labCodigo"></code></pre>
+            <div id="labCssCaja" hidden>
+              <p class="fs-sm fw-bold fg-3 mt-6 mb-2">CSS (para los pies de foto)</p>
+              <pre class="bloque mb-0"><code>.pie-foto {
+  background: linear-gradient(to top, oklch(15% 0.02 260 / .88), oklch(15% 0.02 260 / 0));
+}</code></pre>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>🔍 <strong>Experimentos:</strong> (1) pon 3 visibles y <code>loop</code>: verás que al final <em>rebobina</em> (Bootstrap pasa a <code>wrap</code>). (2) Activa el autoplay y pasa el ratón por encima: se para; al salir, sigue. (3) Ahora pulsa una flecha: el autoplay se para <strong>para siempre</strong> y el botón cambia a ▶. (4) Fundido + 3 visibles: el fundido solo admite una, así que el laboratorio lo corrige.</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">13. 🍳 Recetas reales</h2>
+          <p>Cuatro carruseles que verás en webs de verdad, listos para adaptar.</p>
+
+          <!-- Receta 1 -->
+          <h3 class="fs-2xl fw-bold mt-6" id="receta-inmo">🏠 Ficha de inmobiliaria</h3>
+          <p>La tarjeta de un portal de pisos: fotos que se pasan <strong>dentro de la tarjeta</strong>, contador arriba a la derecha (la gente quiere saber cuántas fotos hay), precio en una etiqueta y los datos clave debajo. Formato 4:3, el más habitual en fotos de interiores.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row">
+              <div class="md:col-8 xl:col-6">
+                <article class="card overflow-hidden">
+                  <div id="carruselPiso" class="carousel carousel-overlay" data-bs-ends="stop" role="region" aria-roledescription="carrusel" aria-label="Fotos del piso en calle Mayor">
+                    <div class="carousel-inner">
+                      <div class="carousel-item active"><img src="https://picsum.photos/seed/piso1/800/600" width="800" height="600" class="d-block w-100 h-auto ratio-4x3 object-fit-cover" alt="Salón comedor con suelo de madera"></div>
+                      <div class="carousel-item"><img src="https://picsum.photos/seed/piso2/800/600" width="800" height="600" class="d-block w-100 h-auto ratio-4x3 object-fit-cover" alt="Cocina equipada" loading="lazy"></div>
+                      <div class="carousel-item"><img src="https://picsum.photos/seed/piso3/800/600" width="800" height="600" class="d-block w-100 h-auto ratio-4x3 object-fit-cover" alt="Dormitorio principal" loading="lazy"></div>
+                      <div class="carousel-item"><img src="https://picsum.photos/seed/piso4/800/600" width="800" height="600" class="d-block w-100 h-auto ratio-4x3 object-fit-cover" alt="Baño reformado" loading="lazy"></div>
+                      <div class="carousel-item"><img src="https://picsum.photos/seed/piso5/800/600" width="800" height="600" class="d-block w-100 h-auto ratio-4x3 object-fit-cover" alt="Balcón a la calle" loading="lazy"></div>
+                    </div>
+                    <span class="badge theme-inverse fs-md position-absolute top-0 start-0 m-4 z-1">245.000 €</span>
+                    <span class="badge theme-inverse position-absolute top-0 end-0 m-4 z-1 font-tabular-nums" data-contador>1 / 5</span>
+                    <div class="carousel-overlay-controls">
+                      <button class="btn-icon btn-sm btn-subtle theme-secondary" type="button" data-bs-target="#carruselPiso" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Foto anterior</span></button>
+                      <button class="btn-icon btn-sm btn-subtle theme-secondary" type="button" data-bs-target="#carruselPiso" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Foto siguiente</span></button>
+                    </div>
+                  </div>
+                  <div class="card-body">
+                    <h4 class="fs-xl fw-bold mb-1">Piso luminoso en calle Mayor</h4>
+                    <p class="fg-2 mb-3">Centro · 3.ª planta con ascensor</p>
+                    <p class="d-flex flex-wrap gap-4 mb-0 fs-sm"><span>🛏️ 3 hab.</span><span>🛁 2 baños</span><span>📐 95 m²</span><span>☀️ Exterior</span></p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+          <p class="fs-sm fg-2 mt-3">El contador lo actualiza un pequeño script que busca cualquier <code>[data-contador]</code> dentro de un carrusel y escribe <code>${event.to + 1} / ${total}</code> en cada <code>slid</code>. Las etiquetas llevan <code>z-1</code> para quedar por encima de la ventana con scroll.</p>
+
+          <!-- Receta 2 -->
+          <h3 class="fs-2xl fw-bold mt-10" id="receta-portfolio">📷 Portfolio de fotógrafa</h3>
+          <p>Los fotógrafos odian que les recorten las fotos. Con <code>carousel-auto</code> cada diapositiva mide lo que mide su foto: todas con la <strong>misma altura</strong>, y el ancho que les toque (verticales estrechas, panorámicas anchas). Fondo oscuro para que las fotos brillen y <code>carousel-center</code> para que la foto activa quede centrada.</p>
+          <div class="demo resultado" data-css="portfolio" data-abierto>
+            <div class="bg-body rounded-7 p-6" data-bs-theme="dark">
+              <div id="carruselPortfolio" class="carousel carousel-auto carousel-center" data-bs-ends="stop" style="--bs-carousel-items-gap: .75rem" role="region" aria-roledescription="carrusel" aria-labelledby="tituloPortfolio">
+                <div class="d-flex justify-content-between align-items-end">
+                  <div>
+                    <p class="fs-xs fw-bold fg-3 mb-1">PORTFOLIO</p>
+                    <h4 class="fs-2xl fw-bold fg-1 mb-0" id="tituloPortfolio">Elena Marín · Paisaje</h4>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button class="btn-icon btn-sm btn-outline theme-secondary" type="button" data-bs-target="#carruselPortfolio" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                    <button class="btn-icon btn-sm btn-outline theme-secondary" type="button" data-bs-target="#carruselPortfolio" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+                  </div>
+                </div>
+                <div class="carousel-inner">
+                  <div class="carousel-item active"><img src="https://picsum.photos/seed/foto1/1200/800" width="1200" height="800" class="foto-alta d-block rounded-5" alt="Montaña reflejada en un lago"></div>
+                  <div class="carousel-item"><img src="https://picsum.photos/seed/foto2/800/1200" width="800" height="1200" class="foto-alta d-block rounded-5" alt="Árbol solitario en vertical"></div>
+                  <div class="carousel-item"><img src="https://picsum.photos/seed/foto3/1500/600" width="1500" height="600" class="foto-alta d-block rounded-5" alt="Panorámica de una cordillera" loading="lazy"></div>
+                  <div class="carousel-item"><img src="https://picsum.photos/seed/foto4/900/900" width="900" height="900" class="foto-alta d-block rounded-5" alt="Barca en un embarcadero" loading="lazy"></div>
+                  <div class="carousel-item"><img src="https://picsum.photos/seed/foto5/800/1200" width="800" height="1200" class="foto-alta d-block rounded-5" alt="Faro de noche con estrellas" loading="lazy"></div>
+                  <div class="carousel-item"><img src="https://picsum.photos/seed/foto6/1200/800" width="1200" height="800" class="foto-alta d-block rounded-5" alt="Campo de lavanda al atardecer" loading="lazy"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 Aquí <code>width</code> y <code>height</code> son <strong>imprescindibles</strong>: el ancho de cada diapositiva sale de la foto, y sin ellos, hasta que la foto <em>lazy</em> se descarga, la diapositiva mediría 0 px de ancho (y el scroll-snap se volvería loco).</p>
+          </div>
+
+          <!-- Receta 3 -->
+          <h3 class="fs-2xl fw-bold mt-10" id="receta-resenas">⭐ Muro de reseñas</h3>
+          <p>Las reseñas convencen más que cualquier eslogan. Arriba, el <strong>resumen</strong> (nota media y número de opiniones), que es lo que de verdad lee todo el mundo; debajo, las reseñas en tarjetas que asoman, para quien quiera más.</p>
+          <div class="demo resultado" data-css="tarjetas" data-abierto>
+            <div id="carruselResenas" class="carousel carrusel-tarjetas" data-bs-ends="stop" role="region" aria-roledescription="carrusel" aria-labelledby="tituloResenas">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                  <h4 class="fs-2xl fw-bold mb-1" id="tituloResenas">Lo que dicen nuestros alumnos</h4>
+                  <p class="mb-0"><strong class="fs-xl">4,8</strong> <span class="fg-warning" aria-hidden="true">★★★★★</span> <span class="fg-2">· 1.240 reseñas verificadas</span></p>
+                </div>
+                <div class="d-flex gap-2">
+                  <button class="btn-icon btn-sm btn-outline theme-secondary" type="button" data-bs-target="#carruselResenas" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Reseñas anteriores</span></button>
+                  <button class="btn-icon btn-sm btn-outline theme-secondary" type="button" data-bs-target="#carruselResenas" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Reseñas siguientes</span></button>
+                </div>
+              </div>
+              <div class="carousel-inner">
+                <div class="carousel-item"><figure class="card h-100 mb-0"><div class="card-body vstack gap-3">
+                  <p class="fg-warning mb-0"><span aria-hidden="true">★★★★★</span><span class="visually-hidden">5 de 5 estrellas</span></p>
+                  <blockquote class="mb-0">“Por fin entiendo flexbox. Los ejercicios son cortos y se ve enseguida el resultado.”</blockquote>
+                  <figcaption class="d-flex align-items-center gap-3 mt-auto"><span class="avatar avatar-subtle theme-primary">AR</span><span><strong class="d-block">Ana Romero</strong><span class="badge badge-subtle theme-success">Compra verificada</span></span></figcaption>
+                </div></figure></div>
+                <div class="carousel-item"><figure class="card h-100 mb-0"><div class="card-body vstack gap-3">
+                  <p class="fg-warning mb-0"><span aria-hidden="true">★★★★★</span><span class="visually-hidden">5 de 5 estrellas</span></p>
+                  <blockquote class="mb-0">“Lo mejor, que explica el porqué de cada cosa. En dos semanas hice la web de mi taller.”</blockquote>
+                  <figcaption class="d-flex align-items-center gap-3 mt-auto"><span class="avatar avatar-subtle theme-success">PL</span><span><strong class="d-block">Pablo León</strong><span class="badge badge-subtle theme-success">Compra verificada</span></span></figcaption>
+                </div></figure></div>
+                <div class="carousel-item"><figure class="card h-100 mb-0"><div class="card-body vstack gap-3">
+                  <p class="fg-warning mb-0"><span aria-hidden="true">★★★★☆</span><span class="visually-hidden">4 de 5 estrellas</span></p>
+                  <blockquote class="mb-0">“Muy completo. Me habría gustado algún vídeo más, pero los laboratorios lo compensan.”</blockquote>
+                  <figcaption class="d-flex align-items-center gap-3 mt-auto"><span class="avatar avatar-subtle theme-accent">IS</span><span><strong class="d-block">Irene Sanz</strong><span class="badge badge-subtle theme-success">Compra verificada</span></span></figcaption>
+                </div></figure></div>
+                <div class="carousel-item"><figure class="card h-100 mb-0"><div class="card-body vstack gap-3">
+                  <p class="fg-warning mb-0"><span aria-hidden="true">★★★★★</span><span class="visually-hidden">5 de 5 estrellas</span></p>
+                  <blockquote class="mb-0">“Tengo 58 años y nunca había programado. Se entiende todo.”</blockquote>
+                  <figcaption class="d-flex align-items-center gap-3 mt-auto"><span class="avatar avatar-subtle theme-warning">MF</span><span><strong class="d-block">Manuel Fuentes</strong><span class="badge badge-subtle theme-success">Compra verificada</span></span></figcaption>
+                </div></figure></div>
+              </div>
+            </div>
+          </div>
+          <p class="fs-sm fg-2 mt-3">Las estrellas son texto decorativo (<code>aria-hidden="true"</code>) con su versión para lector de pantalla (“5 de 5 estrellas”): si no, oirías “estrella negra, estrella negra, estrella negra…”.</p>
+
+          <!-- Receta 4 -->
+          <h3 class="fs-2xl fw-bold mt-10" id="receta-novedades">🛍️ “Novedades” de una tienda</h3>
+          <p>La fila de productos de la portada de cualquier tienda: 2 en móvil (las tiendas aprovechan el ancho al máximo), 3 en tablet y 4 en escritorio, con un enlace “Ver todo” para quien prefiera la lista completa (¡siempre ofrécelo!).</p>
+          <div class="demo resultado" data-css="productos" data-abierto>
+            <div id="carruselNovedades" class="carousel carrusel-productos" data-bs-ends="stop" role="region" aria-roledescription="carrusel" aria-labelledby="tituloNovedades">
+              <div class="d-flex justify-content-between align-items-center">
+                <h4 class="fs-2xl fw-bold mb-0" id="tituloNovedades">Novedades</h4>
+                <div class="d-flex align-items-center gap-2">
+                  <a href="#receta-novedades" class="me-2">Ver todo →</a>
+                  <button class="btn-icon btn-sm btn-outline theme-secondary" type="button" data-bs-target="#carruselNovedades" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Productos anteriores</span></button>
+                  <button class="btn-icon btn-sm btn-outline theme-secondary" type="button" data-bs-target="#carruselNovedades" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Productos siguientes</span></button>
+                </div>
+              </div>
+              <div class="carousel-inner py-2">
+                <div class="carousel-item"><div class="card h-100">
+                  <div class="position-relative"><img src="https://picsum.photos/seed/mochila/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Mochila de lona verde"><span class="badge theme-danger position-absolute top-0 start-0 m-3">Nuevo</span></div>
+                  <div class="card-body vstack gap-1"><h5 class="fs-md fw-semibold mb-0">Mochila Lona 20 L</h5><p class="fw-bold mb-2">49,00 €</p><button type="button" class="btn-outline theme-secondary btn-sm mt-auto">Añadir</button></div>
+                </div></div>
+                <div class="carousel-item"><div class="card h-100">
+                  <div class="position-relative"><img src="https://picsum.photos/seed/gorra/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Gorra de algodón beige"><span class="badge theme-danger position-absolute top-0 start-0 m-3">Nuevo</span></div>
+                  <div class="card-body vstack gap-1"><h5 class="fs-md fw-semibold mb-0">Gorra Algodón</h5><p class="fw-bold mb-2">19,90 €</p><button type="button" class="btn-outline theme-secondary btn-sm mt-auto">Añadir</button></div>
+                </div></div>
+                <div class="carousel-item"><div class="card h-100">
+                  <div class="position-relative"><img src="https://picsum.photos/seed/botella/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Botella térmica de acero"></div>
+                  <div class="card-body vstack gap-1"><h5 class="fs-md fw-semibold mb-0">Botella Térmica 750 ml</h5><p class="fw-bold mb-2">24,50 €</p><button type="button" class="btn-outline theme-secondary btn-sm mt-auto">Añadir</button></div>
+                </div></div>
+                <div class="carousel-item"><div class="card h-100">
+                  <div class="position-relative"><img src="https://picsum.photos/seed/gafas/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Gafas de sol de pasta" loading="lazy"></div>
+                  <div class="card-body vstack gap-1"><h5 class="fs-md fw-semibold mb-0">Gafas de sol Pasta</h5><p class="fw-bold mb-2">35,00 €</p><button type="button" class="btn-outline theme-secondary btn-sm mt-auto">Añadir</button></div>
+                </div></div>
+                <div class="carousel-item"><div class="card h-100">
+                  <div class="position-relative"><img src="https://picsum.photos/seed/cartera/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Cartera de piel marrón" loading="lazy"><span class="badge theme-danger position-absolute top-0 start-0 m-3">Nuevo</span></div>
+                  <div class="card-body vstack gap-1"><h5 class="fs-md fw-semibold mb-0">Cartera Piel</h5><p class="fw-bold mb-2">29,00 €</p><button type="button" class="btn-outline theme-secondary btn-sm mt-auto">Añadir</button></div>
+                </div></div>
+                <div class="carousel-item"><div class="card h-100">
+                  <div class="position-relative"><img src="https://picsum.photos/seed/reloj/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Reloj de correa de tela" loading="lazy"></div>
+                  <div class="card-body vstack gap-1"><h5 class="fs-md fw-semibold mb-0">Reloj Correa Tela</h5><p class="fw-bold mb-2">59,00 €</p><button type="button" class="btn-outline theme-secondary btn-sm mt-auto">Añadir</button></div>
+                </div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta del Carousel de Bootstrap 6</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Pieza</th><th>Clase / atributo</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td>Contenedor</td><td><code>.carousel</code> + <code>id</code> único</td><td>El componente (flex en columna)</td></tr>
+                <tr><td>Ventana</td><td><code>.carousel-inner</code></td><td>Fila con scroll horizontal + scroll-snap</td></tr>
+                <tr><td>Diapositiva</td><td><code>.carousel-item</code> (+ <code>active</code> para la inicial)</td><td>Cada punto de encaje</td></tr>
+                <tr><td>Flechas</td><td><code>data-bs-target="#id"</code> + <code>data-bs-slide="prev|next"</code>; iconos <code>carousel-icon-prev|next</code></td><td>Anterior / siguiente (con texto <code>visually-hidden</code>)</td></tr>
+                <tr><td>Ir a</td><td><code>data-bs-slide-to="N"</code> (desde 0)</td><td>Indicadores, miniaturas</td></tr>
+                <tr><td>Indicadores</td><td><code>.carousel-indicators</code> con botones</td><td>Puntos; Bootstrap mueve <code>active</code> y <code>aria-current</code></td></tr>
+                <tr><td>Encima de la foto</td><td><code>carousel-overlay</code> + <code>.carousel-overlay-controls</code></td><td>Controles superpuestos abajo</td></tr>
+                <tr><td>Play / pausa</td><td><code>carousel-control-play-pause</code> + <code>carousel-icon-pause</code>/<code>-play</code> + <code>data-bs-play-label</code>/<code>data-bs-pause-label</code></td><td>Obligatorio con autoplay (WCAG 2.2.2)</td></tr>
+                <tr><td>Fundido</td><td><code>carousel-fade</code> (<code>--bs-carousel-fade-duration</code>)</td><td>Opacidad en vez de deslizar</td></tr>
+                <tr><td>Varias visibles</td><td><code>--bs-carousel-items</code>, <code>--bs-carousel-items-gap</code>, <code>--bs-carousel-items-peek</code></td><td>Responsive con tus media queries</td></tr>
+                <tr><td>Ancho libre / centro</td><td><code>carousel-auto</code>, <code>carousel-center</code></td><td>Diapositivas de su tamaño / activa centrada</td></tr>
+                <tr><td>Opciones</td><td><code>data-bs-autoplay</code>, <code>-interval</code>, <code>-ends</code> (loop/wrap/stop), <code>-pause</code>, <code>-keyboard</code></td><td>O por JS: <code>new Carousel(el, {…})</code></td></tr>
+                <tr><td>Métodos</td><td><code>next()</code>, <code>prev()</code>, <code>to(n)</code>, <code>cycle()</code>, <code>pause()</code>, <code>dispose()</code></td><td><code>Carousel.getOrCreateInstance(el)</code></td></tr>
+                <tr><td>Eventos</td><td><code>slide.bs.carousel</code> (cancelable), <code>slid.bs.carousel</code></td><td><code>event.from</code>, <code>.to</code>, <code>.direction</code>, <code>.relatedTarget</code></td></tr>
+                <tr><td>Estado</td><td><code>carousel-playing</code>, <code>paused</code> (en el botón), <code>--bs-carousel-interval</code></td><td>Lo pone Bootstrap: úsalo en tu CSS</td></tr>
+                <tr><td>Imágenes</td><td><code>d-block w-100 h-auto</code> + <code>ratio-*</code> + <code>object-fit-cover|contain</code></td><td>Misma proporción, sin huecos</td></tr>
+                <tr><td>Rendimiento</td><td><code>width</code>/<code>height</code>, <code>loading="lazy"</code> (no en la 1ª), <code>srcset</code> + <code>sizes</code></td><td>Sin saltos, menos megas</td></tr>
+                <tr><td>Accesibilidad</td><td><code>role="region" aria-roledescription="carrusel" aria-label</code>; en cada diapositiva <code>role="group" aria-label="2 de 5"</code>; <code>alt</code></td><td>Lo pones tú</td></tr>
+                <tr><td>❌ Ya no existe</td><td><code>carousel-control-prev/next</code>, <code>carousel-caption</code>, <code>data-bs-ride</code>, <code>data-bs-wrap</code>, <code>data-bs-touch</code>, <code>slide</code></td><td>Marcado de v5</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test: ¿lo has pillado?</h2>
+          <div class="vstack gap-3">
+            <details class="card"><summary class="card-body fw-bold">1. Tu jefe quiere un carrusel en la portada con 5 promociones distintas. ¿Qué le dices?</summary>
+              <div class="card-body pt-0">Que casi nadie pasa de la primera diapositiva (en el estudio de Notre Dame, ~1 % de clics y la gran mayoría en la 1ª) y que parece publicidad (<em>banner blindness</em>). Mejor un hero con <strong>un solo mensaje</strong> y las otras promociones en tarjetas visibles más abajo. Los carruseles, para cosas que el usuario <em>quiere</em> recorrer: fotos de producto, portfolio, testimonios.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">2. ¿Por qué el carrusel de v6 se puede deslizar con el dedo sin código táctil?</summary>
+              <div class="card-body pt-0">Porque <code>.carousel-inner</code> es un contenedor con <strong>scroll horizontal nativo</strong> y <code>scroll-snap-type: x mandatory</code>. Deslizar es simplemente hacer scroll, y el snap encaja cada diapositiva. Un <code>IntersectionObserver</code> detecta cuál se ve y actualiza <code>active</code>, indicadores y el evento <code>slid</code>.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">3. Quieres 1 tarjeta visible en móvil, 2 en tablet y 3 en escritorio. ¿Cómo?</summary>
+              <div class="card-body pt-0">Con una clase propia que cambie <code>--bs-carousel-items</code> en media queries (no existen clases <code>md:</code> para esto): <code>.mi-carrusel { --bs-carousel-items: 1 }</code>, <code>@media (min-width: 768px) { … 2 }</code>, <code>@media (min-width: 1024px) { … 3 }</code>. Añade <code>--bs-carousel-items-gap</code> y, si quieres, <em>peek</em>. Tu CSS gana porque el de Bootstrap está en <code>@layer</code>.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">4. Tu carrusel tiene autoplay y un auditor dice que incumple WCAG 2.2.2, aunque “se para al pasar el ratón”. ¿Qué falta?</summary>
+              <div class="card-body pt-0">Un control <strong>visible</strong> para pausar: el botón <code>carousel-control-play-pause</code> con <code>data-bs-pause-label</code> y <code>data-bs-play-label</code>. Pausar con el ratón no sirve en móvil ni con teclado. Mejor aún: intervalos largos, pausar también con el foco y no arrancar si hay <code>prefers-reduced-motion</code>.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">5. Has hecho un contador “2 / 8” con <code>slide.bs.carousel</code> y no se actualiza cuando deslizas con el dedo. ¿Por qué?</summary>
+              <div class="card-body pt-0">Porque <code>slide</code> solo se dispara cuando alguien llama a <code>next/prev/to</code> (botones, teclado, autoplay). Al deslizar con el dedo no hay orden previa: solo se dispara <code>slid</code> cuando la diapositiva ya ha encajado. Usa <code>slid.bs.carousel</code> y <code>event.to + 1</code>. (Y crea la instancia al cargar con <code>getOrCreateInstance</code>, o no habrá nadie vigilando el scroll hasta el primer clic.)</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">6. Las fotos de tu carrusel “empujan” el texto de abajo al cargar y una foto vertical deja un hueco enorme en las demás. ¿Qué dos cosas añades?</summary>
+              <div class="card-body pt-0"><code>width</code> y <code>height</code> reales en cada <code>&lt;img&gt;</code> (reservan el hueco: adiós CLS) y la misma proporción para todas con <code>ratio-4x3</code> (o la que sea) + <code>object-fit-cover</code> + <code>h-auto</code>. Y de paso: <code>loading="lazy"</code> en todas menos la primera.</div>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: la ficha de producto completa</h2>
+              <p>Construye la ficha de un producto que te guste (unas zapatillas, una cafetera, una guitarra) con:</p>
+              <ul>
+                <li>Galería principal <strong>1:1</strong> con 5 fotos, <code>ends: "stop"</code>, flechas encima (<code>carousel-overlay</code>) y contador “1 / 5”.</li>
+                <li>Miniaturas que se marcan con <code>aria-current</code> al cambiar de foto (también deslizando con el dedo).</li>
+                <li>Zoom al pasar el ratón (solo en dispositivos con <code>hover</code>).</li>
+                <li>Al pulsar la foto grande, un <strong>lightbox</strong> a pantalla completa que se abre en esa misma foto y responde a <kbd>←</kbd> <kbd>→</kbd> y <kbd>Esc</kbd>.</li>
+                <li>Debajo, un carrusel “También te puede gustar” con 2 / 3 / 4 tarjetas visibles según la pantalla.</li>
+                <li>Todas las imágenes con <code>width</code>/<code>height</code>, <code>alt</code>, <code>loading="lazy"</code> (menos la primera) y <code>srcset</code> en la foto grande.</li>
+                <li>Extra: pásale Lighthouse y consigue CLS = 0.</li>
+              </ul>
+              <p class="mb-0">Pista: empieza con el 🧪 laboratorio para la galería, copia el JS de miniaturas del punto 7 y el del lightbox del punto 9.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-hero.html" class="btn-outline theme-secondary">← Lección 14: Hero profesional</a>
+            <a href="leccion-sliders.html" class="btn-solid theme-inverse">Lección 16: Sliders de imágenes →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+    import { Carousel } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const $ = selector => document.querySelector(selector)
+    const raiz = document.documentElement
+
+    // ---- 0. Interruptor "ver animaciones aunque haya movimiento reducido" ----
+    // Truco SOLO para esta lección: tocamos un método interno de Bootstrap
+    // para que, con el interruptor activado, crea que no pides menos movimiento.
+    const reducido = matchMedia('(prefers-reduced-motion: reduce)')
+    const interruptor = $('#forzarMovimiento')
+    const preferenciaOriginal = Carousel.prototype._prefersReducedMotion
+    if (typeof preferenciaOriginal === 'function') {
+      Carousel.prototype._prefersReducedMotion = function () {
+        return !raiz.classList.contains('forzar-movimiento') && preferenciaOriginal.call(this)
+      }
+    }
+    function pintarMovimiento () {
+      raiz.classList.toggle('forzar-movimiento', interruptor.checked)
+      $('#estadoMovimiento').textContent = reducido.matches
+        ? (interruptor.checked
+            ? '✅ Tu sistema pide movimiento reducido, pero en esta página estás viendo las animaciones.'
+            : 'ℹ️ Tu sistema pide movimiento reducido: los carruseles cambiarán de golpe. Activa el interruptor para ver las animaciones.')
+        : 'ℹ️ Tu sistema no pide movimiento reducido: ya ves todas las animaciones (el interruptor no cambia nada).'
+    }
+    try { interruptor.checked = localStorage.getItem('curso-forzar-movimiento') === '1' } catch {}
+    interruptor.addEventListener('change', () => {
+      try { localStorage.setItem('curso-forzar-movimiento', interruptor.checked ? '1' : '0') } catch {}
+      pintarMovimiento()
+    })
+    reducido.addEventListener('change', pintarMovimiento)
+    pintarMovimiento()
+
+    // ---- 1. Crear TODAS las instancias al cargar ----
+    // (si no, sin autoplay no se crean hasta el primer clic y deslizar con el
+    //  dedo no actualiza los indicadores ni funcionan las flechas del teclado)
+    for (const el of document.querySelectorAll('.carousel')) Carousel.getOrCreateInstance(el)
+
+    // ---- 2. Autoplay accesible: pausar también con el foco del teclado ----
+    {
+      const el = $('#carruselAccesible')
+      const carrusel = Carousel.getOrCreateInstance(el)
+      const botonPausa = el.querySelector('.carousel-control-play-pause')
+      el.addEventListener('focusin', () => carrusel.pause())
+      el.addEventListener('focusout', event => {
+        const sigueDentro = el.contains(event.relatedTarget)
+        const enPausa = botonPausa.classList.contains('paused')
+        if (!sigueDentro && !enPausa && !el.matches(':hover')) carrusel.cycle()
+      })
+    }
+
+    // ---- 3. Panel de control (API y eventos) ----
+    {
+      const el = $('#carruselApi')
+      const carrusel = Carousel.getOrCreateInstance(el)
+      const total = el.querySelectorAll('.carousel-item').length
+      const registro = $('#apiRegistro')
+      let lineas = []
+      const anotar = texto => {
+        lineas = [texto, ...lineas].slice(0, 8)
+        registro.textContent = lineas.join('\n')
+      }
+      el.addEventListener('slide.bs.carousel', event => {
+        if ($('#apiBloquear').checked) {
+          event.preventDefault()
+          anotar(`🚫 slide cancelado (${event.from} → ${event.to})`)
+          return
+        }
+        anotar(`slide · from ${event.from} → to ${event.to} · direction "${event.direction}"`)
+        requestAnimationFrame(() => {
+          const barra = el.querySelector('.barra-autoplay')
+          barra.replaceWith(barra.cloneNode())
+        })
+      })
+      el.addEventListener('slid.bs.carousel', event => {
+        $('#apiContador').textContent = `${event.to + 1} / ${total}`
+        $('#apiIr').value = event.to
+        anotar(`slid  · ya estoy en la ${event.to} (diapositiva ${event.to + 1})`)
+      })
+      $('#apiIrBoton').addEventListener('click', () => carrusel.to(Number($('#apiIr').value)))
+    }
+
+    // ---- 4. Miniaturas sincronizadas (otro carrusel) ----
+    {
+      const principal = $('#carruselGaleria')
+      const tira = $('#carruselMiniaturas')
+      const botones = tira.querySelectorAll('[data-bs-slide-to]')
+      principal.addEventListener('slid.bs.carousel', event => {
+        botones.forEach((boton, i) => boton.setAttribute('aria-current', i === event.to))
+        Carousel.getOrCreateInstance(tira).to(event.to)
+      })
+    }
+
+    // ---- 5. Galería de producto: miniaturas fijas + zoom ----
+    {
+      const producto = $('#carruselProducto')
+      const minis = document.querySelectorAll('#miniaturasProducto [data-bs-slide-to]')
+      producto.addEventListener('slid.bs.carousel', event => {
+        minis.forEach((boton, i) => boton.setAttribute('aria-current', i === event.to))
+      })
+      for (const caja of document.querySelectorAll('.zoom')) {
+        caja.addEventListener('mousemove', event => {
+          const r = caja.getBoundingClientRect()
+          caja.style.setProperty('--x', `${(event.clientX - r.left) / r.width * 100}%`)
+          caja.style.setProperty('--y', `${(event.clientY - r.top) / r.height * 100}%`)
+        })
+      }
+    }
+
+    // ---- 6. Lightbox ----
+    {
+      const lightbox = $('#lightboxGaleria')
+      const carruselEl = $('#carruselLightbox')
+      const ventana = carruselEl.querySelector('.carousel-inner')
+      const carrusel = Carousel.getOrCreateInstance(carruselEl)
+      const total = carruselEl.querySelectorAll('.carousel-item').length
+      lightbox.addEventListener('show.bs.dialog', event => {
+        const indice = Number(event.relatedTarget?.dataset.foto ?? 0)
+        $('#lightboxCuenta').textContent = `${indice + 1} / ${total}`
+        requestAnimationFrame(() => {
+          ventana.scrollTo({ left: indice * ventana.clientWidth, behavior: 'instant' })
+        })
+      })
+      lightbox.addEventListener('keydown', event => {
+        if (carruselEl.contains(event.target)) return
+        if (event.key === 'ArrowRight') { event.preventDefault(); carrusel.next() }
+        if (event.key === 'ArrowLeft') { event.preventDefault(); carrusel.prev() }
+      })
+      carruselEl.addEventListener('slid.bs.carousel', event => {
+        $('#lightboxCuenta').textContent = `${event.to + 1} / ${total}`
+      })
+    }
+
+    // ---- 7. Vídeo: pausar al cambiar de diapositiva ----
+    {
+      const el = $('#carruselVideo')
+      el.addEventListener('slid.bs.carousel', () => {
+        for (const video of el.querySelectorAll('video')) {
+          if (!video.closest('.carousel-item').classList.contains('active')) video.pause()
+        }
+      })
+    }
+
+    // ---- 8. ¿Qué tamaño de srcset ha elegido el navegador? ----
+    {
+      const img = $('#carruselSrcset img')
+      const informar = () => {
+        const elegido = (img.currentSrc || img.src).match(/montanas\/(\d+)\//)
+        $('#srcsetInfo').textContent = elegido
+          ? `🔎 Tu navegador ha elegido la versión de ${elegido[1]} px de ancho: la foto se ve a ${Math.round(img.clientWidth)} px y tu pantalla tiene densidad ${devicePixelRatio}x.`
+          : '🔎 No he podido detectar qué versión ha elegido tu navegador.'
+      }
+      if (img.complete) informar()
+      else img.addEventListener('load', informar)
+    }
+
+    // ---- 9. Contadores "1 / 5" de las recetas ----
+    for (const contador of document.querySelectorAll('[data-contador]')) {
+      const el = contador.closest('.carousel')
+      const total = el.querySelectorAll('.carousel-item').length
+      el.addEventListener('slid.bs.carousel', event => {
+        contador.textContent = `${event.to + 1} / ${total}`
+      })
+    }
+
+    // ---- 10. Laboratorio ----
+    {
+      const lab = id => document.getElementById(id)
+      const semillas = ['mar', 'cumbre', 'rio', 'campo', 'nieve', 'flores', 'luna', 'nubes', 'rocas', 'isla']
+      const nombres = ['Mar', 'Cumbre', 'Río', 'Campo', 'Nieve', 'Flores', 'Luna', 'Nubes', 'Rocas', 'Isla']
+      const controles = ['labNum', 'labVis', 'labEnds', 'labInt', 'labAuto', 'labFade', 'labPeek', 'labCtrl', 'labInd', 'labOverlay', 'labPies']
+
+      function construir () {
+        const n = Number(lab('labNum').value)
+        let visibles = Number(lab('labVis').value)
+        const ends = lab('labEnds').value
+        const intervalo = Number(lab('labInt').value)
+        const auto = lab('labAuto').checked
+        const fade = lab('labFade').checked
+        let peek = lab('labPeek').checked
+        const flechas = lab('labCtrl').checked
+        const indicadores = lab('labInd').checked
+        const overlay = lab('labOverlay').checked
+        const pies = lab('labPies').checked
+        const avisos = []
+
+        lab('labNumValor').textContent = n
+        lab('labIntValor').textContent = (intervalo / 1000).toLocaleString('es')
+        lab('labInt').disabled = !auto
+
+        if (fade && (visibles > 1 || peek)) {
+          visibles = 1
+          peek = false
+          avisos.push('El fundido solo muestra una diapositiva a la vez: he ignorado “visibles” y “peek”.')
+        }
+        if (ends === 'loop' && (visibles > 1 || peek)) avisos.push('“loop” solo es posible con 1 visible y sin peek: Bootstrap usará “wrap” (rebobina).')
+        if (ends === 'loop' && fade) avisos.push('Con fundido no hay cinta sin fin: tras la última vuelve a la primera (como “wrap”).')
+        if (auto) avisos.push('Con autoplay añado siempre el botón de pausa (WCAG 2.2.2).')
+        if (auto && reducido.matches && !interruptor.checked) avisos.push('Tu sistema pide movimiento reducido: el autoplay cambia de golpe y sin barra de progreso (activa el interruptor del principio de la lección para verlo animado).')
+        if (!flechas && !indicadores && !auto) avisos.push('Sin controles solo se puede deslizar con el dedo o el trackpad. En escritorio, casi nadie lo descubrirá.')
+        if (overlay && !flechas && !indicadores && !auto) avisos.push('“Controles encima” no hace nada si no hay controles.')
+
+        // --- Atributos del .carousel ---
+        const clases = ['carousel']
+        if (fade) clases.push('carousel-fade')
+        if (overlay) clases.push('carousel-overlay')
+        const atributos = [`id="carruselLab"`, `class="${clases.join(' ')}"`]
+        if (auto) atributos.push('data-bs-autoplay="true"')
+        if (auto && intervalo !== 5000) atributos.push(`data-bs-interval="${intervalo}"`)
+        if (ends !== 'loop') atributos.push(`data-bs-ends="${ends}"`)
+        const estilos = []
+        if (visibles > 1) estilos.push(`--bs-carousel-items: ${visibles}`)
+        if (visibles > 1 || peek) estilos.push('--bs-carousel-items-gap: 1rem')
+        if (peek) estilos.push('--bs-carousel-items-peek: 2.5rem')
+        if (estilos.length) atributos.push(`style="${estilos.join('; ')}"`)
+
+        // --- Diapositivas ---
+        const separadas = visibles > 1 || peek
+        const items = []
+        for (let i = 0; i < n; i++) {
+          const claseImg = 'd-block w-100 h-auto ratio-16x9 object-fit-cover' + (separadas ? ' rounded-5' : '')
+          const lazy = i > 0 ? ' loading="lazy"' : ''
+          let item = `    <div class="carousel-item${i === 0 ? ' active' : ''}${pies ? ' position-relative' : ''}" role="group" aria-roledescription="diapositiva" aria-label="${i + 1} de ${n}">\n`
+          item += `      <img src="https://picsum.photos/seed/lab${semillas[i]}/1200/675" width="1200" height="675" class="${claseImg}" alt="Foto de ejemplo: ${nombres[i]}"${lazy}>\n`
+          if (pies) {
+            item += `      <div class="pie-foto position-absolute bottom-0 start-0 w-100 p-5 pt-12${overlay ? ' pb-12' : ''}${separadas ? ' rounded-bottom-5' : ''}" data-bs-theme="dark">\n`
+            item += `        <p class="fw-bold fg-1 mb-0">${i + 1}. ${nombres[i]}</p>\n`
+            item += '      </div>\n'
+          }
+          item += '    </div>'
+          items.push(item)
+        }
+
+        // --- Controles ---
+        const t = '#carruselLab'
+        const extra = overlay ? ' btn-subtle theme-secondary' : ''
+        const boton = (sangria, accion, texto) =>
+          `${sangria}<button class="btn-icon btn-sm${extra}" type="button" data-bs-target="${t}" data-bs-slide="${accion}">\n` +
+          `${sangria}  <span class="carousel-icon-${accion}" aria-hidden="true"></span>\n` +
+          `${sangria}  <span class="visually-hidden">${texto}</span>\n` +
+          `${sangria}</button>`
+        const play = sangria =>
+          `${sangria}<button class="btn-icon btn-sm${extra} carousel-control-play-pause" type="button" data-bs-target="${t}"\n` +
+          `${sangria}        aria-label="Pausar" data-bs-pause-label="Pausar" data-bs-play-label="Reproducir">\n` +
+          `${sangria}  <span class="carousel-icon-pause" aria-hidden="true"></span>\n` +
+          `${sangria}  <span class="carousel-icon-play" aria-hidden="true"></span>\n` +
+          `${sangria}</button>`
+        const puntos = sangria =>
+          `${sangria}<div class="carousel-indicators">\n` +
+          Array.from({ length: n }, (_, i) =>
+            `${sangria}  <button type="button" data-bs-target="${t}" data-bs-slide-to="${i}"${i === 0 ? ' class="active" aria-current="true"' : ''} aria-label="Diapositiva ${i + 1}"></button>`
+          ).join('\n') +
+          `\n${sangria}</div>`
+
+        const partes = []
+        let controlesHtml = ''
+        if (overlay) {
+          const izquierda = [auto && play('      '), flechas && boton('      ', 'prev', 'Anterior')].filter(Boolean)
+          if (izquierda.length) partes.push(`    <div class="d-flex gap-2">\n${izquierda.join('\n')}\n    </div>`)
+          if (indicadores) partes.push(puntos('    '))
+          if (flechas) partes.push(boton('    ', 'next', 'Siguiente'))
+          if (partes.length) controlesHtml = `  <div class="carousel-overlay-controls">\n${partes.join('\n')}\n  </div>\n`
+        } else {
+          const grupo = [auto && play('      '), flechas && boton('      ', 'prev', 'Anterior'), flechas && boton('      ', 'next', 'Siguiente')].filter(Boolean)
+          if (grupo.length) partes.push(`    <div class="d-flex gap-2">\n${grupo.join('\n')}\n    </div>`)
+          if (indicadores) partes.push(puntos('    '))
+          if (partes.length) controlesHtml = `  <div class="d-flex justify-content-between align-items-center">\n${partes.join('\n')}\n  </div>\n`
+        }
+
+        const codigo =
+          `<div ${atributos.join(' ')}\n     role="region" aria-roledescription="carrusel" aria-label="Galería de ejemplo">\n` +
+          `  <div class="carousel-inner${separadas ? '' : ' rounded-5'}">\n${items.join('\n')}\n  </div>\n` +
+          controlesHtml +
+          '</div>'
+
+        // Destruir el anterior y crear el nuevo
+        const viejo = lab('carruselLab')
+        if (viejo) Carousel.getInstance(viejo)?.dispose()
+        lab('labVista').innerHTML = codigo
+        Carousel.getOrCreateInstance(lab('carruselLab'))
+
+        lab('labCodigo').textContent = codigo
+        lab('labCssCaja').hidden = !pies
+        lab('labAvisos').innerHTML = ''
+        for (const aviso of avisos) {
+          const li = document.createElement('li')
+          li.textContent = aviso
+          lab('labAvisos').append(li)
+        }
+      }
+
+      for (const id of controles) {
+        lab(id).addEventListener('change', construir)
+        if (lab(id).type === 'range') lab(id).addEventListener('input', () => {
+          lab('labNumValor').textContent = lab('labNum').value
+          lab('labIntValor').textContent = (Number(lab('labInt').value) / 1000).toLocaleString('es')
+        })
+      }
+      lab('labCopiar').addEventListener('click', async () => {
+        const boton = lab('labCopiar')
+        try {
+          await navigator.clipboard.writeText(lab('labCodigo').textContent)
+          boton.textContent = '✅ ¡Copiado!'
+        } catch {
+          boton.textContent = 'Selecciona y copia a mano'
+        }
+        setTimeout(() => { boton.textContent = '📋 Copiar HTML' }, 1800)
+      })
+      construir()
+    }
+  </script>
+</body>
+</html>

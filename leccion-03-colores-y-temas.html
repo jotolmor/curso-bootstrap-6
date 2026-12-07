@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 9 · Colores y temas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ===== Paleta (solo para dibujar las muestras) ===== */
+    .escala { display: grid; grid-template-columns: 6rem repeat(13, 1fr); gap: 2px; align-items: center; }
+    .escala .muestra { height: 1.75rem; border-radius: 4px; }
+    .escala .nombre { font-size: .8rem; font-weight: 600; }
+    .escala .paso { font-size: .65rem; text-align: center; color: var(--bs-fg-3); }
+
+    /* ===== TEMA PROPIO: .theme-marca =====
+       El tono (--h) se puede cambiar en vivo con el deslizador de la demo. */
+    :root { --h: 30; --c: 0.19; }  /* valores iniciales; los deslizadores los cambian */
+    .theme-marca {
+      --bs-theme-base: oklch(65% var(--c) var(--h));
+      --bs-theme-bg: oklch(62% var(--c) var(--h));
+      --bs-theme-bg-subtle: light-dark(oklch(95% 0.04 var(--h)), oklch(27% 0.06 var(--h)));
+      --bs-theme-bg-muted: light-dark(oklch(90% 0.07 var(--h)), oklch(34% 0.08 var(--h)));
+      --bs-theme-fg: light-dark(oklch(50% var(--c) var(--h)), oklch(78% 0.13 var(--h)));
+      --bs-theme-fg-emphasis: light-dark(oklch(36% 0.14 var(--h)), oklch(88% 0.08 var(--h)));
+      --bs-theme-border: light-dark(oklch(80% 0.1 var(--h)), oklch(50% 0.14 var(--h)));
+      --bs-theme-focus-ring: oklch(65% var(--c) var(--h) / .45);
+      --bs-theme-contrast: white;
+    }
+
+    /* ===== Modo oscuro propio con light-dark() ===== */
+    .caja-adaptable {
+      background: light-dark(oklch(96% 0.04 90), oklch(28% 0.05 90));
+      color: light-dark(oklch(35% 0.08 70), oklch(90% 0.06 90));
+      border: 2px dashed light-dark(oklch(75% 0.12 80), oklch(55% 0.1 80));
+    }
+
+    /* ===== Degradados propios ===== */
+    .degradado-atardecer { background: linear-gradient(135deg, var(--bs-amber-400), var(--bs-pink-500), var(--bs-violet-600)); }
+    .degradado-oceano    { background: linear-gradient(135deg, var(--bs-cyan-300), var(--bs-blue-600)); }
+    .degradado-bosque    { background: linear-gradient(135deg, var(--bs-lime-300), var(--bs-teal-700)); }
+    .degradado-malla {
+      background:
+        radial-gradient(at 20% 20%, var(--bs-pink-400) 0, transparent 50%),
+        radial-gradient(at 80% 10%, var(--bs-amber-300) 0, transparent 50%),
+        radial-gradient(at 70% 90%, var(--bs-cyan-400) 0, transparent 50%),
+        radial-gradient(at 10% 90%, var(--bs-violet-500) 0, transparent 50%),
+        var(--bs-indigo-600);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-warning mb-4">Lección 9 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Colores, temas y modo oscuro</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Pulsa 🌓 arriba a la derecha en cualquier momento: todo se adapta solo.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#paleta">1. La paleta completa</a>
+          <a href="#temas">2. Los 8 temas</a>
+          <a href="#utilidades">3. Utilidades de color</a>
+          <a href="#neutros">4. Superficies neutras</a>
+          <a href="#opacidad">5. Opacidad y degradados</a>
+          <a href="#modo">6. Modo oscuro</a>
+          <a href="#variables">7. Cambiar colores con variables</a>
+          <a href="#marca">8. ✨ Crea tu tema</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- 1 PALETA -->
+        <section id="paleta">
+          <h2 class="fs-3xl fw-bold">1. La paleta completa</h2>
+          <p>Bootstrap 6 trae <strong>16 tonos</strong>, y cada uno se convierte en una escala de 13 pasos (del <code>025</code> casi blanco al <code>975</code> casi negro). Todos existen como variables: <code>var(--bs-pink-300)</code>, <code>var(--bs-teal-700)</code>…</p>
+          <div class="demo overflow-auto" data-sin-codigo>
+            <div class="escala" id="escala" style="min-width: 640px"></div>
+          </div>
+          <div class="nota mt-5">
+            <p>Usa estas variables en tu CSS: <code>color: var(--bs-violet-600);</code> o <code>background: var(--bs-amber-100);</code>. Al estar basadas en <code>oklch()</code>, los pasos iguales de tonos distintos tienen <em>la misma luminosidad percibida</em>: combinan de maravilla.</p>
+          </div>
+        </section>
+
+        <!-- 2 TEMAS -->
+        <section id="temas">
+          <h2 class="fs-3xl fw-bold">2. Los 8 temas semánticos</h2>
+          <p>Un <strong>tema</strong> es un color con significado. Se aplica con <code>.theme-*</code> y cada componente sabe qué hacer con él.</p>
+          <div class="demo">
+            <div class="row row-cols-2 md:row-cols-4 g-3">
+              <div class="col"><div class="p-5 rounded-5 bg-primary fg-contrast-primary fw-semibold">primary<br><small class="fw-normal">acción principal</small></div></div>
+              <div class="col"><div class="p-5 rounded-5 bg-accent fg-contrast-accent fw-semibold">accent<br><small class="fw-normal">destacar</small></div></div>
+              <div class="col"><div class="p-5 rounded-5 bg-secondary fg-contrast-secondary fw-semibold">secondary<br><small class="fw-normal">neutro</small></div></div>
+              <div class="col"><div class="p-5 rounded-5 bg-inverse fg-contrast-inverse fw-semibold">inverse<br><small class="fw-normal">contraste</small></div></div>
+              <div class="col"><div class="p-5 rounded-5 bg-success fg-contrast-success fw-semibold">success<br><small class="fw-normal">todo bien</small></div></div>
+              <div class="col"><div class="p-5 rounded-5 bg-danger fg-contrast-danger fw-semibold">danger<br><small class="fw-normal">error / peligro</small></div></div>
+              <div class="col"><div class="p-5 rounded-5 bg-warning fg-contrast-warning fw-semibold">warning<br><small class="fw-normal">cuidado</small></div></div>
+              <div class="col"><div class="p-5 rounded-5 bg-info fg-contrast-info fw-semibold">info<br><small class="fw-normal">información</small></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3 UTILIDADES -->
+        <section id="utilidades">
+          <h2 class="fs-3xl fw-bold">3. Utilidades de color</h2>
+          <p>Cada tema genera una familia de clases. Ejemplo con <code>danger</code> (cambia la palabra por cualquier otro tema):</p>
+          <div class="demo vstack gap-3">
+            <p class="fg-danger mb-0 fw-semibold"><code>.fg-danger</code> → texto de color</p>
+            <p class="fg-emphasis-danger mb-0 fw-semibold"><code>.fg-emphasis-danger</code> → texto con más contraste</p>
+            <div class="p-4 rounded-5 bg-danger fg-contrast-danger"><code class="fg-contrast-danger">.bg-danger .fg-contrast-danger</code> → fondo sólido + texto legible</div>
+            <div class="p-4 rounded-5 bg-muted-danger fg-danger"><code>.bg-muted-danger .fg-danger</code> → fondo medio</div>
+            <div class="p-4 rounded-5 bg-subtle-danger fg-danger"><code>.bg-subtle-danger .fg-danger</code> → fondo suave</div>
+            <div class="p-4 rounded-5 border border-danger"><code>.border .border-danger</code> → borde</div>
+            <div class="p-4 rounded-5 border border-subtle-danger bg-subtle-danger"><code>.border-subtle-danger</code> → borde suave</div>
+          </div>
+        </section>
+
+        <!-- 4 NEUTROS -->
+        <section id="neutros">
+          <h2 class="fs-3xl fw-bold">4. Superficies y textos neutros</h2>
+          <p>Para fondos “de interfaz” (paneles, tarjetas, barras) usa la escala neutra: se adapta sola al modo oscuro.</p>
+          <div class="demo">
+            <div class="row g-3 mb-5">
+              <div class="col-6 md:col"><div class="p-5 rounded-5 bg-body border">bg-body</div></div>
+              <div class="col-6 md:col"><div class="p-5 rounded-5 bg-1">bg-1</div></div>
+              <div class="col-6 md:col"><div class="p-5 rounded-5 bg-2">bg-2</div></div>
+              <div class="col-6 md:col"><div class="p-5 rounded-5 bg-3">bg-3</div></div>
+              <div class="col-6 md:col"><div class="p-5 rounded-5 bg-4">bg-4</div></div>
+            </div>
+            <p class="fg-1 mb-1 fs-lg">.fg-1 → el texto más importante</p>
+            <p class="fg-2 mb-1 fs-lg">.fg-2 → texto secundario</p>
+            <p class="fg-3 mb-1 fs-lg">.fg-3 → texto de apoyo</p>
+            <p class="fg-4 mb-0 fs-lg">.fg-4 → casi invisible (desactivado)</p>
+          </div>
+        </section>
+
+        <!-- 5 OPACIDAD Y DEGRADADOS -->
+        <section id="opacidad">
+          <h2 class="fs-3xl fw-bold">5. Opacidad y degradados</h2>
+          <div class="demo vstack gap-5">
+            <div class="d-flex flex-wrap gap-2">
+              <div class="p-4 rounded-5 bg-accent fg-contrast-accent">100</div>
+              <div class="p-4 rounded-5 bg-accent bg-opacity-80 fg-contrast-accent">80</div>
+              <div class="p-4 rounded-5 bg-accent bg-opacity-60 fg-contrast-accent">60</div>
+              <div class="p-4 rounded-5 bg-accent bg-opacity-40">40</div>
+              <div class="p-4 rounded-5 bg-accent bg-opacity-20">20</div>
+              <div class="p-4 rounded-5 bg-accent bg-opacity-10">10</div>
+            </div>
+            <div class="d-flex flex-wrap gap-3">
+              <div class="p-5 rounded-5 bg-primary bg-gradient fg-contrast-primary">.bg-gradient (de Bootstrap)</div>
+              <div class="p-5 rounded-5 bg-success bg-gradient fg-contrast-success">sutil, sobre cualquier bg</div>
+            </div>
+            <div class="row row-cols-2 md:row-cols-4 g-3">
+              <div class="col"><div class="degradado-atardecer rounded-7 p-8 fw-bold" style="color:#fff">Atardecer</div></div>
+              <div class="col"><div class="degradado-oceano rounded-7 p-8 fw-bold" style="color:#fff">Océano</div></div>
+              <div class="col"><div class="degradado-bosque rounded-7 p-8 fw-bold" style="color:#fff">Bosque</div></div>
+              <div class="col"><div class="degradado-malla rounded-7 p-8 fw-bold" style="color:#fff">Malla</div></div>
+            </div>
+          </div>
+          <div class="nota theme-accent mt-5">
+            <p>Los 4 últimos son degradados <strong>propios</strong> (mira el <code>&lt;style&gt;</code> de esta página) hechos con las variables de color de Bootstrap. Así tus degradados siempre van a juego con la paleta.</p>
+          </div>
+        </section>
+
+        <!-- 6 MODO OSCURO -->
+        <section id="modo">
+          <h2 class="fs-3xl fw-bold">6. Modo oscuro</h2>
+          <p>El atributo <code>data-bs-theme</code> funciona en <strong>cualquier</strong> elemento, y se puede anidar:</p>
+          <div class="demo">
+            <div class="row g-4">
+              <div class="md:col-6">
+                <div data-bs-theme="light" class="card">
+                  <div class="card-body">
+                    <strong>data-bs-theme="light"</strong>
+                    <p class="fg-2 mb-0">Siempre claro, aunque la página esté oscura.</p>
+                    <button class="btn-solid theme-primary align-self-start">Botón</button>
+                  </div>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <div data-bs-theme="dark" class="card">
+                  <div class="card-body">
+                    <strong>data-bs-theme="dark"</strong>
+                    <p class="fg-2 mb-0">Siempre oscuro, aunque la página esté clara.</p>
+                    <button class="btn-solid theme-primary align-self-start">Botón</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="caja-adaptable rounded-7 p-6">
+                  🌗 Esta caja usa <code>light-dark(colorClaro, colorOscuro)</code> en su CSS: cambia sola con el modo. ¡Pulsa 🌓!
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="mt-6">El botón 🌓 de este curso hace esto (está en <code>assets/curso.js</code>):</p>
+<pre class="bloque"><code>const html = document.documentElement
+html.dataset.bsTheme = html.dataset.bsTheme === 'dark' ? 'light' : 'dark'
+localStorage.setItem('tema', html.dataset.bsTheme)   // ¡y lo recuerda!</code></pre>
+        </section>
+
+        <!-- 7 VARIABLES -->
+        <section id="variables">
+          <h2 class="fs-3xl fw-bold">7. Cambiar colores con variables CSS</h2>
+          <p>Todo en Bootstrap 6 son variables <code>--bs-*</code>. Puedes cambiarlas en <strong>un trozo</strong> de la página o en toda (<code>:root</code>).</p>
+          <div class="demo">
+            <div class="p-5 rounded-7 border" style="--bs-primary-base: var(--bs-pink-500); --bs-primary-bg: var(--bs-pink-500); --bs-primary-fg: var(--bs-pink-600); --bs-primary-bg-subtle: light-dark(var(--bs-pink-100), var(--bs-pink-900)); --bs-primary-border: var(--bs-pink-300);">
+              <p class="fw-semibold">Aquí dentro “primary” es rosa 💗</p>
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn-solid theme-primary">Solid</button>
+                <button class="btn-outline theme-primary">Outline</button>
+                <button class="btn-subtle theme-primary">Subtle</button>
+                <span class="badge theme-primary align-self-center">Badge</span>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Para cambiarlo en <strong>toda la web</strong>, pon esto en tu CSS:</p>
+<pre class="bloque"><code>:root {
+  --bs-primary-base: var(--bs-pink-500);
+  --bs-primary-bg: var(--bs-pink-500);
+  --bs-primary-fg: light-dark(var(--bs-pink-600), var(--bs-pink-400));
+  --bs-primary-bg-subtle: light-dark(var(--bs-pink-100), var(--bs-pink-900));
+  --bs-primary-border: light-dark(var(--bs-pink-300), var(--bs-pink-600));
+}</code></pre>
+        </section>
+
+        <!-- 8 TEMA PROPIO -->
+        <section id="marca">
+          <h2 class="fs-3xl fw-bold">8. ✨ Crea tu propio tema</h2>
+          <p>Mueve los deslizadores. Todo lo de abajo usa <code>.theme-marca</code>, un tema que <strong>no existe en Bootstrap</strong>: lo he creado en el <code>&lt;style&gt;</code> de esta página definiendo las 9 variables <code>--bs-theme-*</code>.</p>
+
+          <div class="demo theme-marca" id="zonaMarca" data-sin-codigo>
+            <div class="row g-4 mb-6">
+              <div class="md:col-6 form-field">
+                <label for="tono" class="form-label">Tono (H): <strong id="tonoValor">30</strong>° <span class="fg-3 fs-sm">0 rojo · 140 verde · 240 azul · 300 morado</span></label>
+                <input type="range" id="tono" min="0" max="360" value="30" class="w-100">
+              </div>
+              <div class="md:col-6 form-field">
+                <label for="croma" class="form-label">Saturación (C): <strong id="cromaValor">0.19</strong></label>
+                <input type="range" id="croma" min="0" max="0.32" step="0.01" value="0.19" class="w-100">
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mb-5">
+              <button class="btn-solid theme-marca">Solid</button>
+              <button class="btn-outline theme-marca">Outline</button>
+              <button class="btn-subtle theme-marca">Subtle</button>
+              <button class="btn-text theme-marca">Text</button>
+              <span class="badge theme-marca align-self-center">Badge</span>
+              <span class="badge badge-subtle theme-marca align-self-center">Subtle</span>
+            </div>
+            <div class="alert theme-marca"><p>🎨 Una alerta con tu color de marca. ¡Y en modo oscuro también funciona!</p></div>
+            <div class="row g-3">
+              <div class="md:col-6">
+                <div class="p-5 rounded-7" style="background: var(--bs-theme-bg); color: var(--bs-theme-contrast)">Tarjeta sólida</div>
+              </div>
+              <div class="md:col-6">
+                <div class="p-5 rounded-7" style="background: var(--bs-theme-bg-subtle); color: var(--bs-theme-fg); border: 1px solid var(--bs-theme-border)">Tarjeta suave</div>
+              </div>
+            </div>
+
+            <p class="mt-6 mb-2 fw-semibold">Tu CSS, listo para copiar:</p>
+            <pre class="bloque mb-0"><code id="cssMarca"></code></pre>
+          </div>
+        </section>
+
+        <!-- RETO -->
+        <section id="reto">
+          <div class="card bg-subtle-danger border-danger">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto de la lección 3</h2>
+              <ul>
+                <li>Elige el color de tu marca con los deslizadores, copia el CSS y pégalo en tu <code>reto2.html</code>.</li>
+                <li>Sustituye todos los <code>theme-primary</code> por <code>theme-marca</code>.</li>
+                <li>Añade un botón de modo oscuro que recuerde la elección en <code>localStorage</code>.</li>
+                <li>Crea un degradado de fondo para la cabecera usando solo variables <code>--bs-*</code> de la paleta.</li>
+              </ul>
+              <div class="d-flex flex-wrap gap-3"><a href="leccion-javascript.html" class="btn-outline theme-secondary">← Lección 8: JavaScript</a><a href="leccion-combinar-colores.html" class="btn-solid theme-inverse">Lección 10: Cambiar y combinar colores →</a></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    // ---- Dibuja la paleta completa leyendo las variables de Bootstrap ----
+    const tonos = ['blue','indigo','violet','purple','pink','red','orange','amber','yellow','lime','green','teal','cyan','brown','gray','pewter']
+    const pasos = ['025','050','100','200','300','400','500','600','700','800','900','950','975']
+    const escala = document.getElementById('escala')
+    escala.insertAdjacentHTML('beforeend', '<span></span>' + pasos.map(p => `<span class="paso">${p}</span>`).join(''))
+    tonos.forEach(t => {
+      escala.insertAdjacentHTML('beforeend',
+        `<span class="nombre">${t}</span>` +
+        pasos.map(p => `<span class="muestra" title="var(--bs-${t}-${p})" style="background: var(--bs-${t}-${p})"></span>`).join(''))
+    })
+
+    // ---- Generador de tema en vivo ----
+    const zona = document.getElementById('zonaMarca')
+    const tono = document.getElementById('tono')
+    const croma = document.getElementById('croma')
+    const salida = document.getElementById('cssMarca')
+    function actualizar () {
+      const h = tono.value, c = croma.value
+      zona.style.setProperty('--h', h)
+      zona.style.setProperty('--c', c)
+      document.getElementById('tonoValor').textContent = h
+      document.getElementById('cromaValor').textContent = c
+      salida.textContent =
+`.theme-marca {
+  --bs-theme-base: oklch(65% ${c} ${h});
+  --bs-theme-bg: oklch(62% ${c} ${h});
+  --bs-theme-bg-subtle: light-dark(oklch(95% 0.04 ${h}), oklch(27% 0.06 ${h}));
+  --bs-theme-bg-muted: light-dark(oklch(90% 0.07 ${h}), oklch(34% 0.08 ${h}));
+  --bs-theme-fg: light-dark(oklch(50% ${c} ${h}), oklch(78% 0.13 ${h}));
+  --bs-theme-fg-emphasis: light-dark(oklch(36% 0.14 ${h}), oklch(88% 0.08 ${h}));
+  --bs-theme-border: light-dark(oklch(80% 0.1 ${h}), oklch(50% 0.14 ${h}));
+  --bs-theme-focus-ring: oklch(65% ${c} ${h} / .45);
+  --bs-theme-contrast: white;
+}`
+    }
+    tono.addEventListener('input', actualizar)
+    croma.addEventListener('input', actualizar)
+    actualizar()
+  </script>
+</body>
+</html>

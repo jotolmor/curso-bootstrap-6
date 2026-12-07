@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 37 · Listas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="timeline">
+    @layer custom {
+      .timeline {
+        list-style: "";
+        padding-inline-start: 0;
+      }
+      .timeline > li {
+        position: relative;
+        padding: 0 0 1.5rem 2rem;
+      }
+      /* el punto */
+      .timeline > li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: .3rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        border: 3px solid var(--bs-theme-base, var(--bs-primary-base));
+        background: var(--bs-bg-body);
+      }
+      /* la línea que une un punto con el siguiente */
+      .timeline > li:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: calc(.5rem - 1px);
+        top: 1.3rem;
+        bottom: -.3rem;
+        width: 2px;
+        background: var(--bs-border-color);
+      }
+      .timeline > li.hecho::before {
+        background: var(--bs-theme-base, var(--bs-primary-base));
+      }
+    }
+  </style>
+  <style data-efecto="arrastrar">
+    @layer custom {
+      .arrastrable [draggable="true"] { cursor: grab; }
+      .arrastrable .arrastrando {
+        opacity: .5;
+        outline: 2px dashed var(--bs-primary-base);
+        outline-offset: -4px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-warning mb-4">Lección 37 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Listas 📋</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">De la humilde <code>&lt;ul&gt;</code> al list group con avatares, pestañas, buscador, tareas y líneas de tiempo.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 overflow-y-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. Por qué listas</a>
+          <a href="#semantica">2. ul, ol y dl</a>
+          <a href="#utilidades">3. Sin estilo y en línea</a>
+          <a href="#listgroup">4. List group</a>
+          <a href="#estados">5. Activo y deshabilitado</a>
+          <a href="#enlaces">6. Enlaces y botones</a>
+          <a href="#flush">7. Flush y numeradas</a>
+          <a href="#horizontal">8. Horizontal y responsive</a>
+          <a href="#colores">9. Colores</a>
+          <a href="#rico">10. Contenido rico</a>
+          <a href="#checks">11. Checks y radios</a>
+          <a href="#descripcion">12. Listas de descripción</a>
+          <a href="#pestanas">13. Con pestañas</a>
+          <a href="#filtrar">14. Filtrar y buscar</a>
+          <a href="#tareas">15. Lista de tareas</a>
+          <a href="#reordenar">16. Reordenar</a>
+          <a href="#scroll">17. Listas con scroll</a>
+          <a href="#timeline">18. Línea de tiempo</a>
+          <a href="#accesibilidad">19. Accesibilidad</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12 min-w-0">
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. Por qué las listas importan tanto</h2>
+          <p>Abre cualquier app: los chats, los ajustes del móvil, el carrito de la compra, las notificaciones… <strong>casi todo son listas</strong>. Una lista es la forma que tiene una interfaz de decirte “estas cosas son del mismo tipo, léelas una detrás de otra”.</p>
+          <p>Piensa en la <strong>carta de un restaurante</strong>: cada plato es una línea con la misma estructura (nombre, descripción, precio). Como todas se parecen, tu ojo las recorre sin esfuerzo y compara. Eso es lo que vas a aprender a construir:</p>
+          <ul>
+            <li>Elegir la etiqueta HTML correcta (el significado).</li>
+            <li>Quitar o recolocar las viñetas con utilidades.</li>
+            <li>Usar el <strong>list group</strong>, el componente de Bootstrap para listas “de aplicación”.</li>
+            <li>Darles vida con JavaScript: pestañas, buscador, tareas y reordenación.</li>
+          </ul>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="semantica">
+          <h2 class="fs-3xl fw-bold">2. Primero el significado: <code>ul</code>, <code>ol</code> y <code>dl</code></h2>
+          <p>Antes de pensar en clases, pregúntate <strong>qué tipo de lista es</strong>. HTML tiene tres:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-4">
+                <strong>Compra (ul)</strong>
+                <ul>
+                  <li>Leche</li>
+                  <li>Huevos</li>
+                  <li>Pan</li>
+                </ul>
+              </div>
+              <div class="md:col-4">
+                <strong>Receta (ol)</strong>
+                <ol>
+                  <li>Bate los huevos</li>
+                  <li>Calienta la sartén</li>
+                  <li>Cuaja la tortilla</li>
+                </ol>
+              </div>
+              <div class="md:col-4">
+                <strong>Ficha (dl)</strong>
+                <dl>
+                  <dt>Tiempo</dt>
+                  <dd>10 minutos</dd>
+                  <dt>Dificultad</dt>
+                  <dd>Fácil</dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table">
+              <thead><tr><th>Etiqueta</th><th>Úsala cuando…</th><th>Prueba rápida</th></tr></thead>
+              <tbody>
+                <tr><td><code>&lt;ul&gt;</code></td><td>El orden da igual</td><td>Si barajas los elementos, nada se rompe</td></tr>
+                <tr><td><code>&lt;ol&gt;</code></td><td>El orden importa: pasos, ranking</td><td>Si barajas, cambia el sentido</td></tr>
+                <tr><td><code>&lt;dl&gt;</code></td><td>Parejas término → valor</td><td>Se puede leer como “campo: dato”</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>¿Y por qué no usar <code>div</code> para todo?</strong> Porque un lector de pantalla anuncia “lista, 3 elementos” y permite saltar entre ellos. Con <code>div</code> esa información desaparece, aunque visualmente quede igual.</p>
+          <p>Bootstrap 6 ajusta un poco estas etiquetas de serie: quita el margen superior, deja el inferior igual al de los párrafos, pone <code>dt</code> en negrita y quita la sangría de <code>dd</code>.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Error típico:</strong> meter un <code>div</code> directamente dentro de <code>ul</code>. Los hijos directos de <code>ul</code> y <code>ol</code> deben ser <code>li</code>. Si necesitas cajas, ponlas <em>dentro</em> del <code>li</code>. Para anidar listas, la sublista también va dentro de un <code>li</code>.</p>
+          </div>
+          <p class="mt-5">El <code>ol</code> tiene además atributos HTML muy útiles, sin una línea de CSS:</p>
+          <div class="demo resultado" data-abierto>
+            <ol start="5">
+              <li>Empieza en el cinco (<code>start="5"</code>)</li>
+              <li>Y sigue en el seis</li>
+            </ol>
+            <ol reversed class="mb-0">
+              <li>Bronce (<code>reversed</code>)</li>
+              <li>Plata</li>
+              <li>Oro</li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="utilidades">
+          <h2 class="fs-3xl fw-bold">3. Utilidades: sin estilo y en línea</h2>
+          <p>Muchas veces algo <em>es</em> una lista pero no quieres que <em>parezca</em> una: un menú, los enlaces del pie, unas ventajas con iconos. La solución no es cambiar de etiqueta, sino quitar el aspecto.</p>
+          <h3 class="fs-xl fw-bold mt-6"><code>list-unstyled</code>: fuera viñetas y sangría</h3>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-unstyled mb-0">
+              <li><i class="bi bi-check-circle-fill fg-success me-2" aria-hidden="true"></i>Envío gratis</li>
+              <li><i class="bi bi-check-circle-fill fg-success me-2" aria-hidden="true"></i>30 días de devolución</li>
+              <li>Colores disponibles
+                <ul>
+                  <li>La sublista conserva su viñeta y su sangría</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+          <p class="mt-5">Solo afecta a la lista que lleva la clase. Si también quieres limpiar la sublista, ponle <code>list-unstyled</code> a ella.</p>
+
+          <h3 class="fs-xl fw-bold mt-6"><code>list-inline</code>: los elementos en la misma línea</h3>
+          <p>Necesita <strong>dos</strong> clases: <code>list-inline</code> en la lista y <code>list-inline-item</code> en cada <code>li</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-inline mb-0">
+              <li class="list-inline-item"><a href="#utilidades">Aviso legal</a></li>
+              <li class="list-inline-item"><a href="#utilidades">Privacidad</a></li>
+              <li class="list-inline-item"><a href="#utilidades">Cookies</a></li>
+              <li class="list-inline-item"><a href="#utilidades">Contacto</a></li>
+            </ul>
+          </div>
+          <p class="mt-5">Si quieres más control (separación exacta, centrado, columna en móvil), usa flexbox sobre la propia lista:</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-unstyled d-flex flex-wrap justify-content-center gap-5 mb-0">
+              <li><i class="bi bi-truck me-1" aria-hidden="true"></i>Envío 24 h</li>
+              <li><i class="bi bi-shield-check me-1" aria-hidden="true"></i>Pago seguro</li>
+              <li><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Devoluciones</li>
+            </ul>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Si pones <code>list-inline-item</code> y olvidas <code>list-inline</code> en el padre, quedará en línea pero con la sangría de la izquierda. Si olvidas <code>list-inline-item</code>, no cambia la disposición: solo desaparecen las viñetas.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="listgroup">
+          <h2 class="fs-3xl fw-bold">4. El list group: la lista con forma de componente</h2>
+          <p>El <strong>list group</strong> convierte una lista en un bloque con borde, filas separadas y esquinas redondeadas. Es el aspecto de “pantalla de ajustes”. Solo hacen falta dos clases:</p>
+          <ul>
+            <li><code>list-group</code> en el contenedor.</li>
+            <li><code>list-group-item</code> en cada fila.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-group" style="max-width: 22rem">
+              <li class="list-group-item">📥 Recibidos</li>
+              <li class="list-group-item">📤 Enviados</li>
+              <li class="list-group-item">📝 Borradores</li>
+              <li class="list-group-item">🗑️ Papelera</li>
+            </ul>
+          </div>
+          <p class="mt-5"><strong>¿Cuándo usarlo?</strong> Cuando cada fila es una “cosa” con la que puedes hacer algo: un mensaje, un ajuste, un producto. <strong>¿Cuándo no?</strong> En el texto de un artículo (usa una lista normal), para comparar varias columnas de datos (usa una <a href="leccion-tablas.html">tabla</a>) o para la navegación principal (usa <code>nav</code> o <code>navbar</code>).</p>
+          <div class="nota theme-info">
+            <p>💡 El list group no tiene ancho propio: ocupa todo lo que le deje su contenedor. Limítalo con el grid (<code>md:col-6</code>) o, para un ejemplo, con <code>max-width</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="estados">
+          <h2 class="fs-3xl fw-bold">5. Estados: <code>active</code> y <code>disabled</code></h2>
+          <p><code>active</code> responde a “¿dónde estoy?” y <code>disabled</code> a “¿qué no puedo usar ahora?”.</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-group" style="max-width: 22rem">
+              <li class="list-group-item active" aria-current="true">Plan Básico (tu plan)</li>
+              <li class="list-group-item">Plan Pro</li>
+              <li class="list-group-item disabled" aria-disabled="true">Plan Empresa (próximamente)</li>
+            </ul>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 Las clases son <strong>solo pintura</strong>. <code>active</code> no le dice nada a un lector de pantalla: añade <code>aria-current="true"</code> (o <code>aria-current="page"</code> si es el enlace a la página actual). Y <code>disabled</code> usa <code>pointer-events: none</code>, que bloquea el ratón pero <strong>no el teclado</strong>. En el punto 6 verás cómo deshabilitar de verdad.</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="enlaces">
+          <h2 class="fs-3xl fw-bold">6. Filas clicables: enlaces y botones</h2>
+          <p>Si la fila se puede pulsar, <strong>no pongas un <code>onclick</code> en un <code>li</code></strong>: no recibe foco ni responde a Enter. Usa un <code>&lt;a&gt;</code> o un <code>&lt;button&gt;</code> como fila y añade <code>list-group-item-action</code>, que da el efecto al pasar el ratón, el foco y la pulsación.</p>
+          <p><strong>La regla:</strong> si <em>te lleva</em> a otro sitio, enlace. Si <em>hace algo</em> aquí, botón.</p>
+          <h3 class="fs-xl fw-bold mt-6">Como enlaces</h3>
+          <p>El contenedor pasa a ser un <code>div</code> (un <code>ul</code> no puede tener <code>a</code> como hijo directo):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="list-group" style="max-width: 22rem">
+              <a href="#enlaces" class="list-group-item list-group-item-action active" aria-current="true">Mi perfil</a>
+              <a href="#enlaces" class="list-group-item list-group-item-action">Facturación</a>
+              <a href="#enlaces" class="list-group-item list-group-item-action">Seguridad</a>
+              <a class="list-group-item list-group-item-action disabled" aria-disabled="true">Equipo (solo plan Pro)</a>
+            </div>
+          </div>
+          <p class="mt-5">El enlace deshabilitado <strong>no lleva <code>href</code></strong>: así tampoco se puede alcanzar ni activar con el teclado.</p>
+          <h3 class="fs-xl fw-bold mt-6">Como botones</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="list-group" style="max-width: 22rem">
+              <button type="button" class="list-group-item list-group-item-action"><i class="bi bi-download me-2" aria-hidden="true"></i>Descargar factura</button>
+              <button type="button" class="list-group-item list-group-item-action"><i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir</button>
+              <button type="button" class="list-group-item list-group-item-action" disabled><i class="bi bi-send me-2" aria-hidden="true"></i>Enviar (sin conexión)</button>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 En los botones usa el atributo <code>disabled</code> nativo: Bootstrap lo estiliza igual que la clase y además bloquea el teclado. Y no mezcles <code>btn-*</code> con <code>list-group-item</code>: son dos componentes que se pisan.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="flush">
+          <h2 class="fs-3xl fw-bold">7. <code>list-group-flush</code> y <code>list-group-numbered</code></h2>
+          <p><strong>Flush</strong> (“a ras”) quita el borde exterior y las esquinas. Sirve para meter la lista dentro de algo que ya tiene borde, como una <a href="leccion-tarjetas.html">tarjeta</a>. Sin él verías un marco dentro de otro.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="card" style="max-width: 22rem">
+              <div class="card-header">Resumen del pedido</div>
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between">Zapatillas <span>89,90 €</span></li>
+                <li class="list-group-item d-flex justify-content-between">Calcetines <span>12,00 €</span></li>
+                <li class="list-group-item d-flex justify-content-between fw-bold">Total <span>101,90 €</span></li>
+              </ul>
+            </div>
+          </div>
+          <p class="mt-5"><strong>Numerada</strong>: añade <code>list-group-numbered</code> a un <code>ol</code>. Los números los dibuja CSS con un contador (en un <code>::before</code>), así que las listas anidadas se numeran 1.1, 1.2…</p>
+          <div class="demo resultado" data-abierto>
+            <ol class="list-group list-group-numbered" style="max-width: 22rem">
+              <li class="list-group-item">Crea tu cuenta</li>
+              <li class="list-group-item">Verifica el correo
+                <ol class="list-group list-group-numbered mt-2">
+                  <li class="list-group-item">Abre el mensaje</li>
+                  <li class="list-group-item">Pulsa el enlace</li>
+                </ol>
+              </li>
+              <li class="list-group-item">Completa tu perfil</li>
+            </ol>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Como el número es un <code>::before</code>, si pones <code>d-flex</code> al <code>li</code> el número se convierte en un hijo flex más. Para que no se descoloque, mete el resto en <strong>un solo</strong> <code>div</code>:</p>
+          </div>
+          <div class="demo resultado mt-5" data-abierto>
+            <ol class="list-group list-group-numbered" style="max-width: 24rem">
+              <li class="list-group-item d-flex gap-2">
+                <div class="flex-grow-1 d-flex justify-content-between align-items-center">
+                  Canción favorita <span class="badge badge-subtle theme-primary">14 votos</span>
+                </div>
+              </li>
+              <li class="list-group-item d-flex gap-2">
+                <div class="flex-grow-1 d-flex justify-content-between align-items-center">
+                  La segunda <span class="badge badge-subtle theme-primary">9 votos</span>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <p class="mt-5">Esas etiquetitas son <strong>badges</strong>; los verás a fondo en la <a href="leccion-badges.html">Lección 38</a>.</p>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="horizontal">
+          <h2 class="fs-3xl fw-bold">8. Horizontal y responsive</h2>
+          <p><code>list-group-horizontal</code> pone las filas en fila (valga el trabalenguas). Va bien con <strong>pocos elementos cortos</strong>: un resumen de cifras, unos pasos, tallas.</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-group list-group-horizontal">
+              <li class="list-group-item">XS</li>
+              <li class="list-group-item">S</li>
+              <li class="list-group-item active" aria-current="true">M</li>
+              <li class="list-group-item">L</li>
+            </ul>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Responsive: ¡ojo, aquí v6 cambia!</h3>
+          <p>Existen <code>sm:list-group-horizontal</code>, <code>md:</code>, <code>lg:</code>, <code>xl:</code> y <code>2xl:</code>. Pero en Bootstrap 6 <strong>no miran el ancho de la pantalla</strong>: son <em>container queries</em>, miran el ancho de un <strong>antepasado marcado como contenedor</strong>. Por eso envolvemos la lista en un <code>div</code> con <code>contains-inline</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="contains-inline">
+              <ul class="list-group sm:list-group-horizontal">
+                <li class="list-group-item flex-fill">📦 Preparado</li>
+                <li class="list-group-item flex-fill">🚚 En camino</li>
+                <li class="list-group-item flex-fill">🏠 Entregado</li>
+              </ul>
+            </div>
+          </div>
+          <p class="mt-5">Estrecha la ventana: cuando la caja mida menos de 576 px, se apila. La ventaja es enorme: la misma lista se comporta bien en una columna estrecha de escritorio, sin importar lo ancha que sea la pantalla.</p>
+          <div class="nota theme-danger">
+            <p>🧠 <strong>Error nº 1:</strong> escribir <code>md:list-group-horizontal</code> sin ningún <code>contains-inline</code> (ni otro contenedor) por encima y ver que nunca se pone horizontal. Y si el contenedor mide 700 px, <code>md:</code> (768) tampoco se activará aunque tu monitor sea enorme.</p>
+          </div>
+          <p class="mt-5"><code>flex-fill</code> hace que las celdas se repartan todo el ancho.</p>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="colores">
+          <h2 class="fs-3xl fw-bold">9. Colores con <code>theme-*</code></h2>
+          <p>En v6 no hay una clase de color propia del list group. Se usa el mismo sistema que en todo Bootstrap: <code>theme-*</code>, en <strong>una fila</strong> o en la lista entera (se hereda).</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-group">
+              <li class="list-group-item theme-success"><i class="bi bi-check-circle me-2" aria-hidden="true"></i>Correcto: copia de seguridad hecha</li>
+              <li class="list-group-item theme-info"><i class="bi bi-info-circle me-2" aria-hidden="true"></i>Info: hay una versión nueva</li>
+              <li class="list-group-item theme-warning"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Aviso: queda poco espacio</li>
+              <li class="list-group-item theme-danger"><i class="bi bi-x-octagon me-2" aria-hidden="true"></i>Error: pago rechazado</li>
+            </ul>
+          </div>
+          <p class="mt-5">Con <code>list-group-item-action</code> el color también se oscurece un poco al pasar el ratón:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="list-group theme-accent" style="max-width: 22rem">
+              <button type="button" class="list-group-item list-group-item-action">Todo el grupo en accent</button>
+              <button type="button" class="list-group-item list-group-item-action">Pasa el ratón por aquí</button>
+            </div>
+          </div>
+          <p class="mt-5">La fila <code>active</code> <strong>ignora el tema</strong>: siempre usa el primario. Para cambiarlo, redefine sus variables:</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-group" style="max-width: 22rem; --bs-list-group-active-bg: var(--bs-blue-700); --bs-list-group-active-border-color: var(--bs-blue-700)">
+              <li class="list-group-item active" aria-current="true">Azul más oscuro: se lee mejor</li>
+              <li class="list-group-item">Otra fila</li>
+            </ul>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ El color nunca debe ser <strong>la única pista</strong>. Fíjate en que arriba cada aviso lleva icono y la palabra “Error”, “Aviso”…</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="rico">
+          <h2 class="fs-3xl fw-bold">10. Contenido rico: avatar, título, texto, badge y acciones</h2>
+          <p>Un <code>list-group-item</code> es una caja normal: dentro puedes maquetar lo que quieras con flexbox. El esquema que usan casi todas las apps tiene <strong>tres zonas</strong>:</p>
+<pre class="bloque"><code>[ avatar ]  [ título + texto (crece) ]  [ meta / acciones ]
+flex-shrink-0   flex-grow-1 min-w-0           flex-shrink-0</code></pre>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-group">
+              <li class="list-group-item d-flex gap-3 align-items-center">
+                <span class="avatar flex-shrink-0"><img class="avatar-img" src="https://picsum.photos/seed/marta/80/80" alt=""></span>
+                <div class="flex-grow-1 min-w-0">
+                  <strong>Marta Ruiz</strong>
+                  <div class="text-truncate fg-3">¿Quedamos mañana para revisar el diseño de la portada nueva?</div>
+                </div>
+                <span class="badge theme-danger flex-shrink-0">3<span class="visually-hidden"> mensajes sin leer</span></span>
+              </li>
+              <li class="list-group-item d-flex gap-3 align-items-center">
+                <span class="avatar avatar-subtle theme-accent flex-shrink-0" aria-hidden="true">LP</span>
+                <div class="flex-grow-1 min-w-0">
+                  <strong>Luis Prieto</strong>
+                  <div class="text-truncate fg-3">Te he enviado el presupuesto.</div>
+                </div>
+                <div class="d-flex gap-1 flex-shrink-0">
+                  <button type="button" class="btn-text theme-secondary btn-sm btn-icon" aria-label="Archivar conversación con Luis"><i class="bi bi-archive" aria-hidden="true"></i></button>
+                  <button type="button" class="btn-text theme-danger btn-sm btn-icon" aria-label="Borrar conversación con Luis"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <strong>El truco de <code>min-w-0</code>:</strong> un hijo flex no quiere medir menos que su contenido, así que <code>text-truncate</code> no recorta y la fila se desborda en móvil. <code>min-w-0</code> le da permiso para encoger.</p>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Toda la fila clicable <em>y</em> un botón aparte</h3>
+          <p>No puedes meter un botón dentro de un enlace (HTML no lo permite). La solución es <code>stretched-link</code>: el enlace se estira por toda la fila, y el botón se eleva por encima con <code>position-relative z-2</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-group">
+              <li class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3">
+                <a class="stretched-link" href="#rico">Informe trimestral.pdf</a>
+                <button type="button" class="btn-outline theme-secondary btn-sm position-relative z-2">Compartir</button>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="checks">
+          <h2 class="fs-3xl fw-bold">11. Listas con checks, radios y switches</h2>
+          <p>Para elegir opciones, el truco más cómodo es que <strong>la fila entera sea el <code>&lt;label&gt;</code></strong>: se puede pulsar en cualquier punto, algo que en el móvil se agradece muchísimo.</p>
+          <div class="demo resultado" data-abierto>
+            <fieldset style="max-width: 26rem">
+              <legend class="fs-md fw-bold">Extras de tu pizza (varios)</legend>
+              <div class="list-group">
+                <label class="list-group-item list-group-item-action d-flex gap-3 align-items-center">
+                  <input type="checkbox" class="check flex-shrink-0" checked>
+                  <span class="flex-grow-1">Queso extra</span> <span class="fg-3">+1 €</span>
+                </label>
+                <label class="list-group-item list-group-item-action d-flex gap-3 align-items-center">
+                  <input type="checkbox" class="check flex-shrink-0">
+                  <span class="flex-grow-1">Champiñones</span> <span class="fg-3">+0,80 €</span>
+                </label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="demo resultado mt-5" data-abierto>
+            <fieldset style="max-width: 26rem">
+              <legend class="fs-md fw-bold">Envío (solo uno)</legend>
+              <div class="list-group">
+                <label class="list-group-item list-group-item-action d-flex gap-3">
+                  <input type="radio" class="radio flex-shrink-0 mt-1" name="envio" checked>
+                  <span><strong>Estándar</strong><span class="d-block fs-sm fg-3">3-5 días · gratis</span></span>
+                </label>
+                <label class="list-group-item list-group-item-action d-flex gap-3">
+                  <input type="radio" class="radio flex-shrink-0 mt-1" name="envio">
+                  <span><strong>Exprés</strong><span class="d-block fs-sm fg-3">24 horas · 5,99 €</span></span>
+                </label>
+              </div>
+            </fieldset>
+          </div>
+          <p class="mt-5">Los ajustes de “encendido / apagado” usan <code>switch</code> con su etiqueta enlazada por <code>for</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-group" style="max-width: 26rem">
+              <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                <label for="swAvisos">Avisos por correo</label>
+                <div class="switch"><input type="checkbox" role="switch" switch id="swAvisos" checked></div>
+              </li>
+              <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                <label for="swSonido">Sonidos</label>
+                <div class="switch"><input type="checkbox" role="switch" switch id="swSonido"></div>
+              </li>
+            </ul>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Los radios que forman un grupo deben compartir el mismo <code>name</code>. Y el <code>fieldset</code> + <code>legend</code> no es adorno: dice <em>a qué pregunta</em> responden las opciones. Más en <a href="leccion-formularios.html">Formularios</a>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="descripcion">
+          <h2 class="fs-3xl fw-bold">12. Listas de descripción (<code>dl</code>) bien maquetadas</h2>
+          <p>Fichas de producto, datos de un pedido, un perfil… Por defecto el término y el valor salen uno debajo del otro. Con el grid los pones <strong>en dos columnas</strong>:</p>
+          <div class="demo resultado" data-abierto>
+            <dl class="row mb-0">
+              <dt class="sm:col-4">Material</dt>
+              <dd class="sm:col-8">Algodón orgánico</dd>
+              <dt class="sm:col-4">Tallas</dt>
+              <dd class="sm:col-8">De la XS a la XL</dd>
+              <dt class="sm:col-4 text-truncate">Instrucciones de lavado y conservación</dt>
+              <dd class="sm:col-8">A 30 grados, sin secadora.</dd>
+            </dl>
+          </div>
+          <p class="mt-5">Si quieres líneas separadoras, HTML permite agrupar cada pareja en un <code>div</code>, y ese <code>div</code> puede ser un <code>list-group-item</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <dl class="list-group mb-0" style="max-width: 26rem">
+              <div class="list-group-item d-flex justify-content-between gap-3">
+                <dt>Pedido</dt>
+                <dd class="mb-0 font-monospace">#A-2041</dd>
+              </div>
+              <div class="list-group-item d-flex justify-content-between gap-3">
+                <dt>Estado</dt>
+                <dd class="mb-0"><span class="badge badge-subtle theme-success">Entregado</span></dd>
+              </div>
+            </dl>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <code>text-truncate</code> en un <code>dt</code> corta con “…”. Úsalo solo si el texto cortado se entiende igual; si es importante, deja que baje de línea.</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="pestanas">
+          <h2 class="fs-3xl fw-bold">13. List group con contenido asociado (pestañas)</h2>
+          <p>A la izquierda la lista, a la derecha el contenido de lo elegido. El plugin que lo hace es <strong><code>Tab</code></strong>, el mismo de las <a href="leccion-pestanas.html">pestañas</a>: reconoce como padre tanto un <code>.nav</code> como un <code>.list-group</code>. No hay que escribir JavaScript:</p>
+          <ul>
+            <li>Cada botón: <code>data-bs-toggle="tab"</code> y <code>data-bs-target="#idDelPanel"</code>.</li>
+            <li>Los paneles: <code>tab-pane</code> dentro de un <code>tab-content</code>.</li>
+            <li>El inicial: <code>active</code> en el botón <strong>y</strong> en su panel.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="sm:col-4">
+                <div class="list-group" role="tablist" aria-label="Ayuda">
+                  <button type="button" class="list-group-item list-group-item-action active" id="tab-envios" data-bs-toggle="tab" data-bs-target="#panel-envios" role="tab" aria-controls="panel-envios" aria-selected="true">Envíos</button>
+                  <button type="button" class="list-group-item list-group-item-action" id="tab-pagos" data-bs-toggle="tab" data-bs-target="#panel-pagos" role="tab" aria-controls="panel-pagos" aria-selected="false">Pagos</button>
+                  <button type="button" class="list-group-item list-group-item-action" id="tab-cambios" data-bs-toggle="tab" data-bs-target="#panel-cambios" role="tab" aria-controls="panel-cambios" aria-selected="false">Cambios</button>
+                </div>
+              </div>
+              <div class="sm:col-8">
+                <div class="tab-content">
+                  <div class="tab-pane active" id="panel-envios" role="tabpanel" aria-labelledby="tab-envios" tabindex="0">Enviamos de lunes a viernes. Recibirás un número de seguimiento.</div>
+                  <div class="tab-pane" id="panel-pagos" role="tabpanel" aria-labelledby="tab-pagos" tabindex="0">Aceptamos tarjeta y transferencia.</div>
+                  <div class="tab-pane" id="panel-cambios" role="tabpanel" aria-labelledby="tab-cambios" tabindex="0">Tienes 30 días para cambiar cualquier artículo.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Con el teclado, entras en la lista con <kbd>Tab</kbd> y cambias de opción con las <strong>flechas</strong>, <kbd>Inicio</kbd> y <kbd>Fin</kbd>. Si necesitas reaccionar al cambio, escucha el evento <code>shown.bs.tab</code>:</p>
+<pre class="bloque"><code>document.getElementById('tab-pagos')
+  .addEventListener('shown.bs.tab', evento => {
+    console.log('Ahora se ve:', evento.target.textContent)
+    console.log('Antes estaba:', evento.relatedTarget?.textContent)
+  })</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Errores típicos:</strong> olvidar <code>tab-content</code> (los paneles no se ocultan), repetir un <code>id</code>, o usar este patrón para enlaces que van a otra página. Las pestañas cambian contenido <em>sin salir</em>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="filtrar">
+          <h2 class="fs-3xl fw-bold">14. Filtrar y buscar</h2>
+          <p>Un buscador en una lista corta es muy sencillo: al escribir, comparas el texto de cada fila y ocultas las que no coinciden con el atributo <code>hidden</code>. Detalle importante en español: quita las <strong>tildes</strong> antes de comparar, para que “malaga” encuentre “Málaga”.</p>
+          <div class="demo resultado" data-abierto>
+            <label class="form-label" for="buscaCiudad">Buscar ciudad</label>
+            <input type="search" class="form-control mb-3" id="buscaCiudad" autocomplete="off" placeholder="Prueba: malaga">
+            <div class="border rounded-5 overflow-hidden">
+              <ul class="list-group list-group-flush mb-0" id="ciudades">
+                <li class="list-group-item">Barcelona</li>
+                <li class="list-group-item">Cádiz</li>
+                <li class="list-group-item">Córdoba</li>
+                <li class="list-group-item">León</li>
+                <li class="list-group-item">Madrid</li>
+                <li class="list-group-item">Málaga</li>
+                <li class="list-group-item">Sevilla</li>
+              </ul>
+            </div>
+            <p class="fs-sm fg-3 mt-2 mb-0" id="resultadoCiudad" role="status">7 ciudades</p>
+          </div>
+<pre class="bloque mt-5"><code>const sinTildes = t =&gt; t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+const campo = document.getElementById('buscaCiudad')
+const filas = document.querySelectorAll('#ciudades li')
+const aviso = document.getElementById('resultadoCiudad')
+
+campo.addEventListener('input', () =&gt; {
+  const busqueda = sinTildes(campo.value.trim())
+  let visibles = 0
+  filas.forEach(fila =&gt; {
+    fila.hidden = !sinTildes(fila.textContent).includes(busqueda)
+    if (!fila.hidden) visibles++
+  })
+  aviso.textContent = visibles ? `Resultados: ${visibles}` : 'No hay coincidencias'
+})</code></pre>
+          <div class="nota theme-info">
+            <p>💡 ¿Por qué la lista va <code>flush</code> dentro de un <code>div</code> con borde? Porque las filas ocultas <strong>siguen existiendo</strong> para el CSS: si ocultas la primera de un list group normal, la nueva “primera” visible se queda sin borde superior ni esquinas redondeadas. Con el borde en la caja de fuera, el marco no se rompe. Con miles de elementos, filtra en el servidor y <a href="leccion-paginacion.html">pagina</a>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="tareas">
+          <h2 class="fs-3xl fw-bold">15. Lista de tareas con JavaScript (sin inyectar HTML)</h2>
+          <p>El clásico. La parte delicada es <strong>añadir lo que escribe el usuario</strong>. Si haces <code>lista.innerHTML += texto</code> y alguien escribe una etiqueta, el navegador la <em>ejecuta como HTML</em>: eso es un agujero de seguridad (XSS). La forma segura:</p>
+          <ol>
+            <li>Un <code>&lt;template&gt;</code> con la fila vacía (HTML tuyo, de confianza).</li>
+            <li>La clonas.</li>
+            <li>Metes el texto del usuario con <code>textContent</code>, que siempre lo trata como texto.</li>
+          </ol>
+          <div class="demo resultado" data-abierto>
+            <form id="formTarea" class="d-flex gap-2 mb-3">
+              <input class="form-control flex-grow-1 min-w-0" id="nuevaTarea" aria-label="Nueva tarea" placeholder="Nueva tarea…" maxlength="80" required>
+              <button class="btn-solid theme-inverse flex-shrink-0">Añadir</button>
+            </form>
+            <ul class="list-group" id="listaTareas">
+              <li class="list-group-item d-flex gap-3 align-items-center">
+                <label class="d-flex gap-3 align-items-center flex-grow-1 min-w-0">
+                  <input type="checkbox" class="check flex-shrink-0">
+                  <span class="text-break">Repasar flexbox</span>
+                </label>
+                <button type="button" class="btn-close flex-shrink-0" aria-label="Borrar tarea: Repasar flexbox"></button>
+              </li>
+            </ul>
+            <p class="fs-sm fg-3 mt-2 mb-0" id="contadorTareas" role="status">1 pendiente</p>
+            <template id="plantillaTarea">
+              <li class="list-group-item d-flex gap-3 align-items-center">
+                <label class="d-flex gap-3 align-items-center flex-grow-1 min-w-0">
+                  <input type="checkbox" class="check flex-shrink-0">
+                  <span class="text-break"></span>
+                </label>
+                <button type="button" class="btn-close flex-shrink-0"></button>
+              </li>
+            </template>
+          </div>
+<pre class="bloque mt-5"><code>const form = document.getElementById('formTarea')
+const entrada = document.getElementById('nuevaTarea')
+const lista = document.getElementById('listaTareas')
+const plantilla = document.getElementById('plantillaTarea')
+const contador = document.getElementById('contadorTareas')
+
+function contar () {
+  const n = lista.querySelectorAll('input:not(:checked)').length
+  contador.textContent = n === 1 ? '1 pendiente' : `${n} pendientes`
+}
+
+form.addEventListener('submit', evento =&gt; {
+  evento.preventDefault()
+  const texto = entrada.value.trim()
+  if (!texto) return
+  const fila = plantilla.content.firstElementChild.cloneNode(true)
+  fila.querySelector('span').textContent = texto   // seguro: es texto, no HTML
+  fila.querySelector('button').setAttribute('aria-label', 'Borrar tarea: ' + texto)
+  lista.append(fila)
+  form.reset()
+  contar()
+})
+
+// Delegación: un solo "oyente" sirve también para las filas nuevas
+lista.addEventListener('change', evento =&gt; {
+  const fila = evento.target.closest('li')
+  fila.querySelector('span').classList.toggle('text-decoration-line-through', evento.target.checked)
+  contar()
+})
+
+lista.addEventListener('click', evento =&gt; {
+  const boton = evento.target.closest('.btn-close')
+  if (!boton) return
+  boton.closest('li').remove()
+  entrada.focus()   // el foco no se queda "en el limbo"
+  contar()
+})</code></pre>
+          <div class="nota mt-5">
+            <p>💡 Prueba a añadir <code>&lt;b&gt;hola&lt;/b&gt;</code>: verás los símbolos tal cual. Para que las tareas sobrevivan al recargar, guarda un array con <code>localStorage</code> (lo propone el reto).</p>
+          </div>
+        </section>
+
+        <!-- ============ 16 ============ -->
+        <section id="reordenar">
+          <h2 class="fs-3xl fw-bold">16. Reordenar: con botones y arrastrando</h2>
+          <p>Arrastrar es cómodo con ratón, pero es imposible para quien usa teclado y complicado para quien tiene poca precisión. Las pautas de accesibilidad (WCAG 2.2, criterio 2.5.7) piden una alternativa sin arrastre. Así que: <strong>primero los botones, después el arrastre como extra</strong>.</p>
+          <div class="demo resultado" data-abierto data-css="arrastrar">
+            <ol class="list-group list-group-numbered arrastrable" id="ordenable">
+              <li class="list-group-item d-flex gap-2" draggable="true">
+                <div class="flex-grow-1 d-flex align-items-center gap-2">
+                  <i class="bi bi-grip-vertical fg-3" aria-hidden="true"></i>
+                  <span class="nombre flex-grow-1">Diseñar</span>
+                  <button type="button" class="btn-outline theme-secondary btn-sm btn-icon" data-mover="subir" aria-label="Subir Diseñar"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+                  <button type="button" class="btn-outline theme-secondary btn-sm btn-icon" data-mover="bajar" aria-label="Bajar Diseñar"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
+                </div>
+              </li>
+              <li class="list-group-item d-flex gap-2" draggable="true">
+                <div class="flex-grow-1 d-flex align-items-center gap-2">
+                  <i class="bi bi-grip-vertical fg-3" aria-hidden="true"></i>
+                  <span class="nombre flex-grow-1">Maquetar</span>
+                  <button type="button" class="btn-outline theme-secondary btn-sm btn-icon" data-mover="subir" aria-label="Subir Maquetar"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+                  <button type="button" class="btn-outline theme-secondary btn-sm btn-icon" data-mover="bajar" aria-label="Bajar Maquetar"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
+                </div>
+              </li>
+              <li class="list-group-item d-flex gap-2" draggable="true">
+                <div class="flex-grow-1 d-flex align-items-center gap-2">
+                  <i class="bi bi-grip-vertical fg-3" aria-hidden="true"></i>
+                  <span class="nombre flex-grow-1">Publicar</span>
+                  <button type="button" class="btn-outline theme-secondary btn-sm btn-icon" data-mover="subir" aria-label="Subir Publicar"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+                  <button type="button" class="btn-outline theme-secondary btn-sm btn-icon" data-mover="bajar" aria-label="Bajar Publicar"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
+                </div>
+              </li>
+            </ol>
+            <p class="visually-hidden" id="avisoOrden" role="status"></p>
+          </div>
+<pre class="bloque mt-5"><code>const orden = document.getElementById('ordenable')
+const avisoOrden = document.getElementById('avisoOrden')
+
+function anunciar (fila) {
+  const posicion = [...orden.children].indexOf(fila) + 1
+  const nombre = fila.querySelector('.nombre').textContent
+  avisoOrden.textContent = `${nombre}, posición ${posicion} de ${orden.children.length}`
+}
+
+// 1) Botones
+orden.addEventListener('click', evento =&gt; {
+  const boton = evento.target.closest('[data-mover]')
+  if (!boton) return
+  const fila = boton.closest('li')
+  if (boton.dataset.mover === 'subir') fila.previousElementSibling?.before(fila)
+  else fila.nextElementSibling?.after(fila)
+  boton.focus()          // mover el nodo hace perder el foco: lo devolvemos
+  anunciar(fila)
+})
+
+// 2) Arrastrar (API nativa del navegador)
+let arrastrada = null
+orden.addEventListener('dragstart', evento =&gt; {
+  arrastrada = evento.target.closest('li')
+  evento.dataTransfer.effectAllowed = 'move'
+  evento.dataTransfer.setData('text/plain', '')   // algunos navegadores lo exigen
+  arrastrada.classList.add('arrastrando')
+})
+orden.addEventListener('dragover', evento =&gt; {
+  if (!arrastrada) return
+  evento.preventDefault()                         // "aquí sí se puede soltar"
+  const sobre = evento.target.closest('li')
+  if (!sobre || sobre === arrastrada) return
+  const caja = sobre.getBoundingClientRect()
+  if (evento.clientY &lt; caja.top + caja.height / 2) sobre.before(arrastrada)
+  else sobre.after(arrastrada)
+})
+orden.addEventListener('drop', evento =&gt; evento.preventDefault())
+orden.addEventListener('dragend', () =&gt; {
+  if (!arrastrada) return
+  arrastrada.classList.remove('arrastrando')
+  anunciar(arrastrada)
+  arrastrada = null
+})</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ El arrastre nativo funciona de forma desigual en pantallas táctiles. Otra razón para los botones. En un proyecto grande, valora una librería especializada. Y recuerda guardar el nuevo orden (en el servidor o en <code>localStorage</code>) o se perderá al recargar.</p>
+          </div>
+        </section>
+
+        <!-- ============ 17 ============ -->
+        <section id="scroll">
+          <h2 class="fs-3xl fw-bold">17. Listas largas con scroll</h2>
+          <p>Para que una lista larga no se coma la página, dale a <strong>la caja que la envuelve</strong> una altura máxima y <code>overflow-auto</code>. Con <code>sticky-top</code> los encabezados de cada grupo se quedan pegados arriba.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="border rounded-5 overflow-auto" style="max-height: 14rem; max-width: 22rem" tabindex="0" role="region" aria-label="Contactos">
+              <div class="sticky-top bg-2 px-4 py-1 fw-bold">A</div>
+              <ul class="list-group list-group-flush mb-0">
+                <li class="list-group-item">Alba</li>
+                <li class="list-group-item">Andrés</li>
+                <li class="list-group-item">Ariadna</li>
+                <li class="list-group-item">Aurora</li>
+              </ul>
+              <div class="sticky-top bg-2 px-4 py-1 fw-bold">B</div>
+              <ul class="list-group list-group-flush mb-0">
+                <li class="list-group-item">Beatriz</li>
+                <li class="list-group-item">Bruno</li>
+                <li class="list-group-item">Blanca</li>
+                <li class="list-group-item">Borja</li>
+              </ul>
+            </div>
+          </div>
+          <p class="mt-5">¿Y el <code>tabindex="0"</code>? Permite enfocar la caja y desplazarla con las flechas. Al ser enfocable necesita nombre: <code>role="region"</code> + <code>aria-label</code>. Si las filas ya son enlaces o botones, no hace falta.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ En móvil, un scroll dentro de otro scroll es incómodo. Deja que la última fila visible quede <strong>cortada</strong> (pista de que hay más) o muestra pocas filas con un botón “Ver todas”.</p>
+          </div>
+        </section>
+
+        <!-- ============ 18 ============ -->
+        <section id="timeline">
+          <h2 class="fs-3xl fw-bold">18. Línea de tiempo con CSS</h2>
+          <p>Bootstrap no trae componente <em>timeline</em>, pero es solo un <code>ol</code> (¡el orden importa!) con dos pseudoelementos: un punto (<code>::before</code>) y una línea (<code>::after</code>). Usamos las variables de tema, así que funciona en modo oscuro y acepta <code>theme-*</code>.</p>
+          <div class="demo resultado" data-abierto data-css="timeline">
+            <ol class="timeline mb-0">
+              <li class="hecho theme-success">
+                <strong>Pedido recibido</strong>
+                <div class="fs-sm fg-3"><time datetime="2026-12-01T10:15">1 dic, 10:15</time> · Completado</div>
+              </li>
+              <li class="hecho theme-success">
+                <strong>Enviado</strong>
+                <div class="fs-sm fg-3"><time datetime="2026-12-02T08:40">2 dic, 08:40</time> · Completado</div>
+              </li>
+              <li class="theme-primary" aria-current="step">
+                <strong>En reparto</strong>
+                <div class="fs-sm fg-3">Hoy · En curso</div>
+              </li>
+              <li class="theme-secondary">
+                <strong>Entregado</strong>
+                <div class="fs-sm fg-3">Pendiente</div>
+              </li>
+            </ol>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 La clase <code>.timeline</code> y <code>.hecho</code> son <strong>nuestras</strong>, no de Bootstrap. El CSS va en <code>@layer custom</code> para que las utilidades puedan seguir ganando. Escribe el estado también en texto (“Completado”, “Pendiente”): el punto relleno no lo “lee” nadie.</p>
+          </div>
+        </section>
+
+        <!-- ============ 19 ============ -->
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">19. Accesibilidad: el repaso que marca la diferencia</h2>
+          <ul>
+            <li><strong>Etiqueta correcta:</strong> <code>ul</code>/<code>ol</code>/<code>dl</code> según el significado. Con enlaces o botones en un <code>div.list-group</code> se pierde el “lista de N elementos”; si importa, usa <code>ul</code> con cada <code>a</code> dentro de un <code>li</code> y las clases en el <code>a</code> (revisa entonces bordes y esquinas, porque cada <code>a</code> pasa a ser “primer y último hijo”).</li>
+            <li><strong>Actual:</strong> <code>aria-current</code> además de <code>active</code>.</li>
+            <li><strong>Deshabilitado:</strong> <code>disabled</code> en botones; en enlaces, sin <code>href</code> y con <code>aria-disabled="true"</code>.</li>
+            <li><strong>Iconos:</strong> decorativos con <code>aria-hidden="true"</code>; botones de solo icono con <code>aria-label</code> que diga <em>sobre qué</em> actúan.</li>
+            <li><strong>Números sueltos:</strong> un badge “3” necesita contexto oculto con <code>visually-hidden</code>.</li>
+            <li><strong>Cambios dinámicos:</strong> anuncia resultados con <code>role="status"</code> y cuida dónde queda el foco al borrar o mover.</li>
+            <li><strong>Contraste:</strong> el blanco sobre el azul primario de <code>active</code> ronda 3,6:1, por debajo del 4,5:1 recomendado para texto normal. Si te importa cumplir AA, oscurece el fondo como en el punto 9.</li>
+          </ul>
+          <p>Más sobre esto en la lección de <a href="leccion-accesibilidad.html">Accesibilidad</a>.</p>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: construye tu list group</h2>
+          <p>Elige opciones, mira el resultado y copia el código.</p>
+          <div class="demo" data-sin-codigo>
+            <form id="lab" class="row g-4 mb-6">
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTipo">Tipo de filas</label>
+                <select class="form-control" id="labTipo">
+                  <option value="ul">Texto (ul)</option>
+                  <option value="ol">Numerada (ol)</option>
+                  <option value="a">Enlaces</option>
+                  <option value="button">Botones</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labForma">Forma</label>
+                <select class="form-control" id="labForma">
+                  <option value="">Normal (vertical)</option>
+                  <option value="list-group-flush">Flush</option>
+                  <option value="list-group-horizontal">Horizontal siempre</option>
+                  <option value="sm:list-group-horizontal">Horizontal desde sm (contenedor)</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTema">Color de la lista</label>
+                <select class="form-control" id="labTema">
+                  <option value="">(sin tema)</option>
+                  <option>theme-primary</option>
+                  <option>theme-accent</option>
+                  <option>theme-success</option>
+                  <option>theme-warning</option>
+                  <option>theme-danger</option>
+                  <option>theme-info</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labNum">Número de filas: <strong id="labNumValor">3</strong></label>
+                <input type="range" id="labNum" min="2" max="6" value="3" class="w-100">
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-6">
+                <div class="form-field"><input type="checkbox" class="check" id="labActivo" checked><label for="labActivo">Primera activa</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labDesactivada"><label for="labDesactivada">Última deshabilitada</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labIconos"><label for="labIconos">Iconos</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labBadges"><label for="labBadges">Badges</label></div>
+              </div>
+            </form>
+
+            <div id="labVista" class="contains-inline overflow-x-auto"></div>
+            <div class="d-flex justify-content-between align-items-center mt-5">
+              <strong>Código</strong>
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="labCopiar">📋 Copiar</button>
+            </div>
+            <pre class="bloque mt-2 mb-0"><code id="labCodigo"></code></pre>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Menú de ajustes</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="list-group" style="max-width: 26rem">
+              <a href="#recetas" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
+                <i class="bi bi-person fs-xl" aria-hidden="true"></i>
+                <span class="flex-grow-1">Cuenta<span class="d-block fs-sm fg-3">Nombre, correo, contraseña</span></span>
+                <i class="bi bi-chevron-right fg-3" aria-hidden="true"></i>
+              </a>
+              <a href="#recetas" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
+                <i class="bi bi-bell fs-xl" aria-hidden="true"></i>
+                <span class="flex-grow-1">Notificaciones<span class="d-block fs-sm fg-3">Qué avisos recibes</span></span>
+                <i class="bi bi-chevron-right fg-3" aria-hidden="true"></i>
+              </a>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Ranking</h3>
+          <div class="demo resultado" data-abierto>
+            <ol class="list-group list-group-numbered" style="max-width: 26rem">
+              <li class="list-group-item theme-warning d-flex gap-2">
+                <div class="flex-grow-1 d-flex justify-content-between">🥇 Equipo Rojo <strong>98 pts</strong></div>
+              </li>
+              <li class="list-group-item d-flex gap-2">
+                <div class="flex-grow-1 d-flex justify-content-between">🥈 Equipo Azul <strong>91 pts</strong></div>
+              </li>
+              <li class="list-group-item d-flex gap-2">
+                <div class="flex-grow-1 d-flex justify-content-between">🥉 Equipo Verde <strong>77 pts</strong></div>
+              </li>
+            </ol>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Tarjeta de plan con ventajas</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="card" style="max-width: 20rem">
+              <div class="card-body">
+                <strong class="fs-lg">Plan Pro</strong>
+                <div class="fs-3xl fw-bold">12 € <span class="fs-sm fg-3 fw-normal">/mes</span></div>
+                <ul class="list-unstyled vstack gap-2 mb-4">
+                  <li><i class="bi bi-check-lg fg-success me-2" aria-hidden="true"></i>Proyectos ilimitados</li>
+                  <li><i class="bi bi-check-lg fg-success me-2" aria-hidden="true"></i>Soporte prioritario</li>
+                  <li class="fg-3"><i class="bi bi-x-lg me-2" aria-hidden="true"></i><span class="visually-hidden">No incluye: </span>Dominio propio</li>
+                </ul>
+                <button type="button" class="btn-solid theme-inverse mt-auto">Elegir Pro</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de listas</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Clase o atributo</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>list-unstyled</code></td><td>Sin viñetas ni sangría (solo ese nivel)</td></tr>
+                <tr><td><code>list-inline</code> + <code>list-inline-item</code></td><td>Elementos en línea</td></tr>
+                <tr><td><code>list-group</code> + <code>list-group-item</code></td><td>Lista como componente</td></tr>
+                <tr><td><code>list-group-item-action</code></td><td>Filas que son enlaces o botones</td></tr>
+                <tr><td><code>active</code> + <code>aria-current</code></td><td>Fila actual</td></tr>
+                <tr><td><code>disabled</code> / atributo <code>disabled</code></td><td>Fila no disponible</td></tr>
+                <tr><td><code>list-group-flush</code></td><td>Sin borde exterior (dentro de tarjetas)</td></tr>
+                <tr><td><code>list-group-numbered</code></td><td>Números automáticos (en <code>ol</code>)</td></tr>
+                <tr><td><code>list-group-horizontal</code>, <code>sm:</code>…<code>2xl:</code></td><td>En horizontal; las prefijadas necesitan <code>contains-inline</code> (o similar) arriba</td></tr>
+                <tr><td><code>theme-*</code></td><td>Color de una fila o de la lista</td></tr>
+                <tr><td><code>--bs-list-group-active-bg</code></td><td>Color de la fila activa</td></tr>
+                <tr><td><code>data-bs-toggle="tab"</code> + <code>data-bs-target</code></td><td>Contenido asociado (plugin Tab)</td></tr>
+                <tr><td><code>tab-content</code>, <code>tab-pane</code></td><td>Los paneles</td></tr>
+                <tr><td><code>stretched-link</code></td><td>Toda la fila clicable</td></tr>
+                <tr><td><code>flex-grow-1 min-w-0</code> + <code>text-truncate</code></td><td>Texto recortado sin desbordar</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="border rounded-5 p-4">
+              <summary>1. Los pasos para montar un mueble, ¿van en <code>ul</code> o en <code>ol</code>?</summary>
+              <p class="mt-3 mb-0">En <code>ol</code>: si cambias el orden, el mueble no se monta.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary>2. He puesto <code>md:list-group-horizontal</code> y nunca se pone horizontal. ¿Por qué?</summary>
+              <p class="mt-3 mb-0">Porque en v6 es una container query. Necesita un antepasado contenedor (por ejemplo <code>contains-inline</code>) y que ese contenedor mida al menos 768 px.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary>3. ¿Cómo pinto de verde una fila?</summary>
+              <p class="mt-3 mb-0">Con <code>theme-success</code> junto a <code>list-group-item</code>.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary>4. ¿Qué plugin muestra el contenido al pulsar una fila?</summary>
+              <p class="mt-3 mb-0"><code>Tab</code>, con <code>data-bs-toggle="tab"</code> y <code>data-bs-target</code>.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary>5. ¿Por qué <code>textContent</code> y no <code>innerHTML</code> para una tarea nueva?</summary>
+              <p class="mt-3 mb-0">Porque <code>innerHTML</code> interpretaría como código lo que escriba el usuario (riesgo de XSS).</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary>6. ¿Basta con <code>class="disabled"</code> en un enlace?</summary>
+              <p class="mt-3 mb-0">No: solo bloquea el puntero. Quita el <code>href</code> y añade <code>aria-disabled="true"</code>.</p>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: tu gestor de tareas</h2>
+              <ul>
+                <li>Parte de la lista del punto 15 y ponla dentro de una tarjeta con <code>list-group-flush</code>.</li>
+                <li>Añade botones para subir y bajar cada tarea (punto 16).</li>
+                <li>Añade un buscador que ignore las tildes (punto 14) y un mensaje cuando no haya resultados.</li>
+                <li>Guarda las tareas en <code>localStorage</code> y píntalas al cargar, siempre con <code>textContent</code>.</li>
+                <li>Debajo, una línea de tiempo con las tres últimas tareas completadas.</li>
+              </ul>
+              <p class="mb-0">Pruébalo solo con el teclado y a 375 px de ancho.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-toasts.html" class="btn-outline theme-secondary">← Lección 36: Toasts</a>
+            <a href="leccion-badges.html" class="btn-solid theme-inverse">Lección 38: Badges →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    const $ = id => document.getElementById(id)
+
+    // ---- Buscador ----
+    ;(() => {
+      const sinTildes = t => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+      const campo = $('buscaCiudad')
+      const filas = document.querySelectorAll('#ciudades li')
+      campo.addEventListener('input', () => {
+        const busqueda = sinTildes(campo.value.trim())
+        let visibles = 0
+        filas.forEach(fila => {
+          fila.hidden = !sinTildes(fila.textContent).includes(busqueda)
+          if (!fila.hidden) visibles++
+        })
+        $('resultadoCiudad').textContent = visibles ? `Resultados: ${visibles}` : 'No hay coincidencias'
+      })
+    })()
+
+    // ---- Lista de tareas ----
+    ;(() => {
+      const form = $('formTarea')
+      const entrada = $('nuevaTarea')
+      const lista = $('listaTareas')
+      const contar = () => {
+        const n = lista.querySelectorAll('input:not(:checked)').length
+        $('contadorTareas').textContent = n === 1 ? '1 pendiente' : `${n} pendientes`
+      }
+      form.addEventListener('submit', evento => {
+        evento.preventDefault()
+        const texto = entrada.value.trim()
+        if (!texto) return
+        const fila = $('plantillaTarea').content.firstElementChild.cloneNode(true)
+        fila.querySelector('span').textContent = texto
+        fila.querySelector('button').setAttribute('aria-label', 'Borrar tarea: ' + texto)
+        lista.append(fila)
+        form.reset()
+        contar()
+      })
+      lista.addEventListener('change', evento => {
+        const fila = evento.target.closest('li')
+        fila.querySelector('span').classList.toggle('text-decoration-line-through', evento.target.checked)
+        contar()
+      })
+      lista.addEventListener('click', evento => {
+        const boton = evento.target.closest('.btn-close')
+        if (!boton) return
+        boton.closest('li').remove()
+        entrada.focus()
+        contar()
+      })
+    })()
+
+    // ---- Reordenar ----
+    ;(() => {
+      const orden = $('ordenable')
+      const anunciar = fila => {
+        const posicion = [...orden.children].indexOf(fila) + 1
+        $('avisoOrden').textContent = `${fila.querySelector('.nombre').textContent}, posición ${posicion} de ${orden.children.length}`
+      }
+      orden.addEventListener('click', evento => {
+        const boton = evento.target.closest('[data-mover]')
+        if (!boton) return
+        const fila = boton.closest('li')
+        if (boton.dataset.mover === 'subir') fila.previousElementSibling?.before(fila)
+        else fila.nextElementSibling?.after(fila)
+        boton.focus()
+        anunciar(fila)
+      })
+      let arrastrada = null
+      orden.addEventListener('dragstart', evento => {
+        arrastrada = evento.target.closest('li')
+        evento.dataTransfer.effectAllowed = 'move'
+        evento.dataTransfer.setData('text/plain', '')
+        arrastrada.classList.add('arrastrando')
+      })
+      orden.addEventListener('dragover', evento => {
+        if (!arrastrada) return
+        evento.preventDefault()
+        const sobre = evento.target.closest('li')
+        if (!sobre || sobre === arrastrada) return
+        const caja = sobre.getBoundingClientRect()
+        if (evento.clientY < caja.top + caja.height / 2) sobre.before(arrastrada)
+        else sobre.after(arrastrada)
+      })
+      orden.addEventListener('drop', evento => evento.preventDefault())
+      orden.addEventListener('dragend', () => {
+        if (!arrastrada) return
+        arrastrada.classList.remove('arrastrando')
+        anunciar(arrastrada)
+        arrastrada = null
+      })
+    })()
+
+    // ---- Laboratorio ----
+    ;(() => {
+      const textos = ['Inicio', 'Mensajes', 'Archivos', 'Ajustes', 'Ayuda', 'Salir']
+      const iconos = ['house', 'envelope', 'folder', 'gear', 'question-circle', 'box-arrow-right']
+
+      const crear = (etiqueta, clases, atributos = {}) => {
+        const el = document.createElement(etiqueta)
+        if (clases.length) el.className = clases.filter(Boolean).join(' ')
+        for (const [nombre, valor] of Object.entries(atributos)) el.setAttribute(nombre, valor)
+        return el
+      }
+
+      // Convierte el elemento de la vista previa en HTML con sangría
+      const escribir = (el, nivel = 0) => {
+        const sangria = '  '.repeat(nivel)
+        const nombre = el.localName
+        const atributos = [...el.attributes].map(a => a.value === '' ? ` ${a.name}` : ` ${a.name}="${a.value}"`).join('')
+        const apertura = `${sangria}<${nombre}${atributos}>`
+        if (!el.children.length) return `${apertura}${el.textContent}</${nombre}>`
+        const dentro = [...el.childNodes].map(nodo => nodo.nodeType === 1
+          ? escribir(nodo, nivel + 1)
+          : '  '.repeat(nivel + 1) + nodo.textContent.trim()).join('\n')
+        return `${apertura}\n${dentro}\n${sangria}</${nombre}>`
+      }
+
+      function pintar () {
+        const tipo = $('labTipo').value
+        const forma = $('labForma').value
+        const num = +$('labNum').value
+        $('labNumValor').textContent = num
+
+        const contenedor = tipo === 'ul' || tipo === 'ol' ? tipo : 'div'
+        const lista = crear(contenedor, ['list-group', tipo === 'ol' ? 'list-group-numbered' : '', forma, $('labTema').value])
+        const accion = tipo === 'a' || tipo === 'button'
+
+        for (let i = 0; i < num; i++) {
+          const activa = i === 0 && $('labActivo').checked
+          const apagada = i === num - 1 && $('labDesactivada').checked
+          const conBadge = $('labBadges').checked
+          const fila = crear(accion ? tipo : 'li', [
+            'list-group-item',
+            accion ? 'list-group-item-action' : '',
+            activa ? 'active' : '',
+            apagada && tipo !== 'button' ? 'disabled' : '',
+            conBadge ? 'd-flex' : '',
+            conBadge ? 'gap-2' : ''
+          ])
+          if (tipo === 'a' && !apagada) fila.setAttribute('href', '#')
+          if (tipo === 'button') fila.setAttribute('type', 'button')
+          if (activa) fila.setAttribute('aria-current', 'true')
+          if (apagada) fila.setAttribute(tipo === 'button' ? 'disabled' : 'aria-disabled', tipo === 'button' ? '' : 'true')
+
+          // Con badge, el contenido va en un único hijo (para no romper la numeración)
+          const destino = conBadge
+            ? crear('span', ['flex-grow-1', 'd-flex', 'justify-content-between', 'align-items-center', 'gap-2'])
+            : fila
+          const etiqueta = conBadge ? crear('span', []) : destino
+          if ($('labIconos').checked) {
+            etiqueta.append(crear('i', ['bi', 'bi-' + iconos[i], 'me-2'], { 'aria-hidden': 'true' }))
+          }
+          etiqueta.append(textos[i])
+          if (conBadge) {
+            const badge = crear('span', ['badge', 'badge-subtle', 'theme-primary'])
+            badge.textContent = String((i + 1) * 3)
+            destino.append(etiqueta, badge)
+          }
+          if (conBadge) fila.append(destino)
+          lista.append(fila)
+        }
+
+        let raiz = lista
+        if (forma.startsWith('sm:')) {
+          raiz = crear('div', ['contains-inline'])
+          raiz.append(lista)
+        }
+        $('labVista').replaceChildren(raiz)
+        $('labCodigo').textContent = escribir(raiz)
+      }
+
+      $('lab').addEventListener('input', pintar)
+      $('lab').addEventListener('change', pintar)
+      $('lab').addEventListener('submit', evento => evento.preventDefault())
+      $('labVista').addEventListener('click', evento => {
+        if (evento.target.closest('a')) evento.preventDefault()
+      })
+      $('labCopiar').addEventListener('click', async () => {
+        const boton = $('labCopiar')
+        try {
+          await navigator.clipboard.writeText($('labCodigo').textContent)
+          boton.textContent = '✅ ¡Copiado!'
+        } catch {
+          boton.textContent = 'Selecciona y copia a mano'
+        }
+        setTimeout(() => { boton.textContent = '📋 Copiar' }, 1800)
+      })
+      pintar()
+    })()
+  </script>
+</body>
+</html>

@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 3 · Grid a fondo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN para ver los ejemplos (no es el grid):
+       .caja-grid (en assets/curso.css) = cajas lilas de cada columna
+       .fila-demo  = borde punteado alrededor de la fila (.row)
+       .ver-hueco  = rayas para VER el hueco (gutter) entre columnas
+       ========================================================== */
+    .fila-demo {
+      outline: 2px dashed light-dark(oklch(75% 0.08 280), oklch(45% 0.1 280));
+      outline-offset: 4px;
+      border-radius: .5rem;
+    }
+    .fila-demo.alta { min-height: 10rem; background: light-dark(oklch(97% 0.015 280), oklch(22% 0.03 280)); }
+    .ver-hueco {
+      background: repeating-linear-gradient(45deg,
+        light-dark(oklch(80% 0.14 25 / .55), oklch(55% 0.16 25 / .55)) 0 6px,
+        transparent 6px 12px);
+      border-radius: .5rem;
+    }
+    .caja-grid.opaca > div { background: light-dark(oklch(93% 0.05 280), oklch(30% 0.07 280)); }
+    /* La fila anidada no debe pintarse como caja lila; sus columnas, en verde */
+    .caja-grid .anidada { background: none; border: 0; padding: 0; }
+    .anidada > div {
+      background: light-dark(oklch(92% 0.06 160), oklch(32% 0.07 160));
+      border: 1px solid light-dark(oklch(75% 0.1 160), oklch(48% 0.1 160));
+      border-radius: .5rem; padding: .6rem; text-align: center; font-size: .8rem;
+    }
+    .etiqueta-valor { font-family: var(--bs-font-mono, monospace); font-size: .8rem; color: var(--bs-fg-2); margin: 1.25rem 0 .5rem; }
+    .etiqueta-valor:first-child { margin-top: 0; }
+    .diagrama text { font: 600 13px Inter, sans-serif; }
+    .diagrama .peque { font: 500 11px Inter, sans-serif; }
+
+    /* Visor de breakpoints (decoración + JS propio) */
+    .regla { display: flex; height: 2.5rem; margin-top: 1.75rem; position: relative; font: 600 .75rem Inter, sans-serif; }
+    .regla > span:first-child { border-radius: .5rem 0 0 .5rem; }
+    .regla > span:nth-child(6) { border-radius: 0 .5rem .5rem 0; border-inline-end: 0; }
+    .regla > span { display: flex; align-items: center; justify-content: center; color: #fff; border-inline-end: 2px solid var(--bs-bg-body); transition: filter .2s, opacity .2s; opacity: .45; }
+    .regla > span.activo { opacity: 1; filter: saturate(1.3); }
+    .regla > span:nth-child(1) { background: oklch(60% 0.15 260); }
+    .regla > span:nth-child(2) { background: oklch(60% 0.17 300); }
+    .regla > span:nth-child(3) { background: oklch(60% 0.18 330); }
+    .regla > span:nth-child(4) { background: oklch(62% 0.17 25); }
+    .regla > span:nth-child(5) { background: oklch(66% 0.15 70); }
+    .regla > span:nth-child(6) { background: oklch(60% 0.15 160); }
+    .regla-marcas { position: relative; height: 1.25rem; font: .7rem var(--bs-font-mono, monospace); color: var(--bs-fg-3); }
+    .regla-marcas span { position: absolute; transform: translateX(-50%); }
+    .aguja { position: absolute; top: -6px; bottom: -6px; width: 3px; background: var(--bs-fg-1, currentColor); border-radius: 2px; transition: left .15s; }
+    .aguja::after { content: "tú"; position: absolute; top: -1.3rem; left: 50%; transform: translateX(-50%); font: 700 .7rem Inter, sans-serif; color: var(--bs-fg-1, currentColor); }
+    .visor-num { font-family: "Space Grotesk", Inter, sans-serif; font-size: 2.5rem; font-weight: 700; line-height: 1; }
+    .chip-bp {
+      position: fixed; right: 1rem; bottom: 1rem; z-index: 1030;
+      padding: .4rem .8rem; border-radius: 2rem; font: 600 .8rem Inter, sans-serif;
+      background: var(--bs-bg-body); border: 1px solid var(--bs-border-color);
+      box-shadow: 0 4px 16px oklch(0% 0 0 / .15);
+    }
+
+    /* Barras de anchos de .container */
+    .barra-cont { height: 1.4rem; border-radius: .35rem; background: oklch(60% 0.17 300); color: #fff; font: 600 .72rem Inter, sans-serif; display: flex; align-items: center; padding-inline: .5rem; white-space: nowrap; }
+
+    /* Caja redimensionable para probar el .grid (container queries) */
+    .redimensionable {
+      resize: horizontal; overflow: auto; width: 100%; max-width: 100%; min-width: 240px;
+      border: 2px dashed light-dark(oklch(70% 0.12 160), oklch(50% 0.12 160)); border-radius: .75rem; padding: .75rem;
+    }
+
+    /* Mini-pantallas del laboratorio */
+    .mini-pantallas { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .mini { border: 2px solid var(--bs-border-color); border-radius: .6rem; padding: .4rem; flex: 1 1 8.5rem; min-width: 8.5rem; transition: border-color .2s; }
+    .mini.activo { border-color: oklch(60% 0.2 300); box-shadow: 0 0 0 3px oklch(60% 0.2 300 / .25); }
+    .mini b { display: block; font-size: .72rem; margin-bottom: .3rem; }
+    .mini-rejilla { display: grid; gap: 3px; }
+    .mini-rejilla i { display: block; height: .9rem; border-radius: 3px; background: light-dark(oklch(80% 0.1 280), oklch(45% 0.12 280)); }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 3 · Básico → Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Grid a fondo 🔲</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Contenedores, filas, columnas, breakpoints y gutters: el esqueleto de cualquier web responsive, explicado pieza a pieza y con un laboratorio para diseñar tus propias rejillas.</p>
+    </div>
+  </header>
+
+  <!-- Chip flotante: breakpoint actual (lo rellena el JS del final) -->
+  <div class="chip-bp" id="chipBp" aria-hidden="true">📐 …</div>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. Qué es una rejilla</a>
+          <a href="#piezas">2. container › row › col</a>
+          <a href="#contenedores">3. Contenedores</a>
+          <a href="#breakpoints">4. Breakpoints</a>
+          <a href="#columnas">5. Tipos de columna</a>
+          <a href="#responsive">6. Columnas responsive</a>
+          <a href="#layouts">7. Layouts típicos</a>
+          <a href="#row-cols">8. row-cols</a>
+          <a href="#offsets">9. Offsets y márgenes auto</a>
+          <a href="#alineacion">10. Alinear columnas</a>
+          <a href="#orden">11. Orden</a>
+          <a href="#gutters">12. Gutters</a>
+          <a href="#anidar">13. Anidar</a>
+          <a href="#css-grid">14. El grid con CSS Grid</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>👋 En la lección de Flexbox aprendiste a colocar cosas <strong>en una línea</strong>. Ahora toca el <strong>plano de la casa</strong>: cómo repartir la página en columnas que se reorganizan solas según el tamaño de la pantalla. Es, probablemente, la parte de Bootstrap que más vas a usar en tu vida.</p>
+          <p>En los ejemplos, las <strong>cajas lilas</strong> son columnas (clase decorativa <code>.caja-grid</code>), el <strong>punteado</strong> marca la fila y las <strong>rayas rojas</strong> dejan ver el hueco entre columnas. Todo eso es decoración: <strong>el comportamiento lo hacen las clases de Bootstrap</strong> que ves en el código.</p>
+          <p>💡 Abajo a la derecha tienes un chip <strong>📐</strong> que te dice en todo momento en qué breakpoint estás. Estrecha y ensancha la ventana mientras lees: es la mejor forma de entender esta lección.</p>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. Qué es un sistema de rejilla (y por qué 12 columnas)</h2>
+          <p>Imagina una <strong>hoja de papel cuadriculado</strong> dividida en 12 franjas verticales iguales. Cuando diseñas, no dices “este bloque mide 347 píxeles”, sino “este bloque ocupa <strong>4 franjas</strong> de 12”. Eso es un sistema de rejilla (<em>grid system</em>): una regla común que hace que todo quede alineado y que, además, se adapte solo cuando la hoja (la pantalla) cambia de tamaño.</p>
+          <p>¿Qué problema resuelve? Sin rejilla, cada diseñador calcula anchos a mano, en porcentajes raros (33,333 %…), con márgenes que no cuadran, y al pasar a móvil todo se rompe. Con rejilla:</p>
+          <ul>
+            <li><strong>Todo se alinea</strong> con todo, aunque esté en partes distintas de la página.</li>
+            <li>Los anchos se expresan en <strong>fracciones</strong> fáciles (“la mitad”, “un tercio”), no en píxeles.</li>
+            <li>Cambiar el diseño en móvil es tan simple como decir “aquí, en vez de 4 franjas, ocupa 12”.</li>
+          </ul>
+          <h3 class="fs-xl fw-bold mt-6">¿Por qué justo 12?</h3>
+          <p>Porque 12 es un número “muy repartible”: se divide exactamente entre <strong>1, 2, 3, 4, 6 y 12</strong>. Eso te da mitades, tercios, cuartos y sextos sin decimales. Con 10 columnas no podrías hacer tercios; con 8, tampoco. Mira todas las combinaciones que salen redondas:</p>
+
+          <div class="demo" data-sin-codigo>
+            <svg class="diagrama w-100" viewBox="0 0 720 390" role="img" aria-label="Las 12 columnas y cómo se reparten en mitades, tercios, cuartos y sextos">
+              <g fill="currentColor" fill-opacity=".75">
+                <text x="10" y="42">12 franjas</text>
+                <text x="10" y="94">÷ 2 → col-6</text>
+                <text x="10" y="146">÷ 3 → col-4</text>
+                <text x="10" y="198">÷ 4 → col-3</text>
+                <text x="10" y="250">÷ 6 → col-2</text>
+                <text x="10" y="302">8 + 4</text>
+                <text x="10" y="354">3 + 6 + 3</text>
+              </g>
+              <g fill="oklch(70% 0.12 280)" fill-opacity=".55">
+                <rect x="124" y="20" width="42" height="34" rx="5"/><rect x="172" y="20" width="42" height="34" rx="5"/><rect x="220" y="20" width="42" height="34" rx="5"/><rect x="268" y="20" width="42" height="34" rx="5"/><rect x="316" y="20" width="42" height="34" rx="5"/><rect x="364" y="20" width="42" height="34" rx="5"/><rect x="412" y="20" width="42" height="34" rx="5"/><rect x="460" y="20" width="42" height="34" rx="5"/><rect x="508" y="20" width="42" height="34" rx="5"/><rect x="556" y="20" width="42" height="34" rx="5"/><rect x="604" y="20" width="42" height="34" rx="5"/><rect x="652" y="20" width="42" height="34" rx="5"/>
+              </g>
+              <g fill="#fff" text-anchor="middle" class="peque">
+                <text x="145" y="42">1</text><text x="193" y="42">2</text><text x="241" y="42">3</text><text x="289" y="42">4</text><text x="337" y="42">5</text><text x="385" y="42">6</text><text x="433" y="42">7</text><text x="481" y="42">8</text><text x="529" y="42">9</text><text x="577" y="42">10</text><text x="625" y="42">11</text><text x="673" y="42">12</text>
+              </g>
+              <g fill="oklch(60% 0.2 260)">
+                <rect x="124" y="72" width="282" height="34" rx="6"/><rect x="412" y="72" width="282" height="34" rx="6"/>
+              </g>
+              <g fill="oklch(62% 0.2 330)">
+                <rect x="124" y="124" width="186" height="34" rx="6"/><rect x="316" y="124" width="186" height="34" rx="6"/><rect x="508" y="124" width="186" height="34" rx="6"/>
+              </g>
+              <g fill="oklch(64% 0.17 160)">
+                <rect x="124" y="176" width="138" height="34" rx="6"/><rect x="268" y="176" width="138" height="34" rx="6"/><rect x="412" y="176" width="138" height="34" rx="6"/><rect x="556" y="176" width="138" height="34" rx="6"/>
+              </g>
+              <g fill="oklch(70% 0.16 70)">
+                <rect x="124" y="228" width="90" height="34" rx="6"/><rect x="220" y="228" width="90" height="34" rx="6"/><rect x="316" y="228" width="90" height="34" rx="6"/><rect x="412" y="228" width="90" height="34" rx="6"/><rect x="508" y="228" width="90" height="34" rx="6"/><rect x="604" y="228" width="90" height="34" rx="6"/>
+              </g>
+              <g fill="oklch(60% 0.2 25)">
+                <rect x="124" y="280" width="378" height="34" rx="6"/><rect x="508" y="280" width="186" height="34" rx="6"/>
+                <rect x="124" y="332" width="138" height="34" rx="6"/><rect x="268" y="332" width="282" height="34" rx="6"/><rect x="556" y="332" width="138" height="34" rx="6"/>
+              </g>
+              <g fill="#fff" text-anchor="middle">
+                <text x="265" y="94">6</text><text x="553" y="94">6</text>
+                <text x="217" y="146">4</text><text x="409" y="146">4</text><text x="601" y="146">4</text>
+                <text x="193" y="198">3</text><text x="337" y="198">3</text><text x="481" y="198">3</text><text x="625" y="198">3</text>
+                <text x="169" y="250">2</text><text x="265" y="250">2</text><text x="361" y="250">2</text><text x="457" y="250">2</text><text x="553" y="250">2</text><text x="649" y="250">2</text>
+                <text x="313" y="302">8 (contenido)</text><text x="601" y="302">4 (lateral)</text>
+                <text x="193" y="354">3</text><text x="409" y="354">6</text><text x="625" y="354">3</text>
+              </g>
+            </svg>
+          </div>
+          <div class="nota mt-5">
+            <p>🧠 <strong>La regla de oro:</strong> dentro de una fila, los números de columna deberían <strong>sumar 12</strong>. Si suman menos, sobra hueco a la derecha; si suman más, lo que no cabe <strong>baja a la línea siguiente</strong> (lo verás en el punto 5).</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="piezas">
+          <h2 class="fs-3xl fw-bold">2. Las tres piezas: <code>container</code> › <code>row</code> › <code>col</code></h2>
+          <p>El grid de Bootstrap es como una <strong>estantería</strong>:</p>
+          <ul>
+            <li>El <strong><code>.container</code></strong> es el mueble: limita el ancho total y lo centra en la pantalla, con un pequeño margen interior a los lados.</li>
+            <li>Cada <strong><code>.row</code></strong> es una balda: agrupa columnas en horizontal y controla la separación entre ellas.</li>
+            <li>Cada <strong><code>.col-*</code></strong> es una caja dentro de la balda: dice cuántas de las 12 franjas ocupa. <strong>Tu contenido va siempre dentro de las columnas.</strong></li>
+          </ul>
+          <div class="demo" data-sin-codigo>
+            <svg class="diagrama w-100" viewBox="0 0 720 250" role="img" aria-label="Un container contiene filas y cada fila contiene columnas">
+              <rect x="10" y="10" width="700" height="230" rx="14" fill="oklch(60% 0.15 260 / .08)" stroke="oklch(60% 0.15 260)" stroke-width="2"/>
+              <text x="26" y="34" fill="oklch(55% 0.17 260)">.container — el mueble (ancho máximo + centrado)</text>
+              <rect x="34" y="50" width="652" height="80" rx="10" fill="none" stroke="oklch(62% 0.2 330)" stroke-width="2" stroke-dasharray="7 5"/>
+              <text x="46" y="68" fill="oklch(58% 0.2 330)" class="peque">.row — la balda</text>
+              <rect x="46" y="76" width="200" height="44" rx="7" fill="oklch(64% 0.17 160)"/>
+              <rect x="260" y="76" width="200" height="44" rx="7" fill="oklch(64% 0.17 160)"/>
+              <rect x="474" y="76" width="200" height="44" rx="7" fill="oklch(64% 0.17 160)"/>
+              <g fill="#fff" text-anchor="middle"><text x="146" y="103">.col-4</text><text x="360" y="103">.col-4</text><text x="574" y="103">.col-4</text></g>
+              <rect x="34" y="146" width="652" height="80" rx="10" fill="none" stroke="oklch(62% 0.2 330)" stroke-width="2" stroke-dasharray="7 5"/>
+              <text x="46" y="164" fill="oklch(58% 0.2 330)" class="peque">.row — otra balda</text>
+              <rect x="46" y="172" width="414" height="44" rx="7" fill="oklch(70% 0.16 70)"/>
+              <rect x="474" y="172" width="200" height="44" rx="7" fill="oklch(70% 0.16 70)"/>
+              <g fill="#fff" text-anchor="middle"><text x="253" y="199">.col-8</text><text x="574" y="199">.col-4</text></g>
+            </svg>
+          </div>
+          <p class="mt-5">En código, siempre con esta jerarquía:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row caja-grid">
+              <div class="col-4">col-4</div>
+              <div class="col-4">col-4</div>
+              <div class="col-4">col-4</div>
+            </div>
+          </div>
+          <p class="mt-5">(Aquí no ves el <code>.container</code> porque esta página ya está dentro de uno: lo tienes en el <code>&lt;main class="container"&gt;</code>.) La estructura completa de una página sería:</p>
+<pre class="bloque"><code>&lt;div class="container"&gt;          &lt;!-- 1. el mueble --&gt;
+  &lt;div class="row"&gt;               &lt;!-- 2. la balda --&gt;
+    &lt;div class="col-8"&gt;…&lt;/div&gt;    &lt;!-- 3. las cajas: el contenido va aquí --&gt;
+    &lt;div class="col-4"&gt;…&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          <h3 class="fs-xl fw-bold mt-8">¿Cómo funciona por dentro? (curiosidad útil)</h3>
+          <p>En Bootstrap 6, <code>.row</code> es un contenedor <strong>flexbox</strong> con <code>flex-wrap: wrap</code> y <code>gap</code> para la separación. Cada hijo directo de la fila nace con <code>width: 100%</code>, y las clases <code>col-*</code> le cambian el ancho a una fracción calculada para que <strong>columnas + huecos sumen exactamente el 100 %</strong>. Por eso todo lo que aprendiste de flexbox (alinear, ordenar, márgenes auto) funciona con las columnas.</p>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Error típico:</strong> meter contenido directamente en la <code>.row</code> sin columna, o poner una <code>.col</code> fuera de una <code>.row</code>. La fila y la columna son pareja: las columnas deben ser <strong>hijas directas</strong> de la fila, y el texto, las tarjetas, imágenes… van <strong>dentro</strong> de las columnas.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="contenedores">
+          <h2 class="fs-3xl fw-bold">3. Contenedores: el ancho máximo de tu página</h2>
+          <p>¿Por qué no dejar que el contenido ocupe todo el ancho siempre? Porque en un monitor de 27" una línea de texto de 2 metros es ilegible y los diseños quedan “estirados”. El contenedor <strong>pone un tope</strong> y centra el contenido. Bootstrap 6 tiene tres sabores:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Clase</th><th>Comportamiento</th><th>Cuándo usarla</th></tr></thead>
+              <tbody>
+                <tr><td><code>container</code></td><td>100 % en móvil y, a partir de <code>sm</code>, un ancho máximo que va subiendo en cada breakpoint (tabla de abajo).</td><td>Lo normal: el 90 % de las páginas.</td></tr>
+                <tr><td><code>container-fluid</code></td><td>Siempre 100 % del ancho, en cualquier pantalla.</td><td>Paneles de administración, mapas, cabeceras a sangre, cuando quieres aprovechar todo el monitor.</td></tr>
+                <tr><td><code>md:container</code>, <code>lg:container</code>…</td><td>Se comporta como <code>container-fluid</code> (100 %) <strong>hasta</strong> ese breakpoint, y desde ahí como <code>container</code>.</td><td>Cuando en móvil y tablet quieres aprovechar todo el ancho, pero en escritorio no.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 class="fs-xl fw-bold mt-6">Anchos máximos reales (sacados de <code>bootstrap.css</code>)</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Ventana a partir de…</th><th><code>container</code></th><th><code>sm:container</code></th><th><code>md:container</code></th><th><code>lg:container</code></th><th><code>xl:container</code></th><th><code>2xl:container</code></th><th><code>container-fluid</code></th></tr></thead>
+              <tbody>
+                <tr><td>0 px (xs)</td><td>100 %</td><td>100 %</td><td>100 %</td><td>100 %</td><td>100 %</td><td>100 %</td><td>100 %</td></tr>
+                <tr><td>576 px (sm)</td><td><strong>540 px</strong></td><td><strong>540 px</strong></td><td>100 %</td><td>100 %</td><td>100 %</td><td>100 %</td><td>100 %</td></tr>
+                <tr><td>768 px (md)</td><td><strong>720 px</strong></td><td>720 px</td><td><strong>720 px</strong></td><td>100 %</td><td>100 %</td><td>100 %</td><td>100 %</td></tr>
+                <tr><td>1024 px (lg)</td><td><strong>960 px</strong></td><td>960 px</td><td>960 px</td><td><strong>960 px</strong></td><td>100 %</td><td>100 %</td><td>100 %</td></tr>
+                <tr><td>1280 px (xl)</td><td><strong>1200 px</strong></td><td>1200 px</td><td>1200 px</td><td>1200 px</td><td><strong>1200 px</strong></td><td>100 %</td><td>100 %</td></tr>
+                <tr><td>1536 px (2xl)</td><td><strong>1440 px</strong></td><td>1440 px</td><td>1440 px</td><td>1440 px</td><td>1440 px</td><td><strong>1440 px</strong></td><td>100 %</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Visualmente, el ancho máximo del <code>.container</code> en cada tramo (en proporción a una pantalla de 1536 px):</p>
+          <div class="demo" data-sin-codigo>
+            <div class="vstack gap-2">
+              <div class="barra-cont" style="width: 37.5%">sm · 540 px</div>
+              <div class="barra-cont" style="width: 46.9%">md · 720 px</div>
+              <div class="barra-cont" style="width: 62.5%">lg · 960 px</div>
+              <div class="barra-cont" style="width: 78.1%">xl · 1200 px</div>
+              <div class="barra-cont" style="width: 93.75%">2xl · 1440 px</div>
+            </div>
+            <p class="fs-sm fg-2 mt-4 mb-0">Ahora mismo, en tu ventana, un <code>.container</code> mide <strong id="anchoContainer">…</strong>.</p>
+          </div>
+          <p class="mt-5">Todos los contenedores llevan además un <strong>relleno lateral de 0,75 rem</strong> (la mitad del hueco por defecto entre columnas, <code>--bs-gutter-x: 1.5rem</code>) para que el texto nunca toque el borde de la pantalla en el móvil.</p>
+<pre class="bloque"><code>&lt;!-- Página normal --&gt;
+&lt;main class="container"&gt;…&lt;/main&gt;
+
+&lt;!-- Panel que usa toda la pantalla --&gt;
+&lt;div class="container-fluid"&gt;…&lt;/div&gt;
+
+&lt;!-- 100 % en móvil y tablet, con tope desde escritorio (1024 px) --&gt;
+&lt;div class="lg:container"&gt;…&lt;/div&gt;</code></pre>
+          <div class="nota theme-danger mt-5">
+            <p>🚫 <strong>Ojo si vienes de Bootstrap 5:</strong> <code>container-sm</code>, <code>container-md</code>… <strong>ya no existen</strong>. En v6 se escriben con prefijo: <code>sm:container</code>, <code>md:container</code>, <code>lg:container</code>, <code>xl:container</code>, <code>2xl:container</code>. Y el antiguo <code>xxl</code> ahora se llama <code>2xl</code>.</p>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <strong>Truco:</strong> no anides contenedores (un <code>.container</code> dentro de otro): se suman los rellenos y queda raro. Lo habitual es un contenedor por “franja” de la página (cabecera, contenido, pie). Si quieres un fondo a todo lo ancho con el contenido limitado, pon el fondo en una <code>&lt;section&gt;</code> y el <code>.container</code> dentro.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="breakpoints">
+          <h2 class="fs-3xl fw-bold">4. Breakpoints: los “escalones” de tamaño de pantalla</h2>
+          <p>Un <strong>breakpoint</strong> (punto de ruptura) es un ancho de ventana a partir del cual el diseño puede cambiar. Bootstrap 6 define seis tramos. Estos son los valores reales de <code>bootstrap.css</code> (variables <code>--bs-breakpoint-*</code>):</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Nombre</th><th>Prefijo</th><th>Se activa a partir de</th><th>Piensa en…</th></tr></thead>
+              <tbody>
+                <tr><td>xs (extra small)</td><td><em>ninguno</em></td><td>0 px</td><td>Móviles (lo que escribes sin prefijo)</td></tr>
+                <tr><td>sm (small)</td><td><code>sm:</code></td><td>576 px</td><td>Móviles grandes en horizontal</td></tr>
+                <tr><td>md (medium)</td><td><code>md:</code></td><td>768 px</td><td>Tablets en vertical</td></tr>
+                <tr><td>lg (large)</td><td><code>lg:</code></td><td>1024 px</td><td>Tablets en horizontal, portátiles pequeños</td></tr>
+                <tr><td>xl (extra large)</td><td><code>xl:</code></td><td>1280 px</td><td>Portátiles y monitores</td></tr>
+                <tr><td>2xl</td><td><code>2xl:</code></td><td>1536 px</td><td>Monitores grandes</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-6">Tu ventana, ahora mismo 👇</h3>
+          <div class="demo" data-sin-codigo>
+            <div class="d-flex flex-wrap align-items-end gap-6 mb-6">
+              <div><div class="fs-xs fg-3">Ancho de la ventana</div><div class="visor-num"><span id="visorAncho">…</span> px</div></div>
+              <div><div class="fs-xs fg-3">Breakpoint activo</div><div class="visor-num" id="visorBp">…</div></div>
+              <div class="flex-grow-1"><div class="fs-xs fg-3">Prefijos que se están aplicando</div><div class="fw-semibold" id="visorPrefijos">…</div></div>
+            </div>
+            <div class="regla" id="regla">
+              <span style="width: 32%">xs</span>
+              <span style="width: 10.67%">sm</span>
+              <span style="width: 14.22%">md</span>
+              <span style="width: 14.22%">lg</span>
+              <span style="width: 14.22%">xl</span>
+              <span style="width: 14.67%">2xl</span>
+              <div class="aguja" id="aguja" style="left: 0"></div>
+            </div>
+            <div class="regla-marcas">
+              <span style="left: 0; transform: none">0</span>
+              <span style="left: 32%">576</span>
+              <span style="left: 42.67%">768</span>
+              <span style="left: 56.89%">1024</span>
+              <span style="left: 71.11%">1280</span>
+              <span style="left: 85.33%">1536</span>
+            </div>
+            <p class="fs-sm fg-2 mt-4 mb-0">Cambia el tamaño de la ventana (o gira el móvil) y mira cómo se mueve la aguja.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">“Mobile‑first”: los prefijos significan <em>a partir de</em></h3>
+          <p>Esta es <strong>la idea que más cuesta</strong> al principio, así que despacio: en Bootstrap, una clase con prefijo se aplica <strong>desde ese ancho hacia arriba</strong>, nunca hacia abajo.</p>
+          <ul>
+            <li><code>col-6</code> (sin prefijo) → desde 0 px: <strong>siempre</strong>.</li>
+            <li><code>md:col-6</code> → desde 768 px <strong>en adelante</strong> (tablet, portátil, monitor…). Por debajo de 768 px, como si no existiera.</li>
+            <li><code>lg:col-3</code> → desde 1024 px en adelante.</li>
+          </ul>
+          <p>Se llama <strong>mobile‑first</strong> porque primero escribes cómo se ve en el móvil (sin prefijo) y luego vas añadiendo <strong>excepciones para pantallas más grandes</strong>. Si combinas varias, gana la del breakpoint más grande que se cumpla: <code>md:col-6 lg:col-3</code> significa “100 % en móvil, mitad desde tablet, un cuarto desde portátil”.</p>
+          <p>Prueba este <strong>detector hecho solo con clases de Bootstrap</strong>: cada etiqueta se muestra únicamente en su tramo, combinando <code>d-none</code> con <code>d-inline</code> “a partir de” y <code>d-none</code> en el siguiente escalón:</p>
+          <div class="demo resultado" data-abierto>
+            <p class="fs-lg mb-0">Estás en:
+              <strong class="d-inline sm:d-none">xs 📱</strong>
+              <strong class="d-none sm:d-inline md:d-none">sm 📱↔️</strong>
+              <strong class="d-none md:d-inline lg:d-none">md 📟</strong>
+              <strong class="d-none lg:d-inline xl:d-none">lg 💻</strong>
+              <strong class="d-none xl:d-inline 2xl:d-none">xl 🖥️</strong>
+              <strong class="d-none 2xl:d-inline">2xl 🖥️🖥️</strong>
+            </p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Error típico:</strong> pensar que <code>md:</code> significa “solo en tablets”. ¡No! Significa “de tablet <strong>para arriba</strong>”. Si quieres algo <em>solo</em> en un tramo, tienes que “apagarlo” en el siguiente, como en el detector de arriba (<code>md:d-inline lg:d-none</code>).</p>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🚫 <strong>Viniendo de Bootstrap 5:</strong> <code>col-md-6</code>, <code>d-lg-none</code>, <code>offset-sm-2</code>… no existen en v6. El breakpoint va <strong>delante y con dos puntos</strong>: <code>md:col-6</code>, <code>lg:d-none</code>, <code>sm:offset-2</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="columnas">
+          <h2 class="fs-3xl fw-bold">5. Tipos de columna: automáticas, fijas, <code>col-auto</code> y mezclas</h2>
+
+          <h3 class="fs-xl fw-bold">a) Sin clase de columna: 100 %</h3>
+          <p>Cualquier hijo directo de una <code>.row</code> mide <strong>el 100 %</strong> por defecto. Por eso en móvil las cosas se apilan solas sin que escribas nada.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row gy-3 caja-grid">
+              <div>Hijo sin clase → 100 %</div>
+              <div>Otro hijo sin clase → 100 %</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">b) <code>.col</code>: columnas automáticas a partes iguales</h3>
+          <p>Con <code>.col</code> (sin número) no tienes que hacer cuentas: <strong>se reparten el ancho a partes iguales</strong>, sean 2, 3 o 5. Es ideal cuando el número de elementos puede cambiar.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row caja-grid mb-4">
+              <div class="col">col</div>
+              <div class="col">col</div>
+            </div>
+            <div class="row caja-grid mb-4">
+              <div class="col">col</div>
+              <div class="col">col</div>
+              <div class="col">col</div>
+            </div>
+            <div class="row caja-grid">
+              <div class="col">col</div>
+              <div class="col">col</div>
+              <div class="col">col</div>
+              <div class="col">col</div>
+              <div class="col">col</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">c) <code>.col-1</code> … <code>.col-12</code>: ancho fijo en franjas</h3>
+          <p>El número dice cuántas de las 12 franjas ocupa. Cuando quieres proporciones concretas (contenido 8 + lateral 4), usa números.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row caja-grid mb-4">
+              <div class="col-8">col-8</div>
+              <div class="col-4">col-4</div>
+            </div>
+            <div class="row caja-grid mb-4">
+              <div class="col-3">col-3</div>
+              <div class="col-6">col-6</div>
+              <div class="col-3">col-3</div>
+            </div>
+            <div class="row caja-grid">
+              <div class="col-2">col-2</div>
+              <div class="col-10">col-10</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">d) <code>.col-auto</code>: tan ancha como su contenido</h3>
+          <p><code>col-auto</code> no mira las 12 franjas: mide <strong>lo que mida su contenido</strong>. Combinada con <code>.col</code>, esta se queda con todo lo que sobra. Es el patrón de “botón a la izquierda + buscador que crece”.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row caja-grid mb-4">
+              <div class="col-auto">col-auto (corto)</div>
+              <div class="col">col (se queda el resto)</div>
+              <div class="col-auto">col-auto</div>
+            </div>
+            <div class="row gx-3 align-items-center">
+              <div class="col-auto"><button class="btn-outline theme-secondary">☰ Filtros</button></div>
+              <div class="col"><input class="form-control" placeholder="Buscar…" aria-label="Buscar"></div>
+              <div class="col-auto"><button class="btn-solid theme-primary">Buscar</button></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">e) Mezclas: fijas + automáticas</h3>
+          <p>Puedes fijar algunas y dejar que las <code>.col</code> se repartan lo que quede. Aquí la del medio ocupa 6 franjas y las otras dos se reparten las 6 restantes (3 y 3):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row caja-grid">
+              <div class="col">col</div>
+              <div class="col-6">col-6</div>
+              <div class="col">col</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">f) ¿Y si me paso de 12?</h3>
+          <p>Como la fila tiene <code>flex-wrap: wrap</code>, la columna que no cabe <strong>baja entera a la línea siguiente</strong>. No es un error: es precisamente lo que hace funcionar el responsive.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row gy-3 caja-grid">
+              <div class="col-9">col-9</div>
+              <div class="col-4">col-4 → 9 + 4 = 13: no cabe, baja</div>
+              <div class="col-6">col-6 → sigue en la 2.ª línea</div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Las columnas de una misma fila tienen <strong>la misma altura</strong> por defecto (es el <code>align-items: stretch</code> de flexbox). Por eso, si pones una tarjeta con <code>h-100</code> dentro de cada columna, todas las tarjetas quedan igual de altas.</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="responsive">
+          <h2 class="fs-3xl fw-bold">6. Columnas responsive con prefijos</h2>
+          <p>Aquí está la magia: combina varias clases en el mismo elemento, una por breakpoint. <strong>Estrecha y ensancha la ventana</strong> mirando el chip 📐:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4 caja-grid">
+              <div class="sm:col-6 lg:col-3">sm:col-6 lg:col-3</div>
+              <div class="sm:col-6 lg:col-3">sm:col-6 lg:col-3</div>
+              <div class="sm:col-6 lg:col-3">sm:col-6 lg:col-3</div>
+              <div class="sm:col-6 lg:col-3">sm:col-6 lg:col-3</div>
+            </div>
+          </div>
+          <p class="mt-5">Léelo así, de izquierda a derecha y de pequeño a grande:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Ventana</th><th>¿Qué clase manda?</th><th>Resultado</th></tr></thead>
+              <tbody>
+                <tr><td>&lt; 576 px</td><td>ninguna (por defecto 100 %)</td><td>1 por fila</td></tr>
+                <tr><td>576 – 1023 px</td><td><code>sm:col-6</code></td><td>2 por fila</td></tr>
+                <tr><td>≥ 1024 px</td><td><code>lg:col-3</code> (gana a <code>sm:</code> por ser mayor)</td><td>4 por fila</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 No hace falta escribir <code>col-12</code> para el móvil: los hijos de una fila ya miden el 100 %. <code>col-12 md:col-6</code> y <code>md:col-6</code> hacen lo mismo. Algunos lo escriben igualmente para dejar claro el comportamiento en móvil; es cuestión de gustos.</p>
+          </div>
+          <p class="mt-5">Las columnas automáticas también aceptan prefijo: <code>md:col</code> = “a partes iguales desde tablet”. Y puedes mezclar tipos por breakpoint:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4 caja-grid">
+              <div class="md:col">md:col</div>
+              <div class="md:col">md:col</div>
+              <div class="md:col-auto">md:col-auto</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="layouts">
+          <h2 class="fs-3xl fw-bold">7. Layouts típicos que cambian con la pantalla</h2>
+
+          <h3 class="fs-xl fw-bold">a) 1 → 2 → 4 columnas (tarjetas, productos, equipo)</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4 caja-grid">
+              <div class="md:col-6 xl:col-3">Producto 1</div>
+              <div class="md:col-6 xl:col-3">Producto 2</div>
+              <div class="md:col-6 xl:col-3">Producto 3</div>
+              <div class="md:col-6 xl:col-3">Producto 4</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">b) Contenido + barra lateral</h3>
+          <p>En móvil, uno debajo del otro; desde portátil, 8 + 4. El orden del HTML (contenido primero) es el que verá el móvil.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4 caja-grid">
+              <div class="lg:col-8" style="min-height: 7rem">📰 Contenido principal · lg:col-8</div>
+              <div class="lg:col-4">📌 Barra lateral · lg:col-4</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">c) Tres zonas: 1 → 2 → 3</h3>
+          <p>En tablet, la tercera zona ocupa todo el ancho debajo de las dos primeras; en escritorio, las tres en fila:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4 caja-grid">
+              <div class="md:col-6 lg:col-3">Menú · md:col-6 lg:col-3</div>
+              <div class="md:col-6 lg:col-6">Contenido · md:col-6 lg:col-6</div>
+              <div class="lg:col-3">Anuncios · lg:col-3</div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>🧭 <strong>Método para diseñar cualquier layout responsive:</strong> 1) dibuja cómo se ve en el móvil (casi siempre, todo apilado); 2) decide en qué ancho “cabe” poner cosas al lado (normalmente <code>md</code> o <code>lg</code>); 3) escribe solo esas excepciones. Si te pierdes, usa el 🧪 laboratorio de más abajo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="row-cols">
+          <h2 class="fs-3xl fw-bold">8. <code>row-cols-*</code>: decide el número de columnas desde la fila</h2>
+          <p>Cuando todos los hijos miden lo mismo (una lista de tarjetas, una galería), es un rollo poner <code>md:col-6 xl:col-3</code> en cada uno. Con <code>row-cols-N</code> lo dices <strong>una sola vez en la fila</strong>: “quiero N por línea”. Existen <code>row-cols-1</code> … <code>row-cols-6</code> y <code>row-cols-auto</code>, todas con prefijo responsive.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-1 sm:row-cols-2 lg:row-cols-3 g-4 caja-grid">
+              <div>Tarjeta 1</div>
+              <div>Tarjeta 2</div>
+              <div>Tarjeta 3</div>
+              <div>Tarjeta 4</div>
+              <div>Tarjeta 5</div>
+              <div>Tarjeta 6</div>
+            </div>
+          </div>
+          <p class="mt-5">Fíjate: los hijos <strong>no llevan ninguna clase</strong>. Si añades una séptima tarjeta, se coloca sola. Fíjate también en que con <code>row-cols-N</code> piensas en “<strong>cuántas caben</strong>”, no en “cuántas franjas de 12”: <code>row-cols-5</code> funciona aunque 12 no se divida entre 5.</p>
+          <h3 class="fs-xl fw-bold mt-8"><code>row-cols-auto</code>: cada uno lo que mida</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-auto g-2 caja-grid">
+              <div>HTML</div>
+              <div>CSS</div>
+              <div>JavaScript</div>
+              <div>Bootstrap 6</div>
+              <div>Accesibilidad</div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Si un hijo lleva además su propia clase <code>col-*</code>, normalmente esa clase manda para ese hijo (está escrita después en el CSS de Bootstrap y tiene la misma especificidad). Pero al mezclar prefijos distintos (<code>md:row-cols-3</code> en la fila y <code>col-6</code> en un hijo) puede ganar uno u otro según el tamaño de pantalla. Consejo: en una misma fila, elige <strong>un</strong> sistema (<code>row-cols-*</code> <em>o</em> <code>col-*</code>) y no los mezcles salvo que sepas exactamente lo que haces.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="offsets">
+          <h2 class="fs-3xl fw-bold">9. Offsets y márgenes <code>auto</code>: dejar huecos a propósito</h2>
+          <p><code>offset-N</code> añade a la izquierda de la columna un margen de <strong>N franjas</strong> (más los huecos correspondientes). Sirve para centrar o desplazar sin columnas vacías de relleno. Existen <code>offset-1</code> … <code>offset-11</code> y sus versiones responsive (<code>md:offset-2</code>…). Para <strong>quitar</strong> un offset en pantallas grandes existe <code>md:offset-0</code>, <code>lg:offset-0</code>…</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row gy-3 caja-grid">
+              <div class="col-4 offset-4">col-4 offset-4 (centrada)</div>
+              <div class="col-3 offset-3">col-3 offset-3</div>
+              <div class="col-3 offset-3">col-3 offset-3</div>
+              <div class="md:col-6 md:offset-3 lg:col-4 lg:offset-4">md:col-6 md:offset-3 lg:col-4 lg:offset-4</div>
+            </div>
+          </div>
+          <p class="mt-5"><strong>Truco para centrar:</strong> el offset es <code>(12 − ancho) ÷ 2</code>. Para <code>col-6</code> → <code>offset-3</code>; para <code>col-8</code> → <code>offset-2</code>; para <code>col-4</code> → <code>offset-4</code>. Con anchos impares (<code>col-5</code>) no sale exacto: usa márgenes auto.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Márgenes <code>auto</code> en columnas</h3>
+          <p>Como la fila es un flex, el truco de los márgenes auto de la lección de Flexbox funciona igual: <code>ms-auto</code> empuja la columna a la derecha, <code>me-auto</code> empuja a las demás, y <code>mx-auto</code> centra una columna sola (con cualquier ancho, incluso impar).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row gy-3 caja-grid">
+              <div class="col-3">col-3</div>
+              <div class="col-3 ms-auto">col-3 ms-auto →</div>
+            </div>
+            <div class="row gy-3 caja-grid mt-4">
+              <div class="col-5 mx-auto">col-5 mx-auto (centrada, impar)</div>
+            </div>
+            <div class="row gy-3 caja-grid mt-4">
+              <div class="col-auto me-auto">Logo (me-auto)</div>
+              <div class="col-auto">Enlace</div>
+              <div class="col-auto">Enlace</div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>🤔 <strong>¿Offset o margen auto?</strong> El offset desplaza un número exacto de franjas (útil para alinear con otras filas). El margen auto “se come lo que sobre” (útil para empujar al extremo o centrar sin cuentas).</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="alineacion">
+          <h2 class="fs-3xl fw-bold">10. Alinear columnas (vertical y horizontal)</h2>
+          <p>Otra vez flexbox al rescate. Recuerda: en una <code>.row</code> el eje principal es horizontal.</p>
+          <h3 class="fs-xl fw-bold">Vertical: <code>align-items-*</code> en la fila</h3>
+          <p>Solo se nota si la fila es más alta que las columnas (aquí le damos altura con decoración). Por defecto se estiran (<code>stretch</code>).</p>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">align-items-start</p>
+            <div class="row align-items-start fila-demo alta caja-grid">
+              <div class="col">Uno</div><div class="col">Dos</div><div class="col">Tres</div>
+            </div>
+            <p class="etiqueta-valor">align-items-center</p>
+            <div class="row align-items-center fila-demo alta caja-grid">
+              <div class="col">Uno</div><div class="col">Dos</div><div class="col">Tres</div>
+            </div>
+            <p class="etiqueta-valor">align-items-end</p>
+            <div class="row align-items-end fila-demo alta caja-grid">
+              <div class="col">Uno</div><div class="col">Dos</div><div class="col">Tres</div>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Una sola columna: <code>align-self-*</code></h3>
+          <div class="demo resultado" data-abierto>
+            <div class="row fila-demo alta caja-grid">
+              <div class="col align-self-start">align-self-start</div>
+              <div class="col align-self-center">align-self-center</div>
+              <div class="col align-self-end">align-self-end</div>
+              <div class="col">(stretch, por defecto)</div>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Horizontal: <code>justify-content-*</code> en la fila</h3>
+          <p>Cuando las columnas no suman 12, decides dónde va el espacio sobrante:</p>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">justify-content-start (por defecto)</p>
+            <div class="row justify-content-start caja-grid"><div class="col-4">col-4</div><div class="col-4">col-4</div></div>
+            <p class="etiqueta-valor">justify-content-center</p>
+            <div class="row justify-content-center caja-grid"><div class="col-4">col-4</div><div class="col-4">col-4</div></div>
+            <p class="etiqueta-valor">justify-content-end</p>
+            <div class="row justify-content-end caja-grid"><div class="col-4">col-4</div><div class="col-4">col-4</div></div>
+            <p class="etiqueta-valor">justify-content-between</p>
+            <div class="row justify-content-between caja-grid"><div class="col-4">col-4</div><div class="col-4">col-4</div></div>
+            <p class="etiqueta-valor">justify-content-around</p>
+            <div class="row justify-content-around caja-grid"><div class="col-4">col-4</div><div class="col-4">col-4</div></div>
+            <p class="etiqueta-valor">justify-content-evenly</p>
+            <div class="row justify-content-evenly caja-grid"><div class="col-4">col-4</div><div class="col-4">col-4</div></div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <code>justify-content-*</code> no hace nada si las columnas son <code>.col</code> (automáticas): se comen todo el espacio y no sobra nada que repartir. Úsalo con columnas de número o <code>col-auto</code>. Todas estas clases aceptan prefijo: <code>md:justify-content-center</code>, <code>lg:align-items-center</code>…</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="orden">
+          <h2 class="fs-3xl fw-bold">11. Cambiar el orden de las columnas</h2>
+          <p>Con <code>order-first</code>, <code>order-0</code> … <code>order-5</code> y <code>order-last</code> cambias el orden <strong>visual</strong> sin tocar el HTML. Su gran utilidad es el responsive: en móvil quieres un orden y en escritorio otro.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4 caja-grid">
+              <div class="md:col-8">📰 Artículo (1.º en el HTML)</div>
+              <div class="md:col-4 order-first md:order-last">🔎 Buscador · order-first md:order-last</div>
+            </div>
+          </div>
+          <p class="mt-5">En móvil, el buscador sale <strong>arriba</strong> (<code>order-first</code>); desde tablet vuelve a la <strong>derecha</strong> (<code>md:order-last</code>).</p>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Accesibilidad:</strong> la tecla Tab y los lectores de pantalla siguen el orden del <strong>HTML</strong>. Escribe el HTML en el orden más lógico para leerlo y usa <code>order</code> solo para ajustes visuales pequeños.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="gutters">
+          <h2 class="fs-3xl fw-bold">12. Gutters: el hueco entre columnas</h2>
+          <p>El <strong>gutter</strong> (literalmente “canalón”) es el espacio que separa las columnas. Sin él, los contenidos se tocarían. En Bootstrap 6 la fila lo implementa con <code>gap</code> de CSS usando dos variables: <code>--bs-gutter-x</code> (horizontal) y <code>--bs-gutter-y</code> (vertical).</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="diagrama w-100" viewBox="0 0 720 290" role="img" aria-label="Dibujo de gutters: gx entre columnas, gy entre filas y relleno del container">
+              <defs>
+                <marker id="fl" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="oklch(58% 0.2 25)"/></marker>
+                <marker id="fl2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="oklch(55% 0.17 260)"/></marker>
+              </defs>
+              <rect x="20" y="20" width="680" height="230" rx="12" fill="oklch(60% 0.15 260 / .08)" stroke="oklch(60% 0.15 260)" stroke-width="2"/>
+              <text x="30" y="40" fill="oklch(55% 0.17 260)" class="peque">.container</text>
+              <g fill="oklch(70% 0.12 280)">
+                <rect x="60" y="60" width="180" height="70" rx="8"/><rect x="270" y="60" width="180" height="70" rx="8"/><rect x="480" y="60" width="180" height="70" rx="8"/>
+                <rect x="60" y="160" width="180" height="70" rx="8"/><rect x="270" y="160" width="180" height="70" rx="8"/><rect x="480" y="160" width="180" height="70" rx="8"/>
+              </g>
+              <g fill="#fff" text-anchor="middle"><text x="150" y="100">col</text><text x="360" y="100">col</text><text x="570" y="100">col</text><text x="150" y="200">col</text><text x="360" y="200">col</text><text x="570" y="200">col</text></g>
+              <line x1="243" y1="95" x2="267" y2="95" stroke="oklch(58% 0.2 25)" stroke-width="2.5" marker-start="url(#fl)" marker-end="url(#fl)"/>
+              <line x1="453" y1="95" x2="477" y2="95" stroke="oklch(58% 0.2 25)" stroke-width="2.5" marker-start="url(#fl)" marker-end="url(#fl)"/>
+              <text x="255" y="150" text-anchor="middle" fill="oklch(55% 0.2 25)">gx</text>
+              <line x1="380" y1="133" x2="380" y2="157" stroke="oklch(58% 0.2 25)" stroke-width="2.5" marker-start="url(#fl)" marker-end="url(#fl)"/>
+              <text x="392" y="150" fill="oklch(55% 0.2 25)">gy</text>
+              <line x1="23" y1="270" x2="57" y2="270" stroke="oklch(55% 0.17 260)" stroke-width="2" marker-start="url(#fl2)" marker-end="url(#fl2)"/>
+              <text x="66" y="275" fill="oklch(55% 0.17 260)" class="peque">relleno del container = 0,75 rem (½ del gutter por defecto)</text>
+            </svg>
+          </div>
+          <h3 class="fs-xl fw-bold mt-6">Las clases</h3>
+          <ul>
+            <li><code>g-N</code> → hueco horizontal <strong>y</strong> vertical.</li>
+            <li><code>gx-N</code> → solo horizontal (entre columnas de la misma línea).</li>
+            <li><code>gy-N</code> → solo vertical (entre líneas, cuando las columnas bajan).</li>
+            <li><code>g-0</code>, <code>gx-0</code>, <code>gy-0</code> → sin hueco: columnas pegadas.</li>
+            <li>Todas con prefijo: <code>g-3 md:g-6 xl:g-8</code> (hueco más grande en pantallas grandes).</li>
+          </ul>
+          <p>La escala N es la misma que la del espaciado (0–12):</p>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>N</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr></thead>
+              <tbody><tr><td>rem</td><td>0</td><td>.25</td><td>.375</td><td>.5</td><td>.75</td><td>1</td><td>1.25</td><td>1.5</td><td>1.75</td><td>2</td><td>2.25</td><td>2.5</td><td>3</td></tr></tbody>
+            </table>
+          </div>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">Por defecto (gx = 1.5rem, gy = 0)</p>
+            <div class="row ver-hueco caja-grid opaca">
+              <div class="col-6">col-6</div><div class="col-6">col-6</div><div class="col-6">col-6</div><div class="col-6">col-6</div>
+            </div>
+            <p class="etiqueta-valor">g-0</p>
+            <div class="row g-0 ver-hueco caja-grid opaca">
+              <div class="col-6">col-6</div><div class="col-6">col-6</div><div class="col-6">col-6</div><div class="col-6">col-6</div>
+            </div>
+            <p class="etiqueta-valor">g-5</p>
+            <div class="row g-5 ver-hueco caja-grid opaca">
+              <div class="col-6">col-6</div><div class="col-6">col-6</div><div class="col-6">col-6</div><div class="col-6">col-6</div>
+            </div>
+            <p class="etiqueta-valor">gx-12 gy-2</p>
+            <div class="row gx-12 gy-2 ver-hueco caja-grid opaca">
+              <div class="col-6">col-6</div><div class="col-6">col-6</div><div class="col-6">col-6</div><div class="col-6">col-6</div>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🐛 <strong>El despiste nº 1 del grid:</strong> el gutter vertical por defecto es <strong>0</strong>. En escritorio no lo notas, pero en el móvil, cuando las columnas se apilan, ¡quedan pegadas! Por eso casi siempre verás <code>g-4</code> (o similar) en las filas que se apilan, en lugar de dejar el valor por defecto.</p>
+          </div>
+          <div class="nota mt-5">
+            <p>🔧 <strong>Novedad de v6:</strong> en Bootstrap 5 el gutter se hacía con <em>padding</em> en las columnas y márgenes negativos en la fila (lo que causaba barras de scroll horizontales misteriosas). En v6 es un <code>gap</code> de verdad: las columnas no llevan relleno, el fondo de una columna llega hasta su borde y no hay márgenes negativos. También puedes ajustar el hueco a mano con <code>style="--bs-gutter-x: 2rem"</code> en la fila.</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="anidar">
+          <h2 class="fs-3xl fw-bold">13. Anidar grids: una rejilla dentro de una columna</h2>
+          <p>Dentro de cualquier columna puedes abrir <strong>otra <code>.row</code></strong> con sus propias columnas. La nueva fila vuelve a tener <strong>12 franjas</strong>, pero ahora repartidas <strong>en el ancho de esa columna</strong>, no en el de la página. Es como poner una estantería pequeña dentro de una caja de la grande.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4 caja-grid">
+              <div class="md:col-8">
+                <strong>md:col-8 (columna madre)</strong>
+                <div class="row g-3 mt-2 anidada">
+                  <div class="col-6">col-6 de la fila anidada</div>
+                  <div class="col-6">col-6 de la fila anidada</div>
+                  <div class="col-4">col-4</div>
+                  <div class="col-4">col-4</div>
+                  <div class="col-4">col-4</div>
+                </div>
+              </div>
+              <div class="md:col-4">md:col-4</div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Usa anidación para piezas que tienen su propia estructura (por ejemplo, un formulario a dos columnas dentro del contenido principal). No hace falta un <code>.container</code> nuevo: <strong>solo</strong> la <code>.row</code> y sus columnas. Evita anidar más de 2–3 niveles: suele significar que conviene simplificar el diseño.</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="css-grid">
+          <h2 class="fs-3xl fw-bold">14. El otro grid: <code>.grid</code> con CSS Grid</h2>
+          <p>Además de <code>row</code>/<code>col</code> (hecho con flexbox), Bootstrap 6 trae una rejilla hecha con <strong>CSS Grid de verdad</strong>, la clase <code>.grid</code>. Lo que hace por dentro (copiado de <code>bootstrap.css</code>):</p>
+<pre class="bloque"><code>.grid {
+  --bs-columns: 12;
+  --bs-rows: 1;
+  --bs-gap: 1.5rem;
+  container-type: inline-size;   /* ← ¡ojo a esto! */
+  display: grid;
+  grid-template-rows: repeat(var(--bs-rows), 1fr);
+  grid-template-columns: repeat(var(--bs-columns), 1fr);
+  gap: var(--bs-gap);
+}</code></pre>
+          <p>Los hijos dicen cuántas columnas <strong>abarcan</strong> con <code>g-col-1</code> … <code>g-col-12</code> y, si quieres, en qué columna <strong>empiezan</strong> con <code>g-start-1</code> … <code>g-start-11</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="grid caja-grid">
+              <div class="g-col-4">g-col-4</div>
+              <div class="g-col-8">g-col-8</div>
+              <div class="g-col-6">g-col-6</div>
+              <div class="g-col-3 g-start-10">g-col-3 g-start-10</div>
+              <div class="g-col-6 g-start-4">g-col-6 g-start-4</div>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Diferencias con <code>row</code>/<code>col</code></h3>
+          <ul>
+            <li>El hueco es <strong>el mismo en las dos direcciones</strong> desde el principio (<code>--bs-gap: 1.5rem</code>): nada de columnas pegadas en móvil. Para cambiarlo usa las utilidades <code>gap-*</code>, <code>row-gap-*</code>, <code>column-gap-*</code> (los <code>g-*</code> de la fila <strong>no</strong> le afectan).</li>
+            <li>Puedes cambiar el número de columnas con una variable: <code>style="--bs-columns: 6"</code>, o con las utilidades <code>grid-cols-1</code>, <code>grid-cols-2</code>, <code>grid-cols-3</code>, <code>grid-cols-4</code>, <code>grid-cols-6</code> (responsive: <code>md:grid-cols-4</code>).</li>
+            <li><code>grid-cols-fill</code> hace que un hijo ocupe la fila entera (<code>grid-column: 1 / -1</code>) y <code>grid-auto-flow-dense</code> rellena huecos con elementos que vienen después.</li>
+            <li>Un hijo sin clase ocupa <strong>1 columna</strong> (no el 100 % como en <code>.row</code>).</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">grid + grid-cols-2 md:grid-cols-4 + gap-3 (hijos sin clase)</p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 caja-grid">
+              <div>A</div><div>B</div><div>C</div><div>D</div>
+              <div class="grid-cols-fill">grid-cols-fill → fila entera</div>
+              <div>E</div><div>F</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">⚠️ La gran sorpresa: <code>md:g-col-*</code> mira el ancho de la REJILLA, no el de la ventana</h3>
+          <p>¿Recuerdas el <code>container-type: inline-size</code>? Convierte a <code>.grid</code> en un <strong>contenedor de consulta</strong>, y las clases responsive <code>sm:g-col-*</code>, <code>md:g-col-*</code>… están escritas con <code>@container</code>, no con <code>@media</code>. Traducción: <code>md:g-col-4</code> se activa cuando <strong>la propia rejilla</strong> mide 768 px o más, aunque la ventana sea enorme.</p>
+          <p>¿Ventaja? El mismo bloque se adapta al <strong>hueco donde lo metas</strong>: en una barra lateral estrecha se apila, en el contenido ancho se pone en columnas. Compruébalo: <strong>arrastra la esquina inferior derecha</strong> de la caja verde para hacerla más estrecha o más ancha.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="redimensionable">
+              <p class="fs-xs fg-3 mb-3">Ancho de esta rejilla: <strong id="anchoRejilla">…</strong> → <span id="bpRejilla">…</span></p>
+              <div class="grid caja-grid" id="rejillaElastica">
+                <div class="g-col-12 sm:g-col-6 md:g-col-4">g-col-12 sm:g-col-6 md:g-col-4</div>
+                <div class="g-col-12 sm:g-col-6 md:g-col-4">g-col-12 sm:g-col-6 md:g-col-4</div>
+                <div class="g-col-12 sm:g-col-12 md:g-col-4">g-col-12 sm:g-col-12 md:g-col-4</div>
+              </div>
+            </div>
+            <template class="fuente">
+<div class="grid">
+  <div class="g-col-12 sm:g-col-6 md:g-col-4">…</div>
+  <div class="g-col-12 sm:g-col-6 md:g-col-4">…</div>
+  <div class="g-col-12 sm:g-col-12 md:g-col-4">…</div>
+</div>
+            </template>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Ojo con la mezcla: <code>md:g-col-*</code> y <code>md:g-start-*</code> usan <strong>container queries</strong> (ancho del <code>.grid</code>), mientras que <code>md:grid-cols-*</code>, <code>md:col-*</code> y casi todas las demás utilidades usan <strong>media queries</strong> (ancho de la ventana). Si un <code>md:g-col-*</code> “no se activa”, mide tu rejilla, no tu pantalla.</p>
+          </div>
+          <div class="nota mt-5">
+            <p>🤔 <strong>¿Cuál uso?</strong> <code>row</code>/<code>col</code> es lo clásico, funciona en cualquier sitio y es lo que verás en el 90 % de los ejemplos: úsalo para el esqueleto de la página. <code>.grid</code> brilla en <strong>componentes reutilizables</strong> (que deben adaptarse a su hueco), en galerías con elementos que abarcan varias celdas y cuando quieres el mismo hueco en ambas direcciones sin pensar.</p>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio de rejillas</h2>
+          <p>Diseña tu rejilla eligiendo <strong>cuántos elementos por fila</strong> quieres en cada breakpoint (con <code>row-cols-*</code>), el hueco y la alineación. Verás el resultado real (con tu ventana actual), una simulación de las <strong>seis pantallas a la vez</strong> y el código exacto que tendrías que escribir.</p>
+          <div class="demo" data-sin-codigo>
+            <p class="fw-semibold mb-3">1) Elementos por fila en cada breakpoint <span class="fs-sm fg-3 fw-normal">(“hereda” = sigue igual que el tramo anterior)</span></p>
+            <div class="row row-cols-2 sm:row-cols-3 xl:row-cols-6 g-4 mb-6" id="labBps"></div>
+
+            <p class="fw-semibold mb-3">2) Huecos, alineación y nº de elementos</p>
+            <div class="row g-4 mb-6">
+              <div class="sm:col-6 lg:col-3 form-field">
+                <label class="form-label" for="labGx">Hueco horizontal (gx)</label>
+                <select class="form-control" id="labGx"></select>
+              </div>
+              <div class="sm:col-6 lg:col-3 form-field">
+                <label class="form-label" for="labGy">Hueco vertical (gy)</label>
+                <select class="form-control" id="labGy"></select>
+              </div>
+              <div class="sm:col-6 lg:col-3 form-field">
+                <label class="form-label" for="labJustify">justify-content</label>
+                <select class="form-control" id="labJustify">
+                  <option value="">(por defecto: start)</option>
+                  <option>justify-content-center</option>
+                  <option>justify-content-end</option>
+                  <option>justify-content-between</option>
+                  <option>justify-content-evenly</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-3 form-field">
+                <label class="form-label" for="labNum">Elementos: <strong id="labNumValor">8</strong></label>
+                <input type="range" id="labNum" min="1" max="12" value="8" class="w-100">
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-baseline gap-3 mb-3">
+              <p class="fw-semibold mb-0">3) Resultado real</p>
+              <span class="fs-sm fg-2" id="labEstado">…</span>
+            </div>
+            <div id="labFila" class="row caja-grid ver-hueco"></div>
+
+            <p class="fw-semibold mt-6 mb-3">4) Simulación en las 6 pantallas <span class="fs-sm fg-3 fw-normal">(la recuadrada es la tuya)</span></p>
+            <div class="mini-pantallas" id="labMinis"></div>
+
+            <p class="fw-semibold mt-6 mb-2">5) Tu código</p>
+            <pre class="bloque mb-0"><code id="labCodigo"></code></pre>
+          </div>
+          <div class="nota mt-5">
+            <p>🎮 <strong>Prueba esto:</strong> pon xs = 1, md = 2, lg = 4 → el clásico 1→2→4. Luego pon “auto” en md y mira qué pasa con elementos de distinto largo. Por último, pon gy = 0 y mira la simulación del móvil: ¡columnas pegadas!</p>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+          <p>Se acabaron las cajas lilas: así se usa el grid en webs de verdad.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Galería de fotos (2 → 3 → 4)</h3>
+          <p><code>row-cols-*</code> en la fila, una imagen por hijo y un hueco pequeño. <code>ratio-1x1</code> + <code>object-fit-cover</code> hacen que todas sean cuadradas aunque las fotos originales no lo sean.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-2 md:row-cols-3 lg:row-cols-4 g-2">
+              <div><img src="https://picsum.photos/seed/montana/600/400" alt="Montaña" class="w-100 ratio-1x1 object-fit-cover rounded-5"></div>
+              <div><img src="https://picsum.photos/seed/playa/600/400" alt="Playa" class="w-100 ratio-1x1 object-fit-cover rounded-5"></div>
+              <div><img src="https://picsum.photos/seed/bosque/600/400" alt="Bosque" class="w-100 ratio-1x1 object-fit-cover rounded-5"></div>
+              <div><img src="https://picsum.photos/seed/ciudad/600/400" alt="Ciudad" class="w-100 ratio-1x1 object-fit-cover rounded-5"></div>
+              <div><img src="https://picsum.photos/seed/lago/600/400" alt="Lago" class="w-100 ratio-1x1 object-fit-cover rounded-5"></div>
+              <div><img src="https://picsum.photos/seed/desierto/600/400" alt="Desierto" class="w-100 ratio-1x1 object-fit-cover rounded-5"></div>
+              <div><img src="https://picsum.photos/seed/nieve/600/400" alt="Nieve" class="w-100 ratio-1x1 object-fit-cover rounded-5"></div>
+              <div><img src="https://picsum.photos/seed/campo/600/400" alt="Campo" class="w-100 ratio-1x1 object-fit-cover rounded-5"></div>
+            </div>
+          </div>
+          <p class="mt-5">Variante con <code>.grid</code>: una foto destacada que abarca 2×2 celdas. El <code>grid-row: span 2</code> es CSS normal (Bootstrap no trae clase para abarcar filas):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="grid grid-auto-flow-dense" style="--bs-columns: 4; --bs-gap: .5rem">
+              <div class="g-col-2" style="grid-row: span 2"><img src="https://picsum.photos/seed/faro/800/800" alt="Faro" class="w-100 h-100 object-fit-cover rounded-5"></div>
+              <div><img src="https://picsum.photos/seed/barco/400/400" alt="Barco" class="w-100 ratio-1x1 object-fit-cover rounded-5"></div>
+              <div><img src="https://picsum.photos/seed/puerto/400/400" alt="Puerto" class="w-100 ratio-1x1 object-fit-cover rounded-5"></div>
+              <div><img src="https://picsum.photos/seed/ola/400/400" alt="Ola" class="w-100 ratio-1x1 object-fit-cover rounded-5"></div>
+              <div><img src="https://picsum.photos/seed/roca/400/400" alt="Roca" class="w-100 ratio-1x1 object-fit-cover rounded-5"></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Tarjetas de precios</h3>
+          <p>Tres planes: apilados en móvil, en fila desde <code>md</code>. <code>h-100</code> en las tarjetas (las columnas ya miden lo mismo) y <code>mt-auto</code> para que los botones queden alineados abajo.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-1 md:row-cols-3 g-4 align-items-stretch">
+              <div>
+                <div class="card h-100"><div class="card-body">
+                  <strong class="fs-lg">Básico</strong>
+                  <p class="fs-4xl fw-bold lh-1 my-4">0 €<span class="fs-sm fg-3 fw-normal">/mes</span></p>
+                  <ul class="list-unstyled fg-2">
+                    <li>✔ 1 proyecto</li>
+                    <li>✔ Soporte por email</li>
+                  </ul>
+                  <button class="btn-outline theme-primary mt-auto">Empezar</button>
+                </div></div>
+              </div>
+              <div>
+                <div class="card h-100 border-primary shadow-sm"><div class="card-body">
+                  <span class="badge badge-subtle theme-primary align-self-start mb-2">⭐ Más popular</span>
+                  <strong class="fs-lg">Pro</strong>
+                  <p class="fs-4xl fw-bold lh-1 my-4">12 €<span class="fs-sm fg-3 fw-normal">/mes</span></p>
+                  <ul class="list-unstyled fg-2">
+                    <li>✔ Proyectos ilimitados</li>
+                    <li>✔ Soporte prioritario</li>
+                    <li>✔ Dominio propio</li>
+                  </ul>
+                  <button class="btn-solid theme-primary mt-auto">Elegir Pro</button>
+                </div></div>
+              </div>
+              <div>
+                <div class="card h-100"><div class="card-body">
+                  <strong class="fs-lg">Empresa</strong>
+                  <p class="fs-4xl fw-bold lh-1 my-4">49 €<span class="fs-sm fg-3 fw-normal">/mes</span></p>
+                  <ul class="list-unstyled fg-2">
+                    <li>✔ Todo lo de Pro</li>
+                    <li>✔ Equipos y permisos</li>
+                  </ul>
+                  <button class="btn-outline theme-primary mt-auto">Contactar</button>
+                </div></div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Blog con barra lateral</h3>
+          <p>Contenido <code>lg:col-8</code> + lateral <code>lg:col-4</code>. Dentro del contenido, una fila anidada para los artículos (1 → 2 desde <code>md</code>).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-6">
+              <div class="lg:col-8">
+                <article class="mb-6">
+                  <img src="https://picsum.photos/seed/blog1/800/400" alt="Portada del artículo" class="w-100 ratio-16x9 object-fit-cover rounded-5 mb-4">
+                  <h4 class="fs-2xl fw-bold">Cómo dejé de pelearme con el CSS</h4>
+                  <p class="fg-2 mb-0">El grid de 12 columnas cambió mi forma de maquetar: ahora pienso en fracciones, no en píxeles…</p>
+                </article>
+                <div class="row row-cols-1 md:row-cols-2 g-4">
+                  <article>
+                    <img src="https://picsum.photos/seed/blog2/600/400" alt="Artículo 2" class="w-100 ratio-16x9 object-fit-cover rounded-5 mb-2">
+                    <strong>Flexbox en 10 minutos</strong>
+                  </article>
+                  <article>
+                    <img src="https://picsum.photos/seed/blog3/600/400" alt="Artículo 3" class="w-100 ratio-16x9 object-fit-cover rounded-5 mb-2">
+                    <strong>Colores con oklch</strong>
+                  </article>
+                </div>
+              </div>
+              <aside class="lg:col-4 vstack gap-4">
+                <div class="card"><div class="card-body">
+                  <strong>Sobre mí</strong>
+                  <p class="fs-sm fg-2 mb-0">Escribo sobre diseño web para principiantes.</p>
+                </div></div>
+                <div class="card"><div class="card-body">
+                  <strong>Categorías</strong>
+                  <div class="d-flex flex-wrap gap-2 mt-2">
+                    <span class="badge badge-subtle theme-primary">CSS</span>
+                    <span class="badge badge-subtle theme-accent">Bootstrap</span>
+                    <span class="badge badge-subtle theme-success">Accesibilidad</span>
+                  </div>
+                </div></div>
+              </aside>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">4. Dashboard</h3>
+          <p>Fila de indicadores (2 → 4), y debajo un gráfico grande con una lista de actividad al lado. Fíjate en el <code>g-4</code> en ambas filas para que en móvil no queden pegadas.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-2 lg:row-cols-4 g-4">
+              <div><div class="card h-100"><div class="card-body"><span class="fs-sm fg-3">Ventas</span><strong class="fs-2xl">12.480 €</strong><span class="fs-xs fg-success">▲ 8 %</span></div></div></div>
+              <div><div class="card h-100"><div class="card-body"><span class="fs-sm fg-3">Pedidos</span><strong class="fs-2xl">316</strong><span class="fs-xs fg-success">▲ 3 %</span></div></div></div>
+              <div><div class="card h-100"><div class="card-body"><span class="fs-sm fg-3">Clientes</span><strong class="fs-2xl">1.204</strong><span class="fs-xs fg-success">▲ 12 %</span></div></div></div>
+              <div><div class="card h-100"><div class="card-body"><span class="fs-sm fg-3">Devoluciones</span><strong class="fs-2xl">9</strong><span class="fs-xs fg-danger">▼ 2 %</span></div></div></div>
+            </div>
+            <div class="row g-4 mt-0 pt-4">
+              <div class="lg:col-8">
+                <div class="card h-100"><div class="card-body">
+                  <strong>Ventas de la semana</strong>
+                  <svg viewBox="0 0 300 120" class="w-100 mt-3" role="img" aria-label="Gráfico de barras de ventas">
+                    <g fill="oklch(60% 0.18 280)">
+                      <rect x="10" y="60" width="30" height="60" rx="4"/><rect x="52" y="40" width="30" height="80" rx="4"/><rect x="94" y="70" width="30" height="50" rx="4"/><rect x="136" y="30" width="30" height="90" rx="4"/><rect x="178" y="50" width="30" height="70" rx="4"/><rect x="220" y="15" width="30" height="105" rx="4"/><rect x="262" y="45" width="30" height="75" rx="4"/>
+                    </g>
+                  </svg>
+                </div></div>
+              </div>
+              <div class="lg:col-4">
+                <div class="card h-100">
+                  <div class="card-header fw-semibold">Actividad reciente</div>
+                  <ul class="list-group list-group-flush">
+                    <li class="list-group-item">🛒 Pedido #1042</li>
+                    <li class="list-group-item">👤 Nuevo cliente</li>
+                    <li class="list-group-item">💬 Reseña de 5 ⭐</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 En el dashboard hay <strong>dos filas</strong> separadas. Entre ellas usamos <code>pt-4</code> en la segunda (el gutter solo separa columnas <em>dentro</em> de una misma fila). Si prefieres, podrías meterlo todo en una única fila con <code>g-4</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta del grid en Bootstrap 6</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Va en…</th><th>Clases</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td>Envoltorio</td><td><code>container</code>, <code>container-fluid</code>, <code>md:container</code>…</td><td>Ancho máximo centrado (540/720/960/1200/1440 px) o 100 %</td></tr>
+                <tr><td>Fila</td><td><code>row</code></td><td>Flex con <code>wrap</code> y <code>gap</code>; sus hijos nacen al 100 %</td></tr>
+                <tr><td>Columna</td><td><code>col</code>, <code>col-1</code>…<code>col-12</code>, <code>col-auto</code></td><td>Partes iguales / N de 12 franjas / lo que mida el contenido</td></tr>
+                <tr><td>Columna</td><td><code>md:col-6</code>, <code>lg:col-3</code>, <code>md:col</code>…</td><td>Lo mismo, <strong>a partir de</strong> ese breakpoint</td></tr>
+                <tr><td>Fila</td><td><code>row-cols-1</code>…<code>row-cols-6</code>, <code>row-cols-auto</code></td><td>Nº de hijos por línea, desde la fila</td></tr>
+                <tr><td>Columna</td><td><code>offset-1</code>…<code>offset-11</code>, <code>md:offset-0</code></td><td>Desplazar N franjas / quitar el desplazamiento</td></tr>
+                <tr><td>Columna</td><td><code>ms-auto</code>, <code>me-auto</code>, <code>mx-auto</code></td><td>Empujar o centrar</td></tr>
+                <tr><td>Fila</td><td><code>align-items-*</code>, <code>justify-content-*</code></td><td>Alinear columnas en vertical / repartir en horizontal</td></tr>
+                <tr><td>Columna</td><td><code>align-self-*</code>, <code>order-first</code>, <code>order-0…5</code>, <code>order-last</code></td><td>Excepción de alineación / orden visual</td></tr>
+                <tr><td>Fila</td><td><code>g-0…12</code>, <code>gx-*</code>, <code>gy-*</code>, <code>md:g-*</code></td><td>Huecos (por defecto gx = 1.5rem, <strong>gy = 0</strong>)</td></tr>
+                <tr><td>Rejilla CSS</td><td><code>grid</code> + <code>g-col-1…12</code>, <code>g-start-1…11</code></td><td>CSS Grid de 12 columnas; <code>md:g-col-*</code> = container query</td></tr>
+                <tr><td>Rejilla CSS</td><td><code>grid-cols-1|2|3|4|6</code>, <code>grid-cols-fill</code>, <code>grid-auto-flow-dense</code>, <code>d-grid</code></td><td>Nº de columnas, fila entera, rellenar huecos</td></tr>
+                <tr><td>Breakpoints</td><td><em>(nada)</em> 0 · <code>sm:</code> 576 · <code>md:</code> 768 · <code>lg:</code> 1024 · <code>xl:</code> 1280 · <code>2xl:</code> 1536</td><td>Siempre “a partir de” (mobile‑first)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ MINI-TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <p>Piensa la respuesta antes de abrirla. 😉</p>
+          <div class="vstack gap-3">
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">1. En un móvil de 390 px, ¿cuánto mide un <code>&lt;div class="md:col-6"&gt;</code> dentro de una <code>.row</code>?</summary>
+              <p class="mt-3 mb-0">El <strong>100 %</strong>. <code>md:</code> solo se aplica a partir de 768 px; por debajo, el hijo de la fila mantiene su ancho por defecto (100 %).</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">2. Una fila tiene <code>col-4</code>, <code>col-4</code> y <code>col-6</code>. ¿Qué pasa?</summary>
+              <p class="mt-3 mb-0">Suman 14 &gt; 12, así que la <code>col-6</code> <strong>no cabe y baja</strong> a una segunda línea (la fila tiene <code>flex-wrap: wrap</code>). Ninguna se encoge.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">3. En el móvil mis columnas apiladas salen pegadas una encima de otra. ¿Por qué y cómo lo arreglo?</summary>
+              <p class="mt-3 mb-0">Porque el gutter vertical por defecto es <strong>0</strong> (<code>--bs-gutter-y: 0</code>). Añade <code>g-4</code> (o <code>gy-4</code>) a la fila.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">4. Copio de un tutorial <code>class="col-md-6 offset-md-3"</code> y no funciona. ¿Qué pasa?</summary>
+              <p class="mt-3 mb-0">Es sintaxis de Bootstrap 5. En v6 el breakpoint va delante como prefijo: <code>md:col-6 md:offset-3</code>.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">5. ¿Tres formas de centrar una <code>col-6</code> en su fila?</summary>
+              <p class="mt-3 mb-0"><code>offset-3</code> en la columna, <code>mx-auto</code> en la columna, o <code>justify-content-center</code> en la fila.</p>
+            </details>
+            <details class="border rounded-5 p-4">
+              <summary class="fw-semibold">6. Tengo una ventana de 1400 px, pero mi <code>md:g-col-4</code> dentro de un <code>.grid</code> no se activa. ¿Por qué?</summary>
+              <p class="mt-3 mb-0">Porque las clases <code>*:g-col-*</code> son <strong>container queries</strong>: miran el ancho del propio <code>.grid</code>. Si la rejilla está en un hueco de menos de 768 px (por ejemplo, una columna lateral), <code>md:</code> no se cumple aunque la ventana sea grande.</p>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto del grid</h2>
+              <p>Maqueta la portada de una <strong>tienda online</strong> usando solo clases del grid y utilidades (sin CSS propio):</p>
+              <ul>
+                <li>Todo dentro de un <code>.container</code>. Un banner a todo el ancho arriba.</li>
+                <li>Debajo, una <strong>barra lateral de filtros</strong> (<code>lg:col-3</code>) y el <strong>catálogo</strong> (<code>lg:col-9</code>). En móvil, el catálogo debe salir <strong>antes</strong> que los filtros (pista: <code>order</code>).</li>
+                <li>El catálogo es una fila anidada de productos: <strong>1 por fila en móvil, 2 desde <code>sm</code>, 3 desde <code>xl</code></strong>, con <code>row-cols-*</code> y un hueco que no deje nada pegado.</li>
+                <li>Un bloque “Newsletter” centrado de <code>md:col-8</code> al final, con offset o márgenes auto.</li>
+                <li>Extra ⭐: haz la lista de categorías con <code>.grid</code> y <code>g-col-*</code> responsive, y comprueba que se reorganiza según el ancho de la barra lateral, no de la ventana.</li>
+              </ul>
+              <p class="mb-0">Pista: diseña primero los productos en el 🧪 laboratorio y copia el código generado.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-flexbox.html" class="btn-outline theme-secondary">← Lección 2: Flexbox</a>
+            <a href="leccion-utilidades.html" class="btn-solid theme-primary">Lección 4: Utilidades →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    // =========================================================
+    // JS propio de esta lección (no es Bootstrap)
+    // =========================================================
+    const $ = id => document.getElementById(id)
+
+    // Breakpoints reales de bootstrap.css (de mayor a menor)
+    const BPS = [
+      { nombre: 'xs', px: 0, prefijo: '', contenedor: null, emoji: '📱' },
+      { nombre: 'sm', px: 576, prefijo: 'sm:', contenedor: 540, emoji: '📱↔️' },
+      { nombre: 'md', px: 768, prefijo: 'md:', contenedor: 720, emoji: '📟' },
+      { nombre: 'lg', px: 1024, prefijo: 'lg:', contenedor: 960, emoji: '💻' },
+      { nombre: 'xl', px: 1280, prefijo: 'xl:', contenedor: 1200, emoji: '🖥️' },
+      { nombre: '2xl', px: 1536, prefijo: '2xl:', contenedor: 1440, emoji: '🖥️' }
+    ]
+    // Usamos las mismas media queries que Bootstrap para no desfasarnos ni un píxel
+    const consultas = BPS.map(bp => matchMedia(`(width >= ${bp.px}px)`))
+    const indiceActual = () => { let i = 0; consultas.forEach((q, n) => { if (q.matches) i = n }); return i }
+
+    // ---- 1. Visor de breakpoints + chip flotante + ancho del container ----
+    function actualizarVisor () {
+      const ancho = window.innerWidth
+      const i = indiceActual()
+      const bp = BPS[i]
+      $('chipBp').textContent = `📐 ${bp.nombre} · ${ancho}px`
+      $('visorAncho').textContent = ancho
+      $('visorBp').textContent = `${bp.nombre} ${bp.emoji}`
+      $('visorPrefijos').innerHTML = BPS.slice(0, i + 1)
+        .map(b => `<code>${b.prefijo || '(sin prefijo)'}</code>`).join(' + ')
+      document.querySelectorAll('#regla > span').forEach((s, n) => s.classList.toggle('activo', n === i))
+      $('aguja').style.left = Math.min(ancho, 1800) / 1800 * 100 + '%'
+      $('anchoContainer').textContent = bp.contenedor
+        ? `${bp.contenedor} px (máximo de ${bp.nombre})`
+        : `${document.documentElement.clientWidth} px (el 100 %, estás en xs)`
+      pintarLaboratorio()
+    }
+    window.addEventListener('resize', actualizarVisor)
+
+    // ---- 2. Rejilla elástica (.grid con container queries) ----
+    const rejilla = $('rejillaElastica')
+    new ResizeObserver(() => {
+      const w = Math.round(rejilla.getBoundingClientRect().width)
+      $('anchoRejilla').textContent = w + ' px'
+      const bp = [...BPS].reverse().find(b => w >= b.px)
+      $('bpRejilla').textContent = `para sus hijos es «${bp.nombre}»` + (bp.nombre === 'xs' ? ' (solo g-col-12)' : ` (manda ${bp.prefijo}g-col-*)`)
+    }).observe(rejilla)
+
+    // ---- 3. Laboratorio ----
+    const OPCIONES = ['', '1', '2', '3', '4', '5', '6', 'auto']
+    const GUTTERS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '10', '12']
+    const REM = { 0: '0', 1: '.25', 2: '.375', 3: '.5', 4: '.75', 5: '1', 6: '1.25', 7: '1.5', 8: '1.75', 10: '2.25', 12: '3' }
+    const inicial = { xs: '1', md: '2', lg: '4' }
+
+    BPS.forEach(bp => {
+      const div = document.createElement('div')
+      div.className = 'form-field'
+      const id = 'labBp-' + bp.nombre
+      div.innerHTML = `<label class="form-label" for="${id}">${bp.nombre} <span class="fg-3 fs-xs">≥ ${bp.px}px</span></label>
+        <select class="form-control" id="${id}">${OPCIONES
+          .filter(o => !(bp.nombre === 'xs' && o === ''))
+          .map(o => `<option value="${o}">${o === '' ? 'hereda' : o === 'auto' ? 'auto' : o + ' por fila'}</option>`).join('')}</select>`
+      $('labBps').append(div)
+      $(id).value = inicial[bp.nombre] || ''
+    })
+    $('labGx').innerHTML = GUTTERS.map(g => `<option value="${g}">${g} (${REM[g]}rem)${g === '7' ? ' · defecto' : ''}</option>`).join('')
+    $('labGy').innerHTML = GUTTERS.map(g => `<option value="${g}">${g} (${REM[g]}rem)${g === '0' ? ' · defecto' : ''}</option>`).join('')
+    $('labGx').value = '4'
+    $('labGy').value = '4'
+
+    function valoresEfectivos () {
+      // Para cada breakpoint: el valor elegido o, si "hereda", el del tramo anterior
+      let ultimo = '1'
+      return BPS.map(bp => {
+        const v = $('labBp-' + bp.nombre).value
+        if (v) ultimo = v
+        return { bp, propio: v, efectivo: ultimo }
+      })
+    }
+
+    function pintarLaboratorio () {
+      if (!$('labNum')) return
+      const num = +$('labNum').value
+      $('labNumValor').textContent = num
+      const gx = $('labGx').value
+      const gy = $('labGy').value
+      const vals = valoresEfectivos()
+
+      const clasesCols = vals.filter(v => v.propio).map(v => `${v.bp.prefijo}row-cols-${v.propio}`)
+      let clasesHueco = []
+      if (gx === gy) clasesHueco = [`g-${gx}`]
+      else {
+        if (gx !== '7') clasesHueco.push(`gx-${gx}`)
+        if (gy !== '0') clasesHueco.push(`gy-${gy}`)
+      }
+      const clasesFila = ['row', ...clasesCols, ...clasesHueco, $('labJustify').value].filter(Boolean)
+
+      // Resultado real (clases de Bootstrap de verdad)
+      const fila = $('labFila')
+      fila.className = clasesFila.join(' ') + ' caja-grid ver-hueco'
+      fila.innerHTML = ''
+      const textos = ['Uno', 'Elemento dos', 'Tres', 'El cuarto, más largo', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez', 'Once', 'Doce']
+      for (let n = 0; n < num; n++) {
+        const d = document.createElement('div')
+        d.textContent = textos[n]
+        fila.append(d)
+      }
+
+      // Estado actual
+      const i = indiceActual()
+      const actual = vals[i]
+      const origen = vals.slice(0, i + 1).reverse().find(v => v.propio)
+      $('labEstado').innerHTML = `Estás en <strong>${actual.bp.nombre}</strong> → manda <code>${origen.bp.prefijo}row-cols-${origen.propio}</code>`
+
+      // Mini-pantallas (simulación dibujada con CSS grid propio)
+      $('labMinis').innerHTML = vals.map((v, n) => {
+        const cols = v.efectivo === 'auto' ? 'repeat(auto-fill, minmax(1.6rem, max-content))' : `repeat(${v.efectivo}, 1fr)`
+        const huecoX = Math.max(1, +REM[gx] * 4) + 'px'
+        const huecoY = (+REM[gy] * 4) + 'px'
+        const celdas = Array.from({ length: num }, (_, k) => `<i style="${v.efectivo === 'auto' ? `width:${1.6 + (k % 3) * .7}rem` : ''}"></i>`).join('')
+        return `<div class="mini${n === i ? ' activo' : ''}"><b>${v.bp.nombre} · ${v.efectivo === 'auto' ? 'auto' : v.efectivo + '/fila'}</b>
+          <div class="mini-rejilla" style="grid-template-columns:${cols};column-gap:${huecoX};row-gap:${huecoY}">${celdas}</div></div>`
+      }).join('')
+
+      // Código generado
+      const hijos = Array.from({ length: num }, (_, n) => `  <div>${textos[n]}</div>`).join('\n')
+      $('labCodigo').textContent = `<div class="${clasesFila.join(' ')}">\n${hijos}\n</div>`
+    }
+
+    ;['labGx', 'labGy', 'labJustify', 'labNum', ...BPS.map(b => 'labBp-' + b.nombre)].forEach(id => {
+      $(id).addEventListener('input', pintarLaboratorio)
+      $(id).addEventListener('change', pintarLaboratorio)
+    })
+
+    actualizarVisor()
+  </script>
+</body>
+</html>

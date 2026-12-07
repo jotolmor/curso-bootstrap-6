@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 43 · Convierte tu web en una plantilla de Joomla</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom" aria-label="Campus">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar tema claro u oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-accent mb-4">Lección 43 · Experto</span>
+      <h1 class="fs-5xl fw-bold lh-1">Convierte tu web en una plantilla de Joomla 🟠</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">La Espiga otra vez, ahora en Joomla: posiciones, módulos, menús, overrides y un zip instalable.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)" aria-label="Índice de la lección">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">0. Qué vas a hacer</a>
+          <a href="#entorno">1. Entorno local</a>
+          <a href="#conceptos">2. Conceptos de Joomla</a>
+          <a href="#trocear">3. Trocear el HTML</a>
+          <a href="#manifiesto">4. templateDetails.xml</a>
+          <a href="#assets">5. Web Asset Manager</a>
+          <a href="#bs5">6. El Bootstrap 5 de Joomla</a>
+          <a href="#index">7. index.php</a>
+          <a href="#parciales">8. Parámetros y parciales</a>
+          <a href="#idiomas">9. Idiomas</a>
+          <a href="#menus">10. Override del menú</a>
+          <a href="#overrides">11. Artículos y acceso</a>
+          <a href="#otras">12. Error, component, offline</a>
+          <a href="#seguridad">13. Escapar</a>
+          <a href="#instalar">14. Empaquetar e instalar</a>
+          <a href="#panel">15. El contenido en el panel</a>
+          <a href="#errores">16. Errores típicos</a>
+          <a href="#comparativa">17. WordPress vs Joomla</a>
+          <a href="#probador">🧪 Probador de posiciones</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">0. Qué vas a hacer (y por qué)</h2>
+          <p>En la <a href="leccion-wordpress.html">lección anterior</a> convertiste la panadería en un tema de WordPress. Joomla es otro gestor de contenidos: guarda textos, menús y usuarios en una base de datos, y una <strong>plantilla</strong> decide cómo se pintan. Aprender los dos te enseña lo que de verdad importa: separar contenido y diseño.</p>
+          <p>La analogía: una plantilla de Joomla es un <strong>mueble con cajones etiquetados</strong>. Tú construyes el mueble (el HTML) y pones las etiquetas (las posiciones). Quien administra la web decide qué mete en cada cajón (los módulos) sin tocar la madera.</p>
+          <div class="nota theme-info">
+            <p>📁 La plantilla terminada está en <code>proyectos/joomla-plantilla/tpl_mitemabootstrap/</code> y el instalable en <code>proyectos/joomla-plantilla/tpl_mitemabootstrap.zip</code>. Está escrita para <strong>Joomla 6.2</strong> (la 6.2.2, del 1 de diciembre de 2026, era la estable al preparar la lección). Su PHP pasa <code>php -l</code> y el XML y el JSON se leen sin errores, pero <strong>no se ha probado en un Joomla en marcha</strong>: instalarla y revisarla es parte de tu práctica.</p>
+          </div>
+        </section>
+
+        <section id="entorno">
+          <h2 class="fs-3xl fw-bold">1. Un Joomla en tu ordenador</h2>
+          <p>PHP no funciona abriendo el archivo con doble clic: hace falta un servidor y una base de datos. En local puedes romper cosas sin que nadie se entere.</p>
+          <p>Joomla 6 necesita <strong>PHP 8.3</strong> como mínimo (recomienda 8.4) y MySQL 8.0.13+, MariaDB 10.4+ o PostgreSQL 12+.</p>
+          <ol>
+            <li>Instala XAMPP, Laragon o similar y comprueba que trae PHP 8.3 o superior. Arranca <strong>Apache</strong> y <strong>MySQL</strong>.</li>
+            <li>Descarga Joomla de <a href="https://downloads.joomla.org">downloads.joomla.org</a> y descomprímelo en <code>htdocs/espiga</code>.</li>
+            <li>Visita <code>http://localhost/espiga</code> y sigue el instalador: nombre del sitio, tu usuario administrador y la base de datos.</li>
+            <li>El panel está en <code>http://localhost/espiga/administrator</code>.</li>
+            <li>Para tenerlo en español: <strong>System → Install → Languages</strong>, instala «Spanish» y márcalo como predeterminado en <strong>System → Manage → Languages</strong>.</li>
+          </ol>
+          <div class="nota theme-warning">
+            <p>⚠️ Los nombres de los menús del panel pueden variar un poco según la versión y la traducción. Aquí van en inglés, que es como viene recién instalado.</p>
+          </div>
+        </section>
+
+        <section id="conceptos">
+          <h2 class="fs-3xl fw-bold">2. Cinco palabras que lo explican todo</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Concepto</th><th>Qué es</th><th>En La Espiga</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Plantilla</strong></td><td>Archivos PHP, CSS y JS que dibujan la página. Cada <em>estilo</em> de plantilla guarda sus opciones.</td><td>mitemabootstrap</td></tr>
+                <tr><td><strong>Posición</strong></td><td>Un hueco con nombre dentro de la plantilla.</td><td><code>menu</code>, <code>servicios</code>, <code>footer</code></td></tr>
+                <tr><td><strong>Módulo</strong></td><td>Una caja de contenido que colocas en una posición.</td><td>El menú, un bloque HTML con las tarjetas</td></tr>
+                <tr><td><strong>Menú</strong></td><td>Lista de enlaces. Además decide la URL y qué componente se muestra.</td><td>Menú principal</td></tr>
+                <tr><td><strong>Artículo</strong></td><td>Un contenido con título y texto, dentro de una categoría.</td><td>«Aviso legal», noticias</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Cada página tiene <strong>un componente</strong> (el plato principal: un artículo, un formulario de acceso…) y <strong>muchos módulos</strong> alrededor (la guarnición). Esta es la anatomía de la nuestra:</p>
+          <div class="demo resultado" data-sin-codigo>
+            <div class="vstack gap-2 text-center caja-grid">
+              <div>Cabecera: logo + posición <code>menu</code></div>
+              <div><code>hero</code> (solo portada)</div>
+              <div><code>servicios</code> · <code>galeria</code> · <code>preguntas</code> · <code>contacto</code> (solo portada)</div>
+              <div class="row g-2">
+                <div class="col-8"><code>main-top</code> → <strong>componente</strong> → <code>main-bottom</code></div>
+                <div class="col-4"><code>sidebar</code></div>
+              </div>
+              <div>Pie: posición <code>footer</code></div>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 El menú de Joomla es más importante de lo que parece: una vista sin elemento de menú propio hereda opciones y módulos de otro. Si «sale un módulo donde no toca», revisa la pestaña <strong>Menu Assignment</strong> del módulo.</p>
+          </div>
+        </section>
+
+        <section id="trocear">
+          <h2 class="fs-3xl fw-bold">3. Trocear el HTML</h2>
+          <p>Los comentarios CABECERA, CONTENIDO y PIE de <code>proyectos/web-base/index.html</code> dicen por dónde cortar:</p>
+<pre class="bloque"><code>web-base/index.html          tpl_mitemabootstrap/
+───────────────────          ──────────────────────────
+&lt;head&gt;, CABECERA, PIE  ───►  index.php
+Hero                   ───►  partials/hero.php
+Servicios              ───►  partials/servicios.php
+Galería                ───►  partials/galeria.php
+Preguntas              ───►  partials/preguntas.php
+Contacto               ───►  partials/contacto.php
+css/estilos.css        ───►  media/css/estilos.css
+js/main.js             ───►  media/js/main.js</code></pre>
+          <p>La carpeta completa:</p>
+<pre class="bloque"><code>tpl_mitemabootstrap/
+├── templateDetails.xml     el carné de identidad
+├── joomla.asset.json       qué CSS y JS se cargan
+├── index.php               la página normal
+├── component.php           solo el contenido
+├── error.php               404, 403, 500…
+├── offline.php             sitio en mantenimiento
+├── html/                   overrides (mod_menu, com_content, com_users)
+├── partials/               contenido de ejemplo de la portada
+├── language/               es-ES y en-GB
+└── media/                  css, js, images</code></pre>
+          <p>Ojo con <code>media/</code>: al instalar, <strong>no</strong> se queda junto a la plantilla. Joomla separa:</p>
+          <ul>
+            <li>El PHP va a <code>templates/mitemabootstrap/</code>.</li>
+            <li>Lo público (CSS, JS, imágenes) va a <code>media/templates/site/mitemabootstrap/</code>.</li>
+          </ul>
+          <p>¿Por qué? Así una <em>plantilla hija</em> puede reutilizar los archivos del padre, y lo que el navegador descarga queda separado del código que se ejecuta.</p>
+          <p><code>main.js</code> se copia sin cambiar ni una línea, <strong>siempre que el HTML conserve</strong> <code>#menuPrincipal</code>, <code>#formContacto</code>, <code>#avisoContacto</code> y <code>#anio</code>.</p>
+        </section>
+
+        <section id="manifiesto">
+          <h2 class="fs-3xl fw-bold">4. templateDetails.xml: el carné de identidad</h2>
+          <p>Sin este archivo Joomla no sabe qué le estás instalando. Declara:</p>
+          <ul>
+            <li><code>type="template" client="site"</code>: es una plantilla para la parte pública. <code>method="upgrade"</code> permite reinstalar encima.</li>
+            <li><code>&lt;name&gt;</code>: el nombre interno. De él salen las carpetas y el prefijo <code>TPL_MITEMABOOTSTRAP_</code>.</li>
+            <li><code>&lt;files&gt;</code> y <code>&lt;media&gt;</code>: qué se copia y adónde. <strong>Lo que no declares no se instala.</strong></li>
+            <li><code>&lt;positions&gt;</code>: los cajones que aparecerán en el desplegable de los módulos.</li>
+            <li><code>&lt;config&gt;</code>: los campos de las opciones (logo, textos…). Joomla dibuja el formulario por ti.</li>
+          </ul>
+          <details class="mb-3">
+            <summary class="fw-semibold">📄 Ver <code>templateDetails.xml</code> completo</summary>
+<pre class="bloque mt-2"><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;extension type="template" client="site" method="upgrade"&gt;
+	&lt;name&gt;mitemabootstrap&lt;/name&gt;
+	&lt;version&gt;1.0.0&lt;/version&gt;
+	&lt;creationDate&gt;2026-12&lt;/creationDate&gt;
+	&lt;author&gt;Curso Bootstrap 6 de cero a experto&lt;/author&gt;
+	&lt;copyright&gt;(C) 2026 Curso Bootstrap 6&lt;/copyright&gt;
+	&lt;license&gt;GNU General Public License version 2 or later&lt;/license&gt;
+	&lt;description&gt;TPL_MITEMABOOTSTRAP_XML_DESCRIPTION&lt;/description&gt;
+	&lt;inheritable&gt;1&lt;/inheritable&gt;
+
+	&lt;files&gt;
+		&lt;filename&gt;index.php&lt;/filename&gt;
+		&lt;filename&gt;component.php&lt;/filename&gt;
+		&lt;filename&gt;error.php&lt;/filename&gt;
+		&lt;filename&gt;offline.php&lt;/filename&gt;
+		&lt;filename&gt;joomla.asset.json&lt;/filename&gt;
+		&lt;filename&gt;templateDetails.xml&lt;/filename&gt;
+		&lt;folder&gt;html&lt;/folder&gt;
+		&lt;folder&gt;partials&lt;/folder&gt;
+	&lt;/files&gt;
+
+	&lt;media destination="templates/site/mitemabootstrap" folder="media"&gt;
+		&lt;folder&gt;css&lt;/folder&gt;
+		&lt;folder&gt;js&lt;/folder&gt;
+		&lt;folder&gt;images&lt;/folder&gt;
+	&lt;/media&gt;
+
+	&lt;languages folder="language"&gt;
+		&lt;language tag="es-ES"&gt;es-ES/tpl_mitemabootstrap.ini&lt;/language&gt;
+		&lt;language tag="es-ES"&gt;es-ES/tpl_mitemabootstrap.sys.ini&lt;/language&gt;
+		&lt;language tag="en-GB"&gt;en-GB/tpl_mitemabootstrap.ini&lt;/language&gt;
+		&lt;language tag="en-GB"&gt;en-GB/tpl_mitemabootstrap.sys.ini&lt;/language&gt;
+	&lt;/languages&gt;
+
+	&lt;positions&gt;
+		&lt;position&gt;menu&lt;/position&gt;
+		&lt;position&gt;hero&lt;/position&gt;
+		&lt;position&gt;servicios&lt;/position&gt;
+		&lt;position&gt;galeria&lt;/position&gt;
+		&lt;position&gt;preguntas&lt;/position&gt;
+		&lt;position&gt;contacto&lt;/position&gt;
+		&lt;position&gt;main-top&lt;/position&gt;
+		&lt;position&gt;sidebar&lt;/position&gt;
+		&lt;position&gt;main-bottom&lt;/position&gt;
+		&lt;position&gt;footer&lt;/position&gt;
+		&lt;position&gt;error-404&lt;/position&gt;
+		&lt;position&gt;debug&lt;/position&gt;
+	&lt;/positions&gt;
+
+	&lt;config&gt;
+		&lt;fields name="params"&gt;
+			&lt;fieldset name="basic" label="TPL_MITEMABOOTSTRAP_FIELDSET_BRAND"&gt;
+				&lt;field name="logoFile" type="media" default="" label="TPL_MITEMABOOTSTRAP_LOGO_LABEL" /&gt;
+				&lt;field name="siteTitle" type="text" default="" filter="string" label="TPL_MITEMABOOTSTRAP_TITLE_LABEL" description="TPL_MITEMABOOTSTRAP_TITLE_DESC" /&gt;
+				&lt;field name="footerText" type="text" default="" filter="string" label="TPL_MITEMABOOTSTRAP_FOOTER_LABEL" /&gt;
+			&lt;/fieldset&gt;
+			&lt;fieldset name="home" label="TPL_MITEMABOOTSTRAP_FIELDSET_HOME"&gt;
+				&lt;field name="demoContent" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="TPL_MITEMABOOTSTRAP_DEMO_LABEL" description="TPL_MITEMABOOTSTRAP_DEMO_DESC"&gt;
+					&lt;option value="0"&gt;JNO&lt;/option&gt;
+					&lt;option value="1"&gt;JYES&lt;/option&gt;
+				&lt;/field&gt;
+				&lt;field name="componentHome" type="radio" layout="joomla.form.field.radio.switcher" default="0" filter="integer" label="TPL_MITEMABOOTSTRAP_COMPONENT_LABEL"&gt;
+					&lt;option value="0"&gt;JNO&lt;/option&gt;
+					&lt;option value="1"&gt;JYES&lt;/option&gt;
+				&lt;/field&gt;
+				&lt;field name="heroBadge" type="text" default="" filter="string" label="TPL_MITEMABOOTSTRAP_HERO_BADGE_LABEL" /&gt;
+				&lt;field name="heroTitle" type="text" default="" filter="string" label="TPL_MITEMABOOTSTRAP_HERO_TITLE_LABEL" /&gt;
+				&lt;field name="heroText" type="textarea" rows="3" default="" filter="string" label="TPL_MITEMABOOTSTRAP_HERO_TEXT_LABEL" /&gt;
+				&lt;field name="heroButton" type="text" default="" filter="string" label="TPL_MITEMABOOTSTRAP_HERO_BUTTON_LABEL" /&gt;
+				&lt;field name="heroImage" type="media" default="" label="TPL_MITEMABOOTSTRAP_HERO_IMAGE_LABEL" /&gt;
+				&lt;field name="heroImageAlt" type="text" default="" filter="string" label="TPL_MITEMABOOTSTRAP_HERO_ALT_LABEL" /&gt;
+			&lt;/fieldset&gt;
+		&lt;/fields&gt;
+	&lt;/config&gt;
+&lt;/extension&gt;</code></pre>
+          </details>
+        </section>
+
+        <section id="assets">
+          <h2 class="fs-3xl fw-bold">5. joomla.asset.json y el Web Asset Manager</h2>
+          <p>En Joomla no escribes <code>&lt;link&gt;</code> y <code>&lt;script&gt;</code> a mano. Declaras <strong>recursos</strong> con nombre y dependencias, y pides los que necesitas. Así no se cargan dos veces y salen en el orden correcto. Es la lista de ingredientes de una receta: dices qué necesitas, no cuándo ir a la nevera.</p>
+          <details class="mb-3">
+            <summary class="fw-semibold">📄 Ver <code>joomla.asset.json</code> completo</summary>
+<pre class="bloque mt-2"><code>{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "mitemabootstrap",
+  "version": "1.0.0",
+  "description": "Recursos de la plantilla Mi Tema Bootstrap",
+  "license": "GPL-2.0-or-later",
+  "assets": [
+    {
+      "name": "template.mitemabootstrap.bootstrap6",
+      "type": "style",
+      "uri": "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css",
+      "attributes": {
+        "integrity": "sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ",
+        "crossorigin": "anonymous"
+      }
+    },
+    {
+      "name": "template.mitemabootstrap.estilos",
+      "type": "style",
+      "uri": "estilos.css",
+      "dependencies": ["template.mitemabootstrap.bootstrap6"]
+    },
+    {
+      "name": "template.mitemabootstrap.bootstrap6",
+      "type": "script",
+      "uri": "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js",
+      "attributes": {
+        "type": "module",
+        "integrity": "sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+",
+        "crossorigin": "anonymous"
+      }
+    },
+    {
+      "name": "template.mitemabootstrap.main",
+      "type": "script",
+      "uri": "main.js",
+      "attributes": { "type": "module" },
+      "dependencies": ["template.mitemabootstrap.bootstrap6"]
+    },
+    {
+      "name": "template.mitemabootstrap",
+      "type": "preset",
+      "dependencies": [
+        "template.mitemabootstrap.bootstrap6#style",
+        "template.mitemabootstrap.estilos#style",
+        "template.mitemabootstrap.bootstrap6#script",
+        "template.mitemabootstrap.main#script"
+      ]
+    }
+  ]
+}</code></pre>
+          </details>
+          <ul>
+            <li><code>"type": "module"</code> es obligatorio: el bundle de Bootstrap 6 es un módulo ES y como script clásico falla.</li>
+            <li><code>integrity</code> y <code>crossorigin</code> van en <code>attributes</code>; Joomla los copia a la etiqueta.</li>
+            <li>El estilo y el script pueden llamarse igual porque son de tipos distintos.</li>
+            <li>En los archivos propios, <code>"uri": "estilos.css"</code> basta: Joomla lo busca en <code>media/templates/site/mitemabootstrap/css/</code>.</li>
+            <li>El <strong>preset</strong> agrupa los cuatro, y en PHP se pide con una línea:</li>
+          </ul>
+<pre class="bloque"><code>$this-&gt;getWebAssetManager()-&gt;usePreset('template.mitemabootstrap');</code></pre>
+          <p>El hueco donde se imprimen son las etiquetas <code>&lt;jdoc:include type="styles" /&gt;</code> y <code>type="scripts"</code> del <code>&lt;head&gt;</code>. Los módulos se ejecutan después de leer el HTML, así que no importa que estén arriba.</p>
+        </section>
+
+        <section id="bs5">
+          <h2 class="fs-3xl fw-bold">6. El elefante en la sala: Joomla ya trae Bootstrap 5</h2>
+          <p>Joomla incluye su propia copia de <strong>Bootstrap 5</strong> (en <code>media/vendor/bootstrap/</code>) y la usan el panel, la plantilla Cassiopeia y muchas extensiones. Nosotros queremos Bootstrap 6. Son como dos directores en la misma orquesta.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Problema</th><th>Qué pasa</th><th>Qué hacemos</th></tr></thead>
+              <tbody>
+                <tr><td>Dos JavaScript a la vez</td><td>Ambos escuchan atributos <code>data-bs-*</code> (por ejemplo <code>collapse</code> o <code>tab</code>) y pueden actuar dos veces o pelearse</td><td>La plantilla no pide nunca recursos <code>bootstrap.*</code> ni usa <code>HTMLHelper::_('bootstrap.…')</code></td></tr>
+                <tr><td>Nombres que chocan</td><td>Un recurso propio llamado <code>bootstrap.css</code> sustituiría al del núcleo en todas partes</td><td>Prefijo propio: <code>template.mitemabootstrap.bootstrap6</code></td></tr>
+                <tr><td>HTML pensado para v5</td><td>El núcleo escribe <code>btn btn-primary</code> o <code>col-md-6</code>; en v6 es <code>btn-solid theme-primary</code> y <code>md:col-6</code></td><td>Overrides donde importa y un pequeño puente CSS al final de <code>estilos.css</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning">
+            <p>⚠️ Esto <strong>no elimina</strong> el conflicto en todos los casos. Una extensión, un módulo o algunas pantallas del núcleo en la parte pública (como editar un artículo desde la web) pueden cargar Bootstrap 5 por su cuenta. Para comprobarlo, mira el código fuente de la página y busca <code>vendor/bootstrap</code>. Si una pantalla se rompe, asígnale Cassiopeia desde su elemento de menú (opción <strong>Template Style</strong>) en vez de pelearte.</p>
+          </div>
+          <p>En un proyecto real, lo más tranquilo suele ser usar el Bootstrap 5 que ya trae Joomla. Aquí usamos el 6 (todavía <em>alpha</em>) porque es el del curso.</p>
+        </section>
+
+        <section id="index">
+          <h2 class="fs-3xl fw-bold">7. index.php: el esqueleto</h2>
+          <p>Es tu <code>index.html</code> con huecos. Las etiquetas <code>jdoc:include</code> son instrucciones para Joomla:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Etiqueta</th><th>Se sustituye por</th></tr></thead>
+              <tbody>
+                <tr><td><code>&lt;jdoc:include type="metas" /&gt;</code> (y <code>styles</code>, <code>scripts</code>)</td><td>Título, metadatos, CSS y JS</td></tr>
+                <tr><td><code>&lt;jdoc:include type="message" /&gt;</code></td><td>Avisos («Has iniciado sesión»)</td></tr>
+                <tr><td><code>&lt;jdoc:include type="component" /&gt;</code></td><td>El contenido principal</td></tr>
+                <tr><td><code>&lt;jdoc:include type="modules" name="footer" style="none" /&gt;</code></td><td>Los módulos de esa posición</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>El atributo <code>style</code> es el envoltorio del módulo: <code>none</code> no añade nada; <code>html5</code> añade un contenedor y el título si está activado. Y <code>$this-&gt;countModules('sidebar', true)</code> permite dibujar la columna solo si tiene algo dentro.</p>
+          <p>La primera línea útil de todo archivo es <code>defined('_JEXEC') or die;</code>: impide que alguien ejecute el PHP entrando directamente por su URL.</p>
+          <details class="mb-3">
+            <summary class="fw-semibold">📄 Ver <code>index.php</code> completo</summary>
+<pre class="bloque mt-2"><code>&lt;?php
+
+/**
+ * Mi Tema Bootstrap: plantilla principal.
+ *
+ * @license GNU General Public License version 2 or later
+ */
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
+
+/** @var Joomla\CMS\Document\HtmlDocument $this */
+
+$app = Factory::getApplication();
+
+// Todo lo declarado en joomla.asset.json, de una vez.
+$this-&gt;getWebAssetManager()-&gt;usePreset('template.mitemabootstrap');
+
+$this-&gt;setMetaData('viewport', 'width=device-width, initial-scale=1');
+$this-&gt;addHeadLink(Uri::root(true) . '/media/templates/site/mitemabootstrap/images/favicon.svg', 'icon', 'rel', ['type' =&gt; 'image/svg+xml']);
+
+// Atajo para escapar texto antes de imprimirlo.
+$e = static fn ($texto): string =&gt; htmlspecialchars((string) $texto, ENT_QUOTES, 'UTF-8');
+
+// ¿Estamos en la portada? El menú activo es el predeterminado Y se pide justo lo que él apunta.
+$menu      = $app-&gt;getMenu();
+$activo    = $menu-&gt;getActive();
+$inicio    = $menu-&gt;getDefault($app-&gt;getLanguage()-&gt;getTag());
+$esPortada = $activo &amp;&amp; $inicio &amp;&amp; $activo-&gt;id == $inicio-&gt;id;
+
+if ($esPortada) {
+    foreach (['option', 'view', 'id'] as $clave) {
+        $pedido  = $app-&gt;getInput()-&gt;getString($clave, '');
+        $delMenu = (string) ($activo-&gt;query[$clave] ?? '');
+
+        // (int) para el id: puede llegar como "5:mi-alias".
+        if ($delMenu !== '' &amp;&amp; ($clave === 'id' ? (int) $pedido !== (int) $delMenu : $pedido !== $delMenu)) {
+            $esPortada = false;
+        }
+    }
+}
+
+$nombreSitio = $this-&gt;params-&gt;get('siteTitle') ?: $app-&gt;get('sitename');
+$logo        = $this-&gt;params-&gt;get('logoFile');
+$demo        = (int) $this-&gt;params-&gt;get('demoContent', 1) === 1;
+$conLateral  = $this-&gt;countModules('sidebar', true);
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="&lt;?php echo $this-&gt;language; ?&gt;" dir="&lt;?php echo $this-&gt;direction; ?&gt;"&gt;
+&lt;head&gt;
+  &lt;jdoc:include type="metas" /&gt;
+  &lt;jdoc:include type="styles" /&gt;
+  &lt;jdoc:include type="scripts" /&gt;
+&lt;/head&gt;
+&lt;body class="&lt;?php echo $esPortada ? 'es-portada' : 'es-interior'; ?&gt;"&gt;
+
+  &lt;a class="visually-hidden-focusable btn-solid theme-inverse m-2" href="#contenido"&gt;&lt;?php echo Text::_('TPL_MITEMABOOTSTRAP_SKIP'); ?&gt;&lt;/a&gt;
+
+  &lt;header class="sticky-top border-bottom cabecera-sitio"&gt;
+    &lt;nav class="navbar lg:navbar-expand" aria-label="&lt;?php echo Text::_('TPL_MITEMABOOTSTRAP_NAV_MAIN'); ?&gt;"&gt;
+      &lt;div class="container gap-2"&gt;
+        &lt;a class="navbar-brand fw-bold fs-xl" href="&lt;?php echo $e(Uri::base()); ?&gt;"&gt;
+          &lt;?php if ($logo) : ?&gt;
+            &lt;img class="logo-sitio" src="&lt;?php echo $e(HTMLHelper::cleanImageURL($logo)-&gt;url); ?&gt;" alt="&lt;?php echo $e($nombreSitio); ?&gt;"&gt;
+          &lt;?php else : ?&gt;
+            &lt;span aria-hidden="true"&gt;🥖&lt;/span&gt; &lt;?php echo $e($nombreSitio); ?&gt;
+          &lt;?php endif; ?&gt;
+        &lt;/a&gt;
+
+        &lt;dialog class="drawer drawer-end" id="menuPrincipal" aria-label="&lt;?php echo Text::_('TPL_MITEMABOOTSTRAP_MENU'); ?&gt;"&gt;
+          &lt;div class="drawer-header"&gt;
+            &lt;h2 class="drawer-title fs-lg"&gt;&lt;?php echo Text::_('TPL_MITEMABOOTSTRAP_MENU'); ?&gt;&lt;/h2&gt;
+            &lt;button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="&lt;?php echo Text::_('TPL_MITEMABOOTSTRAP_CLOSE'); ?&gt;"&gt;&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;div class="drawer-body"&gt;
+            &lt;?php if ($this-&gt;countModules('menu', true)) : ?&gt;
+              &lt;div class="ms-auto"&gt;&lt;jdoc:include type="modules" name="menu" style="none" /&gt;&lt;/div&gt;
+            &lt;?php else : ?&gt;
+              &lt;ul class="nav navbar-nav ms-auto"&gt;
+                &lt;?php foreach (['servicios' =&gt; 'SERVICES', 'galeria' =&gt; 'GALLERY', 'preguntas' =&gt; 'FAQ', 'contacto' =&gt; 'CONTACT'] as $ancla =&gt; $clave) : ?&gt;
+                  &lt;li class="nav-item"&gt;&lt;a class="nav-link" href="&lt;?php echo ($esPortada ? '' : $e(Uri::base())) . '#' . $ancla; ?&gt;"&gt;&lt;?php echo Text::_('TPL_MITEMABOOTSTRAP_' . $clave); ?&gt;&lt;/a&gt;&lt;/li&gt;
+                &lt;?php endforeach; ?&gt;
+              &lt;/ul&gt;
+            &lt;?php endif; ?&gt;
+          &lt;/div&gt;
+        &lt;/dialog&gt;
+
+        &lt;button class="btn-icon navbar-toggler ms-auto" type="button" data-bs-toggle="drawer" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-label="&lt;?php echo Text::_('TPL_MITEMABOOTSTRAP_OPEN_MENU'); ?&gt;"&gt;
+          &lt;span class="navbar-toggler-icon" aria-hidden="true"&gt;&lt;/span&gt;
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/nav&gt;
+  &lt;/header&gt;
+
+  &lt;main id="contenido"&gt;
+    &lt;div class="container"&gt;&lt;jdoc:include type="message" /&gt;&lt;/div&gt;
+
+    &lt;?php if ($esPortada) : ?&gt;
+      &lt;?php
+      // Si una posición tiene módulos, mandan ellos; si no, se pinta el ejemplo de partials/.
+      $secciones = ['hero' =&gt; '', 'servicios' =&gt; '', 'galeria' =&gt; 'bg-1', 'preguntas' =&gt; '', 'contacto' =&gt; 'bg-1'];
+
+      foreach ($secciones as $nombre =&gt; $fondo) :
+          if ($this-&gt;countModules($nombre, true)) : ?&gt;
+            &lt;section class="py-12 &lt;?php echo $fondo; ?&gt;" id="&lt;?php echo $nombre === 'hero' ? 'inicio' : $nombre; ?&gt;"&gt;
+              &lt;div class="container"&gt;&lt;jdoc:include type="modules" name="&lt;?php echo $nombre; ?&gt;" style="none" /&gt;&lt;/div&gt;
+            &lt;/section&gt;
+          &lt;?php elseif ($demo) :
+              require __DIR__ . '/partials/' . $nombre . '.php';
+          endif;
+      endforeach; ?&gt;
+    &lt;?php endif; ?&gt;
+
+    &lt;?php if (!$esPortada || (int) $this-&gt;params-&gt;get('componentHome', 0) === 1) : ?&gt;
+      &lt;div class="container py-8"&gt;
+        &lt;div class="row g-8"&gt;
+          &lt;div class="&lt;?php echo $conLateral ? 'lg:col-8' : 'col-12'; ?&gt;"&gt;
+            &lt;jdoc:include type="modules" name="main-top" style="html5" /&gt;
+            &lt;jdoc:include type="component" /&gt;
+            &lt;jdoc:include type="modules" name="main-bottom" style="html5" /&gt;
+          &lt;/div&gt;
+          &lt;?php if ($conLateral) : ?&gt;
+            &lt;aside class="lg:col-4"&gt;&lt;jdoc:include type="modules" name="sidebar" style="html5" /&gt;&lt;/aside&gt;
+          &lt;?php endif; ?&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;?php endif; ?&gt;
+  &lt;/main&gt;
+
+  &lt;footer class="py-8 border-top"&gt;
+    &lt;div class="container d-flex flex-column md:flex-row justify-content-between gap-3"&gt;
+      &lt;p class="mb-0 fg-2"&gt;© &lt;span id="anio"&gt;&lt;?php echo date('Y'); ?&gt;&lt;/span&gt; &lt;?php echo $e($this-&gt;params-&gt;get('footerText') ?: $nombreSitio); ?&gt;&lt;/p&gt;
+      &lt;?php if ($this-&gt;countModules('footer', true)) : ?&gt;
+        &lt;div&gt;&lt;jdoc:include type="modules" name="footer" style="none" /&gt;&lt;/div&gt;
+      &lt;?php endif; ?&gt;
+    &lt;/div&gt;
+  &lt;/footer&gt;
+
+  &lt;jdoc:include type="modules" name="debug" style="none" /&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+          </details>
+          <div class="nota theme-info">
+            <p>💡 ¿Por qué tanto código para saber si es la portada? Porque un artículo sin elemento de menú propio suele heredar el de inicio. Si miráramos solo el menú activo, el artículo saldría con el hero y las galerías encima.</p>
+          </div>
+        </section>
+
+        <section id="parciales">
+          <h2 class="fs-3xl fw-bold">8. Parámetros y contenido de ejemplo</h2>
+          <p>Hay dos formas de hacer editable una zona, y usamos las dos:</p>
+          <ul>
+            <li><strong>Parámetros</strong> de la plantilla: para textos cortos que solo hay uno (logo, título del hero). Se leen con <code>$this-&gt;params-&gt;get('heroTitle')</code>.</li>
+            <li><strong>Posiciones</strong>: para bloques que el usuario compone a su gusto.</li>
+          </ul>
+          <p>Cada sección de la portada sigue la regla: <strong>si hay módulo, manda el módulo; si no, se pinta el ejemplo</strong> de <code>partials/</code>. Así, recién instalada, la web ya se parece a la original.</p>
+          <details class="mb-3">
+            <summary class="fw-semibold">📄 Ver <code>partials/hero.php</code> completo</summary>
+<pre class="bloque mt-2"><code>&lt;?php
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+
+// $e viene de index.php. Cada texto: lo escrito en las opciones o, si está vacío, el del idioma.
+$imagen = $this-&gt;params-&gt;get('heroImage');
+$imagen = $imagen ? HTMLHelper::cleanImageURL($imagen)-&gt;url : 'https://picsum.photos/seed/panaderia/800/600';
+?&gt;
+    &lt;section class="hero py-12" id="inicio" aria-labelledby="titulo-hero"&gt;
+      &lt;div class="container py-8"&gt;
+        &lt;div class="row g-8 align-items-center"&gt;
+          &lt;div class="lg:col-6"&gt;
+            &lt;p class="badge badge-subtle theme-primary mb-3"&gt;&lt;?php echo $e($this-&gt;params-&gt;get('heroBadge') ?: Text::_('TPL_MITEMABOOTSTRAP_HERO_BADGE')); ?&gt;&lt;/p&gt;
+            &lt;h1 class="fs-5xl fw-bold lh-1 mb-4" id="titulo-hero"&gt;&lt;?php echo $e($this-&gt;params-&gt;get('heroTitle') ?: Text::_('TPL_MITEMABOOTSTRAP_HERO_TITLE')); ?&gt;&lt;/h1&gt;
+            &lt;p class="fs-lg fg-2 mb-5"&gt;&lt;?php echo $e($this-&gt;params-&gt;get('heroText') ?: Text::_('TPL_MITEMABOOTSTRAP_HERO_TEXT')); ?&gt;&lt;/p&gt;
+            &lt;div class="d-flex flex-wrap gap-3"&gt;
+              &lt;a class="btn-solid theme-primary btn-lg" href="#contacto"&gt;&lt;?php echo $e($this-&gt;params-&gt;get('heroButton') ?: Text::_('TPL_MITEMABOOTSTRAP_HERO_BUTTON')); ?&gt;&lt;/a&gt;
+              &lt;a class="btn-outline theme-secondary btn-lg" href="#servicios"&gt;&lt;?php echo Text::_('TPL_MITEMABOOTSTRAP_HERO_MORE'); ?&gt;&lt;/a&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class="lg:col-6"&gt;
+            &lt;img class="img-fluid rounded-7 shadow-lg" src="&lt;?php echo $e($imagen); ?&gt;" width="800" height="600" alt="&lt;?php echo $e($this-&gt;params-&gt;get('heroImageAlt') ?: Text::_('TPL_MITEMABOOTSTRAP_HERO_ALT')); ?&gt;" fetchpriority="high"&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;</code></pre>
+          </details>
+          <p>El contacto es el HTML original con un solo cambio: el mensaje de gracias se traduce a través de <code>data-mensaje</code>, que <code>main.js</code> ya sabía leer.</p>
+          <details class="mb-3">
+            <summary class="fw-semibold">📄 Ver <code>partials/contacto.php</code> completo</summary>
+<pre class="bloque mt-2"><code>&lt;?php
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Language\Text;
+
+// Formulario de DEMOSTRACIÓN: media/js/main.js lo valida, pero no envía nada.
+?&gt;
+    &lt;section class="py-12 bg-1" id="contacto" aria-labelledby="titulo-contacto"&gt;
+      &lt;div class="container"&gt;
+        &lt;h2 class="fs-3xl fw-bold mb-8" id="titulo-contacto"&gt;Contacto&lt;/h2&gt;
+        &lt;div class="row g-8"&gt;
+          &lt;div class="md:col-5"&gt;
+            &lt;address&gt;
+              &lt;p&gt;📍 Calle del Horno, 12 · Villaejemplo&lt;/p&gt;
+              &lt;p&gt;📞 &lt;a href="tel:900000000"&gt;900 000 000&lt;/a&gt;&lt;/p&gt;
+              &lt;p&gt;✉️ &lt;a href="mailto:hola@example.com"&gt;hola@example.com&lt;/a&gt;&lt;/p&gt;
+              &lt;p&gt;🕒 Martes a domingo, de 7:30 a 14:30&lt;/p&gt;
+            &lt;/address&gt;
+          &lt;/div&gt;
+          &lt;div class="md:col-7"&gt;
+            &lt;!-- Demostración: no envía nada. Ver js/main.js --&gt;
+            &lt;form class="vstack gap-4" id="formContacto" data-bs-validate novalidate&gt;
+              &lt;div class="form-field"&gt;
+                &lt;label class="form-label" for="nombre"&gt;Nombre&lt;/label&gt;
+                &lt;input class="form-control" id="nombre" name="nombre" autocomplete="name" required&gt;
+                &lt;div class="invalid-feedback"&gt;Dinos cómo te llamas.&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;div class="form-field"&gt;
+                &lt;label class="form-label" for="email"&gt;Correo&lt;/label&gt;
+                &lt;input class="form-control" type="email" id="email" name="email" autocomplete="email" required&gt;
+                &lt;div class="invalid-feedback"&gt;Escribe un correo válido.&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;div class="form-field"&gt;
+                &lt;label class="form-label" for="mensaje"&gt;Mensaje&lt;/label&gt;
+                &lt;textarea class="form-control" id="mensaje" name="mensaje" rows="4" required&gt;&lt;/textarea&gt;
+                &lt;div class="invalid-feedback"&gt;Cuéntanos qué necesitas.&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;div&gt;&lt;button class="btn-solid theme-primary" type="submit"&gt;Enviar mensaje&lt;/button&gt;&lt;/div&gt;
+              &lt;p class="mb-0 fg-success fw-semibold" id="avisoContacto" role="status" data-mensaje="&lt;?php echo htmlspecialchars(Text::_('TPL_MITEMABOOTSTRAP_FORM_OK'), ENT_QUOTES, 'UTF-8'); ?&gt;"&gt;&lt;/p&gt;
+            &lt;/form&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;</code></pre>
+          </details>
+          <div class="nota theme-danger">
+            <p>🚨 Ese formulario <strong>no envía nada</strong>. Para uno real, usa el componente de Contactos de Joomla o una extensión de formularios mantenida: validan en el servidor y protegen contra el correo basura.</p>
+          </div>
+        </section>
+
+        <section id="idiomas">
+          <h2 class="fs-3xl fw-bold">9. Idiomas</h2>
+          <p>En lugar de escribir «Menú» en el PHP, escribes una clave y Joomla busca el texto en el idioma del visitante: <code>Text::_('TPL_MITEMABOOTSTRAP_MENU')</code>.</p>
+<pre class="bloque"><code>; language/es-ES/tpl_mitemabootstrap.ini   (el sitio y las opciones)
+TPL_MITEMABOOTSTRAP_MENU="Menú"
+TPL_MITEMABOOTSTRAP_BACK_HOME="Volver a la portada"
+
+; language/en-GB/tpl_mitemabootstrap.ini
+TPL_MITEMABOOTSTRAP_MENU="Menu"
+TPL_MITEMABOOTSTRAP_BACK_HOME="Back to the home page"</code></pre>
+          <p>El archivo <code>.sys.ini</code> contiene lo que se necesita en el panel aunque la plantilla no se esté ejecutando: la descripción y los nombres de las posiciones.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ Si ves <code>TPL_MITEMABOOTSTRAP_ALGO</code> en pantalla, falta esa clave o está mal escrita. Los valores van entre comillas dobles y los archivos en UTF-8. Los textos de ejemplo de servicios, galería, preguntas y contacto están solo en español: son contenido provisional que sustituirás con módulos.</p>
+          </div>
+        </section>
+
+        <section id="menus">
+          <h2 class="fs-3xl fw-bold">10. Override: el menú con clases de Bootstrap</h2>
+          <p>Un <strong>override</strong> es tu copia del diseño de una extensión, guardada en <code>html/</code>. Joomla usa la tuya en lugar de la original y las actualizaciones no la borran.</p>
+<pre class="bloque"><code>modules/mod_menu/tmpl/default.php                  original
+templates/mitemabootstrap/html/mod_menu/default.php   tu versión (gana)</code></pre>
+          <p>El menú de Joomla ya pone <code>nav-item</code>, pero no <code>nav-link</code>, y añade su propio JavaScript para submenús. Nuestra versión produce exactamente lo que Bootstrap 6 espera:</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="nav">
+              <li class="nav-item item-101"><a class="nav-link active" href="#menus">Inicio</a></li>
+              <li class="nav-item item-102"><a class="nav-link" href="#menus">Servicios</a></li>
+              <li class="nav-item item-103"><a class="nav-link" href="#menus">Contacto</a></li>
+            </ul>
+          </div>
+          <details class="mb-3">
+            <summary class="fw-semibold">📄 Ver <code>html/mod_menu/default.php</code> completo</summary>
+<pre class="bloque mt-2"><code>&lt;?php
+
+/**
+ * Override de mod_menu: marcado con las clases de Bootstrap (nav, nav-item, nav-link).
+ *
+ * @license GNU General Public License version 2 or later
+ */
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Helper\ModuleHelper;
+
+// En el menú principal, navbar-nav lo adapta a la barra; en el resto, enlaces en fila.
+$claseLista = $module-&gt;position === 'menu' ? 'nav navbar-nav' : 'nav';
+$sufijo     = htmlspecialchars((string) $class_sfx, ENT_QUOTES, 'UTF-8');
+?&gt;
+&lt;ul class="&lt;?php echo trim($claseLista . ' ' . $sufijo); ?&gt;"&gt;
+&lt;?php foreach ($list as $item) {
+    $activo = in_array($item-&gt;id, $path) || $item-&gt;id == $active_id;
+
+    // Los subdiseños default_component, default_url... pintan el enlace con anchor_css.
+    $item-&gt;anchor_css = trim('nav-link ' . $item-&gt;anchor_css . ($activo ? ' active' : ''));
+
+    echo '&lt;li class="nav-item item-' . (int) $item-&gt;id . '"&gt;';
+
+    $tipo = in_array($item-&gt;type, ['separator', 'component', 'heading', 'url']) ? $item-&gt;type : 'url';
+    require ModuleHelper::getLayoutPath('mod_menu', 'default_' . $tipo);
+
+    if ($item-&gt;deeper) {
+        // Submenús como lista anidada, siempre visible (sin JavaScript).
+        echo '&lt;ul class="list-unstyled ms-4"&gt;';
+    } elseif ($item-&gt;shallower) {
+        echo '&lt;/li&gt;' . str_repeat('&lt;/ul&gt;&lt;/li&gt;', $item-&gt;level_diff);
+    } else {
+        echo '&lt;/li&gt;';
+    }
+} ?&gt;
+&lt;/ul&gt;</code></pre>
+          </details>
+          <p>El truco está en <code>anchor_css</code>: es el campo «clase CSS del enlace» de cada elemento, y los archivos <code>default_component.php</code> y <code>default_url.php</code> del núcleo lo imprimen. Lo completamos en vez de reescribirlos.</p>
+          <div class="nota theme-info">
+            <p>💡 Los submenús se muestran como lista anidada. Para un desplegable de verdad, usa el componente <code>menu</code> de Bootstrap 6 (<a href="leccion-menus.html">lección de menús</a>).</p>
+          </div>
+        </section>
+
+        <section id="overrides">
+          <h2 class="fs-3xl fw-bold">11. Override de artículos y de acceso</h2>
+          <p>Puedes crear overrides desde el panel (<strong>System → Site Templates →</strong> tu plantilla → <strong>Create Overrides</strong>) o a mano respetando la ruta: <code>html/com_content/article/default.php</code>.</p>
+          <p>El del artículo es una versión <strong>resumida</strong>: título, datos, etiquetas, imagen, texto, paginación y los puntos donde escriben los plugins (<code>event-&gt;…</code>). Deja fuera los iconos de edición, los enlaces A/B/C, las asociaciones de idioma y los avisos de «no publicado». Si los necesitas, parte del original.</p>
+          <details class="mb-3">
+            <summary class="fw-semibold">📄 Ver <code>html/com_content/article/default.php</code> completo</summary>
+<pre class="bloque mt-2"><code>&lt;?php
+
+/**
+ * Override del artículo: versión resumida del diseño del núcleo.
+ * No incluye iconos de edición, enlaces A/B/C, asociaciones de idioma ni avisos de "no publicado".
+ *
+ * @license GNU General Public License version 2 or later
+ */
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
+use Joomla\CMS\Router\Route;
+
+/** @var \Joomla\Component\Content\Site\View\Article\HtmlView $this */
+
+$item   = $this-&gt;item;
+$params = $item-&gt;params;
+
+// ¿Hay que enseñar el bloque de datos (autor, categoría, fechas...)?
+$datos = $params-&gt;get('show_author') || $params-&gt;get('show_category') || $params-&gt;get('show_publish_date')
+    || $params-&gt;get('show_create_date') || $params-&gt;get('show_modify_date')
+    || $params-&gt;get('show_parent_category') || $params-&gt;get('show_hits');
+
+// El plugin de navegación entre artículos decide dónde va su paginación.
+$paginacion = !empty($item-&gt;pagination) ? $item-&gt;pagination : '';
+$arriba     = $paginacion &amp;&amp; !$item-&gt;paginationposition;
+?&gt;
+&lt;article class="com-content-article articulo"&gt;
+  &lt;?php if ($this-&gt;params-&gt;get('show_page_heading')) : ?&gt;
+    &lt;h1 class="fs-4xl fw-bold"&gt;&lt;?php echo $this-&gt;escape($this-&gt;params-&gt;get('page_heading')); ?&gt;&lt;/h1&gt;
+  &lt;?php endif; ?&gt;
+
+  &lt;?php if ($params-&gt;get('show_title')) : ?&gt;
+    &lt;?php $h = $this-&gt;params-&gt;get('show_page_heading') ? 'h2' : 'h1'; ?&gt;
+    &lt;&lt;?php echo $h; ?&gt; class="fs-4xl fw-bold"&gt;&lt;?php echo $this-&gt;escape($item-&gt;title); ?&gt;&lt;/&lt;?php echo $h; ?&gt;&gt;
+  &lt;?php endif; ?&gt;
+
+  &lt;?php echo $item-&gt;event-&gt;afterDisplayTitle; ?&gt;
+
+  &lt;?php if ($datos) : ?&gt;
+    &lt;div class="fg-2 fs-sm"&gt;&lt;?php echo LayoutHelper::render('joomla.content.info_block', ['item' =&gt; $item, 'params' =&gt; $params, 'position' =&gt; 'above']); ?&gt;&lt;/div&gt;
+  &lt;?php endif; ?&gt;
+
+  &lt;?php if ($params-&gt;get('show_tags', 1) &amp;&amp; !empty($item-&gt;tags-&gt;itemTags)) : ?&gt;
+    &lt;?php echo LayoutHelper::render('joomla.content.tags', $item-&gt;tags-&gt;itemTags); ?&gt;
+  &lt;?php endif; ?&gt;
+
+  &lt;?php echo $item-&gt;event-&gt;beforeDisplayContent; ?&gt;
+
+  &lt;?php if ($params-&gt;get('access-view')) : ?&gt;
+    &lt;?php echo LayoutHelper::render('joomla.content.full_image', $item); ?&gt;
+    &lt;?php if ($arriba) { echo $paginacion; } ?&gt;
+    &lt;?php if (!empty($item-&gt;toc)) { echo $item-&gt;toc; } ?&gt;
+    &lt;?php // El texto es HTML del editor, filtrado al guardar según los filtros de texto: no se escapa. ?&gt;
+    &lt;div class="cuerpo-articulo"&gt;&lt;?php echo $item-&gt;text; ?&gt;&lt;/div&gt;
+    &lt;?php if ($paginacion &amp;&amp; !$arriba) { echo $paginacion; } ?&gt;
+  &lt;?php elseif ($params-&gt;get('show_noauth')) : ?&gt;
+    &lt;?php echo LayoutHelper::render('joomla.content.intro_image', $item); ?&gt;
+    &lt;?php echo $item-&gt;introtext; ?&gt;
+    &lt;p&gt;&lt;a class="btn-outline theme-primary" href="&lt;?php echo Route::_('index.php?option=com_users&amp;view=login'); ?&gt;"&gt;&lt;?php echo Text::_('JLOGIN'); ?&gt;&lt;/a&gt;&lt;/p&gt;
+  &lt;?php endif; ?&gt;
+
+  &lt;?php echo $item-&gt;event-&gt;afterDisplayContent; ?&gt;
+&lt;/article&gt;</code></pre>
+          </details>
+          <p>El de acceso (<code>com_users</code>) cambia las clases y conserva lo que importa: la acción del formulario, los botones de plugins y <code>renderControlFields()</code>, que incluye los campos ocultos de seguridad.</p>
+          <details class="mb-3">
+            <summary class="fw-semibold">📄 Ver <code>html/com_users/login/default_login.php</code> completo</summary>
+<pre class="bloque mt-2"><code>&lt;?php
+
+/**
+ * Override del formulario de acceso: mismo envío que el núcleo, clases de Bootstrap 6.
+ *
+ * @license GNU General Public License version 2 or later
+ */
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\CMS\Router\Route;
+
+/** @var \Joomla\Component\Users\Site\View\Login\HtmlView $this */
+
+$this-&gt;getDocument()-&gt;getWebAssetManager()
+    -&gt;useScript('keepalive')
+    -&gt;useScript('form.validate')
+    -&gt;useStyle('fontawesome');   // icono de "ver contraseña"
+
+$e = static fn ($texto): string =&gt; htmlspecialchars((string) $texto, ENT_QUOTES, 'UTF-8');
+?&gt;
+&lt;div class="com-users-login row justify-content-center"&gt;
+  &lt;div class="md:col-8 lg:col-6"&gt;
+    &lt;h1 class="fs-3xl fw-bold"&gt;&lt;?php echo $e($this-&gt;params-&gt;get('page_heading') ?: Text::_('JLOGIN')); ?&gt;&lt;/h1&gt;
+
+    &lt;?php if ($this-&gt;params-&gt;get('logindescription_show') == 1) : ?&gt;
+      &lt;?php echo $this-&gt;params-&gt;get('login_description'); ?&gt;
+    &lt;?php endif; ?&gt;
+
+    &lt;form action="&lt;?php echo Route::_('index.php?task=user.login'); ?&gt;" method="post" class="com-users-login__form form-validate vstack gap-4"&gt;
+      &lt;?php echo $this-&gt;form-&gt;renderFieldset('credentials'); ?&gt;
+
+      &lt;?php if (PluginHelper::isEnabled('system', 'remember')) : ?&gt;
+        &lt;div class="d-flex align-items-center gap-2"&gt;
+          &lt;input id="remember" type="checkbox" name="remember" value="yes"&gt;
+          &lt;label for="remember"&gt;&lt;?php echo Text::_('COM_USERS_LOGIN_REMEMBER_ME'); ?&gt;&lt;/label&gt;
+        &lt;/div&gt;
+      &lt;?php endif; ?&gt;
+
+      &lt;?php // Botones que añaden los plugins (por ejemplo, las claves de acceso). ?&gt;
+      &lt;?php foreach ($this-&gt;extraButtons as $button) : ?&gt;
+        &lt;button type="button" class="btn-outline theme-secondary &lt;?php echo $e($button['class'] ?? ''); ?&gt;"
+          id="&lt;?php echo $e($button['id']); ?&gt;"
+          &lt;?php foreach ($button as $clave =&gt; $valor) : ?&gt;
+            &lt;?php if (str_starts_with($clave, 'data-')) : ?&gt;&lt;?php echo $e($clave); ?&gt;="&lt;?php echo $e($valor); ?&gt;"&lt;?php endif; ?&gt;
+          &lt;?php endforeach; ?&gt;
+          &lt;?php if (!empty($button['onclick'])) : ?&gt;onclick="&lt;?php echo $e($button['onclick']); ?&gt;"&lt;?php endif; ?&gt;&gt;
+          &lt;?php if (!empty($button['svg'])) { echo $button['svg']; } ?&gt;
+          &lt;?php echo Text::_($button['label']); ?&gt;
+        &lt;/button&gt;
+      &lt;?php endforeach; ?&gt;
+
+      &lt;div&gt;&lt;button type="submit" class="btn-solid theme-primary"&gt;&lt;?php echo Text::_('JLOGIN'); ?&gt;&lt;/button&gt;&lt;/div&gt;
+
+      &lt;?php // Campos ocultos: destino tras entrar y testigo contra CSRF. ?&gt;
+      &lt;?php echo $this-&gt;form-&gt;renderControlFields(); ?&gt;
+    &lt;/form&gt;
+
+    &lt;ul class="nav mt-4"&gt;
+      &lt;li class="nav-item"&gt;&lt;a class="nav-link" href="&lt;?php echo Route::_('index.php?option=com_users&amp;view=reset'); ?&gt;"&gt;&lt;?php echo Text::_('COM_USERS_LOGIN_RESET'); ?&gt;&lt;/a&gt;&lt;/li&gt;
+      &lt;li class="nav-item"&gt;&lt;a class="nav-link" href="&lt;?php echo Route::_('index.php?option=com_users&amp;view=remind'); ?&gt;"&gt;&lt;?php echo Text::_('COM_USERS_LOGIN_REMIND'); ?&gt;&lt;/a&gt;&lt;/li&gt;
+      &lt;?php if (ComponentHelper::getParams('com_users')-&gt;get('allowUserRegistration')) : ?&gt;
+        &lt;li class="nav-item"&gt;&lt;a class="nav-link" href="&lt;?php echo Route::_('index.php?option=com_users&amp;view=registration'); ?&gt;"&gt;&lt;?php echo Text::_('COM_USERS_LOGIN_REGISTER'); ?&gt;&lt;/a&gt;&lt;/li&gt;
+      &lt;?php endif; ?&gt;
+    &lt;/ul&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </details>
+          <div class="nota theme-warning">
+            <p>⚠️ Un override es una foto del original en un momento dado. Tras actualizar Joomla, revisa los avisos de overrides en el panel: puede haber cambios de seguridad que tu copia no tiene.</p>
+          </div>
+          <p>El resto de vistas (blog de categoría, búsqueda, registro…) salen con el HTML del núcleo, pensado para Bootstrap 5: se leen, pero se verán menos cuidadas.</p>
+        </section>
+
+        <section id="otras">
+          <h2 class="fs-3xl fw-bold">12. error.php, component.php y offline.php</h2>
+          <ul>
+            <li><code>component.php</code> se usa con <code>?tmpl=component</code>: solo el contenido, para ventanas emergentes.</li>
+            <li><code>error.php</code> sustituye a la pantalla de error. El detalle técnico solo se muestra con la depuración activada.</li>
+            <li><code>offline.php</code> aparece si activas <strong>Site Offline</strong> en la configuración global. Lleva un formulario para que el administrador pueda entrar.</li>
+          </ul>
+          <details class="mb-3">
+            <summary class="fw-semibold">📄 Ver <code>component.php</code> completo</summary>
+<pre class="bloque mt-2"><code>&lt;?php
+
+/**
+ * Solo el componente, sin cabecera ni pie (?tmpl=component: ventanas emergentes, imprimir).
+ *
+ * @license GNU General Public License version 2 or later
+ */
+
+defined('_JEXEC') or die;
+
+/** @var Joomla\CMS\Document\HtmlDocument $this */
+
+$this-&gt;getWebAssetManager()-&gt;usePreset('template.mitemabootstrap');
+$this-&gt;setMetaData('viewport', 'width=device-width, initial-scale=1');
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="&lt;?php echo $this-&gt;language; ?&gt;" dir="&lt;?php echo $this-&gt;direction; ?&gt;"&gt;
+&lt;head&gt;
+  &lt;jdoc:include type="metas" /&gt;
+  &lt;jdoc:include type="styles" /&gt;
+  &lt;jdoc:include type="scripts" /&gt;
+&lt;/head&gt;
+&lt;body class="p-5"&gt;
+  &lt;jdoc:include type="message" /&gt;
+  &lt;jdoc:include type="component" /&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+          </details>
+          <details class="mb-3">
+            <summary class="fw-semibold">📄 Ver <code>error.php</code> completo</summary>
+<pre class="bloque mt-2"><code>&lt;?php
+
+/**
+ * Página de error (404, 403, 500...).
+ *
+ * @license GNU General Public License version 2 or later
+ */
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
+
+/** @var Joomla\CMS\Document\ErrorDocument $this */
+
+$this-&gt;getWebAssetManager()-&gt;usePreset('template.mitemabootstrap');
+$this-&gt;setMetaData('viewport', 'width=device-width, initial-scale=1');
+
+$codigo = (int) $this-&gt;error-&gt;getCode();
+$e      = static fn ($texto): string =&gt; htmlspecialchars((string) $texto, ENT_QUOTES, 'UTF-8');
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="&lt;?php echo $this-&gt;language; ?&gt;" dir="&lt;?php echo $this-&gt;direction; ?&gt;"&gt;
+&lt;head&gt;
+  &lt;jdoc:include type="metas" /&gt;
+  &lt;jdoc:include type="styles" /&gt;
+  &lt;jdoc:include type="scripts" /&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main class="container py-12 text-center"&gt;
+    &lt;p class="fs-6xl fw-bold fg-primary mb-2"&gt;&lt;?php echo $codigo; ?&gt;&lt;/p&gt;
+    &lt;h1 class="fs-3xl fw-bold"&gt;&lt;?php echo Text::_($codigo === 404 ? 'TPL_MITEMABOOTSTRAP_404_TITLE' : 'TPL_MITEMABOOTSTRAP_ERROR_TITLE'); ?&gt;&lt;/h1&gt;
+    &lt;p class="fg-2"&gt;&lt;?php echo Text::_('TPL_MITEMABOOTSTRAP_ERROR_TEXT'); ?&gt;&lt;/p&gt;
+    &lt;?php if ($codigo === 404) : ?&gt;
+      &lt;jdoc:include type="modules" name="error-404" style="none" /&gt;
+    &lt;?php endif; ?&gt;
+    &lt;p&gt;&lt;a class="btn-solid theme-primary" href="&lt;?php echo $e(Uri::base()); ?&gt;"&gt;&lt;?php echo Text::_('TPL_MITEMABOOTSTRAP_BACK_HOME'); ?&gt;&lt;/a&gt;&lt;/p&gt;
+
+    &lt;?php if ($this-&gt;debug) : ?&gt;
+      &lt;!-- Solo con la depuración activada: nunca en un sitio público --&gt;
+      &lt;div class="text-start"&gt;
+        &lt;p&gt;&lt;?php echo $e($this-&gt;error-&gt;getMessage()); ?&gt;&lt;/p&gt;
+        &lt;?php echo $this-&gt;renderBacktrace(); ?&gt;
+      &lt;/div&gt;
+    &lt;?php endif; ?&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+          </details>
+          <details class="mb-3">
+            <summary class="fw-semibold">📄 Ver <code>offline.php</code> completo</summary>
+<pre class="bloque mt-2"><code>&lt;?php
+
+/**
+ * Sitio fuera de línea (Configuración global &gt; Sitio fuera de línea).
+ *
+ * @license GNU General Public License version 2 or later
+ */
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
+use Joomla\CMS\Uri\Uri;
+
+/** @var Joomla\CMS\Document\HtmlDocument $this */
+
+$app = Factory::getApplication();
+
+$this-&gt;getWebAssetManager()-&gt;usePreset('template.mitemabootstrap');
+$this-&gt;setMetaData('viewport', 'width=device-width, initial-scale=1');
+?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="&lt;?php echo $this-&gt;language; ?&gt;" dir="&lt;?php echo $this-&gt;direction; ?&gt;"&gt;
+&lt;head&gt;
+  &lt;jdoc:include type="metas" /&gt;
+  &lt;jdoc:include type="styles" /&gt;
+  &lt;jdoc:include type="scripts" /&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main class="container py-12"&gt;
+    &lt;div class="row justify-content-center"&gt;
+      &lt;div class="md:col-6 lg:col-4"&gt;
+        &lt;jdoc:include type="message" /&gt;
+        &lt;h1 class="fs-3xl fw-bold"&gt;&lt;?php echo htmlspecialchars((string) $app-&gt;get('sitename'), ENT_QUOTES, 'UTF-8'); ?&gt;&lt;/h1&gt;
+
+        &lt;?php if ($app-&gt;get('display_offline_message', 1) == 1 &amp;&amp; trim((string) $app-&gt;get('offline_message')) !== '') : ?&gt;
+          &lt;?php // Mensaje escrito por el administrador en la configuración; admite HTML, como en el núcleo. ?&gt;
+          &lt;p&gt;&lt;?php echo $app-&gt;get('offline_message'); ?&gt;&lt;/p&gt;
+        &lt;?php elseif ($app-&gt;get('display_offline_message', 1) == 2) : ?&gt;
+          &lt;p&gt;&lt;?php echo Text::_('JOFFLINE_MESSAGE'); ?&gt;&lt;/p&gt;
+        &lt;?php endif; ?&gt;
+
+        &lt;form class="vstack gap-4" action="&lt;?php echo Route::_('index.php', true); ?&gt;" method="post"&gt;
+          &lt;div class="form-field"&gt;
+            &lt;label class="form-label" for="username"&gt;&lt;?php echo Text::_('JGLOBAL_USERNAME'); ?&gt;&lt;/label&gt;
+            &lt;input class="form-control" type="text" name="username" id="username" autocomplete="username" required&gt;
+          &lt;/div&gt;
+          &lt;div class="form-field"&gt;
+            &lt;label class="form-label" for="password"&gt;&lt;?php echo Text::_('JGLOBAL_PASSWORD'); ?&gt;&lt;/label&gt;
+            &lt;input class="form-control" type="password" name="password" id="password" autocomplete="current-password" required&gt;
+          &lt;/div&gt;
+          &lt;div&gt;&lt;button class="btn-solid theme-primary" type="submit"&gt;&lt;?php echo Text::_('JLOGIN'); ?&gt;&lt;/button&gt;&lt;/div&gt;
+          &lt;input type="hidden" name="option" value="com_users"&gt;
+          &lt;input type="hidden" name="task" value="user.login"&gt;
+          &lt;input type="hidden" name="return" value="&lt;?php echo base64_encode(Uri::base()); ?&gt;"&gt;
+          &lt;?php echo HTMLHelper::_('form.token'); ?&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+          </details>
+          <p>Fíjate en <code>HTMLHelper::_('form.token')</code>: un testigo secreto que evita que otra web envíe formularios en tu nombre (CSRF).</p>
+        </section>
+
+        <section id="seguridad">
+          <h2 class="fs-3xl fw-bold">13. Escapar lo que imprimes</h2>
+          <p>Si un texto contiene <code>&lt;script&gt;</code> y lo imprimes tal cual, el navegador lo ejecuta. <strong>Escapar</strong> convierte los símbolos en texto inofensivo.</p>
+<pre class="bloque"><code>// Mal
+&lt;h1&gt;&lt;?php echo $this-&gt;params-&gt;get('heroTitle'); ?&gt;&lt;/h1&gt;
+
+// Bien (en la plantilla)
+&lt;h1&gt;&lt;?php echo htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8'); ?&gt;&lt;/h1&gt;
+
+// Bien (dentro de la vista de un componente)
+&lt;h1&gt;&lt;?php echo $this-&gt;escape($item-&gt;title); ?&gt;&lt;/h1&gt;</code></pre>
+          <p>La excepción: el texto de un artículo, el contenido de un módulo HTML o el mensaje de sitio fuera de línea <strong>son HTML a propósito</strong>. Ahí protege el filtro de texto de Joomla según el grupo del usuario, no la plantilla.</p>
+        </section>
+
+        <section id="instalar">
+          <h2 class="fs-3xl fw-bold">14. Empaquetar, instalar y activar</h2>
+          <ol>
+            <li>Entra en la carpeta <code>tpl_mitemabootstrap</code>, selecciona <strong>todo su contenido</strong> y comprímelo en ZIP (o usa el zip ya hecho). <code>templateDetails.xml</code> debe quedar en la raíz.</li>
+            <li>Panel → <strong>System → Install → Extensions → Upload Package File</strong> y sube el zip.</li>
+            <li><strong>System → Site Template Styles</strong>: marca <em>mitemabootstrap</em> como predeterminada (la estrella).</li>
+            <li>Abre su estilo y rellena las pestañas <strong>Marca</strong> y <strong>Portada</strong>.</li>
+            <li>Visita la web.</li>
+          </ol>
+          <div class="nota theme-warning">
+            <p>⚠️ El <code>Compress-Archive</code> de Windows PowerShell 5.1 puede guardar las rutas con barra invertida, que fallan en servidores Linux. Usa el Explorador o 7-Zip. En una web real, haz copia de seguridad y prueba antes en local.</p>
+          </div>
+        </section>
+
+        <section id="panel">
+          <h2 class="fs-3xl fw-bold">15. Crear el contenido en el panel</h2>
+          <h3 class="fs-xl fw-bold">El menú principal</h3>
+          <ol>
+            <li><strong>Menus → Main Menu</strong>. Mantén «Home» como predeterminado.</li>
+            <li>Añade elementos de tipo <strong>System Links → URL</strong> con los enlaces <code>index.php#servicios</code>, <code>index.php#galeria</code>, <code>index.php#preguntas</code> e <code>index.php#contacto</code>.</li>
+            <li><strong>Content → Site Modules</strong>: edita el módulo del menú, ponlo en la posición <code>menu</code> de la plantilla, publícalo y asígnalo a todas las páginas.</li>
+          </ol>
+          <h3 class="fs-xl fw-bold">Una sección de la portada</h3>
+          <ol>
+            <li>Nuevo módulo de tipo <strong>Custom</strong>, posición <code>servicios</code>, publicado.</li>
+            <li>Para pegar HTML sin que el editor lo «arregle», cambia el editor de tu usuario a <strong>Editor - None</strong> (en tu perfil).</li>
+            <li>Pega el título y la fila de tarjetas (sin la etiqueta <code>section</code> ni el <code>container</code>: los pone la plantilla).</li>
+          </ol>
+<pre class="bloque"><code>&lt;h2 class="fs-3xl fw-bold text-center mb-8"&gt;Qué hacemos&lt;/h2&gt;
+&lt;div class="row g-5"&gt;
+  &lt;div class="md:col-4"&gt;
+    &lt;article class="card h-100"&gt;
+      &lt;div class="card-body"&gt;
+        &lt;h3 class="fs-xl fw-bold"&gt;Pan de centeno&lt;/h3&gt;
+        &lt;p class="fg-2 mb-0"&gt;Los viernes.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/article&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          <h3 class="fs-xl fw-bold">Un artículo</h3>
+          <ol>
+            <li><strong>Content → Articles → New</strong>: «Aviso legal». Guarda.</li>
+            <li>En el menú del pie (o en otro), crea un elemento <strong>Articles → Single Article</strong> que apunte a él.</li>
+            <li>Publica el módulo de ese menú en la posición <code>footer</code>.</li>
+          </ol>
+          <p>La portada oculta el componente a propósito. Si quieres que debajo salgan los artículos destacados, activa «Mostrar el contenido principal en la portada».</p>
+        </section>
+
+        <section id="errores">
+          <h2 class="fs-3xl fw-bold">16. Errores típicos</h2>
+          <p>Primero, que Joomla te cuente qué pasa: en <strong>Global Configuration</strong>, solo en local, activa <strong>Debug System</strong> y pon <strong>Error Reporting</strong> en <em>Maximum</em>.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Pasa esto</th><th>Causa probable</th></tr></thead>
+              <tbody>
+                <tr><td>El instalador no encuentra el XML</td><td>El zip no contiene <code>templateDetails.xml</code> donde toca</td></tr>
+                <tr><td>Falta un archivo tras instalar</td><td>No está en <code>&lt;files&gt;</code> o <code>&lt;media&gt;</code></td></tr>
+                <tr><td>Sin estilos</td><td>Falta <code>jdoc:include type="styles"</code> o el CSS no está en <code>media/…/css/</code></td></tr>
+                <tr><td>No carga ningún recurso</td><td>JSON inválido (una coma de más) o nombre del preset mal escrito</td></tr>
+                <tr><td>El menú móvil no abre</td><td>El bundle no tiene <code>"type": "module"</code> o falta <code>scripts</code></td></tr>
+                <tr><td>Un módulo no aparece</td><td>Despublicado, en otra posición, sin asignar a esa página o con acceso restringido</td></tr>
+                <tr><td>El HTML del módulo pierde etiquetas</td><td>El editor visual o los filtros de texto</td></tr>
+                <tr><td>Salen claves <code>TPL_…</code></td><td>Falta la traducción</td></tr>
+                <tr><td>Un componente se comporta raro</td><td>Bootstrap 5 y 6 a la vez (sección 6)</td></tr>
+                <tr><td>Cambios de CSS invisibles</td><td>Caché del navegador o de Joomla</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="comparativa">
+          <h2 class="fs-3xl fw-bold">17. WordPress vs Joomla</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Idea</th><th>WordPress</th><th>Joomla</th></tr></thead>
+              <tbody>
+                <tr><td>El diseño se llama</td><td>Tema</td><td>Plantilla</td></tr>
+                <tr><td>Identificación</td><td><code>style.css</code></td><td><code>templateDetails.xml</code></td></tr>
+                <tr><td>Esqueleto</td><td><code>header.php</code>, <code>footer.php</code> y jerarquía</td><td>Un <code>index.php</code> con <code>jdoc:include</code></td></tr>
+                <tr><td>Contenido principal</td><td>El loop</td><td>El componente</td></tr>
+                <tr><td>Bloques laterales</td><td>Widgets</td><td>Módulos en posiciones</td></tr>
+                <tr><td>CSS y JS</td><td><code>wp_enqueue_*</code></td><td>Web Asset Manager</td></tr>
+                <tr><td>Cambiar el HTML ajeno</td><td>Filtros, tema hijo</td><td>Overrides en <code>html/</code></td></tr>
+                <tr><td>Opciones</td><td>Personalizador</td><td>Parámetros del estilo</td></tr>
+                <tr><td>Traducir</td><td><code>__()</code> y archivos .po/.mo</td><td><code>Text::_()</code> y archivos .ini</td></tr>
+                <tr><td>Escapar</td><td><code>esc_html()</code></td><td><code>htmlspecialchars()</code>, <code>$this-&gt;escape()</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>¿Cuál elegir? Normalmente el que ya use el cliente o tu equipo. Lo aprendido sobre separar contenido y diseño sirve en ambos.</p>
+        </section>
+
+        <section id="probador">
+          <h2 class="fs-3xl fw-bold">🧪 Probador de posiciones</h2>
+          <p>Juega a ser Joomla: marca qué posiciones tienen un módulo publicado y mira qué pinta nuestro <code>index.php</code> en la portada.</p>
+          <div class="demo" data-sin-codigo id="laboratorio">
+            <div class="d-flex flex-wrap gap-4 mb-3">
+              <label class="d-flex gap-2"><input type="checkbox" value="hero"> hero</label>
+              <label class="d-flex gap-2"><input type="checkbox" value="servicios" checked> servicios</label>
+              <label class="d-flex gap-2"><input type="checkbox" value="galeria"> galeria</label>
+              <label class="d-flex gap-2"><input type="checkbox" value="preguntas"> preguntas</label>
+              <label class="d-flex gap-2"><input type="checkbox" value="contacto"> contacto</label>
+            </div>
+            <label class="d-flex gap-2 mb-3"><input type="checkbox" id="demoActiva" checked> Opción «Mostrar contenido de ejemplo»</label>
+            <ul class="mb-0" id="resultadoPosiciones" aria-live="polite"></ul>
+          </div>
+        </section>
+
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Quiero…</th><th>Uso</th></tr></thead>
+              <tbody>
+                <tr><td>Proteger un PHP</td><td><code>defined('_JEXEC') or die;</code></td></tr>
+                <tr><td>Cargar recursos</td><td><code>$this-&gt;getWebAssetManager()-&gt;usePreset(…)</code></td></tr>
+                <tr><td>Pintar una posición</td><td><code>&lt;jdoc:include type="modules" name="x" /&gt;</code></td></tr>
+                <tr><td>Saber si tiene módulos</td><td><code>$this-&gt;countModules('x', true)</code></td></tr>
+                <tr><td>Leer una opción</td><td><code>$this-&gt;params-&gt;get('x')</code></td></tr>
+                <tr><td>Traducir</td><td><code>Text::_('TPL_…')</code></td></tr>
+                <tr><td>Crear un enlace interno</td><td><code>Route::_('index.php?option=…')</code></td></tr>
+                <tr><td>Cambiar una salida</td><td><code>html/&lt;extensión&gt;/…</code></td></tr>
+                <tr><td>Proteger un formulario</td><td><code>HTMLHelper::_('form.token')</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Documentación oficial: <a href="https://manual.joomla.org">manual.joomla.org</a>.</p>
+        </section>
+
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details><summary>1. ¿Diferencia entre posición y módulo?</summary><p>La posición es el hueco de la plantilla; el módulo es el contenido que metes en él.</p></details>
+            <details><summary>2. ¿Dónde acaba <code>media/css/estilos.css</code> al instalar?</summary><p>En <code>media/templates/site/mitemabootstrap/css/</code>.</p></details>
+            <details><summary>3. ¿Por qué el recurso no se llama <code>bootstrap</code> a secas?</summary><p>Para no chocar con los recursos de Bootstrap 5 que trae Joomla.</p></details>
+            <details><summary>4. Quieres cambiar el HTML de un módulo sin perderlo al actualizar.</summary><p>Con un override en <code>html/</code> de la plantilla.</p></details>
+            <details><summary>5. ¿Qué archivo se usa con <code>?tmpl=component</code>?</summary><p><code>component.php</code>.</p></details>
+            <details><summary>6. ¿Qué hace <code>renderControlFields()</code> en el formulario de acceso?</summary><p>Añade los campos ocultos que el envío necesita, incluida la protección contra CSRF.</p></details>
+          </div>
+        </section>
+
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto</h2>
+              <ul>
+                <li>Instala la plantilla en local con la depuración activada y deja la portada, un artículo, la pantalla de acceso y una 404 sin errores.</li>
+                <li>Sustituye las cinco secciones de ejemplo por módulos y desactiva el contenido de ejemplo.</li>
+                <li>Añade un parámetro «URL de Instagram», muéstralo en el pie bien escapado y tradúcelo en los dos idiomas.</li>
+                <li>Crea un override del blog de categoría que muestre cada artículo en una <code>card</code>.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-wordpress.html" class="btn-outline theme-secondary">← Lección 42: WordPress</a>
+            <a href="proyecto-final.html" class="btn-solid theme-inverse">Proyecto final →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    const laboratorio = document.getElementById('laboratorio')
+    function pintarPosiciones () {
+      const lista = document.getElementById('resultadoPosiciones')
+      const demo = document.getElementById('demoActiva').checked
+      lista.textContent = ''
+      laboratorio.querySelectorAll('input[value]').forEach(casilla => {
+        const li = document.createElement('li')
+        const que = casilla.checked ? 'tu módulo' : demo ? `el ejemplo de partials/${casilla.value}.php` : 'nada (la sección no existe)'
+        li.textContent = `${casilla.value}: ${que}`
+        if (casilla.checked) li.className = 'fg-success fw-bold'
+        lista.append(li)
+      })
+    }
+    laboratorio.addEventListener('change', pintarPosiciones)
+    pintarPosiciones()
+  </script>
+</body>
+</html>

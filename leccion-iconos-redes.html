@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 18 · Iconos y redes sociales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet" integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="caja-icono">
+    .caja-icono {
+      display: inline-grid;
+      place-items: center;
+      width: 3rem;
+      height: 3rem;
+      flex-shrink: 0;
+      font-size: 1.4rem;
+      border-radius: .75rem;
+      color: var(--bs-theme-fg);
+      background: var(--bs-theme-bg-subtle);
+    }
+  </style>
+
+  <style data-efecto="svg">
+    .icono {
+      width: 1em;
+      height: 1em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vertical-align: -.125em;
+    }
+  </style>
+
+  <style data-efecto="animaciones">
+    .anim { display: inline-block; }
+
+    /* Solo se mueve si la persona NO ha pedido reducir movimiento */
+    @media (prefers-reduced-motion: no-preference) {
+      .anim-girar  { animation: girar 1.2s linear infinite; }
+      .anim-latir  { animation: latir 1.2s ease-in-out infinite; }
+      .anim-campana { animation: campana 1.8s ease-in-out infinite; transform-origin: top center; }
+      .anim-flecha { animation: flecha 1s ease-in-out infinite; }
+    }
+
+    @keyframes girar   { to { transform: rotate(360deg); } }
+    @keyframes latir   { 50% { transform: scale(1.25); } }
+    @keyframes campana { 0%, 50%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(18deg); } 20%, 40% { transform: rotate(-18deg); } }
+    @keyframes flecha  { 50% { transform: translateY(.25em); } }
+  </style>
+  <style>
+    /* Interruptor de la lección: ver las animaciones aunque tengas movimiento reducido */
+    .forzar-anim .anim-girar   { animation: girar 1.2s linear infinite; }
+    .forzar-anim .anim-latir   { animation: latir 1.2s ease-in-out infinite; }
+    .forzar-anim .anim-campana { animation: campana 1.8s ease-in-out infinite; transform-origin: top center; }
+    .forzar-anim .anim-flecha  { animation: flecha 1s ease-in-out infinite; }
+    .forzar-anim .social-hover a:hover,
+    .forzar-anim .social-hover a:focus-visible { transform: translateY(-4px); transition: transform .2s; }
+  </style>
+
+  <style data-efecto="tactil">
+    /* Área táctil cómoda: 44 × 44 px como mínimo */
+    .tactil {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+  </style>
+
+  <style data-efecto="social-hover">
+    .social-hover a {
+      display: inline-grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 50%;
+      font-size: 1.25rem;
+      color: var(--bs-fg-body);
+      background: var(--bs-bg-2);
+      text-decoration: none;
+    }
+    .social-hover a:hover,
+    .social-hover a:focus-visible {
+      color: var(--bs-bg-body);
+      background: var(--bs-fg-body);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .social-hover a { transition: transform .2s, background-color .2s, color .2s; }
+      .social-hover a:hover,
+      .social-hover a:focus-visible { transform: translateY(-4px); }
+    }
+  </style>
+
+  <style data-efecto="flotante">
+    .barra-social {
+      position: fixed;
+      left: .75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      z-index: 1030;
+    }
+    /* En móvil pasa a la parte de abajo, en horizontal */
+    @media (width < 768px) {
+      .barra-social {
+        left: 50%;
+        top: auto;
+        bottom: .75rem;
+        transform: translateX(-50%);
+        flex-direction: row;
+      }
+    }
+  </style>
+
+  <style data-efecto="marcas">
+    .btn-marca {
+      --bs-theme-bg: var(--marca);
+      --bs-theme-contrast: var(--tinta, #fff);
+      --bs-theme-focus-ring: var(--bs-fg-body);
+    }
+    .m-whatsapp  { --marca: #25d366; --tinta: #111; }
+    .m-facebook  { --marca: #0866ff; }
+    .m-x         { --marca: #000; }
+    .m-linkedin  { --marca: #0a66c2; }
+    .m-telegram  { --marca: #26a5e4; --tinta: #111; }
+    .m-youtube   { --marca: #f00; }
+    .m-github    { --marca: #181717; }
+    .m-instagram { --marca: #c13584; }
+  </style>
+
+  <style>
+    /* SOLO DECORACIÓN de esta lección */
+    .muestra-iconos { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .muestra-iconos > div { min-width: 6.5rem; text-align: center; padding: .75rem; border-radius: .75rem; background: var(--bs-bg-1); font-size: .75rem; }
+    .muestra-iconos i { display: block; font-size: 1.75rem; }
+    .pantalla-mini { transform: translateZ(0); height: 18rem; overflow: hidden; border: 2px dashed var(--bs-border-color); border-radius: .75rem; }
+    .og-card { max-width: 30rem; overflow: hidden; border: 1px solid var(--bs-border-color); border-radius: .75rem; background: var(--bs-bg-1); }
+    .og-card img { width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; display: block; }
+    #labVista { min-height: 7rem; }
+    pre.bloque { white-space: pre; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-warning mb-4">Lección 18 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Iconos y redes sociales ✨</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Dibujos pequeños que dicen mucho: cómo ponerlos, alinearlos, hacerlos accesibles y convertirlos en botones para seguirte y compartir.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#tipos">1. Fuente, SVG o sprite</a>
+          <a href="#instalar">2. Instalar Bootstrap Icons</a>
+          <a href="#tamano">3. Tamaño y color</a>
+          <a href="#alineacion">4. Alineación</a>
+          <a href="#botones">5. En botones</a>
+          <a href="#inputs">6. En campos</a>
+          <a href="#componentes">7. Listas, alertas, cards y nav</a>
+          <a href="#cajas">8. Cajas de iconos</a>
+          <a href="#sprite">9. SVG propio y sprite</a>
+          <a href="#animaciones">10. Animaciones</a>
+          <a href="#a11y">11. Accesibilidad</a>
+          <a href="#filas">12. Filas, hover y barra flotante</a>
+          <a href="#marcas">13. Colores de marca</a>
+          <a href="#compartir">14. Botones de compartir</a>
+          <a href="#og">15. Privacidad y vista previa</a>
+          <a href="#laboratorio">🧪 Generador</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>Piensa en las señales de un aeropuerto: el dibujo de un avión o de una maleta te orienta <strong>antes</strong> de que leas nada. Eso hace un buen icono. Pero también has visto señales que nadie entiende: por eso aquí aprenderás a ponerlos <em>y</em> a saber cuándo necesitan texto al lado.</p>
+          <p>Bootstrap 6 <strong>no incluye iconos</strong>. Usaremos <a href="https://icons.getbootstrap.com/" target="_blank" rel="noopener noreferrer">Bootstrap Icons</a>, un proyecto aparte del mismo equipo, gratuito (licencia MIT) y con unos 2000 dibujos.</p>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="tipos">
+          <h2 class="fs-3xl fw-bold">1. Tres formas de poner un icono: fuente, SVG o sprite</h2>
+          <p>Un icono en la web puede llegar de tres maneras, y conviene entenderlas antes de elegir:</p>
+          <ul>
+            <li><strong>Fuente de iconos:</strong> es una tipografía en la que, en lugar de letras, hay dibujos. Escribes <code>&lt;i class="bi bi-heart"&gt;</code> y CSS pinta el “carácter” del corazón. Cómodo como escribir texto, pero descargas <em>todos</em> los iconos aunque uses tres.</li>
+            <li><strong>SVG en línea:</strong> pegas el dibujo vectorial dentro del HTML. Solo pesa lo que usas, puedes colorear cada trazo y no depende de que cargue ninguna fuente. A cambio, el HTML se alarga.</li>
+            <li><strong>Sprite SVG:</strong> defines cada dibujo una vez como <code>&lt;symbol&gt;</code> y lo “fotocopias” con <code>&lt;use&gt;</code>. Lo mejor de ambos cuando repites iconos (sección 9).</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-8 fs-2xl">
+              <div><i class="bi bi-heart-fill" aria-hidden="true"></i> Fuente</div>
+              <div>
+                <svg width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314"/>
+                </svg>
+                SVG en línea
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table">
+              <thead><tr><th></th><th>Fuente</th><th>SVG en línea</th><th>Sprite</th></tr></thead>
+              <tbody>
+                <tr><th>Escribir</th><td>Muy fácil</td><td>Código largo</td><td>Fácil</td></tr>
+                <tr><th>Peso</th><td>Todo el juego</td><td>Solo lo usado</td><td>Solo lo que metas</td></tr>
+                <tr><th>Varios colores</th><td>No</td><td>Sí</td><td>Limitado</td></tr>
+                <tr><th>Si falla la carga</th><td>Hueco o cuadrado</td><td>No depende de nada</td><td>Si es archivo externo, hueco</td></tr>
+                <tr><th>Ideal para</th><td>Aprender, prototipos, paneles</td><td>Webs en producción con pocos iconos</td><td>Iconos repetidos</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="instalar">
+          <h2 class="fs-3xl fw-bold">2. Instalar Bootstrap Icons</h2>
+          <p>Con CDN basta una línea en el <code>&lt;head&gt;</code>, junto a la de Bootstrap:</p>
+<pre class="bloque"><code>&lt;link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+      integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ"
+      crossorigin="anonymous"&gt;</code></pre>
+          <p>Fijar la versión (<code>@1.13.2</code>) evita que un día tu web cambie sola, e <code>integrity</code> hace que el navegador rechace el archivo si alguien lo modifica. Si usas npm:</p>
+<pre class="bloque"><code>npm install bootstrap-icons
+// y en tu JavaScript (con Vite, Parcel, webpack…)
+import 'bootstrap-icons/font/bootstrap-icons.css'</code></pre>
+          <p>Cada icono necesita <strong>dos clases</strong>: <code>bi</code> (la base) y <code>bi-nombre</code> (el dibujo). Los nombres se buscan en la web del proyecto. Muchos tienen versión rellena con <code>-fill</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-5 fs-3xl">
+              <i class="bi bi-house" aria-hidden="true"></i>
+              <i class="bi bi-house-fill" aria-hidden="true"></i>
+              <i class="bi bi-star" aria-hidden="true"></i>
+              <i class="bi bi-star-fill" aria-hidden="true"></i>
+              <i class="bi bi-bell" aria-hidden="true"></i>
+              <i class="bi bi-bell-fill" aria-hidden="true"></i>
+            </div>
+          </div>
+          <p class="mt-5">Un pequeño catálogo de los que más vas a usar:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="muestra-iconos">
+              <div><i class="bi bi-search" aria-hidden="true"></i>bi-search</div>
+              <div><i class="bi bi-person" aria-hidden="true"></i>bi-person</div>
+              <div><i class="bi bi-gear" aria-hidden="true"></i>bi-gear</div>
+              <div><i class="bi bi-cart3" aria-hidden="true"></i>bi-cart3</div>
+              <div><i class="bi bi-envelope" aria-hidden="true"></i>bi-envelope</div>
+              <div><i class="bi bi-trash3" aria-hidden="true"></i>bi-trash3</div>
+              <div><i class="bi bi-pencil" aria-hidden="true"></i>bi-pencil</div>
+              <div><i class="bi bi-download" aria-hidden="true"></i>bi-download</div>
+              <div><i class="bi bi-check-lg" aria-hidden="true"></i>bi-check-lg</div>
+              <div><i class="bi bi-x-lg" aria-hidden="true"></i>bi-x-lg</div>
+              <div><i class="bi bi-list" aria-hidden="true"></i>bi-list</div>
+              <div><i class="bi bi-share" aria-hidden="true"></i>bi-share</div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Error típico: escribir solo <code>class="bi-heart"</code> o equivocarte en el nombre (<code>bi-trashcan</code> no existe). No sale ningún error: simplemente no se ve nada. Si falta el icono, revisa el <code>&lt;link&gt;</code> y el nombre exacto.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="tamano">
+          <h2 class="fs-3xl fw-bold">3. Tamaño y color: el icono se comporta como una letra</h2>
+          <p>Como la fuente de iconos <em>es</em> texto, se agranda con <code>font-size</code>. Bootstrap 6 ya te da las clases <code>fs-*</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-end gap-5">
+              <i class="bi bi-rocket-takeoff fs-sm" aria-hidden="true"></i>
+              <i class="bi bi-rocket-takeoff fs-lg" aria-hidden="true"></i>
+              <i class="bi bi-rocket-takeoff fs-2xl" aria-hidden="true"></i>
+              <i class="bi bi-rocket-takeoff fs-4xl" aria-hidden="true"></i>
+              <i class="bi bi-rocket-takeoff fs-6xl" aria-hidden="true"></i>
+            </div>
+          </div>
+          <p class="mt-5">Y el color lo hereda del texto. En CSS eso se llama <strong><code>currentColor</code></strong>: “píntate del mismo color que la letra que me rodea”. Por eso un icono dentro de un enlace, un botón o una alerta combina solo, también en modo oscuro.</p>
+          <div class="demo resultado" data-abierto>
+            <p class="fg-danger"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i> El párrafo manda: icono y texto van rojos.</p>
+            <div class="d-flex flex-wrap gap-5 fs-3xl">
+              <i class="bi bi-circle-fill fg-primary" aria-hidden="true"></i>
+              <i class="bi bi-circle-fill fg-accent" aria-hidden="true"></i>
+              <i class="bi bi-circle-fill fg-success" aria-hidden="true"></i>
+              <i class="bi bi-circle-fill fg-warning" aria-hidden="true"></i>
+              <i class="bi bi-circle-fill fg-danger" aria-hidden="true"></i>
+              <i class="bi bi-circle-fill fg-info" aria-hidden="true"></i>
+              <i class="bi bi-circle-fill fg-3" aria-hidden="true"></i>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Para que el icono crezca en proporción al texto, no le pongas tamaño: heredará el del padre. Y evita <code>width</code>/<code>height</code> con la fuente: no cambian el dibujo, solo el hueco.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="alineacion">
+          <h2 class="fs-3xl fw-bold">4. Alineación: que no “baile”</h2>
+          <p>Bootstrap Icons baja un poquito el dibujo (<code>vertical-align: -.125em</code>) para que se apoye bien junto al texto. Para casos sencillos, eso basta. Cuando el icono es más grande que la letra o el texto ocupa varias líneas, usa <strong>flexbox</strong> (lección 2):</p>
+          <div class="demo resultado" data-abierto>
+            <p><i class="bi bi-geo-alt" aria-hidden="true"></i> En línea con el texto: no hace falta nada.</p>
+
+            <p class="d-flex align-items-center gap-2">
+              <i class="bi bi-geo-alt fs-3xl" aria-hidden="true"></i>
+              <span>Icono grande centrado con el texto.</span>
+            </p>
+
+            <p class="d-flex align-items-start gap-2 mb-0" style="max-width: 20rem">
+              <i class="bi bi-info-circle flex-shrink-0" aria-hidden="true"></i>
+              <span>Texto de varias líneas: el icono se queda arriba y las líneas siguientes no se meten por debajo de él.</span>
+            </p>
+          </div>
+          <p class="mt-5">Para enlaces existe el ayudante <code>icon-link</code>, y con <code>icon-link-hover</code> la flecha avanza al pasar el ratón o enfocar:</p>
+          <div class="demo resultado" data-abierto>
+            <a class="icon-link icon-link-hover" href="#alineacion">
+              Ver todos los cursos
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ No ajustes iconos con <code>position: relative; top: 3px</code>. Funciona en tu pantalla y se descuadra con otro tamaño de letra.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="botones">
+          <h2 class="fs-3xl fw-bold">5. Iconos en botones</h2>
+          <p>El patrón más común es <strong>icono + texto</strong>. El botón de Bootstrap ya es flexible, así que solo hace falta algo de separación (<code>gap-2</code>). Para botones cuadrados de solo icono está <code>btn-icon</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <button type="button" class="btn-solid theme-inverse gap-2"><i class="bi bi-download" aria-hidden="true"></i> Descargar</button>
+              <button type="button" class="btn-outline theme-secondary gap-2">Siguiente <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+              <button type="button" class="btn-subtle theme-danger gap-2"><i class="bi bi-trash3" aria-hidden="true"></i> Borrar</button>
+              <button type="button" class="btn-outline theme-secondary btn-icon" aria-label="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+              <button type="button" class="btn-solid theme-inverse btn-icon rounded-pill" aria-label="Añadir"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Convención útil: el icono <strong>antes</strong> del texto describe la acción (descargar, borrar); <strong>después</strong> indica dirección (siguiente →, abrir en otra pestaña).</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="inputs">
+          <h2 class="fs-3xl fw-bold">6. Iconos en campos de formulario</h2>
+          <p>Hay dos formas. <code>input-group</code> pega una “pestaña” al lado del campo. <code>form-adorn</code> (nuevo en v6) mete el icono <strong>dentro</strong> del borde: el contenedor se ve como un campo y el <code>input</code> real es “fantasma” (<code>form-ghost</code>).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-4" style="max-width: 24rem">
+              <div class="input-group">
+                <span class="input-group-text" aria-hidden="true"><i class="bi bi-at"></i></span>
+                <input type="text" class="form-control" placeholder="usuario" aria-label="Usuario">
+              </div>
+
+              <label class="form-control form-adorn">
+                <span class="form-adorn-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+                <input type="search" class="form-ghost" placeholder="Buscar…" aria-label="Buscar">
+              </label>
+
+              <label class="form-control form-adorn form-adorn-end">
+                <span class="form-adorn-icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
+                <input type="email" class="form-ghost" placeholder="tu@example.com" aria-label="Correo">
+              </label>
+
+              <div class="input-group">
+                <input type="password" class="form-control" id="clave" value="secreto123" aria-label="Contraseña de ejemplo">
+                <button type="button" class="btn-outline theme-secondary btn-icon" data-ver-clave="clave" aria-label="Mostrar contraseña" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">El botón del ojo necesita unas líneas de JavaScript. Fíjate en que también actualiza <code>aria-pressed</code>:</p>
+<pre class="bloque"><code>boton.addEventListener('click', () =&gt; {
+  const ver = input.type === 'password'
+  input.type = ver ? 'text' : 'password'
+  boton.setAttribute('aria-pressed', ver)
+  boton.querySelector('i').className = ver ? 'bi bi-eye-slash' : 'bi bi-eye'
+})</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ El icono de una lupa o un sobre <strong>no sustituye a la etiqueta</strong>. Usa un <code>&lt;label&gt;</code> visible (o como mínimo <code>aria-label</code>); el <code>placeholder</code> desaparece en cuanto escribes.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="componentes">
+          <h2 class="fs-3xl fw-bold">7. En listas, alertas, cards y navegación</h2>
+          <h3 class="fs-xl fw-bold mt-6">Listas</h3>
+          <p>Sustituyen a las viñetas y añaden información: incluido / no incluido.</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-unstyled vstack gap-2 mb-0">
+              <li class="d-flex gap-2"><i class="bi bi-check-circle-fill fg-success" aria-hidden="true"></i> Proyectos ilimitados</li>
+              <li class="d-flex gap-2"><i class="bi bi-check-circle-fill fg-success" aria-hidden="true"></i> Soporte por correo</li>
+              <li class="d-flex gap-2 fg-3"><i class="bi bi-x-circle" aria-hidden="true"></i> <span><span class="visually-hidden">No incluye: </span>Soporte telefónico</span></li>
+            </ul>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Alertas</h3>
+          <p>Aquí el icono no es adorno: ayuda a quien no distingue bien los colores a saber si es un éxito o un error. La alerta ya es un flex con separación.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="alert theme-success">
+              <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+              <p>Cambios guardados.</p>
+            </div>
+            <div class="alert theme-danger mb-0">
+              <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+              <p>No se pudo enviar el formulario.</p>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Cards</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-1 md:row-cols-3 g-4">
+              <div class="col"><div class="card h-100"><div class="card-body">
+                <i class="bi bi-lightning-charge fs-3xl fg-warning" aria-hidden="true"></i>
+                <strong>Rápido</strong>
+                <p class="fg-2 mb-0">Carga en un suspiro.</p>
+              </div></div></div>
+              <div class="col"><div class="card h-100"><div class="card-body">
+                <i class="bi bi-shield-check fs-3xl fg-success" aria-hidden="true"></i>
+                <strong>Seguro</strong>
+                <p class="fg-2 mb-0">Tus datos, a salvo.</p>
+              </div></div></div>
+              <div class="col"><div class="card h-100"><div class="card-body">
+                <i class="bi bi-phone fs-3xl fg-info" aria-hidden="true"></i>
+                <strong>Adaptable</strong>
+                <p class="fg-2 mb-0">Se ve bien en el móvil.</p>
+              </div></div></div>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Navegación</h3>
+          <p>Un menú con iconos arriba y texto abajo, típico de las apps móviles:</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="nav nav-underline nav-justified">
+              <li class="nav-item"><a class="nav-link active flex-column align-items-center" aria-current="page" href="#componentes"><i class="bi bi-house fs-xl" aria-hidden="true"></i> Inicio</a></li>
+              <li class="nav-item"><a class="nav-link flex-column align-items-center" href="#componentes"><i class="bi bi-compass fs-xl" aria-hidden="true"></i> Explorar</a></li>
+              <li class="nav-item"><a class="nav-link flex-column align-items-center" href="#componentes"><i class="bi bi-person fs-xl" aria-hidden="true"></i> Perfil</a></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="cajas">
+          <h2 class="fs-3xl fw-bold">8. Cajas de iconos con temas</h2>
+          <p>Ese cuadrito de color suave con un icono dentro, que ves en todas las landing pages, no existe como componente: se hace con unas líneas de CSS. El truco es usar las variables <code>--bs-theme-*</code>, así la <strong>misma clase</strong> cambia de color con <code>theme-*</code> y funciona en modo oscuro.</p>
+          <div class="demo resultado" data-abierto data-css="caja-icono">
+            <div class="d-flex flex-wrap gap-4">
+              <span class="caja-icono theme-primary"><i class="bi bi-cloud-upload" aria-hidden="true"></i></span>
+              <span class="caja-icono theme-accent"><i class="bi bi-palette" aria-hidden="true"></i></span>
+              <span class="caja-icono theme-success"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+              <span class="caja-icono theme-warning"><i class="bi bi-lightbulb" aria-hidden="true"></i></span>
+              <span class="caja-icono theme-danger rounded-circle"><i class="bi bi-heart-pulse" aria-hidden="true"></i></span>
+              <span class="caja-icono theme-info rounded-circle"><i class="bi bi-chat-dots" aria-hidden="true"></i></span>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Con utilidades sueltas también vale: <code>d-inline-flex p-3 rounded-5 bg-subtle-success fg-success</code>. La clase propia compensa cuando la repites muchas veces.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="sprite">
+          <h2 class="fs-3xl fw-bold">9. Tu propio SVG y el sprite <code>&lt;symbol&gt;</code> / <code>&lt;use&gt;</code></h2>
+          <p>¿Necesitas el logo de tu cliente o un dibujo que no está en la librería? Usa SVG. Tres ideas clave:</p>
+          <ul>
+            <li><code>viewBox="0 0 24 24"</code> es el “papel cuadriculado” sobre el que se dibuja. Sin él, el icono no escala.</li>
+            <li><code>stroke="currentColor"</code> o <code>fill="currentColor"</code> hacen que herede el color, igual que la fuente.</li>
+            <li><code>width: 1em; height: 1em</code> hace que mida lo que la letra.</li>
+          </ul>
+          <p>Un <strong>sprite</strong> es un sello: lo fabricas una vez (<code>&lt;symbol id&gt;</code>) y lo estampas donde quieras (<code>&lt;use href="#id"&gt;</code>).</p>
+          <div class="demo resultado" data-abierto data-css="svg">
+            <!-- El almacén de dibujos: no se ve -->
+            <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+              <symbol id="i-cohete" viewBox="0 0 24 24">
+                <path d="M12 2c4 3 5 8 3 14H9C7 10 8 5 12 2zM9 12l-4 4v4l4-3M15 12l4 4v4l-4-3M12 19v3"/>
+              </symbol>
+              <symbol id="i-sol" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>
+              </symbol>
+            </svg>
+
+            <p class="fs-lg"><svg class="icono" aria-hidden="true"><use href="#i-cohete"/></svg> Despegamos</p>
+            <p class="fs-4xl mb-0 d-flex gap-4">
+              <svg class="icono fg-warning" aria-hidden="true"><use href="#i-sol"/></svg>
+              <svg class="icono fg-primary" aria-hidden="true"><use href="#i-cohete"/></svg>
+              <svg class="icono fg-accent" aria-hidden="true"><use href="#i-cohete"/></svg>
+            </p>
+          </div>
+          <p class="mt-5">Bootstrap Icons también ofrece cada dibujo como SVG suelto y un sprite completo (<code>bootstrap-icons.svg</code>). Ese archivo tiene que estar <strong>en tu propio servidor</strong>: <code>&lt;use&gt;</code> no puede leer SVG de otro dominio.</p>
+<pre class="bloque"><code>&lt;svg width="24" height="24" fill="currentColor" aria-hidden="true"&gt;
+  &lt;use href="img/bootstrap-icons.svg#heart-fill"/&gt;
+&lt;/svg&gt;</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Un SVG exportado de un programa de diseño suele traer <code>fill="#000000"</code> escrito a fuego: en modo oscuro desaparece. Cámbialo por <code>currentColor</code>. Y no pegues SVG de origen desconocido: puede llevar scripts dentro.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="animaciones">
+          <h2 class="fs-3xl fw-bold">10. Animaciones con cabeza</h2>
+          <p>Una animación debe <strong>contar algo</strong>: “estoy cargando”, “tienes un aviso”. Y hay personas a las que el movimiento les marea; su sistema avisa con <code>prefers-reduced-motion</code>. Por eso escribimos las animaciones <em>dentro</em> de <code>@media (prefers-reduced-motion: no-preference)</code>.</p>
+          <div class="nota mb-5">
+            <p class="mb-2">¿No se mueve nada? Probablemente tienes activado “reducir movimiento” (en Windows: Configuración → Accesibilidad → Efectos visuales → Efectos de animación). Puedes forzarlo solo en esta página:</p>
+            <div class="form-field">
+              <input type="checkbox" id="forzarAnim" class="check">
+              <label for="forzarAnim">Ver animaciones aunque tenga movimiento reducido</label>
+            </div>
+          </div>
+          <div class="demo resultado" data-abierto data-css="animaciones">
+            <div class="d-flex flex-wrap gap-8 fs-3xl">
+              <span role="status">
+                <i class="bi bi-arrow-repeat anim anim-girar" aria-hidden="true"></i>
+                <span class="fs-sm">Cargando…</span>
+              </span>
+              <i class="bi bi-heart-fill fg-danger anim anim-latir" aria-hidden="true"></i>
+              <i class="bi bi-bell-fill fg-warning anim anim-campana" aria-hidden="true"></i>
+              <i class="bi bi-arrow-down-circle anim anim-flecha" aria-hidden="true"></i>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <code>transform</code> no funciona en elementos <code>inline</code>: por eso <code>.anim</code> lleva <code>display: inline-block</code>. Y el “Cargando…” escrito sigue informando aunque la rueda esté quieta: esa es la alternativa.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="a11y">
+          <h2 class="fs-3xl fw-bold">11. Accesibilidad: lo que oye quien no ve el dibujo</h2>
+          <p>Pregúntate: <strong>si borro el icono, ¿se pierde información?</strong></p>
+          <ul>
+            <li><strong>No</strong> (hay texto al lado): es decorativo. Escóndelo al lector de pantalla con <code>aria-hidden="true"</code>.</li>
+            <li><strong>Sí, y es un botón o enlace</strong>: dale un nombre con <code>aria-label</code> en el botón (o un <code>&lt;span class="visually-hidden"&gt;</code>).</li>
+            <li><strong>Sí, y es solo información</strong>: icono con <code>aria-hidden</code> + texto <code>visually-hidden</code>.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <p>Decorativo: el texto ya lo dice</p>
+            <p><i class="bi bi-telephone" aria-hidden="true"></i> 900 000 000</p>
+
+            <p>Botón de solo icono: el nombre va en el botón</p>
+            <button type="button" class="btn-outline theme-secondary btn-icon" aria-label="Cerrar sesión">
+              <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+            </button>
+
+            <p class="mt-4">Información: texto oculto solo a la vista</p>
+            <p class="mb-0">
+              <i class="bi bi-patch-check-fill fg-primary" aria-hidden="true"></i>
+              <span class="visually-hidden">Cuenta verificada:</span> Ana García
+            </p>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Tamaño táctil</h3>
+          <p>Un icono de 16 px es imposible de acertar con el pulgar. La norma WCAG 2.2 (nivel AA) pide al menos <strong>24 × 24 px</strong> de zona pulsable (o separación equivalente); Apple y Google recomiendan 44–48 px. Se agranda la <em>zona</em>, no necesariamente el dibujo:</p>
+          <div class="demo resultado" data-abierto data-css="tactil">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn-outline theme-secondary btn-icon tactil" aria-label="Me gusta"><i class="bi bi-hand-thumbs-up" aria-hidden="true"></i></button>
+              <button type="button" class="btn-outline theme-secondary btn-icon tactil" aria-label="Guardar"><i class="bi bi-bookmark" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 El atributo <code>title</code> no basta como nombre: no aparece en móviles ni con teclado. Y si el icono es raro (¿qué significa ese rombo?), pon texto visible. Solo unos pocos se entienden solos: lupa, casa, cerrar, menú.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="filas">
+          <h2 class="fs-3xl fw-bold">12. Redes sociales: filas, hover y barra flotante</h2>
+          <p>El clásico del pie de página. Es una <strong>lista</strong> de enlaces (el lector de pantalla anuncia “lista de 4 elementos”), cada uno con su nombre accesible.</p>
+          <div class="demo resultado" data-abierto data-css="social-hover">
+            <ul class="social-hover list-unstyled d-flex flex-wrap justify-content-center gap-3 mb-0">
+              <li><a href="https://example.com/instagram" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a></li>
+              <li><a href="https://example.com/youtube" aria-label="YouTube"><i class="bi bi-youtube" aria-hidden="true"></i></a></li>
+              <li><a href="https://example.com/github" aria-label="GitHub"><i class="bi bi-github" aria-hidden="true"></i></a></li>
+              <li><a href="https://example.com/linkedin" aria-label="LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a></li>
+            </ul>
+          </div>
+          <p class="mt-5">Los estilos de hover van también en <code>:focus-visible</code>, para quien navega con el tabulador. En móvil no hay hover: el botón tiene que verse pulsable sin él.</p>
+          <p>Si un enlace abre otra pestaña (<code>target="_blank"</code>), añade <code>rel="noopener noreferrer"</code>: <code>noopener</code> impide que la página nueva manipule la tuya y <code>noreferrer</code> además no le dice de dónde vienes. Los navegadores actuales ya aplican <code>noopener</code> por defecto, pero escribirlo no cuesta nada.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Barra flotante</h3>
+          <p>Con <code>position: fixed</code> la barra se queda quieta mientras haces scroll. El recuadro punteado imita una pantalla (en tu web se pegará a la ventana):</p>
+          <div class="demo resultado" data-abierto data-css="flotante">
+            <template class="fuente">
+              <nav class="barra-social" aria-label="Redes sociales">
+                <a class="btn-solid theme-inverse btn-icon" href="https://example.com/instagram" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+                <a class="btn-solid theme-inverse btn-icon" href="https://example.com/youtube" aria-label="YouTube"><i class="bi bi-youtube" aria-hidden="true"></i></a>
+                <a class="btn-solid theme-inverse btn-icon" href="https://example.com/github" aria-label="GitHub"><i class="bi bi-github" aria-hidden="true"></i></a>
+              </nav>
+            </template>
+            <div class="pantalla-mini">
+              <p class="text-center fg-3 p-8">Contenido de la página…</p>
+              <nav class="barra-social" aria-label="Redes sociales (ejemplo)">
+                <a class="btn-solid theme-inverse btn-icon" href="https://example.com/instagram" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+                <a class="btn-solid theme-inverse btn-icon" href="https://example.com/youtube" aria-label="YouTube"><i class="bi bi-youtube" aria-hidden="true"></i></a>
+                <a class="btn-solid theme-inverse btn-icon" href="https://example.com/github" aria-label="GitHub"><i class="bi bi-github" aria-hidden="true"></i></a>
+              </nav>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Una barra flotante puede tapar texto o botones, sobre todo en móvil. Deja margen abajo en la página (por ejemplo <code>pb-12</code>) y piensa si de verdad la necesitas.</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="marcas">
+          <h2 class="fs-3xl fw-bold">13. Botones con colores de marca</h2>
+          <p>Bootstrap no trae “azul Facebook”. Pero <code>btn-solid</code> pinta con las variables <code>--bs-theme-bg</code> (fondo) y <code>--bs-theme-contrast</code> (texto): si las cambias en una clase propia, conservas hover, foco y tamaños.</p>
+          <div class="demo resultado" data-abierto data-css="marcas">
+            <div class="d-flex flex-wrap gap-3">
+              <a class="btn-solid btn-marca m-whatsapp gap-2" href="https://example.com/whatsapp"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+              <a class="btn-solid btn-marca m-facebook gap-2" href="https://example.com/facebook"><i class="bi bi-facebook" aria-hidden="true"></i> Facebook</a>
+              <a class="btn-solid btn-marca m-x gap-2" href="https://example.com/x"><i class="bi bi-twitter-x" aria-hidden="true"></i> X</a>
+              <a class="btn-solid btn-marca m-linkedin gap-2" href="https://example.com/linkedin"><i class="bi bi-linkedin" aria-hidden="true"></i> LinkedIn</a>
+              <a class="btn-solid btn-marca m-telegram gap-2" href="https://example.com/telegram"><i class="bi bi-telegram" aria-hidden="true"></i> Telegram</a>
+              <a class="btn-solid btn-marca m-github gap-2" href="https://example.com/github"><i class="bi bi-github" aria-hidden="true"></i> GitHub</a>
+              <a class="btn-solid btn-marca m-instagram btn-icon" href="https://example.com/instagram" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+              <a class="btn-solid btn-marca m-youtube btn-icon" href="https://example.com/youtube" aria-label="YouTube"><i class="bi bi-youtube" aria-hidden="true"></i></a>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">El contraste no entiende de marcas</h3>
+          <p>El texto normal necesita <strong>4,5:1</strong> y los iconos <strong>3:1</strong> (WCAG AA). Mira por qué dos botones de arriba usan letra oscura:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Color</th><th>Con blanco</th><th>Con #111</th></tr></thead>
+              <tbody>
+                <tr><td>WhatsApp <code>#25d366</code></td><td>1,98 ❌</td><td>9,52 ✅</td></tr>
+                <tr><td>Telegram <code>#26a5e4</code></td><td>2,77 ❌</td><td>6,82 ✅</td></tr>
+                <tr><td>YouTube <code>#ff0000</code></td><td>4,00 (solo icono)</td><td>4,72 ✅</td></tr>
+                <tr><td>Facebook <code>#0866ff</code></td><td>4,82 ✅</td><td>3,92</td></tr>
+                <tr><td>LinkedIn <code>#0a66c2</code></td><td>5,69 ✅</td><td>3,32</td></tr>
+                <tr><td>X <code>#000000</code></td><td>21 ✅</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Guías de marca:</strong> cada empresa publica cómo usar su logo (colores permitidos, espacio libre alrededor, tamaño mínimo). No lo deformes, no lo recolorees a tu gusto y no sugieras que te patrocinan. Los colores cambian con el tiempo: confirma en la web de prensa o de marca de cada red. En modo oscuro, el botón negro de X casi se funde con el fondo: añade la utilidad <code>border</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="compartir">
+          <h2 class="fs-3xl fw-bold">14. Botones de compartir (sin scripts de nadie)</h2>
+          <p>No confundas <strong>seguir</strong> (enlace a tu perfil) con <strong>compartir</strong> (enlace que abre la red con tu página ya escrita). Para compartir no hace falta instalar nada: cada red admite una URL con parámetros. Los valores van <strong>codificados</strong>: <code>https://example.com/guia</code> se escribe <code>https%3A%2F%2Fexample.com%2Fguia</code> y los espacios <code>%20</code>. En JavaScript lo hace <code>encodeURIComponent()</code>.</p>
+          <div class="demo resultado" data-abierto data-css="marcas">
+            <ul class="list-unstyled d-flex flex-wrap gap-3 mb-0" aria-label="Compartir esta página">
+              <li><a class="btn-solid btn-marca m-whatsapp btn-icon" target="_blank" rel="noopener noreferrer" aria-label="Compartir en WhatsApp"
+                href="https://wa.me/?text=Mira%20esta%20gu%C3%ADa%20https%3A%2F%2Fexample.com%2Fguia"><i class="bi bi-whatsapp" aria-hidden="true"></i></a></li>
+              <li><a class="btn-solid btn-marca m-facebook btn-icon" target="_blank" rel="noopener noreferrer" aria-label="Compartir en Facebook"
+                href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fexample.com%2Fguia"><i class="bi bi-facebook" aria-hidden="true"></i></a></li>
+              <li><a class="btn-solid btn-marca m-x btn-icon border" target="_blank" rel="noopener noreferrer" aria-label="Compartir en X"
+                href="https://x.com/intent/tweet?url=https%3A%2F%2Fexample.com%2Fguia&amp;text=Mira%20esta%20gu%C3%ADa"><i class="bi bi-twitter-x" aria-hidden="true"></i></a></li>
+              <li><a class="btn-solid btn-marca m-linkedin btn-icon" target="_blank" rel="noopener noreferrer" aria-label="Compartir en LinkedIn"
+                href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fexample.com%2Fguia"><i class="bi bi-linkedin" aria-hidden="true"></i></a></li>
+              <li><a class="btn-solid btn-marca m-telegram btn-icon" target="_blank" rel="noopener noreferrer" aria-label="Compartir en Telegram"
+                href="https://t.me/share/url?url=https%3A%2F%2Fexample.com%2Fguia&amp;text=Mira%20esta%20gu%C3%ADa"><i class="bi bi-telegram" aria-hidden="true"></i></a></li>
+              <li><a class="btn-solid theme-inverse btn-icon" aria-label="Compartir por correo"
+                href="mailto:?subject=Una%20gu%C3%ADa%20para%20ti&amp;body=https%3A%2F%2Fexample.com%2Fguia"><i class="bi bi-envelope" aria-hidden="true"></i></a></li>
+            </ul>
+          </div>
+          <p class="mt-5">Las redes cambian estas direcciones de vez en cuando: pruébalas antes de publicar.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Web Share API y “copiar enlace”</h3>
+          <p>La <strong>Web Share API</strong> abre el menú de compartir del propio dispositivo (con las apps que la persona tenga). No está en todos los navegadores y exige HTTPS y un clic del usuario, así que lleva plan B: copiar el enlace.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <button type="button" class="btn-solid theme-inverse gap-2" id="btnCompartir"><i class="bi bi-share" aria-hidden="true"></i> Compartir</button>
+              <button type="button" class="btn-outline theme-secondary gap-2" id="btnCopiar"><i class="bi bi-link-45deg" aria-hidden="true"></i> Copiar enlace</button>
+            </div>
+            <p class="mb-0 mt-3 fs-sm" id="avisoCompartir" role="status"></p>
+          </div>
+<pre class="bloque mt-5"><code>const datos = { title: 'Mi guía', text: 'Mira esta guía', url: 'https://example.com/guia' }
+const aviso = document.getElementById('avisoCompartir')
+
+async function copiar () {
+  try {
+    await navigator.clipboard.writeText(datos.url)
+    aviso.textContent = '✅ Enlace copiado'
+  } catch {
+    aviso.textContent = 'Copia a mano: ' + datos.url
+  }
+}
+
+document.getElementById('btnCompartir').addEventListener('click', async () =&gt; {
+  if (!navigator.share) return copiar()          // plan B
+  try {
+    await navigator.share(datos)
+  } catch (error) {
+    if (error.name !== 'AbortError') copiar()    // AbortError = la persona canceló
+  }
+})
+document.getElementById('btnCopiar').addEventListener('click', copiar)</code></pre>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="og">
+          <h2 class="fs-3xl fw-bold">15. Privacidad y vista previa (Open Graph)</h2>
+          <p>Los botones “oficiales” con script (Me gusta, widgets incrustados) cargan código de otra empresa en tu página: pueden rastrear a tus visitantes <strong>aunque no hagan clic</strong>, pesan, y en Europa suelen exigir consentimiento. Nuestros enlaces normales no envían nada a la red social hasta que la persona pulsa. (Ojo: un CDN también es un tercero; si quieres evitarlo, aloja tú los archivos.)</p>
+          <p>¿Y esa tarjeta con foto que aparece al pegar un enlace en un chat? La red lee unas etiquetas <code>&lt;meta&gt;</code> de tu <code>&lt;head&gt;</code>: <strong>Open Graph</strong> (<code>og:*</code>) y las de X (<code>twitter:*</code>). Edita y mira:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-5">
+              <div class="md:col-6 form-field">
+                <label class="form-label" for="ogTitulo">Título</label>
+                <input class="form-control" id="ogTitulo" value="Guía de café en casa">
+              </div>
+              <div class="md:col-6 form-field">
+                <label class="form-label" for="ogImagen">Palabra para la foto de ejemplo</label>
+                <input class="form-control" id="ogImagen" value="cafe">
+              </div>
+              <div class="col-12 form-field">
+                <label class="form-label" for="ogDesc">Descripción</label>
+                <input class="form-control" id="ogDesc" value="Muele, pesa y disfruta: lo básico para un café estupendo.">
+              </div>
+            </div>
+            <p class="fs-sm fg-3">Vista previa simulada (cada app la dibuja a su manera):</p>
+            <div class="og-card">
+              <img id="ogFoto" src="https://picsum.photos/seed/cafe/1200/630" alt="Imagen de la vista previa">
+              <div class="p-4">
+                <div class="fs-xs fg-3 text-uppercase">example.com</div>
+                <strong id="ogVistaTitulo"></strong>
+                <div class="fs-sm fg-2" id="ogVistaDesc"></div>
+              </div>
+            </div>
+            <pre class="bloque mt-4 mb-0"><code id="ogCodigo"></code></pre>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <code>og:image</code> y <code>og:url</code> deben ser <strong>direcciones absolutas y públicas</strong> (ni rutas relativas ni <code>localhost</code>). La medida más habitual es 1200 × 630 px. Las redes guardan la vista previa en caché: tras cambiarla puede tardar en actualizarse.</p>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Generador de botones sociales</h2>
+          <p>Elige redes y estilo, y llévate el HTML y el CSS listos. Recuerda incluir el <code>&lt;link&gt;</code> de Bootstrap Icons.</p>
+          <div class="demo" data-sin-codigo>
+            <fieldset class="mb-4">
+              <legend class="fs-md fw-bold">Redes</legend>
+              <div class="d-flex flex-wrap gap-4" id="labRedes"></div>
+            </fieldset>
+            <div class="row g-4 mb-4">
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labModo">Función</label>
+                <select class="form-control" id="labModo">
+                  <option value="seguir">Seguir (enlace a tu perfil)</option>
+                  <option value="compartir">Compartir una página</option>
+                </select>
+              </div>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labEstilo">Estilo</label>
+                <select class="form-control" id="labEstilo">
+                  <option value="marca">Color de marca</option>
+                  <option value="contorno">Contorno discreto</option>
+                  <option value="inverso">Monocromo</option>
+                </select>
+              </div>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labForma">Forma</label>
+                <select class="form-control" id="labForma">
+                  <option value="">Esquinas de Bootstrap</option>
+                  <option value="rounded-pill">Redonda / píldora</option>
+                  <option value="rounded-0">Cuadrada</option>
+                </select>
+              </div>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labTam">Tamaño</label>
+                <select class="form-control" id="labTam">
+                  <option value="">Normal</option>
+                  <option value="btn-lg">Grande</option>
+                  <option value="btn-sm">Pequeño</option>
+                </select>
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-6">
+                <div class="form-field">
+                  <input type="checkbox" id="labTexto" class="check">
+                  <label for="labTexto">Mostrar el nombre</label>
+                </div>
+                <div class="form-field">
+                  <input type="checkbox" id="labElevar" class="check" checked>
+                  <label for="labElevar">Elevar al pasar el ratón</label>
+                </div>
+              </div>
+            </div>
+            <div id="labVista" class="d-flex align-items-center justify-content-center p-5 rounded-7 bg-1"></div>
+            <p class="fs-sm mt-3" id="labAviso" role="status"></p>
+            <div class="d-flex justify-content-between align-items-center mt-4">
+              <strong>HTML</strong>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-copiar="labHtml">📋 Copiar HTML</button>
+            </div>
+            <pre class="bloque mt-2"><code id="labHtml"></code></pre>
+            <div class="d-flex justify-content-between align-items-center">
+              <strong>CSS</strong>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-copiar="labCss">📋 Copiar CSS</button>
+            </div>
+            <pre class="bloque mt-2 mb-0"><code id="labCss"></code></pre>
+          </div>
+          <style id="labEstiloVivo"></style>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Pie de página con redes</h3>
+          <div class="demo resultado" data-abierto>
+            <footer class="d-flex flex-column md:flex-row justify-content-between align-items-center gap-3">
+              <span class="fg-2">© 2026 Café Ejemplo</span>
+              <ul class="list-unstyled d-flex gap-2 mb-0">
+                <li><a class="btn-text theme-secondary btn-icon" href="https://example.com/instagram" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a></li>
+                <li><a class="btn-text theme-secondary btn-icon" href="https://example.com/youtube" aria-label="YouTube"><i class="bi bi-youtube" aria-hidden="true"></i></a></li>
+                <li><a class="btn-text theme-secondary btn-icon" href="https://example.com/rss" aria-label="Canal RSS"><i class="bi bi-rss" aria-hidden="true"></i></a></li>
+              </ul>
+            </footer>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Tarjeta de contacto</h3>
+          <div class="demo resultado" data-abierto data-css="caja-icono">
+            <div class="card" style="max-width: 22rem">
+              <div class="card-body vstack gap-3">
+                <div class="d-flex align-items-center gap-3">
+                  <span class="caja-icono theme-primary"><i class="bi bi-envelope" aria-hidden="true"></i></span>
+                  <div><strong>Correo</strong><div class="fs-sm"><a href="mailto:hola@example.com">hola@example.com</a></div></div>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                  <span class="caja-icono theme-success"><i class="bi bi-clock" aria-hidden="true"></i></span>
+                  <div><strong>Horario</strong><div class="fs-sm fg-2">Lunes a viernes, 9–18 h</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Barra de acciones de un artículo</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-2 border-top border-bottom py-3">
+              <button type="button" class="btn-text theme-secondary gap-2" aria-pressed="false" data-me-gusta><i class="bi bi-heart" aria-hidden="true"></i> Me gusta</button>
+              <a class="btn-text theme-secondary gap-2" href="#recetas"><i class="bi bi-chat" aria-hidden="true"></i> 12 <span class="visually-hidden">comentarios</span></a>
+              <a class="btn-text theme-secondary gap-2 ms-auto" href="mailto:?body=https%3A%2F%2Fexample.com%2Fguia"><i class="bi bi-send" aria-hidden="true"></i> Enviar</a>
+            </div>
+          </div>
+          <p class="mt-3 fs-sm fg-2">El “Me gusta” alterna <code>aria-pressed</code> y cambia <code>bi-heart</code> por <code>bi-heart-fill</code>: el estado no depende solo del color.</p>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Quiero…</th><th>Uso</th></tr></thead>
+              <tbody>
+                <tr><td>Poner un icono</td><td><code>&lt;i class="bi bi-heart" aria-hidden="true"&gt;&lt;/i&gt;</code></td></tr>
+                <tr><td>Tamaño / color</td><td><code>fs-2xl</code>, <code>fg-success</code></td></tr>
+                <tr><td>Alinear</td><td><code>d-flex align-items-center gap-2</code>, <code>icon-link icon-link-hover</code></td></tr>
+                <tr><td>Botón solo icono</td><td><code>btn-icon</code> + <code>aria-label</code></td></tr>
+                <tr><td>En un campo</td><td><code>input-group</code> + <code>input-group-text</code>, o <code>form-control form-adorn</code> + <code>form-adorn-icon</code> + <code>form-ghost</code></td></tr>
+                <tr><td>Texto solo para lectores</td><td><code>visually-hidden</code></td></tr>
+                <tr><td>Sprite</td><td><code>&lt;symbol id&gt;</code> + <code>&lt;use href="#id"&gt;</code></td></tr>
+                <tr><td>Color de marca</td><td>Clase propia con <code>--bs-theme-bg</code> y <code>--bs-theme-contrast</code></td></tr>
+                <tr><td>Pestaña nueva</td><td><code>target="_blank" rel="noopener noreferrer"</code></td></tr>
+                <tr><td>WhatsApp</td><td><code>https://wa.me/?text=…</code></td></tr>
+                <tr><td>Facebook</td><td><code>https://www.facebook.com/sharer/sharer.php?u=…</code></td></tr>
+                <tr><td>X</td><td><code>https://x.com/intent/tweet?url=…&amp;text=…</code></td></tr>
+                <tr><td>LinkedIn</td><td><code>https://www.linkedin.com/sharing/share-offsite/?url=…</code></td></tr>
+                <tr><td>Telegram</td><td><code>https://t.me/share/url?url=…&amp;text=…</code></td></tr>
+                <tr><td>Correo</td><td><code>mailto:?subject=…&amp;body=…</code></td></tr>
+                <tr><td>Menú del sistema</td><td><code>navigator.share({ title, text, url })</code></td></tr>
+                <tr><td>Vista previa</td><td><code>og:title</code>, <code>og:description</code>, <code>og:image</code>, <code>og:url</code>, <code>twitter:card</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="border rounded-7 p-4"><summary><strong>1.</strong> ¿Por qué un icono dentro de un botón sale del color del texto?</summary><p class="mt-3 mb-0">Porque la fuente de iconos es texto y los SVG de Bootstrap Icons usan <code>currentColor</code>: ambos heredan el color.</p></details>
+            <details class="border rounded-7 p-4"><summary><strong>2.</strong> Un botón solo muestra una papelera. ¿Qué le falta?</summary><p class="mt-3 mb-0">Un nombre accesible (<code>aria-label="Borrar"</code>) en el botón y <code>aria-hidden="true"</code> en el icono.</p></details>
+            <details class="border rounded-7 p-4"><summary><strong>3.</strong> ¿Cuándo prefieres SVG a la fuente de iconos?</summary><p class="mt-3 mb-0">Cuando usas pocos iconos y te importa el peso, necesitas varios colores o un dibujo propio, o no quieres depender de que cargue una fuente.</p></details>
+            <details class="border rounded-7 p-4"><summary><strong>4.</strong> ¿Por qué no poner texto blanco sobre el verde de WhatsApp?</summary><p class="mt-3 mb-0">Da un contraste de 1,98:1, muy por debajo de 4,5:1 (texto) y de 3:1 (iconos).</p></details>
+            <details class="border rounded-7 p-4"><summary><strong>5.</strong> ¿Qué ventaja tiene un enlace de compartir frente al widget oficial?</summary><p class="mt-3 mb-0">No carga scripts de terceros: no rastrea antes del clic, pesa mucho menos y lo diseñas tú.</p></details>
+            <details class="border rounded-7 p-4"><summary><strong>6.</strong> Compartes tu web y no sale la foto. ¿Qué revisas?</summary><p class="mt-3 mb-0">Que exista <code>og:image</code> con URL absoluta y pública, que la imagen cargue y que no sea la caché antigua de la red.</p></details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: la página “mis enlaces”</h2>
+              <p>Crea tu propia página de perfil, como las que se ponen en la biografía de Instagram:</p>
+              <ul>
+                <li>Foto redonda, nombre y una frase.</li>
+                <li>4 botones grandes a todo el ancho con icono y texto, con colores de marca que pasen el contraste.</li>
+                <li>Uno de los iconos dibujado por ti en un sprite.</li>
+                <li>Un botón “Compartir” con Web Share y plan B de copiar enlace.</li>
+                <li>Meta Open Graph completas.</li>
+                <li>Recórrela solo con el teclado y revisa que se vea bien a 375 px y en modo oscuro 🌓.</li>
+              </ul>
+              <p class="mb-0">Pista: empieza en el 🧪 generador y adapta el resultado.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-3d.html" class="btn-outline theme-secondary">← Lección 17: Efectos 3D</a>
+            <a href="leccion-menus.html" class="btn-solid theme-inverse">Lección 19: Menús de todo tipo →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    const $ = id => document.getElementById(id)
+    const escapar = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+
+    // ---- Ver contraseña ----
+    document.querySelectorAll('[data-ver-clave]').forEach(boton => {
+      boton.addEventListener('click', () => {
+        const input = $(boton.dataset.verClave)
+        const ver = input.type === 'password'
+        input.type = ver ? 'text' : 'password'
+        boton.setAttribute('aria-pressed', ver)
+        boton.querySelector('i').className = ver ? 'bi bi-eye-slash' : 'bi bi-eye'
+      })
+    })
+
+    // ---- Interruptor de animaciones ----
+    $('forzarAnim').addEventListener('change', e => {
+      document.body.classList.toggle('forzar-anim', e.target.checked)
+    })
+
+    // ---- Me gusta ----
+    document.querySelectorAll('[data-me-gusta]').forEach(boton => {
+      boton.addEventListener('click', () => {
+        const activo = boton.getAttribute('aria-pressed') !== 'true'
+        boton.setAttribute('aria-pressed', activo)
+        boton.querySelector('i').className = activo ? 'bi bi-heart-fill fg-danger' : 'bi bi-heart'
+      })
+    })
+
+    // ---- Compartir y copiar ----
+    const datos = { title: 'Mi guía', text: 'Mira esta guía', url: 'https://example.com/guia' }
+    async function copiarEnlace () {
+      try {
+        await navigator.clipboard.writeText(datos.url)
+        $('avisoCompartir').textContent = '✅ Enlace copiado'
+      } catch {
+        $('avisoCompartir').textContent = 'Copia a mano: ' + datos.url
+      }
+    }
+    $('btnCompartir').addEventListener('click', async () => {
+      if (!navigator.share) return copiarEnlace()
+      try {
+        await navigator.share(datos)
+      } catch (error) {
+        if (error.name !== 'AbortError') copiarEnlace()
+      }
+    })
+    $('btnCopiar').addEventListener('click', copiarEnlace)
+
+    // ---- Vista previa Open Graph ----
+    function pintarOg () {
+      const titulo = $('ogTitulo').value
+      const desc = $('ogDesc').value
+      const semilla = encodeURIComponent($('ogImagen').value.trim() || 'cafe')
+      const imagen = `https://picsum.photos/seed/${semilla}/1200/630`
+      $('ogVistaTitulo').textContent = titulo
+      $('ogVistaDesc').textContent = desc
+      $('ogCodigo').textContent = [
+        '<meta property="og:type" content="website">',
+        `<meta property="og:title" content="${escapar(titulo)}">`,
+        `<meta property="og:description" content="${escapar(desc)}">`,
+        `<meta property="og:image" content="${imagen}">`,
+        '<meta property="og:url" content="https://example.com/guia">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        `<meta name="twitter:title" content="${escapar(titulo)}">`,
+        `<meta name="twitter:description" content="${escapar(desc)}">`,
+        `<meta name="twitter:image" content="${imagen}">`
+      ].join('\n')
+    }
+    ;['ogTitulo', 'ogDesc'].forEach(id => $(id).addEventListener('input', pintarOg))
+    $('ogImagen').addEventListener('change', () => {
+      pintarOg()
+      const semilla = encodeURIComponent($('ogImagen').value.trim() || 'cafe')
+      $('ogFoto').src = `https://picsum.photos/seed/${semilla}/1200/630`
+    })
+    pintarOg()
+
+    // ---- Generador de botones sociales ----
+    const U = encodeURIComponent('https://example.com/guia')
+    const T = encodeURIComponent('Mira esta guía')
+    const REDES = [
+      { id: 'whatsapp', nombre: 'WhatsApp', icono: 'whatsapp', color: '#25d366', tinta: '#111', compartir: `https://wa.me/?text=${T}%20${U}` },
+      { id: 'facebook', nombre: 'Facebook', icono: 'facebook', color: '#0866ff', tinta: '#fff', compartir: `https://www.facebook.com/sharer/sharer.php?u=${U}` },
+      { id: 'x', nombre: 'X', icono: 'twitter-x', color: '#000000', tinta: '#fff', compartir: `https://x.com/intent/tweet?url=${U}&text=${T}` },
+      { id: 'linkedin', nombre: 'LinkedIn', icono: 'linkedin', color: '#0a66c2', tinta: '#fff', compartir: `https://www.linkedin.com/sharing/share-offsite/?url=${U}` },
+      { id: 'telegram', nombre: 'Telegram', icono: 'telegram', color: '#26a5e4', tinta: '#111', compartir: `https://t.me/share/url?url=${U}&text=${T}` },
+      { id: 'correo', nombre: 'Correo', icono: 'envelope', color: '#444444', tinta: '#fff', compartir: `mailto:?subject=${T}&body=${U}`, seguir: 'mailto:hola@example.com' },
+      { id: 'instagram', nombre: 'Instagram', icono: 'instagram', color: '#c13584', tinta: '#fff' },
+      { id: 'youtube', nombre: 'YouTube', icono: 'youtube', color: '#ff0000', tinta: '#fff' },
+      { id: 'github', nombre: 'GitHub', icono: 'github', color: '#181717', tinta: '#fff' }
+    ]
+    const marcadas = ['whatsapp', 'facebook', 'x', 'linkedin']
+
+    REDES.forEach(red => {
+      const campo = document.createElement('div')
+      campo.className = 'form-field'
+      campo.innerHTML = `<input type="checkbox" class="check" id="red-${red.id}" value="${red.id}"${marcadas.includes(red.id) ? ' checked' : ''}><label for="red-${red.id}">${red.nombre}</label>`
+      $('labRedes').append(campo)
+    })
+
+    function pintarGenerador () {
+      const compartir = $('labModo').value === 'compartir'
+      const estilo = $('labEstilo').value
+      const conTexto = $('labTexto').checked
+      const elegidas = REDES.filter(r => $('red-' + r.id).checked)
+      // Instagram, YouTube y GitHub no tienen URL pública para compartir un enlace
+      const redes = elegidas.filter(r => !compartir || r.compartir)
+
+      const clases = {
+        marca: 'btn-solid btn-red',
+        contorno: 'btn-outline theme-secondary',
+        inverso: 'btn-solid theme-inverse'
+      }[estilo]
+
+      const items = redes.map(r => {
+        const lista = [clases, estilo === 'marca' ? 'red-' + r.id + '-color' : '', conTexto ? 'gap-2' : 'btn-icon', $('labForma').value, $('labTam').value]
+          .filter(Boolean).join(' ')
+        const href = (compartir ? r.compartir : (r.seguir || `https://example.com/${r.id}`)).replace(/&/g, '&amp;')
+        const verbo = compartir ? 'Compartir en ' : ''
+        const externo = href.startsWith('mailto:') ? '' : ' target="_blank" rel="noopener noreferrer"'
+        const nombre = conTexto ? '' : ` aria-label="${compartir && r.id === 'correo' ? 'Compartir por correo' : verbo + r.nombre}"`
+        return `  <li>\n    <a class="${lista}" href="${href}"${externo}${nombre}>\n      <i class="bi bi-${r.icono}" aria-hidden="true"></i>${conTexto ? ' ' + r.nombre : ''}\n    </a>\n  </li>`
+      })
+
+      const etiqueta = compartir ? 'Compartir esta página' : 'Síguenos'
+      const html = `<ul class="botones-sociales list-unstyled d-flex flex-wrap justify-content-center gap-3 mb-0" aria-label="${etiqueta}">\n${items.join('\n')}\n</ul>`
+
+      const reglas = []
+      if (estilo === 'marca' && redes.length) {
+        reglas.push('.btn-red {\n  --bs-theme-focus-ring: var(--bs-fg-body);\n}')
+        redes.forEach(r => reglas.push(`.red-${r.id}-color {\n  --bs-theme-bg: ${r.color};\n  --bs-theme-contrast: ${r.tinta};\n}`))
+      }
+      if ($('labElevar').checked) {
+        reglas.push('@media (prefers-reduced-motion: no-preference) {\n  .botones-sociales a { transition: transform .2s; }\n  .botones-sociales a:hover,\n  .botones-sociales a:focus-visible { transform: translateY(-4px); }\n}')
+      }
+      const css = reglas.join('\n') || '/* No hace falta CSS propio */'
+
+      $('labVista').innerHTML = redes.length ? html : '<span class="fg-3">Marca al menos una red disponible</span>'
+      $('labVista').classList.toggle('social-hover', false)
+      $('labEstiloVivo').textContent = css.replace(/\.botones-sociales/g, '#labVista .botones-sociales')
+      $('labHtml').textContent = html
+      $('labCss').textContent = css
+
+      const avisos = []
+      if (elegidas.length > redes.length) avisos.push('Instagram, YouTube y GitHub no ofrecen enlace para compartir: se han omitido.')
+      if (estilo === 'marca' && conTexto && redes.some(r => r.id === 'youtube')) avisos.push('⚠️ El blanco sobre el rojo de YouTube (4:1) no llega a 4,5:1 para texto: mejor solo el icono.')
+      $('labAviso').textContent = avisos.join(' ')
+    }
+
+    $('laboratorio').addEventListener('input', pintarGenerador)
+    $('laboratorio').addEventListener('change', pintarGenerador)
+    pintarGenerador()
+
+    document.querySelectorAll('[data-copiar]').forEach(boton => {
+      const original = boton.textContent
+      boton.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText($(boton.dataset.copiar).textContent)
+          boton.textContent = '✅ ¡Copiado!'
+        } catch {
+          boton.textContent = 'Selecciona y copia a mano'
+        }
+        setTimeout(() => { boton.textContent = original }, 1800)
+      })
+    })
+  </script>
+</body>
+</html>

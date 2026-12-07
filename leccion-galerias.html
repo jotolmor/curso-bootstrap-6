@@ -1,0 +1,1230 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 24 · Galerías de imágenes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* SOLO DECORACIÓN de la lección (no forma parte de las técnicas) */
+    .etiqueta-valor { font-family: var(--bs-font-mono, monospace); font-size: .8rem; color: var(--bs-fg-2); margin: 1rem 0 .35rem; }
+    .marco { width: 100%; height: 10rem; border: 2px dashed var(--bs-border-color); border-radius: .5rem; background: var(--bs-bg-2); }
+    #labVista { container-type: inline-size; }
+  </style>
+
+  <style data-efecto="posicion">
+.foco-arriba { object-position: 50% 0; }
+.foco-abajo  { object-position: 50% 100%; }
+  </style>
+
+  <style data-efecto="autofill">
+.galeria-auto {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: .75rem;
+}
+  </style>
+
+  <style data-efecto="masonry">
+.mamposteria {
+  columns: 12rem;      /* "caben columnas de unos 12rem" */
+  column-gap: .75rem;
+}
+.mamposteria > * {
+  break-inside: avoid; /* que ninguna foto se parta entre columnas */
+  margin: 0 0 .75rem;
+}
+  </style>
+
+  <style data-efecto="bento">
+.bento {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 8rem;
+  grid-template-areas:
+    "grande grande"
+    "grande grande"
+    "alta   a"
+    "alta   b"
+    "ancha  ancha";
+}
+@media (width >= 768px) {
+  .bento {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-areas:
+      "grande grande alta a"
+      "grande grande alta b"
+      "ancha  ancha  ancha ancha";
+  }
+}
+.bento > img { width: 100%; height: 100%; object-fit: cover; }
+.bento > .a-grande { grid-area: grande; }
+.bento > .a-alta   { grid-area: alta; }
+.bento > .a-a      { grid-area: a; }
+.bento > .a-b      { grid-area: b; }
+.bento > .a-ancha  { grid-area: ancha; }
+  </style>
+
+  <style data-efecto="spans">
+.bento-auto {
+  display: grid;
+  gap: .5rem;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  grid-auto-rows: 7rem;
+  grid-auto-flow: dense; /* rellena los huecos */
+}
+.bento-auto > img { width: 100%; height: 100%; object-fit: cover; }
+.bento-auto > .ancha  { grid-column: span 2; }
+.bento-auto > .alta   { grid-row: span 2; }
+.bento-auto > .grande { grid-area: span 2 / span 2; }
+  </style>
+
+  <style data-efecto="justificada">
+.justificada {
+  --alto: 9rem;                 /* altura "ideal" de cada fila */
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.justificada > * {
+  /* --r = ancho ÷ alto de esa foto */
+  flex: var(--r) 1 calc(var(--r) * var(--alto));
+  aspect-ratio: var(--r);
+  margin: 0;
+}
+.justificada img { width: 100%; height: 100%; object-fit: cover; }
+.justificada::after {           /* la última fila no se estira */
+  content: "";
+  flex-grow: 999999;
+}
+  </style>
+
+  <style data-efecto="hover">
+.efecto { position: relative; overflow: hidden; margin: 0; }
+.efecto img { transition: transform .4s ease, filter .4s ease; }
+
+/* 1. Zoom: crece la foto, el marco la recorta */
+.efecto-zoom:is(:hover, :focus-visible, :focus-within) img { transform: scale(1.12); }
+
+/* 2. Blanco y negro que recupera el color */
+.efecto-bn img { filter: grayscale(1); }
+.efecto-bn:is(:hover, :focus-visible, :focus-within) img { filter: none; }
+
+/* 3. Pie de foto que sube */
+.efecto-pie .pie {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 2rem .75rem .6rem;
+  color: #fff;
+  background: linear-gradient(transparent, rgb(0 0 0 / .85));
+  transform: translateY(100%);
+  transition: transform .35s ease;
+}
+.efecto-pie:is(:hover, :focus-visible, :focus-within) .pie { transform: none; }
+
+/* Pantallas táctiles: no hay "pasar el ratón", así que se ve siempre */
+@media (hover: none) {
+  .efecto-pie .pie { transform: none; }
+  .efecto-bn img { filter: none; }
+}
+
+/* Movimiento reducido: sin deslizamientos ni zoom.
+   (.ver-animaciones es el interruptor de esta lección) */
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.ver-animaciones) .efecto img,
+  :root:not(.ver-animaciones) .efecto .pie { transition: none; }
+  :root:not(.ver-animaciones) .efecto-zoom img { transform: none !important; }
+}
+  </style>
+
+  <style data-efecto="visor">
+.visor-escena {
+  display: grid;
+  grid-template: 100% / 100%;
+  flex: 0 1 auto;
+  min-height: 0;
+  place-items: center;
+  height: min(65vh, 38rem);
+  background: #000;
+  touch-action: pan-y pinch-zoom; /* el deslizar horizontal es nuestro */
+}
+.visor-escena img {
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+  </style>
+
+  <style data-efecto="esqueleto">
+.hueco { position: relative; margin: 0; }
+.hueco > .placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hueco > img { opacity: 0; transition: opacity .4s; }
+.hueco.cargada > img { opacity: 1; }
+.hueco.cargada > .placeholder { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.ver-animaciones) .hueco > img { transition: none; }
+  /* Bootstrap ya apaga el latido; el interruptor lo vuelve a encender */
+  .ver-animaciones .placeholder-glow .placeholder { animation: placeholder-pulse 2s ease-in-out infinite; }
+}
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-danger mb-4">Lección 24 · Avanzado</span>
+      <h1 class="fs-5xl fw-bold lh-1">Galerías de imágenes 🖼️</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Rejillas, mosaicos, masonry, visor a pantalla completa, filtros animados y fotos que cargan rápido sin dar saltos.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-1 fs-sm overflow-y-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. La idea</a>
+          <a href="#responsive">2. Imágenes responsive</a>
+          <a href="#recorte">3. Recortar: ratio y object-fit</a>
+          <a href="#semantica">4. alt y figure</a>
+          <a href="#uniforme">5. Rejilla uniforme</a>
+          <a href="#autofill">6. auto-fill</a>
+          <a href="#masonry">7. Masonry</a>
+          <a href="#bento">8. Mosaico (bento)</a>
+          <a href="#justificada">9. Filas justificadas</a>
+          <a href="#hover">10. Efectos al pasar</a>
+          <a href="#lightbox">11. Lightbox</a>
+          <a href="#filtros">12. Filtros animados</a>
+          <a href="#mas">13. Cargar más</a>
+          <a href="#esqueleto">14. Hueco de carga</a>
+          <a href="#rendimiento">15. Rendimiento</a>
+          <a href="#antes">16. Antes y después</a>
+          <a href="#subida">17. Subir con vista previa</a>
+          <a href="#laboratorio">🧪 Constructor</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12 min-w-0">
+
+        <div class="nota theme-info">
+          <p>Las fotos vienen de <code>picsum.photos</code>, que sirve fotos <strong>al azar</strong> (la palabra <code>seed</code> hace que siempre salga la misma). Por eso los textos <code>alt</code> de los ejemplos son inventados: en tu web describirán lo que de verdad se ve.</p>
+          <div class="form-field">
+            <input type="checkbox" id="verAnim" class="check">
+            <label for="verAnim">Ver las animaciones aunque tenga activado “reducir movimiento”</label>
+          </div>
+          <p class="fs-sm">Si tu sistema pide menos movimiento, la lección lo respeta (como debe hacer tu web). Marca la casilla solo para estudiar los efectos.</p>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. La idea: una galería es una exposición</h2>
+          <p>Imagina que montas una exposición. No cuelgas los cuadros donde caigan: decides <strong>el marco</strong> (todos iguales o de distintos tamaños), <strong>la disposición</strong> en la pared, los <strong>rótulos</strong> y qué pasa cuando alguien <strong>se acerca</strong> a mirar. Una galería web es lo mismo:</p>
+          <ul>
+            <li><strong>Marco:</strong> la proporción y el recorte de cada foto.</li>
+            <li><strong>Pared:</strong> rejilla, masonry, mosaico o filas.</li>
+            <li><strong>Rótulos:</strong> <code>alt</code> y <code>figcaption</code>.</li>
+            <li><strong>Acercarse:</strong> efectos, visor y filtros.</li>
+            <li><strong>La mudanza:</strong> que los cuadros lleguen rápido (rendimiento).</li>
+          </ul>
+          <p>¿Por qué importa tanto? Porque las imágenes suelen ser <strong>lo más pesado</strong> de una web. Una galería mal hecha gasta los datos del visitante, da saltos mientras carga y no se puede usar con teclado.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ Si lo que quieres es enseñar fotos <strong>de una en una deslizando</strong>, eso es un carrusel, y ya lo tienes en las lecciones de <a href="leccion-carrusel.html">Carrusel</a> (incluidas las <a href="leccion-carrusel.html#producto">miniaturas de producto</a>) y <a href="leccion-sliders.html">Sliders</a>. Aquí nos centramos en ver <strong>muchas a la vez</strong>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="responsive">
+          <h2 class="fs-3xl fw-bold">2. Imágenes responsive: <code>img-fluid</code></h2>
+          <p>Una imagen mide por defecto lo que mide su archivo. Si la foto tiene 1200 px y el móvil 375, <strong>se sale de la pantalla</strong>. <code>img-fluid</code> le pone dos reglas: <code>max-width: 100%</code> (nunca más ancha que su caja) y <code>height: auto</code> (la altura se ajusta sola para no deformarse).</p>
+          <div class="demo resultado" data-abierto>
+            <img src="https://picsum.photos/seed/montana/1200/500" width="1200" height="500" class="img-fluid rounded-7" alt="Cordillera al amanecer">
+          </div>
+          <ul class="mt-5">
+            <li><code>img-fluid</code> <strong>encoge</strong>, pero no agranda: una foto de 300 px se queda en 300. Para llenar la caja usa <code>w-100 h-auto</code>.</li>
+            <li><code>img-thumbnail</code> añade un marquito con borde, estilo foto impresa.</li>
+          </ul>
+          <div class="nota theme-danger">
+            <p>🧠 <strong>Error típico:</strong> <code>w-100</code> sin <code>h-auto</code> en una imagen con <code>height="500"</code>. El ancho se adapta, la altura se queda en 500 px y la foto sale estirada. Pareja inseparable: <code>w-100 h-auto</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="recorte">
+          <h2 class="fs-3xl fw-bold">3. Recortar: <code>ratio-*</code>, <code>object-fit</code> y <code>object-position</code></h2>
+          <p>En una galería llegan fotos verticales, horizontales y cuadradas. Para que la pared quede ordenada, hay que darles <strong>el mismo marco</strong>. En v6 las clases <code>ratio-1x1</code>, <code>ratio-4x3</code>, <code>ratio-16x9</code>, <code>ratio-21x9</code> y <code>ratio-auto</code> se ponen <strong>en la propia imagen</strong> (ya no existe la caja <code>.ratio</code> envolvente de v5).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-2 md:row-cols-4 g-3">
+              <div class="col"><p class="etiqueta-valor">ratio-1x1</p><img src="https://picsum.photos/seed/flor/600/800" width="600" height="800" alt="Flor" class="ratio-1x1 w-100 h-auto object-fit-cover rounded-5"></div>
+              <div class="col"><p class="etiqueta-valor">ratio-4x3</p><img src="https://picsum.photos/seed/flor/600/800" width="600" height="800" alt="Flor" class="ratio-4x3 w-100 h-auto object-fit-cover rounded-5"></div>
+              <div class="col"><p class="etiqueta-valor">ratio-16x9</p><img src="https://picsum.photos/seed/flor/600/800" width="600" height="800" alt="Flor" class="ratio-16x9 w-100 h-auto object-fit-cover rounded-5"></div>
+              <div class="col"><p class="etiqueta-valor">ratio-21x9</p><img src="https://picsum.photos/seed/flor/600/800" width="600" height="800" alt="Flor" class="ratio-21x9 w-100 h-auto object-fit-cover rounded-5"></div>
+            </div>
+          </div>
+          <p class="mt-5">La proporción define el hueco; <code>object-fit</code> decide cómo se mete la foto en él. Es como poner una foto en un portarretratos que no es de su tamaño:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-2 md:row-cols-5 g-3">
+              <div class="col"><p class="etiqueta-valor">fill (deforma)</p><img src="https://picsum.photos/seed/faro/600/300" alt="Faro" class="marco object-fit-fill"></div>
+              <div class="col"><p class="etiqueta-valor">cover (recorta)</p><img src="https://picsum.photos/seed/faro/600/300" alt="Faro" class="marco object-fit-cover"></div>
+              <div class="col"><p class="etiqueta-valor">contain (entera)</p><img src="https://picsum.photos/seed/faro/600/300" alt="Faro" class="marco object-fit-contain"></div>
+              <div class="col"><p class="etiqueta-valor">scale (no agranda)</p><img src="https://picsum.photos/seed/faro/600/300" alt="Faro" class="marco object-fit-scale"></div>
+              <div class="col"><p class="etiqueta-valor">none (tal cual)</p><img src="https://picsum.photos/seed/faro/600/300" alt="Faro" class="marco object-fit-none"></div>
+            </div>
+          </div>
+          <p class="mt-5"><strong>Cuándo usar cada una:</strong> <code>cover</code> para fotos de ambiente (casi siempre), <code>contain</code> para productos y logotipos, donde no se puede perder ni un borde.</p>
+          <h3 class="fs-xl fw-bold mt-8"><code>object-position</code>: qué parte se salva del recorte</h3>
+          <p><code>cover</code> recorta desde el centro. Si la cara está arriba, adiós cabeza. <code>object-position</code> elige el punto de interés. Bootstrap no trae clase, así que es una línea de CSS:</p>
+          <div class="demo resultado" data-abierto data-css="posicion">
+            <div class="row row-cols-3 g-3">
+              <div class="col"><p class="etiqueta-valor">arriba</p><img src="https://picsum.photos/seed/retrato/400/700" alt="Retrato, parte superior" class="marco object-fit-cover foco-arriba"></div>
+              <div class="col"><p class="etiqueta-valor">centro</p><img src="https://picsum.photos/seed/retrato/400/700" alt="Retrato, parte central" class="marco object-fit-cover"></div>
+              <div class="col"><p class="etiqueta-valor">abajo</p><img src="https://picsum.photos/seed/retrato/400/700" alt="Retrato, parte inferior" class="marco object-fit-cover foco-abajo"></div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <code>object-fit</code> no hace nada si la imagen no tiene un tamaño de caja distinto al suyo. Necesita <code>ratio-*</code> con <code>w-100 h-auto</code>, o un ancho y un alto fijados.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="semantica">
+          <h2 class="fs-3xl fw-bold">4. Texto alternativo, <code>figure</code> y <code>figcaption</code></h2>
+          <p>El <code>alt</code> es lo que oye quien usa un lector de pantalla y lo que se ve si la foto no carga. Piensa: <em>si le contara esta página a alguien por teléfono, ¿qué diría de la foto?</em></p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Situación</th><th>Qué escribir</th></tr></thead>
+              <tbody>
+                <tr><td>Foto informativa</td><td><code>alt="Perro marrón saltando un charco"</code></td></tr>
+                <tr><td>Decorativa</td><td><code>alt=""</code> (vacío, pero presente: se ignora)</td></tr>
+                <tr><td>Es un enlace o botón</td><td>Describe la foto y deja claro qué hace: “Ampliar: faro al atardecer”</td></tr>
+                <tr><td>El pie ya lo cuenta todo</td><td>Un <code>alt</code> breve que no repita el pie palabra por palabra</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><code>&lt;figure&gt;</code> agrupa la imagen con su pie, <code>&lt;figcaption&gt;</code>. No son lo mismo: el <strong>alt sustituye</strong> a la imagen; el <strong>pie la acompaña</strong> (autor, lugar, fecha) y lo lee todo el mundo.</p>
+          <div class="demo resultado" data-abierto>
+            <figure class="figure mb-0" style="max-width: 24rem">
+              <img src="https://picsum.photos/seed/puerto/600/400" width="600" height="400" class="img-fluid rounded-7" alt="Barcas de colores amarradas en un puerto">
+              <figcaption class="figure-caption">Puerto viejo, a primera hora. Foto: Ana R.</figcaption>
+            </figure>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 Errores típicos: <code>alt="imagen"</code>, <code>alt="IMG_4032.jpg"</code> o quitar el atributo (el lector acaba leyendo el nombre del archivo).</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="uniforme">
+          <h2 class="fs-3xl fw-bold">5. Rejilla uniforme (la que vale para casi todo)</h2>
+          <p>Mismo marco para todas y <code>row-cols-*</code> para decidir cuántas caben. No necesitas ni una línea de CSS. Es la opción para catálogos, equipos o álbumes: el ojo compara fácil porque todo está alineado.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-2 md:row-cols-3 g-3">
+              <div class="col"><img src="https://picsum.photos/seed/uno/600/600" width="600" height="600" loading="lazy" alt="Bosque" class="ratio-1x1 w-100 h-auto object-fit-cover rounded-5"></div>
+              <div class="col"><img src="https://picsum.photos/seed/dos/600/600" width="600" height="600" loading="lazy" alt="Playa" class="ratio-1x1 w-100 h-auto object-fit-cover rounded-5"></div>
+              <div class="col"><img src="https://picsum.photos/seed/tres/600/600" width="600" height="600" loading="lazy" alt="Ciudad" class="ratio-1x1 w-100 h-auto object-fit-cover rounded-5"></div>
+              <div class="col"><img src="https://picsum.photos/seed/cuatro/600/600" width="600" height="600" loading="lazy" alt="Lago" class="ratio-1x1 w-100 h-auto object-fit-cover rounded-5"></div>
+              <div class="col"><img src="https://picsum.photos/seed/cinco/600/600" width="600" height="600" loading="lazy" alt="Desierto" class="ratio-1x1 w-100 h-auto object-fit-cover rounded-5"></div>
+              <div class="col"><img src="https://picsum.photos/seed/seis/600/600" width="600" height="600" loading="lazy" alt="Nieve" class="ratio-1x1 w-100 h-auto object-fit-cover rounded-5"></div>
+            </div>
+          </div>
+          <p class="mt-5">También puedes usar el grid CSS de Bootstrap: <code>grid</code> + <code>g-col-6 md:g-col-4</code>. Recuerda que sus prefijos miran el ancho <strong>del contenedor</strong>, no el de la ventana (lección de <a href="leccion-grid.html">Grid</a>).</p>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="autofill">
+          <h2 class="fs-3xl fw-bold">6. <code>auto-fill</code>: que quepan las que quepan</h2>
+          <p>Con <code>row-cols</code> tú decides el número de columnas en cada pantalla. Con <code>auto-fill</code> solo dices el <strong>ancho mínimo</strong> de cada foto y el navegador calcula cuántas entran. Como llenar una estantería: pones libros hasta que no cabe otro.</p>
+          <div class="demo resultado" data-abierto data-css="autofill">
+            <div class="galeria-auto">
+              <img src="https://picsum.photos/seed/a1/600/450" width="600" height="450" loading="lazy" alt="Paisaje 1" class="ratio-4x3 w-100 h-auto rounded-5">
+              <img src="https://picsum.photos/seed/a2/600/450" width="600" height="450" loading="lazy" alt="Paisaje 2" class="ratio-4x3 w-100 h-auto rounded-5">
+              <img src="https://picsum.photos/seed/a3/600/450" width="600" height="450" loading="lazy" alt="Paisaje 3" class="ratio-4x3 w-100 h-auto rounded-5">
+              <img src="https://picsum.photos/seed/a4/600/450" width="600" height="450" loading="lazy" alt="Paisaje 4" class="ratio-4x3 w-100 h-auto rounded-5">
+              <img src="https://picsum.photos/seed/a5/600/450" width="600" height="450" loading="lazy" alt="Paisaje 5" class="ratio-4x3 w-100 h-auto rounded-5">
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><code>auto-fill</code> deja columnas vacías si sobran; <code>auto-fit</code> las colapsa y <strong>estira</strong> las fotos que hay. Con una sola foto, <code>auto-fit</code> la hace gigante.</li>
+            <li><code>min(100%, 11rem)</code> evita que la columna se salga en cajas más estrechas que 11rem.</li>
+          </ul>
+          <div class="nota theme-warning">
+            <p>⚠️ Ojo con el nombre: la clase <code>grid-cols-fill</code> de Bootstrap <strong>no</strong> es auto-fill. Hace que <em>un hijo</em> ocupe todas las columnas (<code>grid-column: 1 / -1</code>). Muy útil para un título dentro de la rejilla, pero es otra cosa.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="masonry">
+          <h2 class="fs-3xl fw-bold">7. Masonry: sin recortar nada</h2>
+          <p>“Masonry” significa <em>mampostería</em>: piedras de distinta altura encajadas, como en Pinterest. Las fotos conservan su proporción. La forma más compatible usa <strong>columnas CSS</strong>, las de periódico:</p>
+          <div class="demo resultado" data-abierto data-css="masonry">
+            <div class="mamposteria">
+              <figure><img src="https://picsum.photos/seed/m1/400/560" width="400" height="560" loading="lazy" alt="Torre" class="img-fluid rounded-5"><figcaption class="figure-caption">1</figcaption></figure>
+              <figure><img src="https://picsum.photos/seed/m2/400/260" width="400" height="260" loading="lazy" alt="Valle" class="img-fluid rounded-5"><figcaption class="figure-caption">2</figcaption></figure>
+              <figure><img src="https://picsum.photos/seed/m3/400/400" width="400" height="400" loading="lazy" alt="Mercado" class="img-fluid rounded-5"><figcaption class="figure-caption">3</figcaption></figure>
+              <figure><img src="https://picsum.photos/seed/m4/400/500" width="400" height="500" loading="lazy" alt="Callejón" class="img-fluid rounded-5"><figcaption class="figure-caption">4</figcaption></figure>
+              <figure><img src="https://picsum.photos/seed/m5/400/300" width="400" height="300" loading="lazy" alt="Puente" class="img-fluid rounded-5"><figcaption class="figure-caption">5</figcaption></figure>
+              <figure><img src="https://picsum.photos/seed/m6/400/480" width="400" height="480" loading="lazy" alt="Jardín" class="img-fluid rounded-5"><figcaption class="figure-caption">6</figcaption></figure>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 <strong>La letra pequeña:</strong> las columnas se leen <strong>de arriba abajo</strong>, no de izquierda a derecha. Mira los números: el 2 está debajo del 1. Si el orden importa (noticias por fecha, un ranking), no uses este método. Y si añades fotos al final, pueden recolocarse todas.</p>
+          </div>
+          <p class="mt-4">El CSS estándar está incorporando un masonry nativo (<code>display: grid-lanes</code>) que sí respeta el orden de lectura. Todavía no está en todos los navegadores, así que úsalo como mejora y deja las columnas de respaldo:</p>
+<pre class="bloque"><code>@supports (display: grid-lanes) {
+  .mamposteria {
+    display: grid-lanes;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: .75rem;
+  }
+}</code></pre>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="bento">
+          <h2 class="fs-3xl fw-bold">8. Mosaico “bento”: unas mandan más que otras</h2>
+          <p>Un <em>bento</em> es la caja japonesa con compartimentos de distinto tamaño. Sirve cuando quieres <strong>jerarquía</strong>: una foto protagonista y varias secundarias. Con <code>grid-template-areas</code> dibujas el plano <strong>con palabras</strong>:</p>
+          <div class="demo resultado" data-abierto data-css="bento">
+            <div class="bento">
+              <img src="https://picsum.photos/seed/b1/800/800" loading="lazy" alt="Foto principal" class="a-grande rounded-7">
+              <img src="https://picsum.photos/seed/b2/400/700" loading="lazy" alt="Detalle vertical" class="a-alta rounded-7">
+              <img src="https://picsum.photos/seed/b3/400/300" loading="lazy" alt="Detalle uno" class="a-a rounded-7">
+              <img src="https://picsum.photos/seed/b4/400/300" loading="lazy" alt="Detalle dos" class="a-b rounded-7">
+              <img src="https://picsum.photos/seed/b5/1200/300" loading="lazy" alt="Panorámica" class="a-ancha rounded-7">
+            </div>
+          </div>
+          <p class="mt-5">Cada palabra repetida es una zona que ocupa varias casillas (tiene que formar un <strong>rectángulo</strong>, o el navegador ignora todo el plano). Y en móvil dibujas otro plano distinto.</p>
+          <h3 class="fs-xl fw-bold mt-8">Con <code>span</code>, para listas de longitud desconocida</h3>
+          <p>Si las fotos vienen de una base de datos no puedes dar nombre a cada una. Marca algunas como anchas, altas o grandes y deja que <code>dense</code> rellene los huecos:</p>
+          <div class="demo resultado" data-abierto data-css="spans">
+            <div class="bento-auto">
+              <img src="https://picsum.photos/seed/s1/500/500" loading="lazy" alt="Foto 1" class="grande rounded-5">
+              <img src="https://picsum.photos/seed/s2/300/300" loading="lazy" alt="Foto 2" class="rounded-5">
+              <img src="https://picsum.photos/seed/s3/300/600" loading="lazy" alt="Foto 3" class="alta rounded-5">
+              <img src="https://picsum.photos/seed/s4/600/300" loading="lazy" alt="Foto 4" class="ancha rounded-5">
+              <img src="https://picsum.photos/seed/s5/300/300" loading="lazy" alt="Foto 5" class="rounded-5">
+              <img src="https://picsum.photos/seed/s6/300/300" loading="lazy" alt="Foto 6" class="rounded-5">
+              <img src="https://picsum.photos/seed/s7/600/300" loading="lazy" alt="Foto 7" class="ancha rounded-5">
+              <img src="https://picsum.photos/seed/s8/300/300" loading="lazy" alt="Foto 8" class="rounded-5">
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <code>grid-auto-flow: dense</code> (en Bootstrap, <code>grid-auto-flow-dense</code>) tapa huecos <strong>adelantando</strong> fotos posteriores. Bien para fotos sueltas; mal si cuentan una historia en orden.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="justificada">
+          <h2 class="fs-3xl fw-bold">9. Galería justificada: filas perfectas</h2>
+          <p>Es la de Google Fotos o Flickr: cada fila tiene una altura parecida y llena el ancho <strong>de borde a borde</strong>, casi sin recortar. El truco: cada foto reclama un ancho proporcional a su forma y reparte el sobrante en la misma proporción.</p>
+          <div class="demo resultado" data-abierto data-css="justificada">
+            <div class="justificada">
+              <figure style="--r: 1.5"><img src="https://picsum.photos/seed/j1/450/300" loading="lazy" alt="Foto horizontal" class="rounded-3"></figure>
+              <figure style="--r: .7"><img src="https://picsum.photos/seed/j2/280/400" loading="lazy" alt="Foto vertical" class="rounded-3"></figure>
+              <figure style="--r: 1"><img src="https://picsum.photos/seed/j3/400/400" loading="lazy" alt="Foto cuadrada" class="rounded-3"></figure>
+              <figure style="--r: 1.78"><img src="https://picsum.photos/seed/j4/640/360" loading="lazy" alt="Foto panorámica" class="rounded-3"></figure>
+              <figure style="--r: 1.33"><img src="https://picsum.photos/seed/j5/400/300" loading="lazy" alt="Foto clásica" class="rounded-3"></figure>
+              <figure style="--r: .8"><img src="https://picsum.photos/seed/j6/320/400" loading="lazy" alt="Retrato" class="rounded-3"></figure>
+              <figure style="--r: 1.5"><img src="https://picsum.photos/seed/j7/450/300" loading="lazy" alt="Otra horizontal" class="rounded-3"></figure>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 El número <code>--r</code> es <strong>ancho ÷ alto</strong> (450 ÷ 300 = 1,5). Lo normal es que lo escriba tu servidor o tu generador de páginas, que ya conoce las medidas. Si en móvil una foto queda sola en su fila, se verá grande: baja <code>--alto</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="hover">
+          <h2 class="fs-3xl fw-bold">10. Efectos al pasar (que funcionen sin ratón)</h2>
+          <p>Un efecto sirve para decir <em>“esto se puede pulsar”</em> o para mostrar información extra. Tres clásicos: <strong>zoom</strong>, <strong>pie que sube</strong> y <strong>blanco y negro</strong>. Pásales el ratón o pulsa <kbd>Tab</kbd>:</p>
+          <div class="demo resultado" data-abierto data-css="hover">
+            <div class="row row-cols-1 sm:row-cols-3 g-3">
+              <div class="col">
+                <a href="https://picsum.photos/seed/zoom/1200/900" class="d-block efecto efecto-zoom rounded-7">
+                  <img src="https://picsum.photos/seed/zoom/600/450" width="600" height="450" alt="Ampliar: acantilado" class="w-100 h-auto">
+                </a>
+              </div>
+              <div class="col">
+                <figure class="efecto efecto-pie rounded-7" tabindex="0">
+                  <img src="https://picsum.photos/seed/pie/600/450" width="600" height="450" alt="Molino en un campo" class="w-100 h-auto">
+                  <figcaption class="pie"><strong>Molino</strong><br><span class="fs-sm">La Mancha</span></figcaption>
+                </figure>
+              </div>
+              <div class="col">
+                <a href="https://picsum.photos/seed/gris/1200/900" class="d-block efecto efecto-bn rounded-7">
+                  <img src="https://picsum.photos/seed/gris/600/450" width="600" height="450" alt="Ampliar: mercado de flores" class="w-100 h-auto">
+                </a>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Las cuatro reglas para que no excluya a nadie:</p>
+          <ul>
+            <li><strong>Teclado:</strong> junto a <code>:hover</code> va siempre <code>:focus-visible</code> / <code>:focus-within</code>, y el elemento debe poder recibir el foco (un enlace, un botón o <code>tabindex="0"</code>).</li>
+            <li><strong>Táctil:</strong> <code>@media (hover: none)</code> muestra la información sin esperar un ratón que no existe.</li>
+            <li><strong>Movimiento reducido:</strong> hay personas a las que el movimiento les marea. <code>prefers-reduced-motion</code> lo apaga y la información sigue ahí.</li>
+            <li><strong>Contraste:</strong> texto blanco sobre una foto solo se lee con un degradado oscuro detrás.</li>
+          </ul>
+          <div class="nota theme-danger">
+            <p>🧠 No escondas el pie con <code>display: none</code>: desaparece también para el lector de pantalla. Muévelo (<code>translate</code>) o atenúalo (<code>opacity</code>).</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="lightbox">
+          <h2 class="fs-3xl fw-bold">11. Lightbox con <code>&lt;dialog class="dialog"&gt;</code></h2>
+          <p>El <em>lightbox</em> es la lupa de la exposición: pulsas una miniatura y se ve en grande sin salir de la página. El <code>&lt;dialog&gt;</code> nativo (el Dialog de v6) ya hace lo difícil: se pone por encima de todo, <strong>atrapa el foco</strong>, se cierra con <kbd>Esc</kbd> y devuelve el foco a la miniatura. Nosotros añadimos: anterior, siguiente, flechas del teclado, deslizar con el dedo y contador.</p>
+          <p>Las miniaturas son <strong>enlaces a la foto grande</strong>: si el JavaScript falla, siguen funcionando.</p>
+          <div class="demo resultado" data-abierto data-css="visor">
+            <div class="row row-cols-3 g-2 galeria-visor">
+              <a class="col" href="https://picsum.photos/seed/v1/1200/800" data-bs-toggle="dialog" data-bs-target="#visor" data-pie="Faro al atardecer">
+                <img src="https://picsum.photos/seed/v1/400/400" width="400" height="400" alt="Ampliar: faro al atardecer" class="w-100 h-auto rounded-5">
+              </a>
+              <a class="col" href="https://picsum.photos/seed/v2/800/1100" data-bs-toggle="dialog" data-bs-target="#visor" data-pie="Escalera de caracol">
+                <img src="https://picsum.photos/seed/v2/400/400" width="400" height="400" alt="Ampliar: escalera de caracol" class="w-100 h-auto rounded-5">
+              </a>
+              <a class="col" href="https://picsum.photos/seed/v3/1200/700" data-bs-toggle="dialog" data-bs-target="#visor" data-pie="Niebla en el valle">
+                <img src="https://picsum.photos/seed/v3/400/400" width="400" height="400" alt="Ampliar: niebla en el valle" class="w-100 h-auto rounded-5">
+              </a>
+            </div>
+
+            <dialog class="dialog dialog-xl sm-down:dialog-fullscreen" id="visor" aria-labelledby="visorTitulo">
+              <div class="dialog-header">
+                <h3 class="dialog-title" id="visorTitulo">Foto</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+              </div>
+              <div class="visor-escena">
+                <img id="visorImg" src="data:," alt="">
+              </div>
+              <div class="dialog-footer justify-content-between">
+                <button type="button" class="btn-outline theme-secondary" data-paso="-1"><i class="bi bi-chevron-left" aria-hidden="true"></i> Anterior</button>
+                <span id="visorContador" aria-live="polite">1 / 3</span>
+                <button type="button" class="btn-outline theme-secondary" data-paso="1">Siguiente <i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+              </div>
+            </dialog>
+          </div>
+          <p class="mt-5">Y este es todo el JavaScript:</p>
+<pre class="bloque"><code>const visor = document.getElementById('visor')
+const img = document.getElementById('visorImg')
+const enlaces = [...document.querySelectorAll('.galeria-visor a')]
+let actual = 0
+
+function mostrar (i) {
+  actual = (i + enlaces.length) % enlaces.length   // da la vuelta
+  const a = enlaces[actual]
+  img.src = a.href
+  img.alt = a.dataset.pie
+  document.getElementById('visorTitulo').textContent = a.dataset.pie
+  document.getElementById('visorContador').textContent = `${actual + 1} / ${enlaces.length}`
+}
+
+// 1. Al pulsar una miniatura (Bootstrap abre el dialog por los data-bs-*)
+enlaces.forEach((a, i) => a.addEventListener('click', () => mostrar(i)))
+
+// 2. Botones y flechas del teclado
+visor.querySelectorAll('[data-paso]').forEach(b =>
+  b.addEventListener('click', () => mostrar(actual + Number(b.dataset.paso))))
+visor.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') mostrar(actual - 1)
+  if (e.key === 'ArrowRight') mostrar(actual + 1)
+})
+
+// 3. Deslizar con el dedo
+const escena = visor.querySelector('.visor-escena')
+let inicio = null
+escena.addEventListener('pointerdown', e => { inicio = e.isPrimary ? e.clientX : null })
+escena.addEventListener('pointercancel', () => { inicio = null })
+escena.addEventListener('pointerup', e => {
+  if (inicio === null) return
+  const dx = e.clientX - inicio
+  inicio = null
+  if (Math.abs(dx) > 50) mostrar(actual + (dx < 0 ? 1 : -1))
+})</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ En v6 no uses la sintaxis <code>.modal</code> de v5: es <code>&lt;dialog class="dialog"&gt;</code>, se abre con <code>data-bs-toggle="dialog"</code> y se cierra con <code>data-bs-dismiss="dialog"</code>. Y los botones de anterior/siguiente son imprescindibles: deslizar es un atajo, nunca la única manera.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="filtros">
+          <h2 class="fs-3xl fw-bold">12. Filtros por categoría con animación</h2>
+          <p>Los filtros son botones de radio disfrazados (<code>btn-check</code>): solo puede haber uno activo y las flechas del teclado funcionan solas. El JavaScript esconde con el atributo <code>hidden</code> lo que no toca.</p>
+          <p>Para animar usamos la <strong>View Transitions API</strong>: el navegador hace una “foto” del antes, aplicas el cambio y él anima la diferencia. Cada elemento necesita un <code>view-transition-name</code> <strong>único</strong> para saber quién es quién.</p>
+          <div class="demo resultado" data-abierto>
+            <fieldset class="d-flex flex-wrap gap-2 mb-3">
+              <legend class="visually-hidden">Filtrar por categoría</legend>
+              <label class="btn-outline theme-inverse btn-sm btn-check"><input type="radio" name="cat" value="todas" checked> Todas</label>
+              <label class="btn-outline theme-inverse btn-sm btn-check"><input type="radio" name="cat" value="playa"> Playa</label>
+              <label class="btn-outline theme-inverse btn-sm btn-check"><input type="radio" name="cat" value="monte"> Monte</label>
+              <label class="btn-outline theme-inverse btn-sm btn-check"><input type="radio" name="cat" value="ciudad"> Ciudad</label>
+            </fieldset>
+            <p class="fs-sm fg-3" id="filtroEstado" role="status">6 fotos</p>
+            <div class="row row-cols-2 md:row-cols-3 g-2" id="filtrable">
+              <div class="col" data-cat="playa" style="view-transition-name: f1"><img src="https://picsum.photos/seed/f1/400/300" width="400" height="300" loading="lazy" alt="Cala" class="w-100 h-auto rounded-5"></div>
+              <div class="col" data-cat="monte" style="view-transition-name: f2"><img src="https://picsum.photos/seed/f2/400/300" width="400" height="300" loading="lazy" alt="Cumbre" class="w-100 h-auto rounded-5"></div>
+              <div class="col" data-cat="ciudad" style="view-transition-name: f3"><img src="https://picsum.photos/seed/f3/400/300" width="400" height="300" loading="lazy" alt="Avenida" class="w-100 h-auto rounded-5"></div>
+              <div class="col" data-cat="monte" style="view-transition-name: f4"><img src="https://picsum.photos/seed/f4/400/300" width="400" height="300" loading="lazy" alt="Sendero" class="w-100 h-auto rounded-5"></div>
+              <div class="col" data-cat="playa" style="view-transition-name: f5"><img src="https://picsum.photos/seed/f5/400/300" width="400" height="300" loading="lazy" alt="Dunas" class="w-100 h-auto rounded-5"></div>
+              <div class="col" data-cat="ciudad" style="view-transition-name: f6"><img src="https://picsum.photos/seed/f6/400/300" width="400" height="300" loading="lazy" alt="Plaza" class="w-100 h-auto rounded-5"></div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>const reducido = matchMedia('(prefers-reduced-motion: reduce)')
+const items = document.querySelectorAll('#filtrable [data-cat]')
+
+document.querySelectorAll('input[name="cat"]').forEach(radio =>
+  radio.addEventListener('change', () => {
+    const aplicar = () => items.forEach(item => {
+      item.hidden = radio.value !== 'todas' &amp;&amp; item.dataset.cat !== radio.value
+    })
+    // Respaldo: sin soporte (o con movimiento reducido) se cambia al instante
+    if (!document.startViewTransition || reducido.matches) aplicar()
+    else document.startViewTransition(aplicar)
+  }))</code></pre>
+          <div class="nota theme-danger">
+            <p>🧠 Dos elementos visibles con el mismo <code>view-transition-name</code> anulan la animación. Y anuncia el resultado (“2 fotos”) en un <code>role="status"</code>: quien no ve la pantalla no se entera de que algo cambió.</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="mas">
+          <h2 class="fs-3xl fw-bold">13. “Cargar más” y scroll infinito</h2>
+          <p>Con 500 fotos no se envían las 500 de golpe: se piden por tandas. Hay dos formas:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th></th><th>Botón “Cargar más”</th><th>Scroll infinito</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Quién decide</th><td>La persona</td><td>La página</td></tr>
+                <tr><th scope="row">Se llega al pie de página</th><td>Sí</td><td>Cuesta (el pie “huye”)</td></tr>
+                <tr><th scope="row">Ideal para</th><td>Tiendas, portfolios</td><td>Muros sociales</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Lo más sensato es el botón, con la carga automática como <strong>opción</strong>. Para detectar que se llega al final usamos <code>IntersectionObserver</code>, que avisa cuando un elemento entra en pantalla (mucho mejor que escuchar el evento <code>scroll</code>).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="form-field mb-3">
+              <input type="checkbox" id="autoMas" class="check">
+              <label for="autoMas">Cargar solo al llegar abajo</label>
+            </div>
+            <div class="row row-cols-2 md:row-cols-4 g-2" id="listaMas"></div>
+            <div class="text-center mt-3">
+              <button type="button" class="btn-solid theme-inverse" id="botonMas">Cargar 4 más</button>
+              <p class="fs-sm fg-3 mt-2 mb-0" id="estadoMas" role="status"></p>
+            </div>
+            <template class="fuente">
+<div class="row row-cols-2 md:row-cols-4 g-2" id="listaMas"></div>
+<button type="button" class="btn-solid theme-inverse" id="botonMas">Cargar 4 más</button>
+<p id="estadoMas" role="status"></p></template>
+          </div>
+<pre class="bloque mt-4"><code>const lista = document.getElementById('listaMas')
+const boton = document.getElementById('botonMas')
+const TOTAL = 16
+let cuantas = 0
+
+function cargarMas () {
+  const tope = Math.min(cuantas + 4, TOTAL)
+  while (cuantas &lt; tope) {
+    cuantas++
+    lista.insertAdjacentHTML('beforeend', `&lt;div class="col"&gt;
+      &lt;img src="https://picsum.photos/seed/mas${cuantas}/300/300" width="300" height="300"
+           loading="lazy" alt="Foto ${cuantas}" class="w-100 h-auto rounded-5"&gt;&lt;/div&gt;`)
+  }
+  document.getElementById('estadoMas').textContent = `${cuantas} de ${TOTAL} fotos`
+  boton.hidden = cuantas === TOTAL
+}
+boton.addEventListener('click', cargarMas)
+cargarMas()
+
+// Automático (opcional)
+new IntersectionObserver(([e]) =&gt; {
+  if (e.isIntersecting &amp;&amp; document.getElementById('autoMas').checked) cargarMas()
+}).observe(boton)</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ En un proyecto real, <code>cargarMas</code> haría un <code>fetch</code>: añade un “ocupado” para no pedir dos veces la misma tanda y un mensaje si falla. Usa <code>insertAdjacentHTML</code> solo con datos tuyos; con texto escrito por usuarios, crea los elementos con <code>createElement</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="esqueleto">
+          <h2 class="fs-3xl fw-bold">14. Hueco de carga (placeholder)</h2>
+          <p>Mientras llega la foto, un rectángulo gris que “late” dice <em>“aquí viene algo”</em> y mantiene el sitio. Bootstrap trae <code>placeholder</code> y las animaciones <code>placeholder-glow</code> o <code>placeholder-wave</code>.</p>
+          <div class="demo resultado" data-abierto data-css="esqueleto">
+            <div class="row row-cols-2 g-3" id="huecos">
+              <div class="col"><figure class="hueco ratio-4x3 placeholder-glow">
+                <span class="placeholder" aria-hidden="true"></span>
+                <img src="https://picsum.photos/seed/h1/600/450" width="600" height="450" alt="Cascada" class="w-100 h-auto rounded-5">
+              </figure></div>
+              <div class="col"><figure class="hueco ratio-4x3 placeholder-glow">
+                <span class="placeholder" aria-hidden="true"></span>
+                <img src="https://picsum.photos/seed/h2/600/450" width="600" height="450" alt="Pradera" class="w-100 h-auto rounded-5">
+              </figure></div>
+            </div>
+          </div>
+          <button type="button" class="btn-outline theme-secondary btn-sm mt-3" id="repetirCarga"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Simular carga lenta</button>
+<pre class="bloque mt-4"><code>document.querySelectorAll('.hueco img').forEach(img =&gt; {
+  const lista = () =&gt; img.parentElement.classList.add('cargada')
+  if (img.complete) lista()               // ya estaba en caché
+  else {
+    img.addEventListener('load', lista)
+    img.addEventListener('error', lista)  // que no lata para siempre
+  }
+})</code></pre>
+          <div class="nota">
+            <p>💡 Contrapartida: este patrón esconde las fotos hasta que el JavaScript actúa. No lo pongas en la imagen principal de la página.</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="rendimiento">
+          <h2 class="fs-3xl fw-bold">15. Rendimiento: que la galería vuele</h2>
+          <h3 class="fs-xl fw-bold mt-6"><code>width</code> y <code>height</code>: adiós a los saltos</h3>
+          <p>Con esos atributos (las medidas reales del archivo) el navegador sabe la proporción antes de descargar nada y <strong>reserva el hueco</strong>. Sin ellos, el texto salta cuando llega la foto (lo que Google mide como CLS). El CSS sigue mandando sobre el tamaño final.</p>
+          <h3 class="fs-xl fw-bold mt-6"><code>srcset</code> y <code>sizes</code>: a cada pantalla, su talla</h3>
+          <p>Es como una tienda de ropa: ofreces varias tallas y el navegador coge la suya. <code>srcset</code> lista los archivos con su ancho real (<code>400w</code>); <code>sizes</code> le adelanta <strong>cuánto va a ocupar</strong> en la página, porque aún no ha leído el CSS.</p>
+          <div class="demo resultado" data-abierto>
+            <img src="https://picsum.photos/seed/talla/800/533"
+                 srcset="https://picsum.photos/seed/talla/400/267 400w,
+                         https://picsum.photos/seed/talla/800/533 800w,
+                         https://picsum.photos/seed/talla/1600/1067 1600w"
+                 sizes="(width >= 1024px) 40vw, 100vw"
+                 width="800" height="533" loading="lazy" decoding="async"
+                 alt="Pueblo blanco en la ladera" class="img-fluid rounded-7">
+          </div>
+          <h3 class="fs-xl fw-bold mt-8"><code>&lt;picture&gt;</code>: cambiar de encuadre o de formato</h3>
+          <p>Usa <code>&lt;picture&gt;</code> cuando quieres <strong>otra imagen</strong> (un recorte vertical en móvil) o <strong>otro formato</strong>. El navegador se queda con la primera <code>&lt;source&gt;</code> que le sirva. Estrecha la ventana:</p>
+          <div class="demo resultado" data-abierto>
+            <picture>
+              <source media="(width < 576px)" srcset="https://picsum.photos/seed/cuadro/600/750.webp" type="image/webp" width="600" height="750">
+              <source srcset="https://picsum.photos/seed/cuadro/1200/500.webp" type="image/webp">
+              <img src="https://picsum.photos/seed/cuadro/1200/500" width="1200" height="500" loading="lazy" alt="Viñedos en otoño" class="img-fluid rounded-7">
+            </picture>
+          </div>
+          <p class="mt-5">Con tus propios archivos, ofrece primero AVIF, luego WebP y por último JPG:</p>
+<pre class="bloque"><code>&lt;picture&gt;
+  &lt;source type="image/avif" srcset="foto.avif"&gt;
+  &lt;source type="image/webp" srcset="foto.webp"&gt;
+  &lt;img src="foto.jpg" width="1200" height="800" alt="…"&gt;
+&lt;/picture&gt;</code></pre>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Formato</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td>AVIF</td><td>El que más comprime en fotos; tarda más en generarse</td></tr>
+                <tr><td>WebP</td><td>Muy buen equilibrio y soporte amplísimo</td></tr>
+                <tr><td>JPG</td><td>Respaldo universal para fotos</td></tr>
+                <tr><td>PNG / SVG</td><td>Capturas con transparencia / iconos y logos</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 class="fs-xl fw-bold mt-6">Prioridades</h3>
+          <ul>
+            <li><code>loading="lazy"</code>: no descargar hasta que esté cerca de la pantalla. Para todo lo que queda <strong>abajo</strong>.</li>
+            <li><code>fetchpriority="high"</code>: “esta primero”. Solo para <strong>una</strong> imagen, la grande que se ve al entrar. Si todo es urgente, nada lo es.</li>
+            <li><code>decoding="async"</code>: sugiere decodificar sin frenar el resto del pintado. Es una pista, no hace milagros.</li>
+          </ul>
+          <div class="nota theme-danger">
+            <p>🧠 <strong>El error más común:</strong> poner <code>loading="lazy"</code> a la imagen principal. La retrasas justo a ella. Y subir la foto de la cámara tal cual (4000 px, varios MB) para mostrarla a 300 px.</p>
+          </div>
+        </section>
+
+        <!-- ============ 16 ============ -->
+        <section id="antes">
+          <h2 class="fs-3xl fw-bold">16. Galería de antes y después</h2>
+          <p>El comparador con línea deslizante ya lo construiste en <a href="leccion-sliders.html#antes-despues">Sliders: antes / después</a>. Cuando tienes <strong>muchos casos</strong> en una galería, suele bastar con algo más ligero: un botón que alterna las dos fotos. Funciona con teclado y dedo sin esfuerzo.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-1 sm:row-cols-2 g-3">
+              <figure class="col mb-0">
+                <img src="https://picsum.photos/seed/cocina/600/400?grayscale&amp;blur=2" data-otra="https://picsum.photos/seed/cocina/600/400" width="600" height="400" alt="Cocina antes de la reforma" data-otro-alt="Cocina después de la reforma" class="w-100 h-auto rounded-5">
+                <figcaption class="d-flex justify-content-between align-items-center mt-2">
+                  <span>Cocina</span>
+                  <button type="button" class="btn-outline theme-secondary btn-sm alternar" aria-pressed="false">Ver después</button>
+                </figcaption>
+              </figure>
+              <figure class="col mb-0">
+                <img src="https://picsum.photos/seed/salon/600/400?grayscale&amp;blur=2" data-otra="https://picsum.photos/seed/salon/600/400" width="600" height="400" alt="Salón antes de la reforma" data-otro-alt="Salón después de la reforma" class="w-100 h-auto rounded-5">
+                <figcaption class="d-flex justify-content-between align-items-center mt-2">
+                  <span>Salón</span>
+                  <button type="button" class="btn-outline theme-secondary btn-sm alternar" aria-pressed="false">Ver después</button>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>document.querySelectorAll('.alternar').forEach(boton =&gt; {
+  boton.addEventListener('click', () =&gt; {
+    const img = boton.closest('figure').querySelector('img')
+    ;[img.src, img.dataset.otra] = [img.dataset.otra, img.src]
+    ;[img.alt, img.dataset.otroAlt] = [img.dataset.otroAlt, img.alt]
+    const despues = boton.getAttribute('aria-pressed') !== 'true'
+    boton.setAttribute('aria-pressed', despues)
+    boton.textContent = despues ? 'Ver antes' : 'Ver después'
+  })
+})</code></pre>
+          <div class="nota">
+            <p>💡 Para que la comparación sea honesta y clara, las dos fotos deben tener el mismo encuadre y las mismas medidas.</p>
+          </div>
+        </section>
+
+        <!-- ============ 17 ============ -->
+        <section id="subida">
+          <h2 class="fs-3xl fw-bold">17. Subir fotos con vista previa local</h2>
+          <p>Antes de enviar nada, el usuario quiere ver <strong>qué ha elegido</strong>. <code>URL.createObjectURL(archivo)</code> crea una dirección temporal que apunta al archivo en su propio equipo: <strong>no se sube a ningún sitio</strong>. Cuando ya no la necesites, libérala con <code>URL.revokeObjectURL</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="form-field">
+              <label class="form-label" for="subir">Elige tus fotos</label>
+              <input type="file" class="form-control" id="subir" accept="image/*" multiple>
+            </div>
+            <p class="fs-sm fg-3 mt-2" id="subirEstado" role="status">Ninguna foto elegida (se quedan en tu equipo).</p>
+            <div class="row row-cols-3 md:row-cols-4 g-2" id="previas"></div>
+          </div>
+<pre class="bloque mt-4"><code>const entrada = document.getElementById('subir')
+const previas = document.getElementById('previas')
+
+entrada.addEventListener('change', () =&gt; {
+  previas.querySelectorAll('img').forEach(i =&gt; URL.revokeObjectURL(i.src))
+  previas.replaceChildren()
+
+  const fotos = [...entrada.files].filter(f =&gt; f.type.startsWith('image/'))
+  for (const archivo of fotos) {
+    const col = document.createElement('div')
+    col.className = 'col'
+    const img = document.createElement('img')
+    img.src = URL.createObjectURL(archivo)
+    img.alt = `Vista previa de ${archivo.name}`
+    img.className = 'ratio-1x1 w-100 h-auto object-fit-cover rounded-5'
+    col.append(img)
+    previas.append(col)
+  }
+  document.getElementById('subirEstado').textContent = `${fotos.length} foto(s) preparadas`
+})</code></pre>
+          <div class="nota theme-danger">
+            <p>🔒 <code>accept="image/*"</code> es solo una ayuda del selector, no una defensa. El <strong>servidor</strong> debe comprobar siempre tipo y tamaño. Para el diseño de zonas de arrastrar y soltar, mira <a href="leccion-formularios-pro.html">Formularios pro</a>.</p>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Constructor de galerías</h2>
+          <p>Elige disposición y opciones. La vista previa usa <strong>exactamente</strong> el CSS que aparece debajo: cópialo a tu proyecto junto con el HTML.</p>
+          <div class="demo" data-sin-codigo>
+            <form class="row g-4 mb-5" id="labForm">
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTipo">Disposición</label>
+                <select class="form-control" id="labTipo">
+                  <option value="uniforme">Rejilla uniforme</option>
+                  <option value="auto">auto-fill</option>
+                  <option value="masonry">Masonry</option>
+                  <option value="mosaico">Mosaico (bento)</option>
+                  <option value="filas">Filas justificadas</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTam">Tamaño: <strong id="labTamValor"></strong></label>
+                <input type="range" class="w-100" id="labTam">
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labNum">Fotos: <strong id="labNumValor"></strong></label>
+                <input type="range" class="w-100" id="labNum" min="3" max="12" value="8">
+              </div>
+              <div class="sm:col-6 lg:col-3 form-field">
+                <label class="form-label" for="labGap">Separación</label>
+                <select class="form-control" id="labGap">
+                  <option value="0">0</option>
+                  <option value=".25rem">.25rem</option>
+                  <option value=".75rem" selected>.75rem</option>
+                  <option value="1.5rem">1.5rem</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-3 form-field">
+                <label class="form-label" for="labRatio">Proporción</label>
+                <select class="form-control" id="labRatio">
+                  <option value="ratio-1x1">ratio-1x1</option>
+                  <option value="ratio-4x3" selected>ratio-4x3</option>
+                  <option value="ratio-16x9">ratio-16x9</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-3 form-field">
+                <label class="form-label" for="labRadio">Esquinas</label>
+                <select class="form-control" id="labRadio">
+                  <option value="rounded-0">rounded-0</option>
+                  <option value="rounded-5" selected>rounded-5</option>
+                  <option value="rounded-9">rounded-9</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-3 form-field">
+                <label class="form-label" for="labEfecto">Efecto</label>
+                <select class="form-control" id="labEfecto">
+                  <option value="">ninguno</option>
+                  <option value="zoom">zoom</option>
+                  <option value="bn">blanco y negro</option>
+                  <option value="pie">pie que sube</option>
+                </select>
+              </div>
+            </form>
+            <style id="labEstilo"></style>
+            <div id="labVista"></div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-4">
+            <strong>CSS</strong>
+            <button type="button" class="btn-text theme-secondary btn-sm" data-copiar="labCss"><i class="bi bi-clipboard" aria-hidden="true"></i> Copiar CSS</button>
+          </div>
+          <pre class="bloque" style="max-height: 20rem"><code id="labCss"></code></pre>
+          <div class="d-flex justify-content-between align-items-center">
+            <strong>HTML</strong>
+            <button type="button" class="btn-text theme-secondary btn-sm" data-copiar="labHtml"><i class="bi bi-clipboard" aria-hidden="true"></i> Copiar HTML</button>
+          </div>
+          <pre class="bloque" style="max-height: 20rem"><code id="labHtml"></code></pre>
+          <p class="fs-sm fg-3" id="labAviso" role="status"></p>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Portfolio: pocas piezas, bien presentadas</h3>
+          <p>Rejilla uniforme, toda la tarjeta es enlace y el título siempre visible: quien contrata no va a “descubrir” tus títulos pasando el ratón.</p>
+          <div class="demo resultado" data-abierto data-css="hover">
+            <div class="row row-cols-1 sm:row-cols-2 g-4">
+              <figure class="col mb-0">
+                <a href="#recetas" class="d-block efecto efecto-zoom rounded-7">
+                  <img src="https://picsum.photos/seed/marca/600/450" width="600" height="450" loading="lazy" alt="Papelería diseñada para una panadería" class="w-100 h-auto">
+                </a>
+                <figcaption class="mt-2"><strong>Horno Lola</strong><div class="fs-sm fg-3">Identidad de marca · 2026</div></figcaption>
+              </figure>
+              <figure class="col mb-0">
+                <a href="#recetas" class="d-block efecto efecto-zoom rounded-7">
+                  <img src="https://picsum.photos/seed/app/600/450" width="600" height="450" loading="lazy" alt="Pantallas de una app de rutas" class="w-100 h-auto">
+                </a>
+                <figcaption class="mt-2"><strong>Sendas</strong><div class="fs-sm fg-3">Diseño de app · 2025</div></figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Tienda: productos enteros</h3>
+          <p>Mismo marco cuadrado y <code>object-fit-contain</code> con fondo, para no recortar el producto.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-2 md:row-cols-3 g-3">
+              <div class="col"><div class="card h-100">
+                <img src="https://picsum.photos/seed/zapato/500/375" width="500" height="375" loading="lazy" alt="Zapatillas Brisa" class="card-img-top ratio-1x1 w-100 h-auto object-fit-contain bg-2">
+                <div class="card-body"><strong>Brisa</strong><span>59 €</span></div>
+              </div></div>
+              <div class="col"><div class="card h-100">
+                <img src="https://picsum.photos/seed/bolso/375/500" width="375" height="500" loading="lazy" alt="Bolso Duna" class="card-img-top ratio-1x1 w-100 h-auto object-fit-contain bg-2">
+                <div class="card-body"><strong>Duna</strong><span>45 €</span></div>
+              </div></div>
+              <div class="col"><div class="card h-100">
+                <img src="https://picsum.photos/seed/reloj/500/500" width="500" height="500" loading="lazy" alt="Reloj Norte" class="card-img-top ratio-1x1 w-100 h-auto object-fit-contain bg-2">
+                <div class="card-body"><strong>Norte</strong><span>89 €</span></div>
+              </div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Boda: masonry con descarga</h3>
+          <p>Fotos verticales y horizontales sin cortar cabezas, y un enlace para llevarse el original. (El atributo <code>download</code> solo funciona con archivos de tu propio dominio.)</p>
+          <div class="demo resultado" data-abierto data-css="masonry">
+            <div class="mamposteria">
+              <figure><img src="https://picsum.photos/seed/boda1/400/550" width="400" height="550" loading="lazy" alt="La pareja saliendo bajo una lluvia de pétalos" class="img-fluid rounded-5"><figcaption class="figure-caption"><a href="https://picsum.photos/seed/boda1/1600/2200" download><i class="bi bi-download" aria-hidden="true"></i> La salida</a></figcaption></figure>
+              <figure><img src="https://picsum.photos/seed/boda2/400/270" width="400" height="270" loading="lazy" alt="Mesas con velas en el jardín" class="img-fluid rounded-5"><figcaption class="figure-caption"><a href="https://picsum.photos/seed/boda2/1600/1080" download><i class="bi bi-download" aria-hidden="true"></i> La cena</a></figcaption></figure>
+              <figure><img src="https://picsum.photos/seed/boda3/400/400" width="400" height="400" loading="lazy" alt="Ramo de flores blancas" class="img-fluid rounded-5"><figcaption class="figure-caption"><a href="https://picsum.photos/seed/boda3/1600/1600" download><i class="bi bi-download" aria-hidden="true"></i> El ramo</a></figcaption></figure>
+              <figure><img src="https://picsum.photos/seed/boda4/400/480" width="400" height="480" loading="lazy" alt="Invitados bailando de noche" class="img-fluid rounded-5"><figcaption class="figure-caption"><a href="https://picsum.photos/seed/boda4/1600/1920" download><i class="bi bi-download" aria-hidden="true"></i> El baile</a></figcaption></figure>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">4. Restaurante: mosaico apetecible</h3>
+          <p>El plato estrella en grande y el local alrededor: el mismo bento del punto 8.</p>
+          <div class="demo resultado" data-abierto data-css="bento">
+            <div class="bento">
+              <img src="https://picsum.photos/seed/plato/800/800" loading="lazy" alt="Arroz meloso de la casa" class="a-grande rounded-7">
+              <img src="https://picsum.photos/seed/sala/400/700" loading="lazy" alt="Sala con mesas de madera" class="a-alta rounded-7">
+              <img src="https://picsum.photos/seed/postre/400/300" loading="lazy" alt="Tarta de queso" class="a-a rounded-7">
+              <img src="https://picsum.photos/seed/vino/400/300" loading="lazy" alt="Copas de vino tinto" class="a-b rounded-7">
+              <img src="https://picsum.photos/seed/terraza/1200/300" loading="lazy" alt="Terraza con vistas" class="a-ancha rounded-7">
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de galerías</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Quiero…</th><th>Uso</th></tr></thead>
+              <tbody>
+                <tr><td>Que no se salga</td><td><code>img-fluid</code> o <code>w-100 h-auto</code></td></tr>
+                <tr><td>Misma proporción</td><td><code>ratio-1x1|4x3|16x9|21x9</code> en el <code>img</code></td></tr>
+                <tr><td>Recortar o ver entera</td><td><code>object-fit-cover</code> / <code>object-fit-contain</code>; CSS <code>object-position</code></td></tr>
+                <tr><td>Pie de foto</td><td><code>figure</code>, <code>figcaption</code>, <code>figure-caption</code></td></tr>
+                <tr><td>Rejilla fija</td><td><code>row row-cols-2 md:row-cols-3 g-3</code></td></tr>
+                <tr><td>Columnas automáticas</td><td><code>repeat(auto-fill, minmax(min(100%, 11rem), 1fr))</code></td></tr>
+                <tr><td>Sin recortes</td><td><code>columns</code> + <code>break-inside: avoid</code></td></tr>
+                <tr><td>Mosaico</td><td><code>grid-template-areas</code> o <code>span</code> + <code>grid-auto-flow: dense</code></td></tr>
+                <tr><td>Filas justificadas</td><td><code>flex: var(--r) 1 calc(var(--r) * alto)</code></td></tr>
+                <tr><td>Lightbox</td><td><code>dialog.dialog</code>, <code>data-bs-toggle="dialog"</code>, <code>data-bs-dismiss="dialog"</code></td></tr>
+                <tr><td>Filtros</td><td><code>btn-check</code>, <code>hidden</code>, <code>startViewTransition</code></td></tr>
+                <tr><td>Carga</td><td><code>placeholder placeholder-glow</code>, <code>IntersectionObserver</code></td></tr>
+                <tr><td>Rapidez</td><td><code>srcset sizes picture loading fetchpriority width height</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="border rounded-7 p-4"><summary class="fw-semibold">1. Pones <code>ratio-1x1 w-100</code> a una foto con <code>height="800"</code> y no queda cuadrada. ¿Por qué?</summary><p class="mt-3 mb-0">El atributo fija la altura en 800 px y la proporción no puede actuar. Falta <code>h-auto</code>.</p></details>
+            <details class="border rounded-7 p-4"><summary class="fw-semibold">2. Una galería de noticias ordenadas por fecha, ¿con columnas CSS?</summary><p class="mt-3 mb-0">No: se leen de arriba abajo por columnas y el orden se entiende mal. Mejor una rejilla.</p></details>
+            <details class="border rounded-7 p-4"><summary class="fw-semibold">3. ¿Qué <code>alt</code> lleva una textura puramente decorativa?</summary><p class="mt-3 mb-0"><code>alt=""</code>, para que el lector de pantalla la ignore.</p></details>
+            <details class="border rounded-7 p-4"><summary class="fw-semibold">4. ¿A qué imagen le pondrías <code>fetchpriority="high"</code>?</summary><p class="mt-3 mb-0">Solo a la grande que se ve nada más entrar, y sin <code>loading="lazy"</code>.</p></details>
+            <details class="border rounded-7 p-4"><summary class="fw-semibold">5. Tu efecto solo usa <code>:hover</code>. ¿A quién dejas fuera?</summary><p class="mt-3 mb-0">A quien usa teclado o pantalla táctil. Añade <code>:focus-visible</code> / <code>:focus-within</code> y <code>@media (hover: none)</code>.</p></details>
+            <details class="border rounded-7 p-4"><summary class="fw-semibold">6. ¿Para qué sirve <code>sizes</code> si ya está el CSS?</summary><p class="mt-3 mb-0">El navegador elige el archivo del <code>srcset</code> antes de maquetar; <code>sizes</code> le dice cuánto ocupará la imagen.</p></details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: el álbum de tu último viaje</h2>
+              <ul>
+                <li>12 fotos en rejilla <code>auto-fill</code>, con <code>figure</code>, pie y buenos <code>alt</code>.</li>
+                <li>Tres categorías filtrables con contador de resultados.</li>
+                <li>Lightbox que recorra <strong>solo las fotos visibles</strong> según el filtro (pista: <code>enlaces.filter(a => !a.closest('[hidden]'))</code>).</li>
+                <li>Efecto de pie que sube, usable con teclado y táctil.</li>
+                <li><code>width</code>, <code>height</code>, <code>srcset</code>, <code>sizes</code> y <code>loading="lazy"</code> donde toque.</li>
+              </ul>
+              <p class="mb-0">Pruébalo sin ratón, a 375 px de ancho y en modo oscuro.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-tablas.html" class="btn-outline theme-secondary">← Lección 23: Tablas</a>
+            <a href="leccion-botones.html" class="btn-solid theme-inverse">Lección 25: Botones →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id)
+    const raiz = document.documentElement
+    const reducido = matchMedia('(prefers-reduced-motion: reduce)')
+    const sinMovimiento = () => reducido.matches && !raiz.classList.contains('ver-animaciones')
+
+    $('verAnim').addEventListener('change', e => raiz.classList.toggle('ver-animaciones', e.target.checked))
+
+    // ---- Lightbox ----
+    const visor = $('visor')
+    const imgVisor = $('visorImg')
+    const enlaces = [...document.querySelectorAll('.galeria-visor a')]
+    let actual = 0
+    const mostrar = i => {
+      actual = (i + enlaces.length) % enlaces.length
+      const a = enlaces[actual]
+      imgVisor.src = a.href
+      imgVisor.alt = a.dataset.pie
+      $('visorTitulo').textContent = a.dataset.pie
+      $('visorContador').textContent = `${actual + 1} / ${enlaces.length}`
+    }
+    enlaces.forEach((a, i) => a.addEventListener('click', () => mostrar(i)))
+    visor.querySelectorAll('[data-paso]').forEach(b =>
+      b.addEventListener('click', () => mostrar(actual + Number(b.dataset.paso))))
+    visor.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') mostrar(actual - 1)
+      if (e.key === 'ArrowRight') mostrar(actual + 1)
+    })
+    const escena = visor.querySelector('.visor-escena')
+    let inicio = null
+    escena.addEventListener('pointerdown', e => { inicio = e.isPrimary ? e.clientX : null })
+    escena.addEventListener('pointercancel', () => { inicio = null })
+    escena.addEventListener('pointerup', e => {
+      if (inicio === null) return
+      const dx = e.clientX - inicio
+      inicio = null
+      if (Math.abs(dx) > 50) mostrar(actual + (dx < 0 ? 1 : -1))
+    })
+
+    // ---- Filtros ----
+    const items = [...document.querySelectorAll('#filtrable [data-cat]')]
+    document.querySelectorAll('input[name="cat"]').forEach(radio => radio.addEventListener('change', () => {
+      const aplicar = () => {
+        items.forEach(it => { it.hidden = radio.value !== 'todas' && it.dataset.cat !== radio.value })
+        $('filtroEstado').textContent = `${items.filter(it => !it.hidden).length} fotos`
+      }
+      if (!document.startViewTransition || sinMovimiento()) aplicar()
+      else document.startViewTransition(aplicar)
+    }))
+
+    // ---- Cargar más ----
+    const TOTAL = 16
+    let cuantas = 0
+    const cargarMas = () => {
+      const tope = Math.min(cuantas + 4, TOTAL)
+      while (cuantas < tope) {
+        cuantas++
+        $('listaMas').insertAdjacentHTML('beforeend', `<div class="col"><img src="https://picsum.photos/seed/mas${cuantas}/300/300" width="300" height="300" loading="lazy" alt="Foto ${cuantas}" class="w-100 h-auto rounded-5"></div>`)
+      }
+      $('estadoMas').textContent = `${cuantas} de ${TOTAL} fotos`
+      $('botonMas').hidden = cuantas === TOTAL
+    }
+    $('botonMas').addEventListener('click', cargarMas)
+    cargarMas()
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && $('autoMas').checked) cargarMas()
+      }).observe($('botonMas'))
+    }
+
+    // ---- Hueco de carga ----
+    const huecos = [...document.querySelectorAll('.hueco img')]
+    const lista = img => img.parentElement.classList.add('cargada')
+    huecos.forEach(img => {
+      img.addEventListener('load', () => lista(img))
+      img.addEventListener('error', () => lista(img))
+      if (img.complete) lista(img)
+    })
+    let espera
+    $('repetirCarga').addEventListener('click', () => {
+      clearTimeout(espera)
+      huecos.forEach(img => img.parentElement.classList.remove('cargada'))
+      espera = setTimeout(() => huecos.forEach(lista), 2500)
+    })
+
+    // ---- Antes y después ----
+    document.querySelectorAll('.alternar').forEach(boton => boton.addEventListener('click', () => {
+      const img = boton.closest('figure').querySelector('img')
+      ;[img.src, img.dataset.otra] = [img.dataset.otra, img.src]
+      ;[img.alt, img.dataset.otroAlt] = [img.dataset.otroAlt, img.alt]
+      const despues = boton.getAttribute('aria-pressed') !== 'true'
+      boton.setAttribute('aria-pressed', despues)
+      boton.textContent = despues ? 'Ver antes' : 'Ver después'
+    }))
+
+    // ---- Vista previa local ----
+    $('subir').addEventListener('change', () => {
+      $('previas').querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src))
+      $('previas').replaceChildren()
+      const fotos = [...$('subir').files].filter(f => f.type.startsWith('image/'))
+      for (const archivo of fotos) {
+        const col = document.createElement('div')
+        col.className = 'col'
+        const img = document.createElement('img')
+        img.src = URL.createObjectURL(archivo)
+        img.alt = `Vista previa de ${archivo.name}`
+        img.className = 'ratio-1x1 w-100 h-auto object-fit-cover rounded-5'
+        col.append(img)
+        $('previas').append(col)
+      }
+      $('subirEstado').textContent = `${fotos.length} foto(s) preparadas (siguen en tu equipo).`
+    })
+
+    // ---- Constructor de galerías ----
+    // Qué significa el control "Tamaño" en cada disposición: [etiqueta, mín, máx, paso, inicial, unidad]
+    const TAMANOS = {
+      uniforme: ['columnas en pantalla ancha', 2, 6, 1, 3, ''],
+      auto: ['ancho mínimo', 6, 18, 1, 10, 'rem'],
+      masonry: ['ancho de columna', 8, 18, 1, 11, 'rem'],
+      mosaico: ['alto de casilla', 5, 12, 1, 8, 'rem'],
+      filas: ['alto de fila', 5, 14, 1, 9, 'rem']
+    }
+    const FORMAS = [[600, 400], [400, 560], [500, 500], [640, 360], [400, 500], [600, 450]]
+
+    const cssDisposicion = (tipo, v, gap) => ({
+      uniforme: `.mi-galeria {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: ${gap};\n}\n@media (width >= 768px) {\n  .mi-galeria { grid-template-columns: repeat(${v}, 1fr); }\n}\n.mi-galeria figure { margin: 0; }\n.mi-galeria img { width: 100%; height: auto; object-fit: cover; }`,
+      auto: `.mi-galeria {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(min(100%, ${v}rem), 1fr));\n  gap: ${gap};\n}\n.mi-galeria figure { margin: 0; }\n.mi-galeria img { width: 100%; height: auto; object-fit: cover; }`,
+      masonry: `.mi-galeria {\n  columns: ${v}rem;\n  column-gap: ${gap};\n}\n.mi-galeria figure { break-inside: avoid; margin: 0 0 ${gap}; }\n.mi-galeria img { width: 100%; height: auto; }`,
+      mosaico: `.mi-galeria {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  grid-auto-rows: ${v}rem;\n  grid-auto-flow: dense;\n  gap: ${gap};\n}\n@media (width >= 768px) {\n  .mi-galeria { grid-template-columns: repeat(4, 1fr); }\n}\n.mi-galeria figure { margin: 0; }\n.mi-galeria figure:nth-child(6n+1) { grid-area: span 2 / span 2; }\n.mi-galeria figure:nth-child(6n+4) { grid-column: span 2; }\n.mi-galeria img { width: 100%; height: 100%; object-fit: cover; }`,
+      filas: `.mi-galeria {\n  display: flex;\n  flex-wrap: wrap;\n  gap: ${gap};\n}\n.mi-galeria figure {\n  flex: var(--r) 1 calc(var(--r) * ${v}rem);\n  aspect-ratio: var(--r);\n  margin: 0;\n}\n.mi-galeria::after { content: ""; flex-grow: 999999; }\n.mi-galeria img { width: 100%; height: 100%; object-fit: cover; }`
+    })[tipo]
+
+    const sinAnimar = '\n@media (prefers-reduced-motion: reduce) {\n  :root:not(.ver-animaciones) .mi-galeria img,\n  :root:not(.ver-animaciones) .mi-galeria figcaption { transition: none; }'
+    const CSS_EFECTO = {
+      '': '',
+      zoom: `\n\n.mi-galeria figure { overflow: hidden; }\n.mi-galeria img { transition: transform .4s; }\n.mi-galeria figure:is(:hover, :focus-within) img { transform: scale(1.12); }${sinAnimar}\n  :root:not(.ver-animaciones) .mi-galeria img { transform: none !important; }\n}`,
+      bn: `\n\n.mi-galeria img { filter: grayscale(1); transition: filter .4s; }\n.mi-galeria figure:is(:hover, :focus-within) img { filter: none; }\n@media (hover: none) { .mi-galeria img { filter: none; } }${sinAnimar}\n}`,
+      pie: `\n\n.mi-galeria figure { position: relative; overflow: hidden; }\n.mi-galeria figcaption {\n  position: absolute;\n  inset: auto 0 0 0;\n  padding: 1.5rem .6rem .4rem;\n  color: #fff;\n  background: linear-gradient(transparent, rgb(0 0 0 / .85));\n  transform: translateY(100%);\n  transition: transform .35s;\n}\n.mi-galeria figure:is(:hover, :focus-within) figcaption { transform: none; }\n@media (hover: none) { .mi-galeria figcaption { transform: none; } }${sinAnimar}\n}`
+    }
+
+    const ajustarControlTamano = () => {
+      const [, min, max, paso, inicial] = TAMANOS[$('labTipo').value]
+      Object.assign($('labTam'), { min, max, step: paso })
+      $('labTam').value = inicial
+    }
+
+    let ultimoHtml = ''
+    const pintar = () => {
+      const tipo = $('labTipo').value
+      const v = $('labTam').value
+      const [etiqueta, , , , , unidad] = TAMANOS[tipo]
+      const num = +$('labNum').value
+      const efecto = $('labEfecto').value
+      const recorta = tipo === 'uniforme' || tipo === 'auto'
+      $('labTamValor').textContent = `${v}${unidad} (${etiqueta})`
+      $('labNumValor').textContent = num
+      $('labRatio').disabled = !recorta
+
+      const css = cssDisposicion(tipo, v, $('labGap').value) + CSS_EFECTO[efecto]
+      $('labCss').textContent = css.replaceAll(':root:not(.ver-animaciones) ', '')
+      // En la vista previa, los @media miran el ancho de la caja (así se ve igual dentro de la lección)
+      $('labEstilo').textContent = css.replaceAll('@media (width >= 768px)', '@container (width >= 576px)')
+
+      const figuras = []
+      for (let i = 0; i < num; i++) {
+        const [w, h] = FORMAS[i % FORMAS.length]
+        const r = tipo === 'filas' ? ` style="--r: ${(w / h).toFixed(2)}"` : ''
+        const foco = efecto ? ' tabindex="0"' : ''
+        const pie = efecto === 'pie' ? `\n    <figcaption>Foto ${i + 1}</figcaption>` : ''
+        figuras.push(`  <figure class="${$('labRadio').value} overflow-hidden"${r}${foco}>\n    <img src="https://picsum.photos/seed/lab${i + 1}/${w}/${h}" width="${w}" height="${h}" loading="lazy" alt="Foto ${i + 1}"${recorta ? ` class="${$('labRatio').value}"` : ''}>${pie}\n  </figure>`)
+      }
+      const html = `<div class="mi-galeria">\n${figuras.join('\n')}\n</div>`
+      if (html !== ultimoHtml) {
+        $('labVista').innerHTML = html
+        ultimoHtml = html
+      }
+      $('labHtml').textContent = html
+    }
+
+    $('labTipo').addEventListener('change', ajustarControlTamano)
+    $('labForm').addEventListener('input', pintar)
+    $('labForm').addEventListener('change', pintar)
+    $('labForm').addEventListener('submit', e => e.preventDefault())
+    ajustarControlTamano()
+    pintar()
+
+    document.querySelectorAll('[data-copiar]').forEach(boton => boton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($(boton.dataset.copiar).textContent)
+        $('labAviso').textContent = '✅ Copiado'
+      } catch {
+        $('labAviso').textContent = 'No se pudo copiar: selecciona el texto y cópialo a mano.'
+      }
+    }))
+  })()
+  </script>
+</body>
+</html>

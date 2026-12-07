@@ -1,0 +1,51 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "mitemabootstrap",
+  "version": "1.0.0",
+  "description": "Recursos de la plantilla Mi Tema Bootstrap",
+  "license": "GPL-2.0-or-later",
+  "assets": [
+    {
+      "name": "template.mitemabootstrap.bootstrap6",
+      "type": "style",
+      "uri": "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css",
+      "attributes": {
+        "integrity": "sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ",
+        "crossorigin": "anonymous"
+      }
+    },
+    {
+      "name": "template.mitemabootstrap.estilos",
+      "type": "style",
+      "uri": "estilos.css",
+      "dependencies": ["template.mitemabootstrap.bootstrap6"]
+    },
+    {
+      "name": "template.mitemabootstrap.bootstrap6",
+      "type": "script",
+      "uri": "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js",
+      "attributes": {
+        "type": "module",
+        "integrity": "sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+",
+        "crossorigin": "anonymous"
+      }
+    },
+    {
+      "name": "template.mitemabootstrap.main",
+      "type": "script",
+      "uri": "main.js",
+      "attributes": { "type": "module" },
+      "dependencies": ["template.mitemabootstrap.bootstrap6"]
+    },
+    {
+      "name": "template.mitemabootstrap",
+      "type": "preset",
+      "dependencies": [
+        "template.mitemabootstrap.bootstrap6#style",
+        "template.mitemabootstrap.estilos#style",
+        "template.mitemabootstrap.bootstrap6#script",
+        "template.mitemabootstrap.main#script"
+      ]
+    }
+  ]
+}

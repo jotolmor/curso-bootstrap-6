@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 2 · Flexbox a fondo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN para ver los ejemplos (no es flexbox):
+       .flex-demo = el contenedor con borde punteado
+       .caja      = cada hijo de colores
+       ========================================================== */
+    .flex-demo {
+      border: 2px dashed light-dark(oklch(75% 0.08 280), oklch(45% 0.1 280));
+      border-radius: .75rem;
+      padding: .5rem;
+      background: light-dark(oklch(97% 0.015 280), oklch(22% 0.03 280));
+      min-height: 4rem;
+    }
+    .flex-demo.alto { height: 11rem; }
+    .caja {
+      padding: .6rem 1rem;
+      border-radius: .5rem;
+      font-weight: 600;
+      font-size: .9rem;
+      color: #fff;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .caja:nth-child(5n+1) { background: oklch(60% 0.2 260); }
+    .caja:nth-child(5n+2) { background: oklch(62% 0.2 330); }
+    .caja:nth-child(5n+3) { background: oklch(64% 0.17 160); }
+    .caja:nth-child(5n+4) { background: oklch(70% 0.16 70); }
+    .caja:nth-child(5n+5) { background: oklch(60% 0.2 25); }
+    .caja.grande { padding-block: 1.6rem; }
+    .caja.texto-grande { font-size: 1.6rem; }
+    .etiqueta-valor { font-family: var(--bs-font-mono, monospace); font-size: .8rem; color: var(--bs-fg-2); margin: 1rem 0 .35rem; }
+    .eje-svg text { font: 600 13px Inter, sans-serif; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 2 · Básico → Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Flexbox a fondo 📐</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">La herramienta nº 1 para alinear cosas en CSS, explicada con dibujos, código y un laboratorio para jugar.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. La idea</a>
+          <a href="#ejes">2. Los dos ejes</a>
+          <a href="#direccion">3. Dirección</a>
+          <a href="#justify">4. justify-content</a>
+          <a href="#align">5. align-items</a>
+          <a href="#centrar">6. Centrar algo</a>
+          <a href="#gap">7. gap</a>
+          <a href="#wrap">8. flex-wrap</a>
+          <a href="#grow">9. Crecer y encoger</a>
+          <a href="#auto">10. El truco de los márgenes auto</a>
+          <a href="#self">11. align-self</a>
+          <a href="#order">12. order</a>
+          <a href="#responsive">13. Responsive</a>
+          <a href="#stacks">14. hstack y vstack</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#flex-grid">Flexbox o Grid</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>En los ejemplos, el <strong>borde punteado</strong> es el contenedor y las <strong>cajas de colores</strong> son sus hijos. Los colores y el punteado son solo decoración (clases <code>.flex-demo</code> y <code>.caja</code>); <strong>todo el comportamiento lo hacen las clases de Bootstrap</strong> que ves en el código.</p>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. La idea: un padre que organiza a sus hijos</h2>
+          <p>Flexbox funciona siempre con <strong>dos niveles</strong>:</p>
+          <ul>
+            <li>El <strong>contenedor</strong> (padre), que lleva <code>d-flex</code>. Es el que manda: decide la dirección, el reparto del espacio y la alineación.</li>
+            <li>Los <strong>elementos</strong> (hijos directos), que se colocan según esas reglas. Pueden pedir excepciones (crecer, cambiar de orden…).</li>
+          </ul>
+          <p>Mira la diferencia: sin flexbox, los <code>&lt;div&gt;</code> se apilan uno debajo de otro. Con <code>d-flex</code>, se ponen en fila:</p>
+
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">Sin d-flex (comportamiento normal)</p>
+            <div class="flex-demo">
+              <div class="caja">Uno</div>
+              <div class="caja">Dos</div>
+              <div class="caja">Tres</div>
+            </div>
+
+            <p class="etiqueta-valor">Con d-flex</p>
+            <div class="flex-demo d-flex">
+              <div class="caja">Uno</div>
+              <div class="caja">Dos</div>
+              <div class="caja">Tres</div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Flexbox solo afecta a los <strong>hijos directos</strong>. Los nietos no se enteran: si quieres organizar lo que hay dentro de un hijo, ese hijo necesita su propio <code>d-flex</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="ejes">
+          <h2 class="fs-3xl fw-bold">2. Los dos ejes (lo más importante de la lección)</h2>
+          <p>Todo flexbox se entiende con dos flechas:</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="eje-svg w-100" viewBox="0 0 640 260" role="img" aria-label="Diagrama de los ejes de flexbox">
+              <defs>
+                <marker id="flechaA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="oklch(60% 0.2 260)"/></marker>
+                <marker id="flechaB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="oklch(62% 0.2 330)"/></marker>
+              </defs>
+              <rect x="90" y="40" width="460" height="170" rx="14" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2" stroke-dasharray="7 6"/>
+              <rect x="110" y="95" width="90" height="60" rx="8" fill="oklch(60% 0.2 260)"/>
+              <rect x="215" y="95" width="90" height="60" rx="8" fill="oklch(62% 0.2 330)"/>
+              <rect x="320" y="95" width="90" height="60" rx="8" fill="oklch(64% 0.17 160)"/>
+              <text x="155" y="130" text-anchor="middle" fill="#fff">1</text>
+              <text x="260" y="130" text-anchor="middle" fill="#fff">2</text>
+              <text x="365" y="130" text-anchor="middle" fill="#fff">3</text>
+              <line x1="100" y1="228" x2="535" y2="228" stroke="oklch(60% 0.2 260)" stroke-width="3" marker-end="url(#flechaA)"/>
+              <text x="320" y="250" text-anchor="middle" fill="oklch(60% 0.2 260)">EJE PRINCIPAL → justify-content</text>
+              <line x1="70" y1="50" x2="70" y2="200" stroke="oklch(62% 0.2 330)" stroke-width="3" marker-end="url(#flechaB)"/>
+              <text x="62" y="30" text-anchor="start" fill="oklch(62% 0.2 330)">EJE CRUZADO ↓ align-items</text>
+            </svg>
+          </div>
+          <div class="row g-4 mt-2">
+            <div class="md:col-6"><div class="card h-100 border-primary"><div class="card-body">
+              <strong class="fg-primary">Eje principal</strong>
+              <p class="mb-0">La dirección en la que se colocan los hijos. Con <code>flex-row</code> (lo normal) es <strong>horizontal</strong>. Se controla con <code>justify-content-*</code>.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100 border-accent"><div class="card-body">
+              <strong class="fg-accent">Eje cruzado</strong>
+              <p class="mb-0">El perpendicular. Con <code>flex-row</code> es <strong>vertical</strong>. Se controla con <code>align-items-*</code>.</p>
+            </div></div></div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 <strong>La trampa que confunde a todo el mundo:</strong> si cambias a <code>flex-column</code>, <strong>los ejes giran</strong>. El principal pasa a ser vertical, así que <code>justify-content</code> mueve en vertical y <code>align-items</code> en horizontal. Lo verás en el punto 3.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="direccion">
+          <h2 class="fs-3xl fw-bold">3. Dirección: <code>flex-row</code> / <code>flex-column</code></h2>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">flex-row (por defecto) → en fila</p>
+            <div class="flex-demo d-flex flex-row gap-2">
+              <div class="caja">1</div><div class="caja">2</div><div class="caja">3</div>
+            </div>
+
+            <p class="etiqueta-valor">flex-row-reverse → en fila, al revés y pegado a la derecha</p>
+            <div class="flex-demo d-flex flex-row-reverse gap-2">
+              <div class="caja">1</div><div class="caja">2</div><div class="caja">3</div>
+            </div>
+
+            <p class="etiqueta-valor">flex-column → en columna</p>
+            <div class="flex-demo d-flex flex-column gap-2">
+              <div class="caja">1</div><div class="caja">2</div><div class="caja">3</div>
+            </div>
+
+            <p class="etiqueta-valor">flex-column-reverse → en columna, al revés</p>
+            <div class="flex-demo d-flex flex-column-reverse gap-2">
+              <div class="caja">1</div><div class="caja">2</div><div class="caja">3</div>
+            </div>
+          </div>
+          <p class="mt-5">Fíjate en que en columna los hijos se <strong>estiran a todo el ancho</strong>. Es por <code>align-items: stretch</code>, el valor por defecto (punto 5).</p>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="justify">
+          <h2 class="fs-3xl fw-bold">4. <code>justify-content</code>: repartir en el eje principal</h2>
+          <p>Decide qué hacer con el <strong>espacio que sobra</strong> en la dirección de la fila.</p>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">justify-content-start (por defecto) → todo al principio</p>
+            <div class="flex-demo d-flex justify-content-start gap-2">
+              <div class="caja">A</div><div class="caja">B</div><div class="caja">C</div>
+            </div>
+
+            <p class="etiqueta-valor">justify-content-center → todo al centro</p>
+            <div class="flex-demo d-flex justify-content-center gap-2">
+              <div class="caja">A</div><div class="caja">B</div><div class="caja">C</div>
+            </div>
+
+            <p class="etiqueta-valor">justify-content-end → todo al final</p>
+            <div class="flex-demo d-flex justify-content-end gap-2">
+              <div class="caja">A</div><div class="caja">B</div><div class="caja">C</div>
+            </div>
+
+            <p class="etiqueta-valor">justify-content-between → los extremos pegados a los bordes, el espacio entre medias</p>
+            <div class="flex-demo d-flex justify-content-between">
+              <div class="caja">A</div><div class="caja">B</div><div class="caja">C</div>
+            </div>
+
+            <p class="etiqueta-valor">justify-content-around → cada uno con el mismo "colchón" a cada lado (en los bordes, la mitad)</p>
+            <div class="flex-demo d-flex justify-content-around">
+              <div class="caja">A</div><div class="caja">B</div><div class="caja">C</div>
+            </div>
+
+            <p class="etiqueta-valor">justify-content-evenly → todos los huecos exactamente iguales, bordes incluidos</p>
+            <div class="flex-demo d-flex justify-content-evenly">
+              <div class="caja">A</div><div class="caja">B</div><div class="caja">C</div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 El más usado en la vida real es <code>justify-content-between</code>: logo a la izquierda y menú a la derecha, precio a un lado y botón al otro…</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="align">
+          <h2 class="fs-3xl fw-bold">5. <code>align-items</code>: alinear en el eje cruzado</h2>
+          <p>Para notarlo, el contenedor tiene que ser <strong>más alto</strong> que los hijos. Aquí todos miden 11rem de alto:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-1 md:row-cols-2 g-4">
+              <div class="col">
+                <p class="etiqueta-valor">align-items-stretch (por defecto) → se estiran</p>
+                <div class="flex-demo alto d-flex align-items-stretch gap-2">
+                  <div class="caja">A</div><div class="caja grande">B</div><div class="caja">C</div>
+                </div>
+              </div>
+              <div class="col">
+                <p class="etiqueta-valor">align-items-start → arriba</p>
+                <div class="flex-demo alto d-flex align-items-start gap-2">
+                  <div class="caja">A</div><div class="caja grande">B</div><div class="caja">C</div>
+                </div>
+              </div>
+              <div class="col">
+                <p class="etiqueta-valor">align-items-center → centrados en vertical</p>
+                <div class="flex-demo alto d-flex align-items-center gap-2">
+                  <div class="caja">A</div><div class="caja grande">B</div><div class="caja">C</div>
+                </div>
+              </div>
+              <div class="col">
+                <p class="etiqueta-valor">align-items-end → abajo</p>
+                <div class="flex-demo alto d-flex align-items-end gap-2">
+                  <div class="caja">A</div><div class="caja grande">B</div><div class="caja">C</div>
+                </div>
+              </div>
+              <div class="col">
+                <p class="etiqueta-valor">align-items-baseline → alinea la línea base del texto</p>
+                <div class="flex-demo alto d-flex align-items-baseline gap-2">
+                  <div class="caja">aa</div><div class="caja texto-grande">AA</div><div class="caja">aa</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5"><code>baseline</code> es perfecto para poner un precio grande al lado de un “/mes” pequeño y que las letras “se apoyen” en la misma línea.</p>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="centrar">
+          <h2 class="fs-3xl fw-bold">6. Centrar algo (la pregunta más famosa de CSS) 🎯</h2>
+          <p>Durante años centrar en vertical fue una pesadilla. Con flexbox son <strong>tres clases</strong>: <code>justify-content-center</code> centra en un eje y <code>align-items-center</code> en el otro.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="flex-demo alto d-flex justify-content-center align-items-center">
+              <div class="caja">¡Centrado perfecto!</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="gap">
+          <h2 class="fs-3xl fw-bold">7. <code>gap</code>: separación entre hijos</h2>
+          <p>Antes se ponían márgenes a cada hijo (y sobraba uno al final). <code>gap</code> pone el espacio <strong>solo entre</strong> elementos. Usa la misma escala que el espaciado: <code>gap-0</code> … <code>gap-12</code>. También existen <code>row-gap-*</code> y <code>column-gap-*</code> por separado.</p>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">gap-1</p>
+            <div class="flex-demo d-flex gap-1"><div class="caja">A</div><div class="caja">B</div><div class="caja">C</div></div>
+            <p class="etiqueta-valor">gap-5</p>
+            <div class="flex-demo d-flex gap-5"><div class="caja">A</div><div class="caja">B</div><div class="caja">C</div></div>
+            <p class="etiqueta-valor">gap-12</p>
+            <div class="flex-demo d-flex gap-12"><div class="caja">A</div><div class="caja">B</div><div class="caja">C</div></div>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="wrap">
+          <h2 class="fs-3xl fw-bold">8. <code>flex-wrap</code>: saltar de línea</h2>
+          <p>Por defecto flexbox mete <strong>todo en una sola línea</strong>, aunque no quepa (<code>flex-nowrap</code>): los hijos se aprietan o se salen. Con <code>flex-wrap</code>, cuando no caben, bajan a la línea siguiente. <strong>Haz la ventana estrecha</strong> para verlo:</p>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">flex-nowrap (por defecto) → todo en una línea, aunque se salga</p>
+            <div class="flex-demo d-flex flex-nowrap gap-2 overflow-auto">
+              <div class="caja">Etiqueta 1</div><div class="caja">Etiqueta 2</div><div class="caja">Etiqueta 3</div><div class="caja">Etiqueta 4</div><div class="caja">Etiqueta 5</div><div class="caja">Etiqueta 6</div><div class="caja">Etiqueta 7</div><div class="caja">Etiqueta 8</div>
+            </div>
+
+            <p class="etiqueta-valor">flex-wrap → saltan de línea</p>
+            <div class="flex-demo d-flex flex-wrap gap-2">
+              <div class="caja">Etiqueta 1</div><div class="caja">Etiqueta 2</div><div class="caja">Etiqueta 3</div><div class="caja">Etiqueta 4</div><div class="caja">Etiqueta 5</div><div class="caja">Etiqueta 6</div><div class="caja">Etiqueta 7</div><div class="caja">Etiqueta 8</div>
+            </div>
+          </div>
+          <p class="mt-5">Uso típico: listas de etiquetas, filtros o botones que no sabes cuántos habrá. Cuando hay varias líneas, <code>align-content-*</code> (<code>start</code>, <code>center</code>, <code>between</code>, <code>stretch</code>…) reparte esas líneas en el eje cruzado.</p>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="grow">
+          <h2 class="fs-3xl fw-bold">9. Crecer y encoger: <code>flex-grow</code>, <code>flex-shrink</code>, <code>flex-fill</code></h2>
+          <p>Hasta ahora mandaba el padre. Estas clases van en los <strong>hijos</strong> y deciden quién se queda con el espacio sobrante.</p>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">Sin nada → cada uno mide lo que su contenido</p>
+            <div class="flex-demo d-flex gap-2">
+              <div class="caja">Corto</div><div class="caja">Un texto más largo</div><div class="caja">Medio</div>
+            </div>
+
+            <p class="etiqueta-valor">flex-grow-1 en el del medio → se queda con TODO el espacio sobrante</p>
+            <div class="flex-demo d-flex gap-2">
+              <div class="caja">Corto</div><div class="caja flex-grow-1">flex-grow-1</div><div class="caja">Medio</div>
+            </div>
+
+            <p class="etiqueta-valor">flex-fill en todos → se reparten el ancho (según su contenido)</p>
+            <div class="flex-demo d-flex gap-2">
+              <div class="caja flex-fill">Corto</div><div class="caja flex-fill">Un texto más largo</div><div class="caja flex-fill">Medio</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Ejemplo real: buscador</h3>
+          <p>El campo crece y el botón se queda con su tamaño:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex gap-2">
+              <input class="form-control flex-grow-1" placeholder="Buscar productos…" aria-label="Buscar">
+              <button class="btn-solid theme-primary">Buscar</button>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>flex-shrink-0</code>: “a mí no me aprietes”</h3>
+          <p>Cuando no hay sitio, flexbox <strong>encoge</strong> a los hijos. A veces aplasta algo que no debería, como un avatar o un icono. <code>flex-shrink-0</code> lo protege:</p>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">Sin flex-shrink-0 → el círculo se aplasta</p>
+            <div class="flex-demo d-flex gap-3 align-items-center" style="max-width: 22rem">
+              <div class="rounded-circle bg-accent" style="width: 3rem; height: 3rem"></div>
+              <p class="mb-0">Un texto muy largo que ocupa mucho espacio y empuja al círculo de la izquierda hasta deformarlo.</p>
+            </div>
+
+            <p class="etiqueta-valor">Con flex-shrink-0 → el círculo se respeta</p>
+            <div class="flex-demo d-flex gap-3 align-items-center" style="max-width: 22rem">
+              <div class="rounded-circle bg-accent flex-shrink-0" style="width: 3rem; height: 3rem"></div>
+              <p class="mb-0">Un texto muy largo que ocupa mucho espacio, pero ahora el círculo no se deja aplastar.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="auto">
+          <h2 class="fs-3xl fw-bold">10. El truco de los márgenes <code>auto</code> 🪄</h2>
+          <p>Dentro de un flex, un margen <code>auto</code> <strong>se come todo el espacio libre</strong> de ese lado. Así empujas un elemento sin tocar a los demás:</p>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">ms-auto en el último → lo empuja a la derecha (menú + botón de login)</p>
+            <div class="flex-demo d-flex gap-2 align-items-center">
+              <div class="caja">Logo</div>
+              <div class="caja">Inicio</div>
+              <div class="caja">Blog</div>
+              <div class="caja ms-auto">Entrar</div>
+            </div>
+
+            <p class="etiqueta-valor">me-auto en el primero → todo lo demás se va a la derecha</p>
+            <div class="flex-demo d-flex gap-2">
+              <div class="caja me-auto">Logo</div>
+              <div class="caja">Inicio</div>
+              <div class="caja">Blog</div>
+              <div class="caja">Entrar</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>mt-auto</code>: botones siempre abajo en las tarjetas</h3>
+          <p>Problema clásico: tarjetas con textos de distinta longitud y los botones a distinta altura. En v6 el <code>card-body</code> ya es un flex en columna, así que basta con <code>mt-auto</code> en el botón:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-1 md:row-cols-3 g-4">
+              <div class="col"><div class="card h-100"><div class="card-body">
+                <strong>Plan Básico</strong>
+                <p class="fg-2">Texto corto.</p>
+                <button class="btn-solid theme-primary mt-auto">Elegir</button>
+              </div></div></div>
+              <div class="col"><div class="card h-100"><div class="card-body">
+                <strong>Plan Pro</strong>
+                <p class="fg-2">Un texto bastante más largo, que ocupa varias líneas y haría que el botón quedara más abajo que los demás si no usáramos mt-auto.</p>
+                <button class="btn-solid theme-primary mt-auto">Elegir</button>
+              </div></div></div>
+              <div class="col"><div class="card h-100"><div class="card-body">
+                <strong>Plan Empresa</strong>
+                <p class="fg-2">Texto medio, de un par de líneas.</p>
+                <button class="btn-solid theme-primary mt-auto">Elegir</button>
+              </div></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="self">
+          <h2 class="fs-3xl fw-bold">11. <code>align-self</code>: la excepción de un hijo</h2>
+          <p><code>align-items</code> lo pone el padre para todos. Si <strong>un hijo</strong> quiere alinearse distinto en el eje cruzado, usa <code>align-self-*</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="flex-demo alto d-flex align-items-start gap-2">
+              <div class="caja">start (del padre)</div>
+              <div class="caja align-self-center">align-self-center</div>
+              <div class="caja align-self-end">align-self-end</div>
+              <div class="caja align-self-stretch">align-self-stretch</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="order">
+          <h2 class="fs-3xl fw-bold">12. <code>order</code>: cambiar el orden visual</h2>
+          <p>Reordena los hijos <strong>sin tocar el HTML</strong>: <code>order-0</code> … <code>order-5</code>, <code>order-first</code> y <code>order-last</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="flex-demo d-flex gap-2">
+              <div class="caja order-3">1º en el HTML · order-3</div>
+              <div class="caja order-1">2º en el HTML · order-1</div>
+              <div class="caja order-2">3º en el HTML · order-2</div>
+              <div class="caja order-first">4º en el HTML · order-first</div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Úsalo con cuidado: los lectores de pantalla y la tecla Tab siguen el orden del <strong>HTML</strong>, no el visual. Su mejor uso es el responsive (por ejemplo, imagen arriba en móvil y a la derecha en escritorio).</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="responsive">
+          <h2 class="fs-3xl fw-bold">13. Flexbox responsive con <code>md:</code></h2>
+          <p>Todas estas clases aceptan prefijo de breakpoint. El patrón estrella: <strong>en columna en móvil y en fila desde tablet</strong>. Cambia el ancho de la ventana:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="flex-demo d-flex flex-column md:flex-row gap-3 md:align-items-center">
+              <div class="caja">Foto</div>
+              <div class="caja flex-grow-1">Texto (crece)</div>
+              <div class="caja">Botón</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Con <code>order</code> responsive</h3>
+          <p>En móvil la imagen va primero; desde tablet, a la derecha:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-column md:flex-row gap-5 align-items-center p-5 rounded-7 bg-2">
+              <div class="flex-grow-1 md:order-1">
+                <h3 class="fs-2xl fw-bold">Café de especialidad</h3>
+                <p class="fg-2 mb-0">En móvil la foto sale arriba; en pantallas grandes, a la derecha del texto.</p>
+              </div>
+              <img src="https://picsum.photos/id/431/400/260" alt="Café" class="rounded-7 md:order-2" style="max-width: 100%; width: 16rem">
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="stacks">
+          <h2 class="fs-3xl fw-bold">14. Atajos: <code>hstack</code> y <code>vstack</code></h2>
+          <p>Para el 80 % de los casos (una pila con separación) Bootstrap tiene atajos:</p>
+          <ul>
+            <li><code>hstack</code> = <code>d-flex flex-row align-items-start</code> (fila pegada arriba; en Bootstrap 6 ya <strong>no</strong> centra en vertical como en v5: añade <code>align-items-center</code> si lo quieres)</li>
+            <li><code>vstack</code> = <code>d-flex flex-column</code> (columna)</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="hstack gap-3 flex-demo">
+              <div class="caja">hstack</div>
+              <div class="caja grande">gap-3</div>
+              <div class="caja ms-auto">ms-auto →</div>
+            </div>
+            <div class="vstack gap-2 flex-demo mt-4" style="max-width: 16rem">
+              <div class="caja">vstack</div>
+              <div class="caja">gap-2</div>
+              <div class="caja">columna</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio de flexbox</h2>
+          <p>Combina opciones y mira el resultado al instante. Debajo aparecen las <strong>clases exactas</strong> que tendrías que escribir.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-6">
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labDir">Dirección</label>
+                <select class="form-control" id="labDir">
+                  <option value="flex-row">flex-row</option>
+                  <option value="flex-row-reverse">flex-row-reverse</option>
+                  <option value="flex-column">flex-column</option>
+                  <option value="flex-column-reverse">flex-column-reverse</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labJustify">justify-content (eje principal)</label>
+                <select class="form-control" id="labJustify">
+                  <option value="">(por defecto: start)</option>
+                  <option>justify-content-center</option>
+                  <option>justify-content-end</option>
+                  <option selected>justify-content-between</option>
+                  <option>justify-content-around</option>
+                  <option>justify-content-evenly</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labAlign">align-items (eje cruzado)</label>
+                <select class="form-control" id="labAlign">
+                  <option value="">(por defecto: stretch)</option>
+                  <option>align-items-start</option>
+                  <option selected>align-items-center</option>
+                  <option>align-items-end</option>
+                  <option>align-items-baseline</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labWrap">Salto de línea</label>
+                <select class="form-control" id="labWrap">
+                  <option value="">(por defecto: nowrap)</option>
+                  <option>flex-wrap</option>
+                  <option>flex-wrap-reverse</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labGap">gap</label>
+                <select class="form-control" id="labGap">
+                  <option value="">(sin gap)</option>
+                  <option>gap-2</option>
+                  <option selected>gap-4</option>
+                  <option>gap-8</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labNum">Número de cajas: <strong id="labNumValor">4</strong></label>
+                <input type="range" id="labNum" min="1" max="12" value="4" class="w-100">
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-6">
+                <div class="form-field">
+                  <input type="checkbox" id="labGrow" class="check">
+                  <label for="labGrow">flex-grow-1 en la caja 2</label>
+                </div>
+                <div class="form-field">
+                  <input type="checkbox" id="labAuto" class="check">
+                  <label for="labAuto">ms-auto en la última caja</label>
+                </div>
+                <div class="form-field">
+                  <input type="checkbox" id="labAlto" class="check" checked>
+                  <label for="labAlto">Contenedor alto</label>
+                </div>
+              </div>
+            </div>
+
+            <div id="labCaja" class="flex-demo"></div>
+            <pre class="bloque mt-4 mb-0"><code id="labCodigo"></code></pre>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+          <p>Así se usa flexbox en webs de verdad. Ahora sin cajas de colores: componentes reales.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Barra de navegación</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex align-items-center gap-4 p-4 rounded-7 bg-1 border">
+              <strong class="fs-lg">🚀 MiApp</strong>
+              <nav class="d-none md:d-flex gap-4">
+                <a href="#recetas">Producto</a>
+                <a href="#recetas">Precios</a>
+                <a href="#recetas">Blog</a>
+              </nav>
+              <div class="ms-auto d-flex gap-2">
+                <button class="btn-text theme-secondary btn-sm">Entrar</button>
+                <button class="btn-solid theme-primary btn-sm">Registro</button>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Objeto multimedia (avatar + texto)</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex gap-4 align-items-start">
+              <span class="avatar flex-shrink-0"><img class="avatar-img" src="https://picsum.photos/id/64/96" alt="Ana"></span>
+              <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-baseline">
+                  <strong>Ana García</strong>
+                  <span class="fs-xs fg-3">hace 5 min</span>
+                </div>
+                <p class="mb-0 fg-2">Me encanta cómo queda la web con flexbox. ¡Por fin entiendo justify-content y align-items!</p>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Precio con <code>baseline</code></h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex align-items-baseline gap-1">
+              <span class="fs-5xl fw-bold lh-1">29 €</span>
+              <span class="fg-3">/mes</span>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">4. Pie de página siempre abajo (sticky footer)</h3>
+          <p>Aunque la página tenga poco contenido, el footer queda abajo. El truco: el <code>&lt;body&gt;</code> es un flex en columna de altura mínima 100 % de la pantalla y el <code>&lt;main&gt;</code> crece:</p>
+<pre class="bloque"><code>&lt;body class="d-flex flex-column min-vh-100"&gt;
+  &lt;header&gt;Cabecera&lt;/header&gt;
+  &lt;main class="flex-grow-1"&gt;Contenido (crece y empuja el footer)&lt;/main&gt;
+  &lt;footer&gt;Pie de página&lt;/footer&gt;
+&lt;/body&gt;</code></pre>
+          <p>En miniatura (una caja de 15rem hace de pantalla):</p>
+          <div class="demo resultado" data-sin-codigo>
+            <div class="d-flex flex-column rounded-7 overflow-hidden border" style="height: 15rem">
+              <div class="p-3 bg-primary fg-contrast-primary">Cabecera</div>
+              <div class="p-3 flex-grow-1 bg-1">Contenido corto… (crece y empuja el footer)</div>
+              <div class="p-3 bg-inverse fg-contrast-inverse">Pie de página</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">5. Lista de ajustes (texto a la izquierda, control a la derecha)</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-0 border rounded-7 overflow-hidden" style="max-width: 28rem">
+              <div class="d-flex justify-content-between align-items-center p-4 border-bottom">
+                <div><strong>Notificaciones</strong><div class="fs-sm fg-3">Avisos por email</div></div>
+                <div class="switch"><input type="checkbox" role="switch" switch checked aria-label="Notificaciones"></div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center p-4">
+                <div><strong>Modo oscuro</strong><div class="fs-sm fg-3">Sigue al sistema</div></div>
+                <div class="switch"><input type="checkbox" role="switch" switch aria-label="Modo oscuro"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ FLEX VS GRID ============ -->
+        <section id="flex-grid">
+          <h2 class="fs-3xl fw-bold">Flexbox o Grid: ¿cuál uso?</h2>
+          <div class="row g-4">
+            <div class="md:col-6"><div class="card h-100 border-primary"><div class="card-body">
+              <strong class="fs-lg">📏 Flexbox → UNA dimensión</strong>
+              <p class="mb-0">Cosas en <strong>una fila o una columna</strong>: menús, barras, botones, una tarjeta por dentro, alinear un icono con su texto. Piensa “de dentro hacia fuera”: el contenido decide el tamaño.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100 border-accent"><div class="card-body">
+              <strong class="fs-lg">🔲 Grid (<code>row</code> / <code>col</code>) → DOS dimensiones</strong>
+              <p class="mb-0">Filas <strong>y</strong> columnas a la vez: la estructura de la página, galerías, rejillas de tarjetas. Piensa “de fuera hacia dentro”: el diseño decide el tamaño.</p>
+            </div></div></div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Curiosidad: el grid de Bootstrap (<code>row</code> y <code>col</code>) está hecho <strong>con flexbox</strong>. Por eso puedes usar <code>justify-content-center</code> en una <code>row</code> o <code>align-items-center</code> para centrar columnas en vertical. Lo normal es combinarlos: grid para la página y flexbox dentro de cada pieza.</p>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de flexbox en Bootstrap 6</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Va en…</th><th>Clases</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td>Padre</td><td><code>d-flex</code>, <code>d-inline-flex</code></td><td>Activar flexbox</td></tr>
+                <tr><td>Padre</td><td><code>flex-row</code>, <code>flex-column</code>, <code>-reverse</code></td><td>Dirección (eje principal)</td></tr>
+                <tr><td>Padre</td><td><code>justify-content-{start|center|end|between|around|evenly}</code></td><td>Repartir en el eje principal</td></tr>
+                <tr><td>Padre</td><td><code>align-items-{start|center|end|stretch|baseline}</code></td><td>Alinear en el eje cruzado</td></tr>
+                <tr><td>Padre</td><td><code>flex-wrap</code>, <code>flex-nowrap</code>, <code>align-content-*</code></td><td>Varias líneas</td></tr>
+                <tr><td>Padre</td><td><code>gap-*</code>, <code>row-gap-*</code>, <code>column-gap-*</code></td><td>Separación</td></tr>
+                <tr><td>Hijo</td><td><code>flex-grow-1</code>, <code>flex-fill</code>, <code>flex-shrink-0</code></td><td>Crecer / no encoger</td></tr>
+                <tr><td>Hijo</td><td><code>ms-auto</code>, <code>me-auto</code>, <code>mt-auto</code></td><td>Empujar</td></tr>
+                <tr><td>Hijo</td><td><code>align-self-*</code></td><td>Excepción de alineación</td></tr>
+                <tr><td>Hijo</td><td><code>order-*</code>, <code>order-first</code>, <code>order-last</code></td><td>Orden visual</td></tr>
+                <tr><td>Atajo</td><td><code>hstack</code>, <code>vstack</code></td><td>Pilas rápidas</td></tr>
+                <tr><td>Todas</td><td><code>md:flex-row</code>, <code>lg:justify-content-between</code>…</td><td>Responsive</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto de flexbox</h2>
+              <p>Maqueta solo con utilidades flex (sin CSS propio) una <strong>tarjeta de canción</strong> de un reproductor de música:</p>
+              <ul>
+                <li>A la izquierda, la portada cuadrada (que no se aplaste: <code>flex-shrink-0</code>).</li>
+                <li>En el centro, título y artista uno encima del otro, ocupando el espacio sobrante.</li>
+                <li>A la derecha, la duración y un botón ▶, centrados en vertical.</li>
+                <li>En móvil, todo en columna y centrado; desde <code>md:</code>, en fila.</li>
+                <li>Debajo, una fila de 6 etiquetas de género con <code>flex-wrap</code>.</li>
+              </ul>
+              <p class="mb-0">Pista: empieza en el 🧪 laboratorio para encontrar las clases del contenedor principal.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-01-primeros-pasos.html" class="btn-outline theme-secondary">← Lección 1: Layout</a>
+            <a href="leccion-grid.html" class="btn-solid theme-primary">Lección 3: Grid a fondo →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    // ---- Laboratorio de flexbox ----
+    const $ = id => document.getElementById(id)
+    const controles = ['labDir', 'labJustify', 'labAlign', 'labWrap', 'labGap', 'labNum', 'labGrow', 'labAuto', 'labAlto']
+
+    function pintarLaboratorio () {
+      const clasesPadre = ['d-flex', $('labDir').value, $('labJustify').value, $('labAlign').value, $('labWrap').value, $('labGap').value]
+        .filter(Boolean).join(' ')
+      const num = +$('labNum').value
+      $('labNumValor').textContent = num
+
+      const caja = $('labCaja')
+      caja.className = 'flex-demo ' + clasesPadre + ($('labAlto').checked ? ' alto' : '')
+      caja.innerHTML = ''
+
+      const hijos = []
+      for (let i = 1; i <= num; i++) {
+        const extra = []
+        if (i === 2 && $('labGrow').checked) extra.push('flex-grow-1')
+        if (i === num && num > 1 && $('labAuto').checked) extra.push('ms-auto')
+        const div = document.createElement('div')
+        div.className = ['caja', ...extra].join(' ')
+        if (i % 3 === 0) div.classList.add('grande')       // alturas distintas para ver align-items
+        div.textContent = 'Caja ' + i
+        caja.append(div)
+        hijos.push(`  <div${extra.length ? ` class="${extra.join(' ')}"` : ''}>Caja ${i}</div>`)
+      }
+
+      $('labCodigo').textContent = `<div class="${clasesPadre}">\n${hijos.join('\n')}\n</div>`
+    }
+
+    controles.forEach(id => $(id).addEventListener('input', pintarLaboratorio))
+    controles.forEach(id => $(id).addEventListener('change', pintarLaboratorio))
+    pintarLaboratorio()
+  </script>
+</body>
+</html>

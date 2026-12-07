@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 29 · Alertas y avisos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* SOLO DECORACIÓN de los ejemplos (la "pantalla" falsa y el registro) */
+    .pantalla {
+      position: relative;
+      min-height: 19rem;
+      border: 2px dashed var(--bs-border-color);
+      border-radius: .75rem;
+      overflow: hidden;
+      background: light-dark(oklch(97% 0.008 260), oklch(22% 0.015 260));
+    }
+    .registro { max-height: 9rem; overflow: auto; font-size: .8rem; }
+    .ancho-nombre { min-width: 0; overflow-wrap: anywhere; }
+    #labCodigo { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+
+  <style data-efecto="callout">
+    /* Callout: barra de color a un lado. Lee el tema (theme-*) del elemento */
+    .destacado {
+      border-inline-start: .3rem solid var(--bs-theme-border, var(--bs-border-color));
+      background: var(--bs-theme-bg-subtle, var(--bs-bg-1));
+      border-radius: 0 .5rem .5rem 0;
+      padding: 1rem 1.25rem;
+    }
+    .destacado > :last-child { margin-bottom: 0; }
+  </style>
+
+  <style data-efecto="animaciones">
+    /* Solo se mueve si la persona NO ha pedido reducir el movimiento */
+    @media (prefers-reduced-motion: no-preference) {
+      /* Entrada: se ejecuta al insertar el elemento */
+      .entra-baja { animation: baja .4s ease-out; }
+      .entra-rebote { animation: rebote .5s ease-out; }
+
+      /* Salida de una alerta: Bootstrap añade .hiding y ESPERA la transición */
+      .alert.sale-lado { transition: opacity .4s ease, translate .4s ease; }
+      .alert.sale-lado.hiding { translate: 100% 0; }
+
+      /* Toast: entra y sale desde la derecha */
+      .toast.desliza { transition: opacity .35s, translate .35s, display .35s allow-discrete; }
+      .toast.desliza:not(.show) { translate: 110% 0; }
+      @starting-style { .toast.desliza.show { translate: 110% 0; } }
+    }
+    @keyframes baja { from { opacity: 0; translate: 0 -1rem; } }
+    @keyframes rebote { from { opacity: 0; scale: .8; } 70% { scale: 1.04; } }
+  </style>
+
+  <style data-efecto="cuenta">
+    /* La barra de tiempo: su ancho lo cambia JavaScript */
+    .barra-tiempo {
+      position: absolute; inset-inline-start: 0; bottom: 0;
+      height: .3rem; width: 100%;
+      background: currentColor; opacity: .5;
+    }
+  </style>
+
+  <style>
+    /* Interruptor del campus: repite las animaciones aunque haya movimiento reducido */
+    .forzar-anim .entra-baja { animation: baja .4s ease-out; }
+    .forzar-anim .entra-rebote { animation: rebote .5s ease-out; }
+    .forzar-anim .alert.sale-lado { transition: opacity .4s ease, translate .4s ease; }
+    .forzar-anim .alert.sale-lado.hiding { translate: 100% 0; }
+    .forzar-anim .toast.desliza { transition: opacity .35s, translate .35s, display .35s allow-discrete; }
+    .forzar-anim .toast.desliza:not(.show) { translate: 110% 0; }
+    @starting-style { .forzar-anim .toast.desliza.show { translate: 110% 0; } }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button type="button" class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar entre modo claro y oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 29 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold">Alertas y avisos 🔔</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Cómo decirle algo a quien usa tu web sin gritarle, sin interrumpirle de más y sin que se lo pierda: alertas, toasts, banners, errores de formulario y centro de notificaciones.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)" aria-label="Índice de la lección">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. La idea</a>
+          <a href="#cual">2. ¿Qué aviso uso?</a>
+          <a href="#anatomia">3. Anatomía y temas</a>
+          <a href="#contenido">4. Icono, título, botones</a>
+          <a href="#cerrar">5. Descartables</a>
+          <a href="#api">6. API y eventos</a>
+          <a href="#crear">7. Crear con JS</a>
+          <a href="#toasts">8. Toasts y posiciones</a>
+          <a href="#deshacer">9. Deshacer</a>
+          <a href="#banners">10. Banner, cookies, sin red</a>
+          <a href="#formularios">11. Errores de formulario</a>
+          <a href="#centro">12. Centro de notificaciones</a>
+          <a href="#callouts">13. Callouts</a>
+          <a href="#animaciones">14. Animaciones</a>
+          <a href="#cuenta">15. Autocierre con barra</a>
+          <a href="#a11y">16. Accesibilidad</a>
+          <a href="#laboratorio">17. Laboratorio 🧪</a>
+          <a href="#recetas">18. Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12 min-w-0">
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. La idea: tu web tiene que contestar</h2>
+          <p>Imagina un camarero que, cuando le pides algo, se da la vuelta sin decir nada. ¿Te ha oído? ¿Lo está preparando? ¿Se ha acabado? Una web que no avisa es ese camarero: la persona pulsa “Guardar”, no pasa nada visible y vuelve a pulsar tres veces más.</p>
+          <p>Un <strong>aviso</strong> es la respuesta de la interfaz. Pero un camarero que grita cada cosa por un megáfono tampoco sirve. El arte está en elegir el <strong>volumen</strong> adecuado: un susurro, una nota en la mesa o parar al cliente en la puerta.</p>
+          <p>Lo básico ya lo has visto: las alertas en <a href="leccion-02-componentes.html#alertas">Componentes</a>, la API de Toast en <a href="leccion-javascript.html#toast">JavaScript</a> y los diálogos en <a href="leccion-modales.html">Modales</a>. Aquí aprenderás a <strong>decidir, combinar y hacerlo bien</strong>.</p>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="cual">
+          <h2 class="fs-3xl fw-bold">2. ¿Qué aviso uso?</h2>
+          <p>Antes de escribir una clase, hazte tres preguntas: ¿<strong>tiene que actuar</strong> la persona? ¿Es sobre <strong>una cosa concreta</strong> de la pantalla o sobre todo el sitio? ¿Pasa algo grave <strong>si no lo lee</strong>?</p>
+          <div class="demo" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead><tr><th>Tipo</th><th>Cuándo</th><th>Interrumpe</th><th>¿Desaparece solo?</th></tr></thead>
+                <tbody>
+                  <tr><th>Mensaje en línea</th><td>Algo de un campo o elemento: “Falta la @”</td><td>Nada</td><td>Al arreglarlo</td></tr>
+                  <tr><th>Alerta</th><td>Algo de esta sección o página: “Tu pago falló”</td><td>Poco</td><td>No</td></tr>
+                  <tr><th>Toast</th><td>Confirmar algo que acabas de hacer: “Guardado”</td><td>Muy poco</td><td>Sí, si no es importante</td></tr>
+                  <tr><th>Banner</th><td>Afecta a todo el sitio: mantenimiento, sin conexión</td><td>Poco</td><td>Cuando deje de ser cierto</td></tr>
+                  <tr><th>Modal</th><td>Hay que decidir antes de seguir: “¿Borrar la cuenta?”</td><td>Mucho: bloquea</td><td>Nunca</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>⚠️ <strong>Errores típicos:</strong> un modal para decir “¡Guardado!” (obligas a un clic inútil) y un toast de 5 segundos para decir “No se ha podido cobrar” (si miraba a otro lado, nunca se entera). Regla de oro: <strong>cuanto más grave, más persistente</strong>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">3. Anatomía de una alerta y sus temas</h2>
+          <p>En v6 la clase <code>alert</code> es <strong>un contenedor flex</strong> con separación (<code>gap</code>), alineado arriba, con relleno, borde y esquinas redondeadas. No tiene color propio: lo toma de la clase <code>theme-*</code> (fondo suave, texto y borde a juego). Por eso funciona sola en modo oscuro.</p>
+          <p>Como es flex, <strong>cada hijo directo es una columna</strong>: icono | contenido | cerrar.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="alert theme-primary"><p><strong>primary</strong>: algo propio de tu marca.</p></div>
+            <div class="alert theme-accent"><p><strong>accent</strong>: novedad o promoción.</p></div>
+            <div class="alert theme-success"><p><strong>success</strong>: ha salido bien.</p></div>
+            <div class="alert theme-info"><p><strong>info</strong>: dato útil, sin urgencia.</p></div>
+            <div class="alert theme-warning"><p><strong>warning</strong>: ojo, puede ir mal.</p></div>
+            <div class="alert theme-danger"><p><strong>danger</strong>: ha fallado.</p></div>
+            <div class="alert theme-secondary"><p><strong>secondary</strong>: nota discreta.</p></div>
+            <div class="alert theme-inverse mb-0"><p><strong>inverse</strong>: máximo contraste con la página.</p></div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>No es v5:</strong> <code>alert-success</code> ya no existe; se escribe <code>alert theme-success</code>. Y si metes un título y un párrafo sueltos dentro de <code>alert</code>, saldrán <em>uno al lado del otro</em>: envuélvelos en un <code>&lt;div&gt;</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="contenido">
+          <h2 class="fs-3xl fw-bold">4. Icono, título, enlaces y botones</h2>
+          <p>Un buen aviso responde a: <strong>qué ha pasado</strong> (título), <strong>por qué o qué implica</strong> (texto) y <strong>qué puedo hacer</strong> (enlace o botón). El icono permite reconocer el tipo de un vistazo, también si no distingues bien los colores.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="alert theme-danger">
+              <i class="bi bi-x-octagon-fill flex-shrink-0" aria-hidden="true"></i>
+              <div class="min-w-0">
+                <h3 class="alert-heading fs-lg">Error: no hemos podido cobrar</h3>
+                <p>Tu banco ha rechazado la tarjeta. No se te ha cobrado nada.</p>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                  <button type="button" class="btn-solid theme-inverse btn-sm">Probar otra tarjeta</button>
+                  <button type="button" class="btn-text theme-danger btn-sm">Ver detalles</button>
+                </div>
+              </div>
+            </div>
+            <div class="alert theme-info mb-0">
+              <i class="bi bi-info-circle-fill flex-shrink-0" aria-hidden="true"></i>
+              <p>Hay una versión nueva del informe. <a href="#contenido" class="alert-link">Abrir la versión de marzo</a>.</p>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><code>alert-heading</code>: el título hereda el color de la alerta. El nivel (<code>h2</code>, <code>h3</code>…) lo decide la estructura de tu página; el tamaño, <code>fs-*</code>.</li>
+            <li><code>alert-link</code>: enlace en seminegrita y del color de la alerta.</li>
+            <li><code>flex-shrink-0</code> en el icono: que no se aplaste en el móvil.</li>
+            <li><code>aria-hidden="true"</code>: el icono es adorno; el significado va <strong>en el texto</strong> (“Error: …”). Los iconos <code>bi</code> necesitan la hoja de Bootstrap Icons en el <code>&lt;head&gt;</code>.</li>
+          </ul>
+          <div class="nota theme-info">
+            <p>✍️ <strong>Truco de redacción:</strong> evita “Ha ocurrido un error (código 0x80)” y “Operación incorrecta”. Di qué falló, tranquiliza si procede (“no se te ha cobrado”) y ofrece el siguiente paso. En los enlaces, nada de “pincha aquí”.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="cerrar">
+          <h2 class="fs-3xl fw-bold">5. Alertas descartables</h2>
+          <p>Para que se pueda cerrar solo necesitas un botón <code>btn-close</code> con <code>data-bs-dismiss="alert"</code>. Bootstrap busca la <code>.alert</code> que lo contiene y la <strong>elimina del HTML</strong> (no la oculta). El botón no tiene texto, así que necesita <code>aria-label</code>.</p>
+          <div class="demo resultado" data-abierto id="demoCerrar">
+            <div class="alert theme-success align-items-center">
+              <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+              <p>Perfil actualizado.</p>
+              <button type="button" class="btn-close ms-auto flex-shrink-0" data-bs-dismiss="alert" aria-label="Cerrar aviso"></button>
+            </div>
+            <div class="alert alert-instant theme-warning align-items-center mb-0">
+              <i class="bi bi-lightning-fill" aria-hidden="true"></i>
+              <p>Yo desaparezco de golpe.</p>
+              <button type="button" class="btn-close ms-auto flex-shrink-0" data-bs-dismiss="alert" aria-label="Cerrar aviso"></button>
+            </div>
+          </div>
+          <button type="button" class="btn-outline theme-secondary btn-sm mt-3" data-restaurar="demoCerrar"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Recuperar las alertas</button>
+          <p class="mt-5">Al cerrar, Bootstrap añade la clase <code>hiding</code> (opacidad 0), espera a que acabe la transición y borra el elemento. Si no quieres fundido, añade <code>alert-instant</code>, como en la segunda.</p>
+          <div class="nota theme-danger">
+            <p>⚠️ <strong>No dejes cerrar</strong> un error que aún no se ha resuelto. Y recuerda: al recargar, la alerta vuelve. Si debe quedarse cerrada, tienes que guardarlo tú (sección 10).</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="api">
+          <h2 class="fs-3xl fw-bold">6. La API de <code>Alert</code> y sus eventos</h2>
+          <p><code>Alert</code> es un componente muy pequeño. Tiene un método propio, <code>close()</code>, y dos eventos. <strong>No tiene <code>show()</code></strong>: para “mostrar” una alerta, la creas o le quitas <code>d-none</code>.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <tbody>
+                  <tr><th><code>Alert.getOrCreateInstance(el)</code></th><td>Devuelve la instancia (la crea si hace falta).</td></tr>
+                  <tr><th><code>Alert.getInstance(el)</code></th><td>La instancia, o nada si no existe.</td></tr>
+                  <tr><th><code>alerta.close()</code></th><td>Cierra y borra del DOM.</td></tr>
+                  <tr><th><code>alerta.dispose()</code></th><td>Destruye la instancia sin borrar el HTML.</td></tr>
+                  <tr><th><code>close.bs.alert</code></th><td>Antes de cerrar. Con <code>event.preventDefault()</code> lo cancelas.</td></tr>
+                  <tr><th><code>closed.bs.alert</code></th><td>Cuando ya se ha borrado.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="mt-5">Pruébalo: con la casilla marcada, el cierre se cancela.</p>
+          <div class="demo" data-sin-codigo>
+            <div id="zonaApi"></div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <button type="button" class="btn-solid theme-inverse btn-sm" id="apiCrear">Poner la alerta</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="apiCerrar">Cerrar con close()</button>
+              <label class="d-flex gap-2 align-items-center"><input type="checkbox" class="check" id="apiBloquear"> Bloquear el cierre</label>
+            </div>
+            <ul class="registro mt-3 mb-0" id="apiRegistro" aria-live="polite"></ul>
+          </div>
+<pre class="bloque mt-4"><code>import { Alert } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+alerta.addEventListener('close.bs.alert', event => {
+  if (hayCambiosSinGuardar) event.preventDefault()   // no se cierra
+})
+alerta.addEventListener('closed.bs.alert', () => {
+  botonSiguiente.focus()                             // devolver el foco
+})
+Alert.getOrCreateInstance(alerta).close()</code></pre>
+          <div class="nota theme-warning">
+            <p>🧠 <strong>Trampa fina:</strong> <code>closed.bs.alert</code> se lanza cuando la alerta <em>ya no está en la página</em>, así que no “sube” hasta <code>document</code>. Escúchalo <strong>en la propia alerta</strong>. Además, si el foco estaba en la ✕, se pierde: llévalo a un sitio lógico.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="crear">
+          <h2 class="fs-3xl fw-bold">7. Crear alertas con JavaScript (sin abrir agujeros)</h2>
+          <p>Lo normal es que el aviso nazca después de algo: una respuesta del servidor, un clic… La forma segura es construir los elementos y poner el texto con <code>textContent</code>.</p>
+          <p>¿Por qué? Con <code>innerHTML</code>, el navegador <strong>interpreta</strong> el texto como HTML. Si el nombre de un archivo es <code>&lt;img src=x onerror=…&gt;</code>, ejecutas código ajeno (ataque <strong>XSS</strong>). Con <code>textContent</code> se ve tal cual, como letras. Pruébalo:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="form-field mb-3">
+              <label class="form-label" for="crearTexto">Mensaje</label>
+              <input type="text" class="form-control" id="crearTexto" value="<b>¿Negrita?</b> Archivo subido">
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button type="button" class="btn-solid theme-inverse btn-sm" id="crearBoton">Añadir alerta</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="crearVaciar">Vaciar</button>
+            </div>
+            <div id="zonaCrear" role="status"></div>
+          </div>
+<pre class="bloque mt-4"><code>function crearAlerta (contenedor, texto, tema = 'success') {
+  const alerta = document.createElement('div')
+  alerta.className = `alert theme-${tema} align-items-center`
+
+  const p = document.createElement('p')
+  p.textContent = texto                    // nunca innerHTML con datos ajenos
+
+  const cerrar = document.createElement('button')
+  cerrar.type = 'button'
+  cerrar.className = 'btn-close ms-auto flex-shrink-0'
+  cerrar.dataset.bsDismiss = 'alert'       // la API de datos funciona sola
+  cerrar.setAttribute('aria-label', 'Cerrar aviso')
+
+  alerta.append(p, cerrar)
+  contenedor.append(alerta)
+  return alerta
+}</code></pre>
+          <div class="nota theme-success">
+            <p>💡 No hace falta inicializar nada: <code>data-bs-dismiss</code> se escucha en todo el documento, así que sirve para elementos creados después.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="toasts">
+          <h2 class="fs-3xl fw-bold">8. Toasts apilados y posiciones</h2>
+          <p>Un toast tiene <code>toast-header</code> (opcional) y <code>toast-body</code>. Nace oculto y se enseña con <code>show()</code>. Aquí va uno visible gracias a la clase <code>show</code>, para ver las piezas:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="toast show" role="status" aria-atomic="true">
+              <div class="toast-header">
+                <i class="bi bi-chat-dots-fill me-2" aria-hidden="true"></i>
+                <strong class="me-auto">Marta</strong>
+                <small>hace 1 min</small>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+              </div>
+              <div class="toast-body">¿Quedamos a las 6?</div>
+            </div>
+          </div>
+          <p class="mt-5">Para apilar varios se usa <code>toast-container</code>, que los separa entre sí. El contenedor es <code>position: absolute</code> por sí mismo; en una web real le añades <code>position-fixed</code> para que siga a la pantalla, <code>p-3</code> para separarlo del borde y utilidades para colocarlo:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+              <div>
+                <label class="form-label" for="posToast">Posición</label>
+                <select class="form-control" id="posToast">
+                  <option value="top-0 start-0">Arriba izquierda</option>
+                  <option value="top-0 start-50 translate-middle-x">Arriba centro</option>
+                  <option value="top-0 end-0">Arriba derecha</option>
+                  <option value="bottom-0 start-0">Abajo izquierda</option>
+                  <option value="bottom-0 start-50 translate-middle-x">Abajo centro</option>
+                  <option value="bottom-0 end-0" selected>Abajo derecha</option>
+                </select>
+              </div>
+              <button type="button" class="btn-solid theme-inverse" id="lanzarToast">Lanzar toast</button>
+            </div>
+            <div class="pantalla">
+              <div class="toast-container p-3 bottom-0 end-0" id="zonaToasts" role="status" aria-live="polite"></div>
+            </div>
+            <p class="mt-2 mb-0"><code id="posCodigo">toast-container position-fixed p-3 bottom-0 end-0</code></p>
+          </div>
+<pre class="bloque mt-4"><code>&lt;!-- En la página desde el principio, vacío --&gt;
+&lt;div id="zona" class="toast-container position-fixed p-3 bottom-0 end-0" role="status"&gt;&lt;/div&gt;
+
+&lt;template id="plantilla"&gt;
+  &lt;div class="toast"&gt;&lt;div class="toast-body"&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/template&gt;
+
+// JavaScript
+const toast = plantilla.content.firstElementChild.cloneNode(true)
+toast.querySelector('.toast-body').textContent = mensaje
+zona.append(toast)                          // append: el nuevo, abajo; prepend: arriba
+
+while (zona.children.length &gt; 3) {          // máximo 3 a la vez
+  Toast.getInstance(zona.firstElementChild)?.dispose()
+  zona.firstElementChild.remove()
+}
+toast.addEventListener('hidden.bs.toast', () =&gt; toast.remove())  // limpiar
+Toast.getOrCreateInstance(toast, { delay: 6000 }).show()</code></pre>
+          <ul>
+            <li>Opciones: <code>autohide</code> (<code>true</code>) y <code>delay</code> (<code>5000</code> ms), o <code>data-bs-autohide="false"</code> y <code>data-bs-delay="8000"</code>.</li>
+            <li>Métodos: <code>show()</code>, <code>hide()</code>, <code>isShown()</code>, <code>dispose()</code>. Eventos: <code>show</code>, <code>shown</code>, <code>hide</code>, <code>hidden</code> + <code>.bs.toast</code>.</li>
+            <li>Con el ratón encima o el foco dentro, no se cierra. Al salir, la cuenta <strong>empieza de nuevo</strong>.</li>
+            <li><code>hide()</code> solo oculta: si creas toasts, bórralos tú en <code>hidden.bs.toast</code>.</li>
+          </ul>
+          <div class="nota theme-warning">
+            <p>📱 En el móvil, abajo está más cerca del pulgar, pero no tapes la barra de navegación ni el botón principal. ¿Hay un <a href="leccion-modales.html">diálogo modal</a> abierto? Está en la capa superior del navegador y <strong>tapa tus toasts</strong>, tengan el <code>z-index</code> que tengan: pon el mensaje dentro del diálogo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="deshacer">
+          <h2 class="fs-3xl fw-bold">9. “Deshacer” en vez de “¿Seguro?”</h2>
+          <p>La gente pulsa “Sí” en los “¿Seguro que quieres…?” sin leerlos. Para acciones <strong>reversibles</strong> es mejor hacerlo al momento y ofrecer <strong>Deshacer</strong>: no frenas a quien acertó y salvas a quien se equivocó.</p>
+          <div class="demo" data-sin-codigo>
+            <ul class="list-group mb-3" id="listaTareas">
+              <li class="list-group-item d-flex align-items-center gap-2"><span class="me-auto ancho-nombre">Comprar pan</span><button type="button" class="btn-subtle theme-danger btn-sm borrar-tarea">Borrar</button></li>
+              <li class="list-group-item d-flex align-items-center gap-2"><span class="me-auto ancho-nombre">Llamar al dentista</span><button type="button" class="btn-subtle theme-danger btn-sm borrar-tarea">Borrar</button></li>
+              <li class="list-group-item d-flex align-items-center gap-2"><span class="me-auto ancho-nombre">Regar las plantas</span><button type="button" class="btn-subtle theme-danger btn-sm borrar-tarea">Borrar</button></li>
+            </ul>
+            <div class="toast" id="toastDeshacer" role="status" aria-atomic="true" data-bs-delay="8000">
+              <div class="toast-body d-flex align-items-center gap-2">
+                <span class="me-auto ancho-nombre" id="deshacerTexto">Tarea borrada</span>
+                <button type="button" class="btn-outline theme-secondary btn-sm" id="deshacerBoton">Deshacer</button>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>const siguiente = fila.nextElementSibling     // recordar dónde estaba
+fila.remove()
+toast.show()
+
+botonDeshacer.onclick = () =&gt; {
+  lista.insertBefore(fila, siguiente)         // vuelve a su sitio
+  toast.hide()
+}
+// El borrado REAL en el servidor se hace al ocultarse el toast sin haber deshecho</code></pre>
+          <div class="nota theme-danger">
+            <p>⚠️ Si no se puede recuperar (borrar la cuenta, enviar dinero), usa un <a href="leccion-modales.html">diálogo de confirmación</a>. Y como un toast se va solo, el “Deshacer” nunca debería ser la <em>única</em> forma de recuperar algo importante: añade una papelera.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="banners">
+          <h2 class="fs-3xl fw-bold">10. Banner superior, cookies y “sin conexión”</h2>
+          <h3 class="fs-xl fw-bold">Banner superior</h3>
+          <p>Es una alerta a todo lo ancho, sin esquinas redondas ni bordes, antes de la barra de navegación. Para avisos de <strong>todo el sitio</strong>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="alert theme-warning rounded-0 border-0 justify-content-center align-items-center mb-0">
+              <i class="bi bi-tools" aria-hidden="true"></i>
+              <p>El domingo habrá mantenimiento de 2:00 a 4:00. <a href="#banners" class="alert-link">Más información</a></p>
+            </div>
+            <nav class="navbar bg-1"><div class="container-fluid"><span class="navbar-brand">MiTienda</span></div></nav>
+          </div>
+          <p class="mt-5">Si se puede cerrar, recuerda la decisión con <code>localStorage</code>. Pon una fecha o versión en la clave: así el <em>siguiente</em> aviso sí se verá.</p>
+<pre class="bloque"><code>const banner = document.querySelector('#bannerMantenimiento')   // lleva d-none y su btn-close
+if (localStorage.getItem('aviso-mant-2027-01') !== 'cerrado') banner.classList.remove('d-none')
+banner.addEventListener('closed.bs.alert', () =&gt; localStorage.setItem('aviso-mant-2027-01', 'cerrado'))</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-6">Aviso de cookies</h3>
+          <p>No es un modal: se puede seguir leyendo. Aceptar y rechazar deben ser <strong>igual de fáciles</strong> (mismo estilo y tamaño), y las cookies no necesarias <strong>no se cargan hasta que se acepte</strong>.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="pantalla">
+              <p class="p-3 fg-3">Contenido de la página…</p>
+              <div class="position-absolute bottom-0 start-0 end-0 p-3" id="cookiesDemo">
+                <section class="card shadow-lg" aria-labelledby="cookiesTitulo">
+                  <div class="card-body">
+                    <h4 class="fs-md fw-bold" id="cookiesTitulo"><i class="bi bi-cookie" aria-hidden="true"></i> Cookies</h4>
+                    <p>Usamos las necesarias. ¿Nos dejas añadir las de estadísticas?</p>
+                    <div class="d-flex flex-wrap gap-2">
+                      <button type="button" class="btn-solid theme-inverse btn-sm" data-cookies="aceptadas">Aceptar</button>
+                      <button type="button" class="btn-solid theme-inverse btn-sm" data-cookies="rechazadas">Rechazar</button>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+            <button type="button" class="btn-outline theme-secondary btn-sm mt-3" id="cookiesVer">Volver a mostrar el aviso</button>
+            <p class="mb-0 mt-2" id="cookiesEstado" role="status"></p>
+          </div>
+<pre class="bloque mt-4"><code>&lt;div class="position-fixed bottom-0 start-0 end-0 p-3 z-fixed"&gt;
+  &lt;section class="card shadow-lg" aria-labelledby="cookiesTitulo"&gt;
+    &lt;div class="card-body"&gt;
+      &lt;h2 class="fs-md fw-bold" id="cookiesTitulo"&gt;Cookies&lt;/h2&gt;
+      &lt;p&gt;Usamos las necesarias. ¿Nos dejas añadir las de estadísticas?&lt;/p&gt;
+      &lt;div class="d-flex flex-wrap gap-2"&gt;
+        &lt;button type="button" class="btn-solid theme-inverse btn-sm"&gt;Aceptar&lt;/button&gt;
+        &lt;button type="button" class="btn-solid theme-inverse btn-sm"&gt;Rechazar&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/div&gt;</code></pre>
+          <div class="nota theme-warning">
+            <p>⚖️ La parte legal (qué cookies, cómo cambiar de opinión) depende de tu país: compruébala o usa un gestor de consentimiento.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-6">Sin conexión (<code>online</code> / <code>offline</code>)</h3>
+          <p>El navegador lanza los eventos <code>offline</code> y <code>online</code> en <code>window</code>. Prueba desconectando el wifi o con los botones de simulación:</p>
+          <div class="demo" data-sin-codigo>
+            <div id="avisoRed" role="status"></div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn-outline theme-danger btn-sm" data-red="offline">Simular corte</button>
+              <button type="button" class="btn-outline theme-success btn-sm" data-red="online">Simular vuelta</button>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>function pintarRed (conectado) {
+  const caja = document.querySelector('#avisoRed')   // role="status", siempre en la página
+  const alerta = document.createElement('div')
+  alerta.className = `alert theme-${conectado ? 'success' : 'danger'}`
+  alerta.textContent = conectado ? 'Conexión recuperada.' : 'Sin conexión. Revisa tu red.'
+  caja.replaceChildren(alerta)
+}
+window.addEventListener('offline', () =&gt; pintarRed(false))
+window.addEventListener('online', () =&gt; pintarRed(true))
+if (!navigator.onLine) pintarRed(false)</code></pre>
+          <div class="nota">
+            <p>🔎 <code>navigator.onLine === true</code> solo significa que hay red, no que Internet o tu servidor respondan. Trata también el fallo de cada petición. Y no prometas “se guardará al volver” si no lo has programado.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="formularios">
+          <h2 class="fs-3xl fw-bold">11. Mensajes en formularios y resumen de errores</h2>
+          <p>Los errores van <strong>junto al campo</strong> (<code>invalid-feedback</code>, que aparece con <code>is-invalid</code>). Si el formulario es largo, añade arriba un <strong>resumen</strong> con enlaces a cada fallo: así no hay que buscarlos. La validación a fondo está en <a href="leccion-formularios.html">Formularios</a>.</p>
+          <p>Pulsa “Enviar” con los campos vacíos:</p>
+          <div class="demo resultado" data-abierto>
+            <form id="formResumen" novalidate>
+              <div class="alert theme-danger d-none" id="resumen" tabindex="-1" aria-labelledby="resumenTitulo" role="group">
+                <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                <div>
+                  <h3 class="alert-heading fs-lg" id="resumenTitulo">Revisa estos campos</h3>
+                  <ul class="mb-0" id="resumenLista"></ul>
+                </div>
+              </div>
+              <div class="form-field mb-3">
+                <label class="form-label" for="rNombre">Nombre</label>
+                <input type="text" class="form-control" id="rNombre" required aria-describedby="rNombreError" data-error="Escribe tu nombre">
+                <div class="invalid-feedback" id="rNombreError">Escribe tu nombre.</div>
+              </div>
+              <div class="form-field mb-3">
+                <label class="form-label" for="rEmail">Email</label>
+                <input type="email" class="form-control" id="rEmail" required aria-describedby="rEmailError" data-error="Escribe un email como ana@ejemplo.com">
+                <div class="invalid-feedback" id="rEmailError">Escribe un email como ana@ejemplo.com.</div>
+              </div>
+              <button type="submit" class="btn-solid theme-inverse">Enviar</button>
+              <p class="mt-3 mb-0" id="formOk" role="status"></p>
+            </form>
+          </div>
+<pre class="bloque mt-4"><code>form.addEventListener('submit', event =&gt; {
+  event.preventDefault()
+  lista.textContent = ''
+
+  form.querySelectorAll('input[data-error]').forEach(campo =&gt; {
+    const mal = !campo.checkValidity()
+    campo.classList.toggle('is-invalid', mal)
+    campo.setAttribute('aria-invalid', mal)
+    if (!mal) return
+    const li = document.createElement('li')
+    const a = document.createElement('a')
+    a.href = '#' + campo.id
+    a.className = 'alert-link'
+    a.textContent = campo.dataset.error
+    a.addEventListener('click', e =&gt; { e.preventDefault(); campo.focus() })
+    li.append(a)
+    lista.append(li)
+  })
+
+  const hayErrores = lista.children.length &gt; 0
+  resumen.classList.toggle('d-none', !hayErrores)
+  if (hayErrores) resumen.focus()     // se lee el resumen y se ve en pantalla
+})</code></pre>
+          <div class="nota theme-danger">
+            <p>⚠️ No borres lo que la persona escribió, no uses solo un borde rojo y no muestres errores antes de que haya podido escribir. El <strong>servidor</strong> también debe validar.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="centro">
+          <h2 class="fs-3xl fw-bold">12. Centro de notificaciones</h2>
+          <p>Los toasts se van. Si el mensaje importa, guárdalo en un historial: una campana con contador que abre un <a href="leccion-modales.html">drawer</a> con la lista.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-outline theme-secondary" data-bs-toggle="drawer" data-bs-target="#centroAvisos">
+              <i class="bi bi-bell" aria-hidden="true"></i> Notificaciones
+              <span class="badge badge-subtle theme-danger" id="contador">2 sin leer</span>
+            </button>
+
+            <dialog class="drawer drawer-end" id="centroAvisos" aria-labelledby="centroTitulo">
+              <div class="drawer-header">
+                <h2 class="drawer-title fs-lg" id="centroTitulo">Notificaciones</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">
+                <button type="button" class="btn-text theme-secondary btn-sm mb-3" id="leerTodo">Marcar todo como leído</button>
+                <ul class="list-group" id="listaAvisos">
+                  <li class="list-group-item" data-nuevo>
+                    <span class="badge badge-subtle theme-info">Nuevo</span>
+                    <p class="mb-0">Tu pedido ha salido del almacén.</p>
+                    <small class="fg-3">hace 5 min</small>
+                  </li>
+                  <li class="list-group-item" data-nuevo>
+                    <span class="badge badge-subtle theme-info">Nuevo</span>
+                    <p class="mb-0">Marta ha comentado tu foto.</p>
+                    <small class="fg-3">hace 2 h</small>
+                  </li>
+                  <li class="list-group-item">
+                    <p class="mb-0">Factura de febrero disponible.</p>
+                    <small class="fg-3">ayer</small>
+                  </li>
+                </ul>
+              </div>
+            </dialog>
+          </div>
+<pre class="bloque mt-4"><code>leerTodo.addEventListener('click', () =&gt; {
+  lista.querySelectorAll('[data-nuevo]').forEach(li =&gt; {
+    li.removeAttribute('data-nuevo')
+    li.querySelector('.badge').remove()
+  })
+  contador.classList.add('d-none')    // sin pendientes, sin contador
+})</code></pre>
+          <p>Detalles que marcan la diferencia: “Nuevo” <strong>escrito</strong> (no solo un puntito de color), fecha relativa y un estado vacío (“Estás al día 🎉”).</p>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="callouts">
+          <h2 class="fs-3xl fw-bold">13. Callouts: destacar sin alarmar</h2>
+          <p>Un <strong>callout</strong> (“llamada de atención”) es una nota dentro de un texto: un consejo o una advertencia de la documentación. No reacciona a nada, así que <strong>no lleva <code>role="alert"</code></strong>. Bootstrap 6 no tiene una clase <code>callout</code>: se hace con unas líneas de CSS que leen el tema.</p>
+          <div class="demo resultado" data-abierto data-css="callout">
+            <aside class="destacado theme-info mb-3">
+              <p class="fw-bold"><i class="bi bi-lightbulb" aria-hidden="true"></i> Consejo</p>
+              <p>Guarda una copia antes de actualizar.</p>
+            </aside>
+            <aside class="destacado theme-warning">
+              <p class="fw-bold"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Atención</p>
+              <p>Este paso reinicia el servidor.</p>
+            </aside>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Si todo está destacado, nada lo está. Uno o dos por pantalla.</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="animaciones">
+          <h2 class="fs-3xl fw-bold">14. Animaciones de entrada y salida</h2>
+          <p>El movimiento ayuda a notar que algo <strong>ha aparecido</strong> y a entender a dónde se va. Debe ser corto (0,2–0,5 s). A algunas personas les marea: por eso el desplazamiento va dentro de <code>@media (prefers-reduced-motion: no-preference)</code>. Con movimiento reducido el aviso aparece y desaparece igual, sin moverse.</p>
+          <div class="form-field mb-3">
+            <div class="switch"><input type="checkbox" id="verAnimaciones" role="switch" switch></div>
+            <label for="verAnimaciones">Ver las animaciones aunque tenga activado el movimiento reducido</label>
+          </div>
+          <div class="demo resultado" data-abierto data-css="animaciones">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-anim="entra-baja">Entrada: baja</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-anim="entra-rebote">Entrada: rebote</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" id="animToast">Toast deslizante</button>
+            </div>
+            <div id="zonaAnim" class="overflow-hidden"></div>
+            <div class="toast desliza" id="toastDesliza" role="status" aria-atomic="true">
+              <div class="toast-body">Entro y salgo por la derecha 👋</div>
+            </div>
+          </div>
+          <p class="mt-5">La salida es la parte difícil: si borras el elemento de golpe, no queda nada que animar. <code>Alert</code> ya lo resuelve (añade <code>hiding</code>, espera la transición y borra), así que solo tienes que describir cómo se ve <code>.hiding</code>. Crea una alerta con los botones y ciérrala con la ✕. Su clase es <code>alert sale-lado entra-baja</code>.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ Pon la <strong>misma duración</strong> a todas las propiedades de la transición: Bootstrap mira la primera para saber cuánto esperar. Anima <code>opacity</code>, <code>translate</code> y <code>scale</code>, no <code>height</code> ni <code>margin</code> (van a tirones).</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="cuenta">
+          <h2 class="fs-3xl fw-bold">15. Autocierre con barra de tiempo y pausa</h2>
+          <p>Si algo desaparece solo, es justo que se vea <strong>cuánto queda</strong> y que se pueda <strong>parar</strong>: cada persona lee a su ritmo. La pausa se activa con el ratón encima, con el foco dentro y con un botón (en el móvil no hay “pasar el ratón”).</p>
+          <div class="demo resultado" data-abierto data-css="cuenta">
+            <template class="fuente">
+              <div class="alert theme-success position-relative overflow-hidden flex-wrap">
+                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                <div class="me-auto">
+                  <p>Enlace copiado.</p>
+                  <small class="segundos">Se cierra en 8 s</small>
+                </div>
+                <button type="button" class="btn-text theme-secondary btn-sm pausar" aria-pressed="false">Pausar</button>
+                <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="alert" aria-label="Cerrar aviso"></button>
+                <span class="barra-tiempo" aria-hidden="true"></span>
+              </div>
+            </template>
+            <button type="button" class="btn-solid theme-inverse btn-sm mb-3" id="cuentaLanzar">Mostrar aviso de 8 segundos</button>
+            <div id="zonaCuenta"></div>
+          </div>
+<pre class="bloque mt-4"><code>function autocierre (alerta, total = 8000) {
+  const barra = alerta.querySelector('.barra-tiempo')
+  const texto = alerta.querySelector('.segundos')
+  const boton = alerta.querySelector('.pausar')
+  const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let queda = total, raton = false, foco = false, fijada = false
+
+  alerta.addEventListener('mouseenter', () =&gt; { raton = true })
+  alerta.addEventListener('mouseleave', () =&gt; { raton = false })
+  alerta.addEventListener('focusin', () =&gt; { foco = true })
+  alerta.addEventListener('focusout', () =&gt; { foco = false })
+  boton.addEventListener('click', () =&gt; {
+    fijada = !fijada
+    boton.setAttribute('aria-pressed', fijada)
+  })
+
+  const reloj = setInterval(() =&gt; {
+    if (!alerta.isConnected) return clearInterval(reloj)   // la cerraron a mano
+    if (raton || foco || fijada) return
+    queda -= 100
+    const segundos = Math.ceil(queda / 1000)
+    // con movimiento reducido, la barra avanza a saltos de 1 segundo
+    barra.style.width = (sinMovimiento ? segundos * 1000 : queda) / total * 100 + '%'
+    texto.textContent = `Se cierra en ${segundos} s`
+    if (queda &lt;= 0) { clearInterval(reloj); Alert.getOrCreateInstance(alerta).close() }
+  }, 100)
+}</code></pre>
+          <div class="nota theme-danger">
+            <p>⚠️ Autocierra solo confirmaciones que no pasa nada por perder. Errores, instrucciones y cualquier cosa con botones importantes, <strong>que se queden</strong>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 16 ============ -->
+        <section id="a11y">
+          <h2 class="fs-3xl fw-bold">16. Accesibilidad: que el aviso llegue a todos</h2>
+          <p>Quien usa un lector de pantalla no “ve” que ha salido una caja abajo a la derecha. Las <strong>regiones vivas</strong> le dicen que lea los cambios.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead><tr><th>Marca</th><th>Qué hace</th><th>Úsalo para</th></tr></thead>
+                <tbody>
+                  <tr><td><code>role="status"</code></td><td>Anuncia cuando termina lo que estaba leyendo (<em>polite</em>)</td><td>“Guardado”, resultados, casi todo</td></tr>
+                  <tr><td><code>role="alert"</code></td><td>Interrumpe al momento (<em>assertive</em>)</td><td>Errores urgentes, sesión a punto de caducar</td></tr>
+                  <tr><td><code>aria-live="polite"</code></td><td>Región viva sin rol concreto</td><td>Contenedores de avisos</td></tr>
+                  <tr><td><code>aria-atomic="true"</code></td><td>Lee la región entera, no solo lo cambiado</td><td>Contadores, toasts</td></tr>
+                  <tr><td>Sin rol</td><td>Se lee en su orden normal</td><td>Alertas que ya estaban al cargar, callouts</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="mt-5">La región viva debe <strong>existir antes</strong> de que le metas el mensaje. Insertar de golpe una caja nueva con <code>aria-live</code> a veces no se anuncia.</p>
+<pre class="bloque"><code>&lt;!-- En la página desde el principio, vacía --&gt;
+&lt;div id="avisos" role="status"&gt;&lt;/div&gt;
+
+// Después, desde JavaScript
+document.querySelector('#avisos').textContent = 'Cambios guardados.'</code></pre>
+          <p><strong>El color nunca es la única señal.</strong> Compara:</p>
+          <div class="demo resultado" data-abierto>
+            <p class="fw-bold">❌ Solo color: ¿ha ido bien o mal?</p>
+            <div class="alert theme-danger"><p>Estado del pago actualizado.</p></div>
+            <p class="fw-bold">✅ Icono + palabra + color</p>
+            <div class="alert theme-danger mb-0">
+              <i class="bi bi-x-octagon-fill" aria-hidden="true"></i>
+              <p><strong>Error:</strong> el pago no se ha procesado.</p>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li>No muevas el foco a un toast: interrumpe lo que se estaba haciendo. Sí al resumen de errores tras enviar.</li>
+            <li>Todo lo accionable debe alcanzarse con el teclado, y la ✕ necesita <code>aria-label</code>.</li>
+            <li><code>role="alert"</code> en cinco cajas a la vez = cinco gritos. Resérvalo.</li>
+          </ul>
+          <p>Más en la <a href="leccion-accesibilidad.html">lección de accesibilidad</a>.</p>
+        </section>
+
+        <!-- ============ 17 ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">17. Laboratorio: constructor de avisos 🧪</h2>
+          <p>Elige las piezas, mira el resultado y copia el HTML.</p>
+          <div class="card">
+            <div class="card-body">
+              <form id="lab" class="row g-3">
+                <div class="sm:col-6"><label class="form-label" for="labTipo">Tipo</label>
+                  <select class="form-control" id="labTipo"><option value="alerta">Alerta</option><option value="banner">Banner superior</option><option value="toast">Toast</option></select></div>
+                <div class="sm:col-6"><label class="form-label" for="labTema">Tema</label>
+                  <select class="form-control" id="labTema"><option>success</option><option>info</option><option>warning</option><option>danger</option><option>primary</option><option>accent</option><option>secondary</option><option>inverse</option></select></div>
+                <div class="sm:col-6"><label class="form-label" for="labTitulo">Título (opcional)</label>
+                  <input type="text" class="form-control" id="labTitulo" value="Todo listo"></div>
+                <div class="sm:col-6"><label class="form-label" for="labTexto">Mensaje</label>
+                  <input type="text" class="form-control" id="labTexto" value="Tus cambios se han guardado."></div>
+                <div class="col-12 d-flex flex-wrap gap-4">
+                  <label class="d-flex gap-2 align-items-center"><input type="checkbox" class="check" id="labIcono" checked> Icono</label>
+                  <label class="d-flex gap-2 align-items-center"><input type="checkbox" class="check" id="labBoton"> Botón de acción</label>
+                  <label class="d-flex gap-2 align-items-center"><input type="checkbox" class="check" id="labCerrar" checked> Se puede cerrar</label>
+                  <label class="d-flex gap-2 align-items-center"><input type="checkbox" class="check" id="labUrgente"> Es urgente</label>
+                </div>
+              </form>
+              <p class="fw-bold mt-5 mb-2">Resultado</p>
+              <div id="labVista"></div>
+              <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+                <strong>HTML</strong>
+                <button type="button" class="btn-outline theme-secondary btn-sm" id="labCopiar">📋 Copiar</button>
+              </div>
+              <pre class="bloque mb-0"><code id="labCodigo"></code></pre>
+              <p class="mt-2 mb-0 fg-3" id="labNota"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 18 ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">18. Recetas de páginas reales</h2>
+          <h3 class="fs-xl fw-bold">Prueba gratis a punto de acabar</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="alert theme-accent flex-column sm:flex-row align-items-start mb-0">
+              <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+              <p class="me-auto"><strong>Te quedan 3 días de prueba.</strong> No perderás tus proyectos.</p>
+              <button type="button" class="btn-solid theme-inverse btn-sm">Elegir plan</button>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-6">Lista vacía que explica qué hacer</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="alert theme-secondary flex-column align-items-center text-center mb-0">
+              <i class="bi bi-inbox fs-4xl" aria-hidden="true"></i>
+              <p>Aún no tienes facturas.</p>
+              <button type="button" class="btn-outline theme-secondary btn-sm">Crear la primera</button>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-6">Error al cargar, con reintento</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="alert theme-danger align-items-center flex-wrap mb-0">
+              <i class="bi bi-cloud-slash" aria-hidden="true"></i>
+              <p class="me-auto">No se han podido cargar los pedidos.</p>
+              <button type="button" class="btn-outline theme-danger btn-sm"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Reintentar</button>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-6">Pasos pendientes (alerta con lista y separador)</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="alert theme-info mb-0">
+              <i class="bi bi-list-check" aria-hidden="true"></i>
+              <div>
+                <h4 class="alert-heading fs-md">Completa tu perfil</h4>
+                <ul class="mb-0"><li>Añade una foto</li><li>Verifica el teléfono</li></ul>
+                <hr>
+                <p class="mb-0">Te llevará menos de 2 minutos.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>Clase / atributo / API</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>alert theme-*</code></td><td>Caja de aviso con color</td></tr>
+                <tr><td><code>alert-heading</code>, <code>alert-link</code></td><td>Título y enlace a juego</td></tr>
+                <tr><td><code>alert-instant</code></td><td>Cerrar sin fundido</td></tr>
+                <tr><td><code>btn-close</code> + <code>data-bs-dismiss="alert"</code></td><td>Cerrar sin escribir JS</td></tr>
+                <tr><td><code>Alert</code>: <code>close()</code>, <code>close.bs.alert</code>, <code>closed.bs.alert</code></td><td>Control desde código</td></tr>
+                <tr><td><code>toast</code>, <code>toast-header</code>, <code>toast-body</code></td><td>Piezas del toast</td></tr>
+                <tr><td><code>toast-container</code> + <code>position-fixed p-3 bottom-0 end-0</code></td><td>Apilar y colocar</td></tr>
+                <tr><td><code>toast-translucent</code>, <code>toast-instant</code></td><td>Fondo desenfocado / sin fundido</td></tr>
+                <tr><td><code>data-bs-autohide</code>, <code>data-bs-delay</code></td><td>Autocierre del toast</td></tr>
+                <tr><td><code>Toast</code>: <code>show()</code>, <code>hide()</code>, <code>isShown()</code>, <code>dispose()</code></td><td>Control desde código</td></tr>
+                <tr><td><code>show / shown / hide / hidden .bs.toast</code></td><td>Eventos</td></tr>
+                <tr><td><code>is-invalid</code> + <code>invalid-feedback</code></td><td>Error junto al campo</td></tr>
+                <tr><td><code>role="status"</code> / <code>role="alert"</code></td><td>Anuncio tranquilo / urgente</td></tr>
+                <tr><td><code>online</code>, <code>offline</code>, <code>navigator.onLine</code></td><td>Estado de la red</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <details class="mb-3"><summary>1. Ha fallado el cobro. ¿Toast o alerta?</summary><p>Alerta: es grave y hay que actuar. Debe quedarse visible, con el siguiente paso.</p></details>
+          <details class="mb-3"><summary>2. ¿Cómo vuelves a mostrar una alerta cerrada con la ✕?</summary><p>No existe <code>show()</code> y el elemento se ha borrado: hay que crearla de nuevo.</p></details>
+          <details class="mb-3"><summary>3. ¿Por qué <code>textContent</code> y no <code>innerHTML</code>?</summary><p>Porque <code>innerHTML</code> interpreta HTML: un dato malicioso podría ejecutar código (XSS).</p></details>
+          <details class="mb-3"><summary>4. ¿Qué diferencia hay entre <code>role="status"</code> y <code>role="alert"</code>?</summary><p><code>status</code> espera a que el lector termine; <code>alert</code> le interrumpe.</p></details>
+          <details class="mb-3"><summary>5. Creas toasts con JS y la página se llena de elementos invisibles. ¿Por qué?</summary><p><code>hide()</code> solo oculta. Bórralos en <code>hidden.bs.toast</code>.</p></details>
+          <details class="mb-3"><summary>6. ¿Cuándo es mejor “Deshacer” que “¿Seguro?”?</summary><p>Cuando la acción es reversible y frecuente. Si es irreversible, confirma antes.</p></details>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <h2 class="fs-3xl fw-bold">🎯 Reto: los avisos de una app de notas</h2>
+          <p>Crea una página con una lista de notas y consigue:</p>
+          <ol>
+            <li>Un formulario para añadir nota (título y texto), con error junto al campo y resumen arriba.</li>
+            <li>Toast “Nota guardada” (máximo 3 apilados, dentro de una región <code>role="status"</code>).</li>
+            <li>Borrar con “Deshacer”; “Vaciar todo” sin recuperación, con diálogo de confirmación.</li>
+            <li>Aviso de sin conexión con <code>online</code>/<code>offline</code>.</li>
+            <li>Campana con las últimas 5 notificaciones y contador.</li>
+          </ol>
+          <div class="nota theme-success">
+            <p>✅ <strong>Comprueba:</strong> solo con teclado, en un móvil de 375 px, en modo oscuro, con movimiento reducido y escribiendo <code>&lt;b&gt;hola&lt;/b&gt;</code> como nota (debe verse tal cual).</p>
+          </div>
+        </section>
+
+        <div class="d-flex flex-wrap justify-content-between gap-3 border-top pt-6">
+          <a href="leccion-pestanas.html" class="btn-outline theme-secondary">← Lección 28: Pestañas</a>
+          <a href="leccion-progreso.html" class="btn-solid theme-inverse">Lección 30: Barras de progreso →</a>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+    import { Alert, Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const $ = id => document.getElementById(id)
+
+    function el (etiqueta, clases, texto) {
+      const nodo = document.createElement(etiqueta)
+      if (clases) nodo.className = clases
+      if (texto !== undefined) nodo.textContent = texto
+      return nodo
+    }
+
+    function crearAlerta (contenedor, texto, tema = 'success', extra = '') {
+      const alerta = el('div', `alert theme-${tema} align-items-center ${extra}`)
+      const cerrar = el('button', 'btn-close ms-auto flex-shrink-0')
+      cerrar.type = 'button'
+      cerrar.dataset.bsDismiss = 'alert'
+      cerrar.setAttribute('aria-label', 'Cerrar aviso')
+      alerta.append(el('p', 'ancho-nombre', texto), cerrar)
+      contenedor.append(alerta)
+      return alerta
+    }
+
+    // ---- 5. Recuperar alertas cerradas ----
+    document.querySelectorAll('[data-restaurar]').forEach(boton => {
+      const caja = $(boton.dataset.restaurar)
+      const copia = [...caja.children].map(n => n.cloneNode(true))
+      boton.addEventListener('click', () => caja.replaceChildren(...copia.map(n => n.cloneNode(true))))
+    })
+
+    // ---- 6. API y eventos ----
+    const anotar = texto => $('apiRegistro').prepend(el('li', '', texto))
+    let alertaApi = null
+    $('apiCrear').addEventListener('click', () => {
+      if (alertaApi?.isConnected) return
+      alertaApi = crearAlerta($('zonaApi'), 'Soy la alerta de prueba.', 'info')
+      alertaApi.addEventListener('close.bs.alert', event => {
+        if ($('apiBloquear').checked) {
+          event.preventDefault()
+          anotar('close.bs.alert → cancelado con preventDefault()')
+        } else {
+          anotar('close.bs.alert → cerrando…')
+        }
+      })
+      alertaApi.addEventListener('closed.bs.alert', () => {
+        anotar('closed.bs.alert → ya no está en la página')
+        $('apiCrear').focus({ preventScroll: true })
+      })
+    })
+    $('apiCerrar').addEventListener('click', () => {
+      if (alertaApi?.isConnected) Alert.getOrCreateInstance(alertaApi).close()
+      else anotar('No hay alerta: pulsa «Poner la alerta»')
+    })
+    $('apiCrear').click()
+
+    // ---- 7. Crear con textContent ----
+    $('crearBoton').addEventListener('click', () => {
+      crearAlerta($('zonaCrear'), $('crearTexto').value || 'Mensaje vacío')
+      while ($('zonaCrear').children.length > 3) $('zonaCrear').firstElementChild.remove()
+    })
+    $('crearVaciar').addEventListener('click', () => $('zonaCrear').replaceChildren())
+
+    // ---- 8. Toasts apilados ----
+    let numeroToast = 0
+    $('posToast').addEventListener('change', () => {
+      $('zonaToasts').className = 'toast-container p-3 ' + $('posToast').value
+      $('posCodigo').textContent = 'toast-container position-fixed p-3 ' + $('posToast').value
+    })
+    $('lanzarToast').addEventListener('click', () => {
+      const zona = $('zonaToasts')
+      const toast = el('div', 'toast')
+      const cuerpo = el('div', 'toast-body d-flex align-items-center gap-3')
+      const cerrar = el('button', 'btn-close ms-auto flex-shrink-0')
+      cerrar.type = 'button'
+      cerrar.dataset.bsDismiss = 'toast'
+      cerrar.setAttribute('aria-label', 'Cerrar')
+      cuerpo.append(el('span', '', `Aviso número ${++numeroToast}`), cerrar)
+      toast.append(cuerpo)
+      zona.append(toast)
+      while (zona.children.length > 3) {
+        Toast.getInstance(zona.firstElementChild)?.dispose()
+        zona.firstElementChild.remove()
+      }
+      toast.addEventListener('hidden.bs.toast', () => toast.remove())
+      Toast.getOrCreateInstance(toast, { delay: 6000 }).show()
+    })
+
+    // ---- 9. Deshacer ----
+    const toastDeshacer = Toast.getOrCreateInstance($('toastDeshacer'))
+    const borradas = []   // pila: se deshace primero la última
+    $('listaTareas').addEventListener('click', event => {
+      const boton = event.target.closest('.borrar-tarea')
+      if (!boton) return
+      const fila = boton.closest('li')
+      borradas.push({ fila, siguiente: fila.nextElementSibling })
+      $('deshacerTexto').textContent = `Borrada: ${fila.querySelector('span').textContent}`
+      fila.remove()
+      toastDeshacer.show()
+    })
+    $('deshacerBoton').addEventListener('click', () => {
+      const ultima = borradas.pop()
+      if (!ultima) return
+      const { fila, siguiente } = ultima
+      $('listaTareas').insertBefore(fila, siguiente?.isConnected ? siguiente : null)
+      fila.querySelector('button').focus()
+      if (borradas.length) $('deshacerTexto').textContent = `Quedan ${borradas.length} por recuperar`
+      else toastDeshacer.hide()
+    })
+    $('toastDeshacer').addEventListener('hidden.bs.toast', () => { borradas.length = 0 })
+
+    // ---- 10. Cookies y conexión ----
+    $('cookiesVer').addEventListener('click', () => {
+      $('cookiesDemo').classList.remove('d-none')
+      $('cookiesEstado').textContent = ''
+    })
+    document.querySelectorAll('[data-cookies]').forEach(boton => boton.addEventListener('click', () => {
+      $('cookiesDemo').classList.add('d-none')
+      $('cookiesEstado').textContent = `Cookies de estadísticas ${boton.dataset.cookies} (es una demo: no se guarda nada).`
+      $('cookiesVer').focus({ preventScroll: true })
+    }))
+
+    function pintarRed (conectado) {
+      const alerta = el('div', `alert theme-${conectado ? 'success' : 'danger'}`)
+      const icono = el('i', `bi ${conectado ? 'bi-wifi' : 'bi-wifi-off'}`)
+      icono.setAttribute('aria-hidden', 'true')
+      alerta.append(icono, el('p', '', conectado ? 'Conexión recuperada.' : 'Sin conexión. Revisa tu red.'))
+      $('avisoRed').replaceChildren(alerta)
+    }
+    window.addEventListener('offline', () => pintarRed(false))
+    window.addEventListener('online', () => pintarRed(true))
+    document.querySelectorAll('[data-red]').forEach(b => b.addEventListener('click', () => pintarRed(b.dataset.red === 'online')))
+    if (!navigator.onLine) pintarRed(false)
+
+    // ---- 11. Resumen de errores ----
+    $('formResumen').addEventListener('submit', event => {
+      event.preventDefault()
+      const lista = $('resumenLista')
+      lista.textContent = ''
+      $('formResumen').querySelectorAll('input[data-error]').forEach(campo => {
+        const mal = !campo.checkValidity()
+        campo.classList.toggle('is-invalid', mal)
+        campo.setAttribute('aria-invalid', mal)
+        if (!mal) return
+        const li = el('li')
+        const a = el('a', 'alert-link', campo.dataset.error)
+        a.href = '#' + campo.id
+        a.addEventListener('click', e => { e.preventDefault(); campo.focus() })
+        li.append(a)
+        lista.append(li)
+      })
+      const hayErrores = lista.children.length > 0
+      $('resumen').classList.toggle('d-none', !hayErrores)
+      $('formOk').textContent = hayErrores ? '' : '✅ Enviado (de mentira, esto es una demo).'
+      if (hayErrores) $('resumen').focus()
+    })
+
+    // ---- 12. Centro de notificaciones ----
+    $('leerTodo').addEventListener('click', () => {
+      $('listaAvisos').querySelectorAll('[data-nuevo]').forEach(li => {
+        li.removeAttribute('data-nuevo')
+        li.querySelector('.badge').remove()
+      })
+      $('contador').classList.add('d-none')
+    })
+
+    // ---- 14. Animaciones ----
+    $('verAnimaciones').addEventListener('change', e => {
+      document.body.classList.toggle('forzar-anim', e.target.checked)
+    })
+    document.querySelectorAll('[data-anim]').forEach(boton => boton.addEventListener('click', () => {
+      $('zonaAnim').replaceChildren()
+      crearAlerta($('zonaAnim'), 'Ciérrame con la ✕ y salgo hacia un lado.', 'accent', `sale-lado ${boton.dataset.anim}`)
+    }))
+    $('animToast').addEventListener('click', () => Toast.getOrCreateInstance($('toastDesliza'), { delay: 3000 }).show())
+
+    // ---- 15. Autocierre ----
+    function autocierre (alerta, total = 8000) {
+      const barra = alerta.querySelector('.barra-tiempo')
+      const texto = alerta.querySelector('.segundos')
+      const boton = alerta.querySelector('.pausar')
+      const reducido = matchMedia('(prefers-reduced-motion: reduce)')
+      let queda = total, raton = false, foco = false, fijada = false
+
+      alerta.addEventListener('mouseenter', () => { raton = true })
+      alerta.addEventListener('mouseleave', () => { raton = false })
+      alerta.addEventListener('focusin', () => { foco = true })
+      alerta.addEventListener('focusout', () => { foco = false })
+      boton.addEventListener('click', () => {
+        fijada = !fijada
+        boton.setAttribute('aria-pressed', fijada)
+      })
+
+      const reloj = setInterval(() => {
+        if (!alerta.isConnected) return clearInterval(reloj)
+        if (raton || foco || fijada) return
+        queda -= 100
+        const segundos = Math.ceil(queda / 1000)
+        const aSaltos = reducido.matches && !$('verAnimaciones').checked
+        barra.style.width = (aSaltos ? segundos * 1000 : queda) / total * 100 + '%'
+        texto.textContent = `Se cierra en ${segundos} s`
+        if (queda <= 0) {
+          clearInterval(reloj)
+          Alert.getOrCreateInstance(alerta).close()
+        }
+      }, 100)
+    }
+    const plantillaCuenta = $('zonaCuenta').parentElement.querySelector('template')
+    $('cuentaLanzar').addEventListener('click', () => {
+      const alerta = plantillaCuenta.content.firstElementChild.cloneNode(true)
+      $('zonaCuenta').replaceChildren(alerta)
+      autocierre(alerta)
+    })
+
+    // ---- 17. Laboratorio ----
+    const iconos = { success: 'check-circle-fill', info: 'info-circle-fill', warning: 'exclamation-triangle-fill', danger: 'x-octagon-fill', primary: 'bell-fill', accent: 'stars', secondary: 'chat-left-text-fill', inverse: 'megaphone-fill' }
+    // Escapar: así el texto que escribes nunca se interpreta como HTML
+    const escapar = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+    function pintarLab () {
+      const tipo = $('labTipo').value
+      const tema = $('labTema').value
+      const titulo = escapar($('labTitulo').value.trim())
+      const texto = escapar($('labTexto').value.trim())
+      const urgente = $('labUrgente').checked
+      const rol = urgente ? 'alert' : 'status'
+      const icono = $('labIcono').checked ? `<i class="bi bi-${iconos[tema]} flex-shrink-0" aria-hidden="true"></i>` : ''
+      const cerrar = $('labCerrar').checked
+        ? `<button type="button" class="btn-close ms-auto flex-shrink-0" data-bs-dismiss="${tipo === 'toast' ? 'toast' : 'alert'}" aria-label="Cerrar"></button>` : ''
+      const accion = $('labBoton').checked ? '<button type="button" class="btn-outline theme-secondary btn-sm mt-2">Ver detalles</button>' : ''
+      const lineas = (arr, sangria) => arr.filter(Boolean).map(l => ' '.repeat(sangria) + l).join('\n')
+      let html
+
+      if (tipo === 'toast') {
+        const extra = urgente ? ' data-bs-autohide="false"' : ''
+        const cabecera = titulo
+          ? `  <div class="toast-header">\n${lineas([icono.replace('flex-shrink-0', 'me-2'), `<strong class="me-auto">${titulo}</strong>`, cerrar.replace(' ms-auto', '')], 4)}\n  </div>\n`
+          : ''
+        const cuerpo = titulo
+          ? `  <div class="toast-body">\n${lineas([texto, accion && `<div>${accion}</div>`], 4)}\n  </div>`
+          : `  <div class="toast-body d-flex align-items-start gap-2">\n${lineas([icono, `<div>${texto}${accion && `<div>${accion}</div>`}</div>`, cerrar], 4)}\n  </div>`
+        html = `<div class="toast theme-${tema}" role="${rol}" aria-atomic="true"${extra}>\n${cabecera}${cuerpo}\n</div>`
+      } else {
+        const clases = tipo === 'banner' ? `alert theme-${tema} rounded-0 border-0` : `alert theme-${tema}`
+        const contenido = `<div>\n${lineas([titulo && `<strong class="d-block">${titulo}</strong>`, `<p>${texto}</p>`, accion], 4)}\n  </div>`
+        html = `<div class="${clases}" role="${rol}">\n${lineas([icono, contenido, cerrar], 2)}\n</div>`
+      }
+
+      $('labVista').innerHTML = html
+      const vista = $('labVista').firstElementChild
+      vista.removeAttribute('role')   // que la vista previa no se anuncie al teclear
+      if (tipo === 'toast') vista.classList.add('show')
+
+      $('labCodigo').textContent = html
+      $('labNota').textContent = (tipo === 'toast'
+        ? 'Un toast nace oculto: muéstralo con Toast.getOrCreateInstance(elemento).show().' + (urgente ? ' Al ser urgente, no se cierra solo.' : '')
+        : 'role solo anuncia el aviso si aparece después de cargar la página.') +
+        ($('labIcono').checked ? ' Los iconos necesitan la hoja de Bootstrap Icons.' : '') +
+        ' Si cierras la vista previa, toca cualquier control para recuperarla.'
+    }
+    $('lab').addEventListener('input', pintarLab)
+    $('lab').addEventListener('change', pintarLab)
+    $('lab').addEventListener('submit', e => e.preventDefault())
+    pintarLab()
+    $('labCopiar').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('labCodigo').textContent)
+        $('labCopiar').textContent = '✅ ¡Copiado!'
+      } catch {
+        $('labCopiar').textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { $('labCopiar').textContent = '📋 Copiar' }, 1800)
+    })
+  </script>
+</body>
+</html>

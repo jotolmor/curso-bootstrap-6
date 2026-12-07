@@ -1,0 +1,1787 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 16 · Sliders de imágenes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN DE LA LECCIÓN (no lo copies a tu web)
+       - En tu web, min-dvh-100 hace que un slider ocupe toda la
+         pantalla. Aquí vive dentro de una caja .demo, así que le
+         damos una altura moderada.
+       ========================================================== */
+    .demo .min-dvh-100, #labVista .min-dvh-100 { min-height: 24rem; }
+    .diagrama-svg text { font: 600 13px Inter, sans-serif; }
+    .diagrama-svg .peque { font-size: 11px; font-weight: 500; }
+    #labVista { min-height: 10rem; }
+    .codigo-js { max-height: 26rem; }
+  </style>
+
+  <!-- Estilo que genera el 🧪 laboratorio (lo rellena el JavaScript) -->
+  <style id="labEstilo"></style>
+
+  <!-- ==========================================================
+       CSS DE LOS SLIDERS: cada bloque se muestra en el "Ver código"
+       de su ejemplo (data-css="nombre").
+       ========================================================== -->
+  <style data-efecto="snap">
+    /* 1) El CONTENEDOR: se desliza en horizontal y tiene "imán" */
+    .snap-pista {
+      scroll-snap-type: x mandatory;   /* eje x + imán obligatorio */
+      scroll-padding-inline: 1rem;     /* el imán deja 1rem de aire al borde */
+      padding: 0 1rem .75rem;          /* aire a los lados y sitio para la barra */
+      overscroll-behavior-x: contain;  /* al llegar al final, no arrastra la página */
+    }
+    /* 2) Cada DIAPOSITIVA: ancho fijo + punto de imantado */
+    .snap-pista > * {
+      flex: 0 0 min(80%, 22rem);       /* 80 % (máx. 22rem): asoma la siguiente */
+      scroll-snap-align: start;        /* su borde izquierdo se pega al del contenedor */
+    }
+  </style>
+  <style data-efecto="snap-centro">
+    /* Variante: la diapositiva se imanta al CENTRO
+       y el imán es "suave" (proximity) */
+    .snap-centro { scroll-snap-type: x proximity; }
+    .snap-centro > * { scroll-snap-align: center; }
+  </style>
+  <style data-efecto="barra">
+    /* Opción A (recomendada): barra fina y discreta, pero visible */
+    .barra-fina {
+      scrollbar-width: thin;
+      scrollbar-color: var(--bs-fg-4) transparent;  /* pulgar · carril */
+    }
+    /* Opción B: ocultarla del todo. SOLO si hay flechas o puntos
+       que permitan navegar sin ella (ver la nota de abajo). */
+    .sin-barra { scrollbar-width: none; }             /* Chrome, Edge, Firefox */
+    .sin-barra::-webkit-scrollbar { display: none; }  /* Safari antiguo */
+  </style>
+  <style data-efecto="slider">
+    /* La pista: scroll horizontal con imán */
+    .slider-pista {
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;          /* scrollBy / scrollTo se deslizan suave */
+      overscroll-behavior-x: contain;
+    }
+    .slider-pista > * {
+      flex: 0 0 100%;                   /* una diapositiva por "pantalla" */
+      min-width: 0;
+      scroll-snap-align: start;
+    }
+    .slider-pista:focus-visible {
+      outline: 3px solid var(--bs-focus-ring-color);
+      outline-offset: 3px;
+    }
+    /* Con "reducir movimiento", el salto es instantáneo */
+    @media (prefers-reduced-motion: reduce) {
+      .slider-pista { scroll-behavior: auto; }
+    }
+  </style>
+  <style data-efecto="puntos">
+    /* Cada punto es un botón de 24px (zona de toque cómoda)
+       que dibuja un círculo pequeño con ::before */
+    .slider-puntos button {
+      width: 1.5rem; height: 1.5rem;
+      padding: 0; border: 0; background: none; color: inherit;
+      display: grid; place-items: center;
+    }
+    .slider-puntos button::before {
+      content: "";
+      width: .55rem; height: .55rem; border-radius: 50%;
+      background: currentColor;
+      opacity: .35;
+      transition: opacity .2s, scale .2s;
+    }
+    .slider-puntos button[aria-current="true"]::before { opacity: 1; scale: 1.45; }
+  </style>
+  <style data-efecto="arrastre">
+    /* Mano abierta: "esto se puede agarrar" */
+    .arrastrable { cursor: grab; user-select: none; }
+    .arrastrable img { -webkit-user-drag: none; }
+    /* Mientras arrastras: mano cerrada y SIN imán ni suavizado
+       (si no, el imán pelea con tu ratón y va a saltos) */
+    .arrastrable.arrastrando {
+      cursor: grabbing;
+      scroll-snap-type: none;
+      scroll-behavior: auto;
+    }
+  </style>
+  <style data-efecto="comparador">
+    .comparador { --pos: 50%; }               /* lo cambia el JavaScript */
+
+    /* La foto de ANTES va encima y se recorta por la derecha */
+    .comparador-antes {
+      clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+    }
+    /* Línea divisoria con su "tirador" redondo */
+    .comparador-linea {
+      position: absolute; top: 0; bottom: 0;
+      left: var(--pos); width: 3px; translate: -50% 0;
+      background: #fff;
+      box-shadow: 0 0 0 1px rgb(0 0 0 / .25);
+      pointer-events: none;                   /* los clics atraviesan hasta el input */
+    }
+    .comparador-linea::after {
+      content: "⇔";
+      position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+      width: 2.75rem; height: 2.75rem; border-radius: 50%;
+      display: grid; place-items: center;
+      background: #fff; color: #111; font-weight: 700;
+      box-shadow: 0 .25rem 1rem rgb(0 0 0 / .35);
+    }
+    /* El <input type="range"> cubre toda la foto, invisible pero usable */
+    .comparador-input {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%; margin: 0;
+      opacity: 0; cursor: ew-resize;
+    }
+    /* Como el input es invisible, el foco se dibuja en el tirador */
+    .comparador:has(.comparador-input:focus-visible) .comparador-linea::after {
+      outline: 3px solid var(--bs-focus-ring-color);
+      outline-offset: 3px;
+    }
+  </style>
+  <style data-efecto="marquesina">
+    .marquesina {
+      --hueco: 3rem;
+      /* Difumina los bordes: los logos "aparecen" y "desaparecen" */
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    }
+    .marquesina-pista {
+      width: max-content;                     /* tan ancha como sus logos */
+      animation: marquesina 30s linear infinite;
+    }
+    .marquesina-grupo {
+      display: flex;
+      gap: var(--hueco);
+      padding-right: var(--hueco);            /* el mismo hueco al final: así el -50% cuadra */
+    }
+    @keyframes marquesina {
+      to { transform: translateX(-50%); }     /* -50% = un grupo entero */
+    }
+    /* Pausa: ratón encima, foco dentro o botón de pausa */
+    .marquesina:hover .marquesina-pista,
+    .marquesina:focus-within .marquesina-pista,
+    .marquesina.pausada .marquesina-pista { animation-play-state: paused; }
+
+    /* Movimiento reducido: quieta, en varias líneas y sin la copia */
+    @media (prefers-reduced-motion: reduce) {
+      .marquesina { mask-image: none; }
+      .marquesina-pista { animation: none; width: auto; display: block; }
+      .marquesina-grupo { flex-wrap: wrap; justify-content: center; padding-right: 0; }
+      .marquesina-grupo[aria-hidden="true"] { display: none; }
+    }
+  </style>
+  <style data-efecto="marquesina-inversa">
+    /* Segunda fila en sentido contrario y algo más lenta */
+    .marquesina-inversa .marquesina-pista {
+      animation-direction: reverse;
+      animation-duration: 40s;
+    }
+  </style>
+  <style data-efecto="velo">
+    /* Velo oscuro bajo el texto: garantiza que se lea sobre cualquier foto */
+    .velo {
+      background: linear-gradient(to top, oklch(15% 0.02 260 / .88), oklch(15% 0.02 260 / 0));
+    }
+  </style>
+  <style data-efecto="fundido">
+    /* Todas las diapositivas, apiladas una encima de otra */
+    .pc { isolation: isolate; }
+    .pc-slide { position: absolute; inset: 0; opacity: 0; }
+    .pc-slide.sale   { opacity: 1; z-index: 1; }   /* la que se va: debajo, aún visible */
+    .pc-slide.activa { opacity: 1; z-index: 2; }   /* la nueva: encima */
+
+    /* Variante "deslizar": todas visibles, esperando fuera, a un lado.
+       --dir vale 1 (avanzar) o -1 (retroceder); lo pone el JavaScript */
+    .pc[data-modo="deslizar"] .pc-slide        { opacity: 1; transform: translateX(calc(var(--dir, 1) * 100%)); }
+    .pc[data-modo="deslizar"] .pc-slide.activa { transform: none; }
+    .pc[data-modo="deslizar"] .pc-slide.sale   { transform: translateX(calc(var(--dir, 1) * -100%)); }
+
+    /* El movimiento, SOLO si la persona no pidió reducirlo */
+    @media (prefers-reduced-motion: no-preference) {
+      .pc-slide.activa { transition: opacity .9s ease, transform .7s cubic-bezier(.65, 0, .35, 1); }
+      .pc-slide.sale   { transition: transform .7s cubic-bezier(.65, 0, .35, 1); }
+      /* Efecto Ken Burns: la foto se acerca muy despacio */
+      .pc-slide:is(.activa, .sale) img { animation: ken-burns 9s ease-out both; }
+    }
+    @keyframes ken-burns {
+      from { scale: 1; }
+      to   { scale: 1.12; translate: -2% -1%; }
+    }
+  </style>
+  <style data-efecto="tarjetas">
+    /* La caja que mide: las container queries miran SU ancho */
+    .tarjetas-zona { container-type: inline-size; }
+
+    .tarjetas-pista {
+      --visibles: 1.2;   /* móvil: 1 tarjeta y asoma un trocito de la siguiente */
+      --hueco: 1rem;
+      gap: var(--hueco);
+    }
+    /* Ancho de cada tarjeta = (ancho total − huecos) / tarjetas visibles */
+    .tarjetas-pista > * {
+      flex: 0 0 calc((100% - (var(--visibles) - 1) * var(--hueco)) / var(--visibles));
+    }
+    @container (width >= 34rem) { .tarjetas-pista { --visibles: 2; } }
+    @container (width >= 50rem) { .tarjetas-pista { --visibles: 4; } }
+  </style>
+  <style data-efecto="vertical">
+    .vertical-pista {
+      height: 28rem; max-width: 16rem;
+      scroll-snap-type: y mandatory;         /* ¡eje y! */
+      overscroll-behavior-y: contain;        /* al acabar, no hace scroll de la página */
+    }
+    .vertical-pista > * {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;              /* un gesto fuerte no se salta historias */
+    }
+  </style>
+  <style data-efecto="miniaturas">
+    .slider-miniaturas button {
+      flex: 1; padding: 0; border: 0; background: none;
+      border-radius: .5rem; overflow: hidden;
+      opacity: .5; transition: opacity .2s;
+    }
+    .slider-miniaturas button:hover { opacity: .8; }
+    .slider-miniaturas button[aria-current="true"] {
+      opacity: 1;
+      outline: 3px solid currentColor; outline-offset: 2px;
+    }
+    .slider-miniaturas img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  </style>
+  <style data-efecto="pila">
+    .pila { position: relative; height: 22rem; max-width: 18rem; margin: 0 auto 2.5rem; }
+    /* --i = posición en el montón (0 = arriba). Lo pone el JavaScript */
+    .pila-carta {
+      position: absolute; inset: 0;
+      z-index: calc(10 - var(--i));
+      transform:
+        translateY(calc(var(--i) * 1rem))
+        scale(calc(1 - var(--i) * .06))
+        rotate(calc(var(--i) * -2deg));
+      opacity: clamp(0, 3 - var(--i), 1);   /* solo se ven las 3 de arriba */
+    }
+    /* La carta que sale volando hacia la derecha */
+    .pila-carta.fuera { transform: translateX(130%) rotate(15deg); opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .pila-carta { transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .45s; }
+    }
+  </style>
+  <style data-efecto="scroll-driven">
+    /* BASE (alternativa para todos): un slider normal deslizable */
+    .sd-pegajoso { overflow-x: auto; scroll-snap-type: x mandatory; }
+    .sd-pista { width: max-content; }
+    .sd-pista > * { flex: 0 0 15rem; scroll-snap-align: start; }
+
+    /* MEJORA: si el navegador entiende animation-timeline
+       y la persona no pidió reducir el movimiento */
+    @supports (animation-timeline: scroll()) {
+      @media (prefers-reduced-motion: no-preference) {
+        /* La "minipágina" que hace scroll (en tu web: la página entera) */
+        .sd-pagina { height: 22rem; overflow-y: auto; scroll-timeline: --sd-pagina block; }
+        .sd-alto { height: 300%; }             /* 3 alturas de recorrido */
+        .sd-pegajoso {
+          position: sticky; top: 0;
+          height: 22rem;                       /* igual que la minipágina */
+          overflow: clip;                      /* ¡clip, no hidden! (ver nota) */
+          container-type: inline-size;         /* para poder usar 100cqw */
+        }
+        .sd-pista {
+          animation: sd-deslizar linear both;
+          animation-timeline: --sd-pagina;     /* el "reloj" es el scroll, no el tiempo */
+        }
+      }
+    }
+    @keyframes sd-deslizar {
+      to { transform: translateX(calc(-100% + 100cqw)); }  /* hasta que asome la última */
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-danger mb-4">Lección 16 · Avanzado</span>
+      <h1 class="fs-5xl fw-bold lh-1">Sliders de imágenes 🖼️</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Construye tus propios sliders con CSS moderno y un pelín de JavaScript: scroll-snap, flechas, puntos, arrastre, antes/después, marquesinas, fundidos con Ken Burns y hasta sliders movidos por el scroll.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#vs">1. Carrusel o slider propio</a>
+          <a href="#snap">2. Slider solo con CSS</a>
+          <a href="#botones">3. Flechas y puntos</a>
+          <a href="#arrastrar">4. Arrastrar con el ratón</a>
+          <a href="#antes-despues">5. Antes / después</a>
+          <a href="#marquesina">6. Marquesina de logos</a>
+          <a href="#pantalla-completa">7. Pantalla completa</a>
+          <a href="#tarjetas">8. Tarjetas responsive</a>
+          <a href="#testimonios">9. Testimonios con autoplay</a>
+          <a href="#variantes">10. Vertical, miniaturas, pila</a>
+          <a href="#scroll-driven">11. Movido por el scroll</a>
+          <a href="#a11y">12. Accesibilidad y rendimiento</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- ============ INTRO ============ -->
+        <section id="intro">
+          <p class="fs-lg">Piensa en un <strong>slider</strong> como en el <strong>expositor giratorio de postales</strong> de una tienda de recuerdos: no caben todas a la vez en el escaparate, así que las pones en fila y el cliente las va pasando. El arte está en que pasar postales sea <strong>cómodo</strong> (con el dedo, el ratón o el teclado), que siempre quede <strong>una bien colocada</strong> delante (nada de medias postales), y que el expositor <strong>no se ponga a girar solo</strong> como loco mientras intentas leer una.</p>
+          <p>En la lección anterior viste el componente <strong>Carousel</strong> de Bootstrap. Aquí vas a aprender a <strong>construir sliders tú mismo</strong>. ¿Por qué? Porque así entiendes cómo funcionan por dentro (el Carousel de Bootstrap 6 usa exactamente la misma técnica: <code>scroll-snap</code>) y porque hay muchos sliders que el componente no hace: marquesinas infinitas, comparadores antes/después, pilas de cartas, sliders movidos por el scroll…</p>
+          <p>La filosofía de toda la lección: <strong>primero CSS, después un poquito de JavaScript</strong>. El navegador ya sabe hacer scroll (con inercia, con el dedo, con el teclado, con lector de pantalla). Nosotros solo le decimos “imanta aquí” y añadimos botones. Bootstrap pone el layout (<code>d-flex</code>, <code>gap-*</code>, <code>overflow-x-auto</code>), los botones y las utilidades.</p>
+
+          <div class="nota theme-warning mt-5">
+            <p class="fw-bold">🐢 Antes de empezar: movimiento reducido</p>
+            <p>Muchas personas activan en su sistema “<strong>reducir movimiento</strong>” (porque las animaciones les marean o les distraen). Todos los sliders de esta lección lo respetan: se quedan quietos o cambian sin animación. <span id="estadoMovimiento"></span></p>
+            <div class="form-field">
+              <div class="switch"><input type="checkbox" role="switch" switch id="forzarMovimiento"></div>
+              <label for="forzarMovimiento">Ver las animaciones de esta lección aunque mi sistema pida movimiento reducido</label>
+            </div>
+            <p class="fs-sm fg-2">Este interruptor es <strong>solo de la lección</strong> (para que puedas estudiar las animaciones). En tu web no lo pongas: respeta siempre la preferencia.</p>
+          </div>
+        </section>
+
+        <!-- ============ 1 ============ -->
+        <section id="vs">
+          <h2 class="fs-3xl fw-bold">1. Carrusel o slider propio: ¿cuál uso?</h2>
+          <p>En la calle se usan como sinónimos, pero en esta lección los vamos a distinguir así:</p>
+          <ul>
+            <li><strong>Carrusel</strong>: el componente “de catálogo” (<code>.carousel</code> de Bootstrap). Ya viene con flechas, indicadores, autoplay con botón de pausa, opción de dar la vuelta (<code>ends</code>), varias visibles (<code>--bs-carousel-items</code>) y eventos (<code>slide.bs.carousel</code>). Lo configuras con atributos <code>data-bs-*</code>.</li>
+            <li><strong>Slider propio</strong>: lo construyes tú con <code>scroll-snap</code>, transformaciones y un poco de JS. Más trabajo, pero libertad total.</li>
+          </ul>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th></th><th>Carousel de Bootstrap</th><th>Slider propio</th></tr></thead>
+              <tbody>
+                <tr><td>Tiempo para tenerlo</td><td>⚡ Minutos</td><td>🛠️ Un rato (hoy aprendes a hacerlo rápido)</td></tr>
+                <tr><td>Accesibilidad</td><td>✅ Ya resuelta y probada</td><td>⚠️ Te toca a ti (sección 12)</td></tr>
+                <tr><td>Diseño</td><td>El suyo (personalizable con variables)</td><td>El que quieras</td></tr>
+                <tr><td>Tipos raros (antes/después, marquesina, pila, scroll-driven)</td><td>❌ No</td><td>✅ Sí</td></tr>
+                <tr><td>Peso</td><td>Va en el bundle de Bootstrap</td><td>Unas decenas de líneas</td></tr>
+                <tr><td>Mantenimiento</td><td>Lo actualiza Bootstrap</td><td>Lo mantienes tú</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="row g-4 mt-2">
+            <div class="md:col-6"><div class="card h-100 border-success"><div class="card-body">
+              <strong class="fs-lg">✅ Usa el Carousel de Bootstrap si…</strong>
+              <p class="mb-0">…necesitas un pase de fotos “normal” (una o varias visibles, flechas, puntos, autoplay) y quieres que funcione bien <strong>ya</strong>. No reinventes la rueda: está probado con lectores de pantalla y teclado.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100 border-accent"><div class="card-body">
+              <strong class="fs-lg">🛠️ Haz el tuyo si…</strong>
+              <p class="mb-0">…necesitas algo que el componente no hace (marquesina, antes/después, pila de cartas, slider movido por el scroll), un diseño muy concreto, o simplemente una fila de tarjetas deslizable que <strong>no necesita JavaScript</strong> para nada.</p>
+            </div></div></div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 <strong>Una verdad incómoda</strong>: los estudios de usabilidad repiten que en los carruseles automáticos de portada casi nadie pasa de la primera diapositiva. Antes de poner un slider pregúntate: <em>¿esto se entendería mejor como una rejilla o una lista?</em> Los sliders brillan para <strong>contenido del mismo tipo que se explora</strong> (fotos, productos, opiniones), no para esconder mensajes importantes en la diapositiva 4.</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="snap">
+          <h2 class="fs-3xl fw-bold">2. Un slider solo con CSS: <code>scroll-snap</code></h2>
+          <p>El slider más sencillo del mundo es… <strong>una fila que hace scroll horizontal</strong>. Con Bootstrap ya lo tienes: <code>d-flex</code> pone las fotos en fila, <code>gap-5</code> las separa y <code>overflow-x-auto</code> deja deslizar lo que no cabe. Solo le falta una cosa: que al soltar, la foto <strong>quede bien colocada</strong> y no a medias. Eso es <strong>scroll-snap</strong>, un “imán” para el scroll.</p>
+
+          <div class="demo" data-sin-codigo>
+            <svg class="diagrama-svg w-100" viewBox="0 0 660 230" role="img" aria-label="Diagrama: el contenedor con scroll-snap-type, las diapositivas con scroll-snap-align start y el scroll-padding que deja aire al borde">
+              <rect x="120" y="40" width="330" height="130" rx="12" fill="none" stroke="oklch(60% 0.2 260)" stroke-width="3"/>
+              <text x="285" y="28" text-anchor="middle" fill="oklch(60% 0.2 260)">CONTENEDOR (lo que se ve) · scroll-snap-type: x mandatory</text>
+              <rect x="140" y="60" width="180" height="90" rx="8" fill="oklch(64% 0.17 160)"/>
+              <rect x="336" y="60" width="180" height="90" rx="8" fill="oklch(62% 0.2 330)" opacity=".85"/>
+              <rect x="532" y="60" width="120" height="90" rx="8" fill="oklch(70% 0.16 70)" opacity=".45"/>
+              <rect x="10" y="60" width="114" height="90" rx="8" fill="oklch(60% 0.2 25)" opacity=".45"/>
+              <text x="230" y="110" text-anchor="middle" fill="#fff">Diapositiva 2</text>
+              <text x="426" y="110" text-anchor="middle" fill="#fff">3 (asoma)</text>
+              <line x1="140" y1="48" x2="140" y2="190" stroke="oklch(60% 0.2 25)" stroke-width="2" stroke-dasharray="5 4"/>
+              <text x="140" y="208" text-anchor="middle" fill="oklch(60% 0.2 25)">🧲 línea de imán</text>
+              <text x="140" y="223" text-anchor="middle" class="peque" fill="currentColor">scroll-snap-align: start</text>
+              <line x1="122" y1="160" x2="138" y2="160" stroke="currentColor" stroke-width="2"/>
+              <text x="70" y="185" text-anchor="middle" class="peque" fill="currentColor">scroll-padding</text>
+              <text x="70" y="45" text-anchor="middle" class="peque" fill="currentColor">← ya pasadas</text>
+              <text x="590" y="45" text-anchor="middle" class="peque" fill="currentColor">por ver →</text>
+            </svg>
+          </div>
+
+          <p class="mt-5">Son <strong>dos propiedades</strong>, una en el padre y otra en los hijos:</p>
+          <ul>
+            <li><code>scroll-snap-type: x mandatory</code> en el <strong>contenedor</strong>: “en el eje x, imanta siempre”. Con <code>proximity</code> el imán solo actúa si sueltas cerca de un punto.</li>
+            <li><code>scroll-snap-align: start | center | end</code> en cada <strong>diapositiva</strong>: qué borde suyo se pega a la línea de imán.</li>
+            <li><code>scroll-padding-inline</code> en el contenedor: mueve la línea de imán hacia dentro (aire al borde).</li>
+            <li><code>overscroll-behavior-x: contain</code>: al llegar al final, el gesto no “se escapa” a la página (en móvil evita que un swipe fuerte haga “atrás” en el navegador).</li>
+          </ul>
+
+          <div class="demo resultado" data-abierto data-css="snap">
+            <div class="snap-pista d-flex align-items-start gap-5 overflow-x-auto" tabindex="0" role="region" aria-label="Fotos de montaña">
+              <img src="https://picsum.photos/seed/montana/1200/800" alt="Montañas con nieve al amanecer" width="1200" height="800" class="rounded-7">
+              <img src="https://picsum.photos/seed/lago/1200/800" alt="Lago de montaña" width="1200" height="800" class="rounded-7" loading="lazy">
+              <img src="https://picsum.photos/seed/bosque/1200/800" alt="Bosque frondoso" width="1200" height="800" class="rounded-7" loading="lazy">
+              <img src="https://picsum.photos/seed/glaciar/1200/800" alt="Glaciar" width="1200" height="800" class="rounded-7" loading="lazy">
+              <img src="https://picsum.photos/seed/valle/1200/800" alt="Valle verde" width="1200" height="800" class="rounded-7" loading="lazy">
+            </div>
+          </div>
+          <p class="mt-5">Desliza con el dedo, con la rueda del ratón + <kbd>Mayús</kbd>, con el trackpad o haz clic en la fila y usa las flechas del teclado (por eso lleva <code>tabindex="0"</code>). <strong>Cero JavaScript</strong> y ya funciona con todo.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Variante: imantar al centro</h3>
+          <p>Con <code>scroll-snap-align: center</code> la foto elegida queda centrada y asoman las dos vecinas (muy de app móvil). Aquí además usamos <code>proximity</code>: si sueltas lejos de un punto de imán, se queda donde lo dejaste.</p>
+          <div class="demo resultado" data-abierto data-css="snap snap-centro">
+            <div class="snap-pista snap-centro d-flex align-items-start gap-5 overflow-x-auto" tabindex="0" role="region" aria-label="Fotos de playas">
+              <img src="https://picsum.photos/seed/playa/1200/800" alt="Playa de arena blanca" width="1200" height="800" class="rounded-7">
+              <img src="https://picsum.photos/seed/cala/1200/800" alt="Cala de aguas turquesa" width="1200" height="800" class="rounded-7" loading="lazy">
+              <img src="https://picsum.photos/seed/acantilado/1200/800" alt="Acantilado junto al mar" width="1200" height="800" class="rounded-7" loading="lazy">
+              <img src="https://picsum.photos/seed/faro/1200/800" alt="Faro al atardecer" width="1200" height="800" class="rounded-7" loading="lazy">
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">¿Oculto la barra de scroll?</h3>
+          <p>La barra de scroll es <strong>la única pista</strong> de que “ahí hay más” cuando no hay flechas, y en escritorio sin trackpad es la única forma de mover la fila con el ratón. Por eso: <strong>hazla discreta, no la quites</strong>… salvo que tengas flechas o puntos (sección 3).</p>
+          <div class="demo resultado" data-abierto data-css="snap barra">
+            <div class="snap-pista barra-fina d-flex align-items-start gap-5 overflow-x-auto" tabindex="0" role="region" aria-label="Fotos de ciudades">
+              <img src="https://picsum.photos/seed/ciudad/1200/800" alt="Ciudad de noche" width="1200" height="800" class="rounded-7" loading="lazy">
+              <img src="https://picsum.photos/seed/puente/1200/800" alt="Puente sobre un río" width="1200" height="800" class="rounded-7" loading="lazy">
+              <img src="https://picsum.photos/seed/plaza/1200/800" alt="Plaza mayor" width="1200" height="800" class="rounded-7" loading="lazy">
+              <img src="https://picsum.photos/seed/tejados/1200/800" alt="Tejados de una ciudad antigua" width="1200" height="800" class="rounded-7" loading="lazy">
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>⚠️ <strong>Errores típicos con scroll-snap</strong></p>
+            <ul class="mb-0">
+              <li>Poner <code>scroll-snap-type</code> en las diapositivas o <code>scroll-snap-align</code> en el contenedor: van al revés (padre = <em>type</em>, hijos = <em>align</em>).</li>
+              <li>Olvidar que el contenedor <strong>tiene que hacer scroll</strong>: sin <code>overflow-x-auto</code> no hay nada que imantar.</li>
+              <li>Hijos que encogen: en flex los hijos se encogen para caber y entonces no hay scroll. Por eso <code>flex: 0 0 80%</code> (no crecer, no encoger, base 80 %) o <code>flex-shrink-0</code>.</li>
+              <li>Diapositivas más anchas que el contenedor con <code>mandatory</code>: no se puede ver su final. Que cada una quepa entera.</li>
+              <li>Imágenes sin <code>width</code> y <code>height</code>: la fila “salta” al cargar (CLS). Pon siempre las medidas reales.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="botones">
+          <h2 class="fs-3xl fw-bold">3. Flechas y puntos (con muy poco JavaScript)</h2>
+          <p>El slider CSS ya funciona, pero en escritorio mucha gente espera <strong>flechas</strong> y <strong>puntos</strong>. La idea clave: <strong>no movemos nada nosotros</strong>. Los botones solo le dicen al contenedor “haz scroll tanto”, y el imán hace el resto:</p>
+          <ul>
+            <li><strong>Flechas</strong> → <code>pista.scrollBy({ left: ancho })</code>: “desplázate un paso”. Con <code>scroll-behavior: smooth</code> en el CSS, el salto se convierte en un deslizamiento suave.</li>
+            <li><strong>Puntos</strong> → <code>pista.scrollTo({ left: posición })</code>: “ve a la diapositiva 3”.</li>
+            <li><strong>Desactivar las flechas en los extremos</strong> → un <code>IntersectionObserver</code> vigila si la primera y la última diapositiva se ven enteras. Si la primera se ve, “anterior” no tiene sentido (<code>disabled</code>).</li>
+            <li><strong>Punto activo</strong> → al hacer scroll calculamos <code>Math.round(scrollLeft / paso)</code> y marcamos ese punto con <code>aria-current="true"</code> (que además el CSS usa para pintarlo).</li>
+          </ul>
+          <p>Como hay flechas y puntos, ahora sí podemos ocultar la barra (<code>sin-barra</code>).</p>
+
+          <div class="demo resultado" data-abierto data-css="slider puntos barra">
+            <div data-slider role="region" aria-roledescription="carrusel" aria-label="Rutas de senderismo">
+              <div class="slider-pista sin-barra d-flex overflow-x-auto rounded-7" tabindex="0">
+                <figure class="position-relative m-0" role="group" aria-roledescription="diapositiva" aria-label="1 de 5">
+                  <img src="https://picsum.photos/seed/sendero/1200/800" alt="Sendero entre pinos" width="1200" height="800" class="d-block w-100 h-auto">
+                  <figcaption class="velo position-absolute bottom-0 start-0 end-0 p-6 fg-white fw-bold">Ruta del Cares</figcaption>
+                </figure>
+                <figure class="position-relative m-0" role="group" aria-roledescription="diapositiva" aria-label="2 de 5">
+                  <img src="https://picsum.photos/seed/cumbre/1200/800" alt="Cumbre rocosa" width="1200" height="800" class="d-block w-100 h-auto" loading="lazy">
+                  <figcaption class="velo position-absolute bottom-0 start-0 end-0 p-6 fg-white fw-bold">Pico Aneto</figcaption>
+                </figure>
+                <figure class="position-relative m-0" role="group" aria-roledescription="diapositiva" aria-label="3 de 5">
+                  <img src="https://picsum.photos/seed/cascada/1200/800" alt="Cascada en el bosque" width="1200" height="800" class="d-block w-100 h-auto" loading="lazy">
+                  <figcaption class="velo position-absolute bottom-0 start-0 end-0 p-6 fg-white fw-bold">Cascadas del Ordesa</figcaption>
+                </figure>
+                <figure class="position-relative m-0" role="group" aria-roledescription="diapositiva" aria-label="4 de 5">
+                  <img src="https://picsum.photos/seed/pradera/1200/800" alt="Pradera con flores" width="1200" height="800" class="d-block w-100 h-auto" loading="lazy">
+                  <figcaption class="velo position-absolute bottom-0 start-0 end-0 p-6 fg-white fw-bold">Valle de Hecho</figcaption>
+                </figure>
+                <figure class="position-relative m-0" role="group" aria-roledescription="diapositiva" aria-label="5 de 5">
+                  <img src="https://picsum.photos/seed/refugio/1200/800" alt="Refugio de montaña" width="1200" height="800" class="d-block w-100 h-auto" loading="lazy">
+                  <figcaption class="velo position-absolute bottom-0 start-0 end-0 p-6 fg-white fw-bold">Refugio de Góriz</figcaption>
+                </figure>
+              </div>
+              <div class="d-flex align-items-center justify-content-center gap-3 mt-4">
+                <button type="button" class="btn-outline theme-secondary btn-icon rounded-circle" data-slider-anterior aria-label="Anterior">←</button>
+                <div class="slider-puntos d-flex"></div>
+                <button type="button" class="btn-outline theme-secondary btn-icon rounded-circle" data-slider-siguiente aria-label="Siguiente">→</button>
+              </div>
+              <p class="visually-hidden" aria-live="polite" data-slider-estado></p>
+            </div>
+          </div>
+          <p class="mt-5">Los puntos los crea el JavaScript (uno por diapositiva) dentro de <code>.slider-puntos</code>, por eso en el HTML el <code>div</code> está vacío. Este es <strong>todo</strong> el JavaScript (lo usaremos en muchos ejemplos de la lección):</p>
+          <pre class="bloque codigo-js"><code data-fuente="crearSlider" data-inicio="document.querySelectorAll('[data-slider]').forEach(crearSlider)"></code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Errores típicos</strong></p>
+            <ul class="mb-0">
+              <li><strong>Mover con <code>transform</code> en vez de con scroll</strong>: si mueves la fila con <code>translateX</code>, pierdes gratis el dedo, la inercia, el teclado y el imán. Con <code>scrollBy</code> lo conservas todo.</li>
+              <li><strong>Escuchar <code>scroll</code> y hacer mucho trabajo</strong>: el evento salta decenas de veces por segundo. Por eso lo agrupamos con <code>requestAnimationFrame</code> (como mucho una vez por fotograma).</li>
+              <li><strong>Puntos diminutos</strong>: un círculo de 8px es imposible de tocar. El botón mide 24px y el círculo se dibuja dentro con <code>::before</code>.</li>
+              <li><strong>Flechas sin nombre</strong>: “←” no significa nada para un lector de pantalla. Siempre <code>aria-label="Anterior"</code>.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="arrastrar">
+          <h2 class="fs-3xl fw-bold">4. Arrastrar con el ratón (sin romper el táctil)</h2>
+          <p>En el móvil ya puedes deslizar con el dedo. Pero en un ordenador sin trackpad, la gente intenta <strong>agarrar y arrastrar</strong> la fila con el ratón… y no pasa nada (o peor: arrastra la imagen como si fuera a guardarla). Vamos a añadirlo con <strong>Pointer Events</strong>, los eventos que unifican ratón, dedo y lápiz.</p>
+          <p>La receta, paso a paso:</p>
+          <ol>
+            <li><code>pointerdown</code>: si es un <strong>ratón</strong> (<code>e.pointerType === 'mouse'</code>), apuntamos dónde empezó. Si es un dedo, <strong>no hacemos nada</strong>: el navegador ya desliza con su inercia nativa, mucho mejor que cualquier cosa que programemos.</li>
+            <li><code>pointermove</code>: cuando se ha movido más de 5px (para no confundir un clic con un arrastre) quitamos el imán (clase <code>arrastrando</code>) y movemos <code>scrollLeft</code> lo mismo que el ratón.</li>
+            <li><code>pointerup</code>: devolvemos el imán y deslizamos a la diapositiva más cercana.</li>
+            <li>Si has arrastrado, el clic final <strong>no</strong> debe abrir el enlace de la tarjeta.</li>
+          </ol>
+          <div class="demo resultado" data-abierto data-css="snap arrastre">
+            <div class="snap-pista arrastrable d-flex align-items-start gap-5 overflow-x-auto" tabindex="0" role="region" aria-label="Destinos (arrastra con el ratón)">
+              <a href="#arrastrar" class="d-block"><img src="https://picsum.photos/seed/islandia/1200/800" alt="Islandia" width="1200" height="800" class="rounded-7 w-100 h-auto" draggable="false"></a>
+              <a href="#arrastrar" class="d-block"><img src="https://picsum.photos/seed/noruega/1200/800" alt="Noruega" width="1200" height="800" class="rounded-7 w-100 h-auto" draggable="false" loading="lazy"></a>
+              <a href="#arrastrar" class="d-block"><img src="https://picsum.photos/seed/japon/1200/800" alt="Japón" width="1200" height="800" class="rounded-7 w-100 h-auto" draggable="false" loading="lazy"></a>
+              <a href="#arrastrar" class="d-block"><img src="https://picsum.photos/seed/peru/1200/800" alt="Perú" width="1200" height="800" class="rounded-7 w-100 h-auto" draggable="false" loading="lazy"></a>
+              <a href="#arrastrar" class="d-block"><img src="https://picsum.photos/seed/marruecos/1200/800" alt="Marruecos" width="1200" height="800" class="rounded-7 w-100 h-auto" draggable="false" loading="lazy"></a>
+            </div>
+          </div>
+          <pre class="bloque codigo-js mt-5"><code data-fuente="activarArrastre" data-inicio="document.querySelectorAll('.arrastrable').forEach(activarArrastre)"></code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Errores típicos al arrastrar</strong></p>
+            <ul class="mb-0">
+              <li><strong>Interceptar también el dedo</strong> (<code>touchmove</code> + <code>preventDefault</code>): rompes la inercia, el scroll vertical de la página y el rendimiento. Filtra con <code>pointerType</code>.</li>
+              <li><strong>Dejar el imán puesto mientras arrastras</strong>: el navegador intenta imantar en cada movimiento y la fila va a tirones.</li>
+              <li><strong>Olvidar <code>draggable="false"</code></strong> en las imágenes: el navegador empieza a “arrastrar la foto” como archivo.</li>
+              <li><strong>Capturar el puntero en <code>pointerdown</code></strong>: con <code>setPointerCapture</code> demasiado pronto, los clics normales en enlaces dejan de llegar. Lo capturamos solo cuando ya es un arrastre.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="antes-despues">
+          <h2 class="fs-3xl fw-bold">5. Comparador antes / después</h2>
+          <p>Perfecto para reformas, retoque fotográfico, limpiezas, tratamientos estéticos… Dos fotos <strong>exactamente encima</strong> la una de la otra, y la de arriba (“antes”) se <strong>recorta</strong> con <code>clip-path</code> según dónde esté la línea.</p>
+          <p>El truco que lo hace accesible: el control es un <strong><code>&lt;input type="range"&gt;</code> de verdad</strong>, invisible (<code>opacity: 0</code>) y estirado sobre toda la foto. Así, sin programar nada extra, funciona con <strong>ratón, dedo, teclado</strong> (flechas, Inicio, Fin) y <strong>lector de pantalla</strong>. El JavaScript solo copia su valor a la variable CSS <code>--pos</code>:</p>
+          <ul>
+            <li><code>clip-path: inset(0 calc(100% - var(--pos)) 0 0)</code> → recorta por la derecha: con <code>--pos: 30%</code>, se ve el 30 % izquierdo de la foto de antes.</li>
+            <li>La línea se coloca en <code>left: var(--pos)</code>: misma variable, siempre sincronizadas.</li>
+          </ul>
+          <div class="demo resultado" data-abierto data-css="comparador">
+            <figure class="comparador position-relative overflow-hidden rounded-7 m-0">
+              <img src="https://picsum.photos/seed/salon/1200/800" alt="Salón después de la reforma: luminoso y con color" width="1200" height="800" class="d-block w-100 h-auto">
+              <img src="https://picsum.photos/seed/salon/1200/800?grayscale&amp;blur=2" alt="Salón antes de la reforma: apagado y gris" width="1200" height="800" class="comparador-antes position-absolute top-0 start-0 w-100 h-100 object-fit-cover">
+              <span class="badge bg-black fg-white position-absolute top-0 start-0 m-4">ANTES</span>
+              <span class="badge bg-black fg-white position-absolute top-0 end-0 m-4">DESPUÉS</span>
+              <div class="comparador-linea" aria-hidden="true"></div>
+              <input type="range" class="comparador-input" min="0" max="100" value="50" aria-label="Comparar antes y después: cuanto más alto, más se ve la foto de antes">
+            </figure>
+          </div>
+          <p class="mt-5">(Para el ejemplo usamos la misma foto en gris y desenfocada como “antes”: <code>?grayscale&amp;blur=2</code> de picsum.)</p>
+          <pre class="bloque codigo-js"><code data-fuente="crearComparador" data-inicio="document.querySelectorAll('.comparador').forEach(crearComparador)"></code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Errores típicos</strong></p>
+            <ul class="mb-0">
+              <li><strong>Hacerlo con un <code>&lt;div&gt;</code> arrastrable</strong>: tendrás que programar ratón, táctil, teclado y ARIA a mano. El <code>range</code> te lo da todo hecho.</li>
+              <li><strong>Fotos de distinto tamaño o encuadre</strong>: el efecto solo funciona si coinciden píxel a píxel. Haz las dos fotos desde el mismo sitio y recórtalas igual.</li>
+              <li><strong>Cambiar el <code>width</code> de la foto de arriba</strong> en vez de recortarla: la foto se aplasta. <code>clip-path</code> recorta sin deformar (y no recalcula el layout).</li>
+              <li><strong>Esconder el foco</strong>: el input es invisible, así que dibujamos el anillo de foco en el tirador con <code>:has(:focus-visible)</code>.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="marquesina">
+          <h2 class="fs-3xl fw-bold">6. Marquesina infinita de logos</h2>
+          <p>La típica franja de “confían en nosotros” que se desplaza sin fin. ¿Cómo se consigue que sea <strong>infinita sin saltos</strong>? Con un truco de magia muy viejo:</p>
+          <ol>
+            <li>Pones los logos <strong>dos veces seguidas</strong> (grupo original + copia).</li>
+            <li>Animas la pista de <code>0</code> a <code>translateX(-50%)</code>: justo el ancho de un grupo.</li>
+            <li>En ese momento la copia está exactamente donde empezó el original, y la animación vuelve a empezar. El ojo no nota el “salto” porque las dos posiciones son idénticas.</li>
+          </ol>
+          <p>La copia lleva <code>aria-hidden="true"</code>: un lector de pantalla leería todos los logos dos veces. Y el hueco final (<code>padding-right</code> igual al <code>gap</code>) es para que el -50 % cuadre al píxel.</p>
+          <div class="demo resultado" data-abierto data-css="marquesina">
+            <div class="marquesina overflow-hidden py-4" id="marquesina1" role="region" aria-label="Empresas que confían en nosotros">
+              <div class="marquesina-pista d-flex">
+                <ul class="marquesina-grupo list-unstyled m-0">
+                  <li class="fs-xl fw-bold fg-3 text-nowrap">🦊 Zorrito</li>
+                  <li class="fs-xl fw-bold fg-3 text-nowrap">☕ Cafetín</li>
+                  <li class="fs-xl fw-bold fg-3 text-nowrap">🚲 Pedalea</li>
+                  <li class="fs-xl fw-bold fg-3 text-nowrap">🌵 Nopal</li>
+                  <li class="fs-xl fw-bold fg-3 text-nowrap">🐙 Pulpo&amp;Co</li>
+                  <li class="fs-xl fw-bold fg-3 text-nowrap">🍋 Limonia</li>
+                </ul>
+                <ul class="marquesina-grupo list-unstyled m-0" aria-hidden="true">
+                  <li class="fs-xl fw-bold fg-3 text-nowrap">🦊 Zorrito</li>
+                  <li class="fs-xl fw-bold fg-3 text-nowrap">☕ Cafetín</li>
+                  <li class="fs-xl fw-bold fg-3 text-nowrap">🚲 Pedalea</li>
+                  <li class="fs-xl fw-bold fg-3 text-nowrap">🌵 Nopal</li>
+                  <li class="fs-xl fw-bold fg-3 text-nowrap">🐙 Pulpo&amp;Co</li>
+                  <li class="fs-xl fw-bold fg-3 text-nowrap">🍋 Limonia</li>
+                </ul>
+              </div>
+            </div>
+            <button type="button" class="btn-subtle theme-secondary btn-sm mt-3" data-marquesina-pausa aria-controls="marquesina1" aria-pressed="false">⏸ Pausar animación</button>
+          </div>
+          <p class="mt-5">El botón de pausa usa <code>aria-pressed</code> (botón “interruptor”: pulsado = pausada):</p>
+          <pre class="bloque codigo-js"><code data-fuente="activarPausaMarquesina" data-inicio="document.querySelectorAll('[data-marquesina-pausa]').forEach(activarPausaMarquesina)"></code></pre>
+          <div class="nota theme-info mt-5">
+            <p>♿ <strong>¿Por qué un botón de pausa si ya se para con el ratón encima?</strong> Porque en un móvil no hay “ratón encima”, y con teclado tampoco. Las pautas de accesibilidad (WCAG 2.2.2) piden que <strong>todo lo que se mueva solo más de 5 segundos</strong> se pueda pausar. Y con “reducir movimiento” la marquesina ni se mueve: se convierte en una lista normal de logos en varias líneas (y la copia desaparece).</p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Errores típicos</strong>: animar <code>left</code> o <code>margin-left</code> (provoca recálculos de layout en cada fotograma: usa <code>transform</code>); olvidar el <code>padding-right</code> del grupo (se ve un “saltito” en cada vuelta); poner pocos logos (si un grupo es más estrecho que la pantalla, se ve un hueco vacío: repite los logos dentro del grupo hasta que sobren).</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="pantalla-completa">
+          <h2 class="fs-3xl fw-bold">7. Slider a pantalla completa: fundido, deslizamiento y Ken Burns</h2>
+          <p>Para una portada de viajes o una galería de fotógrafo queremos otra cosa: <strong>una foto a pantalla completa</strong> que cambia con un fundido elegante. Aquí ya no usamos scroll: <strong>apilamos</strong> todas las diapositivas una encima de otra (<code>position: absolute; inset: 0</code>) y el JavaScript solo cambia <strong>clases</strong>:</p>
+          <ul>
+            <li><code>.activa</code>: la que se ve (encima, <code>opacity: 1</code>).</li>
+            <li><code>.sale</code>: la que se va. Se queda <strong>debajo y visible</strong> mientras la nueva aparece encima. Si la hiciéramos desaparecer a la vez, en mitad del fundido las dos estarían medio transparentes y se vería el fondo (un “parpadeo” gris).</li>
+            <li>En modo <strong>deslizar</strong> (<code>data-modo="deslizar"</code>), las que esperan están fuera a un lado (<code>translateX(100%)</code>) y la variable <code>--dir</code> (1 o -1) decide por qué lado entran según avances o retrocedas.</li>
+            <li><strong>Ken Burns</strong> (por el documentalista que lo popularizó): la foto activa hace un zoom lentísimo. Da vida a fotos estáticas. Solo <code>scale</code> y <code>translate</code>: baratísimo para el navegador.</li>
+          </ul>
+          <div class="demo resultado" data-abierto data-css="fundido velo">
+            <div class="pc position-relative overflow-hidden rounded-7 min-dvh-100 bg-black" id="pcDemo" data-modo="fundido" role="region" aria-roledescription="carrusel" aria-label="Viaje por Escocia">
+              <figure class="pc-slide activa m-0" role="group" aria-roledescription="diapositiva" aria-label="1 de 4">
+                <img src="https://picsum.photos/seed/escocia/1200/800" alt="Colinas verdes de las Highlands" class="w-100 h-100 object-fit-cover">
+                <figcaption class="velo position-absolute bottom-0 start-0 end-0 p-8 fg-white"><span class="fs-2xl fw-bold">Highlands</span></figcaption>
+              </figure>
+              <figure class="pc-slide m-0" role="group" aria-roledescription="diapositiva" aria-label="2 de 4">
+                <img src="https://picsum.photos/seed/castillo/1200/800" alt="Castillo junto a un lago" class="w-100 h-100 object-fit-cover" loading="lazy">
+                <figcaption class="velo position-absolute bottom-0 start-0 end-0 p-8 fg-white"><span class="fs-2xl fw-bold">Eilean Donan</span></figcaption>
+              </figure>
+              <figure class="pc-slide m-0" role="group" aria-roledescription="diapositiva" aria-label="3 de 4">
+                <img src="https://picsum.photos/seed/isla/1200/800" alt="Costa de una isla" class="w-100 h-100 object-fit-cover" loading="lazy">
+                <figcaption class="velo position-absolute bottom-0 start-0 end-0 p-8 fg-white"><span class="fs-2xl fw-bold">Isla de Skye</span></figcaption>
+              </figure>
+              <figure class="pc-slide m-0" role="group" aria-roledescription="diapositiva" aria-label="4 de 4">
+                <img src="https://picsum.photos/seed/edimburgo/1200/800" alt="Calles antiguas de Edimburgo" class="w-100 h-100 object-fit-cover" loading="lazy">
+                <figcaption class="velo position-absolute bottom-0 start-0 end-0 p-8 fg-white"><span class="fs-2xl fw-bold">Edimburgo</span></figcaption>
+              </figure>
+              <div class="position-absolute top-0 end-0 z-3 d-flex align-items-center gap-2 p-4">
+                <span class="badge bg-black fg-white" data-pc-contador aria-live="polite"></span>
+                <button type="button" class="btn-solid theme-inverse btn-icon rounded-circle" data-pc-anterior aria-label="Anterior">←</button>
+                <button type="button" class="btn-solid theme-inverse btn-icon rounded-circle" data-pc-siguiente aria-label="Siguiente">→</button>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+            <span class="fw-semibold">Transición:</span>
+            <button type="button" class="btn-solid theme-secondary btn-sm" data-modo-boton="fundido" aria-pressed="true">Fundido</button>
+            <button type="button" class="btn-outline theme-secondary btn-sm" data-modo-boton="deslizar" aria-pressed="false">Deslizar</button>
+            <span class="fs-sm fg-3">(cambia el atributo <code>data-modo</code> del slider)</span>
+          </div>
+          <pre class="bloque codigo-js mt-5"><code data-fuente="crearFundido" data-inicio="document.querySelectorAll('.pc').forEach(crearFundido)"></code></pre>
+          <p class="mt-5">Fíjate en dos detalles del JavaScript:</p>
+          <ul>
+            <li><code>void nueva.offsetWidth</code>: obliga al navegador a “colocar” la nueva diapositiva en su lado de salida <strong>antes</strong> de añadirle <code>.activa</code>. Sin esta línea, si cambias de dirección, entraría por el lado equivocado.</li>
+            <li><code>inert</code> en las diapositivas ocultas: no se pueden enfocar con el tabulador y el lector de pantalla no las lee. Solo existe la que se ve.</li>
+          </ul>
+          <h3 class="fs-xl fw-bold mt-8">¿Y sin JavaScript, con <code>:target</code>?</h3>
+          <p>Se puede: cada diapositiva tiene un <code>id</code> y los botones son enlaces <code>&lt;a href="#foto2"&gt;</code>. El CSS muestra la que coincide con la URL:</p>
+<pre class="bloque"><code>.pc-slide:target { opacity: 1; z-index: 2; }
+
+&lt;a href="#foto2"&gt;Ver foto 2&lt;/a&gt;</code></pre>
+          <p>Pero tiene peajes: cada clic <strong>cambia la URL</strong> (y llena el historial: el botón “atrás” va foto a foto), el navegador <strong>salta</strong> para poner la diapositiva en pantalla, al cargar la página no hay ninguna <code>:target</code> (hay que inventar un truco para la primera) y no hay autoplay. Es un buen ejercicio para entender selectores; en producción, las clases + JS mínimo ganan.</p>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Errores típicos</strong>: animar <code>width</code>/<code>left</code> para deslizar (usa <code>transform</code>); olvidar <code>overflow-hidden</code> en el contenedor (la foto con zoom Ken Burns se sale); poner <code>loading="lazy"</code> en la <strong>primera</strong> foto (es la más importante: que cargue ya); y un velo demasiado claro, con texto blanco ilegible sobre un cielo blanco.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="tarjetas">
+          <h2 class="fs-3xl fw-bold">8. Slider de tarjetas responsive (1 · 2 · 4)</h2>
+          <p>El caso más común en tiendas y blogs: una fila de tarjetas donde se ven <strong>1 en móvil, 2 en tablet y 4 en escritorio</strong>. La fórmula para que quepan exactas, contando los huecos:</p>
+<pre class="bloque"><code>ancho de cada tarjeta = (100% − (visibles − 1) × hueco) / visibles
+
+Ejemplo con 4 visibles y 1rem de hueco:
+(100% − 3rem) / 4   →  4 tarjetas + 3 huecos = 100% justo</code></pre>
+          <p>Guardamos <code>--visibles</code> y <code>--hueco</code> en variables y solo cambiamos <code>--visibles</code>. ¿Por qué <strong>container queries</strong> (<code>@container</code>) y no media queries? Porque el slider debe adaptarse al <strong>sitio que ocupa</strong>, no a la pantalla: el mismo slider puesto en una columna estrecha de un escritorio enorme mostrará 1 o 2 tarjetas, no 4 apretujadas. (Si prefieres pantalla, usa <code>@media (width &gt;= 768px)</code> con los breakpoints de Bootstrap: md = 768px, lg = 1024px.)</p>
+          <p>Y en móvil, <code>--visibles: 1.2</code>: se ve una tarjeta y <strong>asoma un trocito de la siguiente</strong>. Es la mejor pista visual de que “esto se desliza”.</p>
+          <div class="demo resultado" data-abierto data-css="slider tarjetas barra">
+            <div class="tarjetas-zona" data-slider role="region" aria-roledescription="carrusel" aria-label="Recetas destacadas">
+              <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
+                <h3 class="fs-xl fw-bold m-0">🍲 Recetas de la semana</h3>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn-outline theme-secondary btn-icon btn-sm rounded-circle" data-slider-anterior aria-label="Anterior">←</button>
+                  <button type="button" class="btn-outline theme-secondary btn-icon btn-sm rounded-circle" data-slider-siguiente aria-label="Siguiente">→</button>
+                </div>
+              </div>
+              <div class="slider-pista tarjetas-pista sin-barra d-flex overflow-x-auto" tabindex="0">
+                <article class="card"><img src="https://picsum.photos/seed/paella/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto"><div class="card-body"><strong>Paella valenciana</strong><p class="fs-sm fg-3 mb-0">45 min · Media</p></div></article>
+                <article class="card"><img src="https://picsum.photos/seed/gazpacho/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" loading="lazy"><div class="card-body"><strong>Gazpacho</strong><p class="fs-sm fg-3 mb-0">15 min · Fácil</p></div></article>
+                <article class="card"><img src="https://picsum.photos/seed/tortilla/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" loading="lazy"><div class="card-body"><strong>Tortilla de patatas</strong><p class="fs-sm fg-3 mb-0">30 min · Fácil</p></div></article>
+                <article class="card"><img src="https://picsum.photos/seed/croquetas/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" loading="lazy"><div class="card-body"><strong>Croquetas</strong><p class="fs-sm fg-3 mb-0">60 min · Media</p></div></article>
+                <article class="card"><img src="https://picsum.photos/seed/fabada/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" loading="lazy"><div class="card-body"><strong>Fabada</strong><p class="fs-sm fg-3 mb-0">3 h · Media</p></div></article>
+                <article class="card"><img src="https://picsum.photos/seed/churros/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" loading="lazy"><div class="card-body"><strong>Churros</strong><p class="fs-sm fg-3 mb-0">40 min · Media</p></div></article>
+                <article class="card"><img src="https://picsum.photos/seed/pulpo/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" loading="lazy"><div class="card-body"><strong>Pulpo a feira</strong><p class="fs-sm fg-3 mb-0">50 min · Fácil</p></div></article>
+              </div>
+              <p class="visually-hidden" aria-live="polite" data-slider-estado></p>
+            </div>
+          </div>
+          <p class="mt-5">Es <strong>el mismo JavaScript</strong> de la sección 3 (<code>crearSlider</code>): las flechas avanzan “una tarjeta” (su ancho + el hueco) y se desactivan solas al llegar a los extremos. Estrecha la ventana para ver cómo pasa de 4 a 2 y a 1,2.</p>
+          <div class="nota theme-info mt-5">
+            <p>💡 <strong>¿Y por qué no <code>gap-5</code> de Bootstrap?</strong> Porque la fórmula necesita <strong>saber</strong> cuánto mide el hueco. Si el hueco lo pone una utilidad y la fórmula usa otra cifra, las tarjetas no cuadran y la última queda cortada. Una sola variable (<code>--hueco</code>) para las dos cosas = imposible que se desincronicen.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="testimonios">
+          <h2 class="fs-3xl fw-bold">9. Testimonios con autoplay accesible</h2>
+          <p>El autoplay es el gran enemigo de la accesibilidad: el texto cambia <strong>mientras lo estás leyendo</strong>. Si de verdad lo necesitas, estas son las reglas (las del patrón “carousel” de las WAI-ARIA APG):</p>
+          <ol>
+            <li><strong>Botón de pausa visible</strong> (⏸ / ▶), y que sea de los primeros elementos del slider.</li>
+            <li><strong>Se para solo</strong> cuando el ratón está encima o el foco del teclado está dentro.</li>
+            <li><strong>No arranca</strong> si la persona pidió “reducir movimiento” (empieza en pausa; puede darle a ▶ si quiere).</li>
+            <li>Un texto oculto con <code>aria-live="polite"</code> anuncia “Diapositiva 2 de 4” cuando <strong>tú</strong> cambias de diapositiva… y se calla mientras el autoplay está en marcha (si no, el lector de pantalla no pararía de hablar).</li>
+            <li>Tiempo suficiente para leer: 5–7 segundos como mínimo.</li>
+          </ol>
+          <div class="demo resultado" data-abierto data-css="slider puntos barra">
+            <div class="bg-1 border rounded-7 p-6" data-slider data-autoplay="6000" role="region" aria-roledescription="carrusel" aria-label="Opiniones de clientes">
+              <div class="d-flex justify-content-end">
+                <button type="button" class="btn-subtle theme-secondary btn-icon btn-sm rounded-circle" data-play aria-label="Pausar">⏸</button>
+              </div>
+              <div class="slider-pista sin-barra d-flex overflow-x-auto" tabindex="0">
+                <figure class="m-0 px-4 text-center" role="group" aria-roledescription="diapositiva" aria-label="1 de 4">
+                  <blockquote class="fs-xl fw-medium text-balance">“Reservamos la casa rural en dos minutos y todo fue tal cual se veía en las fotos. Repetiremos seguro.”</blockquote>
+                  <figcaption class="d-flex align-items-center justify-content-center gap-3"><img src="https://picsum.photos/seed/lucia/96/96" alt="" width="48" height="48" class="rounded-circle"><span><strong>Lucía Martín</strong> · Valencia</span></figcaption>
+                </figure>
+                <figure class="m-0 px-4 text-center" role="group" aria-roledescription="diapositiva" aria-label="2 de 4">
+                  <blockquote class="fs-xl fw-medium text-balance">“La atención fue de diez: nos cambiaron la fecha sin coste cuando mi hijo se puso malo.”</blockquote>
+                  <figcaption class="d-flex align-items-center justify-content-center gap-3"><img src="https://picsum.photos/seed/javier/96/96" alt="" width="48" height="48" class="rounded-circle" loading="lazy"><span><strong>Javier Ortega</strong> · Bilbao</span></figcaption>
+                </figure>
+                <figure class="m-0 px-4 text-center" role="group" aria-roledescription="diapositiva" aria-label="3 de 4">
+                  <blockquote class="fs-xl fw-medium text-balance">“Por fin una web de viajes que se usa bien desde el móvil. Y los precios, sin sorpresas.”</blockquote>
+                  <figcaption class="d-flex align-items-center justify-content-center gap-3"><img src="https://picsum.photos/seed/amina/96/96" alt="" width="48" height="48" class="rounded-circle" loading="lazy"><span><strong>Amina El Idrissi</strong> · Granada</span></figcaption>
+                </figure>
+                <figure class="m-0 px-4 text-center" role="group" aria-roledescription="diapositiva" aria-label="4 de 4">
+                  <blockquote class="fs-xl fw-medium text-balance">“Llevamos tres veranos repitiendo. La guía de rutas que te mandan vale oro.”</blockquote>
+                  <figcaption class="d-flex align-items-center justify-content-center gap-3"><img src="https://picsum.photos/seed/pere/96/96" alt="" width="48" height="48" class="rounded-circle" loading="lazy"><span><strong>Pere Soler</strong> · Girona</span></figcaption>
+                </figure>
+              </div>
+              <div class="d-flex align-items-center justify-content-center gap-3 mt-4">
+                <button type="button" class="btn-text theme-secondary btn-icon btn-sm rounded-circle" data-slider-anterior aria-label="Opinión anterior">←</button>
+                <div class="slider-puntos d-flex"></div>
+                <button type="button" class="btn-text theme-secondary btn-icon btn-sm rounded-circle" data-slider-siguiente aria-label="Opinión siguiente">→</button>
+              </div>
+              <p class="visually-hidden" aria-live="polite" data-slider-estado></p>
+            </div>
+          </div>
+          <p class="mt-5">El autoplay es una pieza aparte que reutilizamos (también la usa el slider a pantalla completa de las recetas). <code>crearSlider</code> la llama si el slider tiene <code>data-autoplay="6000"</code> (milisegundos):</p>
+          <pre class="bloque codigo-js"><code data-fuente="movimientoReducido crearAutoplay"></code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Errores típicos</strong>: autoplay sin botón de pausa; autoplay que <strong>vuelve a arrancar</strong> nada más quitar el ratón aunque la persona hubiera pulsado pausa (por eso “pausado por el usuario” es una variable aparte); <code>aria-live="assertive"</code> (interrumpe lo que esté leyendo el lector: usa <code>polite</code>); y diapositivas que cambian cada 2 segundos (nadie lee tan rápido).</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="variantes">
+          <h2 class="fs-3xl fw-bold">10. Más formas: vertical, con miniaturas y pila de cartas</h2>
+
+          <h3 class="fs-xl fw-bold">10.1 Slider vertical (estilo “historias”)</h3>
+          <p>Lo mismo que el horizontal, pero en el eje <strong>y</strong>: <code>flex-column</code> + <code>overflow-y-auto</code> + <code>scroll-snap-type: y mandatory</code>. Añadimos <code>scroll-snap-stop: always</code> para que un gesto fuerte no se salte historias (obliga a parar en cada una), y <code>overscroll-behavior-y: contain</code> para que, al terminar, la página no empiece a hacer scroll.</p>
+          <div class="demo resultado" data-abierto data-css="vertical velo barra">
+            <div class="vertical-pista sin-barra d-flex flex-column overflow-y-auto rounded-7 mx-auto" tabindex="0" role="region" aria-label="Historias de viaje (desliza hacia arriba)">
+              <article class="position-relative"><img src="https://picsum.photos/seed/historia1/600/1000" alt="Atardecer en el desierto" class="w-100 h-100 object-fit-cover"><p class="velo position-absolute bottom-0 start-0 end-0 m-0 p-5 fg-white fw-bold">🏜️ Merzouga · día 1</p></article>
+              <article class="position-relative"><img src="https://picsum.photos/seed/historia2/600/1000" alt="Mercado con especias" class="w-100 h-100 object-fit-cover" loading="lazy"><p class="velo position-absolute bottom-0 start-0 end-0 m-0 p-5 fg-white fw-bold">🧆 Zoco de Fez · día 2</p></article>
+              <article class="position-relative"><img src="https://picsum.photos/seed/historia3/600/1000" alt="Calle azul de Chefchaouen" class="w-100 h-100 object-fit-cover" loading="lazy"><p class="velo position-absolute bottom-0 start-0 end-0 m-0 p-5 fg-white fw-bold">💙 Chefchaouen · día 3</p></article>
+              <article class="position-relative"><img src="https://picsum.photos/seed/historia4/600/1000" alt="Costa atlántica" class="w-100 h-100 object-fit-cover" loading="lazy"><p class="velo position-absolute bottom-0 start-0 end-0 m-0 p-5 fg-white fw-bold">🌊 Essaouira · día 4</p></article>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Un slider vertical dentro de una página que también hace scroll vertical puede <strong>atrapar</strong> a la persona (quiere bajar la página y solo pasa historias). Úsalo con altura menor que la pantalla, deja márgenes a los lados para poder hacer scroll de la página, y no lo pongas nunca a pantalla completa en medio de un artículo.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">10.2 Slider con miniaturas</h3>
+          <p>Típico de fichas de producto. Las miniaturas son <strong>botones</strong> (con <code>aria-label</code>) que hacen lo mismo que los puntos: <code>crearSlider</code> acepta un contenedor <code>.slider-miniaturas</code> con tus propios botones en vez de generar puntos. La miniatura activa se marca con <code>aria-current="true"</code> y el CSS la resalta.</p>
+          <div class="demo resultado" data-abierto data-css="slider miniaturas barra">
+            <div data-slider role="region" aria-roledescription="carrusel" aria-label="Fotos de la mochila" style="max-width: 36rem">
+              <div class="slider-pista sin-barra d-flex overflow-x-auto rounded-7" tabindex="0">
+                <img src="https://picsum.photos/seed/mochila1/1200/800" alt="Mochila, vista frontal" width="1200" height="800" class="h-auto">
+                <img src="https://picsum.photos/seed/mochila2/1200/800" alt="Mochila, vista lateral" width="1200" height="800" class="h-auto" loading="lazy">
+                <img src="https://picsum.photos/seed/mochila3/1200/800" alt="Mochila, interior" width="1200" height="800" class="h-auto" loading="lazy">
+                <img src="https://picsum.photos/seed/mochila4/1200/800" alt="Mochila en uso en la montaña" width="1200" height="800" class="h-auto" loading="lazy">
+              </div>
+              <div class="slider-miniaturas d-flex gap-3 mt-4">
+                <button type="button" aria-label="Ver foto 1: vista frontal"><img src="https://picsum.photos/seed/mochila1/300/200" alt=""></button>
+                <button type="button" aria-label="Ver foto 2: vista lateral"><img src="https://picsum.photos/seed/mochila2/300/200" alt=""></button>
+                <button type="button" aria-label="Ver foto 3: interior"><img src="https://picsum.photos/seed/mochila3/300/200" alt=""></button>
+                <button type="button" aria-label="Ver foto 4: en uso"><img src="https://picsum.photos/seed/mochila4/300/200" alt=""></button>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">10.3 Pila de cartas (“stack”)</h3>
+          <p>Las diapositivas se apilan como una baraja: la de arriba al frente, las de debajo un poco más abajo, más pequeñas y giradas. Todo con <strong>transformaciones 2D</strong> (<code>translateY</code>, <code>scale</code>, <code>rotate</code>) calculadas a partir de una única variable <code>--i</code> (posición en el montón) que pone el JavaScript. Al pulsar “Siguiente”, la carta de arriba sale volando y se va al fondo. (Las versiones 3D, con perspectiva y giros en profundidad, las verás en la lección 15.)</p>
+          <div class="demo resultado" data-abierto data-css="pila">
+            <div class="pila" id="pilaDemo" role="region" aria-roledescription="carrusel" aria-label="Planes para el fin de semana">
+              <article class="pila-carta card shadow-lg overflow-hidden"><img src="https://picsum.photos/seed/kayak/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto"><div class="card-body"><strong class="fs-lg">🛶 Kayak al amanecer</strong><p class="fg-2 mb-0">2 h · desde 25 €</p></div></article>
+              <article class="pila-carta card shadow-lg overflow-hidden"><img src="https://picsum.photos/seed/vino/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" loading="lazy"><div class="card-body"><strong class="fs-lg">🍷 Cata en bodega</strong><p class="fg-2 mb-0">3 h · desde 35 €</p></div></article>
+              <article class="pila-carta card shadow-lg overflow-hidden"><img src="https://picsum.photos/seed/globo/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" loading="lazy"><div class="card-body"><strong class="fs-lg">🎈 Viaje en globo</strong><p class="fg-2 mb-0">4 h · desde 150 €</p></div></article>
+              <article class="pila-carta card shadow-lg overflow-hidden"><img src="https://picsum.photos/seed/estrellas/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" loading="lazy"><div class="card-body"><strong class="fs-lg">🔭 Ruta de estrellas</strong><p class="fg-2 mb-0">3 h · desde 20 €</p></div></article>
+              <article class="pila-carta card shadow-lg overflow-hidden"><img src="https://picsum.photos/seed/caballo/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" loading="lazy"><div class="card-body"><strong class="fs-lg">🐴 Paseo a caballo</strong><p class="fg-2 mb-0">2 h · desde 40 €</p></div></article>
+            </div>
+            <div class="text-center">
+              <button type="button" class="btn-solid theme-inverse" data-pila-siguiente aria-controls="pilaDemo">Siguiente plan →</button>
+            </div>
+          </div>
+          <pre class="bloque codigo-js mt-5"><code data-fuente="crearPila" data-inicio="document.querySelectorAll('.pila').forEach(crearPila)"></code></pre>
+          <div class="nota theme-info mt-5">
+            <p>💡 <code>opacity: clamp(0, 3 - var(--i), 1)</code> es un truco matemático: para <code>--i</code> = 0, 1 o 2 da 1 (visible) y para 3 o más da 0 (oculta). Así solo se ven las tres cartas de arriba sin escribir una regla para cada una. Las cartas de debajo llevan <code>inert</code>: para el teclado y el lector de pantalla solo existe la de arriba.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="scroll-driven">
+          <h2 class="fs-3xl fw-bold">11. Slider controlado por el scroll (scroll-driven animations)</h2>
+          <p>Lo habrás visto en webs de producto: bajas la página… y una fila de tarjetas se desplaza <strong>de lado</strong> mientras la sección se queda quieta. Antes hacía falta una librería; hoy son unas líneas de CSS gracias a las <strong>scroll-driven animations</strong>: una animación normal (<code>@keyframes</code>) cuyo “reloj” no es el tiempo, sino <strong>cuánto has hecho scroll</strong>.</p>
+          <ol>
+            <li>Una caja <strong>muy alta</strong> (<code>.sd-alto</code>, 3 veces la pantalla) da “recorrido” de scroll.</li>
+            <li>Dentro, un contenedor <code>position: sticky; top: 0</code> se queda pegado mientras recorres esa altura.</li>
+            <li>La fila de tarjetas tiene una animación de <code>translateX(0)</code> a <code>translateX(calc(-100% + 100cqw))</code> (moverse su ancho menos el ancho visible: justo hasta que asoma la última).</li>
+            <li><code>animation-timeline: --sd-pagina</code>: la animación avanza con el scroll del contenedor que declaró <code>scroll-timeline: --sd-pagina block</code>. En tu web, sin minipágina, usarías <code>animation-timeline: view()</code> sobre la sección alta, o <code>scroll(root)</code>.</li>
+          </ol>
+          <p>Aquí la “página” es una caja con scroll propio para que quepa en el ejemplo. <strong>Haz scroll dentro de ella</strong> ⬇️ <span id="sdSoporte" class="fw-semibold"></span></p>
+          <div class="demo resultado" data-abierto data-css="scroll-driven">
+            <div class="sd-pagina border rounded-7" tabindex="0" role="region" aria-label="Galería de proyectos (haz scroll)">
+              <div class="sd-alto">
+                <div class="sd-pegajoso d-flex align-items-center p-5">
+                  <div class="sd-pista d-flex gap-5">
+                    <article class="card"><img src="https://picsum.photos/seed/proyecto1/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto"><div class="card-body"><strong>01 · Casa en la playa</strong></div></article>
+                    <article class="card"><img src="https://picsum.photos/seed/proyecto2/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" loading="lazy"><div class="card-body"><strong>02 · Ático luminoso</strong></div></article>
+                    <article class="card"><img src="https://picsum.photos/seed/proyecto3/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" loading="lazy"><div class="card-body"><strong>03 · Cabaña de madera</strong></div></article>
+                    <article class="card"><img src="https://picsum.photos/seed/proyecto4/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" loading="lazy"><div class="card-body"><strong>04 · Loft industrial</strong></div></article>
+                    <article class="card"><img src="https://picsum.photos/seed/proyecto5/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" loading="lazy"><div class="card-body"><strong>05 · Masía restaurada</strong></div></article>
+                    <article class="card"><img src="https://picsum.photos/seed/proyecto6/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" loading="lazy"><div class="card-body"><strong>06 · Estudio urbano</strong></div></article>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>✅ <strong>Mejora progresiva</strong>: el CSS base es un slider normal con <code>scroll-snap</code>. Solo si el navegador entiende <code>animation-timeline</code> (<code>@supports</code>) <strong>y</strong> la persona no pidió reducir el movimiento, se convierte en la versión “mágica”. Nadie se queda sin ver las tarjetas.</p>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>⚠️ <strong>El error que te hará perder una tarde</strong>: <code>overflow: hidden</code> en un antepasado del contenedor <code>sticky</code>. <code>hidden</code> convierte esa caja en un contenedor de scroll (aunque no se vea la barra) y <code>sticky</code> se pega <strong>a ella</strong>, que no se mueve: resultado, no se pega a nada. Lo mismo pasa con <code>scroll()</code> sin nombre, que busca el contenedor de scroll “más cercano”. Solución: <code>overflow: clip</code> (recorta igual, pero no crea contenedor de scroll) y timelines con nombre (<code>--sd-pagina</code>).</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="a11y">
+          <h2 class="fs-3xl fw-bold">12. Accesibilidad y rendimiento</h2>
+          <p>Un slider puede ser lo más bonito de la página… y lo más inaccesible. Esta es la lista de comprobación que hemos ido aplicando en todos los ejemplos:</p>
+          <div class="row row-cols-1 md:row-cols-2 g-4">
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>1️⃣ Una región con nombre</strong><p class="fg-2 mb-0">El contenedor lleva <code>role="region"</code>, <code>aria-roledescription="carrusel"</code> (se lee en voz alta, así que <strong>en español</strong>) y <code>aria-label</code> con qué contiene (“Opiniones de clientes”).</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>2️⃣ Diapositivas identificadas</strong><p class="fg-2 mb-0">Cada una con <code>role="group"</code>, <code>aria-roledescription="diapositiva"</code> y <code>aria-label="2 de 5"</code>. (Si la diapositiva es un <code>&lt;img&gt;</code> suelto, no le pongas <code>role</code>: perdería su <code>alt</code>.)</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>3️⃣ Botones de verdad, con nombre</strong><p class="fg-2 mb-0"><code>&lt;button type="button" aria-label="Siguiente"&gt;</code>, nunca un <code>&lt;div&gt;</code> con <code>onclick</code>. Puntos con <code>aria-current</code> y de 24px como mínimo.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>4️⃣ Teclado</strong><p class="fg-2 mb-0">La pista con <code>tabindex="0"</code> se puede enfocar y mover con las flechas del teclado (scroll nativo). Foco siempre visible (<code>:focus-visible</code>). Las diapositivas ocultas de un fundido, con <code>inert</code>.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>5️⃣ Movimiento con freno</strong><p class="fg-2 mb-0">Autoplay y marquesinas con botón de pausa, pausa al pasar el ratón o al enfocar, y nada se mueve solo con <code>prefers-reduced-motion: reduce</code>.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>6️⃣ Textos alternativos</strong><p class="fg-2 mb-0"><code>alt</code> que describe cada foto. Si la imagen es decorativa (la tarjeta ya tiene título), <code>alt=""</code>. Las copias de la marquesina, <code>aria-hidden="true"</code>.</p></div></div></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">El esqueleto accesible completo</h3>
+<pre class="bloque"><code>&lt;div data-slider role="region" aria-roledescription="carrusel" aria-label="Opiniones de clientes"&gt;
+  &lt;button type="button" data-play aria-label="Pausar"&gt;⏸&lt;/button&gt;   &lt;!-- solo si hay autoplay --&gt;
+
+  &lt;div class="slider-pista d-flex overflow-x-auto" tabindex="0"&gt;
+    &lt;figure role="group" aria-roledescription="diapositiva" aria-label="1 de 4"&gt;…&lt;/figure&gt;
+    &lt;figure role="group" aria-roledescription="diapositiva" aria-label="2 de 4"&gt;…&lt;/figure&gt;
+  &lt;/div&gt;
+
+  &lt;button type="button" data-slider-anterior aria-label="Anterior"&gt;←&lt;/button&gt;
+  &lt;div class="slider-puntos d-flex"&gt;&lt;/div&gt;
+  &lt;button type="button" data-slider-siguiente aria-label="Siguiente"&gt;→&lt;/button&gt;
+
+  &lt;p class="visually-hidden" aria-live="polite" data-slider-estado&gt;&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">Rendimiento: que no pese ni vaya a tirones</h3>
+          <ul>
+            <li><strong><code>loading="lazy"</code> en todas las fotos menos la primera.</strong> Las que no se ven no se descargan hasta que se acercan. La primera, sin lazy (y si es la imagen principal de la página, con <code>fetchpriority="high"</code>).</li>
+            <li><strong><code>width</code> y <code>height</code> siempre</strong>: el navegador reserva el hueco antes de que llegue la foto y nada salta.</li>
+            <li><strong>Tamaño adecuado</strong>: no sirvas fotos de 4000px para una tarjeta de 300px. Usa <code>srcset</code> y <code>sizes</code> para que cada pantalla descargue el tamaño que necesita.</li>
+            <li><strong>Anima solo <code>transform</code> y <code>opacity</code></strong> (y <code>scale</code>/<code>translate</code>/<code>clip-path</code>). Animar <code>left</code>, <code>width</code> o <code>margin</code> obliga a recalcular el layout en cada fotograma.</li>
+            <li><strong>Scroll nativo antes que JS</strong>: el scroll del navegador va en otro hilo y no se traba aunque la página esté ocupada.</li>
+            <li><strong>Eventos de scroll “pasivos” y agrupados</strong> con <code>requestAnimationFrame</code>, o mejor aún, <code>IntersectionObserver</code>, que no se ejecuta en cada píxel.</li>
+            <li><strong><code>will-change</code> con mesura</strong>: no lo pongas “por si acaso” en todo; cada capa extra gasta memoria de la tarjeta gráfica.</li>
+          </ul>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: constructor de sliders</h2>
+          <p>Elige el tipo de slider y sus opciones. Verás el resultado en vivo y debajo el <strong>HTML, CSS y JavaScript</strong> listos para copiar a tu proyecto (con Bootstrap 6 cargado). Los controles que no tienen sentido para un tipo se desactivan.</p>
+          <div class="card">
+            <div class="card-body">
+              <div class="row g-4 mb-6">
+                <div class="sm:col-6 lg:col-4 form-field">
+                  <label class="form-label" for="labTipo">Tipo de slider</label>
+                  <select class="form-control" id="labTipo">
+                    <option value="snap" selected>Scroll-snap (fotos / tarjetas)</option>
+                    <option value="marquesina">Marquesina infinita</option>
+                    <option value="comparador">Antes / después</option>
+                    <option value="fundido">Pantalla completa (fundido)</option>
+                  </select>
+                </div>
+                <div class="sm:col-6 lg:col-4 form-field">
+                  <label class="form-label" for="labVisibles">Elementos visibles: <strong id="labVisiblesValor">2</strong></label>
+                  <input type="range" id="labVisibles" min="1" max="5" step="0.5" value="2" class="w-100">
+                </div>
+                <div class="sm:col-6 lg:col-4 form-field">
+                  <label class="form-label" for="labHueco">Hueco (gap)</label>
+                  <select class="form-control" id="labHueco">
+                    <option value="0rem">Sin hueco</option>
+                    <option value=".5rem">0,5rem</option>
+                    <option value="1rem" selected>1rem</option>
+                    <option value="2rem">2rem</option>
+                  </select>
+                </div>
+                <div class="sm:col-6 lg:col-4 form-field">
+                  <label class="form-label" for="labAlinear">Imantar (scroll-snap-align)</label>
+                  <select class="form-control" id="labAlinear">
+                    <option value="start" selected>start (al borde)</option>
+                    <option value="center">center (al centro)</option>
+                  </select>
+                </div>
+                <div class="sm:col-6 lg:col-4 form-field">
+                  <label class="form-label" for="labTransicion">Transición (pantalla completa)</label>
+                  <select class="form-control" id="labTransicion">
+                    <option value="fundido" selected>Fundido + Ken Burns</option>
+                    <option value="deslizar">Deslizar + Ken Burns</option>
+                  </select>
+                </div>
+                <div class="sm:col-6 lg:col-4 form-field">
+                  <label class="form-label" for="labVelocidad">Velocidad: <strong id="labVelocidadValor">5</strong> s <span class="fs-xs fg-3">(por diapositiva / por logo)</span></label>
+                  <input type="range" id="labVelocidad" min="2" max="10" step="1" value="5" class="w-100">
+                </div>
+                <div class="col-12 d-flex flex-wrap gap-6">
+                  <div class="form-field">
+                    <input type="checkbox" id="labFlechas" class="check" checked>
+                    <label for="labFlechas">Flechas</label>
+                  </div>
+                  <div class="form-field">
+                    <input type="checkbox" id="labPuntos" class="check" checked>
+                    <label for="labPuntos">Puntos</label>
+                  </div>
+                  <div class="form-field">
+                    <input type="checkbox" id="labAutoplay" class="check">
+                    <label for="labAutoplay">Autoplay (con botón de pausa)</label>
+                  </div>
+                </div>
+              </div>
+
+              <div id="labVista" class="border rounded-7 p-4"></div>
+
+              <p class="fw-semibold mt-6 mb-2">HTML</p>
+              <pre class="bloque mb-4"><code id="labHtml"></code></pre>
+              <p class="fw-semibold mb-2">CSS</p>
+              <pre class="bloque mb-4"><code id="labCss"></code></pre>
+              <p class="fw-semibold mb-2">JavaScript <span class="fs-sm fg-3 fw-normal">(al final del &lt;body&gt;)</span></p>
+              <pre class="bloque codigo-js mb-0"><code id="labJs"></code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+          <p>Cuatro situaciones de webs de verdad, combinando lo aprendido. Todas usan las mismas funciones de JavaScript de la lección (no hay que escribir nada nuevo).</p>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Logos de clientes (dos filas en sentidos opuestos)</h3>
+          <div class="demo resultado" data-abierto data-css="marquesina marquesina-inversa">
+            <div class="text-center">
+              <p class="fs-sm fw-semibold text-uppercase fg-3 mb-4">Más de 2.000 empresas trabajan con nosotros</p>
+              <div class="marquesina overflow-hidden py-2" id="logosFila1" role="region" aria-label="Clientes, fila 1">
+                <div class="marquesina-pista d-flex">
+                  <ul class="marquesina-grupo list-unstyled m-0">
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">◆ Nórdica</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">● Cumbre</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">▲ Altamira</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">■ Brisa</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">★ Lumen</li>
+                  </ul>
+                  <ul class="marquesina-grupo list-unstyled m-0" aria-hidden="true">
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">◆ Nórdica</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">● Cumbre</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">▲ Altamira</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">■ Brisa</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">★ Lumen</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="marquesina marquesina-inversa overflow-hidden py-2" id="logosFila2" role="region" aria-label="Clientes, fila 2">
+                <div class="marquesina-pista d-flex">
+                  <ul class="marquesina-grupo list-unstyled m-0">
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">✦ Océana</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">⬢ Panal</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">◐ Eclipse</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">♦ Rombo</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">✚ Cruce</li>
+                  </ul>
+                  <ul class="marquesina-grupo list-unstyled m-0" aria-hidden="true">
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">✦ Océana</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">⬢ Panal</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">◐ Eclipse</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">♦ Rombo</li>
+                    <li class="fs-2xl fw-bold fg-3 text-nowrap">✚ Cruce</li>
+                  </ul>
+                </div>
+              </div>
+              <button type="button" class="btn-text theme-secondary btn-sm mt-3" data-marquesina-pausa aria-controls="logosFila1 logosFila2" aria-pressed="false">⏸ Pausar logos</button>
+            </div>
+          </div>
+          <p class="mt-4">En una web real, cada <code>&lt;li&gt;</code> llevaría el logo en SVG con <code>alt="Nombre de la empresa"</code> y en gris (<code>filter: grayscale(1)</code>) para que ninguna marca grite más que otra.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Tienda: productos deslizantes (flechas + arrastre)</h3>
+          <div class="demo resultado" data-abierto data-css="slider tarjetas arrastre barra">
+            <div class="tarjetas-zona" data-slider role="region" aria-roledescription="carrusel" aria-label="Novedades de la tienda">
+              <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
+                <h3 class="fs-xl fw-bold m-0">🔥 Novedades</h3>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn-outline theme-secondary btn-icon btn-sm rounded-circle" data-slider-anterior aria-label="Productos anteriores">←</button>
+                  <button type="button" class="btn-outline theme-secondary btn-icon btn-sm rounded-circle" data-slider-siguiente aria-label="Productos siguientes">→</button>
+                </div>
+              </div>
+              <div class="slider-pista tarjetas-pista arrastrable sin-barra d-flex overflow-x-auto" tabindex="0">
+                <article class="card"><div class="position-relative"><img src="https://picsum.photos/seed/zapatillas/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" draggable="false"><span class="badge theme-danger position-absolute top-0 start-0 m-3">-20 %</span></div><div class="card-body vstack gap-2"><strong>Zapatillas trail</strong><span><span class="fw-bold">79,90 €</span> <s class="fs-sm fg-3">99,90 €</s></span><button type="button" class="btn-solid theme-inverse btn-sm">Añadir al carrito</button></div></article>
+                <article class="card"><img src="https://picsum.photos/seed/chaqueta/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" draggable="false" loading="lazy"><div class="card-body vstack gap-2"><strong>Chaqueta cortavientos</strong><span class="fw-bold">59,00 €</span><button type="button" class="btn-solid theme-inverse btn-sm">Añadir al carrito</button></div></article>
+                <article class="card"><img src="https://picsum.photos/seed/cantimplora/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" draggable="false" loading="lazy"><div class="card-body vstack gap-2"><strong>Cantimplora térmica</strong><span class="fw-bold">24,50 €</span><button type="button" class="btn-solid theme-inverse btn-sm">Añadir al carrito</button></div></article>
+                <article class="card"><img src="https://picsum.photos/seed/linterna/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" draggable="false" loading="lazy"><div class="card-body vstack gap-2"><strong>Linterna frontal</strong><span class="fw-bold">32,00 €</span><button type="button" class="btn-solid theme-inverse btn-sm">Añadir al carrito</button></div></article>
+                <article class="card"><img src="https://picsum.photos/seed/tienda/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" draggable="false" loading="lazy"><div class="card-body vstack gap-2"><strong>Tienda de campaña</strong><span class="fw-bold">149,00 €</span><button type="button" class="btn-solid theme-inverse btn-sm">Añadir al carrito</button></div></article>
+                <article class="card"><img src="https://picsum.photos/seed/bastones/1200/800" alt="" width="1200" height="800" class="card-img-top h-auto" draggable="false" loading="lazy"><div class="card-body vstack gap-2"><strong>Bastones de carbono</strong><span class="fw-bold">45,00 €</span><button type="button" class="btn-solid theme-inverse btn-sm">Añadir al carrito</button></div></article>
+              </div>
+              <p class="visually-hidden" aria-live="polite" data-slider-estado></p>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Antes / después de reformas</h3>
+          <div class="demo resultado" data-abierto data-css="comparador">
+            <div class="row g-6">
+              <div class="md:col-6">
+                <figure class="m-0">
+                  <div class="comparador position-relative overflow-hidden rounded-7">
+                    <img src="https://picsum.photos/seed/cocina/1200/800" alt="Cocina después de la reforma" width="1200" height="800" class="d-block w-100 h-auto">
+                    <img src="https://picsum.photos/seed/cocina/1200/800?grayscale&amp;blur=2" alt="Cocina antes de la reforma" width="1200" height="800" class="comparador-antes position-absolute top-0 start-0 w-100 h-100 object-fit-cover">
+                    <div class="comparador-linea" aria-hidden="true"></div>
+                    <input type="range" class="comparador-input" min="0" max="100" value="50" aria-label="Cocina: comparar antes y después">
+                  </div>
+                  <figcaption class="mt-3"><strong>Cocina en Zaragoza</strong> · <span class="fg-3">3 semanas · 12.400 €</span></figcaption>
+                </figure>
+              </div>
+              <div class="md:col-6">
+                <figure class="m-0">
+                  <div class="comparador position-relative overflow-hidden rounded-7">
+                    <img src="https://picsum.photos/seed/bano/1200/800" alt="Baño después de la reforma" width="1200" height="800" class="d-block w-100 h-auto" loading="lazy">
+                    <img src="https://picsum.photos/seed/bano/1200/800?grayscale&amp;blur=2" alt="Baño antes de la reforma" width="1200" height="800" class="comparador-antes position-absolute top-0 start-0 w-100 h-100 object-fit-cover" loading="lazy">
+                    <div class="comparador-linea" aria-hidden="true"></div>
+                    <input type="range" class="comparador-input" min="0" max="100" value="50" aria-label="Baño: comparar antes y después">
+                  </div>
+                  <figcaption class="mt-3"><strong>Baño en Sevilla</strong> · <span class="fg-3">10 días · 5.800 €</span></figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">4. Galería de viaje a pantalla completa (autoplay + miniaturas)</h3>
+          <div class="demo resultado" data-abierto data-css="fundido velo miniaturas">
+            <div class="pc position-relative overflow-hidden rounded-7 min-dvh-100 bg-black" data-modo="fundido" data-autoplay="6000" role="region" aria-roledescription="carrusel" aria-label="Diario de viaje por Islandia">
+              <figure class="pc-slide activa m-0" role="group" aria-roledescription="diapositiva" aria-label="1 de 4">
+                <img src="https://picsum.photos/seed/cascadaisl/1200/800" alt="Gran cascada entre acantilados" class="w-100 h-100 object-fit-cover">
+                <figcaption class="velo position-absolute bottom-0 start-0 end-0 p-8 pb-12 fg-white"><span class="fs-sm text-uppercase fw-semibold">Día 1</span><br><span class="fs-3xl fw-bold">Skógafoss</span></figcaption>
+              </figure>
+              <figure class="pc-slide m-0" role="group" aria-roledescription="diapositiva" aria-label="2 de 4">
+                <img src="https://picsum.photos/seed/aurora/1200/800" alt="Paisaje nocturno" class="w-100 h-100 object-fit-cover" loading="lazy">
+                <figcaption class="velo position-absolute bottom-0 start-0 end-0 p-8 pb-12 fg-white"><span class="fs-sm text-uppercase fw-semibold">Día 3</span><br><span class="fs-3xl fw-bold">Auroras en Vík</span></figcaption>
+              </figure>
+              <figure class="pc-slide m-0" role="group" aria-roledescription="diapositiva" aria-label="3 de 4">
+                <img src="https://picsum.photos/seed/laguna/1200/800" alt="Laguna con hielo" class="w-100 h-100 object-fit-cover" loading="lazy">
+                <figcaption class="velo position-absolute bottom-0 start-0 end-0 p-8 pb-12 fg-white"><span class="fs-sm text-uppercase fw-semibold">Día 5</span><br><span class="fs-3xl fw-bold">Jökulsárlón</span></figcaption>
+              </figure>
+              <figure class="pc-slide m-0" role="group" aria-roledescription="diapositiva" aria-label="4 de 4">
+                <img src="https://picsum.photos/seed/reikiavik/1200/800" alt="Casas de colores junto al puerto" class="w-100 h-100 object-fit-cover" loading="lazy">
+                <figcaption class="velo position-absolute bottom-0 start-0 end-0 p-8 pb-12 fg-white"><span class="fs-sm text-uppercase fw-semibold">Día 7</span><br><span class="fs-3xl fw-bold">Reikiavik</span></figcaption>
+              </figure>
+              <div class="position-absolute top-0 end-0 z-3 p-4">
+                <button type="button" class="btn-solid theme-inverse btn-icon rounded-circle" data-play aria-label="Pausar">⏸</button>
+              </div>
+              <div class="slider-miniaturas position-absolute bottom-0 end-0 z-3 d-flex gap-2 p-4 fg-white" style="width: min(18rem, 60%)">
+                <button type="button" data-pc-ir aria-label="Ir a Skógafoss"><img src="https://picsum.photos/seed/cascadaisl/300/200" alt=""></button>
+                <button type="button" data-pc-ir aria-label="Ir a Auroras en Vík"><img src="https://picsum.photos/seed/aurora/300/200" alt=""></button>
+                <button type="button" data-pc-ir aria-label="Ir a Jökulsárlón"><img src="https://picsum.photos/seed/laguna/300/200" alt=""></button>
+                <button type="button" data-pc-ir aria-label="Ir a Reikiavik"><img src="https://picsum.photos/seed/reikiavik/300/200" alt=""></button>
+              </div>
+            </div>
+          </div>
+          <p class="mt-4">Fíjate en que el botón de pausa está <strong>arriba</strong>: con el tabulador es lo primero que encuentras, antes de que la diapositiva cambie bajo tus pies. Y el pie de foto lleva <code>pb-12</code> para que las miniaturas no lo tapen.</p>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de sliders</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Qué</th><th>Código</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td>Fila deslizable (Bootstrap)</td><td><code>d-flex gap-5 overflow-x-auto</code></td><td>La base de todo slider con scroll</td></tr>
+                <tr><td>Imán (contenedor)</td><td><code>scroll-snap-type: x mandatory</code></td><td>Que siempre quede una bien colocada (<code>proximity</code> = imán suave)</td></tr>
+                <tr><td>Imán (hijos)</td><td><code>scroll-snap-align: start | center</code></td><td>Qué borde se pega</td></tr>
+                <tr><td>Aire al borde</td><td><code>scroll-padding-inline: 1rem</code></td><td>Mueve la línea de imán hacia dentro</td></tr>
+                <tr><td>No saltarse ninguna</td><td><code>scroll-snap-stop: always</code></td><td>Historias, pasos de un tutorial</td></tr>
+                <tr><td>No arrastrar la página</td><td><code>overscroll-behavior-x: contain</code></td><td>Al llegar al final del slider</td></tr>
+                <tr><td>Ancho de cada hijo</td><td><code>flex: 0 0 calc((100% - (n - 1) * hueco) / n)</code></td><td>n visibles exactos</td></tr>
+                <tr><td>Responsive por contenedor</td><td><code>container-type: inline-size</code> + <code>@container (width &gt;= 50rem)</code></td><td>Visibles según el sitio disponible</td></tr>
+                <tr><td>Suavizado</td><td><code>scroll-behavior: smooth</code> (en <code>reduce</code>: <code>auto</code>)</td><td>Flechas que deslizan</td></tr>
+                <tr><td>Flechas / puntos (JS)</td><td><code>pista.scrollBy({ left })</code>, <code>pista.scrollTo({ left })</code></td><td>Mover sin romper el scroll nativo</td></tr>
+                <tr><td>Extremos (JS)</td><td><code>IntersectionObserver</code> con <code>root: pista</code></td><td>Desactivar flechas</td></tr>
+                <tr><td>Arrastre (JS)</td><td><code>pointerdown/move/up</code> + <code>pointerType === 'mouse'</code></td><td>Agarrar con el ratón sin tocar el táctil</td></tr>
+                <tr><td>Antes / después</td><td><code>&lt;input type="range"&gt;</code> + <code>clip-path: inset(0 calc(100% - var(--pos)) 0 0)</code></td><td>Comparador accesible</td></tr>
+                <tr><td>Marquesina</td><td>contenido ×2 + <code>translateX(-50%)</code> + copia <code>aria-hidden</code></td><td>Bucle infinito sin saltos</td></tr>
+                <tr><td>Fundido</td><td><code>.activa</code> / <code>.sale</code> + <code>opacity</code> + <code>inert</code></td><td>Pantalla completa</td></tr>
+                <tr><td>Ken Burns</td><td><code>@keyframes { to { scale: 1.12 } }</code></td><td>Zoom lento sobre la foto</td></tr>
+                <tr><td>Movido por scroll</td><td><code>scroll-timeline</code> + <code>animation-timeline</code> + <code>sticky</code></td><td>Fila horizontal al bajar (con <code>@supports</code>)</td></tr>
+                <tr><td>Accesibilidad</td><td><code>role="region"</code> + <code>aria-roledescription="carrusel"</code> + <code>aria-label</code></td><td>Región con nombre</td></tr>
+                <tr><td>Accesibilidad</td><td><code>aria-current</code>, <code>aria-live="polite"</code>, <code>aria-pressed</code>, <code>tabindex="0"</code></td><td>Punto activo, anuncios, pausa, teclado</td></tr>
+                <tr><td>Movimiento</td><td><code>@media (prefers-reduced-motion: reduce)</code></td><td>Quieto o sin animación</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ MINI-TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test: ¿lo has pillado?</h2>
+          <div class="vstack gap-3">
+            <details class="card"><summary class="card-body fw-bold">1. Tu fila de fotos con <code>scroll-snap</code> no se imanta. Tiene <code>d-flex overflow-x-auto</code> y las fotos llevan <code>scroll-snap-type: x mandatory</code>. ¿Qué está mal?</summary>
+              <div class="card-body pt-0">Las propiedades están al revés: <code>scroll-snap-type</code> va en el <strong>contenedor</strong> (el que hace scroll) y cada foto lleva <code>scroll-snap-align: start</code> (o <code>center</code>). Comprueba también que las fotos no encogen (<code>flex: 0 0 …</code>) para que de verdad haya scroll.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">2. ¿Por qué movemos el slider con <code>scrollBy</code> y no con <code>transform: translateX()</code>?</summary>
+              <div class="card-body pt-0">Porque con scroll conservas gratis todo lo que hace el navegador: deslizar con el dedo con inercia, el trackpad, el teclado, el imán de <code>scroll-snap</code> y el lector de pantalla. Con <code>translateX</code> tendrías que programar todo eso a mano. Las flechas solo “empujan” el scroll.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">3. En el arrastre con ratón, ¿para qué sirve comprobar <code>e.pointerType === 'mouse'</code>?</summary>
+              <div class="card-body pt-0">Para no interferir con el táctil: en móvil el navegador ya desliza la fila con su scroll nativo (con inercia y sin bloquear el scroll vertical de la página). Si también lo manejáramos nosotros, lo haríamos peor y más lento.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">4. En la marquesina, ¿por qué se repiten los logos y por qué la copia lleva <code>aria-hidden="true"</code>?</summary>
+              <div class="card-body pt-0">La pista contiene dos grupos idénticos y se anima hasta <code>translateX(-50%)</code>: en ese momento la copia está justo donde empezó el original y el bucle vuelve a empezar sin que se note el salto. La copia lleva <code>aria-hidden="true"</code> para que los lectores de pantalla no lean cada logo dos veces.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">5. Di tres requisitos para que un autoplay sea accesible.</summary>
+              <div class="card-body pt-0">(1) Botón de pausa visible y fácil de alcanzar; (2) se para con el ratón encima o el foco dentro; (3) no arranca con <code>prefers-reduced-motion: reduce</code>. Extras: tiempo suficiente para leer (5–7 s), <code>aria-live="polite"</code> que solo anuncia cuando el usuario cambia de diapositiva (no durante el autoplay) y no volver a arrancar si el usuario lo pausó.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">6. Tu sección con <code>position: sticky</code> para el slider movido por scroll no se pega. Un padre tiene <code>overflow: hidden</code>. ¿Por qué falla y cómo lo arreglas?</summary>
+              <div class="card-body pt-0"><code>overflow: hidden</code> convierte al padre en un contenedor de scroll, y <code>sticky</code> se pega respecto a su contenedor de scroll más cercano, que ahora es ese padre (que no se desplaza). Solución: <code>overflow: clip</code>, que recorta igual pero no crea contenedor de scroll. Y usa timelines con nombre (<code>scroll-timeline: --mi-nombre</code>) para no depender del “contenedor más cercano”.</div>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: la web de una agencia de viajes</h2>
+              <p>Crea una página con Bootstrap 6 y <strong>sin librerías de sliders</strong> que tenga:</p>
+              <ul>
+                <li>Una <strong>portada a pantalla completa</strong> (<code>min-dvh-100</code>) con 3 destinos, fundido + Ken Burns, autoplay de 7 s y botón de pausa arriba.</li>
+                <li>Una fila de <strong>“Ofertas”</strong> de tarjetas: 1,2 visibles en móvil, 2 en tablet y 4 en escritorio (con <code>@container</code>), flechas que se desactivan en los extremos y arrastre con ratón.</li>
+                <li>Un <strong>antes/después</strong> de un hotel reformado, manejable con el teclado.</li>
+                <li>Una <strong>marquesina</strong> de aerolíneas con botón de pausa, que se convierte en una lista quieta con movimiento reducido.</li>
+                <li>Todo con <code>role="region"</code> + <code>aria-roledescription="carrusel"</code> + <code>aria-label</code>, fotos con <code>width</code>/<code>height</code> y <code>loading="lazy"</code> (menos la primera).</li>
+              </ul>
+              <p class="mb-0">Pista: empieza en el 🧪 laboratorio, copia cada pieza y luego dale tu estilo. Prueba con el teclado (solo <kbd>Tab</kbd>, <kbd>Enter</kbd> y flechas) y activando “reducir movimiento” en tu sistema.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-carrusel.html" class="btn-outline theme-secondary">← Lección 15: Carrusel de imágenes</a>
+            <a href="leccion-3d.html" class="btn-solid theme-inverse">Lección 17: Efectos 3D con movimiento →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    // =========================================================
+    // JavaScript de la lección 14: sliders hechos a mano.
+    // Cada función sirve para un tipo de slider y se explica en
+    // su sección (los bloques de código de la página se rellenan
+    // con el texto REAL de estas funciones).
+    // =========================================================
+
+    // ---- 0. Movimiento reducido (+ interruptor de la lección) ----
+    const prefiereReducir = matchMedia('(prefers-reduced-motion: reduce)')
+    let forzarMovimiento = false        // lo cambia el interruptor de la lección
+    const autoplays = []                // autoplays de la página (para el interruptor)
+
+    function movimientoReducido () {
+      return prefiereReducir.matches && !forzarMovimiento
+    }
+
+    // Truco SOLO de la lección: para "ver las animaciones aunque el sistema pida
+    // movimiento reducido", reescribimos las @media de los <style> de la página:
+    // (reduce) → nunca se cumple, (no-preference) → siempre se cumple.
+    const mediaOriginal = new WeakMap()
+    function recorrerReglas (reglas) {
+      for (const regla of reglas) {
+        if (regla.media && regla.cssRules) {
+          if (!mediaOriginal.has(regla)) mediaOriginal.set(regla, regla.media.mediaText)
+          const original = mediaOriginal.get(regla)
+          if (original.includes('prefers-reduced-motion')) {
+            regla.media.mediaText = !forzarMovimiento ? original
+              : original.includes('reduce') ? 'not all' : 'all'
+          }
+        }
+        if (regla.cssRules) recorrerReglas(regla.cssRules)
+      }
+    }
+    function aplicarMediaForzada () {
+      document.querySelectorAll('style').forEach(estilo => {
+        try { recorrerReglas(estilo.sheet.cssRules) } catch {}
+      })
+    }
+
+    // ---- 1. Autoplay accesible (reutilizable) ----
+    // Avanza cada `ms` milisegundos. Se para con el ratón encima, con el foco
+    // dentro y con el botón [data-play]. Con movimiento reducido empieza parado.
+    function crearAutoplay (raiz, avanzar, ms) {
+      const boton = raiz.querySelector('[data-play]')
+      let pausadoPorUsuario = movimientoReducido()
+      let raton = false
+      let foco = false
+      let temporizador = null
+
+      function actualizar () {
+        const debeCorrer = !pausadoPorUsuario && !raton && !foco
+        if (debeCorrer && !temporizador) temporizador = setInterval(avanzar, ms)
+        if (!debeCorrer && temporizador) {
+          clearInterval(temporizador)
+          temporizador = null
+        }
+        if (boton) {
+          boton.textContent = pausadoPorUsuario ? '▶' : '⏸'
+          boton.setAttribute('aria-label', pausadoPorUsuario ? 'Reproducir' : 'Pausar')
+        }
+      }
+
+      raiz.addEventListener('pointerenter', () => { raton = true; actualizar() })
+      raiz.addEventListener('pointerleave', () => { raton = false; actualizar() })
+      // El foco en el propio botón de pausa no cuenta (si no, nunca podrías darle a ▶)
+      raiz.addEventListener('focusin', e => { foco = e.target !== boton; actualizar() })
+      raiz.addEventListener('focusout', e => {
+        if (!raiz.contains(e.relatedTarget)) { foco = false; actualizar() }
+      })
+      boton?.addEventListener('click', () => {
+        pausadoPorUsuario = !pausadoPorUsuario
+        actualizar()
+      })
+      actualizar()
+
+      return {
+        corriendo: () => temporizador !== null,
+        pausar (si) { pausadoPorUsuario = si; actualizar() }
+      }
+    }
+
+    // ---- 2. Slider con scroll-snap: flechas, puntos/miniaturas y autoplay ----
+    function crearSlider (raiz) {
+      const pista = raiz.querySelector('.slider-pista')
+      const slides = [...pista.children]
+      const anterior = raiz.querySelector('[data-slider-anterior]')
+      const siguiente = raiz.querySelector('[data-slider-siguiente]')
+      const zonaPuntos = raiz.querySelector('.slider-puntos, .slider-miniaturas')
+      const estado = raiz.querySelector('[data-slider-estado]')   // texto aria-live (opcional)
+      let auto = null
+
+      // Distancia de una diapositiva a la siguiente: su ancho + el hueco (gap)
+      const paso = () => slides[0].offsetWidth + (parseFloat(getComputedStyle(pista).columnGap) || 0)
+      const alFinal = () => pista.scrollLeft >= pista.scrollWidth - pista.clientWidth - 2
+
+      // a) Flechas: pedimos "desplázate un paso"; el imán (scroll-snap) la deja justa
+      anterior?.addEventListener('click', () => pista.scrollBy({ left: -paso() }))
+      siguiente?.addEventListener('click', () => pista.scrollBy({ left: paso() }))
+
+      // b) Desactivar las flechas en los extremos: ¿se ven enteras la primera y la última?
+      const vigia = new IntersectionObserver(entradas => {
+        entradas.forEach(e => {
+          const entera = e.intersectionRatio > 0.95
+          if (e.target === slides[0] && anterior) anterior.disabled = entera
+          if (e.target === slides.at(-1) && siguiente) siguiente.disabled = entera
+        })
+      }, { root: pista, threshold: [0, 0.95, 1] })
+      vigia.observe(slides[0])
+      vigia.observe(slides.at(-1))
+
+      // c) Puntos: si el contenedor está vacío, creamos un botón por diapositiva
+      if (zonaPuntos && !zonaPuntos.children.length) {
+        slides.forEach((_, i) => {
+          const punto = document.createElement('button')
+          punto.type = 'button'
+          punto.setAttribute('aria-label', `Ir a la diapositiva ${i + 1}`)
+          zonaPuntos.append(punto)
+        })
+      }
+      const puntos = zonaPuntos ? [...zonaPuntos.children] : []
+      puntos.forEach((punto, i) => punto.addEventListener('click', () => {
+        pista.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft })
+      }))
+
+      // d) ¿Cuál está activa? La calculamos al hacer scroll (máximo 1 vez por fotograma)
+      let activa = -1
+      function marcarActiva () {
+        const i = alFinal() ? slides.length - 1 : Math.round(pista.scrollLeft / paso())
+        if (i === activa) return
+        const primeraVez = activa === -1
+        activa = i
+        puntos.forEach((p, j) => p.setAttribute('aria-current', j === i))
+        // Anunciamos el cambio solo si lo hizo la persona (no durante el autoplay)
+        if (estado && !primeraVez && !auto?.corriendo()) {
+          estado.textContent = `Diapositiva ${i + 1} de ${slides.length}`
+        }
+      }
+      let pendiente = false
+      pista.addEventListener('scroll', () => {
+        if (pendiente) return
+        pendiente = true
+        requestAnimationFrame(() => { pendiente = false; marcarActiva() })
+      }, { passive: true })
+      marcarActiva()
+
+      // e) Autoplay opcional: data-autoplay="6000" (milisegundos). Al final, vuelve al principio
+      const ms = Number(raiz.dataset.autoplay)
+      if (ms) {
+        auto = crearAutoplay(raiz, () => {
+          if (alFinal()) pista.scrollTo({ left: 0 })
+          else pista.scrollBy({ left: paso() })
+        }, ms)
+      }
+      return auto
+    }
+
+    // ---- 3. Arrastrar con el ratón ----
+    function activarArrastre (pista) {
+      let pulsado = false
+      let inicioX = 0
+      let inicioScroll = 0
+      let distancia = 0
+
+      pista.addEventListener('pointerdown', e => {
+        // Solo ratón: con el dedo el navegador ya desliza solo (¡no lo estropees!)
+        if (e.pointerType !== 'mouse' || e.button !== 0) return
+        pulsado = true
+        distancia = 0
+        inicioX = e.clientX
+        inicioScroll = pista.scrollLeft
+      })
+
+      pista.addEventListener('pointermove', e => {
+        if (!pulsado) return
+        const dx = e.clientX - inicioX
+        distancia = Math.max(distancia, Math.abs(dx))
+        if (distancia < 5) return               // un clic tembloroso no es un arrastre
+        if (!pista.classList.contains('arrastrando')) {
+          pista.classList.add('arrastrando')    // quita el imán mientras arrastras (ver CSS)
+          pista.setPointerCapture(e.pointerId)  // sigue aunque el ratón salga de la caja
+        }
+        pista.scrollLeft = inicioScroll - dx
+      })
+
+      function soltar () {
+        if (!pulsado) return
+        pulsado = false
+        if (!pista.classList.contains('arrastrando')) return
+        // Buscamos la diapositiva más cercana, devolvemos el imán y vamos hasta ella
+        const hijos = [...pista.children]
+        const posiciones = hijos.map(h => h.offsetLeft - hijos[0].offsetLeft)
+        const x = pista.scrollLeft
+        const destino = posiciones.reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a)
+        pista.classList.remove('arrastrando')
+        pista.scrollTo({ left: destino })
+      }
+      pista.addEventListener('pointerup', soltar)
+      pista.addEventListener('pointercancel', soltar)
+
+      // Si has arrastrado, el clic del final no debe abrir el enlace de la tarjeta
+      pista.addEventListener('click', e => {
+        if (distancia >= 5) {
+          e.preventDefault()
+          e.stopPropagation()
+        }
+        distancia = 0
+      }, true)
+    }
+
+    // ---- 4. Comparador antes / después ----
+    function crearComparador (raiz) {
+      const control = raiz.querySelector('.comparador-input')
+      function pintar () {
+        raiz.style.setProperty('--pos', control.value + '%')       // lo usa el CSS
+        control.setAttribute('aria-valuetext', `${control.value} % de la foto de antes`)
+      }
+      control.addEventListener('input', pintar)
+      pintar()
+    }
+
+    // ---- 5. Pausa de la marquesina ----
+    function activarPausaMarquesina (boton) {
+      boton.addEventListener('click', () => {
+        const pausada = boton.getAttribute('aria-pressed') !== 'true'
+        boton.setAttribute('aria-pressed', pausada)
+        // aria-controls puede tener varios ids separados por espacios
+        boton.getAttribute('aria-controls').split(' ').forEach(id => {
+          document.getElementById(id)?.classList.toggle('pausada', pausada)
+        })
+      })
+    }
+
+    // ---- 6. Slider a pantalla completa (fundido / deslizar + Ken Burns) ----
+    function crearFundido (raiz) {
+      const slides = [...raiz.querySelectorAll('.pc-slide')]
+      const contador = raiz.querySelector('[data-pc-contador]')
+      const miniaturas = [...raiz.querySelectorAll('[data-pc-ir]')]
+      let actual = 0
+
+      function ir (n, dir = 1) {
+        n = (n + slides.length) % slides.length   // da la vuelta: tras la última, la primera
+        if (n === actual) return
+        const vieja = slides[actual]
+        const nueva = slides[n]
+        raiz.style.setProperty('--dir', dir)      // 1 = avanzar, -1 = retroceder
+        slides.forEach(s => s.classList.remove('sale'))
+        void nueva.offsetWidth                    // coloca la nueva en su lado ANTES de animar
+        vieja.classList.replace('activa', 'sale')
+        nueva.classList.add('activa')
+        actual = n
+        pintar()
+      }
+
+      function pintar () {
+        // Las ocultas no reciben foco ni las lee el lector de pantalla
+        slides.forEach((s, i) => { s.inert = i !== actual })
+        if (contador) contador.textContent = `${actual + 1} / ${slides.length}`
+        miniaturas.forEach((m, i) => m.setAttribute('aria-current', i === actual))
+      }
+
+      raiz.querySelector('[data-pc-anterior]')?.addEventListener('click', () => ir(actual - 1, -1))
+      raiz.querySelector('[data-pc-siguiente]')?.addEventListener('click', () => ir(actual + 1, 1))
+      miniaturas.forEach((m, i) => m.addEventListener('click', () => ir(i, i > actual ? 1 : -1)))
+      pintar()
+
+      const ms = Number(raiz.dataset.autoplay)
+      return ms ? crearAutoplay(raiz, () => ir(actual + 1, 1), ms) : null
+    }
+
+    // ---- 7. Pila de cartas ----
+    function crearPila (raiz) {
+      const cartas = [...raiz.querySelectorAll('.pila-carta')]
+      const boton = raiz.parentElement.querySelector('[data-pila-siguiente]')
+      let orden = cartas.map((_, i) => i)       // orden[0] = la carta de arriba
+      let ocupado = false
+
+      function colocar () {
+        orden.forEach((indice, posicion) => {
+          cartas[indice].style.setProperty('--i', posicion)   // el CSS calcula el resto
+          cartas[indice].inert = posicion !== 0
+        })
+      }
+
+      boton.addEventListener('click', () => {
+        if (ocupado) return
+        ocupado = true
+        const arriba = cartas[orden[0]]
+        arriba.classList.add('fuera')            // sale volando (transición CSS)
+        setTimeout(() => {
+          orden.push(orden.shift())              // la primera pasa al final del montón
+          arriba.classList.remove('fuera')
+          colocar()
+          ocupado = false
+        }, movimientoReducido() ? 0 : 450)
+      })
+      colocar()
+    }
+
+    // =========================================================
+    // Arrancar todo lo de la página
+    // =========================================================
+    document.querySelectorAll('[data-slider]').forEach(r => {
+      const a = crearSlider(r)
+      if (a) autoplays.push(a)
+    })
+    document.querySelectorAll('.arrastrable').forEach(activarArrastre)
+    document.querySelectorAll('.comparador').forEach(crearComparador)
+    document.querySelectorAll('[data-marquesina-pausa]').forEach(activarPausaMarquesina)
+    document.querySelectorAll('.pc').forEach(r => {
+      const a = crearFundido(r)
+      if (a) autoplays.push(a)
+    })
+    document.querySelectorAll('.pila').forEach(crearPila)
+
+    // Botones "Fundido / Deslizar" de la sección 7
+    document.querySelectorAll('[data-modo-boton]').forEach(b => {
+      b.addEventListener('click', () => {
+        document.getElementById('pcDemo').dataset.modo = b.dataset.modoBoton
+        document.querySelectorAll('[data-modo-boton]').forEach(o => {
+          o.setAttribute('aria-pressed', o === b)
+          o.classList.toggle('btn-solid', o === b)      // el elegido, relleno
+          o.classList.toggle('btn-outline', o !== b)
+        })
+      })
+    })
+
+    // ¿Entiende este navegador las scroll-driven animations?
+    document.getElementById('sdSoporte').textContent = CSS.supports('animation-timeline: scroll()')
+      ? '(✅ tu navegador las entiende)'
+      : '(ℹ️ tu navegador aún no las entiende: verás la alternativa, un slider normal)'
+
+    // ---- Bloques de código con el texto real de las funciones ----
+    const SIMPLE_MOVIMIENTO = `// ¿La persona pidió "reducir movimiento" en su sistema?
+function movimientoReducido () {
+  return matchMedia('(prefers-reduced-motion: reduce)').matches
+}`
+    const fuente = nombre => nombre === 'movimientoReducido'
+      ? SIMPLE_MOVIMIENTO
+      : window[nombre].toString().replace(/^ {4}/gm, '')
+    document.querySelectorAll('code[data-fuente]').forEach(code => {
+      let texto = code.dataset.fuente.split(' ').map(fuente).join('\n\n')
+      if (code.dataset.inicio) texto += '\n\n// Arrancar\n' + code.dataset.inicio
+      code.textContent = texto
+    })
+
+    // ---- Interruptor "ver animaciones aunque pida movimiento reducido" ----
+    const interruptor = document.getElementById('forzarMovimiento')
+    function pintarEstadoMovimiento () {
+      document.getElementById('estadoMovimiento').textContent = prefiereReducir.matches
+        ? 'Ahora mismo tu sistema SÍ lo pide, así que verás los ejemplos quietos. Si quieres estudiar las animaciones, activa el interruptor.'
+        : 'Ahora mismo tu sistema no lo pide, así que verás todas las animaciones.'
+    }
+    function aplicarForzado () {
+      forzarMovimiento = interruptor.checked
+      aplicarMediaForzada()
+      autoplays.forEach(a => a.pausar(movimientoReducido()))
+      generarLab()
+    }
+    interruptor.addEventListener('change', aplicarForzado)
+    prefiereReducir.addEventListener('change', () => { pintarEstadoMovimiento(); aplicarForzado() })
+    pintarEstadoMovimiento()
+
+    // =========================================================
+    // 🧪 Laboratorio
+    // =========================================================
+    const $ = id => document.getElementById(id)
+    const controlesLab = ['labTipo', 'labVisibles', 'labHueco', 'labAlinear', 'labTransicion', 'labVelocidad', 'labFlechas', 'labPuntos', 'labAutoplay']
+    const usaControl = {
+      snap: ['labVisibles', 'labHueco', 'labAlinear', 'labFlechas', 'labPuntos', 'labAutoplay', 'labVelocidad'],
+      marquesina: ['labHueco', 'labVelocidad'],
+      comparador: [],
+      fundido: ['labTransicion', 'labFlechas', 'labAutoplay', 'labVelocidad']
+    }
+    const semillas = ['montana', 'lago', 'bosque', 'playa', 'desierto', 'ciudad', 'glaciar', 'volcan']
+    const logos = ['🦊 Zorrito', '☕ Cafetín', '🚲 Pedalea', '🌵 Nopal', '🐙 Pulpo&amp;Co', '🍋 Limonia']
+    let labAuto = null
+
+    // Cada generador devuelve { html, css(ambito), js }.
+    // ambito = '#labVista ' para la vista previa (así no afecta al resto de la página)
+    const generadores = {
+      snap (o) {
+        const fotos = semillas.map((s, i) => `    <img src="https://picsum.photos/seed/${s}/1200/800" alt="Foto de ejemplo ${i + 1}" width="1200" height="800" class="rounded-5 object-fit-cover h-auto"${i > 1 ? ' loading="lazy"' : ''}>`).join('\n')
+        const controles = []
+        if (o.flechas) controles.push('    <button type="button" class="btn-outline theme-secondary btn-icon rounded-circle" data-slider-anterior aria-label="Anterior">←</button>')
+        if (o.puntos) controles.push('    <div class="slider-puntos d-flex"></div>')
+        if (o.autoplay) controles.push('    <button type="button" class="btn-subtle theme-secondary btn-icon rounded-circle" data-play aria-label="Pausar">⏸</button>')
+        if (o.flechas) controles.push('    <button type="button" class="btn-outline theme-secondary btn-icon rounded-circle" data-slider-siguiente aria-label="Siguiente">→</button>')
+        const html = `<div data-slider${o.autoplay ? ` data-autoplay="${o.segundos * 1000}"` : ''} role="region" aria-roledescription="carrusel" aria-label="Galería de fotos">
+  <div class="slider-pista${o.flechas || o.puntos ? ' sin-barra' : ''} d-flex align-items-start overflow-x-auto" tabindex="0">
+${fotos}
+  </div>${controles.length ? `
+  <div class="d-flex align-items-center justify-content-center gap-3 mt-4">
+${controles.join('\n')}
+  </div>` : ''}
+  <p class="visually-hidden" aria-live="polite" data-slider-estado></p>
+</div>`
+        const css = a => `${a}.slider-pista {
+  --visibles: ${o.visibles};
+  --hueco: ${o.hueco};
+  gap: var(--hueco);
+  padding-bottom: .5rem;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+}
+${a}.slider-pista > * {
+  flex: 0 0 calc((100% - (var(--visibles) - 1) * var(--hueco)) / var(--visibles));
+  min-width: 0;
+  scroll-snap-align: ${o.alinear};
+}
+@media (prefers-reduced-motion: reduce) {
+  ${a}.slider-pista { scroll-behavior: auto; }
+}${o.flechas || o.puntos ? `
+${a}.sin-barra { scrollbar-width: none; }
+${a}.sin-barra::-webkit-scrollbar { display: none; }` : ''}${o.puntos ? `
+${a}.slider-puntos button {
+  width: 1.5rem; height: 1.5rem;
+  padding: 0; border: 0; background: none; color: inherit;
+  display: grid; place-items: center;
+}
+${a}.slider-puntos button::before {
+  content: ""; width: .55rem; height: .55rem; border-radius: 50%;
+  background: currentColor; opacity: .35; transition: opacity .2s, scale .2s;
+}
+${a}.slider-puntos button[aria-current="true"]::before { opacity: 1; scale: 1.45; }` : ''}`
+        const js = [o.autoplay ? fuente('movimientoReducido') : '', o.autoplay ? fuente('crearAutoplay') : '', fuente('crearSlider'),
+          "document.querySelectorAll('[data-slider]').forEach(crearSlider)"].filter(Boolean).join('\n\n')
+        return { html, css, js, iniciar: raiz => crearSlider(raiz.querySelector('[data-slider]')) }
+      },
+
+      marquesina (o) {
+        const items = logos.map(l => `      <li class="fs-xl fw-bold fg-3 text-nowrap">${l}</li>`).join('\n')
+        const html = `<div class="marquesina overflow-hidden py-4" id="mi-marquesina" role="region" aria-label="Empresas que confían en nosotros">
+  <div class="marquesina-pista d-flex">
+    <ul class="marquesina-grupo list-unstyled m-0">
+${items}
+    </ul>
+    <ul class="marquesina-grupo list-unstyled m-0" aria-hidden="true">
+${items}
+    </ul>
+  </div>
+</div>
+<button type="button" class="btn-subtle theme-secondary btn-sm mt-3" data-marquesina-pausa aria-controls="mi-marquesina" aria-pressed="false">⏸ Pausar animación</button>`
+        const css = a => `${a}.marquesina {
+  --hueco: ${o.hueco === '0rem' ? '.5rem' : o.hueco};
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+${a}.marquesina-pista {
+  width: max-content;
+  animation: marquesina ${o.segundos * logos.length}s linear infinite;
+}
+${a}.marquesina-grupo { display: flex; gap: var(--hueco); padding-right: var(--hueco); }
+@keyframes marquesina { to { transform: translateX(-50%); } }
+${a}.marquesina:hover .marquesina-pista,
+${a}.marquesina:focus-within .marquesina-pista,
+${a}.marquesina.pausada .marquesina-pista { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  ${a}.marquesina { mask-image: none; }
+  ${a}.marquesina-pista { animation: none; width: auto; display: block; }
+  ${a}.marquesina-grupo { flex-wrap: wrap; justify-content: center; padding-right: 0; }
+  ${a}.marquesina-grupo[aria-hidden="true"] { display: none; }
+}`
+        const js = fuente('activarPausaMarquesina') + "\n\ndocument.querySelectorAll('[data-marquesina-pausa]').forEach(activarPausaMarquesina)"
+        return { html, css, js, iniciar: raiz => activarPausaMarquesina(raiz.querySelector('[data-marquesina-pausa]')) }
+      },
+
+      comparador () {
+        const html = `<figure class="comparador position-relative overflow-hidden rounded-7 m-0">
+  <img src="https://picsum.photos/seed/terraza/1200/800" alt="Terraza después de la reforma" width="1200" height="800" class="d-block w-100 h-auto">
+  <img src="https://picsum.photos/seed/terraza/1200/800?grayscale&amp;blur=2" alt="Terraza antes de la reforma" width="1200" height="800" class="comparador-antes position-absolute top-0 start-0 w-100 h-100 object-fit-cover">
+  <div class="comparador-linea" aria-hidden="true"></div>
+  <input type="range" class="comparador-input" min="0" max="100" value="50" aria-label="Comparar antes y después">
+</figure>`
+        const css = a => `${a}.comparador { --pos: 50%; }
+${a}.comparador-antes { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+${a}.comparador-linea {
+  position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; translate: -50% 0;
+  background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .25); pointer-events: none;
+}
+${a}.comparador-linea::after {
+  content: "⇔"; position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+  width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; color: #111; font-weight: 700; box-shadow: 0 .25rem 1rem rgb(0 0 0 / .35);
+}
+${a}.comparador-input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+  opacity: 0; cursor: ew-resize;
+}
+${a}.comparador:has(.comparador-input:focus-visible) .comparador-linea::after {
+  outline: 3px solid var(--bs-focus-ring-color); outline-offset: 3px;
+}`
+        const js = fuente('crearComparador') + "\n\ndocument.querySelectorAll('.comparador').forEach(crearComparador)"
+        return { html, css, js, iniciar: raiz => crearComparador(raiz.querySelector('.comparador')) }
+      },
+
+      fundido (o) {
+        const lugares = [['playa', 'Playa de las Catedrales'], ['montana', 'Picos de Europa'], ['ciudad', 'Barcelona de noche'], ['bosque', 'Selva de Irati']]
+        const slides = lugares.map(([s, nombre], i) => `  <figure class="pc-slide m-0${i === 0 ? ' activa' : ''}" role="group" aria-roledescription="diapositiva" aria-label="${i + 1} de ${lugares.length}">
+    <img src="https://picsum.photos/seed/${s}/1200/800" alt="${nombre}" class="w-100 h-100 object-fit-cover"${i ? ' loading="lazy"' : ''}>
+    <figcaption class="velo position-absolute bottom-0 start-0 end-0 p-8 fg-white fs-2xl fw-bold">${nombre}</figcaption>
+  </figure>`).join('\n')
+        const botones = []
+        if (o.autoplay) botones.push('    <button type="button" class="btn-solid theme-inverse btn-icon rounded-circle" data-play aria-label="Pausar">⏸</button>')
+        if (o.flechas) botones.push('    <button type="button" class="btn-solid theme-inverse btn-icon rounded-circle" data-pc-anterior aria-label="Anterior">←</button>',
+          '    <button type="button" class="btn-solid theme-inverse btn-icon rounded-circle" data-pc-siguiente aria-label="Siguiente">→</button>')
+        const html = `<div class="pc position-relative overflow-hidden rounded-7 min-dvh-100 bg-black" data-modo="${o.transicion}"${o.autoplay ? ` data-autoplay="${o.segundos * 1000}"` : ''} role="region" aria-roledescription="carrusel" aria-label="Lugares">
+${slides}${botones.length ? `
+  <div class="position-absolute top-0 end-0 z-3 d-flex gap-2 p-4">
+${botones.join('\n')}
+  </div>` : ''}
+</div>`
+        const css = a => `${a}.velo { background: linear-gradient(to top, oklch(15% 0.02 260 / .88), oklch(15% 0.02 260 / 0)); }
+${a}.pc { isolation: isolate; }
+${a}.pc-slide { position: absolute; inset: 0; opacity: 0; }
+${a}.pc-slide.sale { opacity: 1; z-index: 1; }
+${a}.pc-slide.activa { opacity: 1; z-index: 2; }
+${o.transicion === 'deslizar' ? `${a}.pc[data-modo="deslizar"] .pc-slide { opacity: 1; transform: translateX(calc(var(--dir, 1) * 100%)); }
+${a}.pc[data-modo="deslizar"] .pc-slide.activa { transform: none; }
+${a}.pc[data-modo="deslizar"] .pc-slide.sale { transform: translateX(calc(var(--dir, 1) * -100%)); }
+` : ''}@media (prefers-reduced-motion: no-preference) {
+  ${a}.pc-slide.activa { transition: opacity .9s ease, transform .7s cubic-bezier(.65, 0, .35, 1); }
+  ${a}.pc-slide.sale { transition: transform .7s cubic-bezier(.65, 0, .35, 1); }
+  ${a}.pc-slide:is(.activa, .sale) img { animation: ken-burns 9s ease-out both; }
+}
+@keyframes ken-burns {
+  from { scale: 1; }
+  to { scale: 1.12; translate: -2% -1%; }
+}`
+        const js = [o.autoplay ? fuente('movimientoReducido') : '', o.autoplay ? fuente('crearAutoplay') : '', fuente('crearFundido'),
+          "document.querySelectorAll('.pc').forEach(crearFundido)"].filter(Boolean).join('\n\n')
+        return { html, css, js, iniciar: raiz => crearFundido(raiz.querySelector('.pc')) }
+      }
+    }
+
+    function generarLab () {
+      const tipo = $('labTipo').value
+      const o = {
+        visibles: +$('labVisibles').value,
+        hueco: $('labHueco').value,
+        alinear: $('labAlinear').value,
+        transicion: $('labTransicion').value,
+        segundos: +$('labVelocidad').value,
+        flechas: $('labFlechas').checked,
+        puntos: $('labPuntos').checked,
+        autoplay: $('labAutoplay').checked
+      }
+      $('labVisiblesValor').textContent = String(o.visibles).replace('.', ',')
+      $('labVelocidadValor').textContent = o.segundos
+      controlesLab.slice(1).forEach(id => { $(id).disabled = !usaControl[tipo].includes(id) })
+      // En la pantalla completa sin flechas ni autoplay no habría forma de avanzar
+      if (tipo === 'fundido' && !o.flechas && !o.autoplay) o.flechas = true
+
+      const r = generadores[tipo](o)
+      labAuto?.pausar(true)                     // paramos el autoplay de la vista anterior
+      $('labEstilo').textContent = r.css('#labVista ')
+      $('labVista').innerHTML = r.html
+      labAuto = r.iniciar($('labVista')) || null
+      aplicarMediaForzada()                     // por si el interruptor de movimiento está activo
+
+      $('labHtml').textContent = r.html
+      $('labCss').textContent = r.css('')
+      $('labJs').textContent = r.js
+    }
+    controlesLab.forEach(id => {
+      $(id).addEventListener('input', generarLab)
+      $(id).addEventListener('change', generarLab)
+    })
+    generarLab()
+  </script>
+</body>
+</html>

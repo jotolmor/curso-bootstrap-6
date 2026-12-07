@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 42 · Convierte tu web en un tema de WordPress</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom" aria-label="Campus">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar tema claro u oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-accent mb-4">Lección 42 · Experto</span>
+      <h1 class="fs-5xl fw-bold lh-1">Convierte tu web en un tema de WordPress 🔵</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">La web de La Espiga, ahora editable desde un panel: entorno local, plantillas, loop, menús, Personalizador y el zip final.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)" aria-label="Índice de la lección">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">0. Qué es un tema</a>
+          <a href="#entorno">1. Entorno local</a>
+          <a href="#jerarquia">2. Jerarquía de plantillas</a>
+          <a href="#trocear">3. Trocear el HTML</a>
+          <a href="#stylecss">4. style.css</a>
+          <a href="#functions">5. functions.php</a>
+          <a href="#assets">6. CSS y JavaScript</a>
+          <a href="#header">7. header y footer</a>
+          <a href="#menus">8. Menús</a>
+          <a href="#loop">9. The loop</a>
+          <a href="#portada">10. La portada</a>
+          <a href="#personalizador">11. Personalizador y campos</a>
+          <a href="#imagenes">12. Imágenes</a>
+          <a href="#seguridad">13. Escapar y traducir</a>
+          <a href="#bloques">14. Bootstrap y bloques</a>
+          <a href="#instalar">15. Instalar el zip</a>
+          <a href="#errores">16. Errores típicos</a>
+          <a href="#block-theme">17. Tema de bloques</a>
+          <a href="#probador">🧪 ¿Qué plantilla se usa?</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">0. Qué es un tema (y por qué querrías uno)</h2>
+          <p>Tu web de la <a href="leccion-crear-pagina.html">Lección 41</a> funciona, pero para cambiar el horario hay que editar HTML. La dueña de la panadería no va a hacerlo. WordPress separa dos cosas:</p>
+          <ul>
+            <li>El <strong>contenido</strong> (textos, fotos, menús), guardado en una base de datos y editable desde el panel.</li>
+            <li>El <strong>tema</strong>, que decide cómo se pinta.</li>
+          </ul>
+          <p>Piensa en una obra de teatro: el contenido es el guion y el tema es la escenografía. Puedes cambiar los decorados sin reescribir los diálogos. Un tema son archivos PHP: HTML con huecos que WordPress rellena.</p>
+          <div class="nota theme-info">
+            <p>📁 El tema terminado está en <code>proyectos/wordpress-tema/mi-tema-bootstrap/</code>. Su PHP ha pasado la comprobación de sintaxis (<code>php -l</code>), pero <strong>no se ha probado dentro de un WordPress en marcha</strong>: instalarlo y revisarlo es parte de la práctica.</p>
+          </div>
+        </section>
+
+        <section id="entorno">
+          <h2 class="fs-3xl fw-bold">1. Un WordPress en tu ordenador</h2>
+          <p>PHP no funciona abriendo el archivo con doble clic: necesita un servidor y una base de datos. Montarlos en local te permite romper cosas sin que nadie lo vea.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Herramienta</th><th>Para quién</th><th>La carpeta de temas</th></tr></thead>
+              <tbody>
+                <tr><td><strong>LocalWP</strong></td><td>Principiantes (recomendada)</td><td><code>…/Local Sites/tu-sitio/app/public/wp-content/themes/</code></td></tr>
+                <tr><td><strong>XAMPP</strong></td><td>Quien quiere ver las piezas</td><td><code>C:\xampp\htdocs\tu-sitio\wp-content\themes\</code></td></tr>
+                <tr><td><strong>wp-env</strong></td><td>Quien ya usa Node y Docker</td><td>Se indica en <code>.wp-env.json</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 class="fs-xl fw-bold">LocalWP</h3>
+          <ol>
+            <li>Descárgalo de <a href="https://localwp.com">localwp.com</a> e instálalo.</li>
+            <li>Crea un sitio nuevo y elige usuario y contraseña.</li>
+            <li>Botón derecho sobre el sitio para abrir su carpeta y copia el tema en <code>app/public/wp-content/themes/</code>.</li>
+          </ol>
+          <h3 class="fs-xl fw-bold">XAMPP</h3>
+          <ol>
+            <li>Instala XAMPP y arranca <strong>Apache</strong> y <strong>MySQL</strong>.</li>
+            <li>En <code>http://localhost/phpmyadmin</code> crea una base de datos vacía.</li>
+            <li>Descomprime WordPress en <code>htdocs/tu-sitio</code>, visita <code>http://localhost/tu-sitio</code> y sigue el asistente.</li>
+          </ol>
+          <h3 class="fs-xl fw-bold">wp-env</h3>
+          <p>Necesita Docker, Node.js y git. En la carpeta que contiene el tema, crea <code>.wp-env.json</code>:</p>
+<pre class="bloque"><code>{
+  "themes": [ "./mi-tema-bootstrap" ]
+}</code></pre>
+<pre class="bloque"><code>npm install -g @wordpress/env
+wp-env start
+# Sitio: http://localhost:8888 (la documentación de wp-env indica el usuario inicial)
+# Activa el tema en Apariencia &gt; Temas</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ WordPress recomienda PHP 8.3 o superior. El tema declara como mínimos PHP 7.4 y WordPress 6.5 (por la carga de módulos de JavaScript).</p>
+          </div>
+        </section>
+
+        <section id="jerarquia">
+          <h2 class="fs-3xl fw-bold">2. La jerarquía de plantillas</h2>
+          <p>Cuando alguien pide una URL, WordPress se pregunta «¿qué es esto?» y busca el archivo <strong>más específico</strong> que exista. Si no está, prueba uno más general, hasta llegar a <code>index.php</code>. Es como pedir en un bar: si no queda tu marca, te ponen otra del mismo tipo.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Se pide</th><th>Busca, en orden</th></tr></thead>
+              <tbody>
+                <tr><td>Portada</td><td><code>front-page.php</code> → (según Ajustes de lectura) <code>home.php</code> o <code>page.php</code> → <code>index.php</code></td></tr>
+                <tr><td>Listado del blog</td><td><code>home.php</code> → <code>index.php</code></td></tr>
+                <tr><td>Página</td><td>plantilla asignada → <code>page-{slug}.php</code> → <code>page-{id}.php</code> → <code>page.php</code> → <code>singular.php</code> → <code>index.php</code></td></tr>
+                <tr><td>Entrada</td><td><code>single-post-{slug}.php</code> → <code>single-post.php</code> → <code>single.php</code> → <code>singular.php</code> → <code>index.php</code></td></tr>
+                <tr><td>Categoría</td><td><code>category-{slug}.php</code> → <code>category-{id}.php</code> → <code>category.php</code> → <code>archive.php</code> → <code>index.php</code></td></tr>
+                <tr><td>Búsqueda</td><td><code>search.php</code> → <code>index.php</code></td></tr>
+                <tr><td>No existe</td><td><code>404.php</code> → <code>index.php</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Para que WordPress reconozca un tema bastan <code>style.css</code> (con su cabecera) e <code>index.php</code>. El directorio oficial pide además <code>comments.php</code> y una captura <code>screenshot.png</code> (máximo 1200×900).</p>
+        </section>
+
+        <section id="trocear">
+          <h2 class="fs-3xl fw-bold">3. Trocear el HTML</h2>
+          <p>Aquí rinden los comentarios de la web-base. Lo que se repite en todas las páginas va a un archivo aparte, para cambiarlo en un solo sitio.</p>
+<pre class="bloque"><code>web-base/index.html                    mi-tema-bootstrap/
+─────────────────────                  ─────────────────────────────
+&lt;!doctype&gt; … CABECERA … &lt;main&gt;   ───►  header.php
+Hero                             ───►  template-parts/portada/hero.php
+Servicios                        ───►  template-parts/portada/servicios.php
+Galería                          ───►  template-parts/portada/galeria.php
+Preguntas                        ───►  template-parts/portada/faq.php
+Contacto                         ───►  template-parts/portada/contacto.php
+&lt;/main&gt; PIE … &lt;/html&gt;            ───►  footer.php
+css/estilos.css                  ───►  assets/css/estilos.css
+js/main.js                       ───►  assets/js/main.js</code></pre>
+          <p>Y el tema completo:</p>
+<pre class="bloque"><code>mi-tema-bootstrap/
+├── style.css          functions.php     screenshot.png
+├── header.php         footer.php        sidebar.php
+├── index.php          front-page.php    page.php
+├── single.php         archive.php       search.php
+├── 404.php            comments.php      searchform.php
+├── inc/               customizer.php, menus.php, plantillas.php
+├── template-parts/    content.php, content-resumen.php, content-none.php, portada/
+└── assets/            css/estilos.css, css/editor.css, js/main.js</code></pre>
+        </section>
+
+        <section id="stylecss">
+          <h2 class="fs-3xl fw-bold">4. style.css: el carné de identidad</h2>
+          <p>WordPress lee el comentario inicial para listar el tema. Solo <code>Theme Name</code> es imprescindible; los demás informan y son obligatorios si quieres publicarlo en el directorio (que además pide <code>Tested up to</code>: ponlo cuando lo hayas probado).</p>
+          <p class="mb-1"><code>style.css</code></p>
+<pre class="bloque"><code>/*
+Theme Name: Mi Tema Bootstrap
+Description: Tema clásico de ejemplo (panadería La Espiga) hecho con Bootstrap 6.0.0-alpha.2. Con fines educativos.
+Version: 1.0.0
+Author: Curso Bootstrap 6 de cero a experto
+Requires at least: 6.5
+Requires PHP: 7.4
+License: GNU General Public License v2.0 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: mi-tema-bootstrap
+*/
+
+/* Los estilos están en assets/css/estilos.css. Este archivo identifica el tema. */</code></pre>
+          <p><code>Text Domain</code> debe coincidir con el nombre de la carpeta y con el segundo argumento de todas las funciones de traducción.</p>
+        </section>
+
+        <section id="functions">
+          <h2 class="fs-3xl fw-bold">5. functions.php: el cuadro eléctrico</h2>
+          <p>Se carga en cada visita y es donde <strong>enciendes capacidades</strong>. No se llama a las cosas «a pelo»: se enganchan a un <em>hook</em>. <code>add_action( 'after_setup_theme', 'mtb_setup' )</code> significa «cuando prepares el tema, ejecuta mi función».</p>
+<pre class="bloque"><code>function mtb_setup() {
+	load_theme_textdomain( 'mi-tema-bootstrap', get_template_directory() . '/languages' );
+
+	add_theme_support( 'title-tag' );          // WordPress escribe el &lt;title&gt;
+	add_theme_support( 'post-thumbnails' );    // imagen destacada
+	add_theme_support( 'automatic-feed-links' );
+	add_theme_support( 'responsive-embeds' );
+	add_theme_support( 'align-wide' );
+	add_theme_support( 'custom-logo', array( 'flex-width' =&gt; true, 'flex-height' =&gt; true ) );
+	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
+
+	register_nav_menus( array(
+		'principal' =&gt; __( 'Menú principal', 'mi-tema-bootstrap' ),
+		'pie'       =&gt; __( 'Menú del pie', 'mi-tema-bootstrap' ),
+	) );
+}
+add_action( 'after_setup_theme', 'mtb_setup' );</code></pre>
+          <p>Las <strong>zonas de widgets</strong> son huecos que el usuario rellena desde Apariencia → Widgets:</p>
+<pre class="bloque"><code>function mtb_widgets() {
+	register_sidebar( array(
+		'name'          =&gt; __( 'Barra lateral del blog', 'mi-tema-bootstrap' ),
+		'id'            =&gt; 'barra-lateral',
+		'before_widget' =&gt; '&lt;section id="%1$s" class="widget mb-5 %2$s"&gt;',
+		'after_widget'  =&gt; '&lt;/section&gt;',
+		'before_title'  =&gt; '&lt;h2 class="fs-lg fw-bold"&gt;',
+		'after_title'   =&gt; '&lt;/h2&gt;',
+	) );
+}
+add_action( 'widgets_init', 'mtb_widgets' );</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ El prefijo <code>mtb_</code> evita choques: si un plugin tiene otra función <code>setup()</code>, la web se cae. Y no dejes espacios ni líneas antes de <code>&lt;?php</code>.</p>
+          </div>
+        </section>
+
+        <section id="assets">
+          <h2 class="fs-3xl fw-bold">6. Cargar CSS y JavaScript como es debido</h2>
+          <p>En un tema no se escriben <code>&lt;link&gt;</code> ni <code>&lt;script&gt;</code> a mano. Se <strong>encolan</strong>: así WordPress respeta el orden, no duplica nada y los plugins pueden intervenir.</p>
+<pre class="bloque"><code>function mtb_assets() {
+	// null = sin ?ver= en la URL del CDN
+	wp_enqueue_style( 'mtb-bootstrap', MTB_BS_CSS, array(), null );
+	wp_enqueue_style( 'mtb-estilos', get_theme_file_uri( 'assets/css/estilos.css' ),
+		array( 'mtb-bootstrap' ), MTB_VERSION );   // depende de Bootstrap: va después
+
+	// type="module" (WordPress 6.5+)
+	wp_enqueue_script_module( 'mtb-bootstrap', MTB_BS_JS, array(), null );
+	wp_enqueue_script_module( 'mtb-main', get_theme_file_uri( 'assets/js/main.js' ), array(), MTB_VERSION );
+}
+add_action( 'wp_enqueue_scripts', 'mtb_assets' );</code></pre>
+          <p><code>wp_enqueue_script()</code> genera un script clásico y el bundle de Bootstrap 6 fallaría. <code>wp_enqueue_script_module()</code> genera <code>type="module"</code>; en un tema clásico lo imprime en el pie.</p>
+          <p>Para conservar la verificación de integridad del CDN se usan dos filtros:</p>
+<pre class="bloque"><code>add_filter( 'style_loader_tag', 'mtb_sri_css', 10, 2 );   // añade integrity al &lt;link&gt;
+add_filter( 'wp_script_attributes', 'mtb_sri_js' );        // y al &lt;script id="mtb-bootstrap-js-module"&gt;</code></pre>
+          <p>El código de ambas funciones está en <code>functions.php</code> del proyecto. Si subes la versión de Bootstrap, cambia también los hashes o el navegador bloqueará los archivos.</p>
+        </section>
+
+        <section id="header">
+          <h2 class="fs-3xl fw-bold">7. header.php y footer.php</h2>
+          <p><code>header.php</code> abre el documento y <code>&lt;main&gt;</code>; <code>footer.php</code> lo cierra. Las demás plantillas los piden con <code>get_header()</code> y <code>get_footer()</code>.</p>
+          <p class="mb-1"><code>header.php</code></p>
+<pre class="bloque"><code>&lt;?php
+/**
+ * Cabecera: desde &lt;!doctype&gt; hasta la apertura de &lt;main&gt;.
+ *
+ * @package Mi_Tema_Bootstrap
+ */
+
+?&gt;
+&lt;!doctype html&gt;
+&lt;html &lt;?php language_attributes(); ?&gt;&gt;
+&lt;head&gt;
+	&lt;meta charset="&lt;?php bloginfo( 'charset' ); ?&gt;"&gt;
+	&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+	&lt;?php wp_head(); ?&gt;
+&lt;/head&gt;
+&lt;body &lt;?php body_class(); ?&gt;&gt;
+&lt;?php wp_body_open(); ?&gt;
+
+&lt;a class="visually-hidden-focusable btn-solid theme-inverse m-2" href="#contenido"&gt;&lt;?php esc_html_e( 'Saltar al contenido', 'mi-tema-bootstrap' ); ?&gt;&lt;/a&gt;
+
+&lt;header class="sticky-top border-bottom cabecera-sitio"&gt;
+	&lt;nav class="navbar lg:navbar-expand" aria-label="&lt;?php esc_attr_e( 'Principal', 'mi-tema-bootstrap' ); ?&gt;"&gt;
+		&lt;div class="container gap-2"&gt;
+			&lt;?php if ( has_custom_logo() ) : ?&gt;
+				&lt;?php the_custom_logo(); ?&gt;
+			&lt;?php else : ?&gt;
+				&lt;a class="navbar-brand fw-bold fs-xl" href="&lt;?php echo esc_url( home_url( '/' ) ); ?&gt;" rel="home"&gt;&lt;?php bloginfo( 'name' ); ?&gt;&lt;/a&gt;
+			&lt;?php endif; ?&gt;
+
+			&lt;dialog class="drawer drawer-end" id="menuPrincipal" aria-label="&lt;?php esc_attr_e( 'Menú', 'mi-tema-bootstrap' ); ?&gt;"&gt;
+				&lt;div class="drawer-header"&gt;
+					&lt;h2 class="drawer-title fs-lg"&gt;&lt;?php esc_html_e( 'Menú', 'mi-tema-bootstrap' ); ?&gt;&lt;/h2&gt;
+					&lt;button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="&lt;?php esc_attr_e( 'Cerrar', 'mi-tema-bootstrap' ); ?&gt;"&gt;&lt;/button&gt;
+				&lt;/div&gt;
+				&lt;div class="drawer-body"&gt;
+					&lt;?php
+					wp_nav_menu(
+						array(
+							'theme_location' =&gt; 'principal',
+							'container'      =&gt; false,
+							'menu_class'     =&gt; 'nav navbar-nav ms-auto',
+							'depth'          =&gt; 1,
+							'fallback_cb'    =&gt; 'mtb_menu_por_defecto',
+						)
+					);
+					?&gt;
+				&lt;/div&gt;
+			&lt;/dialog&gt;
+
+			&lt;button class="btn-icon navbar-toggler ms-auto" type="button" data-bs-toggle="drawer" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-label="&lt;?php esc_attr_e( 'Abrir menú', 'mi-tema-bootstrap' ); ?&gt;"&gt;
+				&lt;span class="navbar-toggler-icon" aria-hidden="true"&gt;&lt;/span&gt;
+			&lt;/button&gt;
+		&lt;/div&gt;
+	&lt;/nav&gt;
+&lt;/header&gt;
+
+&lt;main id="contenido"&gt;</code></pre>
+          <ul>
+            <li><code>wp_head()</code> y <code>wp_footer()</code> son <strong>obligatorios</strong>: por ahí entran tus estilos, tus scripts, la barra de administración y los plugins.</li>
+            <li><code>body_class()</code> añade clases como <code>home</code> o <code>single</code>, muy útiles en CSS.</li>
+            <li><code>wp_body_open()</code> es un hueco para plugins justo tras <code>&lt;body&gt;</code>.</li>
+            <li><code>language_attributes()</code> pone el <code>lang</code> según los ajustes del sitio.</li>
+          </ul>
+          <p class="mb-1"><code>footer.php</code></p>
+<pre class="bloque"><code>&lt;?php
+/**
+ * Pie: cierra &lt;main&gt;, pinta el pie y cierra el documento.
+ *
+ * @package Mi_Tema_Bootstrap
+ */
+
+?&gt;
+&lt;/main&gt;
+
+&lt;footer class="py-8 border-top"&gt;
+	&lt;div class="container"&gt;
+		&lt;?php if ( is_active_sidebar( 'pie' ) ) : ?&gt;
+			&lt;div class="mb-5"&gt;&lt;?php dynamic_sidebar( 'pie' ); ?&gt;&lt;/div&gt;
+		&lt;?php endif; ?&gt;
+
+		&lt;div class="d-flex flex-column md:flex-row justify-content-between gap-3"&gt;
+			&lt;p class="mb-0 fg-2"&gt;&amp;copy; &lt;?php echo esc_html( wp_date( 'Y' ) ); ?&gt; &lt;?php bloginfo( 'name' ); ?&gt;&lt;/p&gt;
+			&lt;?php if ( has_nav_menu( 'pie' ) ) : ?&gt;
+				&lt;nav aria-label="&lt;?php esc_attr_e( 'Pie', 'mi-tema-bootstrap' ); ?&gt;"&gt;
+					&lt;?php
+					wp_nav_menu(
+						array(
+							'theme_location' =&gt; 'pie',
+							'container'      =&gt; false,
+							'menu_class'     =&gt; 'nav',
+							'depth'          =&gt; 1,
+						)
+					);
+					?&gt;
+				&lt;/nav&gt;
+			&lt;?php endif; ?&gt;
+		&lt;/div&gt;
+	&lt;/div&gt;
+&lt;/footer&gt;
+
+&lt;?php wp_footer(); ?&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        </section>
+
+        <section id="menus">
+          <h2 class="fs-3xl fw-bold">8. Menús con las clases de Bootstrap</h2>
+          <p><code>wp_nav_menu()</code> pinta <code>ul &gt; li &gt; a</code> con sus propias clases, pero Bootstrap necesita <code>nav-item</code> y <code>nav-link</code>. Hay dos caminos: un <strong>Walker</strong> (una clase que reescribe todo el HTML, útil para submenús) o dos <strong>filtros</strong>. Con un menú de un nivel, los filtros son mucho más sencillos.</p>
+          <p class="mb-1"><code>inc/menus.php</code></p>
+<pre class="bloque"><code>&lt;?php
+/**
+ * Clases de Bootstrap para los menús (con filtros, sin Walker).
+ * Los dos menús son de un solo nivel (depth 1).
+ *
+ * @package Mi_Tema_Bootstrap
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * ¿Es un menú de nuestro tema? (Así no tocamos los menús de los widgets.)
+ *
+ * @param object $args Argumentos de wp_nav_menu().
+ * @return bool
+ */
+function mtb_es_menu_del_tema( $args ) {
+	return isset( $args-&gt;theme_location ) &amp;&amp; in_array( $args-&gt;theme_location, array( 'principal', 'pie' ), true );
+}
+
+/**
+ * Añade .nav-item a cada &lt;li&gt;.
+ *
+ * @param string[] $clases Clases del &lt;li&gt;.
+ * @param WP_Post  $item   Elemento del menú.
+ * @param stdClass $args   Argumentos.
+ * @return string[]
+ */
+function mtb_clases_li( $clases, $item, $args ) {
+	if ( mtb_es_menu_del_tema( $args ) ) {
+		$clases[] = 'nav-item';
+	}
+	return $clases;
+}
+add_filter( 'nav_menu_css_class', 'mtb_clases_li', 10, 3 );
+
+/**
+ * Añade .nav-link (y .active) a cada &lt;a&gt;.
+ *
+ * @param array    $atts Atributos del enlace.
+ * @param WP_Post  $item Elemento del menú.
+ * @param stdClass $args Argumentos.
+ * @return array
+ */
+function mtb_atributos_enlace( $atts, $item, $args ) {
+	if ( ! mtb_es_menu_del_tema( $args ) ) {
+		return $atts;
+	}
+	$atts['class'] = trim( ( isset( $atts['class'] ) ? $atts['class'] : '' ) . ' nav-link' );
+
+	// Los enlaces a anclas (#servicios) no deben aparecer todos como "página actual".
+	if ( false !== strpos( (string) $item-&gt;url, '#' ) ) {
+		unset( $atts['aria-current'] );
+	} elseif ( $item-&gt;current ) {
+		$atts['class'] .= ' active';
+	}
+	return $atts;
+}
+add_filter( 'nav_menu_link_attributes', 'mtb_atributos_enlace', 10, 3 );
+
+/**
+ * Lo que se ve si todavía no has creado un menú.
+ *
+ * @param array $args Argumentos de wp_nav_menu().
+ */
+function mtb_menu_por_defecto( $args ) {
+	$enlaces = array(
+		'servicios' =&gt; __( 'Servicios', 'mi-tema-bootstrap' ),
+		'galeria'   =&gt; __( 'Galería', 'mi-tema-bootstrap' ),
+		'preguntas' =&gt; __( 'Preguntas', 'mi-tema-bootstrap' ),
+		'contacto'  =&gt; __( 'Contacto', 'mi-tema-bootstrap' ),
+	);
+
+	echo '&lt;ul class="' . esc_attr( $args['menu_class'] ) . '"&gt;';
+	foreach ( $enlaces as $ancla =&gt; $texto ) {
+		printf(
+			'&lt;li class="nav-item"&gt;&lt;a class="nav-link" href="%1$s"&gt;%2$s&lt;/a&gt;&lt;/li&gt;',
+			esc_url( home_url( '/#' . $ancla ) ),
+			esc_html( $texto )
+		);
+	}
+	echo '&lt;/ul&gt;';
+}</code></pre>
+          <p>Para activarlo en el panel: <strong>Apariencia → Menús</strong>, crea el menú, añade <em>Enlaces personalizados</em> como <code>/#servicios</code> y marca la ubicación «Menú principal». Si tu WordPress vive en una subcarpeta (XAMPP), usa la dirección completa.</p>
+          <div class="nota theme-info">
+            <p>WordPress puede marcar como «actual» todos los enlaces a anclas de la misma página; por eso el filtro les quita <code>active</code> y <code>aria-current</code>.</p>
+          </div>
+        </section>
+
+        <section id="loop">
+          <h2 class="fs-3xl fw-bold">9. Contenido dinámico: the loop</h2>
+          <p>El <strong>loop</strong> es el bucle que recorre lo que WordPress ha encontrado para esa URL: diez entradas en el blog, una sola en una página.</p>
+<pre class="bloque"><code>if ( have_posts() ) {                 // ¿hay algo?
+	while ( have_posts() ) {          // mientras quede
+		the_post();                   // prepara el siguiente (¡imprescindible!)
+		get_template_part( 'template-parts/content', 'resumen' );
+	}
+	mtb_paginacion();
+} else {
+	get_template_part( 'template-parts/content', 'none' );
+}</code></pre>
+          <p>Dentro del bucle funcionan las <em>etiquetas de plantilla</em>: <code>the_title()</code>, <code>the_content()</code>, <code>the_permalink()</code>, <code>the_post_thumbnail()</code>. Las que empiezan por <code>the_</code> imprimen; las <code>get_</code> devuelven el valor para que decidas qué hacer.</p>
+          <p><code>get_template_part( 'template-parts/content', 'resumen' )</code> incluye <code>content-resumen.php</code>. Así <code>index.php</code>, <code>archive.php</code> y <code>search.php</code> comparten la misma tarjeta:</p>
+          <p class="mb-1"><code>template-parts/content-resumen.php</code></p>
+<pre class="bloque"><code>&lt;?php
+/**
+ * Resumen para listados.
+ *
+ * @package Mi_Tema_Bootstrap
+ */
+
+?&gt;
+&lt;article id="post-&lt;?php the_ID(); ?&gt;" &lt;?php post_class( 'card mb-5' ); ?&gt;&gt;
+	&lt;?php
+	if ( has_post_thumbnail() ) {
+		the_post_thumbnail( 'medium_large', array( 'class' =&gt; 'card-img-top' ) );
+	}
+	?&gt;
+	&lt;div class="card-body"&gt;
+		&lt;?php the_title( '&lt;h2 class="fs-2xl fw-bold"&gt;&lt;a href="' . esc_url( get_permalink() ) . '"&gt;', '&lt;/a&gt;&lt;/h2&gt;' ); ?&gt;
+		&lt;p class="fg-3 mb-2"&gt;&lt;?php echo esc_html( get_the_date() ); ?&gt;&lt;/p&gt;
+		&lt;?php the_excerpt(); ?&gt;
+	&lt;/div&gt;
+&lt;/article&gt;</code></pre>
+          <p><code>page.php</code> y <code>single.php</code> usan <code>content.php</code> (texto completo); <code>single.php</code> añade enlaces a la entrada anterior y siguiente, y ambos cargan los comentarios si procede.</p>
+          <p class="mb-1"><code>single.php</code></p>
+<pre class="bloque"><code>&lt;?php
+/**
+ * Entrada individual del blog.
+ *
+ * @package Mi_Tema_Bootstrap
+ */
+
+get_header();
+?&gt;
+&lt;div class="container py-12"&gt;
+	&lt;div class="row justify-content-center"&gt;
+		&lt;div class="lg:col-8"&gt;
+			&lt;?php
+			while ( have_posts() ) {
+				the_post();
+				get_template_part( 'template-parts/content' );
+
+				the_post_navigation(
+					array(
+						'prev_text' =&gt; '&amp;larr; %title',
+						'next_text' =&gt; '%title &amp;rarr;',
+					)
+				);
+
+				if ( comments_open() || get_comments_number() ) {
+					comments_template();
+				}
+			}
+			?&gt;
+		&lt;/div&gt;
+	&lt;/div&gt;
+&lt;/div&gt;
+&lt;?php
+get_footer();</code></pre>
+          <p>La paginación usa <code>paginate_links()</code> y le añade <code>page-item</code>/<code>page-link</code> (está en <code>inc/plantillas.php</code>). <code>404.php</code> ofrece el buscador (<code>searchform.php</code>) y un botón para volver: nunca dejes un callejón sin salida.</p>
+        </section>
+
+        <section id="portada">
+          <h2 class="fs-3xl fw-bold">10. La portada</h2>
+          <p><code>front-page.php</code> manda en la portada, así que solo ensambla las secciones:</p>
+          <p class="mb-1"><code>front-page.php</code></p>
+<pre class="bloque"><code>&lt;?php
+/**
+ * Portada: las secciones de la web de La Espiga.
+ *
+ * @package Mi_Tema_Bootstrap
+ */
+
+get_header();
+
+get_template_part( 'template-parts/portada/hero' );
+get_template_part( 'template-parts/portada/servicios' );
+
+// Si la portada es una página fija y tiene texto, lo mostramos.
+if ( 'page' === get_option( 'show_on_front' ) ) {
+	while ( have_posts() ) {
+		the_post();
+		if ( '' !== trim( get_the_content() ) ) {
+			echo '&lt;div class="container py-8 entry-content"&gt;';
+			the_content();
+			echo '&lt;/div&gt;';
+		}
+	}
+} elseif ( have_posts() ) {
+	// Si la portada muestra las últimas entradas, que no desaparezcan.
+	echo '&lt;div class="container py-12"&gt;&lt;h2 class="fs-3xl fw-bold mb-8"&gt;' . esc_html__( 'Noticias', 'mi-tema-bootstrap' ) . '&lt;/h2&gt;';
+	while ( have_posts() ) {
+		the_post();
+		get_template_part( 'template-parts/content', 'resumen' );
+	}
+	mtb_paginacion();
+	echo '&lt;/div&gt;';
+}
+
+get_template_part( 'template-parts/portada/galeria' );
+get_template_part( 'template-parts/portada/faq' );
+get_template_part( 'template-parts/portada/contacto' );
+
+get_footer();</code></pre>
+          <p>Los servicios y las preguntas salen de <strong>páginas hijas</strong>, algo que cualquier usuario sabe crear:</p>
+          <ol>
+            <li>Crea la página «Servicios» (su <em>slug</em> debe ser <code>servicios</code>).</li>
+            <li>Crea páginas nuevas y elige «Servicios» como <em>Superior</em>. El título y el extracto llenan cada tarjeta; el <em>Orden</em> las coloca.</li>
+            <li>Haz lo mismo con «Preguntas frecuentes» (<code>preguntas-frecuentes</code>): título = pregunta, contenido = respuesta.</li>
+          </ol>
+          <p>Mientras no existan, el tema enseña contenido de ejemplo, para que nunca se vea vacío.</p>
+          <p class="mb-1"><code>template-parts/portada/servicios.php</code></p>
+<pre class="bloque"><code>&lt;?php
+/**
+ * Portada: servicios. Salen de las páginas hijas de la página "servicios".
+ *
+ * @package Mi_Tema_Bootstrap
+ */
+
+$mtb_servicios = array();
+
+foreach ( mtb_hijas( 'servicios' ) as $mtb_pagina ) {
+	$mtb_servicios[] = array(
+		'icono'  =&gt; get_post_meta( $mtb_pagina-&gt;ID, 'icono', true ), // Campo personalizado.
+		'titulo' =&gt; get_the_title( $mtb_pagina ),
+		'texto'  =&gt; get_the_excerpt( $mtb_pagina ),
+		'url'    =&gt; get_permalink( $mtb_pagina ),
+	);
+}
+
+// Contenido de ejemplo mientras no hayas creado las páginas.
+if ( ! $mtb_servicios ) {
+	$mtb_servicios = array(
+		array( 'icono' =&gt; '🍞', 'titulo' =&gt; __( 'Pan de masa madre', 'mi-tema-bootstrap' ), 'texto' =&gt; __( 'Hogazas de trigo, centeno y espelta con corteza crujiente.', 'mi-tema-bootstrap' ), 'url' =&gt; '' ),
+		array( 'icono' =&gt; '🥐', 'titulo' =&gt; __( 'Bollería casera', 'mi-tema-bootstrap' ), 'texto' =&gt; __( 'Cruasanes de mantequilla y ensaimadas, hechos a mano.', 'mi-tema-bootstrap' ), 'url' =&gt; '' ),
+		array( 'icono' =&gt; '🎂', 'titulo' =&gt; __( 'Tartas por encargo', 'mi-tema-bootstrap' ), 'texto' =&gt; __( 'Para cumpleaños y celebraciones. Avísanos con 48 horas.', 'mi-tema-bootstrap' ), 'url' =&gt; '' ),
+	);
+}
+?&gt;
+&lt;section class="py-12" id="servicios" aria-labelledby="titulo-servicios"&gt;
+	&lt;div class="container"&gt;
+		&lt;h2 class="fs-3xl fw-bold text-center mb-8" id="titulo-servicios"&gt;&lt;?php esc_html_e( 'Qué hacemos', 'mi-tema-bootstrap' ); ?&gt;&lt;/h2&gt;
+		&lt;div class="row g-5"&gt;
+			&lt;?php foreach ( $mtb_servicios as $mtb_servicio ) : ?&gt;
+				&lt;div class="md:col-4"&gt;
+					&lt;article class="card h-100"&gt;
+						&lt;div class="card-body"&gt;
+							&lt;?php if ( $mtb_servicio['icono'] ) : ?&gt;
+								&lt;p class="fs-4xl mb-2" aria-hidden="true"&gt;&lt;?php echo esc_html( $mtb_servicio['icono'] ); ?&gt;&lt;/p&gt;
+							&lt;?php endif; ?&gt;
+							&lt;h3 class="fs-xl fw-bold"&gt;
+								&lt;?php if ( $mtb_servicio['url'] ) : ?&gt;
+									&lt;a href="&lt;?php echo esc_url( $mtb_servicio['url'] ); ?&gt;"&gt;&lt;?php echo wp_kses_post( $mtb_servicio['titulo'] ); ?&gt;&lt;/a&gt;
+								&lt;?php else : ?&gt;
+									&lt;?php echo esc_html( $mtb_servicio['titulo'] ); ?&gt;
+								&lt;?php endif; ?&gt;
+							&lt;/h3&gt;
+							&lt;p class="fg-2 mb-0"&gt;&lt;?php echo esc_html( $mtb_servicio['texto'] ); ?&gt;&lt;/p&gt;
+						&lt;/div&gt;
+					&lt;/article&gt;
+				&lt;/div&gt;
+			&lt;?php endforeach; ?&gt;
+		&lt;/div&gt;
+	&lt;/div&gt;
+&lt;/section&gt;</code></pre>
+        </section>
+
+        <section id="personalizador">
+          <h2 class="fs-3xl fw-bold">11. Personalizador y campos personalizados</h2>
+          <p>¿Dónde guardas el título del hero o el teléfono? Depende:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Dato</th><th>Herramienta</th><th>Se lee con</th></tr></thead>
+              <tbody>
+                <tr><td>Ajuste único del sitio (teléfono, hero)</td><td>Personalizador</td><td><code>get_theme_mod()</code></td></tr>
+                <tr><td>Dato de cada página (icono de un servicio)</td><td>Campo personalizado</td><td><code>get_post_meta()</code></td></tr>
+                <tr><td>Texto largo</td><td>El editor</td><td><code>the_content()</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>El Personalizador funciona con tres piezas: <strong>sección</strong> (la carpeta), <strong>ajuste</strong> (el dato guardado, con su función de limpieza) y <strong>control</strong> (la casilla que ves).</p>
+<pre class="bloque"><code>$wp_customize-&gt;add_section( 'mtb_contacto', array( 'title' =&gt; __( 'Datos de contacto', 'mi-tema-bootstrap' ) ) );
+$wp_customize-&gt;add_setting( 'contacto_telefono', array(
+	'default'           =&gt; '900 000 000',
+	'sanitize_callback' =&gt; 'sanitize_text_field',   // limpiar al GUARDAR
+) );
+$wp_customize-&gt;add_control( 'contacto_telefono', array(
+	'label'   =&gt; __( 'Teléfono', 'mi-tema-bootstrap' ),
+	'section' =&gt; 'mtb_contacto',
+	'type'    =&gt; 'text',
+) );
+
+// En la plantilla: escapar al MOSTRAR
+echo esc_html( get_theme_mod( 'contacto_telefono', '900 000 000' ) );</code></pre>
+          <p>En el proyecto hay una lista de campos en <code>inc/customizer.php</code> y un bucle que los registra, para no repetir ese bloque nueve veces.</p>
+          <p>El <strong>icono</strong> de cada servicio es un campo personalizado llamado <code>icono</code> con un emoji como valor. En el editor de bloques, activa el panel «Campos personalizados» en las preferencias.</p>
+          <div class="nota theme-info">
+            <p>El formulario de contacto del tema <strong>no envía nada</strong>. Instala un plugin de formularios y pega su <em>shortcode</em> en Personalizar → Datos de contacto: sustituirá al de demostración. El aspecto de ese formulario lo marcará el plugin. Para enviar correo de verdad suele hacer falta configurar SMTP.</p>
+          </div>
+        </section>
+
+        <section id="imagenes">
+          <h2 class="fs-3xl fw-bold">12. Imágenes</h2>
+          <p>Al subir una foto, WordPress genera varios tamaños. Si pides la imagen por su <strong>ID</strong>, te da además <code>srcset</code>, <code>width</code>, <code>height</code> y el texto alternativo: el móvil descarga la pequeña sin que hagas nada.</p>
+<pre class="bloque"><code>// Foto elegida en el Personalizador (guardamos el ID)
+echo wp_get_attachment_image( $id, 'large', false, array( 'class' =&gt; 'img-fluid rounded-7' ) );
+
+// Imagen destacada de una entrada
+the_post_thumbnail( 'medium_large', array( 'class' =&gt; 'card-img-top' ) );
+
+// Archivo que viene dentro del tema
+echo '&lt;img src="' . esc_url( get_theme_file_uri( 'assets/img/logo.svg' ) ) . '" alt=""&gt;';</code></pre>
+          <p>Escribe el texto alternativo en la biblioteca de medios. Las fotos de <code>picsum.photos</code> son solo el relleno inicial.</p>
+        </section>
+
+        <section id="seguridad">
+          <h2 class="fs-3xl fw-bold">13. Escapar y traducir</h2>
+          <p><strong>Escapar</strong> es neutralizar lo que se imprime para que un dato no se convierta en código. La regla: limpiar al guardar, escapar al mostrar, lo más tarde posible.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Dónde va el dato</th><th>Función</th></tr></thead>
+              <tbody>
+                <tr><td>Texto entre etiquetas</td><td><code>esc_html()</code></td></tr>
+                <tr><td>Dentro de un atributo</td><td><code>esc_attr()</code></td></tr>
+                <tr><td><code>href</code>, <code>src</code></td><td><code>esc_url()</code></td></tr>
+                <tr><td>HTML permitido</td><td><code>wp_kses_post()</code></td></tr>
+                <tr><td>Traducir y escapar</td><td><code>esc_html__()</code>, <code>esc_html_e()</code>, <code>esc_attr_e()</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Traducir:</strong> envuelve los textos fijos, <code>__( 'Buscar', 'mi-tema-bootstrap' )</code> devuelve y <code>_e()</code> imprime. Para plurales, <code>_n()</code>. No metas variables dentro del texto: usa <code>%s</code> con <code>printf()</code>.</p>
+        </section>
+
+        <section id="bloques">
+          <h2 class="fs-3xl fw-bold">14. Bootstrap contra el editor de bloques</h2>
+          <p>Conviven dos sistemas de estilos. Bootstrap 6 guarda los suyos en <code>@layer</code>, y <strong>cualquier CSS sin capa le gana</strong>, aunque sea menos específico. Los estilos de WordPress van sin capa. Consecuencias y arreglos:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Síntoma</th><th>Arreglo en el tema</th></tr></thead>
+              <tbody>
+                <tr><td>Botones de bloque con estilo ajeno a la marca</td><td>Reglas para <code>.wp-block-button__link</code> y <code>.wp-element-button</code></td></tr>
+                <tr><td>«Ancho amplio/completo» no hace nada</td><td>CSS propio para <code>.alignwide</code> y <code>.alignfull</code></td></tr>
+                <tr><td>La barra de administración tapa la cabecera</td><td><code>.admin-bar .cabecera-sitio { top: … }</code></td></tr>
+                <tr><td>Aparece texto «para lectores de pantalla»</td><td>Definir <code>.screen-reader-text</code></td></tr>
+                <tr><td>El editor se descuadra al cargar Bootstrap</td><td>No cargarlo allí: <code>add_editor_style()</code> con un CSS pequeño</td></tr>
+              </tbody>
+            </table>
+          </div>
+<pre class="bloque"><code>add_theme_support( 'editor-styles' );
+add_editor_style( 'assets/css/editor.css' );</code></pre>
+          <p>Las clases de Bootstrap también se pueden escribir en un bloque (panel Avanzado → Clases CSS adicionales), pero recuerda que el CSS sin capa de WordPress puede pisarlas.</p>
+        </section>
+
+        <section id="instalar">
+          <h2 class="fs-3xl fw-bold">15. Comprimir, instalar y configurar</h2>
+          <ol>
+            <li>En el Explorador, botón derecho sobre la <strong>carpeta</strong> <code>mi-tema-bootstrap</code> → comprimir en ZIP. Dentro del zip debe estar esa carpeta, con <code>style.css</code> directamente en ella.</li>
+            <li>Panel de WordPress → <strong>Apariencia → Temas → Añadir → Subir tema</strong>. Elige el zip, instala y activa.</li>
+            <li><strong>Apariencia → Menús</strong>: crea y asigna el menú principal.</li>
+            <li><strong>Apariencia → Personalizar</strong>: logo, hero, galería y contacto.</li>
+            <li>Opcional: <strong>Ajustes → Lectura</strong> → página estática de inicio y otra para las entradas.</li>
+          </ol>
+          <div class="nota theme-warning">
+            <p>⚠️ El <code>Compress-Archive</code> de Windows PowerShell 5.1 puede crear rutas con barra invertida que fallan en servidores Linux. Usa el Explorador o 7-Zip. Antes de activar un tema en una web real, haz copia de seguridad y pruébalo en local.</p>
+          </div>
+        </section>
+
+        <section id="errores">
+          <h2 class="fs-3xl fw-bold">16. Errores típicos</h2>
+          <p>Primero, que WordPress te cuente qué pasa. En <code>wp-config.php</code>, <strong>solo en local</strong>:</p>
+<pre class="bloque"><code>define( 'WP_DEBUG', true );
+define( 'WP_DEBUG_LOG', true );   // wp-content/debug.log</code></pre>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Pasa esto</th><th>Causa probable</th></tr></thead>
+              <tbody>
+                <tr><td>«Falta la hoja de estilos»</td><td>Carpeta dentro de carpeta en el zip, o falta <code>style.css</code></td></tr>
+                <tr><td>Pantalla en blanco o error crítico</td><td>Error de PHP: mira <code>debug.log</code></td></tr>
+                <tr><td>Sin estilos</td><td>Falta <code>wp_head()</code> o la ruta del archivo está mal</td></tr>
+                <tr><td>El menú móvil no abre</td><td>Falta <code>wp_footer()</code> o el bundle no se carga como módulo</td></tr>
+                <tr><td>«headers already sent»</td><td>Espacios antes de <code>&lt;?php</code></td></tr>
+                <tr><td>Mis cambios de CSS no se ven</td><td>Caché: sube <code>MTB_VERSION</code></td></tr>
+                <tr><td>Los enlaces dan 404</td><td>Guarda de nuevo Ajustes → Enlaces permanentes</td></tr>
+                <tr><td>Servicios no cambia</td><td>El slug de la página madre no es <code>servicios</code>, o las hijas no están publicadas</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>No edites un tema de terceros directamente: una actualización borra tus cambios. Para eso existen los <strong>temas hijo</strong>.</p>
+        </section>
+
+        <section id="block-theme">
+          <h2 class="fs-3xl fw-bold">17. La alternativa: un tema de bloques</h2>
+          <p>En un <strong>tema de bloques</strong> las plantillas son archivos HTML con bloques, y cabecera y pie se editan visualmente en el Editor del sitio.</p>
+<pre class="bloque"><code>mi-tema-de-bloques/
+├── style.css
+├── theme.json          ← colores, tipografías, anchos
+├── templates/
+│   └── index.html
+└── parts/
+    ├── header.html
+    └── footer.html</code></pre>
+<pre class="bloque"><code>&lt;!-- wp:template-part {"slug":"header","tagName":"header"} /--&gt;
+&lt;!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} --&gt;
+&lt;main class="wp-block-group"&gt;
+	&lt;!-- wp:post-content /--&gt;
+&lt;/main&gt;
+&lt;!-- /wp:group --&gt;
+&lt;!-- wp:template-part {"slug":"footer","tagName":"footer"} /--&gt;</code></pre>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th></th><th>Clásico</th><th>De bloques</th></tr></thead>
+              <tbody>
+                <tr><td>Plantillas</td><td>PHP</td><td>HTML con bloques</td></tr>
+                <tr><td>Diseño editable por el usuario</td><td>Lo que tú permitas</td><td>Casi todo</td></tr>
+                <tr><td>Encaje con Bootstrap</td><td>Natural: tu HTML tal cual</td><td>Forzado: los bloques traen su marcado y sus estilos</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Para reutilizar una web hecha con Bootstrap, el clásico es el camino corto. Para un proyecto nuevo cuyo dueño quiera rediseñar sin programar, valora el de bloques (y quizá sin Bootstrap).</p>
+        </section>
+
+        <section id="probador">
+          <h2 class="fs-3xl fw-bold">🧪 ¿Qué plantilla se usa?</h2>
+          <p>Elige lo que visita el usuario y mira qué busca WordPress. En verde, el primer archivo que existe en nuestro tema.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="form-field mb-4">
+              <label class="form-label" for="tipoPagina">Visita…</label>
+              <select class="form-control" id="tipoPagina">
+                <option value="front">La portada</option>
+                <option value="blog">La página del blog</option>
+                <option value="page">Una página («Aviso legal»)</option>
+                <option value="single">Una entrada</option>
+                <option value="cat">Una categoría</option>
+                <option value="search">Una búsqueda</option>
+                <option value="404">Una dirección que no existe</option>
+              </select>
+            </div>
+            <ol class="mb-0" id="cadena" aria-live="polite"></ol>
+          </div>
+        </section>
+
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Quiero…</th><th>Uso</th></tr></thead>
+              <tbody>
+                <tr><td>Incluir cabecera, pie, lateral</td><td><code>get_header()</code>, <code>get_footer()</code>, <code>get_sidebar()</code></td></tr>
+                <tr><td>Incluir un trozo</td><td><code>get_template_part()</code></td></tr>
+                <tr><td>Cargar CSS / módulo JS</td><td><code>wp_enqueue_style()</code> / <code>wp_enqueue_script_module()</code></td></tr>
+                <tr><td>Recorrer contenido</td><td><code>have_posts()</code> + <code>the_post()</code></td></tr>
+                <tr><td>Menú</td><td><code>register_nav_menus()</code> + <code>wp_nav_menu()</code></td></tr>
+                <tr><td>Clases en el menú</td><td><code>nav_menu_css_class</code>, <code>nav_menu_link_attributes</code></td></tr>
+                <tr><td>Widgets</td><td><code>register_sidebar()</code> + <code>dynamic_sidebar()</code></td></tr>
+                <tr><td>Opciones del sitio</td><td><code>customize_register</code>, <code>get_theme_mod()</code></td></tr>
+                <tr><td>Rutas del tema</td><td><code>get_theme_file_uri()</code> (URL), <code>get_template_directory()</code> (disco)</td></tr>
+                <tr><td>Imprimir con seguridad</td><td><code>esc_html()</code>, <code>esc_attr()</code>, <code>esc_url()</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Documentación oficial: <a href="https://developer.wordpress.org/themes/">developer.wordpress.org/themes</a>.</p>
+        </section>
+
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details><summary>1. ¿Qué dos archivos bastan para un tema clásico?</summary><p><code>style.css</code> con <code>Theme Name</code> e <code>index.php</code>.</p></details>
+            <details><summary>2. No existe <code>single.php</code> ni <code>singular.php</code>. ¿Qué pinta una entrada?</summary><p><code>index.php</code> (si tampoco hay otra más específica).</p></details>
+            <details><summary>3. ¿Por qué no usar <code>wp_enqueue_script()</code> para el bundle?</summary><p>Porque es un módulo ES y necesita <code>type="module"</code>.</p></details>
+            <details><summary>4. ¿Con qué escapas un enlace?</summary><p>Con <code>esc_url()</code>.</p></details>
+            <details><summary>5. Un estilo de WordPress gana a una clase de Bootstrap «más fuerte». ¿Por qué?</summary><p>Bootstrap está en <code>@layer</code> y el CSS sin capa tiene prioridad.</p></details>
+            <details><summary>6. ¿Dónde guardarías el horario? ¿Y el icono de cada servicio?</summary><p>El horario en el Personalizador; el icono, en un campo personalizado de cada página.</p></details>
+          </div>
+        </section>
+
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto final</h2>
+              <ul>
+                <li>Instala el tema en local con <code>WP_DEBUG</code> activado y deja el registro sin avisos.</li>
+                <li>Crea tres servicios y tres preguntas desde el panel, y un menú propio.</li>
+                <li>Añade al Personalizador un campo para la URL de Instagram y muéstrala en el pie, bien escapada.</li>
+                <li>Crea <code>page-aviso-legal.php</code> y comprueba que WordPress la elige.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-crear-pagina.html" class="btn-outline theme-secondary">← Lección 41: Crea una web completa</a>
+            <a href="leccion-joomla.html" class="btn-solid theme-inverse">Lección 43: Convertir a Joomla →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    const cadenas = {
+      front: ['front-page.php', 'home.php o page.php', 'index.php'],
+      blog: ['home.php', 'index.php'],
+      page: ['page-aviso-legal.php', 'page-{id}.php', 'page.php', 'singular.php', 'index.php'],
+      single: ['single-post-{slug}.php', 'single-post.php', 'single.php', 'singular.php', 'index.php'],
+      cat: ['category-{slug}.php', 'category-{id}.php', 'category.php', 'archive.php', 'index.php'],
+      search: ['search.php', 'index.php'],
+      404: ['404.php', 'index.php']
+    }
+    const nuestras = ['front-page.php', 'index.php', 'page.php', 'single.php', 'archive.php', 'search.php', '404.php']
+    const selector = document.getElementById('tipoPagina')
+    function pintar () {
+      const lista = document.getElementById('cadena')
+      lista.textContent = ''
+      let elegida = false
+      for (const archivo of cadenas[selector.value]) {
+        const li = document.createElement('li')
+        li.textContent = archivo
+        if (!elegida && nuestras.includes(archivo)) {
+          li.className = 'fg-success fw-bold'
+          li.textContent += ' ← la que usa nuestro tema'
+          elegida = true
+        }
+        lista.append(li)
+      }
+    }
+    selector.addEventListener('change', pintar)
+    pintar()
+  </script>
+</body>
+</html>

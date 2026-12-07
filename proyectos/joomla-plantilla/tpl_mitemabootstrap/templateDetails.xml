@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="template" client="site" method="upgrade">
+	<name>mitemabootstrap</name>
+	<version>1.0.0</version>
+	<creationDate>2026-12</creationDate>
+	<author>Curso Bootstrap 6 de cero a experto</author>
+	<copyright>(C) 2026 Curso Bootstrap 6</copyright>
+	<license>GNU General Public License version 2 or later</license>
+	<description>TPL_MITEMABOOTSTRAP_XML_DESCRIPTION</description>
+	<inheritable>1</inheritable>
+
+	<files>
+		<filename>index.php</filename>
+		<filename>component.php</filename>
+		<filename>error.php</filename>
+		<filename>offline.php</filename>
+		<filename>joomla.asset.json</filename>
+		<filename>templateDetails.xml</filename>
+		<folder>html</folder>
+		<folder>partials</folder>
+	</files>
+
+	<media destination="templates/site/mitemabootstrap" folder="media">
+		<folder>css</folder>
+		<folder>js</folder>
+		<folder>images</folder>
+	</media>
+
+	<languages folder="language">
+		<language tag="es-ES">es-ES/tpl_mitemabootstrap.ini</language>
+		<language tag="es-ES">es-ES/tpl_mitemabootstrap.sys.ini</language>
+		<language tag="en-GB">en-GB/tpl_mitemabootstrap.ini</language>
+		<language tag="en-GB">en-GB/tpl_mitemabootstrap.sys.ini</language>
+	</languages>
+
+	<positions>
+		<position>menu</position>
+		<position>hero</position>
+		<position>servicios</position>
+		<position>galeria</position>
+		<position>preguntas</position>
+		<position>contacto</position>
+		<position>main-top</position>
+		<position>sidebar</position>
+		<position>main-bottom</position>
+		<position>footer</position>
+		<position>error-404</position>
+		<position>debug</position>
+	</positions>
+
+	<config>
+		<fields name="params">
+			<fieldset name="basic" label="TPL_MITEMABOOTSTRAP_FIELDSET_BRAND">
+				<field name="logoFile" type="media" default="" label="TPL_MITEMABOOTSTRAP_LOGO_LABEL" />
+				<field name="siteTitle" type="text" default="" filter="string" label="TPL_MITEMABOOTSTRAP_TITLE_LABEL" description="TPL_MITEMABOOTSTRAP_TITLE_DESC" />
+				<field name="footerText" type="text" default="" filter="string" label="TPL_MITEMABOOTSTRAP_FOOTER_LABEL" />
+			</fieldset>
+			<fieldset name="home" label="TPL_MITEMABOOTSTRAP_FIELDSET_HOME">
+				<field name="demoContent" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="TPL_MITEMABOOTSTRAP_DEMO_LABEL" description="TPL_MITEMABOOTSTRAP_DEMO_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="componentHome" type="radio" layout="joomla.form.field.radio.switcher" default="0" filter="integer" label="TPL_MITEMABOOTSTRAP_COMPONENT_LABEL">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="heroBadge" type="text" default="" filter="string" label="TPL_MITEMABOOTSTRAP_HERO_BADGE_LABEL" />
+				<field name="heroTitle" type="text" default="" filter="string" label="TPL_MITEMABOOTSTRAP_HERO_TITLE_LABEL" />
+				<field name="heroText" type="textarea" rows="3" default="" filter="string" label="TPL_MITEMABOOTSTRAP_HERO_TEXT_LABEL" />
+				<field name="heroButton" type="text" default="" filter="string" label="TPL_MITEMABOOTSTRAP_HERO_BUTTON_LABEL" />
+				<field name="heroImage" type="media" default="" label="TPL_MITEMABOOTSTRAP_HERO_IMAGE_LABEL" />
+				<field name="heroImageAlt" type="text" default="" filter="string" label="TPL_MITEMABOOTSTRAP_HERO_ALT_LABEL" />
+			</fieldset>
+		</fields>
+	</config>
+</extension>

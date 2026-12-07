@@ -1,0 +1,2321 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 40 · Accesibilidad, rendimiento y buenas prácticas</title>
+  <meta name="description" content="Aprende a hacer webs con Bootstrap 6 que puede usar todo el mundo, que cargan rápido y que están bien hechas: contraste, teclado, ARIA, rendimiento y SEO.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN para ver los ejemplos (no hace falta copiarlo)
+       ========================================================== */
+    .etiqueta-valor { font-family: var(--bs-font-mono, monospace); font-size: .8rem; color: var(--bs-fg-2); margin: 1rem 0 .35rem; }
+
+    /* Cajas que imitan etiquetas HTML en el ejemplo de HTML semántico */
+    .lm {
+      border: 2px dashed light-dark(oklch(75% 0.08 280), oklch(50% 0.1 280));
+      border-radius: .6rem;
+      padding: 1.6rem .75rem .6rem;
+      position: relative;
+      margin-bottom: .5rem;
+      background: light-dark(oklch(98% 0.01 280), oklch(23% 0.03 280));
+    }
+    .lm::before {
+      content: "<" attr(data-tag) ">";
+      position: absolute; top: .25rem; left: .6rem;
+      font: 700 .7rem/1 var(--bs-font-mono, monospace);
+      color: light-dark(oklch(45% 0.15 280), oklch(80% 0.1 280));
+    }
+    .lm.lm-div::before { color: var(--bs-fg-3); }
+    .lm .lm { margin-bottom: 0; }
+
+    /* Esquema de encabezados */
+    .esquema li { font-family: var(--bs-font-mono, monospace); font-size: .85rem; }
+
+    /* Capa de marcas del auditor */
+    .auditor-marca { outline: 3px dashed oklch(58% 0.22 25) !important; outline-offset: 2px; }
+    .auditor-capa { position: absolute; inset: 0; pointer-events: none; }
+    .auditor-num {
+      position: absolute;
+      min-width: 1.5rem; height: 1.5rem; padding: 0 .35rem;
+      border-radius: 999px;
+      background: oklch(55% 0.22 25); color: #fff;
+      font: 700 .75rem/1.5rem Inter, sans-serif; text-align: center;
+      transform: translate(-40%, -60%);
+      box-shadow: 0 2px 6px rgb(0 0 0 / .3);
+    }
+    .auditor-destello { animation: destello .9s ease 2; }
+    @keyframes destello { 50% { outline-color: oklch(80% 0.2 90); outline-width: 6px; } }
+    @media (prefers-reduced-motion: reduce) { .auditor-destello { animation: none; } }
+
+    /* Comprobador de contraste */
+    .muestra-contraste { border-radius: 1rem; padding: 1.5rem; border: 1px solid var(--bs-border-color); }
+    .ratio-grande { font: 700 3.5rem/1 "Space Grotesk", Inter, sans-serif; }
+    .input-color { width: 3.5rem; height: 2.6rem; padding: .15rem; }
+
+    /* Vista previa de Google */
+    .google-preview { font-family: Arial, sans-serif; max-width: 600px; }
+    .google-preview .g-url { font-size: .8rem; color: light-dark(#202124, #dadce0); }
+    .google-preview .g-titulo { font-size: 1.25rem; color: light-dark(#1a0dab, #8ab4f8); line-height: 1.3; }
+    .google-preview .g-desc { font-size: .875rem; color: light-dark(#4d5156, #bdc1c6); }
+
+    /* Código de la reto: textarea monoespaciada */
+    .editor-codigo { font: .8rem/1.5 var(--bs-font-mono, monospace); min-height: 22rem; white-space: pre; }
+
+    /* Checklist imprimible: al pulsar "Imprimir" solo sale la checklist */
+    @media print {
+      body.imprimiendo-checklist > :not(main),
+      body.imprimiendo-checklist main aside,
+      body.imprimiendo-checklist main .lg\:col-9 > :not(#checklist),
+      body.imprimiendo-checklist #checklist .no-imprimir { display: none !important; }
+      body.imprimiendo-checklist main .lg\:col-9 { width: 100% !important; }
+      body.imprimiendo-checklist #checklist .card { break-inside: avoid; }
+    }
+  </style>
+
+  <!-- ====== CSS de los ejemplos (se muestra en los bloques de código) ====== -->
+  <style data-efecto="foco-mal">
+    /* ❌ Borrar el anillo de foco "porque es feo" */
+    .sin-foco:focus,
+    .sin-foco:focus-visible {
+      outline: none;
+      box-shadow: none;
+    }
+  </style>
+  <style data-efecto="foco-propio">
+    /* ✅ Si no te gusta el anillo, cámbialo… pero nunca lo quites */
+    .foco-propio:focus-visible {
+      outline: 3px solid var(--bs-focus-ring-color);
+      outline-offset: 4px;
+      border-radius: .5rem;
+    }
+  </style>
+  <style data-efecto="movimiento-mal">
+    /* ❌ Se mueve siempre, le guste o no al usuario */
+    .rebote-mal { animation: rebote .8s ease-in-out infinite alternate; }
+    @keyframes rebote { to { transform: translateY(-.75rem) rotate(-4deg); } }
+  </style>
+  <style data-efecto="movimiento-bien">
+    /* ✅ Solo se mueve si el usuario NO ha pedido reducir el movimiento */
+    @media (prefers-reduced-motion: no-preference) {
+      .rebote-bien { animation: rebote .8s ease-in-out infinite alternate; }
+    }
+  </style>
+  <style data-efecto="contraste-alto">
+    /* ✅ Tarjeta suave… que se refuerza si el usuario pide más contraste */
+    .tarjeta-suave {
+      border: 1px solid var(--bs-border-color);
+      background: var(--bs-bg-2);
+    }
+    @media (prefers-contrast: more) {
+      .tarjeta-suave {
+        border: 2px solid currentColor;
+        background: var(--bs-bg-body);
+      }
+    }
+    /* Modo de alto contraste de Windows (colores forzados) */
+    @media (forced-colors: active) {
+      .tarjeta-suave { border: 2px solid CanvasText; }
+    }
+  </style>
+  <style data-efecto="theme-marca">
+    /* ✅ Tu propio tema: rellenas las variables que usan TODOS los componentes */
+    .theme-marca {
+      --bs-theme-base: oklch(52% 0.19 30);
+      --bs-theme-bg: oklch(52% 0.19 30);
+      --bs-theme-fg: light-dark(oklch(48% 0.19 30), oklch(75% 0.14 30));
+      --bs-theme-fg-emphasis: light-dark(oklch(35% 0.15 30), oklch(85% 0.1 30));
+      --bs-theme-bg-subtle: light-dark(oklch(95% 0.03 30), oklch(28% 0.07 30));
+      --bs-theme-bg-muted: light-dark(oklch(90% 0.05 30), oklch(34% 0.09 30));
+      --bs-theme-border: light-dark(oklch(80% 0.1 30), oklch(45% 0.14 30));
+      --bs-theme-focus-ring: oklch(52% 0.19 30 / .5);
+      --bs-theme-contrast: #fff;
+    }
+  </style>
+  <style data-efecto="pelea-mal">
+    /* ❌ Pelearse con Bootstrap a base de !important */
+    .boton-rojo {
+      background: #e63946 !important;
+      color: #fff !important;
+      border: none !important;
+      padding: 14px 30px !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Enlace "saltar al contenido": invisible hasta que llega el foco con Tab -->
+  <a class="visually-hidden-focusable position-absolute top-0 start-0 m-3 px-5 py-3 rounded-5 bg-primary fg-contrast-primary fw-bold" style="z-index: 2000" href="#contenido">Saltar al contenido</a>
+
+  <nav class="navbar bg-1 sticky-top border-bottom" aria-label="Campus">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar entre modo claro y oscuro"><span aria-hidden="true">🌓</span></button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-accent mb-4">Lección 40 · Experto</span>
+      <h1 class="fs-5xl fw-bold lh-1">Accesibilidad, rendimiento y buenas prácticas ♿⚡</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Una web no está terminada cuando “se ve bien”: está terminada cuando la puede usar todo el mundo, carga rápido y otra persona puede mantener tu código. Aquí aprendes a conseguir las tres cosas.</p>
+    </div>
+  </header>
+
+  <main class="container py-12" id="contenido">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem" aria-label="Índice de la lección">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#porque">1. Por qué importa</a>
+          <a href="#semantico">2. HTML semántico</a>
+          <a href="#encabezados">3. Encabezados en orden</a>
+          <a href="#botones">4. Botón, enlace o div</a>
+          <a href="#contraste">5. Contraste de color</a>
+          <a href="#foco">6. El foco</a>
+          <a href="#teclado">7. Teclado y “saltar”</a>
+          <a href="#dialogos">8. Foco en diálogos</a>
+          <a href="#alt">9. Imágenes e iconos</a>
+          <a href="#formularios">10. Formularios</a>
+          <a href="#aria">11. ARIA</a>
+          <a href="#preferencias">12. Preferencias del usuario</a>
+          <a href="#probar">13. Cómo probar</a>
+          <a href="#rendimiento">14. Rendimiento</a>
+          <a href="#codigo">15. Código limpio</a>
+          <a href="#seo">16. SEO básico</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#receta">🍳 Plantilla base</a>
+          <a href="#checklist">✅ Checklist</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>En esta lección casi todo va por parejas: <span class="badge badge-subtle theme-danger">❌ Mal</span> a la izquierda y <span class="badge badge-subtle theme-success">✅ Bien</span> a la derecha, cada uno con su resultado y su código. Los ejemplos ❌ tienen fallos <strong>a propósito</strong>: si pasas una herramienta de auditoría por esta página, los encontrará (¡y eso es un buen ejercicio!).</p>
+          <p>Truco para toda la lección: <strong>suelta el ratón</strong> de vez en cuando y navega con <kbd>Tab</kbd>. Notarás enseguida qué ejemplos están bien hechos.</p>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="porque">
+          <h2 class="fs-3xl fw-bold">1. Por qué la accesibilidad importa (y no es “un extra”)</h2>
+          <p>Piensa en la <strong>rampa</strong> de la entrada de un edificio. Se puso para las personas en silla de ruedas… pero la usan también quien empuja un carrito de bebé, el repartidor con su carretilla, quien arrastra una maleta o quien lleva una pierna escayolada. Una rampa bien hecha <strong>no estorba a nadie y ayuda a muchos</strong>.</p>
+          <p>La accesibilidad web (a menudo abreviada <strong>a11y</strong>: una “a”, 11 letras y una “y”) es exactamente eso: diseñar y programar para que una web la pueda usar <strong>cualquier persona</strong>, use como use el ordenador.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">¿A quién ayuda? A muchísima más gente de la que crees</h3>
+          <p>Según la OMS, alrededor de <strong>1 de cada 6 personas</strong> en el mundo vive con una discapacidad importante. Pero además, todos pasamos por limitaciones <strong>temporales</strong> o <strong>situacionales</strong>:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table mb-0">
+                <thead><tr><th>Tipo</th><th>Permanente</th><th>Temporal</th><th>Situacional</th></tr></thead>
+                <tbody>
+                  <tr><td>👁️ Vista</td><td>Ceguera, baja visión, daltonismo</td><td>Operación de ojos, gafas rotas</td><td>Móvil a pleno sol</td></tr>
+                  <tr><td>✋ Movilidad</td><td>Parálisis, temblor, un solo brazo</td><td>Muñeca escayolada</td><td>Un bebé en brazos, ratón sin pilas</td></tr>
+                  <tr><td>👂 Oído</td><td>Sordera</td><td>Otitis</td><td>Biblioteca, tren ruidoso</td></tr>
+                  <tr><td>🧠 Cognición</td><td>Dislexia, TDAH, discapacidad intelectual</td><td>Conmoción, medicación</td><td>Cansancio, estrés, idioma que no dominas</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Tres razones de peso</h3>
+          <div class="row g-4">
+            <div class="md:col-4"><div class="card h-100 border-primary"><div class="card-body">
+              <strong class="fs-lg">🧑‍🤝‍🧑 Personas</strong>
+              <p class="mb-0">Es lo justo. Comprar, pedir cita médica o hacer la matrícula se hace por internet: si tu web no es accesible, estás <strong>dejando fuera</strong> a gente real.</p>
+            </div></div></div>
+            <div class="md:col-4"><div class="card h-100 border-accent"><div class="card-body">
+              <strong class="fs-lg">⚖️ La ley (EAA 2025)</strong>
+              <p class="mb-0">El <strong>Acta Europea de Accesibilidad</strong> (Directiva UE 2019/882; en España, Ley 11/2023) se aplica desde el <strong>28 de junio de 2025</strong> a tiendas online, banca, transporte, libros electrónicos… La referencia técnica es la norma EN 301 549, que se apoya en <strong>WCAG nivel AA</strong>. Las microempresas de servicios están exentas, pero tus clientes quizá no.</p>
+            </div></div></div>
+            <div class="md:col-4"><div class="card h-100 border-success"><div class="card-body">
+              <strong class="fs-lg">🔎 SEO y calidad</strong>
+              <p class="mb-0">Google “lee” tu web casi como un lector de pantalla: no ve, solo entiende el HTML. Encabezados bien puestos, textos alternativos y enlaces descriptivos ayudan a posicionar. Y una web accesible suele ser más rápida y fácil de mantener.</p>
+            </div></div></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Las reglas del juego: WCAG</h3>
+          <p>Las <strong>WCAG</strong> (Pautas de Accesibilidad para el Contenido Web, del W3C; la versión actual es la 2.2) son la “norma” que todo el mundo usa. Se organizan en <strong>cuatro principios</strong> (en inglés se resumen como <em>POUR</em>):</p>
+          <div class="row row-cols-1 sm:row-cols-2 g-4">
+            <div class="col"><div class="p-4 rounded-5 bg-subtle-primary h-100"><strong>1. Perceptible</strong><br>Todo se puede percibir con algún sentido: texto alternativo en imágenes, subtítulos, buen contraste.</div></div>
+            <div class="col"><div class="p-4 rounded-5 bg-subtle-accent h-100"><strong>2. Operable</strong><br>Todo se puede usar con teclado, sin prisas y sin cosas que parpadean.</div></div>
+            <div class="col"><div class="p-4 rounded-5 bg-subtle-success h-100"><strong>3. Comprensible</strong><br>Textos claros, formularios que explican los errores, comportamiento predecible.</div></div>
+            <div class="col"><div class="p-4 rounded-5 bg-subtle-warning h-100"><strong>4. Robusto</strong><br>HTML correcto que entienden navegadores, lectores de pantalla y lo que venga.</div></div>
+          </div>
+          <p class="mt-5">Cada criterio tiene un nivel: <strong>A</strong> (lo mínimo), <strong>AA</strong> (lo que exige la ley y lo que debes buscar siempre) y <strong>AAA</strong> (excelente, no siempre alcanzable).</p>
+          <div class="nota theme-success mt-5">
+            <p>💚 <strong>Buena noticia:</strong> Bootstrap ya trae mucho trabajo hecho (parejas de colores pensadas para el contraste, anillos de foco, componentes con roles ARIA y manejo de teclado, <code>&lt;dialog&gt;</code> nativo…). Pero Bootstrap <strong>no puede adivinar</strong> tus textos alternativos, tus etiquetas ni el orden de tus encabezados. Eso es cosa tuya, y es lo que vas a aprender.</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="semantico">
+          <h2 class="fs-3xl fw-bold">2. HTML semántico: cada cosa con su etiqueta</h2>
+          <p>“Semántico” significa <strong>con significado</strong>. Un <code>&lt;div&gt;</code> no significa nada: es una caja. En cambio <code>&lt;nav&gt;</code> dice “esto es navegación” y <code>&lt;main&gt;</code> dice “aquí está el contenido principal”.</p>
+          <p>¿Por qué importa si se ve igual? Porque un usuario de lector de pantalla <strong>no ve la página</strong>: la recorre por “regiones” (en inglés, <em>landmarks</em>). Con una tecla salta a la navegación, con otra al contenido principal. Si todo son <code>div</code>, no hay regiones: tiene que escuchar la página entera de arriba abajo, cada vez. Es como un libro sin índice ni capítulos.</p>
+
+          <div class="row g-4 mt-2">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal: “sopa de divs”</span>
+              <div class="demo resultado" data-abierto>
+                <template class="fuente">
+<div class="cabecera">
+  <div class="logo">MiTienda</div>
+  <div class="enlaces">Inicio · Ofertas · Contacto</div>
+</div>
+<div class="contenido">
+  <div class="producto">Zapatillas…</div>
+</div>
+<div class="pie">© 2026 MiTienda</div>
+                </template>
+                <div class="lm lm-div" data-tag="div">
+                  <strong>MiTienda</strong>
+                  <div class="lm lm-div mt-2" data-tag="div">Inicio · Ofertas · Contacto</div>
+                </div>
+                <div class="lm lm-div" data-tag="div">
+                  <div class="lm lm-div" data-tag="div">Zapatillas…</div>
+                </div>
+                <div class="lm lm-div" data-tag="div">© 2026 MiTienda</div>
+              </div>
+              <p class="mt-4 fs-sm fg-2">🔊 El lector de pantalla dice: <em>“No hay regiones en esta página”</em>.</p>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien: etiquetas con significado</span>
+              <div class="demo resultado" data-abierto>
+                <template class="fuente">
+<header>
+  <a href="/">MiTienda</a>
+  <nav aria-label="Principal">Inicio · Ofertas · Contacto</nav>
+</header>
+<main>
+  <article>Zapatillas…</article>
+</main>
+<footer>© 2026 MiTienda</footer>
+                </template>
+                <div class="lm" data-tag="header">
+                  <strong>MiTienda</strong>
+                  <div class="lm mt-2" data-tag="nav">Inicio · Ofertas · Contacto</div>
+                </div>
+                <div class="lm" data-tag="main">
+                  <div class="lm" data-tag="article">Zapatillas…</div>
+                </div>
+                <div class="lm" data-tag="footer">© 2026 MiTienda</div>
+              </div>
+              <p class="mt-4 fs-sm fg-2">🔊 El lector dice: <em>“banner, navegación Principal, principal, información de contenido”</em> y puedes saltar entre ellas.</p>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Las etiquetas que más vas a usar</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Etiqueta</th><th>Qué es</th><th>Ojo con…</th></tr></thead>
+              <tbody>
+                <tr><td><code>&lt;header&gt;</code></td><td>Cabecera (logo, navegación principal)</td><td>Puede haber uno por <code>article</code> también.</td></tr>
+                <tr><td><code>&lt;nav&gt;</code></td><td>Bloque de enlaces de navegación</td><td>Si hay varios, distínguelos con <code>aria-label="Principal"</code>, <code>"Pie"</code>…</td></tr>
+                <tr><td><code>&lt;main&gt;</code></td><td>El contenido principal</td><td><strong>Solo uno</strong> por página.</td></tr>
+                <tr><td><code>&lt;section&gt;</code></td><td>Una parte temática con su propio título</td><td>Si no tiene encabezado, probablemente es un <code>div</code>.</td></tr>
+                <tr><td><code>&lt;article&gt;</code></td><td>Algo que tendría sentido suelto: un post, un producto, un comentario</td><td>Pregúntate: ¿lo podría compartir solo?</td></tr>
+                <tr><td><code>&lt;aside&gt;</code></td><td>Contenido complementario (barra lateral)</td><td>No es “lo que va a la derecha”, es “lo secundario”.</td></tr>
+                <tr><td><code>&lt;footer&gt;</code></td><td>Pie: contacto, legal, enlaces secundarios</td><td></td></tr>
+                <tr><td><code>&lt;div&gt;</code> / <code>&lt;span&gt;</code></td><td>Cajas sin significado, para maquetar</td><td>Perfectos para el grid de Bootstrap: <code>row</code> y <code>col</code> son <code>div</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Error típico:</strong> pensar que las clases de Bootstrap dan significado. <code>&lt;div class="navbar"&gt;</code> se ve como una barra de navegación, pero para un lector de pantalla sigue siendo una caja muda. Usa <code>&lt;nav class="navbar"&gt;</code>: <strong>la etiqueta da el significado; la clase, el aspecto</strong>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="encabezados">
+          <h2 class="fs-3xl fw-bold">3. Encabezados en orden (como el índice de un libro)</h2>
+          <p>Los encabezados <code>&lt;h1&gt;</code>…<code>&lt;h6&gt;</code> forman el <strong>esquema</strong> de la página. Los usuarios de lector de pantalla los usan muchísimo: saltan de título en título (tecla <kbd>H</kbd> en NVDA) para hacerse una idea rápida, como tú cuando “escaneas” una página con la vista.</p>
+          <p>Reglas sencillas:</p>
+          <ul>
+            <li>Un solo <code>&lt;h1&gt;</code>: el título de la página.</li>
+            <li><strong>No te saltes niveles</strong> al bajar: después de un <code>h2</code> viene un <code>h3</code>, no un <code>h5</code>. (Subir sí puedes: de un <code>h4</code> a un <code>h2</code> nuevo.)</li>
+            <li>Elige el nivel por <strong>importancia</strong>, nunca por tamaño. ¿Quieres un <code>h2</code> pequeñito? <code>&lt;h2 class="fs-lg"&gt;</code>. Para eso están las clases <code>fs-*</code>.</li>
+            <li>Y al revés: si un texto <strong>parece</strong> un título, debe <strong>ser</strong> un título, no un <code>div</code> en negrita.</li>
+          </ul>
+
+          <div class="row g-4 mt-2">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal: niveles elegidos “por tamaño”</span>
+              <div class="demo resultado" data-abierto>
+                <template class="fuente">
+<h1>Tienda de café</h1>
+<h4>Ofertas de la semana</h4>  <!-- elegido porque "se ve pequeño" -->
+<p>Descuentos en cafés de origen.</p>
+<div class="fs-2xl fw-bold">Novedades</div>  <!-- parece título, no lo es -->
+<p>Llegan los cafés de Etiopía.</p>
+                </template>
+                <div class="fs-3xl fw-bold">Tienda de café</div>
+                <div class="fs-md fw-bold mt-3">Ofertas de la semana</div>
+                <p>Descuentos en cafés de origen.</p>
+                <div class="fs-2xl fw-bold">Novedades</div>
+                <p class="mb-0">Llegan los cafés de Etiopía.</p>
+              </div>
+              <p class="fs-sm fg-2 mt-4 mb-1">🔊 Esquema que oye el lector:</p>
+              <ul class="esquema list-unstyled ps-3 mb-0">
+                <li>h1 Tienda de café</li>
+                <li class="ps-8 fg-danger">h4 Ofertas de la semana ⚠️ (¿dónde están h2 y h3?)</li>
+                <li class="fg-danger">“Novedades” no aparece: no es un encabezado</li>
+              </ul>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien: nivel por importancia, tamaño con clases</span>
+              <div class="demo resultado" data-abierto>
+                <template class="fuente">
+<h1>Tienda de café</h1>
+<h2 class="fs-md">Ofertas de la semana</h2>
+<p>Descuentos en cafés de origen.</p>
+<h2 class="fs-2xl">Novedades</h2>
+<p>Llegan los cafés de Etiopía.</p>
+                </template>
+                <div class="fs-3xl fw-bold">Tienda de café</div>
+                <div class="fs-md fw-bold mt-3">Ofertas de la semana</div>
+                <p>Descuentos en cafés de origen.</p>
+                <div class="fs-2xl fw-bold">Novedades</div>
+                <p class="mb-0">Llegan los cafés de Etiopía.</p>
+              </div>
+              <p class="fs-sm fg-2 mt-4 mb-1">🔊 Esquema que oye el lector:</p>
+              <ul class="esquema list-unstyled ps-3 mb-0">
+                <li>h1 Tienda de café</li>
+                <li class="ps-4 fg-success">h2 Ofertas de la semana</li>
+                <li class="ps-4 fg-success">h2 Novedades</li>
+              </ul>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Fíjate en que <strong>visualmente son idénticos</strong>. La accesibilidad muchas veces no cambia nada de lo que se ve: cambia lo que <strong>entiende la máquina</strong>. (En este ejemplo hemos dibujado los títulos con <code>div</code> para no estropear el esquema de la propia lección; el código que ves debajo es el de verdad).</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="botones">
+          <h2 class="fs-3xl fw-bold">4. Botón, enlace o div clicable: ¿cuál uso?</h2>
+          <p>Es el error número uno en webs hechas por principiantes. La regla es muy fácil de recordar:</p>
+          <div class="row g-4">
+            <div class="md:col-6"><div class="card h-100 border-primary"><div class="card-body">
+              <strong class="fs-lg">🔗 <code>&lt;a href&gt;</code> → te lleva a otro sitio</strong>
+              <p class="mb-0">Cambia de página o de URL (o salta a un <code>#ancla</code>). Se puede abrir en otra pestaña, copiar, guardar en favoritos. Se activa con <kbd>Enter</kbd>.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100 border-accent"><div class="card-body">
+              <strong class="fs-lg">🔘 <code>&lt;button&gt;</code> → hace algo aquí</strong>
+              <p class="mb-0">Abre un diálogo, envía un formulario, añade al carrito, cambia el tema. Se activa con <kbd>Enter</kbd> <strong>y</strong> <kbd>Espacio</kbd>.</p>
+            </div></div></div>
+          </div>
+          <p class="mt-5">¿Y el <code>&lt;div onclick&gt;</code>? <strong>Nunca.</strong> Un <code>div</code> con <code>onclick</code> funciona con ratón, pero: no se puede alcanzar con <kbd>Tab</kbd>, no responde a <kbd>Enter</kbd> ni <kbd>Espacio</kbd>, el lector de pantalla no dice “botón” y no tiene anillo de foco. Es un botón “de cartón piedra”.</p>
+
+          <div class="row g-4 mt-2">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal</span>
+              <div class="demo resultado" data-abierto>
+                <div class="d-flex flex-wrap gap-3">
+                  <div class="btn-solid theme-primary" onclick="this.textContent = '¡Añadido!'">Añadir al carrito</div>
+                  <button class="btn-outline theme-secondary" onclick="location.hash = 'botones'">Ver carrito</button>
+                  <a href="#" class="btn-text theme-danger" onclick="this.textContent = 'Borrado'; return false">Borrar</a>
+                </div>
+              </div>
+              <ul class="fs-sm fg-2 mt-4">
+                <li>El <code>div</code> no se alcanza con <kbd>Tab</kbd>. Pruébalo.</li>
+                <li>Un <code>button</code> que navega: no se puede abrir en otra pestaña.</li>
+                <li>Un enlace <code>href="#"</code> que hace una acción: el lector dice “enlace” y el usuario espera ir a otro sitio.</li>
+              </ul>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien</span>
+              <div class="demo resultado" data-abierto>
+                <div class="d-flex flex-wrap gap-3">
+                  <button type="button" class="btn-solid theme-primary" onclick="this.textContent = '¡Añadido!'">Añadir al carrito</button>
+                  <a href="#botones" class="btn-outline theme-secondary">Ver carrito</a>
+                  <button type="button" class="btn-text theme-danger" onclick="this.textContent = 'Borrado'">Borrar</button>
+                </div>
+              </div>
+              <ul class="fs-sm fg-2 mt-4">
+                <li>Las clases <code>btn-*</code> de Bootstrap funcionan igual en <code>&lt;a&gt;</code> y en <code>&lt;button&gt;</code>: elige la <strong>etiqueta</strong> por lo que hace y la <strong>clase</strong> por cómo se ve.</li>
+                <li>Pon <code>type="button"</code> a los botones que no envían formularios (dentro de un <code>&lt;form&gt;</code>, el tipo por defecto es <code>submit</code>).</li>
+              </ul>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ “Pero es que con <code>div</code> lo puedo estilar mejor”. No: los botones de Bootstrap 6 ya quitan todo el estilo del navegador. Y si un día necesitas un botón “desnudo”, <code>btn-text</code> te da un botón sin fondo. No hay ninguna excusa para el <code>div</code> clicable.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="contraste">
+          <h2 class="fs-3xl fw-bold">5. Contraste de color: que se pueda leer</h2>
+          <p>El contraste es la diferencia de <strong>luminosidad</strong> entre el texto y su fondo. Se expresa como una proporción que va de <strong>1:1</strong> (blanco sobre blanco: invisible) a <strong>21:1</strong> (negro sobre blanco). Las WCAG piden, como mínimo (nivel AA):</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Qué</th><th>AA (obligatorio)</th><th>AAA (excelente)</th></tr></thead>
+              <tbody>
+                <tr><td>Texto normal</td><td><strong>4.5 : 1</strong></td><td>7 : 1</td></tr>
+                <tr><td>Texto grande (≥ 24 px, o ≥ 18,7 px en negrita)</td><td><strong>3 : 1</strong></td><td>4.5 : 1</td></tr>
+                <tr><td>Bordes de campos, iconos, anillos de foco, partes de gráficos</td><td><strong>3 : 1</strong></td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>¿Por qué es tan importante? El gris clarito “elegante” sobre blanco es el fallo de accesibilidad <strong>más común de internet</strong>. Lo sufren las personas con baja visión, las mayores… y tú, leyendo el móvil en la playa.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Medido en directo</h3>
+          <p>Debajo de cada ejemplo, un pequeño script de esta lección calcula el <strong>contraste real</strong> con la fórmula de las WCAG. Cambia a modo oscuro con 🌓 y verás que se recalcula. (El atributo <code>data-medir</code> es solo para ese script; no lo necesitas en tu web).</p>
+          <div class="row g-4 mt-2">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal</span>
+              <div class="demo resultado vstack gap-3" data-abierto>
+                <p class="p-3 rounded-5 bg-white mb-0" style="color: #b4b4b4" data-medir>Gris clarito “elegante”</p>
+                <p class="p-3 rounded-5 bg-warning fg-white mb-0" data-medir>Blanco sobre amarillo</p>
+                <p class="p-3 rounded-5 mb-0" style="background: #3a7bd5; color: #1d3557" data-medir>Azul sobre azul</p>
+              </div>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien: parejas de Bootstrap</span>
+              <div class="demo resultado vstack gap-3" data-abierto>
+                <p class="p-3 rounded-5 bg-1 fg-1 mb-0" data-medir>fg-1 sobre bg-1</p>
+                <p class="p-3 rounded-5 bg-warning fg-contrast-warning mb-0" data-medir>bg-warning + fg-contrast-warning</p>
+                <p class="p-3 rounded-5 bg-subtle-primary fg-emphasis-primary mb-0" data-medir>bg-subtle-primary + fg-emphasis-primary</p>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Las parejas de Bootstrap 6 (y cuáles medir)</h3>
+          <p>Bootstrap diseña sus colores <strong>por parejas</strong> (un fondo y el texto que le corresponde) que cambian juntas en modo claro y oscuro. Respetar la pareja es el primer paso… pero no te ahorra medir:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Fondo</th><th>Texto que le corresponde</th><th>Ejemplo</th><th>Contraste</th></tr></thead>
+              <tbody>
+                <tr><td><code>bg-body</code>, <code>bg-1</code>…<code>bg-4</code></td><td><code>fg-body</code>, <code>fg-1</code>, <code>fg-2</code></td><td><span class="p-1 bg-2 fg-2">Hola</span></td><td>✅ Muy alto</td></tr>
+                <tr><td><code>bg-subtle-*</code> (suave)</td><td><code>fg-emphasis-*</code></td><td><span class="badge bg-subtle-danger fg-emphasis-danger">Hola</span></td><td>✅ Muy alto (~10:1)</td></tr>
+                <tr><td><code>bg-subtle-*</code> (suave)</td><td><code>fg-*</code> (<code>fg-danger</code>…)</td><td><span class="badge bg-subtle-danger fg-danger">Hola</span></td><td>⚠️ Justo (~4–5:1): mídelo</td></tr>
+                <tr><td><code>bg-warning</code></td><td><code>fg-contrast-warning</code> (gris muy oscuro)</td><td><span class="badge bg-warning fg-contrast-warning">Hola</span></td><td>✅ Alto</td></tr>
+                <tr><td><code>bg-primary</code>, <code>bg-success</code>, <code>bg-danger</code>… (fuertes)</td><td><code>fg-contrast-*</code> (blanco)</td><td><span class="badge bg-primary fg-contrast-primary">Hola</span> <span class="badge bg-success fg-contrast-success">Hola</span></td><td>⚠️ Bajo en la alfa (~2,8–4,5:1)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-danger">
+            <p>🔬 <strong>Lección de humildad:</strong> si mides con el <a href="#laboratorio">comprobador</a> el texto blanco sobre <code>bg-primary</code> o <code>bg-success</code> de Bootstrap 6.0.0-alpha.2 (y por tanto el de <code>btn-solid theme-primary</code> o <code>theme-success</code>), sale alrededor de <strong>3,6:1</strong> y <strong>2,8:1</strong>: vale para texto grande e iconos, pero <strong>no llega al 4.5:1</strong> que pide el texto normal. Es una versión alfa y puede cambiar, pero la moraleja es para siempre: <strong>no te fíes ni del framework; mide</strong>. Para botones con texto normal tienes alternativas: <code>btn-outline</code> (texto <code>fg-primary</code> sobre el fondo de la página), un tema propio más oscuro como el <code>theme-marca</code> del punto 15, o pares como <code>bg-warning</code> + <code>fg-contrast-warning</code>.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ <strong>Cuidado con <code>fg-3</code>, <code>fg-4</code> y <code>fg-opacity-*</code></strong>: son para detalles muy secundarios (fechas, marcas de agua). Para párrafos que hay que leer, quédate en <code>fg-1</code>/<code>fg-2</code>. Y si usas un color tuyo con <code>style="color: …"</code>, <strong>mídelo siempre</strong>.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">No dependas solo del color</h3>
+          <p>Unas 1 de cada 12 personas con cromosoma XY tiene algún tipo de daltonismo. Si la única pista de un error es “se pone rojo”, muchos no lo verán. Acompaña siempre el color con <strong>texto, icono o forma</strong>:</p>
+          <div class="row g-4">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal</span>
+              <div class="demo resultado" data-abierto>
+                <p class="mb-2">Estado de los pedidos:</p>
+                <div class="d-flex gap-2">
+                  <span class="rounded-circle bg-success" style="width: 1rem; height: 1rem"></span>
+                  <span class="rounded-circle bg-danger" style="width: 1rem; height: 1rem"></span>
+                  <span class="rounded-circle bg-success" style="width: 1rem; height: 1rem"></span>
+                </div>
+              </div>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien</span>
+              <div class="demo resultado" data-abierto>
+                <p class="mb-2">Estado de los pedidos:</p>
+                <div class="d-flex flex-wrap gap-2">
+                  <span class="badge badge-subtle theme-success">✔ Enviado</span>
+                  <span class="badge badge-subtle theme-danger">✖ Cancelado</span>
+                  <span class="badge badge-subtle theme-success">✔ Enviado</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Cómo medir el contraste tú mismo</h3>
+          <ol>
+            <li><strong>Con las DevTools de Chrome/Edge:</strong> clic derecho sobre el texto → <em>Inspeccionar</em> → en el panel <em>Styles</em>, pulsa el cuadradito de color junto a <code>color</code>. Aparece “<em>Contrast ratio</em>” con ✔ o ✖ para AA y AAA. ¡Y te dibuja una línea con los colores que sí pasarían!</li>
+            <li><strong>Con el comprobador de esta lección:</strong> está en el <a href="#laboratorio">🧪 Laboratorio</a>, con dos selectores de color y un botón que te sugiere un arreglo.</li>
+            <li><strong>Para texto sobre fotos:</strong> no se puede calcular (cada píxel es distinto). Pon una capa oscura semitransparente debajo del texto, o el texto sobre una caja de color sólido.</li>
+          </ol>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="foco">
+          <h2 class="fs-3xl fw-bold">6. El foco: “¿dónde estoy?”</h2>
+          <p>Cuando navegas con teclado, el <strong>foco</strong> es el elemento que recibirá tu <kbd>Enter</kbd>. El navegador lo marca con un <strong>anillo</strong> alrededor. Para quien no usa ratón, ese anillo es como <strong>el puntero del ratón</strong>: si lo quitas, va a ciegas.</p>
+          <p>Y sin embargo, el fallo más extendido del CSS es este: <code>outline: none</code> “porque queda feo al hacer clic”. Hoy ya no hace falta, gracias a <code>:focus-visible</code>:</p>
+          <ul>
+            <li><code>:focus</code> → se activa siempre que algo tiene el foco, también al hacer clic con el ratón.</li>
+            <li><code>:focus-visible</code> → el navegador decide si <strong>tiene sentido mostrarlo</strong>: sí con teclado, normalmente no al hacer clic en un botón. Es lo mejor de ambos mundos.</li>
+          </ul>
+          <p>Bootstrap 6 ya usa <code>:focus-visible</code> en botones, campos, enlaces de navegación, checks… con un anillo controlado por variables: <code>--bs-focus-ring-width</code> (3px), <code>--bs-focus-ring-color</code> y <code>--bs-focus-ring-offset</code>. Cada <code>theme-*</code> trae además su propio color de anillo.</p>
+
+          <p class="fw-bold mt-6">👉 Haz clic justo encima de cada ejemplo y pulsa <kbd>Tab</kbd> varias veces:</p>
+          <div class="row g-4">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal: foco borrado</span>
+              <div class="demo resultado" data-abierto data-css="foco-mal">
+                <div class="d-flex flex-wrap gap-3">
+                  <button type="button" class="btn-solid theme-primary sin-foco">Uno</button>
+                  <button type="button" class="btn-outline theme-primary sin-foco">Dos</button>
+                  <button type="button" class="btn-subtle theme-primary sin-foco">Tres</button>
+                </div>
+              </div>
+              <p class="fs-sm fg-2 mt-4">¿En cuál estás? Imposible saberlo.</p>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien: el anillo de Bootstrap</span>
+              <div class="demo resultado" data-abierto>
+                <div class="d-flex flex-wrap gap-3">
+                  <button type="button" class="btn-solid theme-primary">Uno</button>
+                  <button type="button" class="btn-outline theme-primary">Dos</button>
+                  <button type="button" class="btn-subtle theme-primary">Tres</button>
+                </div>
+              </div>
+              <p class="fs-sm fg-2 mt-4">No hay que hacer nada: viene de serie.</p>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">La utilidad <code>focus-ring</code></h3>
+          <p>Algunos elementos “caseros” (un enlace con forma de tarjeta, un <code>&lt;summary&gt;</code>, un elemento con <code>tabindex="0"</code>) no tienen el anillo de Bootstrap. La clase <code>focus-ring</code> se lo añade, y con <code>theme-*</code> cambias su color:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-4">
+              <a href="#foco" class="focus-ring d-block p-4 rounded-5 border text-decoration-none">Enlace-tarjeta con <code>focus-ring</code></a>
+              <a href="#foco" class="focus-ring theme-danger d-block p-4 rounded-5 border text-decoration-none">Con <code>focus-ring theme-danger</code></a>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">¿No te gusta el anillo? Cámbialo, no lo borres</h3>
+          <div class="demo resultado" data-abierto data-css="foco-propio">
+            <a href="#foco" class="foco-propio">Un enlace con anillo personalizado (más separado)</a>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🚫 <strong>Regla de oro:</strong> nunca escribas <code>outline: none</code> sin poner a cambio <strong>otro indicador de foco igual de visible</strong>. Las WCAG 2.2 añadieron incluso un criterio para que el elemento con foco no quede tapado por cabeceras fijas (<code>sticky-top</code>): por eso esta página usa <code>scroll-margin-top</code> en las secciones.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="teclado">
+          <h2 class="fs-3xl fw-bold">7. Teclado: orden de tabulación y “saltar al contenido”</h2>
+          <p>Hay personas que no pueden usar un ratón (temblores, parálisis, ceguera) y otras que simplemente prefieren el teclado porque es más rápido. Todo lo que se pueda hacer con el ratón <strong>debe poder hacerse con teclado</strong>. Estas son las teclas que tu web tiene que respetar:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Tecla</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Siguiente / anterior elemento interactivo</td></tr>
+                <tr><td><kbd>Enter</kbd></td><td>Sigue un enlace, pulsa un botón, envía un formulario</td></tr>
+                <tr><td><kbd>Espacio</kbd></td><td>Pulsa un botón, marca un check</td></tr>
+                <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td>Moverse dentro de un grupo: radios, pestañas, menús, sliders</td></tr>
+                <tr><td><kbd>Esc</kbd></td><td>Cerrar diálogos, menús, tooltips</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">El orden de tabulación = el orden del HTML</h3>
+          <p>El <kbd>Tab</kbd> recorre los elementos <strong>en el orden en que están escritos en el HTML</strong>, no en el que se ven. Por eso hay que tener cuidado con <code>order-*</code>, <code>flex-row-reverse</code> o el posicionamiento absoluto: pueden hacer que el foco “salte” por la pantalla sin lógica. Y el atributo <code>tabindex</code>:</p>
+          <ul>
+            <li><code>tabindex="0"</code> → hace enfocable algo que no lo es, en su orden natural. Solo para componentes caseros (y casi siempre había un elemento nativo mejor).</li>
+            <li><code>tabindex="-1"</code> → enfocable solo por JavaScript (<code>el.focus()</code>), no con <kbd>Tab</kbd>. Útil para mover el foco a un mensaje de error o un título.</li>
+            <li><code>tabindex="1"</code>, <code>"2"</code>, <code>"3"</code>… → <strong>prohibido en la práctica</strong>. Se saltan el orden natural de toda la página y es imposible de mantener.</li>
+          </ul>
+          <div class="row g-4">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal: tabindex positivos</span>
+              <div class="demo resultado" data-abierto>
+                <div class="vstack gap-2" id="demoTabindex">
+                  <input class="form-control" placeholder="Nombre (tabindex 3)" aria-label="Nombre" tabindex="3">
+                  <input class="form-control" placeholder="Apellidos (tabindex 1)" aria-label="Apellidos" tabindex="1">
+                  <input class="form-control" placeholder="Email (tabindex 2)" aria-label="Email" tabindex="2">
+                </div>
+              </div>
+              <button type="button" class="btn-outline theme-danger btn-sm mt-4" id="activarTabindex" aria-pressed="false">▶ Activar los tabindex del ejemplo</button>
+              <p class="fs-sm fg-2 mt-3">Actívalo y pulsa <kbd>Tab</kbd>: el foco salta en zigzag (Apellidos → Email → Nombre)… y encima los tabindex positivos van <strong>antes que todo el resto de la página</strong>. Por eso viene desactivado: si no, ¡estropearía el “Saltar al contenido” de esta lección!</p>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien: el orden del HTML</span>
+              <div class="demo resultado" data-abierto>
+                <div class="vstack gap-2">
+                  <input class="form-control" placeholder="Nombre" aria-label="Nombre">
+                  <input class="form-control" placeholder="Apellidos" aria-label="Apellidos">
+                  <input class="form-control" placeholder="Email" aria-label="Email">
+                </div>
+              </div>
+              <p class="fs-sm fg-2 mt-4">Si quieres otro orden, <strong>cambia el HTML</strong>. (Aquí usamos <code>aria-label</code> por brevedad; en el punto 10 verás por qué es mejor un <code>&lt;label&gt;</code> visible).</p>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">“Saltar al contenido”: <code>visually-hidden-focusable</code></h3>
+          <p>Imagina tener que pulsar <kbd>Tab</kbd> 40 veces para pasar el menú en <strong>cada</strong> página que visitas. El enlace “Saltar al contenido” es el primer elemento de la página: está oculto, pero <strong>aparece al recibir el foco</strong> y te lleva directo al <code>&lt;main&gt;</code>.</p>
+          <p>Bootstrap trae la clase perfecta: <code>visually-hidden-focusable</code> (oculto a la vista salvo cuando tiene el foco). <strong>Esta misma página lo tiene</strong>: recarga, pulsa <kbd>Tab</kbd> una vez y míralo arriba a la izquierda.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="position-relative border rounded-5 p-4">
+              <a href="#demoPrincipal" class="visually-hidden-focusable position-absolute top-0 start-0 m-2 px-4 py-2 rounded-5 bg-primary fg-contrast-primary z-3">Saltar al contenido</a>
+              <nav class="d-flex flex-wrap gap-3 mb-4" aria-label="Menú de ejemplo">
+                <a href="#teclado">Inicio</a><a href="#teclado">Tienda</a><a href="#teclado">Blog</a><a href="#teclado">Sobre nosotros</a><a href="#teclado">Contacto</a>
+              </nav>
+              <div id="demoPrincipal" class="p-4 bg-2 rounded-5">Aquí empieza el contenido principal (en tu web, el <code>&lt;main id="contenido"&gt;</code>).</div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Su hermana <code>visually-hidden</code> oculta algo <strong>siempre</strong> a la vista, pero lo deja disponible para lectores de pantalla. La usarás mucho en el punto 9.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="dialogos">
+          <h2 class="fs-3xl fw-bold">8. El foco en los diálogos: la “trampa buena”</h2>
+          <p>Cuando se abre una ventana modal, el foco debe <strong>entrar</strong> en ella, <strong>quedarse dentro</strong> mientras esté abierta (no tiene sentido tabular por la página tapada) y <strong>volver al botón que la abrió</strong> al cerrarse. Además, <kbd>Esc</kbd> debe cerrarla. A eso se le llama <strong>atrapar el foco</strong> (<em>focus trap</em>): es una trampa <em>buena</em>.</p>
+          <p>La trampa <em>mala</em> es la contraria: un elemento del que no puedes salir con el teclado (un reproductor incrustado, un widget mal hecho). Las WCAG lo prohíben expresamente.</p>
+          <p>Hace años había que programar todo eso a mano. En Bootstrap 6 el <code>dialog</code> usa el elemento nativo <code>&lt;dialog&gt;</code> con <code>showModal()</code>, y el navegador lo hace por ti: el resto de la página se vuelve <strong>inerte</strong> (ni clic, ni foco, ni lector de pantalla), <kbd>Esc</kbd> la cierra, y Bootstrap devuelve el foco al botón que la abrió.</p>
+
+          <div class="row g-4">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal: “modal” casero con un div</span>
+              <div class="demo resultado" data-abierto>
+                <button type="button" class="btn-outline theme-secondary" onclick="document.getElementById('falsoModal').hidden = false">Abrir</button>
+                <div id="falsoModal" class="card shadow-lg mt-3" hidden>
+                  <div class="card-body">
+                    <p>Soy un div que “parece” un modal. <kbd>Esc</kbd> no hace nada y el foco sigue fuera.</p>
+                    <span class="btn-text theme-secondary" onclick="this.closest('.card').hidden = true">Cerrar ✖</span>
+                  </div>
+                </div>
+              </div>
+              <p class="fs-sm fg-2 mt-4">Ábrelo con el teclado y prueba a cerrarlo… el “Cerrar” es un <code>span</code>. Atrapado al revés.</p>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien: dialog de Bootstrap</span>
+              <div class="demo resultado" data-abierto>
+                <button type="button" class="btn-solid theme-primary" data-bs-toggle="dialog" data-bs-target="#dialogoA11y">Abrir</button>
+                <dialog class="dialog" id="dialogoA11y" aria-labelledby="dialogoA11yTitulo">
+                  <div class="dialog-header">
+                    <h2 class="dialog-title fs-xl" id="dialogoA11yTitulo">Suscríbete al boletín</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+                  </div>
+                  <div class="dialog-body">
+                    <div class="form-field">
+                      <label class="form-label" for="dialogoEmail">Tu correo</label>
+                      <input class="form-control" id="dialogoEmail" type="email" autocomplete="email">
+                    </div>
+                  </div>
+                  <div class="dialog-footer">
+                    <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">Cancelar</button>
+                    <button type="button" class="btn-solid theme-primary" data-bs-dismiss="dialog">Suscribirme</button>
+                  </div>
+                </dialog>
+              </div>
+              <p class="fs-sm fg-2 mt-4">Ábrelo con <kbd>Enter</kbd>, tabula dentro (no se escapa), pulsa <kbd>Esc</kbd>: el foco vuelve al botón “Abrir”.</p>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Las tres piezas que hacen accesible un diálogo, y que no debes olvidar: <code>aria-labelledby</code> apuntando al título (para que se anuncie “Suscríbete al boletín, diálogo”), un botón de cerrar con <code>aria-label="Cerrar"</code> (el <code>btn-close</code> es solo un icono) y botones de verdad en el pie. Lo mismo vale para <code>drawer</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="alt">
+          <h2 class="fs-3xl fw-bold">9. Imágenes, iconos y texto oculto</h2>
+          <p>El atributo <code>alt</code> es el <strong>texto que sustituye a la imagen</strong> cuando no se puede ver: para el lector de pantalla, si la imagen no carga, y para Google (que no “ve” fotos, lee el <code>alt</code>). Para escribir un buen <code>alt</code>, imagina que le cuentas la página a alguien <strong>por teléfono</strong>: ¿qué le dirías de esa imagen?</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Si la imagen…</th><th>Su <code>alt</code> es…</th></tr></thead>
+              <tbody>
+                <tr><td>Aporta información (foto de producto, gráfico)</td><td>Lo que <strong>comunica</strong>, breve: <code>alt="Zapatilla roja de running, vista lateral"</code></td></tr>
+                <tr><td>Es un enlace o botón (logo que lleva al inicio)</td><td>A dónde lleva o qué hace: <code>alt="MiTienda, ir al inicio"</code></td></tr>
+                <tr><td>Contiene texto</td><td>Ese texto, literal (y mejor no metas texto en imágenes)</td></tr>
+                <tr><td>Es pura decoración (adorno, fondo, foto de ambiente repetida en el texto)</td><td><strong>Vacío</strong>: <code>alt=""</code>. El lector la ignora</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="row g-4">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal</span>
+              <div class="demo resultado" data-abierto>
+                <div class="row g-2">
+                  <div class="col-4"><img src="https://picsum.photos/seed/zapa/300/300" class="img-fluid rounded-5" width="300" height="300"></div>
+                  <div class="col-4"><img src="https://picsum.photos/seed/cafe2/300/300" alt="imagen" class="img-fluid rounded-5" width="300" height="300"></div>
+                  <div class="col-4"><img src="https://picsum.photos/seed/playa/300/300" alt="IMG_20240812.jpg" class="img-fluid rounded-5" width="300" height="300"></div>
+                </div>
+              </div>
+              <p class="fs-sm fg-2 mt-4">🔊 Sin <code>alt</code>, muchos lectores leen <strong>el nombre del archivo</strong>: “picsum punto photos barra seed barra zapa…”.</p>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien</span>
+              <div class="demo resultado" data-abierto>
+                <div class="row g-2">
+                  <div class="col-4"><img src="https://picsum.photos/seed/zapa/300/300" alt="Paisaje de montaña con niebla al amanecer" class="img-fluid rounded-5" width="300" height="300"></div>
+                  <div class="col-4"><img src="https://picsum.photos/seed/cafe2/300/300" alt="Vista de un lago rodeado de árboles" class="img-fluid rounded-5" width="300" height="300"></div>
+                  <div class="col-4"><img src="https://picsum.photos/seed/playa/300/300" alt="" class="img-fluid rounded-5" width="300" height="300"></div>
+                </div>
+              </div>
+              <p class="fs-sm fg-2 mt-4">(Las fotos son aleatorias, así que la descripción es inventada: en tu web, describe <strong>tu</strong> foto). La tercera es decorativa: <code>alt=""</code>.</p>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ No empieces con “Imagen de…” o “Foto de…”: el lector ya dice “imagen”. Y <code>alt=""</code> (vacío) <strong>no es lo mismo</strong> que no poner <code>alt</code>: vacío significa “decorativa, ignórala”; ausente significa “se les olvidó”.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Botones de solo icono: <code>aria-label</code> + <code>aria-hidden</code></h3>
+          <p>Un botón con una lupa es obvio para quien ve… y mudo para quien no. Dos atributos lo arreglan:</p>
+          <ul>
+            <li><code>aria-label="Buscar"</code> en el <strong>botón</strong>: le da un nombre que se lee en voz alta.</li>
+            <li><code>aria-hidden="true"</code> en el <strong>icono</strong> (SVG o emoji): para que el lector no intente leerlo. Un emoji 🛒 se lee “carrito de la compra”, y ❤️ “corazón rojo”… lo cual a veces suena raro.</li>
+          </ul>
+          <div class="row g-4">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal</span>
+              <div class="demo resultado" data-abierto>
+                <div class="d-flex gap-2 align-items-center">
+                  <button type="button" class="btn-icon btn-subtle theme-secondary">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                  </button>
+                  <button type="button" class="btn-icon btn-subtle theme-danger">❤️</button>
+                </div>
+              </div>
+              <p class="fs-sm fg-2 mt-4">🔊 “Botón”. “Botón, corazón rojo”. ¿Y qué hacen?</p>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien</span>
+              <div class="demo resultado" data-abierto>
+                <div class="d-flex gap-2 align-items-center">
+                  <button type="button" class="btn-icon btn-subtle theme-secondary" aria-label="Buscar">
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                  </button>
+                  <button type="button" class="btn-icon btn-subtle theme-danger" aria-label="Añadir a favoritos"><span aria-hidden="true">❤️</span></button>
+                </div>
+              </div>
+              <p class="fs-sm fg-2 mt-4">🔊 “Buscar, botón”. “Añadir a favoritos, botón”.</p>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>visually-hidden</code>: texto solo para lectores de pantalla</h3>
+          <p>Los usuarios de lector de pantalla a menudo piden una <strong>lista de todos los enlaces</strong> de la página. Imagina oír: “Leer más, Leer más, Leer más”. Con <code>visually-hidden</code> añades contexto que no se ve pero sí se oye:</p>
+          <div class="row g-4">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal</span>
+              <div class="demo resultado" data-abierto>
+                <div class="vstack gap-2">
+                  <div>Receta de lentejas · <a href="#alt">Leer más</a></div>
+                  <div>Receta de paella · <a href="#alt">Leer más</a></div>
+                  <div>Receta de gazpacho · <a href="#alt">Leer más</a></div>
+                </div>
+              </div>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien</span>
+              <div class="demo resultado" data-abierto>
+                <div class="vstack gap-2">
+                  <div>Receta de lentejas · <a href="#alt">Leer más<span class="visually-hidden"> sobre la receta de lentejas</span></a></div>
+                  <div>Receta de paella · <a href="#alt">Leer más<span class="visually-hidden"> sobre la receta de paella</span></a></div>
+                  <div>Receta de gazpacho · <a href="#alt">Leer más<span class="visually-hidden"> sobre la receta de gazpacho</span></a></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 ¿<code>visually-hidden</code> o <code>d-none</code>? <code>d-none</code> lo oculta <strong>para todos</strong> (también para el lector). <code>visually-hidden</code> lo oculta <strong>solo a la vista</strong>. Y <code>aria-hidden="true"</code> hace lo contrario: se ve, pero el lector lo ignora. Tres herramientas, tres públicos.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="formularios">
+          <h2 class="fs-3xl fw-bold">10. Formularios accesibles</h2>
+          <p>Los formularios son donde más se juega la accesibilidad: si alguien no puede rellenar tu formulario, no puede comprar, registrarse ni pedirte presupuesto. Las cuatro claves:</p>
+          <ol>
+            <li><strong>Cada campo con su <code>&lt;label for="id"&gt;</code> visible.</strong> El lector lo anuncia al entrar en el campo, y además hacer clic en la etiqueta enfoca el campo (¡un objetivo más grande para dedos y ratones temblorosos!).</li>
+            <li><strong>El <code>placeholder</code> no es una etiqueta:</strong> desaparece al escribir (¿qué iba aquí?), suele tener poco contraste y algunos lectores no lo leen.</li>
+            <li><strong>Los errores, conectados al campo</strong> con <code>aria-describedby</code> y marcados con <code>aria-invalid="true"</code>; y en texto, no solo en rojo.</li>
+            <li><strong><code>autocomplete</code></strong> (<code>name</code>, <code>email</code>, <code>tel</code>, <code>postal-code</code>…): el navegador rellena por ti. Ahorra tiempo a todos y es vital para personas con dificultades motoras o de memoria.</li>
+          </ol>
+
+          <div class="row g-4">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal</span>
+              <div class="demo resultado" data-abierto>
+                <div class="vstack gap-3">
+                  <input class="form-control" placeholder="Email*">
+                  <input class="form-control" type="password" placeholder="Contraseña*" style="border-color: red">
+                  <span style="color: red; font-size: .8rem">Error</span>
+                  <div class="btn-solid theme-primary">Crear cuenta</div>
+                </div>
+              </div>
+              <p class="fs-sm fg-2 mt-4">¿Qué significa el asterisco? ¿Qué error? ¿En qué campo? Y el botón es un <code>div</code>.</p>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien: pulsa “Crear cuenta” vacío</span>
+              <div class="demo resultado" data-abierto>
+                <form id="formA11y" class="vstack gap-4" novalidate>
+                  <p class="fs-sm fg-2 mb-0">Los campos con <span aria-hidden="true">*</span><span class="visually-hidden">asterisco</span> son obligatorios.</p>
+                  <div class="form-field">
+                    <label class="form-label" for="a11yEmail">Email <span aria-hidden="true">*</span></label>
+                    <input class="form-control" id="a11yEmail" type="email" autocomplete="email" required aria-describedby="a11yEmailAyuda">
+                    <div class="form-text" id="a11yEmailAyuda">Te mandaremos aquí la confirmación.</div>
+                    <div class="invalid-feedback" id="a11yEmailError">Escribe un email válido, por ejemplo ana@correo.es</div>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="a11yPass">Contraseña <span aria-hidden="true">*</span></label>
+                    <input class="form-control" id="a11yPass" type="password" autocomplete="new-password" required minlength="8" aria-describedby="a11yPassAyuda">
+                    <div class="form-text" id="a11yPassAyuda">Mínimo 8 caracteres.</div>
+                    <div class="invalid-feedback" id="a11yPassError">La contraseña es demasiado corta: necesita al menos 8 caracteres.</div>
+                  </div>
+                  <div id="a11yResumen" role="alert" class="fs-sm"></div>
+                  <button type="submit" class="btn-solid theme-primary">Crear cuenta</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Lo que hace el pequeño script de la demo (está al final de la página) al enviar:</p>
+          <ol>
+            <li>Marca cada campo erróneo con la clase <code>is-invalid</code> (Bootstrap muestra el <code>invalid-feedback</code> que va detrás) y con <code>aria-invalid="true"</code> (el lector dice “no válido”).</li>
+            <li>Añade el id del mensaje de error a <code>aria-describedby</code>: al entrar en el campo se lee “Email, no válido, Escribe un email válido…”.</li>
+            <li>Escribe un resumen en una zona con <code>role="alert"</code> (se anuncia sola) y <strong>mueve el foco al primer campo con error</strong>.</li>
+          </ol>
+<pre class="bloque"><code>&lt;div class="form-field"&gt;
+  &lt;label class="form-label" for="email"&gt;Email&lt;/label&gt;
+  &lt;input class="form-control is-invalid" id="email" type="email" autocomplete="email"
+         required aria-invalid="true" aria-describedby="email-ayuda email-error"&gt;
+  &lt;div class="form-text" id="email-ayuda"&gt;Te mandaremos aquí la confirmación.&lt;/div&gt;
+  &lt;div class="invalid-feedback" id="email-error"&gt;Escribe un email válido…&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">Grupos de opciones: <code>fieldset</code> + <code>legend</code></h3>
+          <p>Si tienes varios radios o checks, cada uno lleva su <code>label</code>, pero falta la pregunta. Esa pregunta es el <code>&lt;legend&gt;</code> de un <code>&lt;fieldset&gt;</code>: el lector dirá “Forma de envío, grupo. Estándar, botón de opción, 1 de 2”.</p>
+          <div class="demo resultado" data-abierto>
+            <fieldset>
+              <legend class="fs-md fw-bold">Forma de envío</legend>
+              <div class="form-field">
+                <input type="radio" class="radio" name="envio" id="envioEstandar" checked>
+                <label for="envioEstandar">Estándar (3-5 días)</label>
+              </div>
+              <div class="form-field">
+                <input type="radio" class="radio" name="envio" id="envioUrgente">
+                <label for="envioUrgente">Urgente (24 h)</label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 La validación automática de Bootstrap 6 (<code>data-bs-validate</code> + <code>novalidate</code>, que viste en la lección de componentes) colorea los campos con CSS (<code>:user-invalid</code>), pero <strong>no</strong> toca <code>aria-invalid</code> ni mueve el foco. Para un formulario importante (registro, pago), añade ese poquito de JavaScript.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="aria">
+          <h2 class="fs-3xl fw-bold">11. ARIA: potente… y peligroso</h2>
+          <p><strong>ARIA</strong> (<em>Accessible Rich Internet Applications</em>) son atributos <code>role="…"</code> y <code>aria-*</code> que <strong>cambian lo que el lector de pantalla anuncia</strong>. Ojo: solo cambian lo que se anuncia, <strong>no añaden ningún comportamiento</strong>. Un <code>&lt;div role="button"&gt;</code> se anuncia como “botón”… pero sigue sin poder enfocarse ni pulsarse con <kbd>Enter</kbd>. Es como ponerle a una caja de cartón una pegatina que dice “nevera”.</p>
+          <div class="nota theme-danger">
+            <p>🥇 <strong>La regla nº 1 de ARIA:</strong> si existe un elemento HTML nativo que ya hace lo que necesitas (<code>button</code>, <code>a</code>, <code>nav</code>, <code>dialog</code>, <code>details</code>, <code>input type="checkbox"</code>…), <strong>úsalo y no uses ARIA</strong>. Los estudios lo confirman cada año: las páginas con más ARIA suelen tener <em>más</em> errores, no menos. <strong>Ningún ARIA es mejor que un mal ARIA.</strong></p>
+          </div>
+
+          <div class="row g-4 mt-2">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal: ARIA para tapar el HTML equivocado</span>
+              <div class="demo resultado" data-abierto>
+                <div class="vstack gap-3 align-items-start">
+                  <div role="button" class="btn-solid theme-primary">Guardar</div>
+                  <a href="#aria" aria-hidden="true">Enlace oculto al lector, pero enfocable</a>
+                  <span aria-label="Importante">⚠️ Revisa tus datos</span>
+                </div>
+              </div>
+              <ul class="fs-sm fg-2 mt-4">
+                <li><code>role="button"</code> sin <code>tabindex</code> ni teclado: mentira.</li>
+                <li><code>aria-hidden</code> en algo enfocable: el teclado llega y el lector no dice nada.</li>
+                <li><code>aria-label</code> en un <code>span</code> normal: la mayoría de lectores lo ignora.</li>
+              </ul>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien: HTML nativo primero</span>
+              <div class="demo resultado" data-abierto>
+                <div class="vstack gap-3 align-items-start">
+                  <button type="button" class="btn-solid theme-primary">Guardar</button>
+                  <a href="#aria">Un enlace normal</a>
+                  <p class="mb-0"><strong>Importante:</strong> revisa tus datos <span aria-hidden="true">⚠️</span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Los atributos ARIA que sí vas a usar</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Atributo</th><th>Para qué</th><th>Ejemplo</th></tr></thead>
+              <tbody>
+                <tr><td><code>aria-label</code></td><td>Nombre para algo sin texto visible</td><td>Botón de icono: <code>aria-label="Cerrar"</code></td></tr>
+                <tr><td><code>aria-labelledby</code></td><td>“Mi nombre es el texto de este otro elemento”</td><td><code>&lt;dialog aria-labelledby="titulo"&gt;</code></td></tr>
+                <tr><td><code>aria-describedby</code></td><td>Descripción extra (ayudas, errores)</td><td>Campos de formulario</td></tr>
+                <tr><td><code>aria-hidden="true"</code></td><td>Ocultar al lector algo decorativo</td><td>Iconos, emojis de adorno</td></tr>
+                <tr><td><code>aria-expanded</code></td><td>¿Lo que controla este botón está abierto?</td><td>Menús, colapsables, hamburguesa</td></tr>
+                <tr><td><code>aria-current="page"</code></td><td>“Estás aquí” en una navegación</td><td><code>&lt;a class="nav-link active" aria-current="page"&gt;</code></td></tr>
+                <tr><td><code>aria-live="polite"</code> / <code>role="status"</code> / <code>role="alert"</code></td><td>Anunciar cambios dinámicos sin mover el foco</td><td>“Añadido al carrito”, errores</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Lo que Bootstrap hace por ti</h3>
+          <p>Los componentes con JavaScript de Bootstrap 6 ponen y actualizan muchos atributos ARIA <strong>solos</strong>, y manejan el teclado según los patrones oficiales (las <em>ARIA Authoring Practices</em>):</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Componente</th><th>Qué pone Bootstrap</th><th>Qué pones tú</th></tr></thead>
+              <tbody>
+                <tr><td><code>dialog</code> / <code>drawer</code></td><td>El <code>&lt;dialog&gt;</code> nativo ya tiene rol “diálogo”; foco atrapado, <kbd>Esc</kbd>, devolver el foco</td><td><code>aria-labelledby</code> al título, <code>aria-label</code> en <code>btn-close</code></td></tr>
+                <tr><td><code>menu</code></td><td><code>aria-haspopup</code> y <code>aria-expanded</code> en el botón; flechas y <kbd>Esc</kbd></td><td>Un <code>&lt;button&gt;</code> como disparador, con texto</td></tr>
+                <tr><td>Pestañas (<code>data-bs-toggle="tab"</code>)</td><td><code>role="tablist"</code>, <code>"tab"</code>, <code>"tabpanel"</code>, <code>aria-selected</code>, <code>tabindex</code>; flechas, <kbd>Inicio</kbd>, <kbd>Fin</kbd></td><td>Un <code>id</code> en cada pestaña (para enlazar el panel)</td></tr>
+                <tr><td><code>collapse</code></td><td><code>aria-expanded</code> en el botón</td><td><code>aria-controls</code> si quieres</td></tr>
+                <tr><td>Navegación (<code>nav-link</code>)</td><td>—</td><td><code>aria-current="page"</code> en la página activa (la clase <code>active</code> solo es visual)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Compruébalo: estas pestañas están escritas <strong>sin un solo atributo ARIA</strong>. Pulsa el botón para ver lo que Bootstrap les ha añadido. Después, haz clic en una pestaña y muévete con las flechas <kbd>←</kbd> <kbd>→</kbd>.</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="nav nav-tabs" id="pestanasAria">
+              <li class="nav-item"><button class="nav-link active" id="tabDesc" data-bs-toggle="tab" data-bs-target="#panelDesc" type="button">Descripción</button></li>
+              <li class="nav-item"><button class="nav-link" id="tabTallas" data-bs-toggle="tab" data-bs-target="#panelTallas" type="button">Tallas</button></li>
+              <li class="nav-item"><button class="nav-link" id="tabOpiniones" data-bs-toggle="tab" data-bs-target="#panelOpiniones" type="button">Opiniones</button></li>
+            </ul>
+            <div class="tab-content p-4 border border-top-0 rounded-bottom-5">
+              <div class="tab-pane active" id="panelDesc">Zapatilla ligera para correr por asfalto.</div>
+              <div class="tab-pane" id="panelTallas">Disponible de la 36 a la 46.</div>
+              <div class="tab-pane" id="panelOpiniones">⭐⭐⭐⭐⭐ “Comodísimas”.</div>
+            </div>
+          </div>
+          <div class="mt-4">
+            <button type="button" class="btn-outline theme-accent" id="verAria">🔍 Ver los atributos que ha puesto Bootstrap</button>
+            <pre class="bloque mt-4 mb-0" id="salidaAria" hidden><code></code></pre>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Bootstrap pone esos atributos cuando el componente <strong>se inicializa</strong>, y las pestañas lo hacen con el primer clic. Para que el lector de pantalla los tenga desde el principio, esta lección las inicializa al cargar con <code>Tab.getOrCreateInstance(boton)</code> (mira el script del final). Es buena práctica hacerlo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="preferencias">
+          <h2 class="fs-3xl fw-bold">12. Movimiento y preferencias del usuario</h2>
+          <p>El sistema operativo deja que cada persona diga cómo quiere ver las cosas: con menos animaciones, en oscuro, con más contraste. El CSS puede leer esas preferencias con <strong>media queries de preferencia</strong>. Respetarlas es como cuando alguien te dice “sin cebolla, por favor”: no se discute.</p>
+
+          <p>Tu equipo ahora mismo dice (se actualiza solo si cambias los ajustes):</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row row-cols-1 sm:row-cols-2 g-3" id="estadoPreferencias"></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>prefers-reduced-motion</code>: menos movimiento</h3>
+          <p>Para personas con trastornos vestibulares (mareos, vértigo), migrañas o epilepsia, los parallax, los zooms y las cosas que rebotan pueden provocar <strong>malestar físico real</strong>. Y a las personas con TDAH, el movimiento constante les impide concentrarse. La solución elegante: anima <strong>solo si el usuario no ha pedido lo contrario</strong>.</p>
+          <div class="row g-4">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal</span>
+              <div class="demo resultado" data-abierto data-css="movimiento-mal">
+                <div class="d-flex justify-content-center p-4">
+                  <span class="badge bg-danger fg-contrast-danger fs-lg rebote-mal">¡OFERTA!</span>
+                </div>
+              </div>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien</span>
+              <div class="demo resultado" data-abierto data-css="movimiento-bien">
+                <div class="d-flex justify-content-center p-4">
+                  <span class="badge bg-danger fg-contrast-danger fs-lg rebote-bien">¡OFERTA!</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5"><strong>Pruébalo:</strong> en Windows 11, <em>Configuración → Accesibilidad → Efectos visuales → Efectos de animación: desactivado</em>. Recarga: el ❌ sigue rebotando, el ✅ se queda quieto. (Sin tocar el sistema: DevTools → menú ⋮ → <em>More tools → Rendering</em> → “Emulate CSS media feature prefers-reduced-motion”).</p>
+          <div class="nota theme-success">
+            <p>💚 Bootstrap 6 ya envuelve todas sus transiciones (diálogos, colapsables, carrusel…) en <code>@media (prefers-reduced-motion: no-preference)</code>. Solo tienes que acordarte en <strong>tus</strong> animaciones.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>prefers-color-scheme</code>: claro u oscuro</h3>
+          <p>Bootstrap 6 lo resuelve de serie: sus colores usan <code>light-dark()</code> y la raíz declara <code>color-scheme: light dark</code>, así que <strong>sigue al sistema automáticamente</strong>. Si quieres forzar un modo (como el botón 🌓 de este curso), pones <code>data-bs-theme="dark"</code> o <code>"light"</code> en <code>&lt;html&gt;</code> o en cualquier elemento. Lo único que debes vigilar: tus colores propios. Usa <code>light-dark(claro, oscuro)</code> o variables de Bootstrap y mide el contraste <strong>en los dos modos</strong>.</p>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>prefers-contrast</code> y <code>forced-colors</code></h3>
+          <p>Algunas personas piden <strong>más contraste</strong> (<code>prefers-contrast: more</code>, en macOS e iOS sobre todo). Y en Windows existen los <strong>temas de contraste</strong> (<em>Accesibilidad → Temas de contraste</em>), que sustituyen todos los colores de la web por una paleta de pocos colores: es <code>forced-colors: active</code>. En ese modo desaparecen fondos y sombras, así que lo que distinguías solo con un fondo suave… desaparece. Un borde salva la situación:</p>
+          <div class="demo resultado" data-abierto data-css="contraste-alto">
+            <div class="tarjeta-suave p-4 rounded-5">Tarjeta que se distingue por un fondo suave, y que gana un borde fuerte si pides más contraste.</div>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="probar">
+          <h2 class="fs-3xl fw-bold">13. Cómo probar la accesibilidad (paso a paso)</h2>
+          <p>Las herramientas automáticas encuentran solo <strong>un 30–40 %</strong> de los problemas (no pueden saber si un <code>alt</code> describe bien la foto, o si el orden tiene sentido). Por eso se combinan tres tipos de prueba. No necesitas instalar nada caro: todo lo que sigue es gratis.</p>
+
+          <div class="vstack gap-4">
+            <div class="card"><div class="card-body">
+              <h3 class="fs-xl fw-bold">⌨️ 1. La prueba del teclado (5 minutos, la más rentable)</h3>
+              <ol class="mb-0">
+                <li>Pon el ratón fuera de tu alcance. En serio.</li>
+                <li>Recarga la página y pulsa <kbd>Tab</kbd>. ¿Aparece un “Saltar al contenido”?</li>
+                <li>Sigue con <kbd>Tab</kbd> por toda la página. En cada paso pregúntate: <strong>¿veo dónde está el foco?</strong> ¿El orden tiene lógica?</li>
+                <li>Usa cada cosa: abre menús con <kbd>Enter</kbd>, muévete con flechas, cierra diálogos con <kbd>Esc</kbd>, rellena y envía formularios.</li>
+                <li>Apunta lo que no puedas alcanzar o usar. Eso es un fallo seguro.</li>
+              </ol>
+            </div></div>
+
+            <div class="card"><div class="card-body">
+              <h3 class="fs-xl fw-bold">🔊 2. Con un lector de pantalla</h3>
+              <div class="row g-4">
+                <div class="md:col-6">
+                  <strong>Narrador de Windows</strong> (ya lo tienes instalado)
+                  <ul>
+                    <li>Activar / desactivar: <kbd>Ctrl</kbd>+<kbd>Win</kbd>+<kbd>Enter</kbd>.</li>
+                    <li>Leer de forma continua: <kbd>Bloq Mayús</kbd>+<kbd>R</kbd>; parar: <kbd>Ctrl</kbd>.</li>
+                    <li>Siguiente encabezado: <kbd>H</kbd> (en modo de examen, que se activa con <kbd>Bloq Mayús</kbd>+<kbd>Espacio</kbd>).</li>
+                  </ul>
+                </div>
+                <div class="md:col-6">
+                  <strong>NVDA</strong> (gratuito, de nvaccess.org; el más usado en Windows)
+                  <ul>
+                    <li>La tecla “NVDA” es <kbd>Insert</kbd>. Parar de hablar: <kbd>Ctrl</kbd>.</li>
+                    <li><kbd>H</kbd> / <kbd>Shift</kbd>+<kbd>H</kbd>: siguiente / anterior encabezado. <kbd>D</kbd>: siguiente región. <kbd>K</kbd>: siguiente enlace. <kbd>F</kbd>: siguiente campo.</li>
+                    <li><kbd>Insert</kbd>+<kbd>F7</kbd>: lista de enlaces, encabezados y regiones. ¡Ideal para ver si tus “Leer más” tienen sentido!</li>
+                  </ul>
+                </div>
+              </div>
+              <p class="mb-0">Con los ojos cerrados (o la pantalla apagada), intenta hacer la tarea principal de tu web: comprar, contactar, buscar. Escuchar tu propia web por primera vez es una experiencia que no se olvida.</p>
+            </div></div>
+
+            <div class="card"><div class="card-body">
+              <h3 class="fs-xl fw-bold">🤖 3. Herramientas automáticas en las DevTools</h3>
+              <ol>
+                <li><strong>Lighthouse</strong> (Chrome y Edge, viene incluido): <kbd>F12</kbd> → pestaña <em>Lighthouse</em> → marca <em>Accessibility</em> (y <em>Performance</em>, <em>SEO</em>, <em>Best practices</em>) → <em>Analyze page load</em>. Te da una nota sobre 100 y una lista de fallos con el elemento exacto. <strong>Pruébalo con esta misma lección</strong>: encontrará los ejemplos ❌.</li>
+                <li><strong>axe DevTools</strong> (extensión gratuita de Deque para Chrome, Edge y Firefox): añade una pestaña <em>axe DevTools</em> en <kbd>F12</kbd>. Botón <em>Scan all of my page</em>. Es más detallado que Lighthouse y explica cada fallo.</li>
+                <li><strong>Árbol de accesibilidad</strong>: <kbd>F12</kbd> → <em>Elements</em> → pestaña <em>Accessibility</em>. Te dice el <strong>nombre</strong> y el <strong>rol</strong> que verá el lector para el elemento seleccionado. Perfecto para comprobar un <code>aria-label</code>.</li>
+                <li><strong>Simular problemas de visión</strong>: <kbd>F12</kbd> → ⋮ → <em>More tools → Rendering</em> → <em>Emulate vision deficiencies</em> (visión borrosa, daltonismos…).</li>
+                <li><strong>Zoom al 200 %</strong> (<kbd>Ctrl</kbd>+<kbd>+</kbd>): todo debe seguir leyéndose y funcionando, sin scroll horizontal. Bootstrap, al usar <code>rem</code>, lo pone fácil.</li>
+              </ol>
+              <p class="mb-0">Y para practicar sin salir de aquí: el <a href="#laboratorio">🧪 Laboratorio</a> tiene un mini auditor hecho en JavaScript que hace algunas de estas comprobaciones.</p>
+            </div></div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Un 100 en Lighthouse no significa “accesible”.</strong> Significa “no hay fallos que una máquina pueda detectar”. Una web puede sacar 100 y tener un <code>alt="foto"</code> en cada imagen o un orden de foco absurdo. Las tres pruebas juntas, siempre.</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="rendimiento">
+          <h2 class="fs-3xl fw-bold">14. Rendimiento: que cargue rápido</h2>
+          <p>El rendimiento también es accesibilidad: no todo el mundo tiene fibra y un móvil de 1000 €. Una web que tarda 8 segundos con 4G en un móvil modesto es, para mucha gente, una web que no existe (más de la mitad de los visitantes se van si tarda más de 3 s). Google lo mide con las <strong>Core Web Vitals</strong>:</p>
+          <div class="row row-cols-1 md:row-cols-3 g-4">
+            <div class="col"><div class="p-4 rounded-5 bg-subtle-primary h-100"><strong>LCP</strong> · ¿Cuánto tarda en verse lo principal?<br><span class="fs-sm">Objetivo: &lt; 2,5 s</span></div></div>
+            <div class="col"><div class="p-4 rounded-5 bg-subtle-accent h-100"><strong>CLS</strong> · ¿Se mueven las cosas mientras carga?<br><span class="fs-sm">Objetivo: &lt; 0,1</span></div></div>
+            <div class="col"><div class="p-4 rounded-5 bg-subtle-success h-100"><strong>INP</strong> · ¿Responde rápido al pulsar?<br><span class="fs-sm">Objetivo: &lt; 200 ms</span></div></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">CDN o npm: cómo cargar Bootstrap</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th></th><th>CDN (lo que usa este curso)</th><th>npm + empaquetador (Vite…)</th></tr></thead>
+              <tbody>
+                <tr><td>Cómo</td><td>Un <code>&lt;link&gt;</code> y un <code>&lt;script&gt;</code> apuntando a jsDelivr</td><td><code>npm install bootstrap</code> e importar en tu código</td></tr>
+                <tr><td>Ventajas</td><td>Cero configuración, servidores rápidos repartidos por el mundo</td><td>Solo cargas lo que usas, personalizas con Sass, todo en tu servidor</td></tr>
+                <tr><td>Inconvenientes</td><td>Cargas <strong>todo</strong> Bootstrap aunque uses tres clases; dependes de un tercero</td><td>Hay que aprender la herramienta</td></tr>
+                <tr><td>Ideal para</td><td>Prototipos, aprender, webs pequeñas</td><td>Proyectos reales que van a crecer</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Si usas el CDN, mantén los atributos <code>integrity</code> (comprueba que el archivo no ha sido manipulado) y <code>crossorigin</code>. Con npm puedes importar solo los componentes de JavaScript que uses, y el empaquetador descarta el resto:</p>
+<pre class="bloque"><code>// main.js — solo lo que usa tu web
+import { Dialog, Tab } from 'bootstrap'</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">Imágenes: el 50 % del peso de una web típica</h3>
+          <p>Las imágenes suelen ser lo que más pesa con diferencia. Cinco reglas:</p>
+          <ol>
+            <li><strong>Del tamaño en que se muestran.</strong> Una foto de 4000 px para un hueco de 300 px es descargar 13 veces más de la cuenta.</li>
+            <li><strong><code>srcset</code> + <code>sizes</code></strong>: ofreces varios tamaños y el navegador elige el adecuado para cada pantalla.</li>
+            <li><strong><code>width</code> y <code>height</code></strong> siempre: el navegador reserva el hueco antes de que llegue la imagen y la página no “salta” (eso es el CLS). Con <code>img-fluid</code> sigue siendo responsive.</li>
+            <li><strong><code>loading="lazy"</code></strong> en las imágenes que no se ven al principio: se descargan al acercarte con el scroll. ¡Pero <strong>no</strong> en la imagen principal de arriba del todo, que debe cargar cuanto antes!</li>
+            <li><strong>Formatos modernos</strong>: <strong>AVIF</strong> y <strong>WebP</strong> pesan entre un 30 y un 50 % menos que JPG con la misma calidad. Usa <code>&lt;picture&gt;</code> para ofrecerlos con JPG de respaldo.</li>
+          </ol>
+          <div class="row g-4">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal</span>
+              <div class="demo resultado" data-abierto>
+                <img id="imgMal" src="https://picsum.photos/seed/rendimiento/2000/1333" style="width: 100%" alt="Paisaje de ejemplo">
+              </div>
+              <p class="fs-sm fg-2 mt-4" id="infoImgMal">Midiendo…</p>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien</span>
+              <div class="demo resultado" data-abierto>
+                <img id="imgBien"
+                     src="https://picsum.photos/seed/rendimiento/600/400"
+                     srcset="https://picsum.photos/seed/rendimiento/400/267 400w,
+                             https://picsum.photos/seed/rendimiento/600/400 600w,
+                             https://picsum.photos/seed/rendimiento/1200/800 1200w"
+                     sizes="(min-width: 992px) 400px, (min-width: 768px) 50vw, 100vw"
+                     width="600" height="400" loading="lazy" decoding="async"
+                     class="img-fluid rounded-5" alt="Paisaje de ejemplo">
+              </div>
+              <p class="fs-sm fg-2 mt-4" id="infoImgBien">Midiendo…</p>
+            </div>
+          </div>
+<pre class="bloque mt-5"><code>&lt;!-- Formatos modernos con respaldo: el navegador coge el primero que entienda --&gt;
+&lt;picture&gt;
+  &lt;source srcset="foto.avif" type="image/avif"&gt;
+  &lt;source srcset="foto.webp" type="image/webp"&gt;
+  &lt;img src="foto.jpg" width="800" height="533" alt="…" class="img-fluid" loading="lazy"&gt;
+&lt;/picture&gt;
+
+&lt;!-- La imagen principal (arriba del todo): sin lazy y con prioridad alta --&gt;
+&lt;img src="portada.webp" width="1600" height="900" alt="…" fetchpriority="high"&gt;</code></pre>
+          <p>Para convertir y comprimir sin instalar nada: <strong>Squoosh</strong> (squoosh.app, de Google, funciona en el navegador).</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Fuentes web</h3>
+          <p>Las fuentes de Google Fonts están en otro servidor. Dos trucos, que ya usa la <code>&lt;head&gt;</code> de esta lección:</p>
+<pre class="bloque"><code>&lt;!-- 1. preconnect: "ve abriendo la conexión con ese servidor, que lo vas a necesitar" --&gt;
+&lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
+&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;
+
+&lt;!-- 2. display=swap: muestra el texto con una fuente del sistema mientras llega la buena --&gt;
+&lt;link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&amp;display=swap" rel="stylesheet"&gt;</code></pre>
+          <p>Sin <code>display=swap</code>, algunos navegadores dejan el texto <strong>invisible</strong> hasta 3 segundos esperando a la fuente. Y no cargues 9 pesos de una fuente si usas 3: cada uno es un archivo más (las fuentes <em>variables</em>, como Inter con <code>wght@300..800</code>, meten todos los pesos en un solo archivo).</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Scripts: que no bloqueen</h3>
+          <p>Cuando el navegador encuentra un <code>&lt;script src&gt;</code> normal, <strong>para de pintar la página</strong> hasta descargarlo y ejecutarlo. Si está en el <code>&lt;head&gt;</code>, el usuario ve una pantalla en blanco.</p>
+          <div class="row g-4">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal</span>
+<pre class="bloque mb-0"><code>&lt;head&gt;
+  &lt;!-- Bloquea: nada se pinta hasta que llega --&gt;
+  &lt;script src="mi-app.js"&gt;&lt;/script&gt;
+&lt;/head&gt;</code></pre>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien</span>
+<pre class="bloque mb-0"><code>&lt;head&gt;
+  &lt;!-- Se descarga en paralelo y se ejecuta
+       cuando el HTML está listo --&gt;
+  &lt;script src="mi-app.js" defer&gt;&lt;/script&gt;
+  &lt;!-- type="module" es diferido de serie
+       (así carga Bootstrap 6) --&gt;
+  &lt;script type="module" src="main.js"&gt;&lt;/script&gt;
+&lt;/head&gt;</code></pre>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Mide antes de optimizar: Lighthouse → <em>Performance</em> (con el modo móvil, que simula un teléfono modesto) y la pestaña <em>Network</em> de las DevTools ordenada por tamaño. Arregla primero lo que más pesa.</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="codigo">
+          <h2 class="fs-3xl fw-bold">15. Buenas prácticas de código con Bootstrap</h2>
+          <p>Tu código lo va a leer alguien más: un compañero, un cliente… o tú dentro de seis meses, que no te vas a acordar de nada. Escribir código limpio es <strong>ser amable con tu yo del futuro</strong>.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">1. No te pelees con el framework</h3>
+          <p>Si para cambiar un botón necesitas cinco <code>!important</code>, estás remando contra la corriente. Bootstrap 6 está pensado para personalizarse <strong>con variables CSS</strong>: en lugar de pisar sus reglas, rellenas sus variables y todo encaja (hover, foco, modo oscuro…).</p>
+          <div class="row g-4">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal: a golpe de !important</span>
+              <div class="demo resultado" data-abierto data-css="pelea-mal">
+                <button type="button" class="btn-solid theme-primary boton-rojo">Comprar</button>
+              </div>
+              <p class="fs-sm fg-2 mt-4">Pasa el ratón y tabula: el hover y el anillo de foco no combinan, y en modo oscuro no cambia nada.</p>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien: un tema propio</span>
+              <div class="demo resultado" data-abierto data-css="theme-marca">
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" class="btn-solid theme-marca">Comprar</button>
+                  <button type="button" class="btn-outline theme-marca">Ver más</button>
+                  <span class="badge badge-subtle theme-marca align-self-center">Nuevo</span>
+                </div>
+              </div>
+              <p class="fs-sm fg-2 mt-4">Un solo bloque de variables y funciona en <strong>todos</strong> los componentes que aceptan <code>theme-*</code>, con hover, foco y modo oscuro.</p>
+            </div>
+          </div>
+          <p class="mt-5">Recuerda lo de las capas de la lección de personalización: el CSS que escribes <strong>sin capa</strong> gana siempre a Bootstrap (incluso a sus utilidades). Si quieres que las utilidades (<code>p-4</code>, <code>d-none</code>…) puedan seguir corrigiendo tus estilos, mete tus componentes en <code>@layer custom { … }</code>.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Utilidades sí, pero con cabeza</h3>
+          <p>Las utilidades son fantásticas para ajustes puntuales. El problema es cuando el mismo chorizo de 15 clases se repite en 20 sitios: para cambiar el diseño hay que editar 20 sitios.</p>
+          <div class="row g-4">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal: el mismo chorizo, repetido</span>
+<pre class="bloque mb-0"><code>&lt;div class="d-flex flex-column p-6 rounded-7
+  border shadow-sm bg-1 gap-3 h-100
+  align-items-start position-relative"&gt;…&lt;/div&gt;
+&lt;div class="d-flex flex-column p-6 rounded-7
+  border shadow-sm bg-1 gap-3 h-100
+  align-items-start position-relative"&gt;…&lt;/div&gt;
+&lt;!-- …×20 --&gt;</code></pre>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien: un componente de Bootstrap o una clase tuya</span>
+<pre class="bloque mb-0"><code>&lt;!-- ¿Existe ya? Usa el componente --&gt;
+&lt;div class="card h-100"&gt;…&lt;/div&gt;
+
+&lt;!-- ¿No existe? Crea tu clase una vez --&gt;
+@layer custom {
+  .ficha-curso {
+    display: flex; flex-direction: column;
+    gap: var(--bs-spacer-3, .75rem);
+    padding: 1.5rem;
+  }
+}</code></pre>
+            </div>
+          </div>
+          <p class="mt-4">Regla práctica: <strong>si repites el mismo grupo de clases más de tres veces, conviértelo en un componente</strong> (una clase CSS, o un componente de tu plantilla si usas un framework).</p>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Nombres de tus clases</h3>
+          <ul>
+            <li><strong>Por lo que es, no por cómo se ve:</strong> <code>.aviso-envio</code> mejor que <code>.caja-amarilla</code> (¿y si mañana es verde?).</li>
+            <li><strong>Que no choquen con Bootstrap:</strong> no llames a tu clase <code>.card</code>, <code>.badge</code> ni <code>.active</code>. Un prefijo propio ayuda: <code>.mt-hero</code>… mejor <code>.tienda-hero</code> (<code>mt-</code> ya es de Bootstrap).</li>
+            <li><strong>Un estilo coherente:</strong> todo en minúsculas con guiones (<code>tarjeta-producto</code>, <code>tarjeta-producto-precio</code>). Elige un idioma y mantenlo.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">4. Estructura de carpetas de un proyecto real</h3>
+<pre class="bloque"><code>mi-web/
+├── index.html
+├── contacto.html
+├── assets/
+│   ├── css/
+│   │   └── estilos.css      ← tu CSS (temas, componentes propios)
+│   ├── js/
+│   │   └── main.js          ← tu JavaScript
+│   ├── img/                 ← imágenes ya optimizadas (.avif, .webp, .jpg)
+│   └── fonts/               ← fuentes, si las sirves tú
+├── favicon.svg
+├── robots.txt
+├── sitemap.xml
+├── .gitignore
+└── README.md                ← qué es, cómo arrancarlo</code></pre>
+          <p>Nombres de archivo en minúsculas, sin espacios ni tildes (<code>sobre-nosotros.html</code>, no <code>Sobre Nosotros.html</code>): los servidores distinguen mayúsculas y los espacios se convierten en <code>%20</code> en las URL.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">5. Comentarios: el porqué, no el qué</h3>
+<pre class="bloque"><code>&lt;!-- ❌ Inútil: repite lo que ya dice el código --&gt;
+&lt;!-- div con margen arriba --&gt;
+&lt;div class="mt-8"&gt;
+
+&lt;!-- ✅ Útil: explica una decisión que no es obvia --&gt;
+&lt;!-- mt-8 para no quedar tapado por la barra fija de cookies en móvil --&gt;
+&lt;div class="mt-8"&gt;
+
+&lt;!-- ✅ Útil: separadores para orientarse en archivos largos --&gt;
+&lt;!-- ============ PRECIOS ============ --&gt;</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">6. Guarda tu trabajo con git</h3>
+          <p><strong>git</strong> es una “máquina del tiempo” para tu código: guarda fotos (<em>commits</em>) de tu proyecto y te deja volver a cualquiera. Con eso pierdes el miedo a romper cosas. Lo mínimo para empezar:</p>
+<pre class="bloque"><code>git init                              # una vez: convierte la carpeta en un repositorio
+git add .                             # prepara todos los cambios
+git commit -m "Añade sección de precios"   # guarda la foto, con un mensaje claro
+git log --oneline                     # ver el historial
+git switch -c rediseno-cabecera       # rama para probar algo sin romper lo que funciona</code></pre>
+          <p>Escribe mensajes que expliquen el cambio (“Corrige contraste del pie”) y no “cambios” o “asdf”. Y sube el repositorio a GitHub o similar: es tu copia de seguridad y tu portfolio.</p>
+          <div class="nota theme-danger">
+            <p>🚫 Nunca subas a git contraseñas, claves de API o archivos <code>.env</code>. Añádelos al <code>.gitignore</code> antes del primer commit.</p>
+          </div>
+        </section>
+
+        <!-- ============ 16 ============ -->
+        <section id="seo">
+          <h2 class="fs-3xl fw-bold">16. SEO básico: que te encuentren</h2>
+          <p>El <strong>SEO</strong> (optimización para buscadores) empieza en la <code>&lt;head&gt;</code>. Y fíjate en la coincidencia: casi todo lo que ayuda a la accesibilidad (HTML semántico, encabezados, <code>alt</code>, enlaces descriptivos, velocidad) ayuda también al SEO, porque <strong>Google es, en el fondo, un usuario que no ve</strong>.</p>
+          <div class="row g-4">
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-danger mb-2">❌ Mal</span>
+<pre class="bloque mb-0"><code>&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;Inicio&lt;/title&gt;
+&lt;/head&gt;</code></pre>
+              <p class="fs-sm fg-2 mt-4">Sin idioma, sin descripción, y un título que no dice nada (hay millones de páginas llamadas “Inicio”).</p>
+            </div>
+            <div class="md:col-6">
+              <span class="badge badge-subtle theme-success mb-2">✅ Bien</span>
+<pre class="bloque mb-0"><code>&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Café La Taza · Café de especialidad en Valencia&lt;/title&gt;
+  &lt;meta name="description" content="Tostamos café de origen cada
+    semana. Visítanos en el centro o pide online con envío en 24 h."&gt;
+  &lt;link rel="canonical" href="https://cafelataza.es/"&gt;
+  &lt;link rel="icon" href="/favicon.svg" type="image/svg+xml"&gt;
+
+  &lt;!-- Open Graph: cómo se ve al compartir en WhatsApp, LinkedIn… --&gt;
+  &lt;meta property="og:title" content="Café La Taza"&gt;
+  &lt;meta property="og:description" content="Café de especialidad en Valencia."&gt;
+  &lt;meta property="og:image" content="https://cafelataza.es/img/og.jpg"&gt;
+  &lt;meta property="og:url" content="https://cafelataza.es/"&gt;
+  &lt;meta property="og:type" content="website"&gt;
+&lt;/head&gt;</code></pre>
+            </div>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table">
+              <thead><tr><th>Etiqueta</th><th>Para qué sirve</th><th>Consejo</th></tr></thead>
+              <tbody>
+                <tr><td><code>lang="es"</code></td><td>El lector de pantalla elige la voz y pronunciación correctas; Google sabe el idioma</td><td>Si una frase está en otro idioma: <code>&lt;span lang="en"&gt;</code></td></tr>
+                <tr><td><code>&lt;title&gt;</code></td><td>Título de la pestaña y enlace azul en Google. Es lo primero que lee el lector</td><td>Único por página, lo importante delante, ~50–60 caracteres</td></tr>
+                <tr><td><code>meta description</code></td><td>El texto gris bajo el enlace en Google</td><td>~150–160 caracteres, que invite a hacer clic</td></tr>
+                <tr><td><code>og:*</code> (Open Graph)</td><td>La tarjeta con imagen al compartir en redes y mensajería</td><td>Imagen de 1200×630 px</td></tr>
+                <tr><td><code>canonical</code></td><td>Dice cuál es la URL “oficial” si hay varias con el mismo contenido</td><td>Evita contenido duplicado</td></tr>
+                <tr><td>Un <code>&lt;h1&gt;</code> claro</td><td>El tema principal de la página</td><td>Parecido al <code>title</code>, no idéntico</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Vista previa: así te verían en Google</h3>
+          <p>Escribe un título y una descripción y mira cómo quedarían (y si se cortan):</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-6">
+              <div class="md:col-6 form-field">
+                <label class="form-label" for="seoTitulo">Título (<span id="seoTituloCuenta">0</span> caracteres)</label>
+                <input class="form-control" id="seoTitulo" value="Café La Taza · Café de especialidad en Valencia">
+              </div>
+              <div class="md:col-6 form-field">
+                <label class="form-label" for="seoUrl">URL</label>
+                <input class="form-control" id="seoUrl" value="https://cafelataza.es/tienda">
+              </div>
+              <div class="col-12 form-field">
+                <label class="form-label" for="seoDesc">Meta description (<span id="seoDescCuenta">0</span> caracteres)</label>
+                <textarea class="form-control" id="seoDesc" rows="2">Tostamos café de origen cada semana. Visítanos en el centro de Valencia o pide online con envío en 24 h y devolución gratis.</textarea>
+              </div>
+            </div>
+            <div class="google-preview p-4 rounded-5 border bg-body">
+              <div class="g-url" id="seoVistaUrl"></div>
+              <div class="g-titulo" id="seoVistaTitulo"></div>
+              <div class="g-desc" id="seoVistaDesc"></div>
+            </div>
+            <p class="fs-sm mt-3 mb-0" id="seoConsejo" role="status"></p>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio de accesibilidad</h2>
+          <p>Dos herramientas para practicar: un <strong>comprobador de contraste</strong> como los profesionales y un <strong>mini auditor</strong> que revisa una página de ejemplo llena de fallos.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Comprobador de contraste</h3>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-6">
+              <div class="lg:col-5 vstack gap-4">
+                <div class="form-field">
+                  <label class="form-label" for="ccTexto">Color del texto</label>
+                  <div class="d-flex gap-2">
+                    <input type="color" class="form-control form-control-color input-color" id="ccTextoColor" value="#8a8a8a" aria-label="Elegir color del texto">
+                    <input class="form-control font-monospace" id="ccTexto" value="#8a8a8a" spellcheck="false">
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="ccFondo">Color del fondo</label>
+                  <div class="d-flex gap-2">
+                    <input type="color" class="form-control form-control-color input-color" id="ccFondoColor" value="#ffffff" aria-label="Elegir color del fondo">
+                    <input class="form-control font-monospace" id="ccFondo" value="#ffffff" spellcheck="false">
+                  </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" class="btn-outline theme-secondary btn-sm" id="ccIntercambiar">⇅ Intercambiar</button>
+                  <button type="button" class="btn-solid theme-success btn-sm" id="ccArreglar">🪄 Sugerir arreglo (AA)</button>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="ccPareja">O prueba una pareja de Bootstrap (en el modo actual)</label>
+                  <select class="form-control" id="ccPareja">
+                    <option value="">— Elige una pareja —</option>
+                    <option value="fg-1|bg-1">fg-1 sobre bg-1</option>
+                    <option value="fg-2|bg-body">fg-2 sobre bg-body</option>
+                    <option value="fg-3|bg-body">fg-3 sobre bg-body</option>
+                    <option value="fg-4|bg-body">fg-4 sobre bg-body</option>
+                    <option value="fg-contrast-primary|bg-primary">fg-contrast-primary sobre bg-primary</option>
+                    <option value="fg-contrast-warning|bg-warning">fg-contrast-warning sobre bg-warning</option>
+                    <option value="fg-contrast-success|bg-success">fg-contrast-success sobre bg-success</option>
+                    <option value="fg-primary|bg-body">fg-primary sobre bg-body</option>
+                    <option value="fg-danger|bg-subtle-danger">fg-danger sobre bg-subtle-danger</option>
+                    <option value="fg-emphasis-danger|bg-subtle-danger">fg-emphasis-danger sobre bg-subtle-danger</option>
+                    <option value="fg-white|bg-warning">❌ fg-white sobre bg-warning</option>
+                  </select>
+                </div>
+              </div>
+              <div class="lg:col-7 vstack gap-4">
+                <div class="muestra-contraste" id="ccMuestra">
+                  <p class="fs-2xl fw-bold mb-2">Texto grande de ejemplo</p>
+                  <p class="mb-0">Texto normal de ejemplo: así se leería un párrafo con estos colores. ¿Se lee cómodo?</p>
+                </div>
+                <div class="d-flex align-items-baseline gap-2" role="status" aria-live="polite">
+                  <span class="ratio-grande" id="ccRatio">—</span><span class="fg-2">: 1</span>
+                </div>
+                <div class="row row-cols-2 sm:row-cols-3 g-2" id="ccResultados"></div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. El auditor: encuentra los fallos</h3>
+          <p>Esta mini página tiene <strong>al menos 9 fallos</strong>. Intenta encontrarlos tú primero (usa el teclado), y luego pulsa <strong>“Auditar”</strong>. El auditor marca cada fallo con un número sobre la página y te explica cómo arreglarlo.</p>
+          <div class="demo resultado" data-abierto>
+            <div id="miniPagina" data-bs-theme="light" class="position-relative p-5 rounded-5 border bg-white" style="color: #222">
+              <div class="fs-2xl fw-bold mb-3">☕ Café La Taza</div>
+              <h4>Nuestro café</h4>
+              <img src="https://picsum.photos/seed/latazacafe/400/180" class="img-fluid rounded-5 mb-3" width="400" height="180">
+              <p style="color: #c2c2c2">Tostado artesanal desde 1987, en pequeños lotes.</p>
+              <p>¿Quieres saber más? <a href="#laboratorio">Haz clic aquí</a>.</p>
+              <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                <input class="form-control" style="max-width: 16rem" placeholder="Tu email">
+                <div class="btn-solid theme-primary" onclick="this.textContent = '¡Gracias!'">Suscribirme</div>
+                <button type="button" class="btn-icon btn-subtle theme-secondary"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></button>
+              </div>
+              <span tabindex="4" class="badge bg-warning fg-white">Envío gratis</span>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-2 mt-5">
+            <button type="button" class="btn-solid theme-danger" id="auditar">🔎 Auditar</button>
+            <button type="button" class="btn-outline theme-success" id="arreglarMini">🛠️ Ver versión arreglada</button>
+            <button type="button" class="btn-text theme-secondary" id="limpiarAuditoria">Quitar marcas</button>
+          </div>
+          <div id="resultadoAuditoria" class="mt-5" role="status" aria-live="polite"></div>
+
+          <template id="miniArreglada">
+            <h2 class="fs-2xl fw-bold mb-3"><span aria-hidden="true">☕</span> Café La Taza</h2>
+            <h3 class="fs-md fw-bold">Nuestro café</h3>
+            <img src="https://picsum.photos/seed/latazacafe/400/180" class="img-fluid rounded-5 mb-3" width="400" height="180" alt="Granos de café recién tostados en un saco de yute">
+            <p style="color: #595959">Tostado artesanal desde 1987, en pequeños lotes.</p>
+            <p>¿Quieres saber más? <a href="#laboratorio">Conoce nuestro proceso de tueste</a>.</p>
+            <form class="d-flex flex-wrap gap-2 align-items-center mb-3" onsubmit="event.preventDefault(); this.querySelector('[type=submit]').textContent = '¡Gracias!'">
+              <label class="visually-hidden" for="miniEmail">Tu email</label>
+              <input class="form-control" style="max-width: 16rem" id="miniEmail" type="email" autocomplete="email" placeholder="ana@correo.es">
+              <button type="submit" class="btn-solid theme-marca">Suscribirme</button>
+              <button type="button" class="btn-icon btn-subtle theme-secondary" aria-label="Añadir a favoritos"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></button>
+            </form>
+            <span class="badge bg-warning fg-contrast-warning">Envío gratis</span>
+          </template>
+          <div class="nota mt-5">
+            <p>💡 Este auditor es didáctico: revisa <code>alt</code>, nombres de botones y enlaces, etiquetas de campos, orden de encabezados, enlaces genéricos, elementos clicables que no son botones, <code>tabindex</code> positivos, <code>aria-hidden</code> en cosas enfocables y contraste. Las herramientas profesionales (axe, Lighthouse) comprueban muchísimo más, pero la idea es la misma. (Detalle técnico: para no estropear el <kbd>Tab</kbd> del resto de la lección, el script “aparca” los <code>tabindex</code> positivos de las mini páginas en un atributo <code>data-tabindex-demo</code>; el auditor los sigue contando).</p>
+          </div>
+        </section>
+
+        <!-- ============ RECETA ============ -->
+        <section id="receta">
+          <h2 class="fs-3xl fw-bold">🍳 Receta: plantilla base accesible y rápida</h2>
+          <p>Todo lo de esta lección, junto, en una plantilla que puedes usar como punto de partida para cualquier proyecto con Bootstrap 6:</p>
+<pre class="bloque"><code>&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Página · Mi web&lt;/title&gt;
+  &lt;meta name="description" content="Qué encontrará aquí el visitante, en una o dos frases."&gt;
+  &lt;meta property="og:title" content="Página · Mi web"&gt;
+  &lt;meta property="og:image" content="https://miweb.es/img/og.jpg"&gt;
+  &lt;link rel="icon" href="/favicon.svg" type="image/svg+xml"&gt;
+
+  &lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
+  &lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;
+  &lt;link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;display=swap" rel="stylesheet"&gt;
+  &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous"&gt;
+  &lt;link href="assets/css/estilos.css" rel="stylesheet"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;a class="visually-hidden-focusable position-absolute top-0 start-0 m-3 p-3 bg-primary fg-contrast-primary rounded-5"
+     href="#contenido"&gt;Saltar al contenido&lt;/a&gt;
+
+  &lt;header class="border-bottom"&gt;
+    &lt;nav class="navbar container" aria-label="Principal"&gt;
+      &lt;a class="navbar-brand" href="/"&gt;Mi web&lt;/a&gt;
+      &lt;a class="nav-link active" aria-current="page" href="/"&gt;Inicio&lt;/a&gt;
+      &lt;a class="nav-link" href="/contacto.html"&gt;Contacto&lt;/a&gt;
+    &lt;/nav&gt;
+  &lt;/header&gt;
+
+  &lt;main id="contenido" class="container py-12"&gt;
+    &lt;h1&gt;Título de la página&lt;/h1&gt;
+    &lt;section aria-labelledby="sec-1"&gt;
+      &lt;h2 id="sec-1"&gt;Primera sección&lt;/h2&gt;
+      &lt;img src="foto.webp" width="800" height="533" alt="Descripción útil"
+           class="img-fluid" loading="lazy"&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+
+  &lt;footer class="border-top py-8"&gt;
+    &lt;nav class="container" aria-label="Pie de página"&gt;…&lt;/nav&gt;
+  &lt;/footer&gt;
+
+  &lt;script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"&gt;&lt;/script&gt;
+  &lt;script type="module" src="assets/js/main.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        </section>
+
+        <!-- ============ CHECKLIST ============ -->
+        <section id="checklist">
+          <h2 class="fs-3xl fw-bold">✅ Checklist antes de publicar</h2>
+          <p>Repásala antes de publicar cualquier web. Las casillas <strong>se guardan en tu navegador</strong> (<code>localStorage</code>), así que puedes ir marcando poco a poco y volver otro día. Y puedes <strong>imprimirla</strong>: solo saldrá la lista.</p>
+          <div class="no-imprimir d-flex flex-wrap align-items-center gap-3 mb-6">
+            <div class="flex-grow-1" style="min-width: 12rem">
+              <div class="progress" role="progressbar" id="checkProgreso" aria-label="Progreso de la checklist" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar" id="checkBarra" style="width: 0%"></div>
+              </div>
+            </div>
+            <strong id="checkTexto">0 de 0</strong>
+            <button type="button" class="btn-outline theme-primary btn-sm" id="checkImprimir">🖨️ Imprimir</button>
+            <button type="button" class="btn-text theme-danger btn-sm" id="checkReiniciar">Desmarcar todo</button>
+          </div>
+
+          <div class="row row-cols-1 md:row-cols-2 g-4" id="listaChecklist">
+            <div class="col"><div class="card h-100"><div class="card-body vstack gap-2">
+              <h3 class="fs-lg fw-bold">🏗️ Estructura</h3>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-lang"><label for="ck-lang"><code>&lt;html lang="es"&gt;</code> puesto</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-landmarks"><label for="ck-landmarks"><code>header</code>, <code>nav</code>, un solo <code>main</code>, <code>footer</code></label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-h1"><label for="ck-h1">Un <code>h1</code> y encabezados sin saltos</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-botones"><label for="ck-botones">Enlaces para navegar, botones para acciones, ningún <code>div</code> clicable</label></div>
+            </div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body vstack gap-2">
+              <h3 class="fs-lg fw-bold">⌨️ Teclado y foco</h3>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-teclado"><label for="ck-teclado">Todo se puede usar solo con teclado</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-foco"><label for="ck-foco">El foco se ve siempre (ningún <code>outline: none</code> a pelo)</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-saltar"><label for="ck-saltar">Enlace “Saltar al contenido”</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-tabindex"><label for="ck-tabindex">Ningún <code>tabindex</code> positivo; orden lógico</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-dialog"><label for="ck-dialog">Diálogos: foco dentro, <kbd>Esc</kbd> cierra, título con <code>aria-labelledby</code></label></div>
+            </div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body vstack gap-2">
+              <h3 class="fs-lg fw-bold">🖼️ Contenido y color</h3>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-alt"><label for="ck-alt">Todas las imágenes con <code>alt</code> (vacío si son decorativas)</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-iconos"><label for="ck-iconos">Botones de icono con <code>aria-label</code>; iconos con <code>aria-hidden</code></label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-contraste"><label for="ck-contraste">Contraste ≥ 4.5:1 (texto) y ≥ 3:1 (grande / UI), en claro y oscuro</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-color"><label for="ck-color">La información no depende solo del color</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-enlaces"><label for="ck-enlaces">Enlaces con texto descriptivo (nada de “clic aquí”)</label></div>
+            </div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body vstack gap-2">
+              <h3 class="fs-lg fw-bold">📝 Formularios y preferencias</h3>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-labels"><label for="ck-labels">Cada campo con su <code>&lt;label&gt;</code> visible</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-errores"><label for="ck-errores">Errores en texto, con <code>aria-describedby</code> y <code>aria-invalid</code></label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-autocomplete"><label for="ck-autocomplete"><code>autocomplete</code> en nombre, email, teléfono, dirección</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-motion"><label for="ck-motion">Mis animaciones respetan <code>prefers-reduced-motion</code></label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-zoom"><label for="ck-zoom">Funciona con zoom al 200 % y en móvil</label></div>
+            </div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body vstack gap-2">
+              <h3 class="fs-lg fw-bold">⚡ Rendimiento</h3>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-img"><label for="ck-img">Imágenes a su tamaño, en WebP/AVIF, con <code>width</code>/<code>height</code></label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-lazy"><label for="ck-lazy"><code>loading="lazy"</code> salvo en la imagen principal</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-fuentes"><label for="ck-fuentes">Fuentes con <code>preconnect</code> y <code>display=swap</code></label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-scripts"><label for="ck-scripts">Scripts con <code>defer</code> o <code>type="module"</code></label></div>
+            </div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body vstack gap-2">
+              <h3 class="fs-lg fw-bold">🚀 SEO y publicación</h3>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-title"><label for="ck-title"><code>title</code> único y <code>meta description</code> en cada página</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-og"><label for="ck-og">Etiquetas Open Graph e icono (favicon)</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-lighthouse"><label for="ck-lighthouse">Lighthouse / axe sin errores graves</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-lector"><label for="ck-lector">Probada con Narrador o NVDA</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="ck-git"><label for="ck-git">Todo guardado en git, sin secretos en el repositorio</label></div>
+            </div></div></div>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de accesibilidad y buenas prácticas</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Necesito…</th><th>Uso</th></tr></thead>
+              <tbody>
+                <tr><td>Ocultar a la vista, no al lector</td><td><code>visually-hidden</code></td></tr>
+                <tr><td>Oculto hasta que recibe el foco (saltar al contenido)</td><td><code>visually-hidden-focusable</code></td></tr>
+                <tr><td>Ocultar al lector, no a la vista (iconos)</td><td><code>aria-hidden="true"</code></td></tr>
+                <tr><td>Ocultar a todos</td><td><code>d-none</code> o el atributo <code>hidden</code></td></tr>
+                <tr><td>Anillo de foco en un elemento casero</td><td><code>focus-ring</code> (+ <code>theme-*</code> para el color)</td></tr>
+                <tr><td>Variables del anillo de foco</td><td><code>--bs-focus-ring-width</code>, <code>--bs-focus-ring-color</code>, <code>--bs-focus-ring-offset</code></td></tr>
+                <tr><td>Texto legible sobre un fondo de color</td><td><code>bg-subtle-X</code> + <code>fg-emphasis-X</code> · <code>bg-X</code> + <code>fg-contrast-X</code> (este, mídelo)</td></tr>
+                <tr><td>Nombre para un botón de icono</td><td><code>aria-label="…"</code></td></tr>
+                <tr><td>Nombre de un diálogo</td><td><code>&lt;dialog class="dialog" aria-labelledby="id-del-titulo"&gt;</code></td></tr>
+                <tr><td>Página actual en el menú</td><td><code>class="nav-link active" aria-current="page"</code></td></tr>
+                <tr><td>Conectar ayuda / error con un campo</td><td><code>aria-describedby="id"</code> + <code>aria-invalid="true"</code> + <code>is-invalid</code> / <code>invalid-feedback</code></td></tr>
+                <tr><td>Anunciar un mensaje sin mover el foco</td><td><code>role="status"</code> (educado) o <code>role="alert"</code> (urgente)</td></tr>
+                <tr><td>Animar respetando al usuario</td><td><code>@media (prefers-reduced-motion: no-preference) { … }</code></td></tr>
+                <tr><td>Más contraste / Windows alto contraste</td><td><code>@media (prefers-contrast: more)</code> · <code>@media (forced-colors: active)</code></td></tr>
+                <tr><td>Modo oscuro</td><td>Automático; forzar con <code>data-bs-theme="dark|light"</code></td></tr>
+                <tr><td>Imagen rápida y estable</td><td><code>width</code> + <code>height</code> + <code>loading="lazy"</code> + <code>srcset</code>/<code>sizes</code> + <code>img-fluid</code></td></tr>
+                <tr><td>Scripts que no bloquean</td><td><code>defer</code> o <code>type="module"</code></td></tr>
+                <tr><td>Personalizar sin pelear</td><td>Variables <code>--bs-theme-*</code> en una clase <code>.theme-tuya</code>; tu CSS en <code>@layer custom</code></td></tr>
+                <tr><td>SEO mínimo</td><td><code>lang</code>, <code>title</code>, <code>meta description</code>, <code>og:*</code>, un <code>h1</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ MINI-TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test de autoevaluación</h2>
+          <p>Piensa la respuesta antes de abrir cada una.</p>
+          <div class="vstack gap-3">
+            <details class="card"><summary class="card-body fw-bold">1. Tienes un icono de papelera que borra un comentario. ¿Qué etiqueta y qué atributos usas?</summary>
+              <div class="card-body pt-0">Un <code>&lt;button type="button"&gt;</code> (hace una acción, no navega) con <code>aria-label="Borrar comentario"</code>, y el SVG o emoji de dentro con <code>aria-hidden="true"</code>. Nunca un <code>div</code> con <code>onclick</code>.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">2. ¿Qué diferencia hay entre <code>alt=""</code> y no poner <code>alt</code>?</summary>
+              <div class="card-body pt-0"><code>alt=""</code> dice “esta imagen es decorativa, ignórala”, y el lector de pantalla se la salta. Sin <code>alt</code>, el lector no sabe nada y suele leer el nombre del archivo. Es un error.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">3. Un texto gris da un contraste de 3,8:1 sobre blanco. ¿Vale para un párrafo? ¿Y para un título de 32 px?</summary>
+              <div class="card-body pt-0">Para un párrafo <strong>no</strong> (AA pide 4.5:1 en texto normal). Para un título de 32 px <strong>sí</strong>: el texto grande (≥ 24 px, o ≥ 18,7 px en negrita) solo necesita 3:1.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">4. ¿Qué dice la regla nº 1 de ARIA? Pon un ejemplo.</summary>
+              <div class="card-body pt-0">Si existe un elemento HTML nativo que hace lo que necesitas, úsalo en lugar de ARIA. Ejemplo: <code>&lt;button&gt;</code> en lugar de <code>&lt;div role="button" tabindex="0"&gt;</code> (que además necesitaría JavaScript para <kbd>Enter</kbd> y <kbd>Espacio</kbd>). ARIA solo cambia lo que se anuncia, no el comportamiento.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">5. ¿Por qué hay que poner <code>width</code> y <code>height</code> en las imágenes si luego uso <code>img-fluid</code>?</summary>
+              <div class="card-body pt-0">Porque con ellos el navegador conoce la <strong>proporción</strong> de la imagen antes de descargarla y reserva el hueco. Así el contenido no “salta” al llegar la imagen (mejora el CLS). <code>img-fluid</code> sigue haciéndola adaptable al ancho.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">6. Lighthouse te da 100 en accesibilidad. ¿Ya está?</summary>
+              <div class="card-body pt-0">No. Las herramientas automáticas detectan solo una parte de los problemas (no saben si un <code>alt</code> es bueno ni si el orden tiene sentido). Falta la prueba de teclado y la del lector de pantalla.</div>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: rescata la web de “Yoga Sol”</h2>
+              <p>Esta pequeña web está <strong>llena de fallos</strong> de accesibilidad (cuenta al menos 12). Tu misión:</p>
+              <ul>
+                <li>Edita el código directamente en el cuadro de abajo y pulsa <strong>“Comprobar mi versión”</strong>: se pinta a la derecha y el auditor te dice lo que queda.</li>
+                <li>Objetivo: <strong>0 fallos en el auditor</strong>… y después, revisa a mano lo que el auditor no puede ver: ¿hay regiones (<code>header</code>, <code>nav</code>, <code>main</code>, <code>footer</code>)? ¿Los <code>alt</code> describen de verdad? ¿El menú son enlaces?</li>
+                <li>Prueba final: recórrela solo con el teclado.</li>
+              </ul>
+              <p class="mb-0">Pista: repasa la ✅ checklist. Cuando termines (¡no antes!), compara con la solución.</p>
+            </div>
+          </div>
+
+          <div class="demo mt-6" data-sin-codigo>
+            <div class="row g-4">
+              <div class="lg:col-6 form-field">
+                <label class="form-label" for="retoCodigo">Tu código (HTML)</label>
+                <textarea class="form-control editor-codigo" id="retoCodigo" spellcheck="false"></textarea>
+              </div>
+              <div class="lg:col-6">
+                <p class="form-label mb-2">Resultado</p>
+                <div id="retoVista" data-bs-theme="light" class="position-relative border rounded-5 overflow-auto bg-white" style="color: #222; max-height: 28rem"></div>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <button type="button" class="btn-solid theme-primary" id="retoComprobar">🔎 Comprobar mi versión</button>
+              <button type="button" class="btn-text theme-secondary" id="retoRestaurar">↺ Volver al original</button>
+            </div>
+            <div id="retoResultado" class="mt-4" role="status" aria-live="polite"></div>
+          </div>
+
+          <template id="retoOriginal">
+<div class="p-4 bg-2 d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div class="fs-2xl fw-bold">Yoga Sol</div>
+  <div class="d-flex gap-3">
+    <span onclick="console.log('clases')" style="cursor: pointer">Clases</span>
+    <span onclick="console.log('precios')" style="cursor: pointer">Precios</span>
+  </div>
+</div>
+<div class="p-4">
+  <h3>Encuentra tu calma</h3>
+  <img src="https://picsum.photos/seed/yogasol/600/250" class="img-fluid rounded-5 mb-3">
+  <p style="color: #bbbbbb">Clases para todos los niveles en el centro de la ciudad.</p>
+  <p><a href="#reto">Haz clic aquí</a> para ver los horarios.</p>
+  <h5>Apúntate</h5>
+  <input class="form-control mb-3" placeholder="Nombre">
+  <input class="form-control mb-3" placeholder="Email">
+  <div class="d-flex gap-2 align-items-center">
+    <div class="btn-solid theme-primary" onclick="this.textContent = '¡Gracias!'">Enviar</div>
+    <button class="btn-icon btn-subtle theme-secondary"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></button>
+  </div>
+  <p class="mt-3"><span tabindex="3" class="badge bg-warning fg-white">¡Primera clase gratis!</span></p>
+</div>
+<div class="p-4 bg-2 fs-sm" style="color: #aaaaaa">© 2026 Yoga Sol · <a href="#reto" aria-hidden="true">Aviso legal</a></div>
+          </template>
+
+          <details class="card mt-6">
+            <summary class="card-body fw-bold">👀 Ver una solución (cuando lo hayas intentado)</summary>
+            <div class="card-body pt-0">
+<pre class="bloque"><code>&lt;header class="p-4 bg-2 d-flex flex-wrap justify-content-between align-items-center gap-3"&gt;
+  &lt;a href="#reto" class="fs-2xl fw-bold text-decoration-none"&gt;Yoga Sol&lt;/a&gt;
+  &lt;nav aria-label="Principal" class="d-flex gap-3"&gt;
+    &lt;a href="#clases"&gt;Clases&lt;/a&gt;
+    &lt;a href="#precios"&gt;Precios&lt;/a&gt;
+  &lt;/nav&gt;
+&lt;/header&gt;
+&lt;main class="p-4"&gt;
+  &lt;h1 class="fs-2xl"&gt;Encuentra tu calma&lt;/h1&gt;
+  &lt;img src="https://picsum.photos/seed/yogasol/600/250" width="600" height="250"
+       class="img-fluid rounded-5 mb-3" alt="Grupo practicando yoga en una sala luminosa"&gt;
+  &lt;p class="fg-2"&gt;Clases para todos los niveles en el centro de la ciudad.&lt;/p&gt;
+  &lt;p&gt;&lt;a href="#horarios"&gt;Consulta los horarios de las clases&lt;/a&gt;&lt;/p&gt;
+  &lt;h2 class="fs-lg"&gt;Apúntate&lt;/h2&gt;
+  &lt;form class="vstack gap-3" onsubmit="event.preventDefault(); this.querySelector('[type=submit]').textContent = '¡Gracias!'"&gt;
+    &lt;div class="form-field"&gt;
+      &lt;label class="form-label" for="ys-nombre"&gt;Nombre&lt;/label&gt;
+      &lt;input class="form-control" id="ys-nombre" autocomplete="name"&gt;
+    &lt;/div&gt;
+    &lt;div class="form-field"&gt;
+      &lt;label class="form-label" for="ys-email"&gt;Email&lt;/label&gt;
+      &lt;input class="form-control" id="ys-email" type="email" autocomplete="email"&gt;
+    &lt;/div&gt;
+    &lt;div class="d-flex gap-2 align-items-center"&gt;
+      &lt;button type="submit" class="btn-solid theme-marca"&gt;Enviar&lt;/button&gt;
+      &lt;button type="button" class="btn-icon btn-subtle theme-secondary" aria-label="Guardar en favoritos"&gt;
+        &lt;svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/form&gt;
+  &lt;p class="mt-3"&gt;&lt;span class="badge bg-warning fg-contrast-warning"&gt;¡Primera clase gratis!&lt;/span&gt;&lt;/p&gt;
+&lt;/main&gt;
+&lt;footer class="p-4 bg-2 fs-sm fg-2"&gt;© 2026 Yoga Sol · &lt;a href="#legal"&gt;Aviso legal&lt;/a&gt;&lt;/footer&gt;</code></pre>
+              <p class="mb-0">Cambios: regiones <code>header</code>/<code>nav</code>/<code>main</code>/<code>footer</code>; menú con enlaces; un <code>h1</code> y un <code>h2</code> sin saltos; <code>alt</code> descriptivo y <code>width</code>/<code>height</code>; contraste con <code>fg-2</code>; enlace descriptivo; <code>label</code> + <code>autocomplete</code>; <code>&lt;form&gt;</code> con botón de verdad y con contraste suficiente (<code>theme-marca</code>, el tema propio del punto 15: el blanco sobre <code>theme-primary</code> no llega a 4.5:1); <code>aria-label</code> en el icono; sin <code>tabindex</code> positivo; pareja <code>bg-warning</code> + <code>fg-contrast-warning</code>; sin <code>aria-hidden</code> en el enlace del pie. (En tu web, la cabecera llevaría un <code>&lt;h1&gt;</code> o el logo enlazado; aquí el <code>h1</code> es el título del contenido).</p>
+            </div>
+          </details>
+
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-personalizacion.html" class="btn-outline theme-secondary">← Lección 39: Personalización</a>
+            <a href="leccion-crear-pagina.html" class="btn-solid theme-inverse">Lección 41: Crea una web completa →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+    import { Tab } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const $ = id => document.getElementById(id)
+
+    // =========================================================
+    // 0. Utilidades de color y contraste (fórmula WCAG 2.x)
+    // =========================================================
+    // Un canvas de 1×1 convierte CUALQUIER color CSS (oklch, color-mix, hex…) a RGB.
+    const lienzo = document.createElement('canvas')
+    lienzo.width = lienzo.height = 1
+    const ctx = lienzo.getContext('2d', { willReadFrequently: true })
+
+    function aRgba (css) {
+      ctx.clearRect(0, 0, 1, 1)
+      ctx.fillStyle = '#000'
+      ctx.fillStyle = css
+      ctx.fillRect(0, 0, 1, 1)
+      const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
+      return { r, g, b, a: a / 255 }
+    }
+    const mezclar = (arriba, abajo) => ({
+      r: arriba.r * arriba.a + abajo.r * (1 - arriba.a),
+      g: arriba.g * arriba.a + abajo.g * (1 - arriba.a),
+      b: arriba.b * arriba.a + abajo.b * (1 - arriba.a),
+      a: 1
+    })
+    const lineal = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+    const luminancia = ({ r, g, b }) => 0.2126 * lineal(r) + 0.7152 * lineal(g) + 0.0722 * lineal(b)
+    function contraste (c1, c2) {
+      const [claro, oscuro] = [luminancia(c1), luminancia(c2)].sort((x, y) => y - x)
+      return (claro + 0.05) / (oscuro + 0.05)
+    }
+    const aHex = ({ r, g, b }) => '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('')
+    const redondear = n => Math.floor(n * 100) / 100   // WCAG: no redondear hacia arriba
+
+    // Fondo real detrás de un elemento (subiendo por sus padres y mezclando transparencias).
+    // Devuelve null si hay una imagen o degradado de fondo (no se puede calcular).
+    function fondoEfectivo (el) {
+      const capas = []
+      for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+        const cs = getComputedStyle(n)
+        if (cs.backgroundImage && cs.backgroundImage !== 'none') return null
+        const c = aRgba(cs.backgroundColor)
+        if (c.a > 0) { capas.push(c); if (c.a >= 1) break }
+      }
+      let base = (capas.length && capas[capas.length - 1].a >= 1) ? capas.pop() : { r: 255, g: 255, b: 255, a: 1 }
+      for (let i = capas.length - 1; i >= 0; i--) base = mezclar(capas[i], base)
+      return base
+    }
+    function contrasteDe (el) {
+      const fondo = fondoEfectivo(el)
+      if (!fondo) return null
+      let texto = aRgba(getComputedStyle(el).color)
+      if (texto.a < 1) texto = mezclar(texto, fondo)
+      return contraste(texto, fondo)
+    }
+    function esTextoGrande (el) {
+      const cs = getComputedStyle(el)
+      const px = parseFloat(cs.fontSize)
+      return px >= 24 || (px >= 18.66 && parseInt(cs.fontWeight, 10) >= 700)
+    }
+
+    // =========================================================
+    // 1. Medidor de contraste en los ejemplos de la sección 5
+    // =========================================================
+    const medidas = []
+    document.querySelectorAll('[data-medir]').forEach(el => {
+      const etiqueta = document.createElement('span')
+      etiqueta.className = 'badge mt-1 align-self-start'
+      el.after(etiqueta)
+      medidas.push([el, etiqueta])
+    })
+    function medirTodo () {
+      for (const [el, etiqueta] of medidas) {
+        const r = contrasteDe(el)
+        const minimo = esTextoGrande(el) ? 3 : 4.5
+        const pasa = r !== null && r >= minimo
+        etiqueta.classList.remove('theme-success', 'theme-danger', 'badge-subtle')
+        etiqueta.classList.add('badge-subtle', pasa ? 'theme-success' : 'theme-danger')
+        etiqueta.textContent = r === null
+          ? 'No medible (imagen de fondo)'
+          : `Contraste ${redondear(r).toFixed(2)} : 1 · ${pasa ? '✅ pasa AA' : '❌ no pasa AA (mín. ' + minimo + ')'}`
+      }
+    }
+    medirTodo()
+    // Recalcular al cambiar de modo claro/oscuro
+    const alCambiarTema = []
+    new MutationObserver(() => alCambiarTema.forEach(f => f()))
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] })
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => alCambiarTema.forEach(f => f()))
+    alCambiarTema.push(medirTodo)
+
+    // =========================================================
+    // 1b. Los tabindex positivos de los ejemplos ❌ se "aparcan" en
+    //     data-tabindex-demo para no romper el Tab de toda la lección.
+    //     (El código mostrado ya se generó antes, así que no cambia).
+    // =========================================================
+    function aparcarTabindex (raiz) {
+      raiz.querySelectorAll('[tabindex]').forEach(el => {
+        const v = parseInt(el.getAttribute('tabindex'), 10)
+        if (v > 0) { el.dataset.tabindexDemo = v; el.removeAttribute('tabindex') }
+      })
+    }
+    function restaurarTabindex (raiz) {
+      raiz.querySelectorAll('[data-tabindex-demo]').forEach(el => el.setAttribute('tabindex', el.dataset.tabindexDemo))
+    }
+    aparcarTabindex($('demoTabindex'))
+    $('activarTabindex').addEventListener('click', e => {
+      const boton = e.currentTarget
+      const activo = boton.getAttribute('aria-pressed') === 'true'
+      if (activo) aparcarTabindex($('demoTabindex'))
+      else restaurarTabindex($('demoTabindex'))
+      boton.setAttribute('aria-pressed', String(!activo))
+      boton.textContent = activo ? '▶ Activar los tabindex del ejemplo' : '■ Desactivar los tabindex del ejemplo'
+    })
+
+    // =========================================================
+    // 2. Formulario accesible (sección 10)
+    // =========================================================
+    const formA11y = $('formA11y')
+    formA11y.addEventListener('submit', e => {
+      e.preventDefault()
+      const campos = [
+        [$('a11yEmail'), 'a11yEmailAyuda', 'a11yEmailError'],
+        [$('a11yPass'), 'a11yPassAyuda', 'a11yPassError']
+      ]
+      const erroneos = []
+      for (const [campo, ayuda, error] of campos) {
+        const valido = campo.checkValidity()
+        campo.classList.toggle('is-invalid', !valido)
+        campo.setAttribute('aria-invalid', String(!valido))
+        campo.setAttribute('aria-describedby', valido ? ayuda : `${ayuda} ${error}`)
+        if (!valido) erroneos.push(campo)
+      }
+      const resumen = $('a11yResumen')
+      if (erroneos.length) {
+        resumen.className = 'fs-sm fg-danger fw-bold'
+        resumen.textContent = `Hay ${erroneos.length} ${erroneos.length === 1 ? 'campo' : 'campos'} con errores. Revisa los mensajes en rojo.`
+        erroneos[0].focus()
+      } else {
+        resumen.className = 'fs-sm fg-success fw-bold'
+        resumen.textContent = '✅ ¡Cuenta creada! (es una demo)'
+      }
+    })
+
+    // =========================================================
+    // 3. Pestañas: inicializar al cargar + inspector de ARIA (sección 11)
+    // =========================================================
+    document.querySelectorAll('#pestanasAria [data-bs-toggle="tab"]').forEach(b => Tab.getOrCreateInstance(b))
+    $('verAria').addEventListener('click', () => {
+      const lineas = []
+      const ul = $('pestanasAria')
+      lineas.push(`<ul class="${ul.className}" role="${ul.getAttribute('role')}">`)
+      ul.querySelectorAll('.nav-item').forEach(li => {
+        const b = li.querySelector('.nav-link')
+        const attrs = ['role', 'aria-selected', 'tabindex'].filter(a => b.hasAttribute(a)).map(a => `${a}="${b.getAttribute(a)}"`).join(' ')
+        lineas.push(`  <li role="${li.getAttribute('role')}"> <button id="${b.id}" ${attrs}>${b.textContent}</button>`)
+      })
+      lineas.push('</ul>')
+      document.querySelectorAll('#panelDesc, #panelTallas, #panelOpiniones').forEach(p => {
+        lineas.push(`<div id="${p.id}" role="${p.getAttribute('role')}" aria-labelledby="${p.getAttribute('aria-labelledby')}">`)
+      })
+      const salida = $('salidaAria')
+      salida.querySelector('code').textContent = lineas.join('\n')
+      salida.hidden = false
+    })
+
+    // =========================================================
+    // 4. Preferencias del usuario en directo (sección 12)
+    // =========================================================
+    const preferencias = [
+      ['(prefers-reduced-motion: reduce)', '🎢 Reducir movimiento'],
+      ['(prefers-color-scheme: dark)', '🌙 Prefiere modo oscuro'],
+      ['(prefers-contrast: more)', '🔳 Pide más contraste'],
+      ['(forced-colors: active)', '🎨 Colores forzados (alto contraste de Windows)']
+    ]
+    function pintarPreferencias () {
+      $('estadoPreferencias').innerHTML = preferencias.map(([consulta, texto]) => {
+        const si = matchMedia(consulta).matches
+        return `<div class="col"><div class="p-3 rounded-5 border h-100">
+          <div class="fw-bold">${texto}</div>
+          <code class="fs-xs">${consulta}</code>
+          <div class="mt-2"><span class="badge badge-subtle ${si ? 'theme-success' : 'theme-secondary'}">${si ? 'Sí' : 'No'}</span></div>
+        </div></div>`
+      }).join('')
+    }
+    preferencias.forEach(([consulta]) => matchMedia(consulta).addEventListener('change', pintarPreferencias))
+    pintarPreferencias()
+
+    // =========================================================
+    // 5. Medidor de imágenes (sección 14)
+    // =========================================================
+    function infoImagen (img, salida) {
+      const pintar = () => {
+        if (!img.naturalWidth) return
+        const mostrada = Math.round(img.getBoundingClientRect().width * devicePixelRatio)
+        const veces = img.naturalWidth / Math.max(mostrada, 1)
+        salida.innerHTML = `Descargada a <strong>${img.naturalWidth} px</strong> de ancho; se muestra a ~<strong>${mostrada} px</strong> (contando la densidad de tu pantalla). ` +
+          (veces > 1.5 ? `<span class="fg-danger fw-bold">Sobran ${veces.toFixed(1)}× píxeles de ancho (¡y ${(veces * veces).toFixed(0)}× en total!).</span>` : '<span class="fg-success fw-bold">Tamaño adecuado. 👍</span>')
+      }
+      if (img.complete) pintar()
+      img.addEventListener('load', pintar)
+      addEventListener('resize', pintar)
+    }
+    infoImagen($('imgMal'), $('infoImgMal'))
+    infoImagen($('imgBien'), $('infoImgBien'))
+
+    // =========================================================
+    // 6. Vista previa de Google (sección 16)
+    // =========================================================
+    function cortar (texto, max) { return texto.length > max ? texto.slice(0, max - 1).trimEnd() + '…' : texto }
+    function pintarSeo () {
+      const t = $('seoTitulo').value.trim()
+      const d = $('seoDesc').value.trim()
+      let url = $('seoUrl').value.trim()
+      $('seoTituloCuenta').textContent = t.length
+      $('seoDescCuenta').textContent = d.length
+      try { const u = new URL(url); url = u.hostname + (u.pathname !== '/' ? ' › ' + u.pathname.split('/').filter(Boolean).join(' › ') : '') } catch {}
+      $('seoVistaUrl').textContent = url
+      $('seoVistaTitulo').textContent = cortar(t || 'Sin título', 60)
+      $('seoVistaDesc').textContent = cortar(d || 'Google se inventará una descripción con trozos de tu página…', 158)
+      const consejos = []
+      if (t.length < 20) consejos.push('El título es muy corto: añade qué ofreces y dónde.')
+      if (t.length > 60) consejos.push('El título pasa de ~60 caracteres: Google lo cortará.')
+      if (d.length < 70) consejos.push('La descripción es corta: aprovecha para convencer.')
+      if (d.length > 160) consejos.push('La descripción pasa de ~160 caracteres: se cortará.')
+      $('seoConsejo').textContent = consejos.length ? '💡 ' + consejos.join(' ') : '✅ Longitudes razonables.'
+    }
+    ;['seoTitulo', 'seoDesc', 'seoUrl'].forEach(id => $(id).addEventListener('input', pintarSeo))
+    pintarSeo()
+
+    // =========================================================
+    // 7. Laboratorio: comprobador de contraste
+    // =========================================================
+    function normalizarHex (v) {
+      v = v.trim()
+      if (/^#?[0-9a-f]{3}$/i.test(v)) v = '#' + v.replace('#', '').split('').map(c => c + c).join('')
+      if (/^[0-9a-f]{6}$/i.test(v)) v = '#' + v
+      if (/^#[0-9a-f]{6}$/i.test(v)) return v.toLowerCase()
+      if (!CSS.supports("color", v)) return null
+      const c = aRgba(v)   // también acepta nombres y oklch()
+      return c.a > 0 ? aHex(c) : null
+    }
+    function pintarContraste () {
+      const fg = normalizarHex($('ccTexto').value)
+      const bg = normalizarHex($('ccFondo').value)
+      if (!fg || !bg) { $('ccRatio').textContent = '—'; return }
+      $('ccTextoColor').value = fg
+      $('ccFondoColor').value = bg
+      const muestra = $('ccMuestra')
+      muestra.style.color = fg
+      muestra.style.background = bg
+      const r = contraste(aRgba(fg), aRgba(bg))
+      $('ccRatio').textContent = redondear(r).toFixed(2)
+      const pruebas = [
+        ['AA · texto normal', 4.5], ['AA · texto grande', 3], ['AA · iconos y bordes', 3],
+        ['AAA · texto normal', 7], ['AAA · texto grande', 4.5]
+      ]
+      $('ccResultados').innerHTML = pruebas.map(([nombre, min]) => {
+        const ok = r >= min
+        return `<div class="col"><div class="p-2 rounded-5 h-100 ${ok ? 'bg-subtle-success fg-emphasis-success' : 'bg-subtle-danger fg-emphasis-danger'}">
+          <div class="fw-bold">${ok ? '✅' : '❌'} ${nombre}</div><div class="fs-xs">mínimo ${min} : 1</div></div></div>`
+      }).join('')
+    }
+    // Sugerencia: oscurece o aclara el texto hasta pasar AA (4.5:1)
+    function sugerirArreglo () {
+      const fg = aRgba(normalizarHex($('ccTexto').value) || '#000')
+      const bg = aRgba(normalizarHex($('ccFondo').value) || '#fff')
+      if (contraste(fg, bg) >= 4.5) return
+      const destinos = [{ r: 0, g: 0, b: 0, a: 1 }, { r: 255, g: 255, b: 255, a: 1 }]
+      let mejor = null
+      for (const destino of destinos) {
+        for (let t = 0; t <= 1.0001; t += 0.01) {
+          const c = { r: fg.r + (destino.r - fg.r) * t, g: fg.g + (destino.g - fg.g) * t, b: fg.b + (destino.b - fg.b) * t, a: 1 }
+          if (contraste(c, bg) >= 4.55) { if (!mejor || t < mejor.t) mejor = { t, c }; break }
+        }
+      }
+      if (mejor) { $('ccTexto').value = aHex(mejor.c); pintarContraste() }
+    }
+    $('ccTextoColor').addEventListener('input', e => { $('ccTexto').value = e.target.value; pintarContraste() })
+    $('ccFondoColor').addEventListener('input', e => { $('ccFondo').value = e.target.value; pintarContraste() })
+    $('ccTexto').addEventListener('input', pintarContraste)
+    $('ccFondo').addEventListener('input', pintarContraste)
+    $('ccIntercambiar').addEventListener('click', () => {
+      const t = $('ccTexto').value
+      $('ccTexto').value = $('ccFondo').value
+      $('ccFondo').value = t
+      pintarContraste()
+    })
+    $('ccArreglar').addEventListener('click', sugerirArreglo)
+    function cargarPareja () {
+      const v = $('ccPareja').value
+      if (!v) return
+      const [claseTexto, claseFondo] = v.split('|')
+      const sonda = document.createElement('div')
+      sonda.className = `${claseTexto} ${claseFondo}`
+      sonda.style.position = 'absolute'
+      sonda.style.left = '-9999px'
+      sonda.textContent = 'x'
+      document.body.append(sonda)
+      const cs = getComputedStyle(sonda)
+      const fondo = aRgba(cs.backgroundColor)
+      $('ccFondo').value = aHex(fondo.a >= 1 ? fondo : mezclar(fondo, fondoEfectivo(document.body) || { r: 255, g: 255, b: 255, a: 1 }))
+      $('ccTexto').value = aHex(aRgba(cs.color))
+      sonda.remove()
+      pintarContraste()
+    }
+    $('ccPareja').addEventListener('change', cargarPareja)
+    alCambiarTema.push(cargarPareja)
+    pintarContraste()
+
+    // =========================================================
+    // 8. Laboratorio: el auditor
+    // =========================================================
+    // Texto que leería un lector de pantalla dentro de un elemento
+    function textoAccesible (nodo) {
+      let t = ''
+      for (const hijo of nodo.childNodes) {
+        if (hijo.nodeType === 3) t += hijo.textContent
+        else if (hijo.nodeType === 1) {
+          if (hijo.getAttribute('aria-hidden') === 'true') continue
+          if (hijo.tagName === 'IMG') t += hijo.getAttribute('alt') || ''
+          else if (hijo.getAttribute('aria-label')) t += hijo.getAttribute('aria-label')
+          else t += textoAccesible(hijo)
+        }
+      }
+      return t.replace(/\s+/g, ' ').trim()
+    }
+    function nombreAccesible (el) {
+      const label = el.getAttribute('aria-label')
+      if (label && label.trim()) return label.trim()
+      const ids = el.getAttribute('aria-labelledby')
+      if (ids) {
+        const t = ids.split(/\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ').trim()
+        if (t) return t
+      }
+      return textoAccesible(el) || (el.getAttribute('title') || '').trim()
+    }
+    const ENFOCABLE = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"]), summary'
+    const GENERICOS = /^(haz clic aquí|clic aquí|click aquí|pincha aquí|aquí|leer más|más|ver más|más información|click here|here|read more)\.?$/i
+
+    function auditar (raiz, { pagina = false } = {}) {
+      const fallos = []
+      const anotar = (el, titulo, arreglo) => fallos.push({ el, titulo, arreglo })
+
+      // Imágenes
+      raiz.querySelectorAll('img').forEach(img => {
+        if (!img.hasAttribute('alt')) anotar(img, 'Imagen sin atributo alt', 'Añade alt="…" describiendo la imagen, o alt="" si es decorativa.')
+        else if (/\.(jpe?g|png|gif|webp|avif|svg)$/i.test(img.alt) || /^(imagen|foto|image|img|picture)$/i.test(img.alt.trim()))
+          anotar(img, `alt poco útil: "${img.alt}"`, 'Describe lo que comunica la imagen, no el archivo ni la palabra “imagen”.')
+        if (!img.hasAttribute('width') || !img.hasAttribute('height'))
+          anotar(img, 'Imagen sin width/height (la página “salta” al cargar)', 'Añade width y height con el tamaño real; img-fluid la mantiene adaptable.')
+      })
+      // Botones y enlaces sin nombre
+      raiz.querySelectorAll('button, a[href], [role="button"]').forEach(el => {
+        if (!nombreAccesible(el)) anotar(el, `${el.tagName === 'A' ? 'Enlace' : 'Botón'} sin nombre accesible`, 'Pon texto visible o aria-label="…", y aria-hidden="true" al icono.')
+      })
+      // Enlaces genéricos
+      raiz.querySelectorAll('a[href]').forEach(a => {
+        const n = nombreAccesible(a)
+        if (n && GENERICOS.test(n)) anotar(a, `Enlace genérico: "${n}"`, 'El texto del enlace debe decir a dónde lleva, por sí solo.')
+      })
+      // Campos sin etiqueta
+      raiz.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset]), select, textarea').forEach(campo => {
+        const tieneLabel = (campo.labels && campo.labels.length) || campo.getAttribute('aria-label') || campo.getAttribute('aria-labelledby')
+        if (!tieneLabel) anotar(campo, campo.placeholder ? `Campo sin etiqueta (solo placeholder “${campo.placeholder}”)` : 'Campo sin etiqueta',
+          'Añade <label for="id-del-campo"> (visible, o con visually-hidden si el diseño no lo permite).')
+      })
+      // Elementos no interactivos con onclick
+      raiz.querySelectorAll('[onclick]').forEach(el => {
+        if (!el.matches('a[href], button, input, select, textarea, summary'))
+          anotar(el, `<${el.tagName.toLowerCase()}> clicable (no es un botón ni un enlace)`, 'Usa <button type="button"> para acciones o <a href> para navegar.')
+      })
+      raiz.querySelectorAll('[role="button"]').forEach(el => {
+        if (!el.matches(ENFOCABLE)) anotar(el, 'role="button" en algo que no se puede enfocar', 'Mejor un <button> de verdad (regla nº1 de ARIA).')
+      })
+      // tabindex positivo
+      // (también los "aparcados" en data-tabindex-demo para no romper el Tab de la lección)
+      raiz.querySelectorAll('[tabindex], [data-tabindex-demo]').forEach(el => {
+        const v = el.getAttribute('tabindex') ?? el.dataset.tabindexDemo
+        if (parseInt(v, 10) > 0) anotar(el, `tabindex="${v}" (positivo)`, 'Quítalo: el orden debe ser el del HTML. Usa 0 o -1 solo si lo necesitas.')
+      })
+      // aria-hidden con cosas enfocables
+      raiz.querySelectorAll('[aria-hidden="true"]').forEach(el => {
+        if (el.matches(ENFOCABLE) || el.querySelector(ENFOCABLE)) anotar(el, 'aria-hidden en un elemento enfocable', 'El teclado llega pero el lector calla. Quita aria-hidden.')
+      })
+      // Encabezados
+      const encabezados = [...raiz.querySelectorAll('h1, h2, h3, h4, h5, h6')]
+      let anterior = pagina ? 0 : 1
+      encabezados.forEach((h, i) => {
+        const nivel = +h.tagName[1]
+        if (nivel > anterior + 1) anotar(h, `Salto de encabezado: de ${anterior ? 'h' + anterior : 'nada'} a h${nivel}`, `Usa h${anterior + 1} y cambia el tamaño con clases fs-*.`)
+        anterior = nivel
+      })
+      // Contraste del texto
+      raiz.querySelectorAll('*').forEach(el => {
+        const tieneTexto = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
+        if (!tieneTexto || el.closest('.visually-hidden, [hidden], template') || !el.getClientRects().length) return
+        const r = contrasteDe(el)
+        if (r === null) return
+        const minimo = esTextoGrande(el) ? 3 : 4.5
+        if (r < minimo) anotar(el, `Contraste insuficiente: ${redondear(r).toFixed(2)} : 1 (mínimo ${minimo})`, 'Oscurece el texto o usa una pareja de Bootstrap (fg-contrast-*, fg-1, fg-2…). Prueba el comprobador de arriba.')
+      })
+      // Solo para páginas completas
+      if (pagina) {
+        if (!raiz.querySelector('main')) anotar(raiz, 'No hay <main>', 'Envuelve el contenido principal en <main>.')
+        if (!raiz.querySelector('h1')) anotar(raiz, 'No hay <h1>', 'Toda página necesita un título principal <h1>.')
+        if (!raiz.querySelector('nav') && raiz.querySelectorAll('a[href]').length + raiz.querySelectorAll('[onclick]').length > 2)
+          anotar(raiz, 'El menú no está en un <nav>', 'Agrupa los enlaces de navegación en <nav aria-label="Principal">.')
+      }
+      return fallos
+    }
+
+    function limpiarMarcas (raiz) {
+      raiz.querySelectorAll('.auditor-marca').forEach(el => el.classList.remove('auditor-marca', 'auditor-destello'))
+      raiz.querySelector(':scope > .auditor-capa')?.remove()
+    }
+    function marcar (raiz, fallos) {
+      limpiarMarcas(raiz)
+      const capa = document.createElement('div')
+      capa.className = 'auditor-capa'
+      capa.setAttribute('aria-hidden', 'true')
+      raiz.append(capa)
+      const caja = raiz.getBoundingClientRect()
+      const usadas = new Map()
+      fallos.forEach((f, i) => {
+        if (f.el === raiz) return
+        f.el.classList.add('auditor-marca')
+        const r = f.el.getBoundingClientRect()
+        const clave = Math.round(r.left) + ',' + Math.round(r.top)
+        const desplazamiento = (usadas.get(clave) || 0)
+        usadas.set(clave, desplazamiento + 1)
+        const num = document.createElement('span')
+        num.className = 'auditor-num'
+        num.textContent = i + 1
+        num.style.left = (r.left - caja.left + raiz.scrollLeft + desplazamiento * 22) + 'px'
+        num.style.top = (r.top - caja.top + raiz.scrollTop) + 'px'
+        capa.append(num)
+      })
+    }
+    function informe (contenedor, fallos, raiz) {
+      if (!fallos.length) {
+        contenedor.innerHTML = '<div class="alert theme-success"><p class="mb-0">🎉 <strong>¡0 fallos detectados!</strong> Ahora revisa a mano lo que un auditor no puede saber: ¿los alt describen bien?, ¿el orden tiene sentido?, ¿funciona con teclado?</p></div>'
+        return
+      }
+      contenedor.innerHTML = `<div class="alert theme-danger"><p class="mb-0"><strong>${fallos.length} ${fallos.length === 1 ? 'fallo detectado' : 'fallos detectados'}.</strong> Pulsa uno para resaltarlo.</p></div>`
+      const lista = document.createElement('ol')
+      lista.className = 'list-group mt-3'
+      fallos.forEach((f, i) => {
+        const li = document.createElement('li')
+        li.className = 'list-group-item'
+        const boton = document.createElement('button')
+        boton.type = 'button'
+        boton.className = 'btn-text theme-danger p-0 text-start fw-bold'
+        boton.textContent = `${i + 1}. ${f.titulo}`
+        boton.addEventListener('click', () => {
+          if (f.el === raiz) return
+          f.el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })
+          f.el.classList.remove('auditor-destello'); void f.el.offsetWidth; f.el.classList.add('auditor-destello')
+        })
+        const arreglo = document.createElement('div')
+        arreglo.className = 'fs-sm fg-2'
+        arreglo.textContent = '🛠️ ' + f.arreglo
+        li.append(boton, arreglo)
+        lista.append(li)
+      })
+      contenedor.append(lista)
+    }
+
+    const mini = $('miniPagina')
+    const miniOriginal = mini.innerHTML
+    aparcarTabindex(mini)
+    let miniArreglada = false
+    $('auditar').addEventListener('click', () => {
+      limpiarMarcas(mini)
+      const fallos = auditar(mini)
+      marcar(mini, fallos)
+      informe($('resultadoAuditoria'), fallos, mini)
+    })
+    $('limpiarAuditoria').addEventListener('click', () => { limpiarMarcas(mini); $('resultadoAuditoria').innerHTML = '' })
+    $('arreglarMini').addEventListener('click', () => {
+      limpiarMarcas(mini)
+      miniArreglada = !miniArreglada
+      mini.innerHTML = miniArreglada ? $('miniArreglada').innerHTML : miniOriginal
+      aparcarTabindex(mini)
+      $('arreglarMini').textContent = miniArreglada ? '↺ Ver versión con fallos' : '🛠️ Ver versión arreglada'
+      $('resultadoAuditoria').innerHTML = miniArreglada
+        ? '<p class="fg-2">Versión arreglada cargada. Pulsa “Auditar” para comprobarla. (El código de arriba sigue mostrando la versión con fallos).</p>'
+        : ''
+    })
+    addEventListener('resize', () => limpiarMarcas(mini))
+
+    // =========================================================
+    // 9. Reto: editar, pintar y auditar
+    // =========================================================
+    const retoOriginal = $('retoOriginal').innerHTML.trim()
+    const vista = $('retoVista')
+    function pintarReto () { limpiarMarcas(vista); vista.innerHTML = $('retoCodigo').value; aparcarTabindex(vista) }
+    $('retoCodigo').value = retoOriginal
+    pintarReto()
+    $('retoComprobar').addEventListener('click', () => {
+      pintarReto()
+      const fallos = auditar(vista, { pagina: true })
+      marcar(vista, fallos)
+      informe($('retoResultado'), fallos, vista)
+    })
+    $('retoRestaurar').addEventListener('click', () => {
+      $('retoCodigo').value = retoOriginal
+      pintarReto()
+      $('retoResultado').innerHTML = ''
+    })
+
+    // =========================================================
+    // 10. Checklist que se guarda en localStorage
+    // =========================================================
+    const CLAVE = 'curso-checklist-accesibilidad'
+    const casillas = [...document.querySelectorAll('#listaChecklist .check')]
+    let guardado = {}
+    try { guardado = JSON.parse(localStorage.getItem(CLAVE)) || {} } catch {}
+    function progreso () {
+      const hechas = casillas.filter(c => c.checked).length
+      const pct = Math.round(hechas / casillas.length * 100)
+      $('checkBarra').style.width = pct + '%'
+      $('checkProgreso').setAttribute('aria-valuenow', pct)
+      $('checkTexto').textContent = `${hechas} de ${casillas.length}${hechas === casillas.length ? ' 🎉' : ''}`
+    }
+    casillas.forEach(c => {
+      c.checked = Boolean(guardado[c.id])
+      c.addEventListener('change', () => {
+        guardado[c.id] = c.checked
+        try { localStorage.setItem(CLAVE, JSON.stringify(guardado)) } catch {}
+        progreso()
+      })
+    })
+    progreso()
+    $('checkReiniciar').addEventListener('click', () => {
+      casillas.forEach(c => { c.checked = false })
+      guardado = {}
+      try { localStorage.removeItem(CLAVE) } catch {}
+      progreso()
+    })
+    $('checkImprimir').addEventListener('click', () => {
+      document.body.classList.add('imprimiendo-checklist')
+      window.print()
+    })
+    addEventListener('afterprint', () => document.body.classList.remove('imprimiendo-checklist'))
+  </script>
+</body>
+</html>

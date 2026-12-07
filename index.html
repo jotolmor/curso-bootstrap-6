@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Bootstrap 6 · De cero a experto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+  <style>
+    .tarjeta-modulo { transition: transform .25s ease, box-shadow .25s ease; text-decoration: none; color: inherit; }
+    .tarjeta-modulo:hover { transform: translateY(-6px); box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / .14); }
+    .num {
+      width: 3rem; height: 3rem; display: grid; place-items: center;
+      border-radius: 1rem; font-weight: 700; font-size: 1.25rem;
+    }
+    .titulo-gradiente {
+      background: linear-gradient(90deg, var(--bs-violet-500), var(--bs-pink-500), var(--bs-amber-500));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <div class="d-flex justify-content-between align-items-center mb-8">
+        <span class="badge badge-subtle theme-primary fs-sm">Bootstrap 6.0.0-alpha.2</span>
+        <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓 Claro / Oscuro</button>
+      </div>
+      <h1 class="fs-6xl fw-bold lh-1 mb-5">Bootstrap 6<br><span class="titulo-gradiente">de cero a experto</span></h1>
+      <p class="fs-lg fw-light fg-2" style="max-width: 46rem">
+        Bienvenido al campus 👋. Cada lección es una página que puedes abrir, mirar y destripar.
+        Debajo de cada ejemplo tienes un botón <strong>“Ver código”</strong> para copiarlo.
+        La teoría completa está en <code>MANUAL.md</code>.
+      </p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="card mb-12">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <strong>📈 Tu progreso</strong>
+          <span class="fg-2 fs-sm"><span id="numVistas">0</span> de <span id="numTotal">14</span> lecciones abiertas</span>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Progreso del curso" aria-valuemin="0" aria-valuemax="100" id="barraProgreso">
+          <div class="progress-bar" style="width: 0%"></div>
+        </div>
+        <p class="fs-sm fg-3 mt-3 mb-0">Se marca sola cada lección que abres (se guarda solo en este navegador). <button type="button" class="btn-text theme-secondary btn-sm" onclick="localStorage.removeItem('curso-vistas'); location.reload()">Reiniciar</button></p>
+      </div>
+    </div>
+    <section class="mb-12">
+      <h2 class="fs-2xl fw-bold mb-1">🧱 Bloque 1 · Fundamentos</h2>
+      <p class="fg-3 mb-6">Cómo funciona Bootstrap y cómo se coloca todo en la página.</p>
+      <div class="row row-cols-1 md:row-cols-2 lg:row-cols-4 g-6">
+        <div class="col">
+          <a href="leccion-01-primeros-pasos.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-01-primeros-pasos.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-success fg-success">1</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Primeros pasos</h3>
+              <p class="fg-2">Qué es Bootstrap, novedades de v6, instalación, la plantilla línea a línea, la gramática de las clases, mobile‑first y un editor en vivo.</p>
+              <span class="badge badge-subtle theme-success align-self-start">Básico</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-flexbox.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-flexbox.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-warning fg-warning">2</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Flexbox a fondo</h3>
+              <p class="fg-2">Los dos ejes, justify/align, wrap, crecer y encoger, márgenes auto, responsive, laboratorio y recetas.</p>
+              <span class="badge badge-subtle theme-success align-self-start">Básico → Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-grid.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-grid.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-primary fg-primary">3</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Grid a fondo</h3>
+              <p class="fg-2">Las 12 columnas, contenedores, breakpoints reales, row-cols, offsets, gutters, anidar y laboratorio de layouts.</p>
+              <span class="badge badge-subtle theme-success align-self-start">Básico → Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-utilidades.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-utilidades.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-accent fg-accent">4</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Utilidades a fondo</h3>
+              <p class="fg-2">Espaciado, tamaños, bordes y redondeos, display, posición, overflow, ratio, object-fit… y cuándo no abusar.</p>
+              <span class="badge badge-subtle theme-success align-self-start">Básico → Intermedio</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="mb-12">
+      <h2 class="fs-2xl fw-bold mb-1">🧩 Bloque 2 · Componentes</h2>
+      <p class="fg-3 mb-6">Las piezas ya hechas y cómo darles vida.</p>
+      <div class="row row-cols-1 md:row-cols-2 lg:row-cols-4 g-6">
+        <div class="col">
+          <a href="leccion-02-componentes.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-02-componentes.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-danger fg-danger">5</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Componentes esenciales</h3>
+              <p class="fg-2">La fórmula de v6, botones, badges, avatares, alertas, cards, acordeón, progreso, placeholders, listas y stepper.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Básico → Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-formularios.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-formularios.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-info fg-info">6</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Formularios a fondo</h3>
+              <p class="fg-2">Campos, checks y switches, OTP, fuerza de contraseña, combobox, datepicker, layouts y validación accesible.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-navegacion-contenido.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-navegacion-contenido.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-success fg-success">7</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Navegación y contenido</h3>
+              <p class="fg-2">Navbar, nav y pestañas, paginación, breadcrumb, ScrollSpy, tablas, imágenes, figuras y tipografía de contenido.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-javascript.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-javascript.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-warning fg-warning">8</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Componentes interactivos y JS</h3>
+              <p class="fg-2">Diálogos, drawers, menús, popovers, toasts, collapse, carousel, la API JS, opciones y eventos.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio → Avanzado</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="mb-12">
+      <h2 class="fs-2xl fw-bold mb-1">🎨 Bloque 3 · Diseño</h2>
+      <p class="fg-3 mb-6">Color, letra, movimiento, heroes, carruseles y 3D: lo que hace que una web enamore.</p>
+      <div class="row row-cols-1 md:row-cols-2 lg:row-cols-4 g-6">
+        <div class="col">
+          <a href="leccion-03-colores-y-temas.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-03-colores-y-temas.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-danger fg-danger">9</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Colores, temas y modo oscuro</h3>
+              <p class="fg-2">Paleta oklch, utilidades fg/bg, los 8 temas, crear tu tema de marca y modo oscuro.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-combinar-colores.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-combinar-colores.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-accent fg-accent">10</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Cambiar y combinar colores</h3>
+              <p class="fg-2">Cambiar los colores de Bootstrap, oklch y color-mix, armonías del círculo cromático, regla 60-30-10, contraste y generador de paletas.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-degradados.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-degradados.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-primary fg-primary">11</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Degradados y degradados en movimiento</h3>
+              <p class="fg-2">Lineales, radiales y cónicos, mesh y aurora, degradados en texto y bordes, animaciones con @property y generador de degradados.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Intermedio → Avanzado</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-04-tipografia.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-04-tipografia.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-info fg-info">12</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Tipografía</h3>
+              <p class="fg-2">Escala de tamaños, pesos, Google Fonts, probador de fuentes, parejas tipográficas y efectos de texto.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-05-efectos.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-05-efectos.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-success fg-success">13</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Efectos y animaciones</h3>
+              <p class="fg-2">Sombras de color, hover, transiciones, keyframes, cristal, scroll animations y movimiento reducido.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Avanzado</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-hero.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-hero.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-warning fg-warning">14</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Hero profesional</h3>
+              <p class="fg-2">Anatomía de un hero que convierte, copywriting, 8 tipos de hero, rendimiento (LCP), accesibilidad y un generador de heroes.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Avanzado</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-carrusel.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-carrusel.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-primary fg-primary">15</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Carrusel de imágenes</h3>
+              <p class="fg-2">El Carousel de Bootstrap 6 a fondo: opciones, autoplay accesible, miniaturas sincronizadas, lightbox y galería de producto.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Avanzado</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-sliders.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-sliders.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-accent fg-accent">16</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Sliders de imágenes</h3>
+              <p class="fg-2">Sliders propios con scroll-snap, arrastrar, antes/después, marquesina infinita, fundidos, Ken Burns y slider con scroll.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Avanzado</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-3d.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-3d.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-info fg-info">17</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Efectos 3D con movimiento</h3>
+              <p class="fg-2">Perspectiva, tilt que sigue al ratón, cubo y anillo 3D, parallax con ratón y scroll, giroscopio, rendimiento y accesibilidad.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Avanzado → Experto</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-iconos-redes.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-iconos-redes.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-success fg-success">18</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Iconos y redes sociales</h3>
+              <p class="fg-2">Bootstrap Icons y SVG, botones sociales, compartir enlaces, Open Graph y generador de botones.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-menus.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-menus.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-warning fg-warning">19</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Menús de todo tipo</h3>
+              <p class="fg-2">Navbars, desplegables, mega menú, drawer, sidebar, barra inferior, pestañas y constructor de navbar.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Avanzado</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-footer.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-footer.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-danger fg-danger">20</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Footers profesionales</h3>
+              <p class="fg-2">Footer pegado abajo, columnas, newsletter, acordeón móvil, legal y constructor de footers.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Intermedio → Avanzado</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-formularios-pro.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-formularios-pro.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-info fg-info">21</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Formularios profesionales</h3>
+              <p class="fg-2">Login, registro, pago, reservas, subida de archivos, formularios por pasos y constructor de formularios.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Avanzado</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-tarjetas.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-tarjetas.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-accent fg-accent">22</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Tarjetas de todo tipo</h3>
+              <p class="fg-2">Producto, precios, blog, perfil, KPI, efectos hover, filtros, skeleton y constructor de tarjetas.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Intermedio → Avanzado</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-tablas.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-tablas.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-success fg-success">23</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Tablas de todo tipo</h3>
+              <p class="fg-2">Responsive, ordenar, filtrar, paginar, selección en lote, exportar a CSV y constructor de tablas.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Intermedio → Avanzado</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-galerias.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-galerias.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-warning fg-warning">24</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Galerías de imágenes</h3>
+              <p class="fg-2">Rejillas, masonry, mosaico, lightbox, filtros, rendimiento y constructor de galerías.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Avanzado</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-botones.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-botones.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-primary fg-primary">25</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Botones de todo tipo</h3>
+              <p class="fg-2">Estados, grupos, botón dividido, estilos creativos, acciones peligrosas y constructor de botones.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-modales.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-modales.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-accent fg-accent">26</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Ventanas modales</h3>
+              <p class="fg-2">Confirmación, formularios, vídeo, cookies, bottom sheet, eventos y constructor de modales.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Avanzado</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-acordeones.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-acordeones.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-success fg-success">27</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Acordeones y desplegables</h3>
+              <p class="fg-2">Acordeón, FAQ con buscador, Collapse, animaciones y constructor.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-pestanas.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-pestanas.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-warning fg-warning">28</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Pestañas</h3>
+              <p class="fg-2">Estilos, verticales, adaptadas al móvil, dinámicas y constructor.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-alertas.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-alertas.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-danger fg-danger">29</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Alertas y avisos</h3>
+              <p class="fg-2">Alertas, toasts, banners, notificaciones y constructor de alertas.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-progreso.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-progreso.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-info fg-info">30</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Barras de progreso</h3>
+              <p class="fg-2">Progreso, pasos, circulares, carga y constructor de barras.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-breadcrumbs.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-breadcrumbs.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-success fg-success">31</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Migas de pan</h3>
+              <p class="fg-2">Breadcrumbs, separadores, móvil, SEO y constructor.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-paginacion.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-paginacion.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-primary fg-primary">32</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Paginación</h3>
+              <p class="fg-2">Paginación, cargar más, scroll infinito y constructor.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-tooltips.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-tooltips.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-warning fg-warning">33</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Tooltips</h3>
+              <p class="fg-2">Etiquetas emergentes, posiciones, estilos, accesibilidad y constructor.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-popovers.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-popovers.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-accent fg-accent">34</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Popovers</h3>
+              <p class="fg-2">Globos con contenido, formularios, disparadores, API y constructor.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-spinners.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-spinners.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-info fg-info">35</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Spinners</h3>
+              <p class="fg-2">Indicadores de carga, tamaños, botones ocupados, esqueletos y accesibilidad.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-toasts.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-toasts.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-success fg-success">36</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Notificaciones toast</h3>
+              <p class="fg-2">Avisos emergentes, posiciones, apilado, deshacer, API y constructor.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-listas.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-listas.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-primary fg-primary">37</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Listas</h3>
+              <p class="fg-2">List group, acciones, selección, listas ordenables, filtros y constructor.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-badges.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-badges.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-danger fg-danger">38</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Badges</h3>
+              <p class="fg-2">Etiquetas, contadores, estados, chips, posiciones y constructor.</p>
+              <span class="badge badge-subtle theme-warning align-self-start">Intermedio</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="mb-12">
+      <h2 class="fs-2xl fw-bold mb-1">🚀 Bloque 4 · Experto</h2>
+      <p class="fg-3 mb-6">Hazlo tuyo, hazlo para todos y publícalo.</p>
+      <div class="row row-cols-1 md:row-cols-2 lg:row-cols-4 g-6">
+        <div class="col">
+          <a href="leccion-personalizacion.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-personalizacion.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-primary fg-primary">39</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Personalización avanzada</h3>
+              <p class="fg-2">Capas @layer, variables y tokens por componente, variantes propias, modos de color, Sass con npm y Vite.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Experto</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-accesibilidad.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-accesibilidad.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-accent fg-accent">40</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Accesibilidad y buenas prácticas</h3>
+              <p class="fg-2">Semántica, contraste, teclado y foco, ARIA, rendimiento, SEO y checklist antes de publicar.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Experto</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-crear-pagina.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-crear-pagina.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-primary fg-primary">41</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Crea una web completa</h3>
+              <p class="fg-2">De una carpeta vacía a una web publicada, paso a paso.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Experto</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-wordpress.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-wordpress.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-info fg-info">42</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Convierte a WordPress</h3>
+              <p class="fg-2">Tu web convertida en un tema de WordPress, archivo a archivo.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Experto</span>
+            </div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="leccion-joomla.html" class="card h-100 tarjeta-modulo" data-leccion="leccion-joomla.html">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="num bg-subtle-success fg-success">43</div>
+                <span class="badge badge-subtle theme-success visto d-none">✓ Vista</span>
+              </div>
+              <h3 class="fs-xl fw-bold">Convierte a Joomla</h3>
+              <p class="fg-2">Tu web convertida en una plantilla de Joomla, archivo a archivo.</p>
+              <span class="badge badge-subtle theme-danger align-self-start">Experto</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="mb-12">
+      <h2 class="fs-2xl fw-bold mb-1">🏆 Proyecto final</h2>
+      <p class="fg-3 mb-6">Júntalo todo en una web real.</p>
+      <a href="proyecto-final.html" class="card tarjeta-modulo bg-inverse fg-contrast-inverse" data-leccion="proyecto-final.html">
+        <div class="card-body d-flex flex-column md:flex-row gap-5 md:align-items-center">
+          <div class="num bg-warning fg-contrast-warning flex-shrink-0">🏆</div>
+          <div class="flex-grow-1">
+            <h3 class="fs-xl fw-bold">Café Aurora: una landing page completa</h3>
+            <p class="fg-contrast-inverse mb-0" style="opacity:.8">Navbar con drawer, hero, tarjetas, precios, testimonios, FAQ, diálogo de reserva y modo oscuro. Cópiala y hazla tuya.</p>
+          </div>
+          <span class="badge theme-warning">Experto</span>
+        </div>
+      </a>
+    </section>
+
+    <div class="nota theme-info">
+      <p class="fw-semibold mb-2">📚 Cómo estudiar este curso</p>
+      <ol class="mb-0">
+        <li>Lee el módulo correspondiente en <code>MANUAL.md</code>.</li>
+        <li>Abre la lección HTML en el navegador y juega con ella.</li>
+        <li>Abre ese mismo archivo en tu editor (VS Code), cambia clases y recarga. ¡Rompe cosas!</li>
+        <li>Haz el reto del final de cada lección.</li>
+      </ol>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script>
+    // Marca las lecciones abiertas (curso.js las guarda en localStorage)
+    let vistas = []
+    try { vistas = JSON.parse(localStorage.getItem('curso-vistas') || '[]') } catch {}
+    const tarjetas = document.querySelectorAll('[data-leccion]')
+    let n = 0
+    tarjetas.forEach(t => {
+      if (vistas.includes(t.dataset.leccion)) { n++; t.querySelector('.visto')?.classList.remove('d-none') }
+    })
+    document.getElementById('numVistas').textContent = n
+    document.getElementById('numTotal').textContent = tarjetas.length
+    const pct = Math.round(n / tarjetas.length * 100)
+    document.querySelector('#barraProgreso .progress-bar').style.width = pct + '%'
+    document.getElementById('barraProgreso').setAttribute('aria-valuenow', pct)
+  </script>
+
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+</body>
+</html>

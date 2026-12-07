@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Espiga · Panadería artesana de masa madre</title>
+  <meta name="description" content="Pan de masa madre, bollería casera y tartas por encargo. Horneamos cada mañana en el barrio. Pásate o encarga el tuyo.">
+
+  <!-- Cómo se ve al compartir el enlace -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="La Espiga · Panadería artesana">
+  <meta property="og:description" content="Pan de masa madre horneado cada mañana.">
+  <meta property="og:image" content="https://picsum.photos/seed/panaderia/1200/630">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥖</text></svg>">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="css/estilos.css" rel="stylesheet">
+</head>
+<body>
+
+  <a class="visually-hidden-focusable btn-solid theme-inverse m-2" href="#contenido">Saltar al contenido</a>
+
+  <!-- ==================== CABECERA (inicio) ==================== -->
+  <header class="sticky-top border-bottom cabecera-sitio">
+    <nav class="navbar lg:navbar-expand" aria-label="Principal">
+      <div class="container gap-2">
+        <a class="navbar-brand fw-bold fs-xl" href="#inicio">🥖 La Espiga</a>
+
+        <dialog class="drawer drawer-end" id="menuPrincipal" aria-label="Menú">
+          <div class="drawer-header">
+            <h2 class="drawer-title fs-lg">Menú</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+          </div>
+          <div class="drawer-body">
+            <ul class="nav navbar-nav ms-auto">
+              <li class="nav-item"><a class="nav-link" href="#servicios">Servicios</a></li>
+              <li class="nav-item"><a class="nav-link" href="#galeria">Galería</a></li>
+              <li class="nav-item"><a class="nav-link" href="#preguntas">Preguntas</a></li>
+              <li class="nav-item"><a class="nav-link" href="#contacto">Contacto</a></li>
+            </ul>
+          </div>
+        </dialog>
+
+        <button class="btn-icon navbar-toggler ms-auto" type="button" data-bs-toggle="drawer" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-label="Abrir menú">
+          <span class="navbar-toggler-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+  <!-- ==================== CABECERA (fin) ==================== -->
+
+  <!-- ==================== CONTENIDO (inicio) ==================== -->
+  <main id="contenido">
+
+    <!-- ---------- Hero ---------- -->
+    <section class="hero py-12" id="inicio" aria-labelledby="titulo-hero">
+      <div class="container py-8">
+        <div class="row g-8 align-items-center">
+          <div class="lg:col-6">
+            <p class="badge badge-subtle theme-primary mb-3">Horneado cada mañana</p>
+            <h1 class="fs-5xl fw-bold lh-1 mb-4" id="titulo-hero">Pan de verdad, sin prisas</h1>
+            <p class="fs-lg fg-2 mb-5">Masa madre propia, harinas de molino y 24 horas de reposo. Así de sencillo y así de lento.</p>
+            <div class="d-flex flex-wrap gap-3">
+              <a class="btn-solid theme-primary btn-lg" href="#contacto">Hacer un encargo</a>
+              <a class="btn-outline theme-secondary btn-lg" href="#servicios">Qué hacemos</a>
+            </div>
+          </div>
+          <div class="lg:col-6">
+            <img class="img-fluid rounded-7 shadow-lg" src="https://picsum.photos/seed/panaderia/800/600" width="800" height="600" alt="Hogazas recién horneadas sobre una mesa de madera" fetchpriority="high">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Servicios ---------- -->
+    <section class="py-12" id="servicios" aria-labelledby="titulo-servicios">
+      <div class="container">
+        <h2 class="fs-3xl fw-bold text-center mb-8" id="titulo-servicios">Qué hacemos</h2>
+        <div class="row g-5">
+          <div class="md:col-4">
+            <article class="card h-100">
+              <div class="card-body">
+                <p class="fs-4xl mb-2" aria-hidden="true">🍞</p>
+                <h3 class="fs-xl fw-bold">Pan de masa madre</h3>
+                <p class="fg-2 mb-0">Hogazas de trigo, centeno y espelta con corteza crujiente.</p>
+              </div>
+            </article>
+          </div>
+          <div class="md:col-4">
+            <article class="card h-100">
+              <div class="card-body">
+                <p class="fs-4xl mb-2" aria-hidden="true">🥐</p>
+                <h3 class="fs-xl fw-bold">Bollería casera</h3>
+                <p class="fg-2 mb-0">Cruasanes de mantequilla y ensaimadas, hechos a mano.</p>
+              </div>
+            </article>
+          </div>
+          <div class="md:col-4">
+            <article class="card h-100">
+              <div class="card-body">
+                <p class="fs-4xl mb-2" aria-hidden="true">🎂</p>
+                <h3 class="fs-xl fw-bold">Tartas por encargo</h3>
+                <p class="fg-2 mb-0">Para cumpleaños y celebraciones. Avísanos con 48 horas.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Galería ---------- -->
+    <section class="py-12 bg-1" id="galeria" aria-labelledby="titulo-galeria">
+      <div class="container">
+        <h2 class="fs-3xl fw-bold text-center mb-8" id="titulo-galeria">Del horno a tu mesa</h2>
+        <div class="row g-3">
+          <div class="col-6 md:col-4"><img class="w-100 ratio-4x3 object-fit-cover rounded-5" src="https://picsum.photos/seed/pan1/600/450" width="600" height="450" loading="lazy" alt="Hogaza de trigo"></div>
+          <div class="col-6 md:col-4"><img class="w-100 ratio-4x3 object-fit-cover rounded-5" src="https://picsum.photos/seed/pan2/600/450" width="600" height="450" loading="lazy" alt="Cruasanes recién hechos"></div>
+          <div class="col-6 md:col-4"><img class="w-100 ratio-4x3 object-fit-cover rounded-5" src="https://picsum.photos/seed/pan3/600/450" width="600" height="450" loading="lazy" alt="Obrador de la panadería"></div>
+          <div class="col-6 md:col-4"><img class="w-100 ratio-4x3 object-fit-cover rounded-5" src="https://picsum.photos/seed/pan4/600/450" width="600" height="450" loading="lazy" alt="Tarta de manzana"></div>
+          <div class="col-6 md:col-4"><img class="w-100 ratio-4x3 object-fit-cover rounded-5" src="https://picsum.photos/seed/pan5/600/450" width="600" height="450" loading="lazy" alt="Mostrador con bollería"></div>
+          <div class="col-6 md:col-4"><img class="w-100 ratio-4x3 object-fit-cover rounded-5" src="https://picsum.photos/seed/pan6/600/450" width="600" height="450" loading="lazy" alt="Harina y masa sobre la mesa"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Preguntas frecuentes ---------- -->
+    <section class="py-12" id="preguntas" aria-labelledby="titulo-preguntas">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="lg:col-8">
+            <h2 class="fs-3xl fw-bold text-center mb-8" id="titulo-preguntas">Preguntas frecuentes</h2>
+            <div class="accordion">
+              <details class="accordion-item" name="faq" open>
+                <summary class="accordion-header">¿Hacéis pan sin gluten?</summary>
+                <div class="accordion-body">No. En nuestro obrador hay harina de trigo en el aire y no podemos garantizar que no haya contaminación.</div>
+              </details>
+              <details class="accordion-item" name="faq">
+                <summary class="accordion-header">¿Cómo encargo una tarta?</summary>
+                <div class="accordion-body">Con el formulario de contacto o por teléfono, al menos 48 horas antes.</div>
+              </details>
+              <details class="accordion-item" name="faq">
+                <summary class="accordion-header">¿Repartís a domicilio?</summary>
+                <div class="accordion-body">De momento solo recogida en tienda.</div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Contacto ---------- -->
+    <section class="py-12 bg-1" id="contacto" aria-labelledby="titulo-contacto">
+      <div class="container">
+        <h2 class="fs-3xl fw-bold mb-8" id="titulo-contacto">Contacto</h2>
+        <div class="row g-8">
+          <div class="md:col-5">
+            <address>
+              <p>📍 Calle del Horno, 12 · Villaejemplo</p>
+              <p>📞 <a href="tel:900000000">900 000 000</a></p>
+              <p>✉️ <a href="mailto:hola@example.com">hola@example.com</a></p>
+              <p>🕒 Martes a domingo, de 7:30 a 14:30</p>
+            </address>
+          </div>
+          <div class="md:col-7">
+            <!-- Demostración: no envía nada. Ver js/main.js -->
+            <form class="vstack gap-4" id="formContacto" data-bs-validate novalidate>
+              <div class="form-field">
+                <label class="form-label" for="nombre">Nombre</label>
+                <input class="form-control" id="nombre" name="nombre" autocomplete="name" required>
+                <div class="invalid-feedback">Dinos cómo te llamas.</div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="email">Correo</label>
+                <input class="form-control" type="email" id="email" name="email" autocomplete="email" required>
+                <div class="invalid-feedback">Escribe un correo válido.</div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="mensaje">Mensaje</label>
+                <textarea class="form-control" id="mensaje" name="mensaje" rows="4" required></textarea>
+                <div class="invalid-feedback">Cuéntanos qué necesitas.</div>
+              </div>
+              <div><button class="btn-solid theme-primary" type="submit">Enviar mensaje</button></div>
+              <p class="mb-0 fg-success fw-semibold" id="avisoContacto" role="status"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <!-- ==================== CONTENIDO (fin) ==================== -->
+
+  <!-- ==================== PIE (inicio) ==================== -->
+  <footer class="py-8 border-top">
+    <div class="container d-flex flex-column md:flex-row justify-content-between gap-3">
+      <p class="mb-0 fg-2">© <span id="anio">2026</span> La Espiga. Negocio ficticio de ejemplo.</p>
+      <nav aria-label="Pie">
+        <ul class="nav">
+          <li class="nav-item"><a class="nav-link" href="#servicios">Servicios</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contacto">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+  <!-- ==================== PIE (fin) ==================== -->
+
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,1516 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 19 · Menús de todo tipo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* SOLO DECORACIÓN: cajas que simulan una pantalla */
+    .ventana { height: 20rem; overflow-y: auto; border-radius: .75rem; border: 1px solid var(--bs-border-color); position: relative; }
+    .movil { width: min(100%, 20rem); height: 26rem; margin-inline: auto; display: flex; flex-direction: column; overflow: hidden; border: .5rem solid light-dark(oklch(30% .02 280), oklch(45% .02 280)); border-radius: 2rem; }
+    .movil-pantalla { flex: 1; overflow-y: auto; }
+    .relleno { height: .8rem; border-radius: 1rem; background: var(--bs-bg-2); margin-bottom: .8rem; }
+  </style>
+
+  <style data-efecto="centrada">
+    /* Tres columnas: las laterales miden lo mismo, así el logo queda centrado de verdad */
+    .nav-centrada > .container-fluid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: .5rem;
+    }
+  </style>
+
+  <style data-efecto="hero">
+    .nav-hero { --bs-navbar-bg: transparent; }
+    .nav-hero.solida { --bs-navbar-bg: oklch(22% .05 280); }
+    .fondo-hero {
+      min-height: 18rem;
+      margin-top: -3.5rem; /* sube el hero por debajo de la barra */
+      background: linear-gradient(135deg, oklch(35% .15 290), oklch(40% .12 220));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .nav-hero { transition: background-color .3s; }
+    }
+  </style>
+
+  <style data-efecto="encoge">
+    .nav-encoge { border-bottom: 1px solid var(--bs-border-color); }
+    .nav-encoge.compacta { --bs-navbar-padding-y: 0rem; --bs-navbar-min-height: 2.5rem; }
+    .nav-encoge.escondida { translate: 0 -100%; }
+    .nav-encoge:focus-within { translate: none; } /* nunca escondas lo que tiene el foco */
+    @media (prefers-reduced-motion: no-preference) {
+      .nav-encoge { transition: translate .25s, min-height .25s, padding .25s; }
+    }
+  </style>
+
+  <style data-efecto="mega">
+    .menu.mega {
+      width: min(36rem, calc(100vw - 3rem));
+      padding: 1rem;
+    }
+  </style>
+
+  <style data-efecto="completa">
+    .menu-total .drawer-body a { font-size: clamp(1.75rem, 8vw, 3rem); font-weight: 700; text-decoration: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .menu-total[open] .drawer-body a {
+        animation: subir .45s both;
+        animation-delay: calc(var(--i) * 80ms);
+      }
+    }
+    @keyframes subir { from { opacity: 0; translate: 0 1.5rem; } }
+  </style>
+
+  <style data-efecto="hamburguesa">
+    .hamburguesa { display: inline-grid; place-content: center; gap: 5px; width: 3rem; height: 3rem; background: none; border: 0; border-radius: .5rem; color: inherit; }
+    .hamburguesa span { width: 1.5rem; height: 2px; border-radius: 2px; background: currentcolor; }
+    .hamburguesa[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburguesa[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+    .hamburguesa[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    @media (prefers-reduced-motion: no-preference) {
+      .hamburguesa span { transition: transform .3s, opacity .2s; }
+    }
+  </style>
+
+  <style data-efecto="sidebar">
+    .panel-lateral { width: 12rem; flex-shrink: 0; }
+    .panel-lateral summary { cursor: pointer; list-style: none; }
+    .panel-lateral summary .bi-chevron-down { margin-inline-start: auto; }
+    .panel-lateral details[open] summary .bi-chevron-down { rotate: 180deg; }
+    .panel-lateral.mini { width: 4rem; }
+    /* En modo mini el texto se oculta A LA VISTA, pero el lector de pantalla lo sigue leyendo */
+    .panel-lateral.mini .texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .panel-lateral.mini .bi-chevron-down { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .panel-lateral { transition: width .25s; }
+    }
+  </style>
+
+  <style data-efecto="inferior">
+    .barra-app { display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); }
+    .barra-app > * { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 3.5rem; font-size: .75rem; background: none; border: 0; color: var(--bs-fg-2); text-decoration: none; }
+    .barra-app i { font-size: 1.25rem; }
+    .barra-app [aria-current="page"] { color: var(--bs-primary-fg); font-weight: 700; }
+  </style>
+
+  <style data-efecto="fab">
+    .fab { position: relative; width: 3.5rem; height: 3.5rem; }
+    .fab button { width: 3.5rem; height: 3.5rem; border-radius: 50%; }
+    .fab ul { list-style: none; margin: 0; padding: 0; }
+    .fab li { position: absolute; inset: 0; visibility: hidden; opacity: 0; }
+    .fab.abierto li {
+      visibility: visible; opacity: 1;
+      /* repartidos en un cuarto de círculo: 180°, 225° y 270° */
+      --a: calc(180deg + var(--i) * 45deg);
+      translate: calc(cos(var(--a)) * 5.5rem) calc(sin(var(--a)) * 5.5rem);
+    }
+    .fab > button { position: relative; z-index: 1; }
+    .fab > button i { display: inline-block; }
+    .fab.abierto > button i { rotate: 45deg; }
+    @media (prefers-reduced-motion: no-preference) {
+      .fab li { transition: translate .3s, opacity .2s, visibility .3s; transition-delay: calc(var(--i) * 40ms); }
+      .fab > button i { transition: rotate .3s; }
+    }
+  </style>
+
+  <style data-efecto="indicador">
+    .nav-deslizante { position: relative; flex-wrap: nowrap; overflow-x: auto; }
+    .nav-deslizante .nav-link { white-space: nowrap; }
+    .nav-deslizante .indicador { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 3px; background: var(--bs-primary-base); pointer-events: none; }
+    .subrayado-crece a { text-decoration: none; padding-block: .25rem; background: linear-gradient(currentcolor 0 0) left bottom / 0 2px no-repeat; }
+    .subrayado-crece a:hover, .subrayado-crece a:focus-visible, .subrayado-crece a[aria-current] { background-size: 100% 2px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .nav-deslizante .indicador { transition: translate .3s, width .3s; }
+      .subrayado-crece a { transition: background-size .3s; }
+    }
+  </style>
+
+  <style>
+    /* Cosas de esta página (no las necesitas copiar) */
+    .caja-spy { height: 18rem; overflow-y: auto; }
+    .zona-contextual { border: 2px dashed var(--bs-border-color); border-radius: .75rem; min-height: 9rem; }
+    .paleta-opcion { cursor: pointer; }
+    .paleta-opcion[aria-selected="true"] { background: var(--bs-primary-bg-subtle); color: var(--bs-primary-fg); }
+    #labMarco { max-width: 100%; margin-inline: auto; }
+  </style>
+</head>
+<body>
+  <a class="visually-hidden-focusable btn-solid theme-inverse m-2" href="#contenido">Saltar al contenido</a>
+
+  <nav class="navbar bg-1 sticky-top border-bottom" aria-label="Campus">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar tema claro u oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-accent mb-4">Lección 19 · Avanzado</span>
+      <h1 class="fs-5xl fw-bold lh-1">Menús de todo tipo 🧭</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Navbars, desplegables, paneles, barras de app, paletas de comandos… y cómo elegir el adecuado sin dejar a nadie fuera.</p>
+    </div>
+  </header>
+
+  <main class="container py-12" id="contenido" tabindex="-1">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)" aria-label="Índice de la lección">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#anatomia">1. Anatomía y elección</a>
+          <a href="#variantes">2. Variantes de navbar</a>
+          <a href="#scroll">3. Navbar y scroll</a>
+          <a href="#desplegables">4. Menús y submenús</a>
+          <a href="#mega">5. Mega menú</a>
+          <a href="#paneles">6. Drawer y hamburguesa</a>
+          <a href="#sidebar">7. Sidebar de panel</a>
+          <a href="#inferior">8. Barra inferior móvil</a>
+          <a href="#pestanas">9. Pestañas y “Más…”</a>
+          <a href="#migas">10. Breadcrumb</a>
+          <a href="#usuario">11. Menú de usuario</a>
+          <a href="#flotantes">12. Contextual y FAB</a>
+          <a href="#spy">13. Índice con ScrollSpy</a>
+          <a href="#paleta">14. Command palette</a>
+          <a href="#efectos">15. Subrayados</a>
+          <a href="#accesibilidad">16. Accesibilidad</a>
+          <a href="#laboratorio">🧪 Constructor de navbar</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>Esta lección da por sabido lo básico: las piezas de la navbar, <code>.nav</code>, las migas y ScrollSpy están en <a href="leccion-navegacion-contenido.html">Navegación y contenido</a>; la API de Menu, Drawer, Dialog y Collapse en <a href="leccion-javascript.html">JavaScript</a>. Aquí vamos a <strong>combinar</strong> esas piezas para construir los menús que ves en webs reales. Los iconos son de <strong>Bootstrap Icons</strong> (<code>&lt;i class="bi bi-…"&gt;</code>), que se cargan con una hoja de estilos aparte:</p>
+          <pre class="bloque mt-3">&lt;link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"&gt;</pre>
+        </div>
+
+        <div class="card"><div class="card-body">
+          <div class="form-field">
+            <div class="switch"><input type="checkbox" role="switch" id="verAnimaciones" switch></div>
+            <label for="verAnimaciones">Ver las animaciones aunque tenga activado el movimiento reducido</label>
+          </div>
+          <p class="fs-sm fg-2 mb-0 mt-2">Las animaciones de esta lección solo funcionan si tu sistema no pide “reducir movimiento” (así debe ser en tu web). Con este interruptor las ves igualmente, solo aquí. Las transiciones propias de Bootstrap seguirán respetando tu preferencia.</p>
+        </div></div>
+
+        <!-- 1 -->
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">1. Anatomía de un menú y cuándo usar cada patrón</h2>
+          <p>Un menú es la <strong>señalización de un aeropuerto</strong>: nadie va allí a mirar carteles, pero si fallan, todo el mundo se pierde. Por muy distintos que parezcan, todos los menús tienen cuatro piezas:</p>
+          <ol>
+            <li><strong>Disparador</strong>: qué lo abre (un botón ☰, un avatar, el clic derecho, <kbd>Ctrl</kbd>+<kbd>K</kbd>). Los menús siempre visibles no lo necesitan.</li>
+            <li><strong>Contenedor</strong>: la barra, el panel o la caja flotante.</li>
+            <li><strong>Elementos</strong>: enlaces (te llevan a otro sitio) o botones (hacen algo).</li>
+            <li><strong>Estado</strong>: dónde estoy (<code>aria-current</code>) y si está abierto (<code>aria-expanded</code>).</li>
+          </ol>
+          <p>La pregunta no es “¿cuál queda más bonito?”, sino “¿cuántos destinos tengo, con qué frecuencia se usan y en qué pantalla?”:</p>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>Situación</th><th>Patrón</th><th>Evítalo si…</th></tr></thead>
+              <tbody>
+                <tr><td>Web con 3–7 secciones</td><td>Navbar</td><td>los textos son muy largos</td></tr>
+                <tr><td>Pocas opciones secundarias</td><td>Menú desplegable</td><td>es lo más importante de la web (no lo escondas)</td></tr>
+                <tr><td>Tienda con decenas de categorías</td><td>Mega menú</td><td>tienes 6 enlaces</td></tr>
+                <tr><td>Móvil, o filtros</td><td>Drawer</td><td>en escritorio sobra sitio</td></tr>
+                <tr><td>Panel de administración</td><td>Sidebar</td><td>es una landing</td></tr>
+                <tr><td>App móvil, 3–5 destinos</td><td>Barra inferior</td><td>hay más de 5</td></tr>
+                <tr><td>Vistas del mismo contenido</td><td>Pestañas</td><td>hay que comparar las vistas entre sí</td></tr>
+                <tr><td>Sitio con varios niveles</td><td>Breadcrumb</td><td>solo hay un nivel</td></tr>
+                <tr><td>Usuarios expertos</td><td>Command palette, menú contextual</td><td>es la <em>única</em> forma de hacer algo</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>El error más caro:</strong> esconder todo tras una hamburguesa también en escritorio “porque queda limpio”. Lo que no se ve se usa mucho menos. Esconde solo cuando no cabe.</p>
+          </div>
+        </section>
+
+        <!-- 2 -->
+        <section id="variantes">
+          <h2 class="fs-3xl fw-bold">2. Variantes de navbar responsive</h2>
+          <p>Casi todas parten del mismo esqueleto: <code>navbar</code> + <code>md:navbar-expand</code> + un <code>&lt;dialog class="drawer"&gt;</code>. Recuerda que en v6 la navbar mide <strong>su propio ancho</strong> (container queries), no el de la pantalla: en estas cajas puede salir plegada aunque tu monitor sea grande.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">a) Con llamada a la acción (CTA)</h3>
+          <p>El CTA (<em>call to action</em>) es el botón que quieres que pulsen: “Probar gratis”. El truco: ponlo <strong>fuera del drawer</strong> para que siga visible en móvil.</p>
+          <div class="demo resultado" data-abierto>
+            <nav class="navbar md:navbar-expand bg-1 rounded-7" aria-label="Principal de Nube">
+              <div class="container-fluid gap-2">
+                <a class="navbar-brand fw-bold" href="#"><i class="bi bi-cloud-fill" aria-hidden="true"></i> Nube</a>
+                <dialog class="drawer drawer-start" id="drCta" aria-label="Menú">
+                  <div class="drawer-header">
+                    <h5 class="drawer-title">Menú</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                  </div>
+                  <div class="drawer-body">
+                    <ul class="nav navbar-nav">
+                      <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Producto</a></li>
+                      <li class="nav-item"><a class="nav-link" href="#">Precios</a></li>
+                      <li class="nav-item"><a class="nav-link" href="#">Ayuda</a></li>
+                    </ul>
+                  </div>
+                </dialog>
+                <a class="btn-solid theme-inverse btn-sm ms-auto" href="#">Probar gratis</a>
+                <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#drCta" aria-controls="drCta" aria-label="Abrir menú">
+                  <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                </button>
+              </div>
+            </nav>
+          </div>
+          <p class="mt-4 fs-sm fg-2">Usamos <code>theme-inverse</code> porque el texto blanco sobre <code>theme-primary</code> no llega al contraste AA.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">b) Logo centrado</h3>
+          <p>Típico de moda y revistas. Con <code>justify-content-between</code> el logo solo queda centrado si los dos lados miden igual (casi nunca). Una rejilla <code>1fr auto 1fr</code> lo resuelve.</p>
+          <div class="demo resultado" data-abierto data-css="centrada">
+            <nav class="navbar md:navbar-expand bg-1 rounded-7 nav-centrada" aria-label="Principal de Atelier">
+              <div class="container-fluid">
+                <div class="d-flex">
+                  <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#drCentro" aria-controls="drCentro" aria-label="Abrir menú">
+                    <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                  </button>
+                  <dialog class="drawer drawer-start" id="drCentro" aria-label="Menú">
+                    <div class="drawer-header">
+                      <h5 class="drawer-title">Atelier</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="drawer-body">
+                      <ul class="nav navbar-nav">
+                        <li class="nav-item"><a class="nav-link" href="#">Mujer</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#">Hombre</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#">Rebajas</a></li>
+                      </ul>
+                    </div>
+                  </dialog>
+                </div>
+                <a class="navbar-brand fw-bold m-0" href="#">ATELIER</a>
+                <div class="d-flex justify-content-end">
+                  <a class="p-2" href="#" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i></a>
+                  <a class="p-2 text-nowrap" href="#" aria-label="Cesta, 2 artículos"><i class="bi bi-bag" aria-hidden="true"></i> 2</a>
+                </div>
+              </div>
+            </nav>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">c) Oscura</h3>
+          <p>En v6 no existe <code>navbar-dark</code>. Pones <code>data-bs-theme="dark"</code> en la navbar y todo lo de dentro (enlaces, drawer, menús) adopta el modo oscuro.</p>
+          <div class="demo resultado" data-abierto>
+            <nav class="navbar sm:navbar-expand bg-body rounded-7" data-bs-theme="dark" aria-label="Principal de Estudio">
+              <div class="container-fluid">
+                <a class="navbar-brand fw-bold" href="#">🎬 Estudio</a>
+                <ul class="nav navbar-nav flex-row">
+                  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Obras</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Equipo</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Contacto</a></li>
+                </ul>
+              </div>
+            </nav>
+          </div>
+          <p class="mt-4 fs-sm fg-2">Con muy pocos enlaces cortos puedes ahorrarte el drawer: <code>flex-row</code> los mantiene en fila incluso plegada.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">d) Doble barra: topbar + navbar</h3>
+          <p>La barra fina de arriba (<em>topbar</em>) lleva avisos y utilidades: teléfono, idioma, envíos. La de abajo, la navegación de verdad.</p>
+          <div class="demo resultado" data-abierto>
+            <header class="border rounded-7">
+              <div class="bg-1 border-bottom fs-xs py-1 px-3 d-flex flex-wrap justify-content-between gap-2">
+                <span><i class="bi bi-truck" aria-hidden="true"></i> Envío gratis desde 30 €</span>
+                <span class="d-flex gap-3"><a href="#">Ayuda</a><a href="#">900 123 123</a></span>
+              </div>
+              <nav class="navbar sm:navbar-expand rounded-7" aria-label="Principal de Huerta">
+                <div class="container-fluid">
+                  <a class="navbar-brand fw-bold" href="#">🥕 Huerta</a>
+                  <ul class="nav navbar-nav flex-row">
+                    <li class="nav-item"><a class="nav-link" href="#">Verduras</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Fruta</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Cestas</a></li>
+                  </ul>
+                </div>
+              </nav>
+            </header>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Si la cabecera es pegajosa, haz pegajosa <strong>solo la navbar</strong> (no el <code>&lt;header&gt;</code> entero) y ponla como hermana de la topbar, directamente en el <code>&lt;body&gt;</code>: un elemento <code>sticky</code> no puede salirse de su padre. Dos barras fijas se comen media pantalla del móvil.</p>
+          </div>
+        </section>
+
+        <!-- 3 -->
+        <section id="scroll">
+          <h2 class="fs-3xl fw-bold">3. Navbar y scroll: transparente, que encoge y que se esconde</h2>
+          <p>Para que no tapen la lección, estas demos viven en una “mini-ventana” con su propio scroll y usan <code>sticky-top</code>. En tu web escucharías <code>window</code> en vez de la caja.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">a) Transparente sobre un hero</h3>
+          <p>Arriba del todo, la barra deja ver el fondo; al bajar, gana color para que el texto siga leyéndose. <strong>Desliza dentro de la caja:</strong></p>
+          <div class="demo resultado" data-abierto data-css="hero">
+            <div class="ventana" id="ventanaHero" tabindex="0">
+              <nav class="navbar sticky-top nav-hero" data-bs-theme="dark" id="navHero" aria-label="Principal de Aurora">
+                <div class="container-fluid">
+                  <a class="navbar-brand fw-bold" href="#">🏔️ Aurora</a>
+                  <a class="btn-outline theme-inverse btn-sm" href="#">Reservar</a>
+                </div>
+              </nav>
+              <div class="fondo-hero d-flex align-items-center justify-content-center fg-white text-center p-5">
+                <p class="fs-3xl fw-bold mb-0">Duerme bajo las estrellas</p>
+              </div>
+              <div class="p-5">
+                <div class="relleno"></div><div class="relleno w-75"></div><div class="relleno"></div><div class="relleno w-50"></div>
+                <div class="relleno"></div><div class="relleno w-75"></div><div class="relleno"></div><div class="relleno w-50"></div>
+              </div>
+            </div>
+          </div>
+          <pre class="bloque mt-4">// En una página real
+const barra = document.getElementById('navHero')
+const alBajar = () =&gt; barra.classList.toggle('solida', window.scrollY &gt; 40)
+addEventListener('scroll', alBajar, { passive: true })
+alBajar() // por si la página se carga ya desplazada</pre>
+
+          <h3 class="fs-xl fw-bold mt-8">b) Pegajosa que encoge y se oculta</h3>
+          <p>Dos ideas para ganar espacio: <strong>encoger</strong> (menos relleno al avanzar) y <strong>esconder al bajar, mostrar al subir</strong> (si subes, probablemente buscas el menú).</p>
+          <div class="demo resultado" data-abierto data-css="encoge">
+            <div class="ventana" id="ventanaEncoge" tabindex="0">
+              <nav class="navbar sticky-top bg-1 nav-encoge" id="navEncoge" aria-label="Principal de Diario">
+                <div class="container-fluid">
+                  <a class="navbar-brand fw-bold" href="#">📰 Diario</a>
+                  <a class="btn-subtle theme-secondary btn-sm" href="#">Suscribirse</a>
+                </div>
+              </nav>
+              <div class="p-5">
+                <p>Baja dentro de la caja y luego sube un poco.</p>
+                <div class="relleno"></div><div class="relleno w-75"></div><div class="relleno"></div><div class="relleno w-50"></div>
+                <div class="relleno"></div><div class="relleno w-75"></div><div class="relleno"></div><div class="relleno w-50"></div>
+                <div class="relleno"></div><div class="relleno w-75"></div><div class="relleno"></div><div class="relleno w-50"></div>
+                <div class="relleno"></div><div class="relleno w-75"></div><div class="relleno"></div><div class="relleno w-50"></div>
+                <div class="relleno"></div><div class="relleno w-75"></div><div class="relleno"></div><div class="relleno w-50"></div>
+              </div>
+            </div>
+          </div>
+          <pre class="bloque mt-4">const barra = document.getElementById('navEncoge')
+let anterior = 0
+addEventListener('scroll', () =&gt; {
+  const y = Math.max(0, window.scrollY)
+  barra.classList.toggle('compacta', y &gt; 40)
+  if (Math.abs(y - anterior) &lt; 6) return          // ignora temblores
+  barra.classList.toggle('escondida', y &gt; anterior &amp;&amp; y &gt; 100)
+  anterior = y
+}, { passive: true })</pre>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ Con una barra pegajosa, los enlaces <code>#seccion</code> dejan el título <strong>escondido debajo</strong>. Se arregla con CSS: <code>section[id] { scroll-margin-top: 5rem; }</code>. Y si usas <code>fixed-top</code> en vez de <code>sticky-top</code>, tendrás que reservar tú el hueco con relleno en el <code>&lt;body&gt;</code>.</p>
+          </div>
+        </section>
+
+        <!-- 4 -->
+        <section id="desplegables">
+          <h2 class="fs-3xl fw-bold">4. Menús desplegables y submenús</h2>
+          <p>En v6 <em>dropdown</em> se llama <code>menu</code>. La colocación, el cierre automático y el teclado ya los viste en <a href="leccion-javascript.html#menu">JavaScript · Menu</a>. Vamos a lo que hace que un menú se vea profesional: <strong>iconos, descripciones, marcas de selección y botón partido</strong>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-4">
+              <div>
+                <button class="btn-solid theme-inverse" type="button" data-bs-toggle="menu" aria-expanded="false">Nuevo ▾</button>
+                <div class="menu">
+                  <h6 class="menu-header">Crear</h6>
+                  <button class="menu-item" type="button">
+                    <i class="bi bi-file-earmark-text menu-item-icon" aria-hidden="true"></i>
+                    <span class="menu-item-content">Documento<small class="fg-3">Texto con formato</small></span>
+                  </button>
+                  <button class="menu-item" type="button">
+                    <i class="bi bi-table menu-item-icon" aria-hidden="true"></i>
+                    <span class="menu-item-content">Hoja de cálculo<small class="fg-3">Tablas y fórmulas</small></span>
+                  </button>
+                  <hr class="menu-divider">
+                  <button class="menu-item theme-danger" type="button"><i class="bi bi-trash menu-item-icon" aria-hidden="true"></i> Vaciar papelera</button>
+                </div>
+              </div>
+
+              <div class="btn-group" role="group" aria-label="Guardar">
+                <button class="btn-solid theme-secondary" type="button">Guardar</button>
+                <button class="btn-solid theme-secondary menu-toggle-split" type="button" data-bs-toggle="menu" aria-expanded="false" aria-label="Más formas de guardar">▾</button>
+                <div class="menu">
+                  <button class="menu-item" type="button">Guardar como…</button>
+                  <button class="menu-item" type="button">Guardar una copia</button>
+                </div>
+              </div>
+
+              <div>
+                <button class="btn-outline theme-secondary" type="button" data-bs-toggle="menu" aria-expanded="false">Compartir ▾</button>
+                <div class="menu">
+                  <button class="menu-item" type="button"><i class="bi bi-link-45deg" aria-hidden="true"></i> Copiar enlace</button>
+                  <div class="submenu">
+                    <button class="menu-item" type="button"><i class="bi bi-send" aria-hidden="true"></i> Enviar a</button>
+                    <div class="menu">
+                      <button class="menu-item" type="button">Correo</button>
+                      <button class="menu-item" type="button">Equipo de diseño</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><code>menu-item-icon</code> + <code>menu-item-content</code>: icono a un lado, título y descripción apilados.</li>
+            <li><code>theme-danger</code> en un <code>menu-item</code>: pinta de rojo la acción destructiva. Sepárala con un divisor.</li>
+            <li><code>menu-toggle-split</code>: la flechita de un botón partido. Necesita su <code>aria-label</code>.</li>
+            <li><code>submenu</code>: en pantallas de menos de 576 px los submenús se <strong>apilan</strong> dentro del mismo menú y Bootstrap añade un botón de volver. En esta alpha ese botón dice “Back”, en inglés.</li>
+          </ul>
+          <p>¿El menú actúa como un <strong>selector</strong> (ordenar por…)? Marca la opción elegida. Con <code>selected</code> en el elemento, el <code>menu-item-check</code> se hace visible:</p>
+          <div class="demo resultado" data-abierto>
+            <div>
+              <button class="btn-outline theme-secondary btn-sm" type="button" data-bs-toggle="menu" aria-expanded="false">Ordenar ▾</button>
+              <div class="menu" id="menuOrden">
+                <button class="menu-item selected" type="button" aria-pressed="true">Más recientes <i class="bi bi-check2 menu-item-check ms-auto" aria-hidden="true"></i></button>
+                <button class="menu-item" type="button" aria-pressed="false">Precio: de menor a mayor <i class="bi bi-check2 menu-item-check ms-auto" aria-hidden="true"></i></button>
+                <button class="menu-item" type="button" aria-pressed="false">Mejor valorados <i class="bi bi-check2 menu-item-check ms-auto" aria-hidden="true"></i></button>
+              </div>
+            </div>
+          </div>
+          <pre class="bloque mt-4">document.getElementById('menuOrden').addEventListener('click', e =&gt; {
+  const elegido = e.target.closest('.menu-item')
+  if (!elegido) return
+  e.currentTarget.querySelectorAll('.menu-item').forEach(item =&gt; {
+    item.classList.toggle('selected', item === elegido)
+    item.setAttribute('aria-pressed', item === elegido)
+  })
+})</pre>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ El menú se abre con <strong>clic</strong>, no al pasar el ratón, y está bien así: en una pantalla táctil no existe “pasar el ratón”. Con muchas opciones añade <code>menu-scrollable</code> para que no se salga de la pantalla.</p>
+          </div>
+        </section>
+
+        <!-- 5 -->
+        <section id="mega">
+          <h2 class="fs-3xl fw-bold">5. Mega menú</h2>
+          <p>Un mega menú es el <strong>plano de unos grandes almacenes</strong>: se despliega y ves todas las plantas a la vez, en columnas. Bootstrap no trae una clase específica: es un <code>.menu</code> normal, más ancho, con una rejilla dentro.</p>
+          <div class="demo resultado" data-abierto data-css="mega">
+            <nav class="navbar bg-1 rounded-7" aria-label="Categorías">
+              <div class="container-fluid justify-content-start gap-3">
+                <a class="navbar-brand fw-bold m-0" href="#">🛋️ Casa</a>
+                <div>
+                  <button class="btn-text theme-secondary" type="button" data-bs-toggle="menu" aria-expanded="false">Categorías ▾</button>
+                  <div class="menu mega menu-scrollable">
+                    <div class="row g-3">
+                      <div class="sm:col-4">
+                        <h6 class="menu-header">Salón</h6>
+                        <a class="menu-item" href="#">Sofás</a>
+                        <a class="menu-item" href="#">Mesas</a>
+                        <a class="menu-item" href="#">Estanterías</a>
+                      </div>
+                      <div class="sm:col-4">
+                        <h6 class="menu-header">Dormitorio</h6>
+                        <a class="menu-item" href="#">Camas</a>
+                        <a class="menu-item" href="#">Colchones</a>
+                        <a class="menu-item" href="#">Armarios</a>
+                      </div>
+                      <div class="sm:col-4">
+                        <img class="img-fluid rounded-5 mb-2" src="https://picsum.photos/seed/sofa/300/180" alt="">
+                        <a class="menu-item fw-bold" href="#">Ver rebajas →</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </nav>
+          </div>
+          <ul class="mt-5">
+            <li><code>sm:col-4</code>: tres columnas con sitio; apiladas en móvil.</li>
+            <li><code>menu-scrollable</code>: apilado puede ser muy alto; así tiene scroll propio.</li>
+            <li>El ancho usa <code>min()</code>: 36 rem como mucho, nunca más que la pantalla.</li>
+          </ul>
+          <div class="nota theme-info">
+            <p>♿ Las flechas <kbd>↓</kbd> <kbd>↑</kbd> de Menu solo recorren los <code>menu-item</code> que son <strong>hijos directos</strong> del menú. Aquí están dentro de columnas, así que se recorren con <kbd>Tab</kbd>. Para una lista de enlaces es perfectamente válido. <kbd>Esc</kbd> sigue cerrando.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ En una tienda grande, en móvil suele funcionar mejor un drawer con acordeón por categoría (como el sidebar del punto 7) que un mega menú encogido.</p>
+          </div>
+        </section>
+
+        <!-- 6 -->
+        <section id="paneles">
+          <h2 class="fs-3xl fw-bold">6. Drawer lateral, pantalla completa y hamburguesa animada</h2>
+          <p>El drawer (antes <em>offcanvas</em>) es un <strong>cajón</strong> que sale de un lado. Al ser un <code>&lt;dialog&gt;</code> nativo, el navegador mantiene el foco dentro, se cierra con <kbd>Esc</kbd> y el resto queda oscurecido. La clase decide de dónde sale: <code>drawer-start</code>, <code>drawer-end</code>, <code>drawer-top</code>, <code>drawer-bottom</code> o <code>drawer-fullscreen</code>.</p>
+          <div class="demo resultado" data-abierto data-css="completa">
+            <div class="d-flex flex-wrap gap-3">
+              <button class="btn-solid theme-secondary" type="button" data-bs-toggle="drawer" data-bs-target="#drLateral" aria-controls="drLateral"><i class="bi bi-list" aria-hidden="true"></i> Menú lateral</button>
+              <button class="btn-solid theme-inverse" type="button" data-bs-toggle="drawer" data-bs-target="#drTotal" aria-controls="drTotal">Pantalla completa</button>
+            </div>
+
+            <dialog class="drawer drawer-start" id="drLateral" aria-labelledby="drLateralT">
+              <div class="drawer-header">
+                <h5 class="drawer-title" id="drLateralT">Navegar</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body">
+                <nav class="nav nav-pills nav-pills-vertical" aria-label="Lateral">
+                  <a class="nav-link active" aria-current="page" href="#">Inicio</a>
+                  <a class="nav-link" href="#">Favoritos</a>
+                  <a class="nav-link" href="#">Ajustes</a>
+                </nav>
+              </div>
+              <div class="drawer-footer">
+                <button class="btn-outline theme-secondary w-100" type="button">Cerrar sesión</button>
+              </div>
+            </dialog>
+
+            <dialog class="drawer drawer-fullscreen menu-total" id="drTotal" aria-label="Menú principal">
+              <div class="drawer-header justify-content-end">
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar menú"></button>
+              </div>
+              <div class="drawer-body">
+                <nav class="vstack gap-3 align-items-center justify-content-center h-100" aria-label="A pantalla completa">
+                  <a href="#" style="--i: 0">Trabajos</a>
+                  <a href="#" style="--i: 1">Estudio</a>
+                  <a href="#" style="--i: 2">Diario</a>
+                  <a href="#" style="--i: 3">Contacto</a>
+                </nav>
+              </div>
+            </dialog>
+          </div>
+          <p class="mt-4">La entrada escalonada es un solo <code>@keyframes</code>; cada enlace espera un poco más gracias a su variable <code>--i</code>. A pantalla completa queda muy bien en portfolios; en una tienda estorba, porque tapa todo el contexto.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Hamburguesa que se convierte en X</h3>
+          <p>Tres <code>&lt;span&gt;</code> y CSS. La clave: <strong>no inventes una clase “abierto”</strong>. El plugin Collapse ya actualiza <code>aria-expanded</code>, así que estilizas ese atributo y el dibujo nunca se desincroniza de lo que anuncia el lector de pantalla.</p>
+          <div class="demo resultado" data-abierto data-css="hamburguesa">
+            <nav class="bg-1 rounded-7 p-2" aria-label="Con hamburguesa animada">
+              <div class="d-flex justify-content-between align-items-center">
+                <strong class="ps-3">🧁 Obrador</strong>
+                <button class="hamburguesa" type="button" data-bs-toggle="collapse" data-bs-target="#plegableHamb" aria-controls="plegableHamb" aria-expanded="false" aria-label="Menú">
+                  <span></span><span></span><span></span>
+                </button>
+              </div>
+              <div class="collapse" id="plegableHamb">
+                <div class="nav flex-column p-2">
+                  <a class="nav-link" href="#">Tartas</a>
+                  <a class="nav-link" href="#">Pan</a>
+                  <a class="nav-link" href="#">Encargos</a>
+                </div>
+              </div>
+            </nav>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Con un drawer <em>modal</em>, la hamburguesa queda detrás del fondo oscuro: no se puede “volver a pulsar la X”. Por eso el drawer trae su propio <code>btn-close</code>. La hamburguesa animada brilla con Collapse. Además, el <code>aria-label</code> debe ser estable (“Menú”): el estado ya lo dice <code>aria-expanded</code>.</p>
+          </div>
+        </section>
+
+        <!-- 7 -->
+        <section id="sidebar">
+          <h2 class="fs-3xl fw-bold">7. Sidebar de panel con acordeón (y modo mini)</h2>
+          <p>En un panel de administración hay muchos destinos y se salta entre ellos todo el día: la barra lateral los deja siempre a mano. Los grupos se hacen con <code>&lt;details&gt;</code>, HTML puro; el botón de arriba la encoge a solo iconos.</p>
+          <div class="demo resultado" data-abierto data-css="sidebar">
+            <div class="d-flex border rounded-7 overflow-hidden" style="min-height: 20rem">
+              <nav class="panel-lateral bg-1 p-2 vstack gap-1" id="panelLateral" aria-label="Administración">
+                <button class="btn-text theme-secondary btn-sm align-self-end" type="button" id="btnMini" aria-pressed="false" aria-label="Contraer barra lateral"><i class="bi bi-layout-sidebar" aria-hidden="true"></i></button>
+                <a class="nav-link active d-flex gap-3 px-3 py-2" aria-current="page" href="#"><i class="bi bi-speedometer2" aria-hidden="true"></i><span class="texto">Resumen</span></a>
+                <details open>
+                  <summary class="d-flex gap-3 px-3 py-2"><i class="bi bi-box-seam" aria-hidden="true"></i><span class="texto">Catálogo</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                  <div class="vstack">
+                    <a class="nav-link d-flex gap-3 px-3 py-1" href="#"><i class="bi bi-tag" aria-hidden="true"></i><span class="texto">Productos</span></a>
+                    <a class="nav-link d-flex gap-3 px-3 py-1" href="#"><i class="bi bi-folder" aria-hidden="true"></i><span class="texto">Categorías</span></a>
+                  </div>
+                </details>
+                <details>
+                  <summary class="d-flex gap-3 px-3 py-2"><i class="bi bi-people" aria-hidden="true"></i><span class="texto">Clientes</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                  <div class="vstack">
+                    <a class="nav-link d-flex gap-3 px-3 py-1" href="#"><i class="bi bi-person-lines-fill" aria-hidden="true"></i><span class="texto">Listado</span></a>
+                    <a class="nav-link d-flex gap-3 px-3 py-1" href="#"><i class="bi bi-chat" aria-hidden="true"></i><span class="texto">Reseñas</span></a>
+                  </div>
+                </details>
+              </nav>
+              <div class="flex-grow-1 p-4">
+                <p class="fw-bold">Resumen</p>
+                <div class="relleno"></div><div class="relleno w-75"></div><div class="relleno w-50"></div>
+              </div>
+            </div>
+          </div>
+          <pre class="bloque mt-4">const boton = document.getElementById('btnMini')
+boton.addEventListener('click', () =&gt; {
+  const mini = document.getElementById('panelLateral').classList.toggle('mini')
+  boton.setAttribute('aria-pressed', mini)
+})</pre>
+          <p>¿Y en móvil? v6 tiene <strong>drawers responsive</strong>: <code>lg:drawer</code> es un panel deslizante por debajo de 1024 px y un bloque normal a partir de ahí. Un solo HTML (lo tienes funcionando en la receta 4):</p>
+          <pre class="bloque">&lt;button class="btn-outline theme-secondary lg:d-none" type="button" data-bs-toggle="drawer" data-bs-target="#lateral"&gt;Menú&lt;/button&gt;
+
+&lt;dialog class="lg:drawer drawer-start" id="lateral" aria-label="Administración"&gt;
+  &lt;div class="drawer-header"&gt;
+    &lt;h5 class="drawer-title"&gt;Panel&lt;/h5&gt;
+    &lt;button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"&gt;&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="drawer-body"&gt; … tu &lt;nav&gt; … &lt;/div&gt;
+&lt;/dialog&gt;</pre>
+          <div class="nota theme-warning">
+            <p>⚠️ En modo mini no borres el texto con <code>display: none</code>: el enlace se queda <strong>sin nombre</strong> para el lector de pantalla. Ocúltalo solo visualmente (como en el CSS de arriba) y plantéate un tooltip. Si usas <code>&lt;details name="…"&gt;</code>, solo habrá un grupo abierto a la vez.</p>
+          </div>
+        </section>
+
+        <!-- 8 -->
+        <section id="inferior">
+          <h2 class="fs-3xl fw-bold">8. Barra inferior móvil, tipo app</h2>
+          <p>En un móvil grande, la parte de arriba queda lejos del pulgar. Por eso las apps ponen la navegación <strong>abajo</strong>: 3 a 5 destinos, icono <em>y</em> texto. El resto va a un “Más” que abre un drawer inferior.</p>
+          <div class="demo resultado" data-abierto data-css="inferior">
+            <div class="movil">
+              <div class="movil-pantalla p-4">
+                <p class="fw-bold">Hoy</p>
+                <div class="relleno"></div><div class="relleno w-75"></div><div class="relleno"></div><div class="relleno w-50"></div>
+              </div>
+              <nav class="barra-app bg-1 border-top" aria-label="Principal de la app">
+                <a href="#" aria-current="page"><i class="bi bi-house-fill" aria-hidden="true"></i>Inicio</a>
+                <a href="#"><i class="bi bi-search" aria-hidden="true"></i>Buscar</a>
+                <a href="#"><i class="bi bi-bag" aria-hidden="true"></i>Cesta</a>
+                <button type="button" data-bs-toggle="drawer" data-bs-target="#drMasApp" aria-controls="drMasApp"><i class="bi bi-three-dots" aria-hidden="true"></i>Más</button>
+              </nav>
+            </div>
+            <dialog class="drawer drawer-bottom drawer-fit-content" id="drMasApp" aria-labelledby="drMasAppT">
+              <div class="drawer-header">
+                <h5 class="drawer-title" id="drMasAppT">Más opciones</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+              </div>
+              <div class="drawer-body vstack gap-2">
+                <a href="#">Mis pedidos</a><a href="#">Ayuda</a><a href="#">Ajustes</a>
+              </div>
+            </dialog>
+          </div>
+          <p class="mt-5">En una web real, la barra se fija así y solo se muestra en pantallas pequeñas:</p>
+          <pre class="bloque">&lt;nav class="barra-app fixed-bottom bg-1 border-top md:d-none" aria-label="Principal"&gt;…&lt;/nav&gt;
+
+/* CSS: hueco para que no tape el final de la página */
+@media (width &lt; 768px) { body { padding-bottom: 4.5rem; } }
+
+&lt;!-- Para que env(safe-area-inset-bottom) tenga valor en iPhone --&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"&gt;</pre>
+          <div class="nota theme-warning">
+            <p>⚠️ <code>.barra-app</code> usa <code>display: grid</code> en CSS sin capa, que <strong>gana</strong> a <code>md:d-none</code>. En tu proyecto mete ese CSS en <code>@layer custom { … }</code> para que la utilidad pueda ocultarla. Y asegúrate de que en escritorio exista <strong>otra</strong> navegación.</p>
+          </div>
+        </section>
+
+        <!-- 9 -->
+        <section id="pestanas">
+          <h2 class="fs-3xl fw-bold">9. Pestañas, píldoras y NavOverflow</h2>
+          <p>Distingue dos cosas que se ven igual: <strong>pestañas</strong> cambian paneles en la misma página (plugin Tab, botones); <strong>navegación con aspecto de pestañas</strong> te lleva a otras páginas (enlaces, sin roles de tab). Los estilos son <code>nav-tabs</code>, <code>nav-pills</code> y <code>nav-underline</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="nav nav-pills theme-inverse" role="tablist" aria-label="Facturación">
+              <button class="nav-link active" id="tabMes" data-bs-toggle="tab" data-bs-target="#panelMes" type="button" role="tab" aria-controls="panelMes" aria-selected="true">Mensual</button>
+              <button class="nav-link" id="tabAnual" data-bs-toggle="tab" data-bs-target="#panelAnual" type="button" role="tab" aria-controls="panelAnual" aria-selected="false">Anual</button>
+            </div>
+            <div class="tab-content pt-4">
+              <div class="tab-pane fade show active" id="panelMes" role="tabpanel" aria-labelledby="tabMes" tabindex="0"><span class="fs-3xl fw-bold">10 €</span> al mes</div>
+              <div class="tab-pane fade" id="panelAnual" role="tabpanel" aria-labelledby="tabAnual" tabindex="0"><span class="fs-3xl fw-bold">96 €</span> al año (te ahorras 24 €)</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">NavOverflow: “Más…” con submenús</h3>
+          <p>Ya conoces <a href="leccion-navegacion-contenido.html#nav-overflow">NavOverflow</a>. Dos detalles avanzados: <code>nav-overflow-keep</code> protege un enlace, y si el que se esconde tiene su propio menú, <strong>se convierte en submenú</strong> dentro de “Más”. Cambia el ancho:</p>
+          <div class="demo resultado" data-abierto>
+            <label for="anchoMas" class="fs-sm fg-2">Ancho de la caja</label>
+            <input type="range" id="anchoMas" class="w-100 mb-3" min="40" max="100" value="65">
+            <div id="cajaMas" class="border rounded-5 p-2" style="width: 65%">
+              <div class="nav-overflow" data-bs-toggle="nav-overflow" data-bs-more-text="Más" data-bs-icon-placement="end">
+                <ul class="nav nav-underline flex-nowrap">
+                  <li class="nav-item nav-overflow-keep"><a class="nav-link active" aria-current="page" href="#">Todo</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Portátiles</a></li>
+                  <li class="nav-item">
+                    <button class="nav-link" type="button" data-bs-toggle="menu" aria-expanded="false">Audio ▾</button>
+                    <div class="menu"><a class="menu-item" href="#">Auriculares</a><a class="menu-item" href="#">Altavoces</a></div>
+                  </li>
+                  <li class="nav-item"><a class="nav-link" href="#">Cámaras</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Consolas</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 Otras opciones: <code>data-bs-collapse-below="md"</code> (todo al menú si la caja es estrecha), <code>data-bs-threshold</code> (mínimo visible), <code>data-bs-menu-strategy="fixed"</code> (si un <code>overflow</code> recorta el menú). Eventos: <code>update.bs.navoverflow</code> y <code>overflow.bs.navoverflow</code>.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ No uses pestañas para pasos que van en orden (eso es un <em>stepper</em>) ni para contenido que hay que comparar: lo oculto no se puede mirar a la vez.</p>
+          </div>
+        </section>
+
+        <!-- 10 -->
+        <section id="migas">
+          <h2 class="fs-3xl fw-bold">10. Breadcrumb con niveles plegados</h2>
+          <p>Lo básico está en <a href="leccion-navegacion-contenido.html#breadcrumb">migas de pan</a>. El problema real llega con rutas largas en móvil. Solución: plegar los niveles intermedios en un menú “…”.</p>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Ruta de navegación">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#" aria-label="Inicio"><i class="bi bi-house-door" aria-hidden="true"></i></a></li>
+                <li class="breadcrumb-divider"></li>
+                <li class="breadcrumb-item">
+                  <button class="breadcrumb-link bg-transparent border-0" type="button" data-bs-toggle="menu" aria-expanded="false" aria-label="Mostrar niveles intermedios">…</button>
+                  <div class="menu">
+                    <a class="menu-item" href="#">Electrónica</a>
+                    <a class="menu-item" href="#">Ordenadores</a>
+                    <a class="menu-item" href="#">Periféricos</a>
+                  </div>
+                </li>
+                <li class="breadcrumb-divider"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Teclados</a></li>
+                <li class="breadcrumb-divider"></li>
+                <li class="breadcrumb-item" aria-current="page"><a class="breadcrumb-link active" href="#">Mecánico 75 %</a></li>
+              </ol>
+            </nav>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Deja siempre visibles el inicio y el <strong>padre inmediato</strong> (es el que más se pulsa). Las migas no sustituyen al menú principal: lo complementan.</p>
+          </div>
+        </section>
+
+        <!-- 11 -->
+        <section id="usuario">
+          <h2 class="fs-3xl fw-bold">11. Menú de usuario con avatar</h2>
+          <p>El patrón de cualquier app con cuenta: arriba a la derecha, tu foto. Al pulsar, quién eres, tus ajustes y salir (separado y al final).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex justify-content-end bg-1 rounded-7 p-2">
+              <div>
+                <button class="bg-transparent border-0 p-0 rounded-circle" type="button" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false" aria-label="Cuenta de Lucía Pardo">
+                  <span class="avatar">
+                    <img class="avatar-img" src="https://picsum.photos/seed/lucia/80/80" alt="">
+                    <span class="avatar-status status-online"></span>
+                  </span>
+                </button>
+                <div class="menu">
+                  <div class="menu-text">
+                    <strong class="d-block">Lucía Pardo</strong>
+                    <small class="fg-3">lucia@ejemplo.com</small>
+                  </div>
+                  <hr class="menu-divider">
+                  <a class="menu-item" href="#"><i class="bi bi-person" aria-hidden="true"></i> Mi perfil</a>
+                  <a class="menu-item" href="#"><i class="bi bi-gear" aria-hidden="true"></i> Ajustes</a>
+                  <a class="menu-item" href="#"><i class="bi bi-bell" aria-hidden="true"></i> Avisos <span class="badge theme-danger ms-auto">3</span></a>
+                  <hr class="menu-divider">
+                  <button class="menu-item theme-danger" type="button"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><code>data-bs-placement="bottom-end"</code>: el menú se alinea con el borde derecho y no se sale.</li>
+            <li>El nombre accesible va en el botón (<code>aria-label</code>); la foto lleva <code>alt=""</code> para no repetirlo.</li>
+            <li><code>menu-text</code>: información que no se pulsa.</li>
+          </ul>
+          <div class="nota theme-warning">
+            <p>⚠️ “Cerrar sesión” cambia el estado del servidor: en una app real es un <code>&lt;button&gt;</code> dentro de un <code>&lt;form method="post"&gt;</code>, no un enlace.</p>
+          </div>
+        </section>
+
+        <!-- 12 -->
+        <section id="flotantes">
+          <h2 class="fs-3xl fw-bold">12. Menús flotantes: contextual y FAB radial</h2>
+          <h3 class="fs-xl fw-bold mt-5">a) Menú contextual (clic derecho)</h3>
+          <p>No hay componente “context menu”, pero <code>Menu</code> acepta en <code>reference</code> un <strong>elemento virtual</strong>: cualquier objeto con <code>getBoundingClientRect()</code>. Le damos las coordenadas del ratón y Floating UI hace el resto. El botón ⋯ abre <em>el mismo menú</em> para quien no tiene clic derecho.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="zona-contextual p-4" id="zonaContextual">
+              <p>📄 <strong>informe.pdf</strong>: haz clic derecho aquí (o pulsa ⋯).</p>
+              <div>
+                <button class="btn-subtle theme-secondary btn-icon" type="button" id="btnContextual" data-bs-toggle="menu" aria-expanded="false" aria-label="Acciones de informe.pdf"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
+                <div class="menu">
+                  <button class="menu-item" type="button"><i class="bi bi-eye" aria-hidden="true"></i> Abrir</button>
+                  <button class="menu-item" type="button"><i class="bi bi-pencil" aria-hidden="true"></i> Renombrar</button>
+                  <hr class="menu-divider">
+                  <button class="menu-item theme-danger" type="button"><i class="bi bi-trash" aria-hidden="true"></i> Borrar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <pre class="bloque mt-4">&lt;script type="module"&gt;
+import { Menu } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+const boton = document.getElementById('btnContextual')
+let punto = null   // dónde se hizo clic derecho
+
+const menu = new Menu(boton, {
+  strategy: 'fixed',
+  reference: {
+    getBoundingClientRect: () =&gt; punto
+      ? new DOMRect(punto.x, punto.y, 0, 0)
+      : boton.getBoundingClientRect()
+  }
+})
+
+document.getElementById('zonaContextual').addEventListener('contextmenu', e =&gt; {
+  e.preventDefault()
+  // con la tecla Menú del teclado puede no haber coordenadas
+  punto = e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null
+  menu.show()
+  menu.update()
+})
+boton.addEventListener('hidden.bs.menu', () =&gt; { punto = null })
+&lt;/script&gt;</pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Secuestrar el clic derecho de toda la página enfada (se pierde “copiar”, “abrir en pestaña nueva”…). Hazlo solo sobre objetos concretos de una aplicación.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">b) Botón flotante (FAB) con menú radial</h3>
+          <p>El FAB (<em>floating action button</em>) es el botón redondo de la acción principal. Al abrirlo, las opciones salen en abanico usando trigonometría de CSS (<code>cos()</code> y <code>sin()</code>).</p>
+          <div class="demo resultado" data-abierto data-css="fab">
+            <div class="d-flex justify-content-end align-items-end" style="height: 11rem">
+              <div class="fab" id="fab">
+                <button class="btn-solid theme-inverse btn-icon" type="button" id="fabBoton" aria-expanded="false" aria-controls="fabOpciones" aria-label="Crear"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                <ul id="fabOpciones">
+                  <li style="--i: 0"><button class="btn-solid theme-secondary btn-icon" type="button" aria-label="Subir foto"><i class="bi bi-image" aria-hidden="true"></i></button></li>
+                  <li style="--i: 1"><button class="btn-solid theme-secondary btn-icon" type="button" aria-label="Nueva nota"><i class="bi bi-sticky" aria-hidden="true"></i></button></li>
+                  <li style="--i: 2"><button class="btn-solid theme-secondary btn-icon" type="button" aria-label="Nuevo evento"><i class="bi bi-calendar-event" aria-hidden="true"></i></button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <pre class="bloque mt-4">const fab = document.getElementById('fab')
+const boton = document.getElementById('fabBoton')
+const abrir = si =&gt; {
+  fab.classList.toggle('abierto', si)
+  boton.setAttribute('aria-expanded', si)
+}
+boton.addEventListener('click', () =&gt; abrir(!fab.classList.contains('abierto')))
+fab.addEventListener('keydown', e =&gt; {
+  if (e.key === 'Escape') { abrir(false); boton.focus() }
+})
+document.addEventListener('click', e =&gt; { if (!fab.contains(e.target)) abrir(false) })</pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Las opciones cerradas usan <code>visibility: hidden</code>, no solo <code>opacity: 0</code>: si no, <kbd>Tab</kbd> enfocaría botones invisibles. En el HTML van <strong>después</strong> del botón que las abre, para que el siguiente <kbd>Tab</kbd> entre en ellas. Un solo FAB por pantalla; en una web real lo fijarías abajo a la derecha con <code>position: fixed</code>.</p>
+          </div>
+        </section>
+
+        <!-- 13 -->
+        <section id="spy">
+          <h2 class="fs-3xl fw-bold">13. Índice con ScrollSpy y barra de lectura</h2>
+          <p>Las <a href="leccion-navegacion-contenido.html#scrollspy">bases de ScrollSpy</a> ya las tienes. Ahora le sacamos partido al evento <code>activate.bs.scrollspy</code>: Bootstrap pone la clase <code>active</code> pero <strong>no</strong> <code>aria-current</code>, así que lo añadimos nosotros, junto con un contador y una barra de progreso.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="sm:col-4">
+                <nav id="indiceGuia" class="nav nav-underline flex-column align-items-start" aria-label="Índice de la guía">
+                  <a class="nav-link" href="#guiaA">Preparar</a>
+                  <a class="nav-link" href="#guiaB">Instalar</a>
+                  <a class="nav-link" href="#guiaC">Publicar</a>
+                </nav>
+                <p class="fs-sm fg-2 mt-3 mb-1" id="guiaEstado">Paso 1 de 3</p>
+                <progress class="w-100" id="guiaBarra" max="100" value="0" aria-label="Progreso de lectura"></progress>
+              </div>
+              <div class="sm:col-8">
+                <div class="caja-spy border rounded-5 p-4" id="cajaGuia" data-bs-spy="scroll" data-bs-target="#indiceGuia" data-bs-smooth-scroll="true" tabindex="0">
+                  <h4 id="guiaA">Preparar</h4>
+                  <p>Crea una carpeta para tu proyecto y ábrela en el editor.</p>
+                  <div class="relleno"></div><div class="relleno w-75"></div><div class="relleno"></div><div class="relleno w-50"></div><div class="relleno"></div>
+                  <h4 id="guiaB">Instalar</h4>
+                  <p>Añade el CSS y el JavaScript de Bootstrap a tu HTML.</p>
+                  <div class="relleno"></div><div class="relleno w-75"></div><div class="relleno"></div><div class="relleno w-50"></div><div class="relleno"></div>
+                  <h4 id="guiaC">Publicar</h4>
+                  <p>Sube los archivos a tu alojamiento. ¡Listo!</p>
+                  <div class="relleno"></div><div class="relleno w-75"></div><div class="relleno"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <pre class="bloque mt-4">const caja = document.getElementById('cajaGuia')
+const enlaces = [...document.querySelectorAll('#indiceGuia a')]
+
+caja.addEventListener('activate.bs.scrollspy', e =&gt; {
+  enlaces.forEach(a =&gt; a.removeAttribute('aria-current'))
+  e.relatedTarget.setAttribute('aria-current', 'location')
+  document.getElementById('guiaEstado').textContent =
+    `Paso ${enlaces.indexOf(e.relatedTarget) + 1} de ${enlaces.length}`
+})
+caja.addEventListener('scroll', () =&gt; {
+  document.getElementById('guiaBarra').value =
+    100 * caja.scrollTop / (caja.scrollHeight - caja.clientHeight)
+}, { passive: true })</pre>
+          <div class="nota theme-info">
+            <p>💡 <code>aria-current="location"</code> significa “este es el punto donde estás dentro de la página”; <code>"page"</code> se reserva para la página actual.</p>
+          </div>
+        </section>
+
+        <!-- 14 -->
+        <section id="paleta">
+          <h2 class="fs-3xl fw-bold">14. Command palette con dialog</h2>
+          <p>Es el buscador de acciones de editores y herramientas SaaS: <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> en Mac), escribes dos letras, <kbd>Enter</kbd>. Un <strong>atajo para expertos</strong> que se monta con un <code>dialog</code>, un campo y una lista filtrada.</p>
+          <div class="demo resultado" data-abierto>
+            <button class="btn-outline theme-secondary" type="button" data-bs-toggle="dialog" data-bs-target="#paletaDialogo">
+              <i class="bi bi-search" aria-hidden="true"></i> Buscar acciones <kbd>Ctrl K</kbd>
+            </button>
+
+            <dialog class="dialog" id="paletaDialogo" aria-label="Paleta de comandos">
+              <div class="dialog-body">
+                <input class="form-control" id="paletaTexto" type="text" role="combobox" aria-expanded="true" aria-controls="paletaLista" aria-autocomplete="list" aria-label="Escribe una acción" placeholder="Escribe una acción…" autocomplete="off" autofocus>
+                <ul class="list-unstyled mt-3 mb-0" id="paletaLista" role="listbox" aria-label="Acciones">
+                  <li class="paleta-opcion rounded-5 p-2" role="option" id="op1" data-destino="#variantes">🧱 Ir a variantes de navbar</li>
+                  <li class="paleta-opcion rounded-5 p-2" role="option" id="op2" data-destino="#paneles">🗄️ Ir a drawer</li>
+                  <li class="paleta-opcion rounded-5 p-2" role="option" id="op3" data-destino="#accesibilidad">♿ Ir a accesibilidad</li>
+                  <li class="paleta-opcion rounded-5 p-2" role="option" id="op4" data-destino="#laboratorio">🧪 Abrir el constructor de navbar</li>
+                  <li class="paleta-opcion rounded-5 p-2" role="option" id="op5" data-destino="tema">🌓 Cambiar tema</li>
+                </ul>
+                <p class="fg-3 mb-0" id="paletaVacio" role="status" hidden>No hay resultados.</p>
+              </div>
+            </dialog>
+          </div>
+          <pre class="bloque mt-4">&lt;script type="module"&gt;
+import { Dialog } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+const dialogo = document.getElementById('paletaDialogo')
+const texto = document.getElementById('paletaTexto')
+const opciones = [...dialogo.querySelectorAll('[role="option"]')]
+const paleta = Dialog.getOrCreateInstance(dialogo)
+let activa = 0
+
+const visibles = () =&gt; opciones.filter(o =&gt; !o.hidden)
+// para que "pagina" encuentre "página"
+const normaliza = s =&gt; s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+
+function marcar (i) {
+  const lista = visibles()
+  activa = (i + lista.length) % lista.length || 0
+  opciones.forEach(o =&gt; o.setAttribute('aria-selected', o === lista[activa]))
+  // el foco sigue en el campo; esto le dice al lector qué opción está marcada
+  texto.setAttribute('aria-activedescendant', lista[activa]?.id ?? '')
+}
+function filtrar () {
+  opciones.forEach(o =&gt; { o.hidden = !normaliza(o.textContent).includes(normaliza(texto.value)) })
+  document.getElementById('paletaVacio').hidden = visibles().length &gt; 0
+  marcar(0)
+}
+async function ejecutar (opcion) {
+  if (!opcion) return
+  await paleta.hide()
+  const destino = opcion.dataset.destino
+  if (destino === 'tema') alternarTema()   // tu propia función
+  else location.hash = destino
+}
+
+texto.addEventListener('input', filtrar)
+texto.addEventListener('keydown', e =&gt; {
+  if (e.key === 'ArrowDown') { e.preventDefault(); marcar(activa + 1) }
+  if (e.key === 'ArrowUp') { e.preventDefault(); marcar(activa - 1) }
+  if (e.key === 'Enter') { e.preventDefault(); ejecutar(visibles()[activa]) }
+})
+opciones.forEach(o =&gt; o.addEventListener('click', () =&gt; ejecutar(o)))
+dialogo.addEventListener('show.bs.dialog', () =&gt; { texto.value = ''; filtrar() })
+
+document.addEventListener('keydown', e =&gt; {
+  if ((e.ctrlKey || e.metaKey) &amp;&amp; e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    paleta.show()
+  }
+})
+&lt;/script&gt;
+
+&lt;!-- CSS para ver la opción marcada --&gt;
+&lt;style&gt;
+  [role="option"] { cursor: pointer; }
+  [role="option"][aria-selected="true"] { background: var(--bs-primary-bg-subtle); }
+&lt;/style&gt;</pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Ofrece siempre un <strong>botón visible</strong>: en móvil no hay <kbd>Ctrl</kbd> y casi nadie adivina atajos. <kbd>Ctrl</kbd>+<kbd>K</kbd> ya lo usa el navegador para su barra de búsqueda; secuéstralo solo si tu app lo merece.</p>
+          </div>
+        </section>
+
+        <!-- 15 -->
+        <section id="efectos">
+          <h2 class="fs-3xl fw-bold">15. Subrayado que crece e indicador deslizante</h2>
+          <p>Dos efectos que dan sensación de calidad. El primero es CSS puro: un degradado de fondo cuyo ancho pasa de 0 a 100 %. El segundo mueve <strong>una sola raya</strong> hasta el enlace elegido, midiendo su posición.</p>
+          <div class="demo resultado" data-abierto data-css="indicador">
+            <nav class="subrayado-crece d-flex flex-wrap gap-5 mb-6" aria-label="Con subrayado animado">
+              <a href="#" aria-current="page">Portada</a>
+              <a href="#">Reportajes</a>
+              <a href="#">Pódcast</a>
+            </nav>
+            <nav class="nav nav-deslizante gap-3" id="navDeslizante" aria-label="Con indicador deslizante">
+              <a class="nav-link active" aria-current="true" href="#">Resumen</a>
+              <a class="nav-link" href="#">Actividad reciente</a>
+              <a class="nav-link" href="#">Equipo</a>
+              <a class="nav-link" href="#">Ajustes</a>
+              <span class="indicador" aria-hidden="true"></span>
+            </nav>
+          </div>
+          <pre class="bloque mt-4">const nav = document.getElementById('navDeslizante')
+const raya = nav.querySelector('.indicador')
+
+function mover () {
+  const activo = nav.querySelector('.active')
+  raya.style.width = activo.offsetWidth + 'px'
+  raya.style.translate = activo.offsetLeft + 'px'
+}
+nav.addEventListener('click', e =&gt; {
+  const enlace = e.target.closest('.nav-link')
+  if (!enlace) return
+  nav.querySelectorAll('.nav-link').forEach(a =&gt; {
+    a.classList.toggle('active', a === enlace)
+    if (a === enlace) a.setAttribute('aria-current', 'true')
+    else a.removeAttribute('aria-current')
+  })
+  mover()
+})
+new ResizeObserver(mover).observe(nav)  // coloca la raya y la recoloca</pre>
+          <div class="nota theme-info">
+            <p>💡 El efecto responde también a <code>:focus-visible</code>, no solo a <code>:hover</code>: quien usa teclado merece la misma pista. Y el estado actual no depende solo del color: hay una raya.</p>
+          </div>
+        </section>
+
+        <!-- 16 -->
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">16. Accesibilidad de los menús</h2>
+          <p>Un menú que solo funciona con ratón es una puerta sin pomo. Esta es la lista que debe cumplir cualquiera de los anteriores:</p>
+          <ul>
+            <li><strong><code>&lt;nav aria-label="…"&gt;</code></strong>: si hay varios, cada uno con nombre distinto (“Principal”, “Índice”). No escribas “navegación” en el nombre: el lector ya lo dice.</li>
+            <li><strong><code>aria-current="page"</code></strong> en el enlace de la página actual.</li>
+            <li><strong>Enlace navega, botón actúa.</strong> Nunca un <code>&lt;div onclick&gt;</code>.</li>
+            <li><strong>Teclado:</strong> <kbd>Tab</kbd> llega a todo, <kbd>Enter</kbd>/<kbd>Espacio</kbd> activan, <kbd>Esc</kbd> cierra y <strong>el foco vuelve al botón</strong> que abrió.</li>
+            <li><strong>Foco visible:</strong> no quites el contorno sin poner otro.</li>
+            <li><strong>Áreas táctiles</strong> cómodas: unos 44×44 px.</li>
+            <li><strong>No pongas <code>role="menu"</code></strong> a una navegación: ese rol promete el comportamiento de un menú de aplicación y cambia cómo se usa el teclado.</li>
+          </ul>
+          <h3 class="fs-xl fw-bold mt-6">Skip link: saltar al contenido</h3>
+          <p>Quien navega con teclado tendría que pasar por todos tus enlaces en <em>cada</em> página. El <em>skip link</em> es un atajo invisible que aparece al recibir el foco. Esta lección tiene uno al principio: recarga la página y pulsa <kbd>Tab</kbd>.</p>
+          <div class="demo resultado" data-abierto>
+            <p class="fg-2 mb-2">Haz clic en este texto y pulsa <kbd>Tab</kbd>: aparecerá el enlace.</p>
+            <a class="visually-hidden-focusable btn-solid theme-inverse" href="#finSkip">Saltar al contenido</a>
+            <nav aria-label="Ejemplo de skip link" class="d-flex gap-3 my-2"><a href="#">Uno</a><a href="#">Dos</a><a href="#">Tres</a></nav>
+            <div id="finSkip" tabindex="-1" class="border rounded-5 p-3">Aquí empieza el contenido.</div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ El skip link debe ser <strong>lo primero</strong> del <code>&lt;body&gt;</code> y su destino llevar <code>tabindex="-1"</code> para que el foco se mueva de verdad. Prueba tu web entera sin tocar el ratón: en dos minutos encontrarás los fallos.</p>
+          </div>
+        </section>
+
+        <!-- Laboratorio -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: constructor de navbar</h2>
+          <p>Elige las piezas, prueba el ancho y copia el HTML.</p>
+          <div class="card"><div class="card-body">
+            <div class="row g-4">
+              <div class="sm:col-4"><label for="labMarca" class="d-block fs-sm mb-1">Nombre</label><input class="form-control" id="labMarca" value="Mi marca"></div>
+              <div class="sm:col-4"><label for="labCorte" class="d-block fs-sm mb-1">Se expande</label>
+                <select class="form-control" id="labCorte"><option value="sm:navbar-expand">desde sm (576)</option><option value="md:navbar-expand" selected>desde md (768)</option><option value="lg:navbar-expand">desde lg (1024)</option><option value="navbar-expand">siempre</option><option value="">nunca</option></select></div>
+              <div class="sm:col-4"><label for="labEstilo" class="d-block fs-sm mb-1">Estilo</label>
+                <select class="form-control" id="labEstilo"><option value="claro">Suave</option><option value="oscuro">Oscuro</option><option value="cristal">Translúcido</option><option value="borde">Con borde</option></select></div>
+              <div class="sm:col-4"><label for="labAlinear" class="d-block fs-sm mb-1">Enlaces</label>
+                <select class="form-control" id="labAlinear"><option value="me-auto">a la izquierda</option><option value="mx-auto">al centro</option><option value="ms-auto">a la derecha</option></select></div>
+              <div class="sm:col-4"><label for="labLado" class="d-block fs-sm mb-1">El drawer sale por</label>
+                <select class="form-control" id="labLado"><option value="drawer-end">la derecha</option><option value="drawer-start">la izquierda</option><option value="drawer-bottom">abajo</option><option value="drawer-fullscreen">pantalla completa</option></select></div>
+              <div class="sm:col-4"><label for="labAncho" class="d-block fs-sm mb-1">Ancho de la vista previa</label><input type="range" class="w-100" id="labAncho" min="300" max="1000" value="1000"></div>
+              <div class="col-12 d-flex flex-wrap gap-4">
+                <div class="form-field"><input type="checkbox" class="check" id="labMenu" checked><label for="labMenu">Menú desplegable</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labBuscar"><label for="labBuscar">Buscador</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labCta" checked><label for="labCta">Botón CTA</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labPegajosa"><label for="labPegajosa">Pegajosa</label></div>
+              </div>
+            </div>
+          </div></div>
+          <p class="fs-sm fg-2 mt-4 mb-1">Vista previa (<span id="labMedida"></span>)</p>
+          <div class="border rounded-7 p-2"><div id="labMarco"></div></div>
+          <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+            <strong>Tu HTML</strong>
+            <button class="btn-subtle theme-primary btn-sm" type="button" id="labCopiar">📋 Copiar</button>
+          </div>
+          <pre class="bloque"><code id="labCodigo"></code></pre>
+          <p class="fs-sm fg-2">Si el ancho elegido no cabe en tu pantalla, la vista previa usa todo el que haya. “Pegajosa” añade la clase al código; se nota en una página con scroll.</p>
+        </section>
+
+        <!-- Recetas -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+          <p>Qué menús combinaría en cada tipo de web, con un esqueleto listo para adaptar.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Tienda: buscador + cesta + categorías</h3>
+          <p>El buscador manda (mucha gente compra buscando) y las categorías van en NavOverflow.</p>
+          <div class="demo resultado" data-abierto>
+            <header class="border rounded-7">
+              <div class="d-flex flex-wrap align-items-center gap-3 p-3">
+                <a class="fw-bold fs-lg me-auto" href="#">🎒 Mochila</a>
+                <a class="btn-subtle theme-secondary btn-sm" href="#"><i class="bi bi-cart3" aria-hidden="true"></i> Cesta <span class="badge theme-inverse">2</span></a>
+                <form class="w-100" role="search" onsubmit="event.preventDefault()"><input class="form-control" type="search" placeholder="Buscar productos" aria-label="Buscar productos"></form>
+              </div>
+              <nav class="nav-overflow border-top px-3" data-bs-toggle="nav-overflow" data-bs-more-text="Más" aria-label="Categorías de la tienda">
+                <ul class="nav nav-underline flex-nowrap">
+                  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Novedades</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Mochilas</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Maletas</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Accesorios</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Ofertas</a></li>
+                </ul>
+              </nav>
+            </header>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. SaaS: translúcida con “Entrar” y CTA</h3>
+          <div class="demo resultado" data-abierto>
+            <header class="rounded-7 border">
+              <nav class="navbar navbar-translucent rounded-7" aria-label="Principal de Fluxo">
+                <div class="container-fluid gap-2">
+                  <a class="navbar-brand fw-bold me-auto" href="#">⚡ Fluxo</a>
+                  <div>
+                    <button class="btn-text theme-secondary btn-sm" type="button" data-bs-toggle="menu" aria-expanded="false">Producto ▾</button>
+                    <div class="menu">
+                      <a class="menu-item" href="#"><i class="bi bi-kanban menu-item-icon" aria-hidden="true"></i><span class="menu-item-content">Tableros<small class="fg-3">Organiza el trabajo</small></span></a>
+                      <a class="menu-item" href="#"><i class="bi bi-lightning menu-item-icon" aria-hidden="true"></i><span class="menu-item-content">Automatizar<small class="fg-3">Sin escribir código</small></span></a>
+                    </div>
+                  </div>
+                  <a class="btn-text theme-secondary btn-sm" href="#">Entrar</a>
+                  <a class="btn-solid theme-inverse btn-sm" href="#">Empezar</a>
+                </div>
+              </nav>
+            </header>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Blog: cabecera centrada y secciones subrayadas</h3>
+          <div class="demo resultado" data-abierto>
+            <header class="text-center border-bottom">
+              <a class="fs-3xl fw-bold d-inline-block mb-2" href="#">El Cuaderno</a>
+              <nav aria-label="Secciones del blog">
+                <ul class="nav nav-underline justify-content-center">
+                  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Todo</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Viajes</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Cocina</a></li>
+                  <li class="nav-item"><a class="nav-link" href="#">Libros</a></li>
+                </ul>
+              </nav>
+            </header>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">4. Panel: barra superior + sidebar responsive</h3>
+          <p>Arriba lo global (buscar, cuenta); a la izquierda las secciones, que por debajo de <code>lg</code> se vuelven drawer.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="border rounded-7">
+              <header class="d-flex align-items-center gap-2 p-2 border-bottom">
+                <button class="btn-icon btn-text theme-secondary lg:d-none" type="button" data-bs-toggle="drawer" data-bs-target="#ladoPanel" aria-controls="ladoPanel" aria-label="Abrir secciones"><i class="bi bi-list" aria-hidden="true"></i></button>
+                <strong class="me-auto">📊 Panel</strong>
+                <button class="btn-text theme-secondary btn-sm" type="button" data-bs-toggle="dialog" data-bs-target="#paletaDialogo"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
+                <span class="avatar avatar-sm">LP</span>
+              </header>
+              <div class="d-flex">
+                <dialog class="lg:drawer drawer-start" id="ladoPanel" aria-label="Secciones">
+                  <div class="drawer-header">
+                    <h5 class="drawer-title">Secciones</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                  </div>
+                  <div class="drawer-body">
+                    <nav class="nav nav-pills nav-pills-vertical theme-inverse" aria-label="Secciones del panel">
+                      <a class="nav-link active" aria-current="page" href="#">Ventas</a>
+                      <a class="nav-link" href="#">Pedidos</a>
+                      <a class="nav-link" href="#">Informes</a>
+                    </nav>
+                  </div>
+                </dialog>
+                <div class="flex-grow-1 p-4"><div class="relleno"></div><div class="relleno w-75"></div><div class="relleno w-50"></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chuleta -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de menús</h2>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>Pieza</th><th>Clases / atributos</th></tr></thead>
+              <tbody>
+                <tr><td>Navbar</td><td><code>navbar</code>, <code>md:navbar-expand</code>, <code>navbar-brand</code>, <code>navbar-nav</code>, <code>navbar-toggler</code>, <code>navbar-translucent</code></td></tr>
+                <tr><td>Navbar oscura</td><td><code>data-bs-theme="dark"</code></td></tr>
+                <tr><td>Fijación</td><td><code>sticky-top</code>, <code>fixed-top</code>, <code>fixed-bottom</code></td></tr>
+                <tr><td>Menú</td><td><code>data-bs-toggle="menu"</code> + <code>menu</code>, <code>menu-item</code>, <code>menu-header</code>, <code>menu-divider</code>, <code>menu-text</code></td></tr>
+                <tr><td>Menú rico</td><td><code>menu-item-icon</code>, <code>menu-item-content</code>, <code>menu-item-check</code> + <code>selected</code>, <code>menu-scrollable</code>, <code>menu-translucent</code>, <code>submenu</code></td></tr>
+                <tr><td>Opciones de menú</td><td><code>data-bs-placement</code>, <code>data-bs-auto-close</code>, <code>data-bs-strategy</code>, <code>data-bs-offset</code>; en JS <code>reference</code></td></tr>
+                <tr><td>Drawer</td><td><code>data-bs-toggle="drawer"</code>, <code>data-bs-dismiss="drawer"</code>, <code>drawer drawer-{start|end|top|bottom|fullscreen}</code>, <code>drawer-fit-content</code>, <code>lg:drawer</code></td></tr>
+                <tr><td>Pestañas</td><td><code>nav-tabs | nav-pills | nav-underline</code>, <code>data-bs-toggle="tab"</code>, <code>tab-content</code>, <code>tab-pane</code></td></tr>
+                <tr><td>“Más…”</td><td><code>data-bs-toggle="nav-overflow"</code>, <code>nav-overflow-keep</code></td></tr>
+                <tr><td>Migas</td><td><code>breadcrumb</code>, <code>breadcrumb-item</code>, <code>breadcrumb-link</code>, <code>breadcrumb-divider</code></td></tr>
+                <tr><td>ScrollSpy</td><td><code>data-bs-spy="scroll"</code>, <code>data-bs-target</code>, evento <code>activate.bs.scrollspy</code></td></tr>
+                <tr><td>Paleta</td><td><code>dialog</code>, <code>data-bs-toggle="dialog"</code></td></tr>
+                <tr><td>Accesibilidad</td><td><code>aria-label</code>, <code>aria-current</code>, <code>aria-expanded</code>, <code>visually-hidden-focusable</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Test -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="card card-body"><summary class="fw-bold">1. Tu navbar sale plegada en una columna estrecha aunque la pantalla es enorme. ¿Es un error?</summary><p class="mt-3 mb-0">No. En v6 <code>md:navbar-expand</code> usa container queries: mide el ancho de la propia navbar.</p></details>
+            <details class="card card-body"><summary class="fw-bold">2. ¿Cómo haces una navbar oscura en v6?</summary><p class="mt-3 mb-0">Con <code>data-bs-theme="dark"</code> en la navbar (y un fondo como <code>bg-body</code> o <code>bg-1</code>). No existe <code>navbar-dark</code>.</p></details>
+            <details class="card card-body"><summary class="fw-bold">3. ¿Por qué animar la hamburguesa con <code>[aria-expanded="true"]</code> y no con una clase propia?</summary><p class="mt-3 mb-0">Porque Collapse ya mantiene el atributo: el dibujo y lo que anuncia el lector de pantalla nunca se contradicen.</p></details>
+            <details class="card card-body"><summary class="fw-bold">4. En una barra lateral “mini”, ¿qué pasa si ocultas el texto con <code>display: none</code>?</summary><p class="mt-3 mb-0">Los enlaces se quedan sin nombre accesible. Ocúltalo solo visualmente.</p></details>
+            <details class="card card-body"><summary class="fw-bold">5. ¿Qué necesita un menú contextual hecho con <code>Menu</code> para aparecer donde está el ratón?</summary><p class="mt-3 mb-0">Una <code>reference</code> virtual: un objeto con <code>getBoundingClientRect()</code> que devuelva las coordenadas. Y un botón alternativo para teclado y táctil.</p></details>
+            <details class="card card-body"><summary class="fw-bold">6. ¿Pondrías <code>role="menu"</code> a tu navegación principal?</summary><p class="mt-3 mb-0">No. Es una lista de enlaces dentro de <code>&lt;nav&gt;</code>; ese rol es para menús de aplicación.</p></details>
+          </div>
+        </section>
+
+        <!-- Reto -->
+        <section id="reto">
+          <h2 class="fs-3xl fw-bold">🎯 Reto: la navegación de “Biblioteca Viva”</h2>
+          <p>Monta en una sola página:</p>
+          <ol>
+            <li>Un <em>skip link</em> y una cabecera con topbar (horario) y navbar con logo, menú “Catálogo” con descripciones y menú de usuario con avatar.</li>
+            <li>En móvil, los enlaces van a un drawer y aparece una barra inferior con 4 destinos.</li>
+            <li>Migas de pan con los niveles intermedios plegados.</li>
+            <li>Una paleta <kbd>Ctrl</kbd>+<kbd>K</kbd> que filtre al menos 6 libros.</li>
+            <li>Un indicador deslizante que respete <code>prefers-reduced-motion</code>.</li>
+          </ol>
+          <details class="card card-body">
+            <summary class="fw-bold">💡 Pistas</summary>
+            <ul class="mt-3 mb-0">
+              <li>Empieza por el HTML sin efectos y recórrelo con <kbd>Tab</kbd>.</li>
+              <li>Usa el constructor para el esqueleto de la navbar.</li>
+              <li>La barra inferior: <code>fixed-bottom md:d-none</code>, su CSS en <code>@layer custom</code> y relleno en el <code>body</code>.</li>
+              <li>Cada <code>&lt;nav&gt;</code> con un <code>aria-label</code> distinto.</li>
+            </ul>
+          </details>
+        </section>
+
+        <div class="d-flex justify-content-between flex-wrap gap-3">
+          <a class="btn-outline theme-secondary" href="leccion-iconos-redes.html">← Lección 18: Iconos y redes sociales</a>
+          <a class="btn-solid theme-inverse" href="leccion-footer.html">Lección 20: Footers profesionales →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+    import { Menu, Dialog, Drawer } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const $ = id => document.getElementById(id)
+
+    // Los enlaces de mentira (href="#") de las demos no deben mover la página
+    document.addEventListener('click', e => {
+      if (e.target.closest('a[href="#"]')) e.preventDefault()
+    })
+
+    // ---- Interruptor de animaciones: copia las reglas que están dentro de
+    //      @media (prefers-reduced-motion: no-preference) y las aplica sin condición
+    const forzadas = document.createElement('style')
+    forzadas.textContent = [...document.querySelectorAll('style[data-efecto]')]
+      .flatMap(s => [...s.sheet.cssRules])
+      .filter(r => r.media && r.media.mediaText.includes('prefers-reduced-motion'))
+      .flatMap(r => [...r.cssRules].map(regla => regla.cssText))
+      .join('\n')
+    $('verAnimaciones').addEventListener('change', e => {
+      if (e.target.checked) document.head.append(forzadas)
+      else forzadas.remove()
+    })
+
+    // ---- 3. Navbar y scroll ----
+    $('ventanaHero').addEventListener('scroll', e => {
+      $('navHero').classList.toggle('solida', e.target.scrollTop > 40)
+    }, { passive: true })
+
+    let anterior = 0
+    $('ventanaEncoge').addEventListener('scroll', e => {
+      const y = Math.max(0, e.target.scrollTop)
+      const barra = $('navEncoge')
+      barra.classList.toggle('compacta', y > 40)
+      if (Math.abs(y - anterior) < 6) return
+      barra.classList.toggle('escondida', y > anterior && y > 100)
+      anterior = y
+    }, { passive: true })
+
+    // ---- 4. Menú con selección ----
+    $('menuOrden').addEventListener('click', e => {
+      const elegido = e.target.closest('.menu-item')
+      if (!elegido) return
+      e.currentTarget.querySelectorAll('.menu-item').forEach(item => {
+        item.classList.toggle('selected', item === elegido)
+        item.setAttribute('aria-pressed', item === elegido)
+      })
+    })
+
+    // ---- 7. Sidebar mini ----
+    $('btnMini').addEventListener('click', () => {
+      const mini = $('panelLateral').classList.toggle('mini')
+      $('btnMini').setAttribute('aria-pressed', mini)
+    })
+
+    // ---- 9. NavOverflow ----
+    $('anchoMas').addEventListener('input', e => { $('cajaMas').style.width = e.target.value + '%' })
+
+    // ---- 12a. Menú contextual ----
+    const boton = $('btnContextual')
+    let punto = null
+    const contextual = new Menu(boton, {
+      strategy: 'fixed',
+      reference: {
+        getBoundingClientRect: () => punto ? new DOMRect(punto.x, punto.y, 0, 0) : boton.getBoundingClientRect()
+      }
+    })
+    $('zonaContextual').addEventListener('contextmenu', e => {
+      e.preventDefault()
+      punto = e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null
+      contextual.show()
+      contextual.update()
+    })
+    boton.addEventListener('hidden.bs.menu', () => { punto = null })
+
+    // ---- 12b. FAB ----
+    const fab = $('fab')
+    const abrirFab = si => {
+      fab.classList.toggle('abierto', si)
+      $('fabBoton').setAttribute('aria-expanded', si)
+    }
+    $('fabBoton').addEventListener('click', () => abrirFab(!fab.classList.contains('abierto')))
+    fab.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { abrirFab(false); $('fabBoton').focus() }
+    })
+    document.addEventListener('click', e => { if (!fab.contains(e.target)) abrirFab(false) })
+
+    // ---- 13. ScrollSpy ----
+    const cajaGuia = $('cajaGuia')
+    const enlacesGuia = [...document.querySelectorAll('#indiceGuia a')]
+    cajaGuia.addEventListener('activate.bs.scrollspy', e => {
+      enlacesGuia.forEach(a => a.removeAttribute('aria-current'))
+      e.relatedTarget.setAttribute('aria-current', 'location')
+      $('guiaEstado').textContent = `Paso ${enlacesGuia.indexOf(e.relatedTarget) + 1} de ${enlacesGuia.length}`
+    })
+    cajaGuia.addEventListener('scroll', () => {
+      $('guiaBarra').value = 100 * cajaGuia.scrollTop / (cajaGuia.scrollHeight - cajaGuia.clientHeight)
+    }, { passive: true })
+
+    // ---- 14. Command palette ----
+    const dialogo = $('paletaDialogo')
+    const texto = $('paletaTexto')
+    const opciones = [...dialogo.querySelectorAll('[role="option"]')]
+    const paleta = Dialog.getOrCreateInstance(dialogo)
+    let activa = 0
+    const visibles = () => opciones.filter(o => !o.hidden)
+    const normaliza = s => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+    function marcar (i) {
+      const lista = visibles()
+      activa = (i + lista.length) % lista.length || 0
+      opciones.forEach(o => o.setAttribute('aria-selected', o === lista[activa]))
+      texto.setAttribute('aria-activedescendant', lista[activa]?.id ?? '')
+    }
+    function filtrar () {
+      opciones.forEach(o => { o.hidden = !normaliza(o.textContent).includes(normaliza(texto.value)) })
+      $('paletaVacio').hidden = visibles().length > 0
+      marcar(0)
+    }
+    async function ejecutar (opcion) {
+      if (!opcion) return
+      await paleta.hide()
+      const destino = opcion.dataset.destino
+      if (destino === 'tema') window.alternarTema()
+      else location.hash = destino
+    }
+    texto.addEventListener('input', filtrar)
+    texto.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); marcar(activa + 1) }
+      if (e.key === 'ArrowUp') { e.preventDefault(); marcar(activa - 1) }
+      if (e.key === 'Enter') { e.preventDefault(); ejecutar(visibles()[activa]) }
+    })
+    opciones.forEach(o => o.addEventListener('click', () => ejecutar(o)))
+    dialogo.addEventListener('show.bs.dialog', () => { texto.value = ''; filtrar() })
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        paleta.show()
+      }
+    })
+    filtrar()
+
+    // ---- 15. Indicador deslizante ----
+    const navD = $('navDeslizante')
+    const raya = navD.querySelector('.indicador')
+    function mover () {
+      const activo = navD.querySelector('.active')
+      raya.style.width = activo.offsetWidth + 'px'
+      raya.style.translate = activo.offsetLeft + 'px'
+    }
+    navD.addEventListener('click', e => {
+      const enlace = e.target.closest('.nav-link')
+      if (!enlace) return
+      navD.querySelectorAll('.nav-link').forEach(a => {
+        a.classList.toggle('active', a === enlace)
+        if (a === enlace) a.setAttribute('aria-current', 'true')
+        else a.removeAttribute('aria-current')
+      })
+      mover()
+    })
+    new ResizeObserver(mover).observe(navD)
+
+    // ---- Laboratorio ----
+    const escapar = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+    function construir () {
+      const marca = escapar($('labMarca').value.trim() || 'Mi marca')
+      const estilo = {
+        claro: { clases: 'bg-1', extra: '' },
+        oscuro: { clases: 'bg-body', extra: ' data-bs-theme="dark"' },
+        cristal: { clases: 'navbar-translucent', extra: '' },
+        borde: { clases: 'border-bottom', extra: '' }
+      }[$('labEstilo').value]
+      const clases = ['navbar', $('labCorte').value, estilo.clases, $('labPegajosa').checked ? 'sticky-top' : ''].filter(Boolean).join(' ')
+
+      const desplegable = $('labMenu').checked
+        ? `
+          <li class="nav-item">
+            <button class="nav-link" type="button" data-bs-toggle="menu" aria-expanded="false">Servicios ▾</button>
+            <div class="menu">
+              <a class="menu-item" href="#">Diseño</a>
+              <a class="menu-item" href="#">Desarrollo</a>
+            </div>
+          </li>`
+        : ''
+      const buscador = $('labBuscar').checked
+        ? `
+        <form role="search">
+          <input class="form-control" type="search" placeholder="Buscar" aria-label="Buscar">
+        </form>`
+        : ''
+      const hayCta = $('labCta').checked
+      const cta = hayCta ? '\n    <a class="btn-solid theme-inverse btn-sm ms-auto" href="#">Contactar</a>' : ''
+
+      return `<nav class="${clases}"${estilo.extra} aria-label="Principal">
+  <div class="container-fluid gap-2">
+    <a class="navbar-brand fw-bold" href="#">${marca}</a>
+    <dialog class="drawer ${$('labLado').value}" id="menuPrincipal" aria-label="Menú">
+      <div class="drawer-header">
+        <h5 class="drawer-title">${marca}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+      </div>
+      <div class="drawer-body gap-3">
+        <ul class="nav navbar-nav ${$('labAlinear').value}">
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Inicio</a></li>${desplegable}
+          <li class="nav-item"><a class="nav-link" href="#">Blog</a></li>
+        </ul>${buscador}
+      </div>
+    </dialog>${cta}
+    <button class="btn-icon navbar-toggler${hayCta ? '' : ' ms-auto'}" type="button" data-bs-toggle="drawer" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-label="Abrir menú">
+      <span class="navbar-toggler-icon" aria-hidden="true"></span>
+    </button>
+  </div>
+</nav>`
+    }
+
+    function pintar () {
+      const marco = $('labMarco')
+      // liberar los componentes antes de tirar el HTML antiguo
+      marco.querySelectorAll('dialog').forEach(d => Drawer.getInstance(d)?.dispose())
+      marco.querySelectorAll('[data-bs-toggle="menu"]').forEach(b => Menu.getInstance(b)?.dispose())
+      const codigo = construir()
+      $('labCodigo').textContent = codigo
+      // en la vista previa el id es distinto para no chocar con otros
+      marco.innerHTML = codigo.replaceAll('menuPrincipal', 'labDrawer')
+    }
+    const anotarMedida = () => { $('labMedida').textContent = Math.round($('labMarco').getBoundingClientRect().width) + ' px' }
+
+    ;['labMarca', 'labCorte', 'labEstilo', 'labAlinear', 'labLado', 'labMenu', 'labBuscar', 'labCta', 'labPegajosa']
+      .forEach(id => $(id).addEventListener('input', pintar))
+    $('labAncho').addEventListener('input', e => { $('labMarco').style.width = e.target.value + 'px' })
+    $('labMarco').addEventListener('submit', e => e.preventDefault())
+    $('labCopiar').addEventListener('click', async e => {
+      const b = e.currentTarget
+      try {
+        await navigator.clipboard.writeText($('labCodigo').textContent)
+        b.textContent = '✅ ¡Copiado!'
+      } catch {
+        b.textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { b.textContent = '📋 Copiar' }, 1800)
+    })
+    $('labMarco').style.width = $('labAncho').value + 'px'
+    pintar()
+    new ResizeObserver(anotarMedida).observe($('labMarco'))
+  </script>
+</body>
+</html>

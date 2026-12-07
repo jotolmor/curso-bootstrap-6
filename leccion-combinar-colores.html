@@ -1,0 +1,1827 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 10 · Cambiar y combinar colores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN de la página (muestras, flechas, laboratorio).
+       Lo que se enseña está en los <style data-efecto> de abajo.
+       ========================================================== */
+    .muestra { min-height: 3.25rem; border-radius: .5rem; padding: .4rem .5rem; font-size: .72rem; font-weight: 600; display: flex; align-items: flex-end; }
+    .muestra-alta { min-height: 7rem; }
+    .tira { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.2rem, 1fr)); gap: 4px; }
+    .tira .muestra { min-height: 3rem; }
+    .flujo { display: grid; gap: .5rem; }
+    @media (width >= 768px) { .flujo { grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1fr; align-items: stretch; } }
+    .flujo .paso-flujo { border: 1px solid var(--bs-border-color); border-radius: .75rem; padding: .75rem; background: var(--bs-bg-1); font-size: .82rem; overflow-wrap: anywhere; }
+    .flujo .flecha { align-self: center; justify-self: center; font-size: 1.25rem; color: var(--bs-fg-3); }
+    @media (width < 768px) { .flujo .flecha { transform: rotate(90deg); } }
+    .etiqueta-valor { font-family: var(--bs-font-mono, monospace); font-size: .8rem; color: var(--bs-fg-2); margin: 0 0 .35rem; }
+    .selector-color { width: 3.25rem; height: 2.5rem; padding: 0; border: 1px solid var(--bs-border-color); border-radius: .5rem; background: none; cursor: pointer; }
+    .probador-muestra { min-height: 11rem; border-radius: 1rem; display: grid; grid-template-rows: 1fr 1fr; overflow: hidden; border: 1px solid var(--bs-border-color); }
+    .probador-muestra span { display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.15rem; }
+    .comparativa { display: grid; grid-template-columns: repeat(12, minmax(2.6rem, 1fr)); gap: 3px; min-width: 34rem; }
+    .comparativa div { height: 3.25rem; border-radius: .4rem; display: flex; align-items: flex-end; justify-content: center; font: 600 .65rem/1.2 var(--bs-font-mono, monospace); padding-bottom: .25rem; }
+    .circulo-svg text { font: 600 12px Inter, sans-serif; fill: currentColor; }
+    #labVista, .landing { background: var(--bs-bg-body); color: var(--bs-fg-body); }
+    .lista-contraste li { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; border-bottom: 1px dashed var(--bs-border-color); font-size: .875rem; }
+    .lista-contraste li:last-child { border-bottom: 0; }
+    .barra-6010 { display: flex; height: 1.25rem; border-radius: 99px; overflow: hidden; }
+    .icono-redondo { width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.25rem; }
+    .punto { display: inline-block; width: .75rem; height: .75rem; border-radius: 50%; }
+  </style>
+
+  <!-- ====== CSS que se enseña (curso.js lo muestra debajo de cada demo) ====== -->
+  <style data-efecto="zona-violeta">
+    /* Una ZONA con otro "primary": se redefinen los roles, no la escala */
+    .zona-violeta {
+      --bs-primary-base: var(--bs-violet-500);
+      --bs-primary-bg: var(--bs-violet-600);
+      --bs-primary-contrast: var(--bs-white);
+      --bs-primary-fg: light-dark(var(--bs-violet-600), var(--bs-violet-300));
+      --bs-primary-fg-emphasis: light-dark(var(--bs-violet-800), var(--bs-violet-200));
+      --bs-primary-bg-subtle: light-dark(var(--bs-violet-050), var(--bs-violet-900));
+      --bs-primary-bg-muted: light-dark(var(--bs-violet-100), var(--bs-violet-800));
+      --bs-primary-border: light-dark(var(--bs-violet-200), var(--bs-violet-700));
+      --bs-primary-focus-ring: color-mix(in oklch, var(--bs-violet-500) 50%, transparent);
+      /* Los enlaces leen --bs-link-color, que se calculó en :root.
+         Dentro de una zona hay que volver a declararlo: */
+      --bs-link-color: var(--bs-primary-fg);
+      --bs-link-hover-color: var(--bs-primary-fg-emphasis);
+    }
+  </style>
+
+  <style data-efecto="tema-marca">
+    /* Un tema NUEVO: rellena los 9 roles genéricos --bs-theme-*.
+       Va en @layer helpers, la misma capa que .theme-primary & cía. */
+    @layer helpers {
+      .theme-marca {
+        --marca-h: 38;                         /* el tono: cambia este número y cambia todo */
+        --bs-theme-base: oklch(55% 0.15 var(--marca-h));
+        --bs-theme-bg: oklch(55% 0.15 var(--marca-h));
+        --bs-theme-contrast: white;
+        --bs-theme-fg: light-dark(oklch(50% 0.15 var(--marca-h)), oklch(78% 0.11 var(--marca-h)));
+        --bs-theme-fg-emphasis: light-dark(oklch(38% 0.11 var(--marca-h)), oklch(88% 0.06 var(--marca-h)));
+        --bs-theme-bg-subtle: light-dark(oklch(96% 0.025 var(--marca-h)), oklch(26% 0.05 var(--marca-h)));
+        --bs-theme-bg-muted: light-dark(oklch(91% 0.05 var(--marca-h)), oklch(32% 0.07 var(--marca-h)));
+        --bs-theme-border: light-dark(oklch(82% 0.08 var(--marca-h)), oklch(48% 0.11 var(--marca-h)));
+        --bs-theme-focus-ring: color-mix(in oklch, oklch(55% 0.15 var(--marca-h)) 50%, transparent);
+      }
+    }
+  </style>
+
+  <style data-efecto="mezclas">
+    /* Tintes, sombras y transparencias con color-mix() */
+    .tinte-20   { background: color-mix(in oklch, var(--bs-teal-500) 20%, white); }
+    .tinte-60   { background: color-mix(in oklch, var(--bs-teal-500) 60%, white); }
+    .puro       { background: var(--bs-teal-500); }
+    .sombra-30  { background: color-mix(in oklch, var(--bs-teal-500) 70%, black); color: white; }
+    .sombra-60  { background: color-mix(in oklch, var(--bs-teal-500) 40%, black); color: white; }
+    .transp-25  { background: color-mix(in oklch, var(--bs-teal-500) 25%, transparent); }
+  </style>
+
+  <style data-efecto="hover-mezcla">
+    /* Una tarjeta-enlace cuyo hover se tiñe con el color de la marca.
+       Mezclamos con el FONDO de la página (no con blanco): así funciona en oscuro. */
+    .tarjeta-enlace {
+      --tinte: var(--bs-primary-base);
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid color-mix(in oklch, var(--tinte) 25%, var(--bs-border-color));
+      background: var(--bs-bg-body);
+    }
+    .tarjeta-enlace:hover {
+      background: color-mix(in oklch, var(--tinte) 8%, var(--bs-bg-body));
+      border-color: var(--tinte);
+    }
+    /* Colores relativos: "coge este color y cámbiale una cosa" */
+    .chip-relativo   { background: oklch(from var(--bs-primary-base) l c h); color: white; }
+    .chip-mas-oscuro { background: oklch(from var(--bs-primary-base) calc(l - 0.12) c h); color: white; }
+    .chip-apagado    { background: oklch(from var(--bs-primary-base) l calc(c * 0.35) h); color: white; }
+    .chip-opuesto    { background: oklch(from var(--bs-primary-base) l c calc(h + 180)); color: black; }
+  </style>
+
+  <style data-efecto="escala-propia">
+    /* 10 tonos a partir de UNA semilla, como hace Bootstrap con su paleta */
+    .escala-propia { --semilla: #e4572e; }
+    .escala-propia .muestra { color: black; }
+    .escala-propia .t050 { background: color-mix(in oklch, var(--semilla) 10%, white); }
+    .escala-propia .t100 { background: color-mix(in oklch, var(--semilla) 20%, white); }
+    .escala-propia .t200 { background: color-mix(in oklch, var(--semilla) 40%, white); }
+    .escala-propia .t300 { background: color-mix(in oklch, var(--semilla) 60%, white); }
+    .escala-propia .t400 { background: color-mix(in oklch, var(--semilla) 80%, white); }
+    .escala-propia .t500 { background: var(--semilla); color: white; }
+    .escala-propia .t600 { background: color-mix(in oklch, var(--semilla) 84%, black); color: white; }
+    .escala-propia .t700 { background: color-mix(in oklch, var(--semilla) 68%, black); color: white; }
+    .escala-propia .t800 { background: color-mix(in oklch, var(--semilla) 52%, black); color: white; }
+    .escala-propia .t900 { background: color-mix(in oklch, var(--semilla) 36%, black); color: white; }
+  </style>
+
+  <style data-efecto="armonia">
+    /* 4 temas "comodín" que leen su tono de --h1…--h4.
+       Así cada armonía solo tiene que decir qué ángulos usa. */
+    @layer helpers {
+      .theme-c1 { --h: var(--h1); }
+      .theme-c2 { --h: var(--h2); }
+      .theme-c3 { --h: var(--h3); }
+      .theme-c4 { --h: var(--h4); }
+      .theme-c1, .theme-c2, .theme-c3, .theme-c4 {
+        --bs-theme-base: oklch(55% 0.15 var(--h));
+        --bs-theme-bg: oklch(50% 0.14 var(--h));
+        --bs-theme-contrast: white;
+        --bs-theme-fg: light-dark(oklch(48% 0.14 var(--h)), oklch(80% 0.11 var(--h)));
+        --bs-theme-fg-emphasis: light-dark(oklch(36% 0.1 var(--h)), oklch(90% 0.06 var(--h)));
+        --bs-theme-bg-subtle: light-dark(oklch(95% 0.03 var(--h)), oklch(27% 0.05 var(--h)));
+        --bs-theme-bg-muted: light-dark(oklch(90% 0.05 var(--h)), oklch(33% 0.07 var(--h)));
+        --bs-theme-border: light-dark(oklch(82% 0.08 var(--h)), oklch(48% 0.1 var(--h)));
+        --bs-theme-focus-ring: oklch(55% 0.15 var(--h) / .5);
+      }
+    }
+  </style>
+
+  <style data-efecto="neutros-tono">
+    /* Grises "con un toque" del tono de la marca (aquí, cálido: H = 70) */
+    .neutros-calidos {
+      --bs-bg-body: light-dark(oklch(99% 0.006 70), oklch(17% 0.012 60));
+      --bs-bg-1: light-dark(oklch(97% 0.012 70), oklch(21% 0.016 60));
+      --bs-bg-2: light-dark(oklch(94.5% 0.018 70), oklch(25% 0.02 60));
+      --bs-fg-body: light-dark(oklch(24% 0.025 55), oklch(95% 0.01 70));
+      --bs-fg-2: light-dark(oklch(42% 0.025 55), oklch(80% 0.018 70));
+      --bs-border-color: light-dark(oklch(89% 0.02 70), oklch(32% 0.02 60));
+      background: var(--bs-bg-body);
+      color: var(--bs-fg-body);
+    }
+  </style>
+
+  <style data-efecto="marca-cafe">
+    .marca-cafe {
+      --bs-primary-base: oklch(45% 0.08 50);
+      --bs-primary-bg: oklch(45% 0.08 50);
+      --bs-primary-contrast: white;
+      --bs-primary-fg: light-dark(oklch(45% 0.08 50), oklch(80% 0.07 60));
+      --bs-primary-bg-subtle: light-dark(oklch(95% 0.025 60), oklch(27% 0.03 50));
+      --bs-primary-border: light-dark(oklch(80% 0.05 55), oklch(45% 0.06 50));
+      --bs-primary-focus-ring: oklch(45% 0.08 50 / .5);
+      --bs-accent-base: oklch(75% 0.15 75);
+      --bs-accent-bg: oklch(75% 0.15 75);
+      --bs-accent-contrast: oklch(25% 0.04 50);
+      --bs-accent-fg: light-dark(oklch(48% 0.11 65), oklch(82% 0.13 80));
+      --bs-accent-bg-subtle: light-dark(oklch(95% 0.05 85), oklch(28% 0.05 70));
+      --bs-bg-body: light-dark(oklch(98.5% 0.012 80), oklch(17% 0.012 55));
+      --bs-bg-1: light-dark(oklch(96% 0.02 80), oklch(21% 0.016 55));
+      --bs-fg-body: light-dark(oklch(25% 0.03 50), oklch(94% 0.015 80));
+      --bs-fg-2: light-dark(oklch(40% 0.03 50), oklch(80% 0.02 70));
+      --bs-border-color: light-dark(oklch(88% 0.03 70), oklch(32% 0.025 55));
+      --bs-link-color: var(--bs-primary-fg);
+    }
+  </style>
+  <style data-efecto="marca-fintech">
+    .marca-fintech {
+      --bs-primary-base: oklch(42% 0.13 262);
+      --bs-primary-bg: oklch(42% 0.13 262);
+      --bs-primary-contrast: white;
+      --bs-primary-fg: light-dark(oklch(42% 0.12 262), oklch(80% 0.09 260));
+      --bs-primary-bg-subtle: light-dark(oklch(95% 0.02 260), oklch(26% 0.04 260));
+      --bs-primary-border: light-dark(oklch(82% 0.05 260), oklch(45% 0.08 260));
+      --bs-primary-focus-ring: oklch(55% 0.14 262 / .5);
+      --bs-accent-base: oklch(75% 0.13 175);
+      --bs-accent-bg: oklch(75% 0.13 175);
+      --bs-accent-contrast: oklch(22% 0.04 260);
+      --bs-accent-fg: light-dark(oklch(45% 0.1 175), oklch(82% 0.11 175));
+      --bs-accent-bg-subtle: light-dark(oklch(95% 0.04 175), oklch(27% 0.05 180));
+      --bs-bg-body: light-dark(oklch(99% 0.004 250), oklch(16% 0.02 262));
+      --bs-bg-1: light-dark(oklch(97% 0.008 250), oklch(20% 0.025 262));
+      --bs-fg-body: light-dark(oklch(22% 0.03 262), oklch(95% 0.01 250));
+      --bs-fg-2: light-dark(oklch(42% 0.03 262), oklch(78% 0.02 250));
+      --bs-border-color: light-dark(oklch(90% 0.015 250), oklch(30% 0.03 262));
+      --bs-link-color: var(--bs-primary-fg);
+    }
+  </style>
+  <style data-efecto="marca-eco">
+    .marca-eco {
+      --bs-primary-base: oklch(48% 0.12 150);
+      --bs-primary-bg: oklch(48% 0.12 150);
+      --bs-primary-contrast: white;
+      --bs-primary-fg: light-dark(oklch(45% 0.12 150), oklch(80% 0.11 150));
+      --bs-primary-bg-subtle: light-dark(oklch(95% 0.03 150), oklch(27% 0.04 150));
+      --bs-primary-border: light-dark(oklch(82% 0.07 150), oklch(45% 0.08 150));
+      --bs-primary-focus-ring: oklch(48% 0.12 150 / .5);
+      --bs-accent-base: oklch(82% 0.14 85);
+      --bs-accent-bg: oklch(82% 0.14 85);
+      --bs-accent-contrast: oklch(28% 0.05 120);
+      --bs-accent-fg: light-dark(oklch(50% 0.1 75), oklch(85% 0.12 85));
+      --bs-accent-bg-subtle: light-dark(oklch(96% 0.05 90), oklch(28% 0.05 85));
+      --bs-bg-body: light-dark(oklch(98.5% 0.01 120), oklch(17% 0.015 150));
+      --bs-bg-1: light-dark(oklch(96% 0.02 120), oklch(21% 0.02 150));
+      --bs-fg-body: light-dark(oklch(24% 0.03 150), oklch(95% 0.012 120));
+      --bs-fg-2: light-dark(oklch(40% 0.03 150), oklch(80% 0.02 120));
+      --bs-border-color: light-dark(oklch(89% 0.025 120), oklch(31% 0.03 150));
+      --bs-link-color: var(--bs-primary-fg);
+    }
+  </style>
+  <style data-efecto="marca-estudio">
+    .marca-estudio {
+      --bs-primary-base: oklch(52% 0.22 300);
+      --bs-primary-bg: oklch(52% 0.22 300);
+      --bs-primary-contrast: white;
+      --bs-primary-fg: light-dark(oklch(50% 0.2 300), oklch(80% 0.13 300));
+      --bs-primary-bg-subtle: light-dark(oklch(95% 0.03 300), oklch(27% 0.06 300));
+      --bs-primary-border: light-dark(oklch(82% 0.09 300), oklch(45% 0.13 300));
+      --bs-primary-focus-ring: oklch(52% 0.22 300 / .5);
+      --bs-accent-base: oklch(72% 0.17 30);
+      --bs-accent-bg: oklch(72% 0.17 30);
+      --bs-accent-contrast: oklch(22% 0.05 300);
+      --bs-accent-fg: light-dark(oklch(52% 0.17 30), oklch(80% 0.12 35));
+      --bs-accent-bg-subtle: light-dark(oklch(95% 0.03 30), oklch(28% 0.06 30));
+      --bs-bg-body: light-dark(oklch(99% 0.006 300), oklch(15% 0.03 300));
+      --bs-bg-1: light-dark(oklch(96.5% 0.015 300), oklch(19% 0.04 300));
+      --bs-fg-body: light-dark(oklch(20% 0.04 300), oklch(96% 0.01 300));
+      --bs-fg-2: light-dark(oklch(40% 0.04 300), oklch(80% 0.03 300));
+      --bs-border-color: light-dark(oklch(90% 0.02 300), oklch(30% 0.05 300));
+      --bs-link-color: var(--bs-primary-fg);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-warning mb-4">Lección 10 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Cambiar y combinar colores 🎨</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Cómo cambiar los colores de Bootstrap sin romper nada… y cómo elegirlos con ojo de diseñador: oklch, color-mix, armonías, contraste y modo oscuro.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#mapa">1. El mapa del color</a>
+          <a href="#elemento">2. Cambiar un elemento o una zona</a>
+          <a href="#global">3. Cambiar toda la web</a>
+          <a href="#tema-propio">4. Tu propio .theme-marca</a>
+          <a href="#sass">5. Cambiarlo en Sass</a>
+          <a href="#errores">6. Errores típicos</a>
+          <a href="#oklch">7. oklch sin miedo</a>
+          <a href="#color-mix">8. color-mix() y colores relativos</a>
+          <a href="#circulo">9. El círculo cromático</a>
+          <a href="#armonias">10. Las 6 armonías</a>
+          <a href="#reparto">11. 60-30-10 y neutros con tono</a>
+          <a href="#semanticos">12. Marca vs. colores semánticos</a>
+          <a href="#contraste">13. Contraste (WCAG y APCA)</a>
+          <a href="#daltonismo">14. Daltonismo: no solo color</a>
+          <a href="#oscuro">15. Combinar en modo oscuro</a>
+          <a href="#laboratorio">🧪 Generador de paleta</a>
+          <a href="#recetas">🍳 Recetas de marca</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- ============ INTRO ============ -->
+        <section>
+          <p class="fs-lg">En la <a href="leccion-03-colores-y-temas.html">Lección 9</a> conociste la paleta, los 8 temas y las utilidades <code>fg-*</code> / <code>bg-*</code>. Ahora vamos a meter las manos en la masa. Esta lección tiene dos mitades:</p>
+          <div class="row g-4">
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <strong class="fs-lg">🔧 El fontanero</strong>
+              <p class="mb-0 fg-2">Dónde están las “tuberías” del color en Bootstrap 6 y qué llave hay que girar para cambiar un botón, una zona, toda la web o crear un tema nuevo, sin que nada se rompa en modo oscuro.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100"><div class="card-body">
+              <strong class="fs-lg">🎨 El pintor</strong>
+              <p class="mb-0 fg-2">Cómo elegir colores que combinen: qué es oklch, cómo mezclar con <code>color-mix()</code>, las armonías del círculo cromático, la regla 60-30-10, el contraste y el modo oscuro.</p>
+            </div></div></div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>🏠 <strong>Analogía:</strong> pintar una casa no es solo elegir colores bonitos. Tienes que saber <em>qué</em> pintas (¿una puerta, una habitación, toda la fachada?) y que los colores convivan: la pared, los muebles y el cojín llamativo. Bootstrap te da los botes de pintura y las brochas; esta lección te enseña a usarlos como un profesional.</p>
+          </div>
+        </section>
+
+        <!-- ============ 1 MAPA ============ -->
+        <section id="mapa">
+          <h2 class="fs-3xl fw-bold">1. El mapa del color: de un tono a un botón</h2>
+          <p>Antes de cambiar nada tienes que saber <strong>por dónde viaja el color</strong>. En Bootstrap 6 ningún componente usa “azul” directamente: el color pasa por cinco etapas, y en cada una puedes intervenir.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="flujo">
+              <div class="paso-flujo"><strong>① Tono</strong><br><code>oklch(60% 0.24 240)</code><br><span class="fg-3">16 tonos base</span></div>
+              <div class="flecha" aria-hidden="true">➜</div>
+              <div class="paso-flujo"><strong>② Escala</strong><br><code>--bs-blue-025</code> … <code>--bs-blue-975</code><br><span class="fg-3">13 pasos con color-mix()</span></div>
+              <div class="flecha" aria-hidden="true">➜</div>
+              <div class="paso-flujo"><strong>③ Roles</strong><br><code>--bs-primary-bg</code>, <code>-fg</code>, <code>-contrast</code>…<br><span class="fg-3">9 roles × 8 temas</span></div>
+              <div class="flecha" aria-hidden="true">➜</div>
+              <div class="paso-flujo"><strong>④ Clase</strong><br><code>.theme-primary</code> copia los roles en <code>--bs-theme-*</code></div>
+              <div class="flecha" aria-hidden="true">➜</div>
+              <div class="paso-flujo"><strong>⑤ Componente</strong><br><code>.btn-solid</code> pinta con <code>var(--bs-theme-bg)</code></div>
+            </div>
+          </div>
+          <p class="mt-5">Lo puedes comprobar en el propio <code>bootstrap.css</code>. Por ejemplo, así está escrito <code>.theme-primary</code>:</p>
+<pre class="bloque"><code>.theme-primary {
+  --bs-theme-base: var(--bs-primary-base);
+  --bs-theme-bg: var(--bs-primary-bg);          /* ← y --bs-primary-bg vale var(--bs-blue-500) */
+  --bs-theme-contrast: var(--bs-primary-contrast);
+  --bs-theme-fg: var(--bs-primary-fg);
+  /* … y así hasta 9 roles */
+}
+.btn-solid {
+  --bs-btn-bg: var(--bs-theme-bg);
+  --bs-btn-color: var(--bs-theme-contrast);
+}</code></pre>
+          <p>Los <strong>9 roles</strong> de cada tema (los verás todo el rato en esta lección):</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Rol</th><th>Para qué sirve</th><th>Ejemplo de uso</th></tr></thead>
+              <tbody>
+                <tr><td><code>base</code></td><td>El color “de marca” en bruto</td><td>notas, enlaces en claro</td></tr>
+                <tr><td><code>bg</code></td><td>Fondo sólido</td><td><code>btn-solid</code>, <code>badge</code></td></tr>
+                <tr><td><code>contrast</code></td><td>Texto/iconos <strong>encima</strong> de <code>bg</code></td><td>el texto del botón sólido</td></tr>
+                <tr><td><code>fg</code></td><td>Texto de color sobre fondo claro/suave</td><td><code>btn-outline</code>, enlaces, alertas</td></tr>
+                <tr><td><code>fg-emphasis</code></td><td>Texto de color con más contraste</td><td>títulos dentro de una alerta</td></tr>
+                <tr><td><code>bg-subtle</code></td><td>Fondo suave teñido</td><td><code>alert</code>, <code>btn-subtle</code></td></tr>
+                <tr><td><code>bg-muted</code></td><td>Un paso más fuerte que subtle</td><td>estados pulsados, <code>.theme-muted</code></td></tr>
+                <tr><td><code>border</code></td><td>Bordes sobre fondos suaves</td><td><code>btn-outline</code>, alertas</td></tr>
+                <tr><td><code>focus-ring</code></td><td>Anillo de foco del teclado</td><td>al tabular por botones</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-success">
+            <p>💡 <strong>La idea clave:</strong> cuanto más “arriba” en el mapa cambies algo (①②), más cosas cambian a la vez. Cuanto más “abajo” (④⑤), más quirúrgico es el cambio. Elegir bien el nivel es el 80 % del trabajo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ELEMENTO / ZONA ============ -->
+        <section id="elemento">
+          <h2 class="fs-3xl fw-bold">2. Nivel 1: cambiar un elemento o una zona</h2>
+          <h3 class="fs-xl fw-bold">a) Un solo elemento → toca <code>--bs-theme-*</code></h3>
+          <p>Si solo quieres que <strong>este</strong> botón sea distinto, sobrescribe los roles genéricos en el propio elemento. Funciona porque <code>.theme-primary</code> vive en la capa <code>helpers</code> y un <code>style=""</code> (o tu CSS sin capa) gana siempre a cualquier capa.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <button class="btn-solid theme-primary">Normal</button>
+              <button class="btn-solid theme-primary" style="--bs-theme-bg: var(--bs-teal-700); --bs-theme-contrast: white; --bs-theme-focus-ring: var(--bs-teal-300);">Solo este, verde azulado</button>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>🤔 <strong>¿Y el color al pasar el ratón?</strong> No hace falta definirlo. Bootstrap lo calcula solo a partir de tu fondo con un <em>color relativo</em>: <code>oklch(from var(--bs-theme-bg) calc(l * .95) calc(c * 1.1) h)</code> (“el mismo color, un 5 % más oscuro”). Lo verás en la sección 8. Por eso es mejor tocar <code>--bs-theme-bg</code> que la variable del componente <code>--bs-btn-bg</code>: con esta última el hover seguiría saliendo azul.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">b) Una zona entera → toca <code>--bs-primary-*</code> en el contenedor</h3>
+          <p>Si quieres que en una sección (un panel de administración, la zona “Premium”…) <em>todo</em> lo que es <code>primary</code> cambie, redefine los <strong>roles</strong> del tema en el contenedor. Los hijos con <code>.theme-primary</code> leen <code>var(--bs-primary-bg)</code> y heredan tu valor.</p>
+          <div class="demo resultado" data-abierto data-css="zona-violeta">
+            <div class="zona-violeta p-5 rounded-7 border vstack gap-3">
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn-solid theme-primary">Solid</button>
+                <button class="btn-outline theme-primary">Outline</button>
+                <button class="btn-subtle theme-primary">Subtle</button>
+                <span class="badge theme-primary align-self-center">Badge</span>
+              </div>
+              <div class="alert theme-primary"><p>Una alerta “primary” que ahora es violeta, y un <a href="#elemento">enlace</a> también violeta.</p></div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Fíjate en <code>--bs-link-color</code>.</strong> Sin esas dos últimas líneas, el enlace seguiría azul. ¿Por qué? Porque en <code>:root</code> Bootstrap escribe <code>--bs-link-color: light-dark(var(--bs-primary-base), …)</code>, y una variable que usa otras variables <strong>se calcula en el elemento donde se declara</strong> (aquí, <code>:root</code>). Tu zona hereda el resultado ya calculado (azul). Esta regla explica la mitad de los “¿por qué no me cambia el color?” de la sección 6.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">c) Volver a los colores de fábrica dentro de una zona</h3>
+          <p>Si un contenedor tiene tema y quieres que un trozo de dentro vuelva a lo neutro, usa <code>.theme-reset</code>: pone todos los <code>--bs-theme-*</code> a <code>initial</code>, y los componentes usan su color por defecto.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="alert theme-success">
+              <div class="vstack gap-2">
+                <p class="mb-0">Esta alerta es verde y su contenido también…</p>
+                <div class="theme-reset p-3 rounded-5 border"><a href="#elemento">…pero este enlace</a> vuelve al color normal.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 3 GLOBAL ============ -->
+        <section id="global">
+          <h2 class="fs-3xl fw-bold">3. Nivel 2: cambiar los colores de toda la web</h2>
+          <p>Para toda la web el sitio es <code>:root</code>. Tienes dos estrategias, y conviene entender bien la diferencia:</p>
+          <div class="row g-4">
+            <div class="md:col-6"><div class="card h-100 border-primary"><div class="card-body">
+              <strong class="fs-lg">🎯 Estrategia A: cambiar los ROLES</strong>
+              <p class="fg-2">Redefines <code>--bs-primary-*</code> apuntando a otra escala (o a colores tuyos). Solo cambia lo que es “primary”. El azul de la paleta sigue siendo azul.</p>
+              <p class="mb-0">👉 La más segura y la que recomiendo casi siempre.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100 border-accent"><div class="card-body">
+              <strong class="fs-lg">🧬 Estrategia B: cambiar la ESCALA</strong>
+              <p class="fg-2">Redefines <code>--bs-blue-025…975</code>. Todo lo que use azul cambia: primary, utilidades, tus propios estilos que usen <code>var(--bs-blue-300)</code>…</p>
+              <p class="mb-0">👉 Útil si “tu azul” sustituye al azul de Bootstrap en todo.</p>
+            </div></div></div>
+          </div>
+          <p class="mt-6"><strong>Estrategia A</strong> (en un archivo tuyo, p. ej. <code>css/marca.css</code>):</p>
+<pre class="bloque"><code>/* Pégalo DESPUÉS del &lt;link&gt; de Bootstrap y SIN @layer */
+:root {
+  --bs-primary-base: var(--bs-teal-600);
+  --bs-primary-bg: var(--bs-teal-700);              /* oscuro → buen contraste con blanco */
+  --bs-primary-contrast: var(--bs-white);
+  --bs-primary-fg: light-dark(var(--bs-teal-700), var(--bs-teal-300));
+  --bs-primary-fg-emphasis: light-dark(var(--bs-teal-800), var(--bs-teal-200));
+  --bs-primary-bg-subtle: light-dark(var(--bs-teal-050), var(--bs-teal-900));
+  --bs-primary-bg-muted: light-dark(var(--bs-teal-100), var(--bs-teal-800));
+  --bs-primary-border: light-dark(var(--bs-teal-200), var(--bs-teal-700));
+  --bs-primary-focus-ring: color-mix(in oklch, var(--bs-teal-500) 50%, var(--bs-bg-body));
+}</code></pre>
+          <p>Aquí no hace falta repetir <code>--bs-link-color</code>: como lo cambias en el <strong>mismo</strong> <code>:root</code> donde Bootstrap lo calcula, el enlace lo recoge solo.</p>
+
+          <p class="mt-4"><strong>Estrategia B</strong>. Aquí hay una trampa: en el CSS de Bootstrap cada paso de la escala está escrito con el tono <em>literal</em>, no con una variable:</p>
+<pre class="bloque"><code>/* Así viene en bootstrap.css */
+--bs-blue-500: oklch(60% 0.24 240deg);
+--bs-blue-600: color-mix(in oklch, var(--bs-black) 16%, oklch(60% 0.24 240deg));   /* ← literal, no var(--bs-blue-500) */</code></pre>
+          <p>Así que si solo cambias <code>--bs-blue-500</code>, cambia ese paso… y el 600, 700, etc. siguen siendo el azul de siempre: tu botón (500) y su texto de color (600) ya no pegan. Si quieres cambiar la escala en CSS, cámbiala <strong>entera</strong>, con tu tono en una variable:</p>
+<pre class="bloque"><code>:root {
+  --mi-azul: oklch(55% 0.2 262);
+  --bs-blue-025: color-mix(in oklch, var(--bs-white) 94%, var(--mi-azul));
+  --bs-blue-050: color-mix(in oklch, var(--bs-white) 90%, var(--mi-azul));
+  --bs-blue-100: color-mix(in oklch, var(--bs-white) 80%, var(--mi-azul));
+  --bs-blue-200: color-mix(in oklch, var(--bs-white) 60%, var(--mi-azul));
+  --bs-blue-300: color-mix(in oklch, var(--bs-white) 40%, var(--mi-azul));
+  --bs-blue-400: color-mix(in oklch, var(--bs-white) 20%, var(--mi-azul));
+  --bs-blue-500: var(--mi-azul);
+  --bs-blue-600: color-mix(in oklch, var(--bs-black) 16%, var(--mi-azul));
+  --bs-blue-700: color-mix(in oklch, var(--bs-black) 32%, var(--mi-azul));
+  --bs-blue-800: color-mix(in oklch, var(--bs-black) 48%, var(--mi-azul));
+  --bs-blue-900: color-mix(in oklch, var(--bs-black) 64%, var(--mi-azul));
+  --bs-blue-950: color-mix(in oklch, var(--bs-black) 70%, var(--mi-azul));
+  --bs-blue-975: color-mix(in oklch, var(--bs-black) 76%, var(--mi-azul));
+}</code></pre>
+          <p>Esos porcentajes (94, 90, 80… 16, 32…) son exactamente los que usa Bootstrap, así tu escala se comporta igual que las demás.</p>
+          <div class="nota theme-info">
+            <p>📍 <strong>¿Dónde va este CSS?</strong> En un archivo propio enlazado <strong>después</strong> de Bootstrap. Los tokens de <code>:root</code> de Bootstrap <strong>no están dentro de ninguna capa</strong>, así que tu <code>:root</code> también debe ir sin capa: a igual especificidad, gana el que va después.</p>
+<pre class="bloque mb-0"><code>&lt;link href="…/bootstrap.min.css" rel="stylesheet"&gt;
+&lt;link href="css/marca.css" rel="stylesheet"&gt;   &lt;!-- ← tus :root aquí --&gt;</code></pre>
+          </div>
+        </section>
+
+        <!-- ============ 4 TEMA PROPIO ============ -->
+        <section id="tema-propio">
+          <h2 class="fs-3xl fw-bold">4. Nivel 3: crea tu propio <code>.theme-marca</code></h2>
+          <p>¿Y si no quieres <em>sustituir</em> primary, sino tener un tema <strong>más</strong>, al lado de los 8 de Bootstrap? Es más fácil de lo que parece: un tema no es más que una clase que rellena los 9 roles genéricos <code>--bs-theme-*</code>. Todos los componentes que entienden <code>.theme-primary</code> entenderán <code>.theme-marca</code>, sin tocar nada más.</p>
+          <div class="demo resultado" data-abierto data-css="tema-marca">
+            <div class="vstack gap-4">
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn-solid theme-marca">Solid</button>
+                <button class="btn-outline theme-marca">Outline</button>
+                <button class="btn-subtle theme-marca">Subtle</button>
+                <button class="btn-text theme-marca">Text</button>
+                <span class="badge theme-marca align-self-center">Badge</span>
+                <span class="badge badge-subtle theme-marca align-self-center">Subtle</span>
+              </div>
+              <div class="alert theme-marca"><p>🧱 Alerta con tu tema terracota. Pulsa 🌓: el modo oscuro también está resuelto.</p></div>
+              <div class="row g-3">
+                <div class="col-12 sm:col-4"><div class="theme-marca theme-contrast p-4 rounded-5">.theme-contrast</div></div>
+                <div class="col-12 sm:col-4"><div class="theme-marca theme-subtle p-4 rounded-5">.theme-subtle</div></div>
+                <div class="col-12 sm:col-4"><div class="theme-marca theme-muted theme-border p-4 rounded-5">.theme-muted + border</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>🔍 <strong>Detalles que marcan la diferencia:</strong></p>
+            <ul class="mb-0">
+              <li><strong><code>light-dark(claro, oscuro)</code></strong> en los roles que dependen del fondo (<code>fg</code>, <code>bg-subtle</code>, <code>border</code>…). En oscuro el texto de color sube de luz (78 %) y los fondos suaves bajan (26 %). Así no tienes que escribir un bloque aparte para el modo oscuro.</li>
+              <li><strong><code>bg</code> igual en los dos modos</strong>, como hace Bootstrap con sus temas: el botón sólido es tu “color de marca” y no debería cambiar de identidad.</li>
+              <li><strong><code>--marca-h</code></strong>: guardo el tono en una variable. Si mañana la marca pasa de terracota a azul, cambio <em>un</em> número (38 → 250).</li>
+              <li><strong><code>.theme-contrast</code>, <code>.theme-subtle</code>, <code>.theme-muted</code>, <code>.theme-border</code></strong> son utilidades de Bootstrap que pintan cualquier elemento con el tema que tenga al lado. ¡Funcionan con tu tema sin hacer nada!</li>
+            </ul>
+          </div>
+          <p class="mt-5">💡 <strong>Truco pro</strong>: si quieres usar tu marca también en tu CSS (<code>var(--bs-marca-fg)</code>), imita a Bootstrap: define los roles una vez en <code>:root</code> y haz que la clase solo los “copie”:</p>
+<pre class="bloque"><code>:root {
+  --bs-marca-bg: oklch(55% 0.15 38);
+  --bs-marca-fg: light-dark(oklch(50% 0.15 38), oklch(78% 0.11 38));
+  /* … los 9 roles … */
+}
+@layer helpers {
+  .theme-marca {
+    --bs-theme-bg: var(--bs-marca-bg);
+    --bs-theme-fg: var(--bs-marca-fg);
+    /* … */
+  }
+}
+.precio-destacado { color: var(--bs-marca-fg); }   /* ← reutilizable en cualquier sitio */</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Lo que <strong>no</strong> tendrás con este método: las utilidades <code>bg-marca</code>, <code>fg-marca</code>, <code>border-marca</code>… Esas se generan al compilar con Sass (siguiente sección). Con CSS puro usa <code>.theme-marca</code> + <code>.theme-contrast</code>/<code>.theme-subtle</code>, o <code>var(--bs-theme-…)</code> en tu CSS.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 SASS ============ -->
+        <section id="sass">
+          <h2 class="fs-3xl fw-bold">5. Nivel 4: cambiarlo en Sass (en la raíz)</h2>
+          <p>Si compilas Bootstrap tú mismo (lo vimos en la <a href="leccion-personalizacion.html">lección de personalización</a>), puedes cambiar los colores <strong>en el origen</strong>, antes de que se genere el CSS. Es el método más limpio para un proyecto grande: la escala, los roles, las utilidades (<code>bg-marca</code>…) y las clases salen ya hechas.</p>
+          <p><strong>Cambiar un tono base</strong> (toda la escala del azul se recalcula sola):</p>
+<pre class="bloque"><code>// styles.scss
+@use "bootstrap/scss/bootstrap" with (
+  $blue: oklch(55% 0.2 262)
+);</code></pre>
+          <p><strong>Añadir un tema nuevo</strong> con todas sus utilidades:</p>
+<pre class="bloque"><code>@use "bootstrap/scss/bootstrap" with (
+  $theme-colors: (
+    "marca": (
+      "base": var(--orange-500),
+      "bg": var(--orange-600),
+      "contrast": var(--white),
+      "fg": light-dark(var(--orange-700), var(--orange-300)),
+      "fg-emphasis": light-dark(var(--orange-800), var(--orange-200)),
+      "bg-subtle": light-dark(var(--orange-050), var(--orange-900)),
+      "bg-muted": light-dark(var(--orange-100), var(--orange-800)),
+      "border": light-dark(var(--orange-200), var(--orange-700)),
+      "focus-ring": color-mix(in oklch, var(--orange-500) 50%, var(--bg-body))
+    )
+  )
+);
+// Resultado: .theme-marca, .bg-marca, .fg-marca, .border-marca, --bs-marca-bg…</code></pre>
+          <div class="nota theme-info">
+            <p>📌 Tres detalles importantes:</p>
+            <ul class="mb-0">
+              <li>En Sass las variables CSS se escriben <strong>sin prefijo</strong> (<code>var(--orange-500)</code>). El prefijo <code>--bs-</code> se lo añade el proceso de compilación del CSS de distribución, que es el que usas por CDN.</li>
+              <li>Los mapas se <strong>fusionan</strong>: pasas solo lo que cambias y los 8 temas originales se conservan. Pero si cambias <em>un</em> rol de un tema existente, pasa el submapa completo de ese tema.</li>
+              <li>No borres <code>primary</code>, <code>success</code> ni <code>danger</code>: los enlaces, los formularios y los focos dependen de ellos.</li>
+            </ul>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table">
+              <thead><tr><th>Método</th><th>Necesita compilar</th><th>Ideal para</th></tr></thead>
+              <tbody>
+                <tr><td><code>style="--bs-theme-…"</code></td><td>No</td><td>Un elemento suelto</td></tr>
+                <tr><td><code>.zona { --bs-primary-… }</code></td><td>No</td><td>Una sección distinta</td></tr>
+                <tr><td><code>:root { --bs-primary-… }</code></td><td>No</td><td>Cambiar la marca de toda la web por CDN</td></tr>
+                <tr><td><code>.theme-marca { --bs-theme-… }</code></td><td>No</td><td>Añadir un color más</td></tr>
+                <tr><td>Sass <code>$blue</code> / <code>$theme-colors</code></td><td>Sí</td><td>Proyectos grandes, utilidades propias</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ 6 ERRORES ============ -->
+        <section id="errores">
+          <h2 class="fs-3xl fw-bold">6. Errores típicos al cambiar colores</h2>
+
+          <h3 class="fs-xl fw-bold">❌ Error 1: cambiar solo el fondo (<code>-bg</code>)</h3>
+          <p>Quieres un botón amarillo y cambias solo <code>--bs-primary-bg</code>. Resultado: texto blanco sobre amarillo (ilegible), y el outline y el subtle siguen siendo azules, porque usan otros roles.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-6">
+                <p class="etiqueta-valor">❌ Solo -bg</p>
+                <div class="d-flex flex-wrap gap-2" style="--bs-primary-bg: var(--bs-yellow-400);">
+                  <button class="btn-solid theme-primary">Solid</button>
+                  <button class="btn-outline theme-primary">Outline</button>
+                  <button class="btn-subtle theme-primary">Subtle</button>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <p class="etiqueta-valor">✅ Todos los roles</p>
+                <div class="d-flex flex-wrap gap-2" style="--bs-primary-bg: var(--bs-yellow-400); --bs-primary-contrast: var(--bs-gray-900); --bs-primary-fg: light-dark(var(--bs-yellow-800), var(--bs-yellow-300)); --bs-primary-border: light-dark(var(--bs-yellow-500), var(--bs-yellow-600)); --bs-primary-bg-subtle: light-dark(var(--bs-yellow-100), var(--bs-yellow-900));">
+                  <button class="btn-solid theme-primary">Solid</button>
+                  <button class="btn-outline theme-primary">Outline</button>
+                  <button class="btn-subtle theme-primary">Subtle</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>✅ <strong>Regla:</strong> cuando cambies un color, piensa en <strong>parejas</strong>: <code>bg</code> va con <code>contrast</code>, <code>bg-subtle</code> va con <code>fg</code>. Si cambias uno de la pareja, revisa el otro. Bootstrap ya lo hace con <code>warning</code> e <code>info</code>: su <code>contrast</code> es gris oscuro, no blanco.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">❌ Error 2: cambiar la escala dentro de una zona</h3>
+          <p>Haces <code>.zona { --bs-blue-500: pink }</code> esperando que los botones primary de esa zona sean rosas. No cambia nada… salvo lo que use <code>var(--bs-blue-500)</code> directamente.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-3 p-4 rounded-5 border" style="--bs-blue-500: var(--bs-pink-500);">
+              <button class="btn-solid theme-primary">Sigo azul 😕</button>
+              <span class="p-2 px-3 rounded-5" style="background: var(--bs-blue-500); color: white;">Yo sí soy rosa</span>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>🧠 <strong>Por qué:</strong> <code>--bs-primary-bg: var(--bs-blue-500)</code> se calculó en <code>:root</code>, con el azul. La zona hereda el <em>resultado</em> (un color), no la receta. Solución: en una zona, cambia los <strong>roles</strong> (<code>--bs-primary-*</code>); la escala, solo en <code>:root</code>.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">❌ Error 3: poner <code>--bs-theme-*</code> en el padre de un <code>.theme-primary</code></h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2 p-4 rounded-5 border" style="--bs-theme-bg: var(--bs-green-700); --bs-theme-contrast: white;">
+              <button class="btn-solid theme-primary">Sigo azul</button>
+              <button class="btn-solid">Sin tema: yo sí cojo el verde</button>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>🧠 El botón tiene su propia clase <code>.theme-primary</code>, que vuelve a definir <code>--bs-theme-bg</code> <strong>en el botón</strong>. Lo que se declara en el propio elemento gana a lo heredado del padre. Solución: pon el estilo en el botón, o cambia <code>--bs-primary-bg</code> en el padre (sección 2b).</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">❌ Error 4: meter el <code>:root</code> en una capa (o antes de Bootstrap)</h3>
+<pre class="bloque"><code>/* ❌ No funciona: lo que está en una capa pierde contra el CSS sin capa,
+      y los tokens :root de Bootstrap NO tienen capa */
+@layer custom {
+  :root { --bs-primary-bg: var(--bs-teal-700); }
+}
+
+/* ❌ Tampoco: está bien escrito pero va ANTES del &lt;link&gt; de Bootstrap,
+      y a igual especificidad gana el último */
+
+/* ✅ Sin capa y después de Bootstrap */
+:root { --bs-primary-bg: var(--bs-teal-700); }</code></pre>
+          <div class="nota theme-info">
+            <p>🧩 Resumen de capas para colores: tokens en <code>:root</code> → <strong>sin capa</strong>. Tus clases de tema (<code>.theme-marca</code>) → en <code>@layer helpers</code> (o sin capa, también funcionan). Estilos de componentes propios → <code>@layer custom</code>, para que las utilidades (<code>bg-*</code>, <code>fg-*</code>) les puedan ganar.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">❌ Error 5: colores fijos que no se adaptan al modo oscuro</h3>
+          <p><code>color: #1e3a8a</code> se ve genial en claro y desaparece en oscuro. Para cualquier texto o fondo que dependa del modo, usa <code>light-dark(claro, oscuro)</code> o un token de Bootstrap que ya lo haga (<code>var(--bs-primary-fg)</code>, <code>var(--bs-bg-1)</code>…).</p>
+        </section>
+
+        <!-- ============ 7 OKLCH ============ -->
+        <section id="oklch">
+          <h2 class="fs-3xl fw-bold">7. oklch sin miedo: L, C y H</h2>
+          <p>Bootstrap 6 escribe todos sus colores en <code>oklch()</code>. Parece raro al principio, pero es la forma <strong>más humana</strong> de describir un color. Tiene tres números:</p>
+          <div class="row g-4">
+            <div class="md:col-4"><div class="card h-100"><div class="card-body">
+              <strong class="fs-xl">L · Luz</strong>
+              <p class="mb-0 fg-2">De <code>0%</code> (negro) a <code>100%</code> (blanco). Es la luminosidad <strong>percibida</strong>: dos colores con la misma L parecen igual de claros a tus ojos, sean del tono que sean.</p>
+            </div></div></div>
+            <div class="md:col-4"><div class="card h-100"><div class="card-body">
+              <strong class="fs-xl">C · Croma</strong>
+              <p class="mb-0 fg-2">La intensidad. <code>0</code> es gris; sobre <code>0.1</code> ya hay mucho color; por encima de <code>0.3</code> muchos colores ya no caben en una pantalla normal.</p>
+            </div></div></div>
+            <div class="md:col-4"><div class="card h-100"><div class="card-body">
+              <strong class="fs-xl">H · Tono</strong>
+              <p class="mb-0 fg-2">Un ángulo de <code>0</code> a <code>360</code> en el círculo de color: ~20 rojo, ~70 naranja, ~95 amarillo, ~145 verde, ~240 azul, ~300 violeta.</p>
+            </div></div></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">El probador</h3>
+          <p>Mueve los deslizadores y mira el código, el color en hexadecimal y su contraste con texto blanco y negro.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-6">
+              <div class="md:col-5">
+                <div class="probador-muestra" id="probMuestra">
+                  <span style="color: white">Texto blanco</span>
+                  <span style="color: black">Texto negro</span>
+                </div>
+              </div>
+              <div class="md:col-7 vstack gap-3">
+                <div class="form-field">
+                  <label class="form-label" for="probL">L (luz): <strong id="probLValor"></strong></label>
+                  <input type="range" id="probL" min="0" max="100" step="0.5" value="60" class="w-100">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="probC">C (croma): <strong id="probCValor"></strong></label>
+                  <input type="range" id="probC" min="0" max="0.37" step="0.005" value="0.15" class="w-100">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="probH">H (tono): <strong id="probHValor"></strong>°</label>
+                  <input type="range" id="probH" min="0" max="360" step="1" value="250" class="w-100">
+                </div>
+              </div>
+            </div>
+            <ul class="lista-contraste list-unstyled mt-5 mb-0">
+              <li><span>Código CSS</span><code id="probCodigo"></code></li>
+              <li><span>Hexadecimal aproximado</span><code id="probHex"></code></li>
+              <li><span>Contraste con texto blanco</span><strong id="probBlanco"></strong></li>
+              <li><span>Contraste con texto negro</span><strong id="probNegro"></strong></li>
+            </ul>
+            <p class="fs-sm fg-3 mt-3 mb-0" id="probGama" hidden>⚠️ Este color es tan intenso que no cabe en la gama sRGB de muchas pantallas: el navegador lo recorta al más parecido (en pantallas P3 se verá más vivo). Los números de contraste son una aproximación.</p>
+            <p class="etiqueta-valor mt-5">Mismo C y H, solo cambia L (de 15 % a 95 %):</p>
+            <div class="tira" id="probEscalera"></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">¿Por qué es mejor que hex o hsl?</h3>
+          <p>Mira esta comparación. Arriba, 12 colores con <code>hsl(H 100% 50%)</code>: en teoría todos tienen “la misma luz” (50 %). Abajo, <code>oklch(70% 0.14 H)</code>. El número de cada muestra es su luz <strong>real</strong> percibida (L de oklch):</p>
+          <div class="demo overflow-auto" data-sin-codigo>
+            <p class="etiqueta-valor">hsl(H 100% 50%)</p>
+            <div class="comparativa" id="filaHsl"></div>
+            <p class="etiqueta-valor mt-4">oklch(70% 0.14 H)</p>
+            <div class="comparativa" id="filaOklch"></div>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>👀 En hsl el amarillo (L≈97) brilla muchísimo más que el azul (L≈45) aunque ambos digan “50 %”. En oklch todos tienen la misma luz: por eso <strong>combinan mejor</strong> y puedes predecir el contraste. Las ventajas, en resumen:</p>
+            <ul class="mb-0">
+              <li><strong>Predecible:</strong> misma L ≈ mismo contraste con el texto. Cambias el tono y el botón sigue siendo legible.</li>
+              <li><strong>Escalas limpias:</strong> para aclarar u oscurecer solo tocas L; el tono no “se va” (en hsl un azul oscurecido tira a morado).</li>
+              <li><strong>Más colores:</strong> puede describir colores de pantallas modernas (P3) que hex no puede.</li>
+              <li><strong>Legible:</strong> <code>oklch(55% 0.15 38)</code> se lee “luz media, bastante color, naranja rojizo”. <code>#b4532a</code>… no se lee.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 8 COLOR-MIX ============ -->
+        <section id="color-mix">
+          <h2 class="fs-3xl fw-bold">8. <code>color-mix()</code> y colores relativos</h2>
+          <p><code>color-mix()</code> mezcla dos colores como si fueran pinturas: <code>color-mix(in oklch, A 30%, B)</code> = 30 % de A y 70 % de B. Es la herramienta con la que Bootstrap genera toda su paleta, y te sirve para tres cosas:</p>
+          <ul>
+            <li><strong>Tintes</strong> (mezclar con blanco) → versiones claras.</li>
+            <li><strong>Sombras</strong> (mezclar con negro) → versiones oscuras.</li>
+            <li><strong>Transparencias</strong> (mezclar con <code>transparent</code>) → como <code>rgba()</code>, pero con cualquier color o variable.</li>
+          </ul>
+          <div class="demo resultado" data-abierto data-css="mezclas">
+            <div class="tira">
+              <div class="muestra tinte-20">tinte 20</div>
+              <div class="muestra tinte-60">tinte 60</div>
+              <div class="muestra puro">puro</div>
+              <div class="muestra sombra-30">sombra 30</div>
+              <div class="muestra sombra-60">sombra 60</div>
+              <div class="muestra transp-25 border">25 % transp.</div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>🎚️ <strong>¿Por qué <code>in oklch</code>?</strong> El espacio en el que mezclas cambia el resultado. Mezclar en <code>srgb</code> (lo antiguo) produce medios tonos grisáceos y “sucios”; en <code>oklch</code> los intermedios mantienen su viveza. Bootstrap mezcla siempre en oklch.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Estados hover que funcionan en claro y oscuro</h3>
+          <p>El truco profesional: para un fondo de hover “ligeramente teñido”, <strong>no mezcles con blanco</strong>; mezcla con el fondo de la página (<code>var(--bs-bg-body)</code>). En claro saldrá un azul pálido; en oscuro, un azul muy oscuro. Siempre bien.</p>
+          <div class="demo resultado" data-abierto data-css="hover-mezcla">
+            <div class="row g-3">
+              <div class="md:col-6"><a class="tarjeta-enlace rounded-7 p-5" href="#color-mix"><strong>Pasa el ratón por aquí</strong><br><span class="fg-2">El fondo se tiñe un 8 % de primary.</span></a></div>
+              <div class="md:col-6"><a class="tarjeta-enlace rounded-7 p-5" href="#color-mix" style="--tinte: var(--bs-success-base)"><strong>Y aquí, en verde</strong><br><span class="fg-2">Cambiando solo <code>--tinte</code>.</span></a></div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-5">
+              <span class="p-2 px-3 rounded-5 chip-relativo">mismo color</span>
+              <span class="p-2 px-3 rounded-5 chip-mas-oscuro">L − 0,12</span>
+              <span class="p-2 px-3 rounded-5 chip-apagado">C × 0,35</span>
+              <span class="p-2 px-3 rounded-5 chip-opuesto">H + 180</span>
+            </div>
+          </div>
+          <div class="nota theme-accent mt-5">
+            <p>✨ Los cuatro “chips” usan la <strong>sintaxis de color relativo</strong>: <code>oklch(from COLOR l c h)</code> descompone un color en sus tres números y te deja recalcular cualquiera con <code>calc()</code>. Es justo lo que usa Bootstrap para el hover de <code>.btn-solid</code>, y es la forma más cómoda de sacar el <em>complementario</em> de tu marca: <code>calc(h + 180)</code>.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Generar una escala de 10 tonos desde un solo color</h3>
+          <p>Elige una semilla y mira cómo salen 10 tonos solo con CSS. Es exactamente lo que hace Bootstrap con sus 16 tonos.</p>
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <input type="color" id="semillaColor" value="#e4572e" class="selector-color" aria-label="Color semilla">
+            <label for="semillaColor" class="fg-2">Color semilla: <code id="semillaValor">#e4572e</code></label>
+          </div>
+          <div class="demo resultado" data-abierto data-css="escala-propia">
+            <div class="escala-propia tira" id="escalaPropia">
+              <div class="muestra t050">050</div>
+              <div class="muestra t100">100</div>
+              <div class="muestra t200">200</div>
+              <div class="muestra t300">300</div>
+              <div class="muestra t400">400</div>
+              <div class="muestra t500">500</div>
+              <div class="muestra t600">600</div>
+              <div class="muestra t700">700</div>
+              <div class="muestra t800">800</div>
+              <div class="muestra t900">900</div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Mezclar con blanco y negro es rápido pero no perfecto: los tonos muy claros pierden croma de golpe y algunos amarillos oscurecidos se vuelven verdosos. Para una marca seria, revisa a ojo los extremos (050–100 y 800–900) y ajústalos a mano con oklch si hace falta.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 CÍRCULO ============ -->
+        <section id="circulo">
+          <h2 class="fs-3xl fw-bold">9. El círculo cromático</h2>
+          <p>Todos los tonos (la H de oklch) forman un círculo. Las “reglas” para combinar colores no son más que <strong>formas geométricas</strong> dibujadas sobre él: un punto, puntos vecinos, puntos opuestos, un triángulo, un cuadrado… Elige un tono y una armonía:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-6 align-items-center">
+              <div class="md:col-6 text-center">
+                <svg class="circulo-svg w-100" style="max-width: 320px" viewBox="0 0 320 320" role="img" aria-label="Círculo cromático con los colores de la armonía elegida marcados">
+                  <g id="circSectores"></g>
+                  <g id="circMarcas"></g>
+                  <text x="160" y="155" text-anchor="middle" id="circTexto">H = 250°</text>
+                  <text x="160" y="175" text-anchor="middle" id="circNombre" style="font-weight: 400">complementaria</text>
+                </svg>
+              </div>
+              <div class="md:col-6 vstack gap-4">
+                <div class="form-field">
+                  <label class="form-label" for="circH">Tono de partida: <strong id="circHValor">250</strong>°</label>
+                  <input type="range" id="circH" min="0" max="359" value="250" class="w-100">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="circArmonia">Armonía</label>
+                  <select class="form-control" id="circArmonia">
+                    <option value="monocromatica">Monocromática (1 tono)</option>
+                    <option value="analoga">Análoga (vecinos ±30°)</option>
+                    <option value="complementaria" selected>Complementaria (+180°)</option>
+                    <option value="dividida">Complementaria dividida (+150° y +210°)</option>
+                    <option value="triada">Tríada (+120° y +240°)</option>
+                    <option value="tetrada">Tétrada / cuadrado (+90°, +180°, +270°)</option>
+                  </select>
+                </div>
+                <div class="tira" id="circMuestras"></div>
+                <pre class="bloque mb-0"><code id="circCodigo"></code></pre>
+              </div>
+            </div>
+          </div>
+          <div class="row g-4 mt-1">
+            <div class="md:col-6"><div class="nota theme-warning h-100">
+              <p>🔥 <strong>Cálidos</strong> (H ≈ 0–100: rojos, naranjas, amarillos): energía, apetito, urgencia. Parecen “acercarse”. Buenos para llamadas a la acción, comida, ofertas.</p>
+            </div></div>
+            <div class="md:col-6"><div class="nota theme-info h-100">
+              <p>❄️ <strong>Fríos</strong> (H ≈ 150–300: verdes azulados, azules, violetas): calma, confianza, tecnología. Parecen “alejarse”. Buenos para fondos, bancos, salud, software.</p>
+            </div></div>
+          </div>
+          <div class="nota mt-5">
+            <p>🎓 <strong>Curiosidad:</strong> el círculo del cole (rojo-amarillo-azul, el de las pinturas) y el de oklch no coinciden exactamente: el complementario del azul en pintura es el naranja, y en oklch (240 + 180 = 60) también sale un naranja-amarillo, pero otros pares cambian. Para pantallas, fíate del de oklch: está basado en cómo percibimos la luz, no en pigmentos.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ARMONÍAS ============ -->
+        <section id="armonias">
+          <h2 class="fs-3xl fw-bold">10. Las 6 armonías, con interfaces de verdad</h2>
+          <p>Para que cada ejemplo solo tenga que decir “qué ángulos uso”, he creado cuatro temas comodín (<code>.theme-c1</code>…<code>.theme-c4</code>) que leen su tono de <code>--h1</code>…<code>--h4</code>. Es la misma receta del <code>.theme-marca</code> de la sección 4, solo que con el tono en una variable. El CSS aparece en el primer ejemplo.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Monocromática: un solo tono, varias luces</h3>
+          <p><strong>Cuándo:</strong> apps de trabajo, paneles, webs donde el contenido (fotos, datos) ya tiene color. Es la más segura: imposible que choque. <strong>Riesgo:</strong> aburrida si no juegas con los contrastes de luz.</p>
+          <div class="demo resultado" data-abierto data-css="armonia">
+            <div style="--h1: 255;" class="row g-4">
+              <div class="md:col-6">
+                <div class="card theme-c1 theme-border h-100">
+                  <div class="card-body vstack gap-3">
+                    <span class="badge badge-subtle theme-c1 align-self-start">Plan Pro</span>
+                    <strong class="fs-3xl">19 €<span class="fs-md fw-normal fg-3">/mes</span></strong>
+                    <p class="mb-0 fg-2">Todo en azules: el fondo suave, el borde, el texto y el botón son el mismo tono con distinta luz.</p>
+                    <button class="btn-solid theme-c1">Elegir plan</button>
+                  </div>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <div class="theme-c1 theme-subtle rounded-7 p-6 h-100 vstack gap-2">
+                  <strong class="fs-lg">Resumen</strong>
+                  <span>Facturas: 12</span>
+                  <span>Pendientes: 3</span>
+                  <button class="btn-outline theme-c1 align-self-start">Ver todas</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Análoga: vecinos del círculo (±30°)</h3>
+          <p><strong>Cuándo:</strong> sensación natural, tranquila, “orgánica” (naturaleza, bienestar, atardeceres). Queda genial en degradados. <strong>Riesgo:</strong> poco contraste entre colores; necesitas un neutro fuerte (texto oscuro) para que se lea.</p>
+          <div class="demo resultado" data-abierto>
+            <div style="--h1: 150; --h2: 180; --h3: 120;" class="rounded-7 overflow-hidden border">
+              <div class="p-7 vstack gap-3" style="background: linear-gradient(135deg, oklch(93% 0.06 120), oklch(92% 0.06 180));">
+                <span class="badge theme-c2 align-self-start">Retiro de yoga</span>
+                <strong class="fs-3xl lh-1" style="color: oklch(30% 0.06 160);">Respira el bosque</strong>
+                <div class="d-flex flex-wrap gap-2">
+                  <button class="btn-solid theme-c1">Reservar</button>
+                  <button class="btn-subtle theme-c3">Ver fechas</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Complementaria: el opuesto (+180°)</h3>
+          <p><strong>Cuándo:</strong> cuando quieres que <strong>una cosa</strong> salte a la vista: el botón de compra, la oferta. El contraste de tono es máximo. <strong>Riesgo:</strong> a partes iguales “vibra” y cansa. Usa el complementario en dosis pequeñas (el 10 % de la regla 60-30-10).</p>
+          <div class="demo resultado" data-abierto>
+            <div style="--h1: 262; --h2: 82;" class="theme-c1 theme-contrast rounded-7 p-7 vstack gap-3">
+              <strong class="fs-2xl">Tu dinero, bajo control</strong>
+              <p class="mb-0">Todo el bloque es azul. Solo hay una cosa naranja… y ya sabes dónde hacer clic.</p>
+              <button class="btn-solid theme-c2 align-self-start" style="--bs-theme-bg: oklch(78% 0.15 var(--h2)); --bs-theme-contrast: oklch(25% 0.05 var(--h1));">Abrir mi cuenta →</button>
+            </div>
+          </div>
+          <p class="mt-4 fg-2">Fíjate en el detalle del botón: un naranja de L 50 % se ve “sucio”, así que lo subo a L 78 % y le pongo texto oscuro. Las armonías deciden el <em>tono</em>; la luz la sigues ajustando tú.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">4. Complementaria dividida (+150° y +210°)</h3>
+          <p><strong>Cuándo:</strong> quieres el contraste de la complementaria pero con más variedad y menos tensión. Ideal para paneles con dos tipos de dato destacado. Es la favorita de muchos diseñadores porque “casi nunca sale mal”.</p>
+          <div class="demo resultado" data-abierto>
+            <div style="--h1: 290; --h2: 80; --h3: 140;" class="row g-3">
+              <div class="col-12 md:col-4"><div class="theme-c1 theme-contrast rounded-7 p-5"><span class="fs-sm">Visitas</span><br><strong class="fs-3xl">12 480</strong></div></div>
+              <div class="col-6 md:col-4"><div class="theme-c2 theme-subtle rounded-7 p-5"><span class="fs-sm">Pendientes</span><br><strong class="fs-3xl">37</strong></div></div>
+              <div class="col-6 md:col-4"><div class="theme-c3 theme-subtle rounded-7 p-5"><span class="fs-sm">Ventas</span><br><strong class="fs-3xl">214</strong></div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">5. Tríada (+120° y +240°)</h3>
+          <p><strong>Cuándo:</strong> marcas alegres y lúdicas (infantiles, educación, juegos). <strong>Riesgo:</strong> tres colores a la vez gritan. Truco: uno manda (el sólido) y los otros dos van en versión <em>subtle</em>.</p>
+          <div class="demo resultado" data-abierto>
+            <div style="--h1: 25; --h2: 145; --h3: 265;" class="row g-3">
+              <div class="md:col-4"><div class="card h-100"><div class="card-body vstack gap-2"><span class="icono-redondo theme-c1 theme-contrast">🔢</span><strong>Mates</strong><button class="btn-solid theme-c1 btn-sm align-self-start">Empezar</button></div></div></div>
+              <div class="md:col-4"><div class="card h-100"><div class="card-body vstack gap-2"><span class="icono-redondo theme-c2 theme-subtle">🌱</span><strong>Ciencias</strong><button class="btn-subtle theme-c2 btn-sm align-self-start">Empezar</button></div></div></div>
+              <div class="md:col-4"><div class="card h-100"><div class="card-body vstack gap-2"><span class="icono-redondo theme-c3 theme-subtle">📚</span><strong>Lengua</strong><button class="btn-subtle theme-c3 btn-sm align-self-start">Empezar</button></div></div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">6. Tétrada o cuadrado (+90°, +180°, +270°)</h3>
+          <p><strong>Cuándo:</strong> cuando necesitas <strong>muchas categorías</strong> distinguibles: etiquetas, calendarios, leyendas de gráficos. <strong>Riesgo:</strong> es la más difícil; casi nunca uses los cuatro en sólido. Las versiones suaves (<code>badge-subtle</code>) lo salvan.</p>
+          <div class="demo resultado" data-abierto>
+            <div style="--h1: 20; --h2: 110; --h3: 200; --h4: 290;" class="vstack gap-3">
+              <div class="d-flex flex-wrap gap-2">
+                <span class="badge badge-subtle theme-c1">Urgente</span>
+                <span class="badge badge-subtle theme-c2">Diseño</span>
+                <span class="badge badge-subtle theme-c3">Código</span>
+                <span class="badge badge-subtle theme-c4">Reuniones</span>
+              </div>
+              <div class="theme-c3 theme-subtle theme-border rounded-5 p-3">🗓️ Lunes 10:00 · Revisión de código</div>
+              <div class="theme-c4 theme-subtle theme-border rounded-5 p-3">🗓️ Lunes 12:00 · Reunión de equipo</div>
+            </div>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>🧭 <strong>Chuleta rápida para elegir:</strong> ¿web seria o de producto? → monocromática o análoga + un acento. ¿Necesitas que un botón destaque? → complementaria (en pequeño). ¿Muchas categorías? → tétrada en suave. ¿Dudas? → complementaria dividida.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 60-30-10 ============ -->
+        <section id="reparto">
+          <h2 class="fs-3xl fw-bold">11. La regla 60-30-10 y los neutros con tono</h2>
+          <p>Elegir colores bonitos es la mitad; la otra mitad es <strong>cuánto</strong> usas de cada uno. La regla de los decoradores de interiores funciona igual en una web:</p>
+          <div class="barra-6010 my-5" aria-hidden="true">
+            <div class="bg-2" style="width: 60%"></div>
+            <div class="bg-primary" style="width: 30%"></div>
+            <div class="bg-accent" style="width: 10%"></div>
+          </div>
+          <ul>
+            <li><strong>60 % dominante → neutros</strong>: el fondo, las tarjetas, el texto (<code>bg-body</code>, <code>bg-1</code>, <code>fg-1</code>…). Es la “pared”.</li>
+            <li><strong>30 % secundario → tu color de marca</strong>: cabecera, iconos, enlaces, botones normales. Son los “muebles”.</li>
+            <li><strong>10 % acento → el color que llama</strong>: el botón principal, una etiqueta de oferta, una notificación. Es el “cojín llamativo”.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-6">
+                <p class="etiqueta-valor">❌ Todo con color = nada destaca</p>
+                <div class="rounded-7 p-5 bg-primary fg-contrast-primary vstack gap-3">
+                  <strong class="fs-lg">Oferta de verano</strong>
+                  <div class="bg-accent fg-contrast-accent rounded-5 p-3">Hasta un 40 % menos</div>
+                  <div class="d-flex flex-wrap gap-2">
+                    <button class="btn-solid theme-success">Comprar</button>
+                    <button class="btn-solid theme-danger">Ver más</button>
+                    <button class="btn-solid theme-warning">Info</button>
+                  </div>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <p class="etiqueta-valor">✅ 60 neutro · 30 marca · 10 acento</p>
+                <div class="rounded-7 p-5 bg-1 border vstack gap-3">
+                  <strong class="fs-lg fg-primary">Oferta de verano</strong>
+                  <p class="mb-0 fg-2">Hasta un <strong class="fg-1">40 % menos</strong> en toda la tienda.</p>
+                  <div class="d-flex flex-wrap gap-2">
+                    <button class="btn-solid theme-accent">Comprar</button>
+                    <button class="btn-text theme-primary">Ver más</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Neutros con un toque de tono</h3>
+          <p>Los grises de Bootstrap ya llevan un pelín de azul (<code>oklch(60% 0.02 245)</code>), por eso se ven “limpios”. Si tu marca es cálida (café, madera, tierra), esos grises fríos chocan un poco. La solución de los diseñadores: <strong>grises con un 1–2 % del tono de la marca</strong>. Casi no se nota… pero todo “empasta”.</p>
+          <div class="demo resultado" data-abierto data-css="neutros-tono">
+            <div class="row g-4">
+              <div class="md:col-6">
+                <p class="etiqueta-valor">Grises de serie (fríos)</p>
+                <div class="rounded-7 p-5 bg-body border vstack gap-2">
+                  <div class="card"><div class="card-body bg-1 rounded-7">☕ Café de especialidad</div></div>
+                  <p class="mb-0 fg-2">Texto secundario sobre gris frío.</p>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <p class="etiqueta-valor">Neutros cálidos (H = 70)</p>
+                <div class="neutros-calidos rounded-7 p-5 border vstack gap-2">
+                  <div class="card"><div class="card-body bg-1 rounded-7">☕ Café de especialidad</div></div>
+                  <p class="mb-0 fg-2">Texto secundario sobre gris cálido.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>📏 <strong>Cuánto croma:</strong> entre <code>0.005</code> y <code>0.02</code> para fondos; algo más (hasta <code>0.03</code>) para textos. Si te pasas, el “gris” se convierte en “beige” o “lila”, y eso ya es otro color.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 SEMÁNTICOS ============ -->
+        <section id="semanticos">
+          <h2 class="fs-3xl fw-bold">12. Color de marca vs. colores semánticos</h2>
+          <p><code>success</code>, <code>danger</code>, <code>warning</code> e <code>info</code> no son decoración: son un <strong>idioma</strong>. Todo el mundo lee “rojo = error/peligro”, “verde = bien”, “amarillo = cuidado”. Si tu marca pisa ese idioma, el usuario se confunde.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-6">
+                <p class="etiqueta-valor">❌ Marca roja = danger</p>
+                <div class="p-4 rounded-7 border vstack gap-3" style="--bs-primary-bg: var(--bs-red-600); --bs-primary-base: var(--bs-red-600);">
+                  <span>Producto en tu cesta</span>
+                  <div class="d-flex flex-wrap gap-2">
+                    <button class="btn-solid theme-primary">Comprar</button>
+                    <button class="btn-solid theme-danger">Eliminar</button>
+                  </div>
+                  <span class="fs-sm fg-3">¿Cuál es cuál? 😬</span>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <p class="etiqueta-valor">✅ Marca roja, peligro diferenciado</p>
+                <div class="p-4 rounded-7 border vstack gap-3" style="--bs-primary-bg: var(--bs-red-600); --bs-primary-base: var(--bs-red-600);">
+                  <span>Producto en tu cesta</span>
+                  <div class="d-flex flex-wrap gap-2">
+                    <button class="btn-solid theme-primary">Comprar</button>
+                    <button class="btn-text theme-secondary">🗑️ Eliminar</button>
+                  </div>
+                  <span class="fs-sm fg-3">Lo destructivo es discreto y con icono; el peligro de verdad se confirma en un diálogo.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>📋 <strong>Reglas de oro:</strong></p>
+            <ul class="mb-0">
+              <li>Si tu marca es roja (o verde), <strong>separa</strong> danger (o success): cámbiale el tono unos grados (un rojo más rosado o más anaranjado), la luz, o refuerza siempre con icono y texto.</li>
+              <li>No uses los semánticos como decoración. Un fondo amarillo “porque queda alegre” hace que el usuario busque el aviso.</li>
+              <li>Mantén los semánticos <strong>iguales en toda la app</strong>: si el éxito es verde en un sitio, lo es en todos.</li>
+              <li>Si cambias <code>danger</code>, hazlo en <code>:root</code> con todos sus roles (sección 3): los formularios inválidos también lo usan.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 13 CONTRASTE ============ -->
+        <section id="contraste">
+          <h2 class="fs-3xl fw-bold">13. Contraste y accesibilidad</h2>
+          <p>Un color precioso que no se lee no sirve. El <strong>contraste</strong> mide cuánto se diferencia la luz del texto de la del fondo, de <code>1:1</code> (igual, invisible) a <code>21:1</code> (negro sobre blanco). Las pautas WCAG 2 piden como mínimo:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Qué</th><th>Nivel AA (lo exigible)</th><th>Nivel AAA (ideal)</th></tr></thead>
+              <tbody>
+                <tr><td>Texto normal</td><td><strong>4,5:1</strong></td><td>7:1</td></tr>
+                <tr><td>Texto grande (≥ 24 px, o ≥ 18,5 px en negrita)</td><td><strong>3:1</strong></td><td>4,5:1</td></tr>
+                <tr><td>Bordes de campos, iconos, gráficos, foco</td><td><strong>3:1</strong></td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Ahora un dato que te sorprenderá: el botón <code>btn-solid theme-primary</code> de Bootstrap, tal cual, <strong>no pasa AA</strong>. El azul 500 es luminoso y el texto blanco se queda en unos <strong>3,56:1</strong> (en nuestras pruebas; como es un azul tan intenso que se sale de sRGB, otras herramientas pueden darte unas décimas más, pero nunca 4,5).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <button class="btn-solid theme-primary">3,56:1 ❌</button>
+              <button class="btn-solid theme-primary" style="--bs-primary-bg: var(--bs-blue-700);">8,3:1 ✅ (blue-700)</button>
+              <button class="btn-solid theme-inverse">theme-inverse ✅</button>
+            </div>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>🛠️ <strong>Arreglos posibles</strong>: bajar la luz del fondo (<code>--bs-primary-bg: var(--bs-blue-700)</code>, o en toda la web con <code>:root</code>), usar <code>theme-inverse</code> para la acción principal, o poner texto oscuro (<code>--bs-primary-contrast</code>) si el fondo es claro. Lo que <strong>no</strong> arregla nada: poner el texto en negrita (solo baja el mínimo a 3:1 si es grande de verdad).</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Comprobador de dos colores</h3>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 align-items-center">
+              <div class="md:col-5 vstack gap-3">
+                <div class="d-flex align-items-center gap-3"><input type="color" id="ccTexto" value="#6b7280" class="selector-color" aria-label="Color del texto"><label for="ccTexto">Texto <code id="ccTextoValor"></code></label></div>
+                <div class="d-flex align-items-center gap-3"><input type="color" id="ccFondo" value="#ffffff" class="selector-color" aria-label="Color del fondo"><label for="ccFondo">Fondo <code id="ccFondoValor"></code></label></div>
+              </div>
+              <div class="md:col-7">
+                <div id="ccMuestra" class="rounded-7 p-5 border">
+                  <p class="fs-2xl fw-bold mb-1">Título grande</p>
+                  <p class="mb-0">Texto normal de un párrafo para leer con calma.</p>
+                </div>
+              </div>
+            </div>
+            <ul class="lista-contraste list-unstyled mt-4 mb-0">
+              <li><span>Contraste</span><strong id="ccRatio"></strong></li>
+              <li><span>Texto normal (4,5:1)</span><strong id="ccNormal"></strong></li>
+              <li><span>Texto grande / iconos (3:1)</span><strong id="ccGrande"></strong></li>
+            </ul>
+          </div>
+          <div class="nota mt-5">
+            <p>🔬 <strong>¿Y APCA?</strong> Es el algoritmo candidato para las futuras WCAG 3. Tiene en cuenta cosas que la fórmula actual ignora: que no es lo mismo texto claro sobre oscuro que al revés, o que una letra fina necesita más contraste que una gruesa. Da valores “Lc” (por ejemplo, Lc 75 para párrafos, Lc 60 para texto grande). Todavía no es norma: hoy cumple con WCAG 2 (4,5:1) y usa APCA como segunda opinión, sobre todo en modo oscuro.</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 DALTONISMO ============ -->
+        <section id="daltonismo">
+          <h2 class="fs-3xl fw-bold">14. Daltonismo: nunca solo con color</h2>
+          <p>Alrededor de <strong>1 de cada 12 hombres</strong> (y 1 de cada 200 mujeres) ve los colores de forma distinta, sobre todo confundiendo rojos y verdes. La regla WCAG es sencilla: <strong>el color no puede ser la única forma de transmitir información</strong>. Acompáñalo siempre de texto, icono, forma o posición.</p>
+          <div class="d-flex flex-wrap gap-2 mb-4" id="botonesFiltro">
+            <button class="btn-solid theme-inverse btn-sm" data-filtro="none" aria-pressed="true">Visión normal</button>
+            <button class="btn-outline theme-secondary btn-sm" data-filtro="url(#f-protan)" aria-pressed="false">Protanopia (rojo)</button>
+            <button class="btn-outline theme-secondary btn-sm" data-filtro="url(#f-deutan)" aria-pressed="false">Deuteranopia (verde)</button>
+            <button class="btn-outline theme-secondary btn-sm" data-filtro="url(#f-tritan)" aria-pressed="false">Tritanopia (azul)</button>
+            <button class="btn-outline theme-secondary btn-sm" data-filtro="grayscale(1)" aria-pressed="false">Sin color</button>
+          </div>
+          <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+            <filter id="f-protan"><feColorMatrix type="matrix" values="0.567 0.433 0 0 0  0.558 0.442 0 0 0  0 0.242 0.758 0 0  0 0 0 1 0"/></filter>
+            <filter id="f-deutan"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0"/></filter>
+            <filter id="f-tritan"><feColorMatrix type="matrix" values="0.95 0.05 0 0 0  0 0.433 0.567 0 0  0 0.475 0.525 0 0  0 0 0 1 0"/></filter>
+          </svg>
+          <div class="demo resultado" data-abierto id="muestraDaltonismo">
+            <div class="row g-4">
+              <div class="md:col-6">
+                <p class="etiqueta-valor">❌ Solo color</p>
+                <div class="vstack gap-2">
+                  <div class="d-flex align-items-center gap-2"><span class="punto bg-success"></span> Servidor A</div>
+                  <div class="d-flex align-items-center gap-2"><span class="punto bg-danger"></span> Servidor B</div>
+                  <input class="form-control" value="correo@ejemplo" style="border-color: var(--bs-danger-base)" aria-label="Correo (ejemplo solo con color)">
+                </div>
+              </div>
+              <div class="md:col-6">
+                <p class="etiqueta-valor">✅ Color + icono + texto</p>
+                <div class="vstack gap-2">
+                  <div class="d-flex align-items-center gap-2"><span class="fg-success">✔</span> Servidor A <span class="badge badge-subtle theme-success">Activo</span></div>
+                  <div class="d-flex align-items-center gap-2"><span class="fg-danger">✖</span> Servidor B <span class="badge badge-subtle theme-danger">Caído</span></div>
+                  <input class="form-control" value="correo@ejemplo" style="border-color: var(--bs-danger-base)" aria-label="Correo (ejemplo con mensaje)">
+                  <span class="fs-sm fg-danger">✖ Falta el dominio (.com, .es…)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>🧪 Los filtros son una <strong>aproximación</strong> (matrices de color en un <code>&lt;filter&gt;</code> SVG aplicado con <code>filter: url(#f-protan)</code>). Para revisar tu web de verdad, las DevTools de Chrome tienen <em>Rendering → Emulate vision deficiencies</em>. Truco extra: si tu interfaz se entiende en <strong>escala de grises</strong>, se entiende para casi todo el mundo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 MODO OSCURO ============ -->
+        <section id="oscuro">
+          <h2 class="fs-3xl fw-bold">15. Combinar colores en modo oscuro</h2>
+          <p>El modo oscuro no es “invertir los colores”. Es <strong>otra paleta</strong> con sus propias reglas, porque la vista se comporta distinto en la oscuridad: los colores saturados “vibran”, el blanco puro deslumbra y las sombras ya no se ven.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-6">
+                <p class="etiqueta-valor">❌ Invertido a lo bruto</p>
+                <div class="rounded-7 p-5 vstack gap-3" style="background: #000; color: #fff;">
+                  <strong class="fs-lg" style="color: oklch(65% 0.3 250);">Panel de control</strong>
+                  <div class="rounded-5 p-4" style="background: #000; border: 1px solid #fff;">Tarjeta con sombra que no se ve</div>
+                  <div class="rounded-5 p-3" style="background: oklch(60% 0.25 145); color: #fff;">Verde neón que vibra</div>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <p class="etiqueta-valor">✅ Paleta oscura de verdad</p>
+                <div data-bs-theme="dark" class="rounded-7 p-5 bg-body fg-body vstack gap-3">
+                  <strong class="fs-lg fg-primary">Panel de control</strong>
+                  <div class="rounded-5 p-4 bg-2 border">Tarjeta elevada = más clara</div>
+                  <div class="rounded-5 p-3 bg-subtle-success fg-success">Verde con menos croma</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-4 mt-1">
+            <div class="md:col-6"><div class="nota h-100">
+              <p><strong>1. Nada de negro puro.</strong> Bootstrap usa <code>gray-975</code> (casi negro, con un pelín de azul). El negro puro con texto blanco puro crea halos y cansa.</p>
+              <p><strong>2. Texto blanco “roto”.</strong> <code>--bs-fg-body</code> en oscuro es <code>gray-050</code>, no <code>#fff</code>.</p>
+              <p><strong>3. Elevación = más luz.</strong> En claro, una tarjeta flota gracias a la sombra; en oscuro la sombra no se ve, así que lo que está “más arriba” es <strong>más claro</strong>: <code>bg-body</code> → <code>bg-1</code> → <code>bg-2</code> → <code>bg-3</code>.</p>
+            </div></div>
+            <div class="md:col-6"><div class="nota h-100">
+              <p><strong>4. Menos croma, más luz en los textos de color.</strong> Fíjate en los temas de Bootstrap: el <code>fg</code> pasa de <code>600</code> (claro) a <code>400</code> (oscuro). Más luz para que se lea, y al estar mezclado con blanco, menos saturado.</p>
+              <p><strong>5. Los fondos suaves se vuelven profundos</strong>: <code>bg-subtle</code> pasa de <code>100</code> a <code>900</code>.</p>
+              <p><strong>6. Revisa el contraste en los dos modos</strong>: un color que pasa en claro puede fallar en oscuro, y viceversa.</p>
+            </div></div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Las capas de superficie en oscuro</h3>
+          <div class="demo resultado" data-abierto>
+            <div data-bs-theme="dark" class="bg-body fg-body rounded-7 p-4">
+              bg-body (el suelo)
+              <div class="bg-1 rounded-6 p-4 mt-3">bg-1 (tarjeta)
+                <div class="bg-2 rounded-5 p-4 mt-3">bg-2 (menú sobre la tarjeta)
+                  <div class="bg-3 rounded-4 p-3 mt-3">bg-3 (tooltip, lo más alto)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: generador de paleta</h2>
+          <p>Aquí juntas todo lo anterior. Elige el color de tu marca (con el selector o con los deslizadores oklch) y una armonía. El generador calcula los 9 roles en claro y en oscuro, elige el color de texto que mejor contrasta, ajusta los textos de color hasta que pasen AA, recolorea una mini-interfaz real de Bootstrap y te da el CSS listo para copiar.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-6">
+              <div class="sm:col-6 lg:col-3 form-field">
+                <label class="form-label" for="labColor">Color base</label>
+                <div class="d-flex align-items-center gap-2">
+                  <input type="color" id="labColor" value="#2f62c8" class="selector-color">
+                  <code id="labColorValor" class="fs-sm"></code>
+                </div>
+              </div>
+              <div class="sm:col-6 lg:col-3 form-field">
+                <label class="form-label" for="labL">L: <strong id="labLValor"></strong></label>
+                <input type="range" id="labL" min="20" max="95" step="0.5" value="52" class="w-100">
+              </div>
+              <div class="sm:col-6 lg:col-3 form-field">
+                <label class="form-label" for="labC">C: <strong id="labCValor"></strong></label>
+                <input type="range" id="labC" min="0" max="0.32" step="0.005" value="0.16" class="w-100">
+              </div>
+              <div class="sm:col-6 lg:col-3 form-field">
+                <label class="form-label" for="labH">H: <strong id="labHValor"></strong>°</label>
+                <input type="range" id="labH" min="0" max="359" step="1" value="262" class="w-100">
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labArmonia">Armonía (para el acento)</label>
+                <select class="form-control" id="labArmonia">
+                  <option value="monocromatica">Monocromática</option>
+                  <option value="analoga">Análoga</option>
+                  <option value="complementaria" selected>Complementaria</option>
+                  <option value="dividida">Complementaria dividida</option>
+                  <option value="triada">Tríada</option>
+                  <option value="tetrada">Tétrada</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labModo">Vista previa en</label>
+                <select class="form-control" id="labModo">
+                  <option value="">Como la página</option>
+                  <option value="light">Modo claro</option>
+                  <option value="dark">Modo oscuro</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labSalida">CSS de salida</label>
+                <select class="form-control" id="labSalida">
+                  <option value="tema">Tema nuevo: .theme-marca</option>
+                  <option value="root">Toda la web: :root (primary + accent)</option>
+                </select>
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-6">
+                <div class="form-field">
+                  <input type="checkbox" id="labNeutros" class="check" checked>
+                  <label for="labNeutros">Neutros con un toque del tono</label>
+                </div>
+                <button type="button" class="btn-outline theme-secondary btn-sm" id="labArreglar">🔧 Ajustar el fondo para que pase AA</button>
+              </div>
+            </div>
+
+            <p class="etiqueta-valor">Tu paleta (base, acento y resto de la armonía) y la escala del color base:</p>
+            <div class="tira mb-2" id="labPaleta"></div>
+            <div class="tira mb-6" id="labEscala"></div>
+
+            <div id="labVista" class="rounded-7 border p-4 vstack gap-4">
+              <nav class="d-flex flex-wrap align-items-center gap-3 px-4 py-3 rounded-5 bg-primary fg-contrast-primary">
+                <strong>◆ Tu marca</strong>
+                <span class="ms-auto fs-sm">Inicio</span>
+                <span class="fs-sm">Precios</span>
+                <span class="fs-sm">Blog</span>
+              </nav>
+              <div class="row g-4">
+                <div class="md:col-7">
+                  <div class="card h-100">
+                    <div class="card-body vstack gap-3">
+                      <span class="badge theme-accent align-self-start">Nuevo</span>
+                      <strong class="fs-xl">Una tarjeta de prueba</strong>
+                      <p class="fg-2 mb-0">Texto normal y un <a href="#laboratorio">enlace de ejemplo</a> para ver el color de los enlaces.</p>
+                      <div class="d-flex flex-wrap gap-2">
+                        <button class="btn-solid theme-primary">Principal</button>
+                        <button class="btn-outline theme-primary">Outline</button>
+                        <button class="btn-subtle theme-primary">Subtle</button>
+                        <button class="btn-solid theme-accent">Acento</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="md:col-5 vstack gap-3">
+                  <div class="alert theme-primary"><p>ℹ️ Alerta con el color principal.</p></div>
+                  <div class="alert theme-accent"><p>✨ Alerta con el acento.</p></div>
+                  <div class="d-flex flex-wrap gap-2">
+                    <span class="badge theme-primary">primary</span>
+                    <span class="badge badge-subtle theme-primary">subtle</span>
+                    <span class="badge badge-subtle theme-accent">acento</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="etiqueta-valor mt-6">Comprobación de contraste (claro / oscuro):</p>
+            <ul class="lista-contraste list-unstyled" id="labContrastes"></ul>
+
+            <div class="d-flex justify-content-between align-items-center mt-6 mb-2">
+              <strong>Tu CSS, listo para copiar</strong>
+              <button type="button" class="btn-text theme-primary btn-sm" id="labCopiar">📋 Copiar</button>
+            </div>
+            <pre class="bloque mb-0"><code id="labCss"></code></pre>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>🧮 <strong>Qué hace por dentro</strong> (mira el <code>&lt;script&gt;</code> de la página): convierte tu color a oklch; usa tu L, C y H para el fondo sólido; elige texto blanco u oscuro según cuál contraste más; crea los fondos suaves con L 96 % / 27 % y poco croma; y baja (o sube) la luz del texto de color, paso a paso, hasta que pasa 4,5:1 sobre su fondo suave. El acento es tu mismo color girado según la armonía, con el croma recortado para que quepa en pantalla.</p>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas: 4 paletas de marca completas</h2>
+          <p>Cuatro marcas inventadas, cada una con su razonamiento. Pulsa un botón para aplicar su paleta a la misma mini-landing (los textos cambian también). Todas pasan AA en claro y en oscuro.</p>
+          <div class="row g-4">
+            <div class="md:col-6"><div class="card h-100"><div class="card-body vstack gap-2">
+              <strong class="fs-lg">☕ Grano Lento (cafetería)</strong>
+              <div class="tira"><div class="muestra" style="background: oklch(45% 0.08 50)"></div><div class="muestra" style="background: oklch(75% 0.15 75)"></div><div class="muestra border" style="background: oklch(96% 0.02 80)"></div></div>
+              <p class="mb-0 fs-sm fg-2"><strong>Análoga cálida</strong>: espresso + caramelo + crema. Marrón de croma bajo (0.08) = calma, tradición. Neutros cálidos para que todo “huela a café”.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100"><div class="card-body vstack gap-2">
+              <strong class="fs-lg">📈 Nuvo (fintech)</strong>
+              <div class="tira"><div class="muestra" style="background: oklch(42% 0.13 262)"></div><div class="muestra" style="background: oklch(75% 0.13 175)"></div><div class="muestra border" style="background: oklch(97% 0.008 250)"></div></div>
+              <p class="mb-0 fs-sm fg-2"><strong>Dividida suave</strong>: azul marino = confianza y seriedad; menta = dinero que crece, moderno. Neutros fríos y mucho blanco: “limpio y seguro”.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100"><div class="card-body vstack gap-2">
+              <strong class="fs-lg">🌿 Raíz Viva (ONG ecológica)</strong>
+              <div class="tira"><div class="muestra" style="background: oklch(48% 0.12 150)"></div><div class="muestra" style="background: oklch(82% 0.14 85)"></div><div class="muestra border" style="background: oklch(96% 0.02 120)"></div></div>
+              <p class="mb-0 fs-sm fg-2"><strong>Análoga amplia</strong>: verde hoja + amarillo sol. Ojo: el verde de marca se parece a <code>success</code>; por eso los mensajes de éxito llevan siempre icono y texto.</p>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100"><div class="card-body vstack gap-2">
+              <strong class="fs-lg">🌀 Estudio Prisma (estudio creativo)</strong>
+              <div class="tira"><div class="muestra" style="background: oklch(52% 0.22 300)"></div><div class="muestra" style="background: oklch(72% 0.17 30)"></div><div class="muestra border" style="background: oklch(96.5% 0.015 300)"></div></div>
+              <p class="mb-0 fs-sm fg-2"><strong>Complementaria dividida</strong>: violeta eléctrico (croma alto 0.22) + coral. Atrevido a propósito, pero con neutros tranquilos para que el color brille donde toca.</p>
+            </div></div></div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mt-6 mb-4" id="botonesMarca">
+            <button class="btn-solid theme-inverse btn-sm" data-marca="marca-cafe" aria-pressed="true">☕ Cafetería</button>
+            <button class="btn-outline theme-secondary btn-sm" data-marca="marca-fintech" aria-pressed="false">📈 Fintech</button>
+            <button class="btn-outline theme-secondary btn-sm" data-marca="marca-eco" aria-pressed="false">🌿 ONG ecológica</button>
+            <button class="btn-outline theme-secondary btn-sm" data-marca="marca-estudio" aria-pressed="false">🌀 Estudio creativo</button>
+          </div>
+          <div class="demo resultado" data-abierto data-css="marca-cafe marca-fintech marca-eco marca-estudio">
+            <div id="landing" class="landing marca-cafe rounded-7 border overflow-hidden">
+              <nav class="d-flex align-items-center gap-4 px-5 py-4 border-bottom">
+                <strong class="fs-lg" data-texto="logo">☕ Grano Lento</strong>
+                <span class="ms-auto d-none md:d-inline fs-sm fg-2">Carta</span>
+                <span class="d-none md:d-inline fs-sm fg-2">Nosotros</span>
+                <button class="btn-solid theme-primary btn-sm">Reservar</button>
+              </nav>
+              <div class="p-8 bg-1 vstack gap-3">
+                <span class="badge theme-accent align-self-start" data-texto="etiqueta">Nuevo tueste</span>
+                <strong class="fs-4xl lh-1" data-texto="titulo">El café, sin prisas</strong>
+                <p class="fs-lg fg-2 mb-0" data-texto="texto">Tostamos cada semana en el barrio y lo servimos como debe ser.</p>
+                <div class="d-flex flex-wrap gap-2">
+                  <button class="btn-solid theme-primary">Ver la carta</button>
+                  <button class="btn-outline theme-primary">Cómo llegar</button>
+                </div>
+              </div>
+              <div class="row g-4 p-6">
+                <div class="md:col-4 vstack gap-2"><span class="icono-redondo bg-subtle-primary fg-primary">✦</span><strong data-texto="f1">De origen</strong><span class="fs-sm fg-2">Lorem ipsum, pero con cariño.</span></div>
+                <div class="md:col-4 vstack gap-2"><span class="icono-redondo bg-subtle-primary fg-primary">✦</span><strong data-texto="f2">Hecho aquí</strong><span class="fs-sm fg-2">Lorem ipsum, pero con cariño.</span></div>
+                <div class="md:col-4 vstack gap-2"><span class="icono-redondo bg-subtle-accent fg-accent">✦</span><strong data-texto="f3">Para llevar</strong><span class="fs-sm fg-2">Lorem ipsum, pero con cariño.</span></div>
+              </div>
+              <div class="p-6 bg-primary fg-contrast-primary d-flex flex-wrap align-items-center gap-4">
+                <strong class="fs-xl" data-texto="cta">¿Un café esta tarde?</strong>
+                <button class="btn-solid theme-accent ms-auto">¡Vamos!</button>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>🔎 <strong>Fíjate en la estructura</strong>, igual en las cuatro: 60 % neutros (fondo, tarjeta) tintados con el tono de la marca · 30 % marca (<code>primary</code>: botones, iconos, la franja final) · 10 % acento (<code>accent</code>: la etiqueta y el botón de la franja). Cada clase redefine roles (<code>--bs-primary-*</code>, <code>--bs-accent-*</code>) y neutros (<code>--bs-bg-*</code>, <code>--bs-fg-*</code>), exactamente como en la sección 2b. En un proyecto real pondrías la de tu marca en <code>:root</code> (sección 3) y rellenarías también <code>fg-emphasis</code> y <code>bg-muted</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta: cambiar y combinar colores</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Quiero…</th><th>Herramienta</th><th>Ejemplo</th></tr></thead>
+              <tbody>
+                <tr><td>Cambiar un elemento</td><td><code>--bs-theme-*</code> en el elemento</td><td><code>style="--bs-theme-bg: …; --bs-theme-contrast: …"</code></td></tr>
+                <tr><td>Cambiar una zona</td><td><code>--bs-primary-*</code> en el contenedor (+ <code>--bs-link-color</code>)</td><td><code>.zona { --bs-primary-bg: … }</code></td></tr>
+                <tr><td>Cambiar toda la web</td><td><code>:root</code> sin capa, después de Bootstrap</td><td><code>:root { --bs-primary-bg: var(--bs-teal-700) }</code></td></tr>
+                <tr><td>Cambiar un tono entero</td><td>Los 13 pasos en <code>:root</code>, o Sass</td><td><code>$blue: oklch(55% 0.2 262)</code></td></tr>
+                <tr><td>Un tema nuevo</td><td>Clase con los 9 roles <code>--bs-theme-*</code></td><td><code>.theme-marca { … }</code></td></tr>
+                <tr><td>Pintar un bloque con un tema</td><td><code>.theme-contrast</code>, <code>.theme-subtle</code>, <code>.theme-muted</code>, <code>.theme-border</code></td><td><code>class="theme-marca theme-subtle"</code></td></tr>
+                <tr><td>Volver a lo neutro</td><td><code>.theme-reset</code></td><td><code>class="theme-reset"</code></td></tr>
+                <tr><td>Aclarar / oscurecer</td><td><code>color-mix()</code></td><td><code>color-mix(in oklch, c 20%, white)</code></td></tr>
+                <tr><td>Transparencia</td><td><code>color-mix()</code></td><td><code>color-mix(in oklch, c 25%, transparent)</code></td></tr>
+                <tr><td>Hover teñido</td><td>Mezclar con el fondo</td><td><code>color-mix(in oklch, c 8%, var(--bs-bg-body))</code></td></tr>
+                <tr><td>Variar un color</td><td>Color relativo</td><td><code>oklch(from c calc(l - .1) c h)</code></td></tr>
+                <tr><td>Complementario</td><td>Color relativo</td><td><code>oklch(from c l c calc(h + 180))</code></td></tr>
+                <tr><td>Adaptar al modo oscuro</td><td><code>light-dark()</code></td><td><code>light-dark(oklch(50% .15 38), oklch(78% .11 38))</code></td></tr>
+                <tr><td>Contraste mínimo</td><td>WCAG 2 AA</td><td>4,5:1 texto · 3:1 grande/iconos · 7:1 AAA</td></tr>
+                <tr><td>Reparto</td><td>60-30-10</td><td>neutros · marca · acento</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ MINI-TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test: ¿lo has pillado?</h2>
+          <div class="vstack gap-3">
+            <details class="card"><summary class="card-body fw-bold">1. Pones <code>--bs-primary-bg: var(--bs-yellow-400)</code> en <code>:root</code> y el texto de los botones no se lee. ¿Qué rol has olvidado?</summary>
+              <div class="card-body pt-0"><code>--bs-primary-contrast</code>, el color del texto que va <strong>encima</strong> de <code>-bg</code>. Sobre un amarillo hay que ponerlo oscuro (<code>var(--bs-gray-900)</code>). Y de paso revisa <code>-fg</code>, <code>-border</code> y <code>-bg-subtle</code>, que siguen siendo azules.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">2. Escribes <code>.zona { --bs-blue-500: hotpink }</code> y los botones <code>theme-primary</code> de la zona siguen azules. ¿Por qué?</summary>
+              <div class="card-body pt-0">Porque <code>--bs-primary-bg: var(--bs-blue-500)</code> se resolvió en <code>:root</code> y la zona hereda el color ya calculado. En una zona hay que redefinir los roles (<code>--bs-primary-*</code>); la escala solo funciona cambiándola en <code>:root</code> (y entera, porque los pasos 600, 700… llevan el tono literal).</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">3. Has metido tu <code>:root { --bs-primary-… }</code> dentro de <code>@layer custom</code> y no cambia nada. ¿Qué pasa?</summary>
+              <div class="card-body pt-0">Los tokens de <code>:root</code> de Bootstrap no están en ninguna capa, y el CSS sin capa gana siempre al que está en una capa. Quita el <code>@layer</code> y asegúrate de que tu CSS va <strong>después</strong> del <code>&lt;link&gt;</code> de Bootstrap.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">4. Una web de banco azul quiere que el botón “Abrir cuenta” destaque mucho sin parecer un circo. ¿Qué armonía y en qué proporción?</summary>
+              <div class="card-body pt-0">Complementaria (azul ~260° → naranja ~80°) o complementaria dividida, con el naranja <strong>solo</strong> en el botón: es el 10 % de la regla 60-30-10. El 60 % neutro y el 30 % azul de marca.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">5. Un gris sobre blanco da 3,2:1. ¿Vale para un párrafo? ¿Y para un título de 32 px?</summary>
+              <div class="card-body pt-0">Para el párrafo no: el texto normal necesita 4,5:1 (AA). Para un título de 32 px sí cumple AA, porque el texto grande (≥ 24 px) solo necesita 3:1. Aun así, si puedes, oscurécelo un poco.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">6. ¿Por qué no basta con invertir los colores para hacer el modo oscuro? Da tres razones.</summary>
+              <div class="card-body pt-0">(1) Los colores saturados “vibran” sobre fondo oscuro: hay que bajar el croma y subir la luz de los textos de color. (2) El negro y el blanco puros cansan: mejor casi negro (<code>gray-975</code>) y blanco roto. (3) Las sombras dejan de verse: la elevación se indica con superficies <strong>más claras</strong> (<code>bg-1</code>, <code>bg-2</code>…). Además, invertir cambia los tonos de la marca y las fotos.</div>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-warning border-warning">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: la paleta de tu propia marca</h2>
+              <p>Inventa una marca (una heladería, un gimnasio, una app de recetas…) y crea su sistema de color completo:</p>
+              <ul>
+                <li>Elige un color base y una armonía en el 🧪 laboratorio, y justifica en un comentario CSS <strong>por qué</strong> (qué transmite, cálido o frío, cuánto croma).</li>
+                <li>Crea tu <code>css/marca.css</code> con <code>:root</code> (roles de <code>primary</code> y <code>accent</code>, con <code>light-dark()</code>) y además un <code>.theme-marca</code> para un tercer color.</li>
+                <li>Añade neutros con un toque del tono (<code>--bs-bg-body</code>, <code>--bs-bg-1</code>, <code>--bs-fg-body</code>…).</li>
+                <li>Maqueta una landing de 4 bloques (navbar, hero, 3 ventajas, franja final) que respete la regla 60-30-10.</li>
+                <li>Comprueba que <strong>todo</strong> pasa 4,5:1 en claro y en oscuro, y que se entiende en escala de grises.</li>
+                <li>Si tu marca es roja o verde, diferencia <code>danger</code> o <code>success</code> como en la sección 12.</li>
+              </ul>
+              <p class="mb-0"><strong>Bonus:</strong> genera una escala de 10 tonos de tu color con <code>color-mix()</code> y crea una tarjeta-enlace con hover teñido usando <code>oklch(from …)</code>.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-03-colores-y-temas.html" class="btn-outline theme-secondary">← Lección 9: Colores y temas</a>
+            <a href="leccion-degradados.html" class="btn-solid theme-inverse">Lección 11: Degradados y degradados en movimiento →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    // =========================================================
+    // Utilidades de color: OKLCH ⇄ sRGB y contraste WCAG 2.
+    // (Fórmulas de Björn Ottosson, autor de OKLab.)
+    // =========================================================
+    const $ = id => document.getElementById(id)
+    const GRADO = Math.PI / 180
+    const BLANCO = [1, 1, 1], NEGRO = [0, 0, 0]
+
+    // oklch (L de 0 a 1) → sRGB lineal [r, g, b]
+    function oklchALineal (L, C, H) {
+      const a = C * Math.cos(H * GRADO), b = C * Math.sin(H * GRADO)
+      const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+      const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+      const s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+      return [
+        4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+        -0.0045160939 * l - 0.0050314118 * m + 1.0491075052 * s
+      ]
+    }
+    // sRGB lineal → oklch
+    function linealAOklch ([r, g, b]) {
+      const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+      const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+      const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+      const L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s
+      const A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s
+      const B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+      let H = Math.atan2(B, A) / GRADO
+      if (H < 0) H += 360
+      return { L, C: Math.hypot(A, B), H }
+    }
+    const recortar = v => Math.min(1, Math.max(0, v))
+    const dentroDeGama = rgb => rgb.every(v => v >= -0.0005 && v <= 1.0005)
+    const aGamma = v => v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055
+    const aLineal = v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+    const linealAHex = rgb => '#' + rgb.map(v => Math.round(aGamma(recortar(v)) * 255).toString(16).padStart(2, '0')).join('')
+    function hexALineal (hex) {
+      const n = parseInt(hex.slice(1), 16)
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => aLineal(v / 255))
+    }
+    function luminancia (rgb) {
+      const [r, g, b] = rgb.map(recortar)
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    function contraste (a, b) {
+      const A = luminancia(a), B = luminancia(b)
+      return (Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05)
+    }
+    const sello = r => r >= 7 ? '✅ AAA' : r >= 4.5 ? '✅ AA' : r >= 3 ? '⚠️ solo grande' : '❌ no pasa'
+    const ratio = r => r.toFixed(2).replace('.', ',') + ':1'
+    // Formatea un color oklch como texto CSS: oklch(52% 0.16 262)
+    function css ([L, C, H], alfa) {
+      const l = +(L * 100).toFixed(1)
+      const c = +C.toFixed(3)
+      return `oklch(${l}% ${c} ${Math.round(H)}${alfa ? ' / ' + alfa : ''})`
+    }
+    const lin = ([L, C, H]) => oklchALineal(L, C, H)
+    // Reduce el croma hasta que el color quepa en sRGB
+    function ajustarGama ([L, C, H]) {
+      while (C > 0 && !dentroDeGama(oklchALineal(L, C, H))) C -= 0.005
+      return [L, Math.max(0, C), H]
+    }
+
+    // =========================================================
+    // 7. Probador oklch
+    // =========================================================
+    function pintarProbador () {
+      const L = $('probL').value / 100, C = +$('probC').value, H = +$('probH').value
+      const color = css([L, C, H])
+      const rgb = oklchALineal(L, C, H)
+      $('probMuestra').style.background = color
+      $('probLValor').textContent = (L * 100).toFixed(1).replace('.0', '') + '%'
+      $('probCValor').textContent = C.toFixed(3)
+      $('probHValor').textContent = H
+      $('probCodigo').textContent = color
+      $('probHex').textContent = '≈ ' + linealAHex(rgb)
+      const cb = contraste(rgb, BLANCO), cn = contraste(rgb, NEGRO)
+      $('probBlanco').textContent = ratio(cb) + ' ' + sello(cb)
+      $('probNegro').textContent = ratio(cn) + ' ' + sello(cn)
+      $('probGama').hidden = dentroDeGama(rgb)
+      $('probEscalera').innerHTML = [15, 25, 35, 45, 55, 65, 75, 85, 95].map(l =>
+        `<div class="muestra" style="background: oklch(${l}% ${C} ${H}); color: ${l < 60 ? 'white' : 'black'}">${l}%</div>`).join('')
+    }
+    ;['probL', 'probC', 'probH'].forEach(id => $(id).addEventListener('input', pintarProbador))
+    pintarProbador()
+
+    // ---- Comparativa hsl vs oklch ----
+    function hslALineal (h, s, l) {
+      const a = s * Math.min(l, 1 - l)
+      const f = n => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)) }
+      return [f(0), f(8), f(4)].map(aLineal)
+    }
+    const tonos12 = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+    $('filaHsl').innerHTML = tonos12.map(h => {
+      const L = Math.round(linealAOklch(hslALineal(h, 1, 0.5)).L * 100)
+      return `<div style="background: hsl(${h} 100% 50%); color: ${L > 65 ? 'black' : 'white'}">L${L}</div>`
+    }).join('')
+    $('filaOklch').innerHTML = tonos12.map(h => `<div style="background: oklch(70% 0.14 ${h}); color: black">L70</div>`).join('')
+
+    // =========================================================
+    // 8. Escala desde una semilla
+    // =========================================================
+    $('semillaColor').addEventListener('input', e => {
+      $('escalaPropia').style.setProperty('--semilla', e.target.value)
+      $('semillaValor').textContent = e.target.value
+    })
+
+    // =========================================================
+    // 9. Círculo cromático
+    // =========================================================
+    const ARMONIAS = {
+      monocromatica: { nombre: 'monocromática', giros: [0] },
+      analoga: { nombre: 'análoga', giros: [0, 30, -30] },
+      complementaria: { nombre: 'complementaria', giros: [0, 180] },
+      dividida: { nombre: 'compl. dividida', giros: [0, 150, 210] },
+      triada: { nombre: 'tríada', giros: [0, 120, 240] },
+      tetrada: { nombre: 'tétrada', giros: [0, 90, 180, 270] }
+    }
+    const normal = h => ((h % 360) + 360) % 360
+    const punto = (r, a) => [160 + r * Math.sin(a * GRADO), 160 - r * Math.cos(a * GRADO)]
+    function sector (r1, r2, a1, a2) {
+      const [x1, y1] = punto(r2, a1), [x2, y2] = punto(r2, a2), [x3, y3] = punto(r1, a2), [x4, y4] = punto(r1, a1)
+      return `M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`
+    }
+    let sectores = ''
+    for (let h = 0; h < 360; h += 15) {
+      sectores += `<path d="${sector(78, 150, h - 7.6, h + 7.6)}" style="fill: oklch(72% 0.14 ${h})"><title>H ${h}°</title></path>`
+    }
+    $('circSectores').innerHTML = sectores
+
+    function pintarCirculo () {
+      const h0 = +$('circH').value
+      const arm = ARMONIAS[$('circArmonia').value]
+      const tonos = arm.giros.map(g => normal(h0 + g))
+      $('circHValor').textContent = h0
+      $('circTexto').textContent = `H = ${h0}°`
+      $('circNombre').textContent = arm.nombre
+      const pts = tonos.map(h => punto(114, h))
+      let marcas = tonos.length > 1
+        ? `<polygon points="${pts.map(p => p.join(',')).join(' ')}" style="fill: none; stroke: var(--bs-fg-body); stroke-width: 2; stroke-dasharray: 5 4"/>`
+        : ''
+      marcas += pts.map(([x, y], i) =>
+        `<circle cx="${x}" cy="${y}" r="${i === 0 ? 14 : 11}" style="fill: oklch(65% 0.15 ${tonos[i]}); stroke: var(--bs-bg-body); stroke-width: 4"/>` +
+        `<circle cx="${x}" cy="${y}" r="${i === 0 ? 17 : 14}" style="fill: none; stroke: var(--bs-fg-body); stroke-width: 2"/>`).join('')
+      $('circMarcas').innerHTML = marcas
+      // Muestras: en la monocromática enseñamos 4 luces del mismo tono
+      const colores = $('circArmonia').value === 'monocromatica'
+        ? [[0.9, 0.05, h0], [0.72, 0.12, h0], [0.55, 0.15, h0], [0.38, 0.1, h0]]
+        : tonos.map(h => ajustarGama([0.65, 0.15, h]))
+      $('circMuestras').innerHTML = colores.map(c =>
+        `<div class="muestra" style="background: ${css(c)}; color: ${c[0] > 0.6 ? 'black' : 'white'}">${Math.round(c[2])}°</div>`).join('')
+      $('circCodigo').textContent = colores.map((c, i) => `--color-${i + 1}: ${css(c)};`).join('\n')
+    }
+    $('circH').addEventListener('input', pintarCirculo)
+    $('circArmonia').addEventListener('change', pintarCirculo)
+    pintarCirculo()
+
+    // =========================================================
+    // 13. Comprobador de dos colores
+    // =========================================================
+    function pintarComprobador () {
+      const t = $('ccTexto').value, f = $('ccFondo').value
+      $('ccMuestra').style.color = t
+      $('ccMuestra').style.background = f
+      $('ccTextoValor').textContent = t
+      $('ccFondoValor').textContent = f
+      const r = contraste(hexALineal(t), hexALineal(f))
+      $('ccRatio').textContent = ratio(r)
+      $('ccNormal').textContent = r >= 7 ? '✅ AAA' : r >= 4.5 ? '✅ AA' : '❌ no pasa'
+      $('ccGrande').textContent = r >= 4.5 ? '✅ AAA' : r >= 3 ? '✅ AA' : '❌ no pasa'
+    }
+    ;['ccTexto', 'ccFondo'].forEach(id => $(id).addEventListener('input', pintarComprobador))
+    pintarComprobador()
+
+    // =========================================================
+    // 14. Simulación de daltonismo
+    // =========================================================
+    document.querySelectorAll('#botonesFiltro [data-filtro]').forEach(boton => {
+      boton.addEventListener('click', () => {
+        $('muestraDaltonismo').style.filter = boton.dataset.filtro
+        document.querySelectorAll('#botonesFiltro [data-filtro]').forEach(b => {
+          const activo = b === boton
+          b.setAttribute('aria-pressed', activo)
+          b.className = (activo ? 'btn-solid theme-inverse' : 'btn-outline theme-secondary') + ' btn-sm'
+        })
+      })
+    })
+
+    // =========================================================
+    // 🧪 Laboratorio: generador de paleta
+    // =========================================================
+    const FONDO_OSCURO_BS = [0.144, 0.005, 245]   // ≈ gray-975, el fondo oscuro de Bootstrap
+
+    // Calcula los 9 roles (claro y oscuro) a partir de un color [L, C, H]
+    function roles ([L, C, H]) {
+      const bg = [L, C, H]
+      const textoOscuro = [0.22, Math.min(C, 0.04), H]
+      const usaBlanco = contraste(lin(bg), BLANCO) >= contraste(lin(bg), lin(textoOscuro))
+      const subtleClaro = [0.96, Math.min(C * 0.25, 0.035), H]
+      const subtleOscuro = [0.27, Math.min(C * 0.35, 0.06), H]
+      // Texto de color: se ajusta la luz hasta pasar 4,5:1 sobre su fondo suave
+      let fgClaro = ajustarGama([Math.min(L, 0.52), Math.min(C, 0.16), H])
+      while (contraste(lin(fgClaro), lin(subtleClaro)) < 4.6 && fgClaro[0] > 0.15) fgClaro = ajustarGama([fgClaro[0] - 0.01, Math.min(C, 0.16), H])
+      let fgOscuro = ajustarGama([0.78, Math.min(C * 0.7, 0.13), H])
+      while (contraste(lin(fgOscuro), lin(subtleOscuro)) < 4.6 && fgOscuro[0] < 0.97) fgOscuro = ajustarGama([fgOscuro[0] + 0.01, Math.min(C * 0.7, 0.13), H])
+      return {
+        bg, usaBlanco,
+        contrast: usaBlanco ? 'white' : css(textoOscuro),
+        contrastLin: usaBlanco ? BLANCO : lin(textoOscuro),
+        fgClaro, fgOscuro, subtleClaro, subtleOscuro,
+        fgEmph: [[Math.max(0.2, fgClaro[0] - 0.13), Math.min(C, 0.11), H], [0.9, Math.min(C * 0.4, 0.06), H]],
+        muted: [[0.91, Math.min(C * 0.4, 0.06), H], [0.33, Math.min(C * 0.45, 0.075), H]],
+        border: [[0.82, Math.min(C * 0.55, 0.09), H], [0.48, Math.min(C * 0.6, 0.11), H]]
+      }
+    }
+    // Declara los roles como variables CSS con un prefijo (--bs-primary, --bs-theme…)
+    function declaraciones (p, r) {
+      const ld = (a, b) => `light-dark(${css(a)}, ${css(b)})`
+      return [
+        [`${p}-base`, css(r.bg)],
+        [`${p}-bg`, css(r.bg)],
+        [`${p}-contrast`, r.contrast],
+        [`${p}-fg`, ld(r.fgClaro, r.fgOscuro)],
+        [`${p}-fg-emphasis`, ld(...r.fgEmph)],
+        [`${p}-bg-subtle`, ld(r.subtleClaro, r.subtleOscuro)],
+        [`${p}-bg-muted`, ld(...r.muted)],
+        [`${p}-border`, ld(...r.border)],
+        [`${p}-focus-ring`, css(r.bg, 0.5)]
+      ]
+    }
+    function neutros (H) {
+      return [
+        ['--bs-bg-body', `light-dark(oklch(99% 0.004 ${H}), oklch(16% 0.012 ${H}))`],
+        ['--bs-bg-1', `light-dark(oklch(97.5% 0.008 ${H}), oklch(20% 0.015 ${H}))`],
+        ['--bs-bg-2', `light-dark(oklch(95% 0.012 ${H}), oklch(24% 0.018 ${H}))`],
+        ['--bs-fg-body', `light-dark(oklch(22% 0.02 ${H}), oklch(95% 0.008 ${H}))`],
+        ['--bs-fg-2', `light-dark(oklch(40% 0.02 ${H}), oklch(80% 0.015 ${H}))`],
+        ['--bs-border-color', `light-dark(oklch(90% 0.012 ${H}), oklch(32% 0.02 ${H}))`]
+      ]
+    }
+    function tonosArmonia (L, C, H, clave) {
+      if (clave === 'monocromatica') return [[L > 0.5 ? L - 0.2 : L + 0.25, C * 0.6, H]]
+      return ARMONIAS[clave].giros.slice(1).map(g => {
+        const h = normal(H + g)
+        // Los amarillos/naranjas solo son vivos con mucha luz (si no, salen "color barro")
+        const l = h >= 60 && h <= 130 ? Math.max(L, 0.78) : L
+        return ajustarGama([l, C, h])
+      })
+    }
+
+    function pintarLaboratorio () {
+      const L = $('labL').value / 100, C = +$('labC').value, H = +$('labH').value
+      $('labLValor').textContent = (L * 100).toFixed(1).replace('.0', '') + '%'
+      $('labCValor').textContent = C.toFixed(3)
+      $('labHValor').textContent = H
+      $('labColorValor').textContent = css([L, C, H])
+
+      const extras = tonosArmonia(L, C, H, $('labArmonia').value)
+      const rP = roles([L, C, H])
+      const rA = roles(extras[0])
+      const conNeutros = $('labNeutros').checked
+
+      // Vista previa: las variables van en el contenedor (como en la sección 2b)
+      const vars = [...declaraciones('--bs-primary', rP), ...declaraciones('--bs-accent', rA),
+        ['--bs-link-color', 'var(--bs-primary-fg)'], ...(conNeutros ? neutros(H) : [])]
+      const vista = $('labVista')
+      vista.style.cssText = vars.map(([k, v]) => `${k}: ${v}`).join('; ')
+      const modo = $('labModo').value
+      if (modo) vista.dataset.bsTheme = modo
+      else vista.removeAttribute('data-bs-theme')
+
+      // Paleta y escala
+      $('labPaleta').innerHTML = [[L, C, H], ...extras].map((c, i) =>
+        `<div class="muestra muestra-alta" style="background: ${css(c)}; color: ${contraste(lin(c), BLANCO) >= contraste(lin(c), NEGRO) ? 'white' : 'black'}">${i === 0 ? 'base' : i === 1 ? 'acento' : 'extra'}<br>${Math.round(c[2])}°</div>`).join('')
+      const base = css([L, C, H])
+      // Mismos porcentajes que Bootstrap: 025=94 % blanco … 900=64 % negro
+      const pasos = [['025', 'white', 94], ['100', 'white', 80], ['200', 'white', 60], ['300', 'white', 40], ['400', 'white', 20],
+        ['500', '', 0], ['600', 'black', 16], ['700', 'black', 32], ['800', 'black', 48], ['900', 'black', 64]]
+      $('labEscala').innerHTML = pasos.map(([nombre, con, p]) => {
+        const fondo = p === 0 ? base : `color-mix(in oklch, ${con} ${p}%, ${base})`
+        const luz = con === 'white' ? L + (1 - L) * p / 100 : L * (1 - p / 100)   // luz aproximada del paso
+        return `<div class="muestra" style="background: ${fondo}; color: ${luz > 0.62 ? 'black' : 'white'}">${nombre}</div>`
+      }).join('')
+
+      // Contrastes
+      const fondoClaro = conNeutros ? lin([0.99, 0.004, H]) : BLANCO
+      const fondoOscuro = conNeutros ? lin([0.16, 0.012, H]) : lin(FONDO_OSCURO_BS)
+      const filas = [
+        ['Texto sobre el botón principal', contraste(rP.contrastLin, lin(rP.bg))],
+        ['Texto de color sobre fondo suave · claro', contraste(lin(rP.fgClaro), lin(rP.subtleClaro))],
+        ['Texto de color sobre fondo suave · oscuro', contraste(lin(rP.fgOscuro), lin(rP.subtleOscuro))],
+        ['Enlace sobre la página · claro', contraste(lin(rP.fgClaro), fondoClaro)],
+        ['Enlace sobre la página · oscuro', contraste(lin(rP.fgOscuro), fondoOscuro)],
+        ['Texto sobre el botón de acento', contraste(rA.contrastLin, lin(rA.bg))],
+        ['Acento sobre su fondo suave · claro / oscuro', Math.min(contraste(lin(rA.fgClaro), lin(rA.subtleClaro)), contraste(lin(rA.fgOscuro), lin(rA.subtleOscuro)))]
+      ]
+      $('labContrastes').innerHTML = filas.map(([n, r]) => `<li><span>${n}</span><strong>${ratio(r)} ${sello(r)}</strong></li>`).join('')
+      $('labArreglar').disabled = filas[0][1] >= 4.5
+
+      // CSS de salida
+      const bloque = (lista, sangria) => lista.map(([k, v]) => `${sangria}${k}: ${v};`).join('\n')
+      let salida
+      if ($('labSalida').value === 'tema') {
+        salida = `/* Pégalo después del <link> de Bootstrap */
+@layer helpers {
+  .theme-marca {
+${bloque(declaraciones('--bs-theme', rP), '    ')}
+  }
+  .theme-marca-acento {
+${bloque(declaraciones('--bs-theme', rA), '    ')}
+  }
+}
+/* Uso: <button class="btn-solid theme-marca">…</button> */${conNeutros ? `
+
+/* Neutros con el tono de la marca (opcional, sin @layer) */
+:root {
+${bloque(neutros(H), '  ')}
+}` : ''}`
+      } else {
+        salida = `/* Pégalo después del <link> de Bootstrap y SIN @layer */
+:root {
+${bloque([...declaraciones('--bs-primary', rP), ...declaraciones('--bs-accent', rA), ...(conNeutros ? neutros(H) : [])], '  ')}
+}`
+      }
+      $('labCss').textContent = salida
+    }
+
+    function desdeSelector () {
+      const { L, C, H } = linealAOklch(hexALineal($('labColor').value))
+      $('labL').value = Math.min(95, Math.max(20, L * 100)).toFixed(1)
+      $('labC').value = Math.min(0.32, C).toFixed(3)
+      $('labH').value = Math.round(H) % 360
+      pintarLaboratorio()
+    }
+    function desdeDeslizadores () {
+      $('labColor').value = linealAHex(oklchALineal($('labL').value / 100, +$('labC').value, +$('labH').value))
+      pintarLaboratorio()
+    }
+    $('labColor').addEventListener('input', desdeSelector)
+    ;['labL', 'labC', 'labH'].forEach(id => $(id).addEventListener('input', desdeDeslizadores))
+    ;['labArmonia', 'labModo', 'labSalida', 'labNeutros'].forEach(id => $(id).addEventListener('change', pintarLaboratorio))
+    $('labArreglar').addEventListener('click', () => {
+      // Oscurece (o aclara) el fondo poco a poco hasta que su texto pase 4,5:1
+      let L = $('labL').value / 100
+      const C = +$('labC').value, H = +$('labH').value
+      const r = roles([L, C, H])
+      const paso = r.usaBlanco ? -0.005 : 0.005
+      while (contraste(r.contrastLin, oklchALineal(L, C, H)) < 4.6 && L > 0.2 && L < 0.95) L += paso
+      $('labL').value = (L * 100).toFixed(1)
+      desdeDeslizadores()
+    })
+    $('labCopiar').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('labCss').textContent)
+        $('labCopiar').textContent = '✅ ¡Copiado!'
+      } catch {
+        $('labCopiar').textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { $('labCopiar').textContent = '📋 Copiar' }, 1800)
+    })
+    desdeDeslizadores()
+
+    // =========================================================
+    // 🍳 Recetas: cambiar de marca en la landing
+    // =========================================================
+    const TEXTOS = {
+      'marca-cafe': { logo: '☕ Grano Lento', etiqueta: 'Nuevo tueste', titulo: 'El café, sin prisas', texto: 'Tostamos cada semana en el barrio y lo servimos como debe ser.', f1: 'De origen', f2: 'Hecho aquí', f3: 'Para llevar', cta: '¿Un café esta tarde?' },
+      'marca-fintech': { logo: '📈 Nuvo', etiqueta: '0 comisiones', titulo: 'Tu dinero, claro y a la vista', texto: 'Cuenta, tarjeta e inversión en una app que se entiende.', f1: 'Seguro', f2: 'Sin letra pequeña', f3: 'Al instante', cta: 'Abre tu cuenta en 3 minutos' },
+      'marca-eco': { logo: '🌿 Raíz Viva', etiqueta: 'Campaña 2026', titulo: 'Plantamos un bosque contigo', texto: 'Cada socio son 12 árboles al año en zonas quemadas.', f1: 'Reforestar', f2: 'Educar', f3: 'Voluntariado', cta: 'Hazte socio hoy' },
+      'marca-estudio': { logo: '🌀 Prisma', etiqueta: 'Portfolio 2026', titulo: 'Marcas que no se olvidan', texto: 'Identidad, web y motion para gente con ganas de destacar.', f1: 'Branding', f2: 'Web', f3: 'Motion', cta: '¿Hablamos de tu proyecto?' }
+    }
+    document.querySelectorAll('#botonesMarca [data-marca]').forEach(boton => {
+      boton.addEventListener('click', () => {
+        const marca = boton.dataset.marca
+        $('landing').className = `landing ${marca} rounded-7 border overflow-hidden`
+        Object.entries(TEXTOS[marca]).forEach(([clave, valor]) => {
+          $('landing').querySelector(`[data-texto="${clave}"]`).textContent = valor
+        })
+        document.querySelectorAll('#botonesMarca [data-marca]').forEach(b => {
+          const activo = b === boton
+          b.setAttribute('aria-pressed', activo)
+          b.className = (activo ? 'btn-solid theme-inverse' : 'btn-outline theme-secondary') + ' btn-sm'
+        })
+      })
+    })
+  </script>
+</body>
+</html>

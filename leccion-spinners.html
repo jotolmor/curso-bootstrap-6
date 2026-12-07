@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 35 · Spinners</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* Solo decoración / maquinaria de esta página */
+    .caja-alta { min-height: 10rem; border: 2px dashed var(--bs-border-color); border-radius: .75rem; }
+    #labVista { min-height: 12rem; }
+  </style>
+
+  <style data-efecto="tema">
+    /* El spinner pinta con "color". Le damos el color del tema del padre */
+    .spinner-tema { color: var(--bs-theme-fg); }
+  </style>
+
+  <style data-efecto="tamanos">
+    .spinner-xl {
+      --bs-spinner-width: 4rem;
+      --bs-spinner-height: 4rem;
+      --bs-spinner-border-width: .4rem;
+    }
+  </style>
+
+  <style data-efecto="pagina">
+    .velo-pagina {
+      border: 0;
+      border-radius: 1rem;
+      padding: 2rem;
+      margin: auto;
+      text-align: center;
+      background: var(--bs-bg-body);
+      color: var(--bs-fg-body);
+    }
+    .velo-pagina::backdrop { background: rgb(0 0 0 / .6); }
+  </style>
+
+  <style data-efecto="puntos">
+    .puntos { display: inline-flex; gap: .25em; }
+    .puntos i {
+      width: .5em;
+      height: .5em;
+      border-radius: 50%;
+      background: currentcolor;
+      animation: salto 1s ease-in-out infinite;
+    }
+    .puntos i:nth-child(2) { animation-delay: .15s; }
+    .puntos i:nth-child(3) { animation-delay: .3s; }
+    @keyframes salto { 40% { transform: translateY(-.5em); } }
+    @media (prefers-reduced-motion: reduce) {
+      /* Sin desplazamiento: solo un cambio suave de opacidad */
+      .puntos i { animation-name: latido; animation-duration: 2s; }
+    }
+    @keyframes latido { 50% { opacity: .3; } }
+  </style>
+
+  <style data-efecto="barras">
+    .barras { display: inline-flex; gap: .15em; height: 1em; }
+    .barras i {
+      width: .18em;
+      background: currentcolor;
+      animation: onda 1s ease-in-out infinite;
+    }
+    .barras i:nth-child(2) { animation-delay: .1s; }
+    .barras i:nth-child(3) { animation-delay: .2s; }
+    .barras i:nth-child(4) { animation-delay: .3s; }
+    @keyframes onda { 0%, 60%, 100% { transform: scaleY(.4); } 30% { transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .barras i { animation-name: atenuar; animation-duration: 2s; }
+    }
+    @keyframes atenuar { 50% { opacity: .3; } }
+  </style>
+
+  <style data-efecto="cometa">
+    .cometa {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      border-radius: 50%;
+      background: conic-gradient(transparent, currentcolor);
+      /* La máscara hace el agujero del centro */
+      mask: radial-gradient(farthest-side, transparent calc(100% - .16em), #000 calc(100% - .15em));
+      animation: girar .9s linear infinite;
+    }
+    @keyframes girar { to { transform: rotate(1turn); } }
+    @media (prefers-reduced-motion: reduce) {
+      .cometa { animation-duration: 2.5s; }
+    }
+  </style>
+
+  <style data-efecto="rotar">
+    @media (prefers-reduced-motion: reduce) {
+      /* Bootstrap no frena spinner-rotate: lo hacemos nosotros */
+      .spinner-rotate { animation-duration: 2.5s; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 35 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Spinners ⏳</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">La ruedecita que dice “no me he colgado, estoy en ello”. Pequeña de escribir, fácil de usar mal.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-1 fs-sm overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. Qué es un spinner</a>
+          <a href="#elegir">2. Cuándo usarlo</a>
+          <a href="#tipos">3. Los tipos</a>
+          <a href="#accesibilidad">4. Accesibilidad</a>
+          <a href="#colores">5. Colores y temas</a>
+          <a href="#tamanos">6. Tamaños</a>
+          <a href="#alinear">7. Alineación</a>
+          <a href="#botones">8. Botón ocupado</a>
+          <a href="#tarjeta">9. Velo sobre una tarjeta</a>
+          <a href="#pagina">10. Velo de página</a>
+          <a href="#fetch">11. Carga y errores</a>
+          <a href="#tiempos">12. Retardo y tiempo mínimo</a>
+          <a href="#esqueletos">13. Esqueletos</a>
+          <a href="#propios">14. Spinners propios</a>
+          <a href="#movimiento">15. Velocidad y movimiento</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12 min-w-0">
+
+        <div class="nota theme-warning">
+          <p><strong>🎬 ¿Ves las cosas moverse?</strong> Esta lección va de animaciones. Si tu sistema pide <em>reducir movimiento</em>, algunas van más lentas o se quedan quietas. Para estudiarlas, activa este interruptor (solo afecta a este curso).</p>
+          <div class="form-field">
+            <div class="switch"><input type="checkbox" id="verAnim1" class="interruptor-movimiento" role="switch" switch></div>
+            <label for="verAnim1">Ver animaciones aunque tenga movimiento reducido</label>
+          </div>
+          <p class="fs-sm fg-2 mt-3 estado-movimiento" aria-live="polite"></p>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. Qué es un spinner: el “un momento” del camarero</h2>
+          <p>Pides un café y el camarero no te contesta. ¿Te ha oído? ¿Vuelves a pedirlo? Si en cambio te dice “un momento”, esperas tranquilo. Un <strong>spinner</strong> es ese “un momento”: un dibujo que se mueve para contar que la petición <strong>se ha recibido</strong> y que algo está pasando.</p>
+          <p>Sin él, la gente hace lo lógico: pulsar otra vez. Y entonces llegan los pedidos duplicados y los formularios enviados tres veces.</p>
+          <p>En Bootstrap es solo CSS (no necesita JavaScript): un elemento vacío con una clase.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">Cargando…</span>
+            </div>
+          </div>
+          <p class="mt-5">Vas a aprender a elegirlo, vestirlo, colocarlo, conectarlo con una carga real (con sus errores) y hacer que también lo entienda quien no lo ve.</p>
+          <div class="nota theme-info"><p>💡 En la <a href="leccion-progreso.html#spinners">lección de progreso</a> viste un aperitivo. Aquí está el plato completo. Las barras de progreso no las repetimos: las tienes en <a href="leccion-progreso.html">esa lección</a>.</p></div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="elegir">
+          <h2 class="fs-3xl fw-bold">2. Cuándo usarlo (y cuándo no)</h2>
+          <p>Hazte dos preguntas: <strong>¿sé cuánto falta?</strong> y <strong>¿sé qué forma tendrá lo que llega?</strong></p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Situación</th><th>Usa</th><th>Por qué</th></tr></thead>
+              <tbody>
+                <tr><td>Una acción corta que no puedes medir (guardar, iniciar sesión)</td><td><strong>Spinner</strong></td><td>No promete nada que no sepas</td></tr>
+                <tr><td>Sabes el avance (subir un archivo, paso 3 de 5)</td><td><a href="leccion-progreso.html">Barra de progreso</a></td><td>La persona decide si espera</td></tr>
+                <tr><td>Carga de contenido con forma conocida (tarjetas, lista)</td><td><strong>Esqueleto</strong></td><td>La página no “salta” al llegar</td></tr>
+                <tr><td>Tarda muchísimo (minutos)</td><td>Mensaje + aviso al terminar</td><td>Nadie mira una rueda 3 minutos</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Y según la duración, como regla orientativa:</p>
+          <ul>
+            <li><strong>Menos de 0,3 s:</strong> nada. Un destello molesta más que ayuda (sección 12).</li>
+            <li><strong>De 0,3 a unos 4 s:</strong> spinner pegado a lo que se está cargando.</li>
+            <li><strong>Más de 4 s:</strong> spinner <em>con texto</em> que vaya contando qué pasa.</li>
+            <li><strong>Más de 10 s:</strong> progreso real, botón de cancelar o ambos.</li>
+          </ul>
+          <div class="nota theme-danger"><p>⚠️ <strong>Error típico:</strong> un spinner a pantalla completa para cargar un trocito de la página. Bloqueas todo por culpa de una esquina. El spinner va <strong>donde está el hueco</strong>.</p></div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="tipos">
+          <h2 class="fs-3xl fw-bold">3. Los tipos: anillo, latido y “gira lo que quieras”</h2>
+          <p>Bootstrap 6 trae tres clases que se mueven:</p>
+          <div class="demo resultado" data-abierto data-css="rotar">
+            <div class="d-flex flex-wrap align-items-center gap-8 fs-3xl">
+              <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
+              <div class="spinner-grow" role="status"><span class="visually-hidden">Cargando…</span></div>
+              <div role="status">
+                <i class="bi bi-arrow-repeat spinner-rotate d-inline-block" aria-hidden="true"></i>
+                <span class="visually-hidden">Sincronizando…</span>
+              </div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><code>spinner-border</code>: un círculo con un borde, al que le falta un trozo, y que gira. El de siempre.</li>
+            <li><code>spinner-grow</code>: un punto que crece y se desvanece. Más “ambiental”; en un botón pequeño se ve peor.</li>
+            <li><code>spinner-rotate</code>: no dibuja nada, solo <strong>hace girar el elemento al que se lo pongas</strong>. Ideal para un icono de <a href="https://icons.getbootstrap.com/">Bootstrap Icons</a> (hay que cargar su CSS aparte).</li>
+          </ul>
+          <div class="nota theme-warning"><p>⚠️ <code>spinner-rotate</code> necesita <code>d-inline-block</code> en un <code>&lt;i&gt;</code> o un <code>&lt;span&gt;</code>: los elementos en línea ignoran las rotaciones y el icono se queda tieso.</p></div>
+          <div class="nota theme-info mt-4"><p>🔁 <strong>¿Vienes de Bootstrap 5?</strong> El tamaño pequeño ahora es <code>spinner-sm</code> y sirve para los dos tipos; las antiguas <code>spinner-border-sm</code> y <code>spinner-grow-sm</code> ya no existen. Además, el spinner mide <code>1em</code> (el tamaño del texto) en lugar de un tamaño fijo.</p></div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">4. Accesibilidad: lo que no se ve</h2>
+          <p>Para un lector de pantalla, un círculo que gira es un <code>div</code> vacío: <strong>silencio total</strong>. Hacen falta tres piezas.</p>
+          <ul>
+            <li><code>role="status"</code>: convierte la zona en una “megafonía educada”. Lo que se escriba dentro se anuncia cuando la persona deje de oír otra cosa.</li>
+            <li><code>visually-hidden</code>: texto que no se ve pero sí se lee.</li>
+            <li><code>aria-busy="true"</code>: va en la <strong>zona que se está rellenando</strong>, para avisar de que aún está a medias. Al terminar, <code>"false"</code>.</li>
+          </ul>
+          <p>Hay dos formas correctas de escribirlo. Si el texto está <strong>a la vista</strong>, esconde el dibujo con <code>aria-hidden="true"</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <p class="fw-bold mb-1">Solo dibujo, texto oculto</p>
+            <div class="spinner-border mb-4" role="status">
+              <span class="visually-hidden">Cargando pedidos…</span>
+            </div>
+            <p class="fw-bold mb-1">Dibujo y texto visible</p>
+            <div class="d-flex align-items-center gap-2" role="status">
+              <span class="spinner-border" aria-hidden="true"></span>
+              <span>Cargando pedidos…</span>
+            </div>
+          </div>
+          <p class="mt-5">Un detalle que casi nadie sabe: muchos lectores solo anuncian <strong>cambios</strong> dentro de una región que <em>ya existía</em>. Si metes de golpe el spinner con su <code>role="status"</code> ya lleno, puede que no se oiga. Lo más fiable es tener la región vacía desde el principio y escribir en ella:</p>
+<pre class="bloque"><code>&lt;!-- Está en la página desde el principio, vacía --&gt;
+&lt;p class="visually-hidden" role="status" id="aviso"&gt;&lt;/p&gt;
+&lt;div id="resultados" aria-busy="false"&gt;…&lt;/div&gt;
+
+// Al empezar
+resultados.setAttribute('aria-busy', 'true')
+aviso.textContent = 'Cargando resultados…'
+// Al terminar
+resultados.setAttribute('aria-busy', 'false')
+aviso.textContent = '12 resultados cargados'</code></pre>
+          <div class="nota theme-warning"><p>⚠️ No metas el <code>role="status"</code> dentro de la zona con <code>aria-busy="true"</code>: el lector podría callarse justo lo que querías anunciar. Ponlos como hermanos.</p></div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="colores">
+          <h2 class="fs-3xl fw-bold">5. Colores y temas</h2>
+          <p>El spinner se pinta con <code>currentcolor</code>, es decir, <strong>el color del texto</strong> donde esté. Por eso se colorea con las clases <code>fg-*</code> y se adapta solo al modo oscuro.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-5 fs-3xl" role="status">
+              <span class="spinner-border fg-primary" aria-hidden="true"></span>
+              <span class="spinner-border fg-accent" aria-hidden="true"></span>
+              <span class="spinner-border fg-success" aria-hidden="true"></span>
+              <span class="spinner-border fg-danger" aria-hidden="true"></span>
+              <span class="spinner-border fg-warning" aria-hidden="true"></span>
+              <span class="spinner-border fg-info" aria-hidden="true"></span>
+              <span class="spinner-grow fg-secondary" aria-hidden="true"></span>
+              <span class="spinner-grow fg-3" aria-hidden="true"></span>
+              <span class="visually-hidden">Cargando…</span>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">¿Y <code>theme-*</code>?</h3>
+          <p>Aquí hay trampa. Las clases <code>theme-*</code> no pintan nada: solo <strong>definen variables</strong> (<code>--bs-theme-fg</code>, <code>--bs-theme-bg</code>…) que ciertos componentes leen. El spinner no las lee, así que <code>spinner-border theme-danger</code> se queda del color del texto. Si quieres que obedezca al tema, conéctalo tú:</p>
+          <div class="demo resultado" data-abierto data-css="tema">
+            <div class="d-flex flex-wrap gap-6 fs-3xl" role="status">
+              <span class="spinner-border theme-danger" aria-hidden="true"></span>
+              <div class="theme-success"><span class="spinner-border spinner-tema" aria-hidden="true"></span></div>
+              <div class="theme-accent"><span class="spinner-border spinner-tema" aria-hidden="true"></span></div>
+              <span class="visually-hidden">Cargando…</span>
+            </div>
+          </div>
+          <p class="mt-5">El primero lleva solo <code>theme-danger</code> (no cambia); los otros dos heredan el tema del padre.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-4" role="status">
+              <div class="p-5 rounded-7 bg-primary fg-contrast-primary fs-3xl"><span class="spinner-border" aria-hidden="true"></span></div>
+              <div class="p-5 rounded-7 bg-subtle-success fg-success fs-3xl"><span class="spinner-border" aria-hidden="true"></span></div>
+              <div class="p-5 rounded-7 bg-inverse fg-contrast-inverse fs-3xl"><span class="spinner-grow" aria-hidden="true"></span></div>
+              <span class="visually-hidden">Cargando…</span>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5"><p>💡 Sobre un fondo de color, usa la pareja <code>bg-X</code> + <code>fg-contrast-X</code> en el contenedor y no toques el spinner: hereda. Ojo con <code>fg-warning</code> o <code>fg-3</code> en fondos claros: comprueba que se vea bien.</p></div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="tamanos">
+          <h2 class="fs-3xl fw-bold">6. Tamaños</h2>
+          <p>Como mide <code>1em</code>, crece con la letra: usa <code>fs-*</code>. <code>spinner-sm</code> lo deja en <code>.75em</code> para acompañar texto sin gritar.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-6" role="status">
+              <span class="spinner-border spinner-sm" aria-hidden="true"></span>
+              <span class="spinner-border" aria-hidden="true"></span>
+              <span class="spinner-border fs-2xl" aria-hidden="true"></span>
+              <span class="spinner-border fs-4xl" aria-hidden="true"></span>
+              <span class="spinner-border fs-6xl" aria-hidden="true"></span>
+              <span class="spinner-grow fs-4xl" aria-hidden="true"></span>
+              <span class="visually-hidden">Cargando…</span>
+            </div>
+          </div>
+          <p class="mt-5">¿Quieres una medida exacta y un trazo a tu gusto? Cambia sus variables CSS:</p>
+          <div class="demo resultado" data-abierto data-css="tamanos">
+            <div class="spinner-border spinner-xl fg-primary" role="status">
+              <span class="visually-hidden">Cargando…</span>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5"><p>⚠️ El borde también va en <code>em</code> (<code>.125em</code>), así que con <code>fs-6xl</code> engorda en proporción. Si cambias solo <code>--bs-spinner-width</code> a 4rem sin tocar el borde, te saldrá un anillo finísimo.</p></div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="alinear">
+          <h2 class="fs-3xl fw-bold">7. Alineación: que no quede “caído”</h2>
+          <p>El spinner es <code>inline-flex</code>: se coloca como una palabra más. Eso da juego, pero hay que saber tres recetas.</p>
+          <h3 class="fs-xl fw-bold mt-6">Con texto: flex y <code>gap</code></h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex align-items-center gap-3" role="status">
+              <span class="spinner-border" aria-hidden="true"></span>
+              <strong>Buscando vuelos…</strong>
+            </div>
+            <hr>
+            <div class="d-flex align-items-center" role="status">
+              <strong>Texto a un lado, rueda al otro</strong>
+              <span class="spinner-border ms-auto fs-2xl" aria-hidden="true"></span>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">En mitad de una frase: <code>align-middle</code></h3>
+          <div class="demo resultado" data-abierto>
+            <p class="mb-0" role="status">Comprobando el nombre de usuario <span class="spinner-border spinner-sm align-middle" aria-hidden="true"></span></p>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Centrado en una caja</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="caja-alta d-flex flex-column align-items-center justify-content-center gap-3" role="status">
+              <span class="spinner-border fs-4xl fg-primary" aria-hidden="true"></span>
+              <span class="fg-2">Cargando mensajes…</span>
+            </div>
+            <div class="text-center mt-4" role="status">
+              <span class="spinner-border" aria-hidden="true"></span>
+              <span class="visually-hidden">Cargando más…</span>
+            </div>
+          </div>
+          <p class="mt-5">El borde punteado es decoración. Para centrar en los dos ejes: <code>d-flex</code> + <code>align-items-center</code> + <code>justify-content-center</code>. Si solo quieres centrar en horizontal, basta <code>text-center</code> (funciona porque el spinner se comporta como texto).</p>
+          <div class="nota theme-info"><p>💡 Dale a la caja una <strong>altura mínima</strong> parecida a la del contenido final. Así la página no pega un brinco cuando lleguen los datos.</p></div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="botones">
+          <h2 class="fs-3xl fw-bold">8. Botón con estado “ocupado”</h2>
+          <p>El mejor sitio para el spinner es <strong>donde la persona está mirando</strong>: el botón que acaba de pulsar. Los botones ya son flex con separación, así que basta con meterlo dentro, y hereda el color del texto.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <button type="button" class="btn-solid theme-inverse" disabled>
+                <span class="spinner-border spinner-sm" aria-hidden="true"></span>
+                Guardando…
+              </button>
+              <button type="button" class="btn-outline theme-primary" disabled>
+                <span class="spinner-grow spinner-sm" aria-hidden="true"></span>
+                Enviando…
+              </button>
+              <button type="button" class="btn-subtle theme-danger btn-icon" disabled>
+                <span class="spinner-border spinner-sm" aria-hidden="true"></span>
+                <span class="visually-hidden">Borrando…</span>
+              </button>
+            </div>
+          </div>
+          <p class="mt-5">Ahora uno de verdad. Truco profesional: en vez de <code>disabled</code> usa <code>aria-disabled="true"</code> y comprueba en JavaScript. Un botón <code>disabled</code> <strong>pierde el foco del teclado</strong>; así no.</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse" id="btnGuardar" style="min-width: 12rem">
+              <span class="spinner-border spinner-sm" aria-hidden="true" hidden></span>
+              <span class="texto">Guardar cambios</span>
+            </button>
+            <p class="fs-sm fg-2 mt-3 mb-0" role="status" id="avisoGuardar"></p>
+          </div>
+          <pre class="bloque mt-5" data-js="jsBoton"></pre>
+          <div class="nota theme-warning"><p>⚠️ Dos descuidos clásicos: olvidar el <code>finally</code> (si algo falla, el botón gira para siempre) y no reservar ancho (<code>min-width</code>), con lo que el botón se encoge y se estira al cambiar el texto.</p></div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="tarjeta">
+          <h2 class="fs-3xl fw-bold">9. Velo (<em>overlay</em>) sobre una tarjeta</h2>
+          <p>Cuando <strong>refrescas</strong> algo que ya se ve, no lo borres: ponle encima un velo semitransparente con el spinner. La persona conserva el contexto.</p>
+          <p>La fórmula: el padre es <code>position-relative</code> y el velo es <code>position-absolute</code> ocupando todo. Además, <code>inert</code> en el contenido impide que se pulse o se enfoque lo que hay debajo (el velo solo tapa al ratón, no al teclado).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="card position-relative overflow-hidden" style="max-width: 22rem">
+              <div class="card-body" id="ventasDatos" aria-busy="false">
+                <span class="fg-2">Ventas de hoy</span>
+                <strong class="fs-4xl" id="ventasCifra">1.240 €</strong>
+                <button type="button" class="btn-outline theme-secondary btn-sm" id="ventasBtn">Actualizar</button>
+              </div>
+              <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-body bg-opacity-70" id="ventasVelo" hidden>
+                <span class="spinner-border fs-4xl fg-primary" aria-hidden="true"></span>
+              </div>
+            </div>
+            <p class="visually-hidden" role="status" id="ventasAviso"></p>
+          </div>
+          <pre class="bloque mt-5" data-js="jsVelo"></pre>
+          <div class="nota theme-warning"><p>⚠️ No existe <code>inset-0</code> en Bootstrap: usa <code>top-0 start-0 w-100 h-100</code>. Y ocúltalo con el atributo <code>hidden</code>, que Bootstrap respeta aunque el elemento lleve <code>d-flex</code>.</p></div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="pagina">
+          <h2 class="fs-3xl fw-bold">10. Velo de página completa</h2>
+          <p>Reserva este para momentos en los que <strong>de verdad no se puede tocar nada</strong> (confirmando un pago, por ejemplo). La forma más segura es el elemento nativo <code>&lt;dialog&gt;</code> con <code>showModal()</code>: el navegador lo pone encima de todo, bloquea el resto de la página y gestiona el foco por ti.</p>
+          <div class="demo resultado" data-abierto data-css="pagina">
+            <button type="button" class="btn-solid theme-inverse" id="veloBtn">Simular un proceso (3 s)</button>
+            <dialog class="velo-pagina" id="veloPagina" aria-labelledby="veloTexto">
+              <span class="spinner-border fs-5xl fg-primary" aria-hidden="true"></span>
+              <p class="fw-bold mt-3" id="veloTexto">Confirmando tu reserva…</p>
+              <button type="button" class="btn-text theme-secondary btn-sm" id="veloCancelar">Cancelar</button>
+            </dialog>
+          </div>
+          <pre class="bloque mt-5" data-js="jsPagina"></pre>
+          <div class="nota theme-danger"><p>⚠️ Un velo sin salida es una cárcel. Pon siempre un <strong>tiempo límite</strong> y, si la operación lo permite, un botón de cancelar. La tecla <kbd>Esc</kbd> también cierra el diálogo, así que trata el evento <code>close</code> como una cancelación.</p></div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="fetch">
+          <h2 class="fs-3xl fw-bold">11. Carga real: los cuatro estados</h2>
+          <p>Una petición al servidor no tiene dos finales, tiene varios. Diseña siempre: <strong>cargando</strong>, <strong>con datos</strong>, <strong>vacío</strong> y <strong>error</strong> (con botón de reintentar). Aquí usamos un <code>fetch</code> de mentira para que puedas provocar cada caso.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-caso="datos">Va bien</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-caso="vacio">Sin resultados</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-caso="error">Falla</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-caso="lento">Demasiado lento</button>
+            </div>
+            <p class="visually-hidden" role="status" id="pedidosAviso"></p>
+            <div class="caja-alta d-flex flex-column align-items-center justify-content-center gap-3 p-4 text-center" id="pedidos" aria-busy="false">
+              <span class="fg-2">Elige un caso</span>
+            </div>
+          </div>
+          <pre class="bloque mt-5" data-js="jsFetch"></pre>
+          <p>Con un <code>fetch</code> de verdad el esquema es igual, con una sorpresa: <strong><code>fetch</code> no falla con un 404 o un 500</strong>. Solo falla si no hay red o se aborta. Tienes que mirar <code>res.ok</code>:</p>
+<pre class="bloque"><code>const res = await fetch('/api/pedidos', { signal: AbortSignal.timeout(8000) })
+if (!res.ok) throw new Error('El servidor respondió ' + res.status)
+const pedidos = await res.json()</code></pre>
+          <div class="nota theme-info"><p>💡 Un buen mensaje de error dice qué ha pasado en lenguaje humano y qué hacer ahora. “Error 500” no ayuda; “No hemos podido cargar tus pedidos. Reintentar” sí.</p></div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="tiempos">
+          <h2 class="fs-3xl fw-bold">12. Adiós al parpadeo: retardo y tiempo mínimo</h2>
+          <p>Si la respuesta tarda 80 ms y enseñas el spinner al instante, aparece y desaparece como un fogonazo. Parece un fallo. Se arregla con dos reglas:</p>
+          <ol>
+            <li><strong>Retardo:</strong> no lo muestres hasta que pasen unos 300 ms. Si la respuesta llega antes, nadie lo ve.</li>
+            <li><strong>Tiempo mínimo:</strong> si ya lo has mostrado, déjalo al menos unos 500 ms, para que no se esfume a los 20 ms.</li>
+          </ol>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-ms="100">Respuesta en 100 ms</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-ms="350">En 350 ms</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-ms="2000">En 2 s</button>
+            </div>
+            <div class="row g-3">
+              <div class="sm:col-6">
+                <div class="border rounded-7 p-4 h-100">
+                  <strong>Sin control</strong>
+                  <div class="d-flex align-items-center gap-2 mt-2"><span class="spinner-border" id="sinControl" aria-hidden="true" hidden></span><span class="fg-2" id="sinTexto">En espera</span></div>
+                </div>
+              </div>
+              <div class="sm:col-6">
+                <div class="border rounded-7 p-4 h-100">
+                  <strong>Con retardo y mínimo</strong>
+                  <div class="d-flex align-items-center gap-2 mt-2"><span class="spinner-border" id="conControl" aria-hidden="true" hidden></span><span class="fg-2" id="conTexto">En espera</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Esta función sirve para cualquier proyecto:</p>
+          <pre class="bloque" data-js="jsAyuda"></pre>
+          <div class="nota theme-warning"><p>⚠️ El tiempo mínimo hace esperar un pelín de más. No lo exageres: unos cientos de milisegundos, nunca segundos “para que se note que trabajamos”.</p></div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="esqueletos">
+          <h2 class="fs-3xl fw-bold">13. Esqueletos con <code>placeholder</code></h2>
+          <p>Sí, <code>placeholder</code> existe en Bootstrap 6. En lugar de una rueda, dibujas el <strong>boceto</strong> de lo que va a llegar: la espera se hace más corta y la página no salta.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="card" aria-busy="true" style="max-width: 22rem">
+              <div class="card-body placeholder-wave">
+                <div class="d-flex align-items-center gap-3" aria-hidden="true">
+                  <span class="placeholder rounded-circle flex-shrink-0" style="width: 3rem; height: 3rem"></span>
+                  <div class="flex-grow-1 vstack gap-2">
+                    <span class="placeholder w-75"></span>
+                    <span class="placeholder placeholder-xs w-50"></span>
+                  </div>
+                </div>
+                <span class="placeholder w-100" style="height: 8rem" aria-hidden="true"></span>
+                <span class="placeholder placeholder-sm w-100" aria-hidden="true"></span>
+                <span class="placeholder placeholder-sm w-75" aria-hidden="true"></span>
+                <span class="visually-hidden">Cargando publicación…</span>
+              </div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><code>placeholder</code> es la barrita. Su color es el del texto, muy transparente, así que también admite <code>fg-*</code>.</li>
+            <li>Alturas: <code>placeholder-xs</code>, <code>placeholder-sm</code>, normal y <code>placeholder-lg</code>. El ancho, con <code>w-25</code>, <code>w-50</code>, <code>w-75</code>, <code>w-100</code>.</li>
+            <li>Animación, en un <strong>contenedor</strong>: <code>placeholder-glow</code> o <code>placeholder-pulse</code> (laten) y <code>placeholder-wave</code> (barrido de luz). Con movimiento reducido se quedan quietos.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="placeholder-glow fg-primary" aria-hidden="true">
+              <span class="placeholder placeholder-lg w-50"></span>
+            </div>
+            <div class="placeholder-pulse fg-success mt-2" aria-hidden="true">
+              <span class="placeholder w-75"></span>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5"><p>💡 Esqueleto para <em>leer</em> contenido; spinner para <em>hacer</em> algo (guardar, enviar). Más sobre cómo cambiar el boceto por los datos reales en <a href="leccion-progreso.html#skeletons">la lección de progreso</a>.</p></div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="propios">
+          <h2 class="fs-3xl fw-bold">14. Spinners propios con CSS</h2>
+          <p>Si tu marca pide otra cosa, son pocas líneas. Respeta tres reglas y se comportarán como los de Bootstrap: medidas en <code>em</code> (crecen con <code>fs-*</code>), color <code>currentcolor</code> (obedecen a <code>fg-*</code>) y una alternativa para movimiento reducido.</p>
+          <h3 class="fs-xl fw-bold mt-6">Tres puntos saltarines</h3>
+          <div class="demo resultado" data-abierto data-css="puntos">
+            <div class="fs-4xl fg-primary" role="status">
+              <span class="puntos" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="visually-hidden">Escribiendo…</span>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Ecualizador</h3>
+          <div class="demo resultado" data-abierto data-css="barras">
+            <div class="fs-4xl fg-success" role="status">
+              <span class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="visually-hidden">Procesando audio…</span>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Anillo cometa</h3>
+          <div class="demo resultado" data-abierto data-css="cometa">
+            <div class="fs-5xl fg-accent" role="status">
+              <span class="cometa" aria-hidden="true"></span>
+              <span class="visually-hidden">Cargando…</span>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5"><p>⚠️ Anima solo <code>transform</code> y <code>opacity</code>. Animar <code>width</code> o <code>height</code> obliga al navegador a recalcular la página en cada fotograma, justo cuando está ocupado cargando.</p></div>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="movimiento">
+          <h2 class="fs-3xl fw-bold">15. Velocidad y movimiento reducido</h2>
+          <p>La velocidad se cambia con <code>--bs-spinner-animation-speed</code> (lo que dura una vuelta: <strong>menos segundos, más rápido</strong>). Con <code>prefers-reduced-motion</code>, Bootstrap no para el spinner (quieto parecería colgado): lo ralentiza a 1,5 s.</p>
+          <p>Cuidado: si escribes la velocidad en un <code>style=""</code> o en tu propia clase, <strong>pisas esa ralentización</strong>. Ponla dentro de la consulta contraria:</p>
+<pre class="bloque"><code>/* Solo corre rápido para quien no ha pedido calma */
+@media (prefers-reduced-motion: no-preference) {
+  .spinner-veloz { --bs-spinner-animation-speed: .6s; }
+}</code></pre>
+          <ul>
+            <li><code>spinner-border</code> y <code>spinner-grow</code>: van más lentos solos.</li>
+            <li><code>spinner-rotate</code>: <strong>no cambia</strong>; decide tú (en la sección 3 lo frenamos).</li>
+            <li>Placeholders animados: se paran solos.</li>
+            <li>Tus spinners: es tu responsabilidad.</li>
+          </ul>
+          <div class="nota theme-warning">
+            <div class="form-field">
+              <div class="switch"><input type="checkbox" id="verAnim2" class="interruptor-movimiento" role="switch" switch></div>
+              <label for="verAnim2">Ver animaciones aunque tenga movimiento reducido</label>
+            </div>
+            <p class="fs-sm fg-2 mt-2 estado-movimiento"></p>
+            <p class="fs-sm">Para probarlo de verdad en Windows: Configuración → Accesibilidad → Efectos visuales → Efectos de animación. En DevTools: Rendering → Emulate prefers-reduced-motion.</p>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio constructor</h2>
+          <p>Monta tu indicador de carga y copia el código. El HTML ya sale con la accesibilidad puesta.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-5">
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTipo">Tipo</label>
+                <select class="form-control" id="labTipo">
+                  <option value="spinner-border">Anillo (spinner-border)</option>
+                  <option value="spinner-grow">Latido (spinner-grow)</option>
+                  <option value="icono">Icono (spinner-rotate)</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labColor">Color</label>
+                <select class="form-control" id="labColor">
+                  <option value="">(el del texto)</option>
+                  <option selected>fg-primary</option>
+                  <option>fg-accent</option>
+                  <option>fg-success</option>
+                  <option>fg-danger</option>
+                  <option>fg-secondary</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTam">Tamaño</label>
+                <select class="form-control" id="labTam">
+                  <option value="spinner-sm">spinner-sm</option>
+                  <option value="">(1em)</option>
+                  <option value="fs-2xl">fs-2xl</option>
+                  <option value="fs-4xl" selected>fs-4xl</option>
+                  <option value="fs-6xl">fs-6xl</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labUso">Colocación</label>
+                <select class="form-control" id="labUso">
+                  <option value="solo">Suelto</option>
+                  <option value="texto">Junto a texto</option>
+                  <option value="caja" selected>Centrado en una caja</option>
+                  <option value="boton">Dentro de un botón</option>
+                  <option value="velo">Velo sobre tarjeta</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTexto">Mensaje</label>
+                <input class="form-control" id="labTexto" value="Cargando…" maxlength="60">
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labVel">Una vuelta cada <strong id="labVelValor">1 s</strong></label>
+                <input type="range" class="w-100" id="labVel" min="0.4" max="3" step="0.1" value="1">
+              </div>
+            </div>
+            <div class="d-flex align-items-center justify-content-center border rounded-7 p-4" id="labVista"></div>
+            <p class="fs-sm fg-2 mt-2 mb-0" id="labNota"></p>
+            <div class="d-flex justify-content-between align-items-center mt-4">
+              <strong>Código</strong>
+              <button type="button" class="btn-text theme-primary btn-sm" id="labCopiar">📋 Copiar</button>
+            </div>
+            <pre class="bloque mt-2 mb-0"><code id="labCodigo"></code></pre>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Buscador que está buscando</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="position-relative" style="max-width: 22rem">
+              <input class="form-control" value="zapatillas" aria-label="Buscar" style="padding-inline-end: 2.5rem">
+              <span class="position-absolute top-50 start-100 translate-middle fg-3" style="margin-inline-start: -1.25rem" role="status">
+                <span class="spinner-border spinner-sm" aria-hidden="true"></span>
+                <span class="visually-hidden">Buscando…</span>
+              </span>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. “Cargar más” al final de una lista</h3>
+          <div class="demo resultado" data-abierto>
+            <ul class="list-group">
+              <li class="list-group-item">Pedido #1041</li>
+              <li class="list-group-item">Pedido #1040</li>
+              <li class="list-group-item d-flex justify-content-center align-items-center gap-2 fg-2" role="status">
+                <span class="spinner-border spinner-sm" aria-hidden="true"></span>
+                Cargando más pedidos…
+              </li>
+            </ul>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Archivo sincronizándose</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex align-items-center gap-3 border rounded-7 p-4" role="status">
+              <i class="bi bi-file-earmark-text fs-3xl" aria-hidden="true"></i>
+              <div class="flex-grow-1 min-w-0">
+                <strong>presupuesto.pdf</strong>
+                <div class="fs-sm fg-3">Sincronizando…</div>
+              </div>
+              <i class="bi bi-arrow-repeat spinner-rotate d-inline-block fs-2xl fg-primary" aria-hidden="true"></i>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">4. Imagen con spinner detrás (sin JavaScript)</h3>
+          <p>La imagen se pinta encima del spinner cuando llega. El <code>ratio-16x9</code> reserva el hueco.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="position-relative ratio-16x9 w-100 bg-2 rounded-7 overflow-hidden" style="max-width: 24rem">
+              <span class="spinner-border position-absolute top-50 start-50 fg-3 fs-3xl" aria-hidden="true" style="margin: -.5em 0 0 -.5em"></span>
+              <img class="position-absolute top-0 start-0 w-100 h-100" src="https://picsum.photos/seed/montana/600/338" alt="Paisaje de montaña" loading="lazy">
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5"><p>⚠️ Fíjate: no usamos <code>translate-middle</code> sobre el spinner. Su animación ya usa <code>transform</code> y la rotación anularía el desplazamiento (o al revés). Se centra con márgenes, o envolviéndolo en otro elemento. El spinner de la imagen sigue girando detrás, invisible: en una web con muchas imágenes, quítalo en el evento <code>load</code>.</p></div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Clase / atributo</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>spinner-border</code></td><td>Anillo que gira</td></tr>
+                <tr><td><code>spinner-grow</code></td><td>Punto que late</td></tr>
+                <tr><td><code>spinner-sm</code></td><td>Tamaño <code>.75em</code> (para los dos)</td></tr>
+                <tr><td><code>spinner-rotate</code></td><td>Hace girar cualquier elemento</td></tr>
+                <tr><td><code>fg-*</code></td><td>Color</td></tr>
+                <tr><td><code>fs-*</code></td><td>Tamaño</td></tr>
+                <tr><td><code>--bs-spinner-width</code>, <code>--bs-spinner-height</code></td><td>Medida exacta</td></tr>
+                <tr><td><code>--bs-spinner-border-width</code></td><td>Grosor del anillo</td></tr>
+                <tr><td><code>--bs-spinner-animation-speed</code></td><td>Duración de una vuelta</td></tr>
+                <tr><td><code>placeholder</code>, <code>-xs</code>, <code>-sm</code>, <code>-lg</code></td><td>Barras de esqueleto</td></tr>
+                <tr><td><code>placeholder-glow</code>, <code>-pulse</code>, <code>-wave</code></td><td>Animación (en el contenedor)</td></tr>
+                <tr><td><code>role="status"</code> + <code>visually-hidden</code></td><td>Anunciar la carga</td></tr>
+                <tr><td><code>aria-busy</code></td><td>Zona a medias</td></tr>
+                <tr><td><code>aria-hidden="true"</code></td><td>Callar el dibujo decorativo</td></tr>
+                <tr><td><code>inert</code></td><td>Bloquear lo que hay bajo el velo</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details><summary>1. Pones <code>spinner-border theme-success</code> y sigue negro. ¿Por qué?</summary><p><code>theme-*</code> solo define variables y el spinner pinta con <code>currentcolor</code>. Usa <code>fg-success</code> (o <code>color: var(--bs-theme-fg)</code> en tu CSS).</p></details>
+            <details><summary>2. ¿Cómo lo haces el triple de grande?</summary><p>Mide 1em: sube la letra con <code>fs-*</code> o cambia <code>--bs-spinner-width</code>, <code>--bs-spinner-height</code> y el grosor.</p></details>
+            <details><summary>3. Tu servidor devuelve un 500 y el spinner desaparece, pero sale “undefined”. ¿Qué falta?</summary><p>Comprobar <code>res.ok</code>: <code>fetch</code> no lanza error con un 500. Luego, estado de error con botón de reintentar.</p></details>
+            <details><summary>4. La respuesta tarda 60 ms y se ve un destello. ¿Solución?</summary><p>Retardo antes de mostrar (unos 300 ms) y, si llega a mostrarse, un tiempo mínimo visible.</p></details>
+            <details><summary>5. ¿Subir un vídeo de 2 GB: spinner o barra?</summary><p>Barra de progreso: conoces los bytes enviados. Un spinner durante minutos no informa de nada.</p></details>
+            <details><summary>6. ¿Qué diferencia hay entre <code>role="status"</code> y <code>aria-busy</code>?</summary><p><code>role="status"</code> anuncia mensajes. <code>aria-busy</code> marca que una zona se está actualizando y aún no está completa.</p></details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: el panel del tiempo</h2>
+              <p>Crea una tarjeta que “consulte” el tiempo de una ciudad con un <code>fetch</code> falso:</p>
+              <ul>
+                <li>La primera carga muestra un esqueleto con la misma forma que el resultado.</li>
+                <li>El botón “Actualizar” muestra spinner, no admite doble clic y la tarjeta se cubre con un velo.</li>
+                <li>Si responde en menos de 300 ms, no se ve ningún spinner.</li>
+                <li>Una de cada tres veces falla: mensaje claro y botón “Reintentar”.</li>
+                <li>Comprueba con teclado, en modo oscuro, a 375 px y con movimiento reducido.</li>
+              </ul>
+              <p class="mb-0">Pista: la función <code>conIndicador</code> de la sección 12 te resuelve media tarea.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-popovers.html" class="btn-outline theme-secondary">← Lección 34: Popovers</a>
+            <a href="leccion-toasts.html" class="btn-solid theme-inverse">Lección 36: Toasts →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+
+  <script>
+    // Maquinaria de la lección: interruptor de movimiento (no la copies a tu web).
+    (() => {
+      const CLAVE = 'curso-ver-animaciones'
+      const original = window.matchMedia.bind(window)
+      const sistema = original('(prefers-reduced-motion: reduce)')
+      let forzar = false
+      try { forzar = localStorage.getItem(CLAVE) === '1' } catch {}
+
+      window.matchMedia = consulta => {
+        if (forzar && /prefers-reduced-motion\s*:\s*reduce/.test(consulta)) return { matches: false }
+        return original(consulta)
+      }
+
+      // Reescribe las reglas @media (prefers-reduced-motion) de las hojas legibles
+      const textos = new WeakMap()
+      function reescribir (reglas) {
+        for (const regla of reglas) {
+          if (regla instanceof CSSMediaRule) {
+            if (!textos.has(regla)) textos.set(regla, regla.media.mediaText)
+            const texto = textos.get(regla)
+            if (texto.includes('prefers-reduced-motion')) {
+              regla.media.mediaText = forzar
+                ? texto.replace(/\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/g, '(max-width: 0px)')
+                       .replace(/\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)/g, '(min-width: 0px)')
+                : texto
+            }
+          }
+          if (regla.cssRules) reescribir(regla.cssRules)
+        }
+      }
+      function aplicar () {
+        for (const hoja of document.styleSheets) {
+          try { reescribir(hoja.cssRules) } catch {}
+        }
+        document.querySelectorAll('.interruptor-movimiento').forEach(i => { i.checked = forzar })
+        const texto = !sistema.matches
+          ? '✅ Tu sistema no pide reducir movimiento: ya ves las animaciones.'
+          : forzar
+            ? '🎬 Estás viendo las animaciones aunque tu sistema pide reducirlas.'
+            : '🧘 Tu sistema pide reducir movimiento: las animaciones van más lentas o suaves.'
+        document.querySelectorAll('.estado-movimiento').forEach(p => { p.textContent = texto })
+      }
+      document.querySelectorAll('.interruptor-movimiento').forEach(i => i.addEventListener('change', () => {
+        forzar = i.checked
+        try { localStorage.setItem(CLAVE, forzar ? '1' : '0') } catch {}
+        aplicar()
+      }))
+      aplicar()
+      window.addEventListener('load', aplicar)
+    })()
+
+    // Servidor de mentira para los ejemplos
+    function esperar (ms, signal) {
+      return new Promise((resolve, reject) => {
+        if (signal?.aborted) return reject(signal.reason)
+        const reloj = setTimeout(resolve, ms)
+        signal?.addEventListener('abort', () => { clearTimeout(reloj); reject(signal.reason) }, { once: true })
+      })
+    }
+  </script>
+
+  <script id="jsBoton">
+    const btnGuardar = document.getElementById('btnGuardar')
+    const avisoGuardar = document.getElementById('avisoGuardar')
+
+    btnGuardar.addEventListener('click', async () => {
+      if (btnGuardar.getAttribute('aria-disabled') === 'true') return  // ya está en ello
+
+      const rueda = btnGuardar.querySelector('.spinner-border')
+      const texto = btnGuardar.querySelector('.texto')
+      btnGuardar.setAttribute('aria-disabled', 'true')
+      rueda.hidden = false
+      texto.textContent = 'Guardando…'
+      avisoGuardar.textContent = 'Guardando los cambios…'
+
+      try {
+        await new Promise(listo => setTimeout(listo, 2000))   // aquí iría tu fetch
+        avisoGuardar.textContent = '✅ Cambios guardados'
+      } catch {
+        avisoGuardar.textContent = '❌ No se pudo guardar. Inténtalo otra vez.'
+      } finally {
+        btnGuardar.removeAttribute('aria-disabled')
+        rueda.hidden = true
+        texto.textContent = 'Guardar cambios'
+      }
+    })
+  </script>
+
+  <script id="jsVelo">
+    const ventasBtn = document.getElementById('ventasBtn')
+    ventasBtn.addEventListener('click', async () => {
+      const datos = document.getElementById('ventasDatos')
+      const velo = document.getElementById('ventasVelo')
+      const aviso = document.getElementById('ventasAviso')
+
+      datos.inert = true                       // nada de clics ni foco debajo
+      datos.setAttribute('aria-busy', 'true')
+      velo.hidden = false
+      aviso.textContent = 'Actualizando ventas…'
+
+      await new Promise(listo => setTimeout(listo, 1500))
+      const cifra = (1000 + Math.round(Math.random() * 900)).toLocaleString('es-ES', { useGrouping: 'always' })
+      document.getElementById('ventasCifra').textContent = cifra + ' €'
+
+      velo.hidden = true
+      datos.inert = false
+      datos.setAttribute('aria-busy', 'false')
+      aviso.textContent = 'Ventas actualizadas: ' + cifra + ' euros'
+      ventasBtn.focus()                        // inert quitó el foco: lo devolvemos
+    })
+  </script>
+
+  <script id="jsPagina">
+    const veloPagina = document.getElementById('veloPagina')
+    let relojVelo
+
+    document.getElementById('veloBtn').addEventListener('click', () => {
+      veloPagina.showModal()
+      relojVelo = setTimeout(() => veloPagina.close(), 3000)  // aquí: cuando responda el servidor
+    })
+    document.getElementById('veloCancelar').addEventListener('click', () => veloPagina.close())
+    veloPagina.addEventListener('close', () => clearTimeout(relojVelo))  // botón, Esc o fin
+  </script>
+
+  <script id="jsFetch">
+    const zona = document.getElementById('pedidos')
+    const aviso = document.getElementById('pedidosAviso')
+    let enCurso   // para cancelar la petición anterior
+
+    // esperar(ms, signal) es una pausa que se puede abortar (maquinaria de la lección)
+    async function pedirPedidos (caso, signal) {   // fetch de mentira
+      await esperar(caso === 'lento' ? 10000 : 1500, signal)
+      if (caso === 'error') throw new Error('500')
+      return caso === 'vacio' ? [] : ['Pedido #1041', 'Pedido #1040', 'Pedido #1039']
+    }
+
+    async function cargar (caso) {
+      enCurso?.abort()
+      const control = enCurso = new AbortController()
+      const limite = setTimeout(() => control.abort(new DOMException('', 'TimeoutError')), 4000)
+
+      // 1. Cargando
+      zona.setAttribute('aria-busy', 'true')
+      zona.innerHTML = '<span class="spinner-border fs-3xl" aria-hidden="true"></span><span>Cargando pedidos…</span>'
+      aviso.textContent = 'Cargando pedidos…'
+
+      try {
+        const pedidos = await pedirPedidos(caso, control.signal)
+        // 2. Con datos  /  3. Vacío
+        zona.innerHTML = pedidos.length
+          ? '<ul class="list-group w-100">' + pedidos.map(p => `<li class="list-group-item">${p}</li>`).join('') + '</ul>'
+          : '<span class="fs-3xl" aria-hidden="true">📭</span><span>Todavía no tienes pedidos.</span>'
+        aviso.textContent = pedidos.length ? `${pedidos.length} pedidos cargados` : 'No hay pedidos'
+      } catch (error) {
+        if (control !== enCurso) return   // la sustituyó otra petición: no pintes nada
+        // 4. Error
+        const mensaje = error.name === 'TimeoutError'
+          ? 'El servidor está tardando demasiado.'
+          : 'No hemos podido cargar tus pedidos.'
+        zona.innerHTML = `<span class="fg-danger">⚠️ ${mensaje}</span><button type="button" class="btn-solid theme-inverse btn-sm">Reintentar</button>`
+        zona.querySelector('button').addEventListener('click', () => cargar('datos'))
+        aviso.textContent = mensaje
+      } finally {
+        clearTimeout(limite)
+        if (control === enCurso) zona.setAttribute('aria-busy', 'false')
+      }
+    }
+
+    document.querySelectorAll('[data-caso]').forEach(b => b.addEventListener('click', () => cargar(b.dataset.caso)))
+  </script>
+
+  <script id="jsAyuda">
+    async function conIndicador (tarea, mostrar, ocultar, retardo = 300, minimo = 500) {
+      let visibleDesde = null
+      const reloj = setTimeout(() => {
+        visibleDesde = performance.now()
+        mostrar()
+      }, retardo)
+
+      try {
+        return await tarea
+      } finally {
+        clearTimeout(reloj)                      // si llegó pronto, nunca se muestra
+        if (visibleDesde !== null) {
+          const falta = minimo - (performance.now() - visibleDesde)
+          if (falta > 0) await new Promise(listo => setTimeout(listo, falta))
+          ocultar()
+        }
+      }
+    }
+
+    // Uso:
+    // const datos = await conIndicador(fetch(url), () => rueda.hidden = false, () => rueda.hidden = true)
+  </script>
+
+  <script>
+    // ---- Comparador de parpadeo ----
+    {
+      const botones = document.querySelectorAll('[data-ms]')
+      botones.forEach(boton => boton.addEventListener('click', async () => {
+        const ms = +boton.dataset.ms
+        const el = id => document.getElementById(id)
+        botones.forEach(b => { b.disabled = true })
+        el('sinTexto').textContent = el('conTexto').textContent = 'Pidiendo…'
+
+        const sin = (async () => {
+          el('sinControl').hidden = false
+          await esperar(ms)
+          el('sinControl').hidden = true
+          el('sinTexto').textContent = `Listo (spinner visible ${ms} ms)`
+        })()
+
+        let desde = 0
+        let visto = 0
+        const con = conIndicador(
+          esperar(ms),
+          () => { desde = performance.now(); el('conControl').hidden = false },
+          () => { visto = Math.round(performance.now() - desde); el('conControl').hidden = true }
+        ).then(() => {
+          el('conTexto').textContent = visto ? `Listo (spinner visible ${visto} ms)` : 'Listo (sin spinner)'
+        })
+
+        await Promise.all([sin, con])
+        botones.forEach(b => { b.disabled = false })
+      }))
+    }
+
+    // ---- Laboratorio ----
+    {
+      const $ = id => document.getElementById(id)
+      const escapar = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+      const sangrar = t => t.split('\n').map(l => '  ' + l).join('\n')
+
+      function pintar () {
+        const tipo = $('labTipo').value
+        const color = $('labColor').value
+        const tam = $('labTam').value
+        const uso = $('labUso').value
+        const texto = escapar($('labTexto').value.trim() || 'Cargando…')
+        const vel = +$('labVel').value
+        $('labVelValor').textContent = `${vel} s`
+
+        const esIcono = tipo === 'icono'
+        // spinner-sm solo afecta a anillo y latido; para el icono usamos fs-sm
+        const medida = esIcono && tam === 'spinner-sm' ? 'fs-sm' : tam
+        const colorFinal = uso === 'boton' ? '' : color   // en el botón hereda su color
+        const clases = (esIcono
+          ? ['bi', 'bi-arrow-repeat', 'spinner-rotate', 'd-inline-block', medida, colorFinal]
+          : [tipo, medida, colorFinal, vel !== 1 ? 'mi-spinner' : '']
+        ).concat(esIcono && vel !== 1 ? ['mi-spinner'] : []).filter(Boolean).join(' ')
+        const etiqueta = esIcono ? 'i' : 'span'
+        const rueda = `<${etiqueta} class="${clases}" aria-hidden="true"></${etiqueta}>`
+
+        const marcado = {
+          solo: `<div role="status">\n  ${rueda}\n  <span class="visually-hidden">${texto}</span>\n</div>`,
+          texto: `<div class="d-flex align-items-center gap-3" role="status">\n  ${rueda}\n  <span>${texto}</span>\n</div>`,
+          caja: `<div class="d-flex flex-column align-items-center justify-content-center gap-3 w-100" style="min-height: 10rem" role="status">\n  ${rueda}\n  <span>${texto}</span>\n</div>`,
+          boton: `<button type="button" class="btn-solid theme-inverse" disabled>\n  ${rueda}\n  ${texto}\n</button>`,
+          velo: `<div class="card position-relative overflow-hidden w-100">\n  <div class="card-body" aria-busy="true" inert>\n    <strong>Ventas de hoy</strong>\n    <p>1.240 € en 32 pedidos.</p>\n  </div>\n  <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-body bg-opacity-70" role="status">\n    ${rueda}\n    <span class="visually-hidden">${texto}</span>\n  </div>\n</div>`
+        }[uso]
+
+        $('labVista').innerHTML = marcado
+
+        const propiedad = esIcono ? 'animation-duration' : '--bs-spinner-animation-speed'
+        let css = ''
+        if (vel !== 1) {
+          css = `@media (prefers-reduced-motion: no-preference) {\n  .mi-spinner { ${propiedad}: ${vel}s; }\n}`
+          const calma = matchMedia('(prefers-reduced-motion: reduce)').matches
+          if (!calma) $('labVista').querySelector('.mi-spinner').style.setProperty(propiedad, `${vel}s`)
+        }
+
+        $('labNota').textContent = uso === 'boton'
+          ? 'En el botón no ponemos color: el spinner hereda el del texto.'
+          : (vel !== 1 ? 'La velocidad propia solo se aplica a quien no pide reducir movimiento.' : '')
+        $('labCodigo').textContent = (css ? `<style>\n${sangrar(css)}\n</style>\n\n` : '') + marcado
+      }
+
+      const ids = ['labTipo', 'labColor', 'labTam', 'labUso', 'labTexto', 'labVel']
+      ids.forEach(id => $(id).addEventListener('input', pintar))
+      document.querySelectorAll('.interruptor-movimiento').forEach(i => i.addEventListener('change', pintar))
+      $('labCopiar').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText($('labCodigo').textContent)
+          $('labCopiar').textContent = '✅ ¡Copiado!'
+        } catch {
+          $('labCopiar').textContent = 'Selecciona y copia a mano'
+        }
+        setTimeout(() => { $('labCopiar').textContent = '📋 Copiar' }, 1800)
+      })
+      pintar()
+    }
+
+    // Muestra en pantalla el mismo JavaScript que se está ejecutando
+    document.querySelectorAll('pre[data-js]').forEach(pre => {
+      pre.textContent = limpiarIndentacion(document.getElementById(pre.dataset.js).textContent)
+    })
+  </script>
+</body>
+</html>

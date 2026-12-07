@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 38 · Badges</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <!-- Estos <style data-efecto> son CSS propio que las demos muestran junto a su HTML -->
+  <style data-efecto="punto">
+    /* Un punto: sin texto visible, así que fijamos nosotros el tamaño */
+    .punto {
+      width: .75rem;
+      height: .75rem;
+      min-height: 0;   /* .badge trae min-height: 1.375rem */
+      padding: 0;
+    }
+  </style>
+
+  <style data-efecto="cinta">
+    /* Cinta en diagonal: la tarjeta recorta lo que sobra con overflow-hidden */
+    .cinta {
+      position: absolute;
+      top: 1.1rem;
+      right: -2.6rem;
+      width: 10rem;
+      transform: rotate(45deg);
+      border-radius: 0;
+      z-index: 1;
+    }
+    /* Cinta lateral: pegada al borde y redondeada solo por la derecha */
+    .cinta-lateral {
+      position: absolute;
+      top: 1rem;
+      left: 0;
+      border-radius: 0 50rem 50rem 0;
+      z-index: 1;
+    }
+  </style>
+
+  <style data-efecto="pulso">
+    /* La onda es un ::after que crece y se desvanece */
+    .pulso::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      background: var(--bs-theme-bg);
+      opacity: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+    /* Solo se mueve si el usuario NO ha pedido reducir el movimiento */
+    @media (prefers-reduced-motion: no-preference) {
+      .pulso::after { animation: onda 1.6s ease-out infinite; }
+    }
+    @keyframes onda {
+      from { transform: scale(1);   opacity: .7; }
+      to   { transform: scale(2.4); opacity: 0;  }
+    }
+  </style>
+
+  <style data-efecto="marca">
+    /* Tu propia variante: solo cambias variables */
+    .badge-pro {
+      --bs-badge-bg: linear-gradient(90deg, oklch(45% 0.22 300), oklch(45% 0.2 250));
+      --bs-badge-color: #fff;
+      --bs-badge-border-radius: var(--bs-radius-3);
+      --bs-badge-padding-x: .75em;
+      --bs-badge-font-weight: 800;
+      background: var(--bs-badge-bg);   /* un degradado no cabe en background-color */
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+  </style>
+
+  <style data-efecto="aa">
+    /* Versiones con contraste AA de las variantes que no llegan */
+    .badge.aa-primary { --bs-theme-bg: var(--bs-blue-700); }
+    .badge.aa-success { --bs-theme-bg: var(--bs-green-700); }
+    .badge.aa-danger  { --bs-theme-bg: var(--bs-red-600); }
+    .badge-subtle.aa-success { --bs-theme-fg: light-dark(var(--bs-green-700),  var(--bs-green-400)); }
+    .badge-subtle.aa-info    { --bs-theme-fg: light-dark(var(--bs-cyan-700),   var(--bs-cyan-400)); }
+    .badge-subtle.aa-warning { --bs-theme-fg: light-dark(var(--bs-yellow-800), var(--bs-yellow-400)); }
+  </style>
+
+  <style>
+    /* SOLO DECORACIÓN de la lección (no forma parte de los ejemplos) */
+    .etiqueta-valor { font-family: var(--bs-font-mono, monospace); font-size: .8rem; color: var(--bs-fg-2); margin: 1rem 0 .35rem; }
+    .icono-grande { font-size: 1.5rem; line-height: 1; }
+    /* Interruptor "ver animaciones aunque tenga movimiento reducido" */
+    body.ver-animaciones .pulso::after { animation: onda 1.6s ease-out infinite; }
+    .muestra-lab { min-height: 9rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar entre modo claro y oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-accent mb-4">Lección 38 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Badges 🏷️</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Etiquetas, contadores, puntos de aviso, estados, cintas y filtros: la pieza más pequeña de Bootstrap y una de las que más se usan mal.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-1 overflow-y-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. Qué es y cuándo</a>
+          <a href="#variantes">2. Variantes y temas</a>
+          <a href="#tamanos">3. Tamaños</a>
+          <a href="#formas">4. Formas y píldora</a>
+          <a href="#iconos">5. Iconos y puntos</a>
+          <a href="#contextos">6. Títulos, botones, menús</a>
+          <a href="#contadores">7. Contadores posicionados</a>
+          <a href="#punto">8. Punto de notificación</a>
+          <a href="#estados">9. Estados</a>
+          <a href="#cintas">10. Cintas en tarjetas</a>
+          <a href="#chips">11. Chips y filtros</a>
+          <a href="#enlaces">12. Badges como enlaces</a>
+          <a href="#dinamico">13. Contador dinámico</a>
+          <a href="#pulso">14. Pulso animado</a>
+          <a href="#variables">15. Personalizar</a>
+          <a href="#accesibilidad">16. Contraste y accesibilidad</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>Piensa en las <strong>pegatinas</strong> de un supermercado: “Oferta”, “Nuevo”, “-20 %”. No son el producto, pero te hacen mirarlo y te cuentan algo de él de un vistazo. Eso es un <em>badge</em>. En esta lección aprenderás a ponerlos, colorearlos, colocarlos sobre otros elementos, actualizarlos con JavaScript y, muy importante, a que <strong>todo el mundo pueda leerlos</strong>.</p>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. Qué es un badge (y cuándo no usarlo)</h2>
+          <p>Un <strong>badge</strong> (insignia) es un texto muy corto, pegado a otra cosa, que añade un dato: un estado, una categoría o una cantidad. Técnicamente es un <code>&lt;span&gt;</code> con la clase <code>badge</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <p class="mb-2">Curso de Bootstrap <span class="badge theme-primary">Nuevo</span></p>
+            <p class="mb-2">Mensajes <span class="badge theme-danger">4</span></p>
+            <p class="mb-0">Pedido #1042 <span class="badge badge-subtle theme-success">Entregado</span></p>
+          </div>
+          <p class="mt-5">¿Por qué un <code>span</code>? Porque es un elemento en línea y sin significado propio: se cuela dentro de un párrafo, un título o un botón sin romper nada. La clase lo convierte en <code>inline-flex</code>, centra su contenido y evita que se parta en dos líneas.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Si necesitas…</th><th>Usa</th><th>Por qué</th></tr></thead>
+              <tbody>
+                <tr><td>Un dato corto que acompaña a algo</td><td><strong>Badge</strong></td><td>No interrumpe la lectura</td></tr>
+                <tr><td>Que se pueda pulsar para hacer algo</td><td>Botón (<code>btn-*</code>)</td><td>Un badge no parece pulsable</td></tr>
+                <tr><td>Etiquetas que se eligen o se quitan</td><td><code>chip</code> (punto 11)</td><td>Trae estados activo, hover y botón de cerrar</td></tr>
+                <tr><td>Explicar algo con una o varias frases</td><td>Alerta (<code>alert</code>)</td><td>El badge no admite texto largo</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Error típico:</strong> llenar la pantalla de badges. Si en una tarjeta hay “Nuevo”, “Oferta”, “Top”, “Envío gratis” y “Últimas unidades”, ninguno destaca. Regla práctica: <strong>uno o dos por elemento</strong>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="variantes">
+          <h2 class="fs-3xl fw-bold">2. Variantes y temas: dos decisiones separadas</h2>
+          <p>En Bootstrap 6 eliges por un lado el <strong>estilo</strong> (cuánto grita) y por otro el <strong>tema</strong> (qué color). Es la misma idea que en los botones.</p>
+          <ul>
+            <li><strong>Sólido</strong>: solo <code>badge</code> + <code>theme-*</code>. No existe ninguna clase “badge-solid”.</li>
+            <li><strong>Suave</strong>: <code>badge badge-subtle theme-*</code>. Fondo clarito y texto de color.</li>
+            <li><strong>Con borde</strong>: <code>badge badge-outline theme-*</code>. Fondo transparente.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">Sólido (el más llamativo)</p>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge theme-primary">primary</span>
+              <span class="badge theme-accent">accent</span>
+              <span class="badge theme-success">success</span>
+              <span class="badge theme-danger">danger</span>
+              <span class="badge theme-warning">warning</span>
+              <span class="badge theme-info">info</span>
+              <span class="badge theme-secondary">secondary</span>
+              <span class="badge theme-inverse">inverse</span>
+            </div>
+            <p class="etiqueta-valor">badge-subtle (el más cómodo para listas y tablas)</p>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge badge-subtle theme-primary">primary</span>
+              <span class="badge badge-subtle theme-accent">accent</span>
+              <span class="badge badge-subtle theme-success">success</span>
+              <span class="badge badge-subtle theme-danger">danger</span>
+              <span class="badge badge-subtle theme-warning">warning</span>
+              <span class="badge badge-subtle theme-info">info</span>
+              <span class="badge badge-subtle theme-secondary">secondary</span>
+              <span class="badge badge-subtle theme-inverse">inverse</span>
+            </div>
+            <p class="etiqueta-valor">badge-outline (el más discreto)</p>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge badge-outline theme-primary">primary</span>
+              <span class="badge badge-outline theme-accent">accent</span>
+              <span class="badge badge-outline theme-success">success</span>
+              <span class="badge badge-outline theme-danger">danger</span>
+              <span class="badge badge-outline theme-warning">warning</span>
+              <span class="badge badge-outline theme-info">info</span>
+              <span class="badge badge-outline theme-secondary">secondary</span>
+              <span class="badge badge-outline theme-inverse">inverse</span>
+            </div>
+            <p class="etiqueta-valor">Sin tema: gris neutro</p>
+            <span class="badge">Borrador</span>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 <strong>Si vienes de Bootstrap 5:</strong> <code>text-bg-primary</code> ya no existe. Ahora es <code>badge theme-primary</code>.</p>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">El tema se hereda (y a veces sorprende)</h3>
+          <p>El badge lee las variables <code>--bs-theme-*</code>, y esas variables las heredan los hijos. Si el padre tiene un tema y el badge no pone el suyo, <strong>coge el del padre</strong>. Dentro de un botón sólido, eso lo vuelve casi invisible (mismo color sobre mismo color):</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <button type="button" class="btn-solid theme-accent">Mal <span class="badge">8</span></button>
+              <button type="button" class="btn-solid theme-accent">Bien <span class="badge theme-secondary">8</span></button>
+            </div>
+          </div>
+          <p class="mt-5">La solución es sencilla: <strong>dentro de algo coloreado, dale al badge su propio <code>theme-*</code></strong>.</p>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="tamanos">
+          <h2 class="fs-3xl fw-bold">3. Tamaños: el badge copia la fuente de su padre</h2>
+          <p>El tamaño de letra de un badge es <code>0.75em</code>, es decir, el 75 % de la letra que lo rodea, con un mínimo de 12px para que nunca sea ilegible. El relleno también va en <code>em</code>, así que todo crece a la vez. No necesitas clases de tamaño: pon el badge dentro de un texto grande y se agranda solo.</p>
+          <div class="demo resultado" data-abierto>
+            <p class="fs-xs mb-2">Texto fs-xs <span class="badge theme-primary">Nuevo</span></p>
+            <p class="mb-2">Texto normal <span class="badge theme-primary">Nuevo</span></p>
+            <p class="fs-2xl mb-2">Texto fs-2xl <span class="badge theme-primary">Nuevo</span></p>
+            <p class="fs-4xl mb-0">Texto fs-4xl <span class="badge theme-primary">Nuevo</span></p>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8"><code>badge-lg</code>: más aire</h3>
+          <p>Hay un solo modificador, <code>badge-lg</code>, y agranda el <strong>relleno</strong>, no la letra. Si quieres la letra más grande, envuélvelo en un contenedor con <code>fs-*</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <span class="badge theme-accent">Normal</span>
+              <span class="badge badge-lg theme-accent">badge-lg</span>
+              <span class="fs-2xl"><span class="badge badge-lg theme-accent">badge-lg en fs-2xl</span></span>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ No existe <code>badge-sm</code>. Y ojo: <code>fs-xl</code> <strong>sobre el propio badge</strong> pisa el cálculo del 75 % (las utilidades ganan a los componentes). Suele ser más limpio cambiar la fuente del padre.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="formas">
+          <h2 class="fs-3xl fw-bold">4. Formas: esquinas y píldora</h2>
+          <p>De serie las esquinas son redondeadas (<code>--bs-radius-7</code>). Con las utilidades <code>rounded-*</code> cambias la forma:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+              <span class="badge theme-primary">De serie</span>
+              <span class="badge theme-primary rounded-0">rounded-0</span>
+              <span class="badge theme-primary rounded-3">rounded-3</span>
+              <span class="badge theme-primary rounded-pill">rounded-pill</span>
+              <span class="badge theme-primary rounded-pill">7</span>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 La <strong>píldora</strong> (<code>rounded-pill</code>) es la forma típica de los contadores: con un solo dígito queda casi circular y con “99+” se estira sin deformarse. Con <code>rounded-circle</code>, en cambio, un texto largo se convierte en un huevo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="iconos">
+          <h2 class="fs-3xl fw-bold">5. Con iconos y con puntos</h2>
+          <p>Como el badge es <code>inline-flex</code> y ya trae <code>gap</code>, metes un icono (aquí de <strong>Bootstrap Icons</strong>) y el texto, y quedan alineados sin añadir márgenes. El icono ayuda a quien no distingue bien los colores.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge badge-subtle theme-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Pagado</span>
+              <span class="badge badge-subtle theme-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Pendiente</span>
+              <span class="badge badge-subtle theme-danger"><i class="bi bi-x-circle-fill" aria-hidden="true"></i> Rechazado</span>
+              <span class="badge badge-outline theme-info"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> Envío 24 h</span>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Punto de color delante del texto</h3>
+          <p>Un truco elegante: un badge neutro con borde y un punto pequeño. El icono <code>bi-circle-fill</code> reducido con <code>font-size</code> hace de punto.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge border"><i class="bi bi-circle-fill fg-success" style="font-size: .6em" aria-hidden="true"></i> En línea</span>
+              <span class="badge border"><i class="bi bi-circle-fill fg-warning" style="font-size: .6em" aria-hidden="true"></i> Ausente</span>
+              <span class="badge border"><i class="bi bi-circle-fill fg-danger" style="font-size: .6em" aria-hidden="true"></i> Ocupado</span>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Los iconos que solo decoran llevan <code>aria-hidden="true"</code>: así el lector de pantalla lee “Pagado” y no intenta anunciar el dibujo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="contextos">
+          <h2 class="fs-3xl fw-bold">6. En títulos, botones y navegación</h2>
+          <h3 class="fs-xl fw-bold mt-5">En títulos</h3>
+          <p>Gracias al tamaño en <code>em</code>, el badge se adapta a cada nivel de título. Usa <code>d-flex flex-wrap</code> si quieres centrarlo en vertical y que baje de línea en móvil.</p>
+          <div class="demo resultado" data-abierto>
+            <h3 class="fs-3xl d-flex flex-wrap align-items-center gap-3">Panel de control <span class="badge badge-subtle theme-accent">Beta</span></h3>
+            <h4 class="fs-xl d-flex flex-wrap align-items-center gap-2 mb-0">Exportar datos <span class="badge theme-inverse">Pro</span></h4>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ El texto del badge forma parte del título: un lector de pantalla dirá “Panel de control Beta”. Suele estar bien, pero no metas ahí un contador que cambie cada dos segundos.</p>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">En botones</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <button type="button" class="btn-solid theme-inverse">Bandeja <span class="badge theme-secondary rounded-pill">12</span></button>
+              <button type="button" class="btn-outline theme-secondary">Comentarios <span class="badge theme-accent rounded-pill">3</span></button>
+              <button type="button" class="btn-subtle theme-primary">Tareas <span class="badge theme-primary rounded-pill">5</span></button>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">En navegación</h3>
+          <p>Los <code>nav-link</code> también son flex con <code>gap</code>, así que el badge se coloca solo.</p>
+          <div class="demo resultado" data-abierto>
+            <ul class="nav nav-pills flex-wrap">
+              <li class="nav-item"><a class="nav-link active" aria-current="page" href="#contextos">Recibidos <span class="badge theme-secondary rounded-pill">14</span></a></li>
+              <li class="nav-item"><a class="nav-link" href="#contextos">Borradores <span class="badge rounded-pill">2</span></a></li>
+              <li class="nav-item"><a class="nav-link" href="#contextos">Spam <span class="badge theme-danger rounded-pill">9</span></a></li>
+            </ul>
+            <ul class="nav nav-underline mt-5">
+              <li class="nav-item"><a class="nav-link active" href="#contextos">Abiertas <span class="badge badge-subtle theme-success">8</span></a></li>
+              <li class="nav-item"><a class="nav-link" href="#contextos">Cerradas <span class="badge">120</span></a></li>
+            </ul>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 En la píldora <strong>activa</strong> el texto es blanco y un badge sin tema lo hereda: blanco sobre gris claro, ilegible. Por eso el primero lleva <code>theme-secondary</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="contadores">
+          <h2 class="fs-3xl fw-bold">7. Contadores sobre iconos y avatares</h2>
+          <p>La campanita con un “5” encima. Se monta con <strong>cuatro utilidades de posición</strong>, y conviene entender cada una:</p>
+          <ol>
+            <li><code>position-relative</code> en el <strong>padre</strong>: es la referencia. Sin ella, el badge se va a la esquina de otro contenedor.</li>
+            <li><code>position-absolute</code> en el badge: sale del flujo y no empuja a nadie.</li>
+            <li><code>top-0 start-100</code>: su esquina superior izquierda va a la esquina superior derecha del padre.</li>
+            <li><code>translate-middle</code>: lo desplaza la mitad de su tamaño para que quede <strong>centrado</strong> en esa esquina.</li>
+          </ol>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-8 p-3">
+              <button type="button" class="btn-outline theme-secondary btn-icon position-relative" aria-label="Notificaciones: 5 sin leer">
+                <i class="bi bi-bell icono-grande" aria-hidden="true"></i>
+                <span class="badge theme-danger rounded-pill position-absolute top-0 start-100 translate-middle" aria-hidden="true">5</span>
+              </button>
+              <button type="button" class="btn-outline theme-secondary btn-icon position-relative" aria-label="Carrito: 2 productos">
+                <i class="bi bi-cart3 icono-grande" aria-hidden="true"></i>
+                <span class="badge theme-inverse rounded-pill position-absolute top-0 start-100 translate-middle" aria-hidden="true">2</span>
+              </button>
+              <button type="button" class="btn-outline theme-secondary btn-icon position-relative" aria-label="Correo: más de 99 mensajes sin leer">
+                <i class="bi bi-envelope icono-grande" aria-hidden="true"></i>
+                <span class="badge theme-danger rounded-pill position-absolute top-0 start-100 translate-middle" aria-hidden="true">99+</span>
+              </button>
+            </div>
+          </div>
+          <p class="mt-5">El nombre accesible va en el <code>aria-label</code> del botón (“Notificaciones: 5 sin leer”) y el numerito visual se oculta a los lectores, para que no lo repitan.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Sobre avatares</h3>
+          <p>El componente <code>avatar</code> ya es <code>position: relative</code>, así que no hace falta añadirlo. Para un simple estado “conectado”, v6 trae <code>avatar-status</code>, sin necesidad de badge.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-8 p-3">
+              <span class="avatar avatar-lg">
+                <img class="avatar-img" src="https://picsum.photos/seed/lucia/96/96" alt="Lucía">
+                <span class="badge theme-danger rounded-pill position-absolute top-0 start-100 translate-middle">3<span class="visually-hidden"> mensajes sin leer</span></span>
+              </span>
+              <span class="avatar avatar-lg theme-accent">
+                MR
+                <span class="badge theme-warning rounded-pill position-absolute top-100 start-50 translate-middle">VIP</span>
+              </span>
+              <span class="avatar avatar-lg">
+                <img class="avatar-img" src="https://picsum.photos/seed/pablo/96/96" alt="Pablo">
+                <span class="avatar-status status-online"><span class="visually-hidden">Conectado</span></span>
+              </span>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ El badge sobresale del padre. Si algún contenedor tiene <code>overflow-hidden</code> (o <code>overflow-auto</code>), lo <strong>recorta</strong>. Deja un poco de relleno alrededor.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="punto">
+          <h2 class="fs-3xl fw-bold">8. El punto de notificación</h2>
+          <p>A veces no importa cuántas novedades hay, solo que <strong>hay algo</strong>. Se usa un punto. Aquí hay una trampa muy curiosa: Bootstrap tiene la regla <code>.badge:empty { display: none; }</code>, así que <strong>un badge totalmente vacío desaparece</strong>.</p>
+          <p>La solución resuelve dos problemas a la vez: mete dentro un texto <code>visually-hidden</code>. El badge deja de estar vacío y los lectores de pantalla tienen algo que decir.</p>
+          <div class="demo resultado" data-abierto data-css="punto">
+            <div class="d-flex flex-wrap gap-8 p-3">
+              <button type="button" class="btn-outline theme-secondary btn-icon position-relative">
+                <i class="bi bi-bell icono-grande" aria-hidden="true"></i>
+                <span class="visually-hidden">Notificaciones</span>
+                <span class="badge punto theme-danger rounded-circle position-absolute top-0 start-100 translate-middle">
+                  <span class="visually-hidden">(hay novedades)</span>
+                </span>
+              </button>
+              <button type="button" class="btn-outline theme-secondary position-relative">
+                Actualizaciones
+                <span class="badge punto theme-primary rounded-circle position-absolute top-0 start-100 translate-middle">
+                  <span class="visually-hidden">(disponibles)</span>
+                </span>
+              </button>
+            </div>
+          </div>
+          <p class="mt-5">Esa misma regla <code>:empty</code> será nuestra aliada en el contador dinámico del punto 13.</p>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="estados">
+          <h2 class="fs-3xl fw-bold">9. Estados: pedidos, tablas y tarjetas</h2>
+          <p>Aquí el badge brilla. La clave es la <strong>coherencia</strong>: cada estado tiene siempre el mismo color y el mismo icono en toda la web.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Significado</th><th>Tema habitual</th><th>Icono</th></tr></thead>
+              <tbody>
+                <tr><td>Terminado, correcto</td><td><code>theme-success</code></td><td><code>bi-check-circle</code></td></tr>
+                <tr><td>En curso, informativo</td><td><code>theme-info</code></td><td><code>bi-truck</code></td></tr>
+                <tr><td>Esperando, ojo</td><td><code>theme-warning</code></td><td><code>bi-hourglass-split</code></td></tr>
+                <tr><td>Error, cancelado</td><td><code>theme-danger</code></td><td><code>bi-x-circle</code></td></tr>
+                <tr><td>Neutro, borrador</td><td><code>theme-secondary</code></td><td><code>bi-pencil</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="demo resultado" data-abierto>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th class="text-end">Total</th></tr></thead>
+                <tbody>
+                  <tr><td>#1042</td><td>Ana</td><td><span class="badge badge-subtle theme-success"><i class="bi bi-check-circle" aria-hidden="true"></i> Entregado</span></td><td class="text-end">54 €</td></tr>
+                  <tr><td>#1043</td><td>Bruno</td><td><span class="badge badge-subtle theme-info"><i class="bi bi-truck" aria-hidden="true"></i> Enviado</span></td><td class="text-end">19 €</td></tr>
+                  <tr><td>#1044</td><td>Carla</td><td><span class="badge badge-subtle theme-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Pendiente</span></td><td class="text-end">87 €</td></tr>
+                  <tr><td>#1045</td><td>Diego</td><td><span class="badge badge-subtle theme-danger"><i class="bi bi-x-circle" aria-hidden="true"></i> Cancelado</span></td><td class="text-end">12 €</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">En una tarjeta</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="card" style="max-width: 22rem">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center gap-3">
+                  <strong>Pedido #1043</strong>
+                  <span class="badge badge-subtle theme-info"><i class="bi bi-truck" aria-hidden="true"></i> Enviado</span>
+                </div>
+                <p class="fg-2 mb-0">Llega mañana entre las 9:00 y las 14:00.</p>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 En tablas largas usa <code>badge-subtle</code>: veinte badges sólidos apilados parecen un semáforo averiado.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="cintas">
+          <h2 class="fs-3xl fw-bold">10. Cintas en tarjetas</h2>
+          <p>Una <strong>cinta</strong> es un badge colocado en la esquina de una tarjeta o foto. Sencilla: solo utilidades. Vistosa: con un poco de CSS propio.</p>
+          <div class="demo resultado" data-abierto data-css="cinta">
+            <div class="row row-cols-1 sm:row-cols-3 g-4">
+              <div class="col">
+                <div class="card h-100 position-relative">
+                  <img class="card-img-top" src="https://picsum.photos/seed/zapatillas/600/400" alt="Zapatillas">
+                  <span class="badge theme-inverse position-absolute top-0 end-0 m-3">Nuevo</span>
+                  <div class="card-body"><strong>Solo utilidades</strong></div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="card h-100 position-relative">
+                  <img class="card-img-top" src="https://picsum.photos/seed/mochila/600/400" alt="Mochila">
+                  <span class="badge badge-lg theme-warning cinta-lateral">-30 %</span>
+                  <div class="card-body"><strong>Cinta lateral</strong></div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="card h-100 position-relative overflow-hidden">
+                  <img class="card-img-top" src="https://picsum.photos/seed/reloj/600/400" alt="Reloj">
+                  <span class="badge badge-lg theme-inverse cinta">Top ventas</span>
+                  <div class="card-body"><strong>Cinta diagonal</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ En el HTML la cinta va después de la imagen, pero visualmente está encima. Procura que su texto sea corto: una cinta diagonal con “Últimas unidades disponibles” se corta por los dos lados.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="chips">
+          <h2 class="fs-3xl fw-bold">11. Chips: etiquetas que se eliminan y filtran</h2>
+          <p>Bootstrap 6 trae un componente aparte, <code>chip</code>, para etiquetas <strong>interactivas</strong>. ¿Por qué no usar un badge? Porque el chip es más alto (más fácil de tocar con el dedo), tiene estado <code>active</code>, efecto al pasar el ratón y un hueco para el botón de cerrar (<code>chip-dismiss</code>).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="chip">Neutro</span>
+              <span class="chip theme-accent"><span class="chip-icon"><i class="bi bi-tag-fill" aria-hidden="true"></i></span> Con icono</span>
+              <span class="chip"><img class="chip-img" src="https://picsum.photos/seed/marta/48/48" alt=""> Marta</span>
+              <span class="chip theme-primary active">active</span>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Etiquetas eliminables</h3>
+          <p>El chip no se borra solo: no tiene JavaScript propio. Lo ponemos nosotros. Escribe una etiqueta y pulsa Enter, o quita las que sobren.</p>
+          <div class="demo resultado" data-abierto>
+            <div id="etiquetas" class="d-flex flex-wrap gap-2 mb-3">
+              <span class="chip theme-primary">HTML <button type="button" class="chip-dismiss" aria-label="Quitar HTML"><i class="bi bi-x-lg" aria-hidden="true"></i></button></span>
+              <span class="chip theme-primary">CSS <button type="button" class="chip-dismiss" aria-label="Quitar CSS"><i class="bi bi-x-lg" aria-hidden="true"></i></button></span>
+              <span class="chip theme-primary">Bootstrap <button type="button" class="chip-dismiss" aria-label="Quitar Bootstrap"><i class="bi bi-x-lg" aria-hidden="true"></i></button></span>
+            </div>
+            <form id="formEtiqueta" class="d-flex gap-2" style="max-width: 24rem">
+              <input class="form-control" id="nuevaEtiqueta" maxlength="20" placeholder="Nueva etiqueta" aria-label="Nueva etiqueta">
+              <button class="btn-solid theme-inverse">Añadir</button>
+            </form>
+            <p id="avisoEtiquetas" class="visually-hidden" role="status"></p>
+          </div>
+<pre class="bloque mt-4"><code>const caja = document.getElementById('etiquetas')
+
+// Un solo "oyente" en el contenedor sirve también para los chips nuevos
+caja.addEventListener('click', e =&gt; {
+  const boton = e.target.closest('.chip-dismiss')
+  if (!boton) return
+  const chip = boton.closest('.chip')
+  // Que el foco del teclado no se pierda al borrar
+  const vecino = chip.nextElementSibling || chip.previousElementSibling
+  chip.remove()
+  const destino = vecino ? vecino.querySelector('button') : document.getElementById('nuevaEtiqueta')
+  destino.focus()
+})</code></pre>
+          <h3 class="fs-xl fw-bold mt-8">Filtros</h3>
+          <p>Un chip que filtra es un <code>&lt;button&gt;</code>. La clase <code>active</code> lo pinta y <code>aria-pressed</code> le cuenta al lector de pantalla que está pulsado: necesitas <strong>las dos cosas</strong>.</p>
+          <div class="demo resultado" data-abierto>
+            <div id="filtros" class="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Filtrar por categoría">
+              <button type="button" class="chip theme-accent active" aria-pressed="true" data-filtro="todo">Todo</button>
+              <button type="button" class="chip theme-accent" aria-pressed="false" data-filtro="fruta">Fruta</button>
+              <button type="button" class="chip theme-accent" aria-pressed="false" data-filtro="verdura">Verdura</button>
+              <button type="button" class="chip theme-accent" aria-pressed="false" data-filtro="pan">Pan</button>
+            </div>
+            <ul id="productos" class="d-flex flex-wrap gap-3 list-unstyled mb-2">
+              <li class="border rounded-5 p-3" data-cat="fruta">🍎 Manzana</li>
+              <li class="border rounded-5 p-3" data-cat="fruta">🍌 Plátano</li>
+              <li class="border rounded-5 p-3" data-cat="verdura">🥕 Zanahoria</li>
+              <li class="border rounded-5 p-3" data-cat="verdura">🥦 Brócoli</li>
+              <li class="border rounded-5 p-3" data-cat="pan">🥖 Baguette</li>
+            </ul>
+            <p id="cuentaFiltro" class="fs-sm fg-2 mb-0" role="status">5 productos</p>
+          </div>
+<pre class="bloque mt-4"><code>const filtros = document.getElementById('filtros')
+
+filtros.addEventListener('click', e =&gt; {
+  const elegido = e.target.closest('[data-filtro]')
+  if (!elegido) return
+
+  filtros.querySelectorAll('[data-filtro]').forEach(chip =&gt; {
+    const activo = chip === elegido
+    chip.classList.toggle('active', activo)
+    chip.setAttribute('aria-pressed', activo)
+  })
+
+  let visibles = 0
+  document.querySelectorAll('#productos [data-cat]').forEach(p =&gt; {
+    const ver = elegido.dataset.filtro === 'todo' || p.dataset.cat === elegido.dataset.filtro
+    p.hidden = !ver
+    if (ver) visibles++
+  })
+  document.getElementById('cuentaFiltro').textContent =
+    visibles + (visibles === 1 ? ' producto' : ' productos')
+})</code></pre>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="enlaces">
+          <h2 class="fs-3xl fw-bold">12. Badges como enlaces</h2>
+          <p>Las categorías de un blog suelen llevar a otra página. Entonces no uses un <code>span</code>: usa un <code>&lt;a class="badge …"&gt;</code>. Bootstrap le quita el subrayado, y a cambio ganas foco con el teclado, “abrir en pestaña nueva” y que los buscadores lo sigan.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="#enlaces" class="badge badge-lg badge-outline theme-primary rounded-pill">#diseño</a>
+              <a href="#enlaces" class="badge badge-lg badge-outline theme-primary rounded-pill">#css</a>
+              <a href="#enlaces" class="badge badge-lg badge-outline theme-primary rounded-pill">#accesibilidad</a>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ El badge de enlace <strong>no trae efecto hover</strong> y mide solo unos 22px de alto, algo menos de los 24px que pide WCAG 2.2 como zona táctil mínima. Usa <code>badge-lg</code> y deja <code>gap-2</code> entre ellos, o usa un <code>&lt;a class="chip"&gt;</code>, que mide 28px y sí reacciona al ratón.</p>
+          </div>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="#enlaces" class="chip theme-primary">#diseño</a>
+              <a href="#enlaces" class="chip theme-primary">#css</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="dinamico">
+          <h2 class="fs-3xl fw-bold">13. Contador dinámico: 99+ y ocultar a cero</h2>
+          <p>Un contador real cambia solo. Hay tres reglas de la casa:</p>
+          <ul>
+            <li>Si es <strong>0</strong>, no se muestra: un “0” rojo alarma sin motivo. Basta dejar el badge vacío (recuerda <code>:empty</code>).</li>
+            <li>Si pasa de <strong>99</strong>, escribe “99+”: nadie necesita saber que son 1.384 y no caben.</li>
+            <li>El <strong>lector de pantalla</strong> recibe la cifra real y completa en una frase.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-8 p-3">
+              <button type="button" id="campana" class="btn-outline theme-secondary btn-icon position-relative" aria-label="Notificaciones: 3 sin leer">
+                <i class="bi bi-bell icono-grande" aria-hidden="true"></i>
+                <span id="contador" class="badge theme-danger rounded-pill position-absolute top-0 start-100 translate-middle" aria-hidden="true">3</span>
+              </button>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn-outline theme-secondary btn-sm" data-sumar="-1">−1</button>
+                <button type="button" class="btn-outline theme-secondary btn-sm" data-sumar="1">+1</button>
+                <button type="button" class="btn-outline theme-secondary btn-sm" data-sumar="50">+50</button>
+                <button type="button" class="btn-text theme-secondary btn-sm" id="leerTodo">Marcar leídas</button>
+              </div>
+            </div>
+            <p id="avisoContador" class="fs-sm fg-2 mb-0" role="status">3 notificaciones sin leer</p>
+          </div>
+<pre class="bloque mt-4"><code>let total = 3
+
+function pintar () {
+  const frase = total === 0 ? 'No hay notificaciones nuevas'
+    : total === 1 ? '1 notificación sin leer'
+      : total + ' notificaciones sin leer'
+
+  // Cadena vacía → .badge:empty → desaparece solo
+  contador.textContent = total === 0 ? '' : total &gt; 99 ? '99+' : total
+  campana.setAttribute('aria-label', 'Notificaciones: ' + frase)
+  avisoContador.textContent = frase   // role="status" lo anuncia
+}</code></pre>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 <strong>Error típico:</strong> escribir el badge vacío con saltos de línea (<code>&lt;span class="badge"&gt; &lt;/span&gt;</code>). Un espacio o un salto cuenta como contenido en la mayoría de navegadores y verás una pastillita vacía. Deja las etiquetas pegadas.</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="pulso">
+          <h2 class="fs-3xl fw-bold">14. Pulso animado (con respeto)</h2>
+          <p>Un punto que “late” indica que algo está <strong>en directo</strong>. Bootstrap no trae la animación, así que la escribimos. Muchas personas se marean con el movimiento y activan <em>reducir movimiento</em> en su sistema; por eso la animación solo se aplica dentro de <code>prefers-reduced-motion: no-preference</code>. Sin animación, el punto sigue ahí y la información no se pierde.</p>
+          <div class="form-field mb-3">
+            <input type="checkbox" class="check" id="forzarAnim">
+            <label for="forzarAnim">Ver animaciones aunque tenga movimiento reducido (solo en esta página)</label>
+          </div>
+          <div class="demo resultado" data-abierto data-css="punto pulso">
+            <div class="d-flex flex-wrap align-items-center gap-8 p-3">
+              <span class="d-inline-flex align-items-center gap-3">
+                <span class="badge punto pulso theme-danger rounded-circle position-relative z-1"><span class="visually-hidden">Emitiendo</span></span>
+                <strong>En directo</strong>
+              </span>
+              <button type="button" class="btn-outline theme-secondary btn-icon position-relative z-0" aria-label="Chat: hay mensajes nuevos">
+                <i class="bi bi-chat-dots icono-grande" aria-hidden="true"></i>
+                <span class="badge punto pulso theme-success rounded-circle position-absolute top-0 start-100 translate-middle z-1"><span class="visually-hidden">Nuevos</span></span>
+              </button>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Un pulso por pantalla. Dos o más compiten entre sí y cansan. Y si algo parpadea más de 5 segundos junto a texto que hay que leer, WCAG pide poder pararlo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="variables">
+          <h2 class="fs-3xl fw-bold">15. Personalizar con variables CSS</h2>
+          <p>Todo el aspecto del badge sale de variables. Cambiarlas es mejor que reescribir propiedades: las variantes siguen funcionando.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Variable</th><th>Controla</th><th>Valor de serie</th></tr></thead>
+              <tbody>
+                <tr><td><code>--bs-badge-padding-x</code> / <code>-y</code></td><td>Relleno</td><td>.625em / .25em</td></tr>
+                <tr><td><code>--bs-badge-font-size</code></td><td>Letra</td><td>0.75em (mínimo 12px)</td></tr>
+                <tr><td><code>--bs-badge-font-weight</code></td><td>Grosor</td><td>seminegrita</td></tr>
+                <tr><td><code>--bs-badge-gap</code></td><td>Hueco icono-texto</td><td>.375em</td></tr>
+                <tr><td><code>--bs-badge-border-radius</code></td><td>Esquinas</td><td><code>--bs-radius-7</code></td></tr>
+                <tr><td><code>--bs-badge-border-width</code> / <code>-color</code></td><td>Borde</td><td>1px / transparente</td></tr>
+                <tr><td><code>--bs-badge-bg</code> / <code>-color</code></td><td>Fondo y texto <strong>sin tema</strong></td><td><code>--bs-bg-2</code> / heredado</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="demo resultado" data-abierto data-css="marca">
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+              <span class="badge badge-pro">Premium</span>
+              <span class="badge theme-accent" style="--bs-badge-border-radius: 0; --bs-badge-padding-x: 1.25em">Ajuste en línea</span>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 Si el badge tiene un <code>theme-*</code>, el fondo sólido lo manda <code>--bs-theme-bg</code> y el texto <code>--bs-theme-contrast</code>; entonces cambiar <code>--bs-badge-bg</code> <strong>no hace nada</strong>. Cambia la variable del tema.</p>
+          </div>
+        </section>
+
+        <!-- ============ 16 ============ -->
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">16. Contraste y accesibilidad</h2>
+          <h3 class="fs-xl fw-bold mt-5">Contraste: no todas las variantes aprueban</h3>
+          <p>El texto de un badge es pequeño, así que las pautas WCAG nivel AA piden una relación de contraste de <strong>4,5:1</strong> como mínimo (la negrita no te salva a 12px). Esta tabla <strong>mide en tu navegador</strong> los colores reales; cambia a modo oscuro con 🌓 y mira cómo cambia.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead><tr><th>Tema</th><th>Sólido</th><th>Suave</th><th>Borde</th></tr></thead>
+                <tbody id="tablaContraste"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="mt-5">Con los colores de serie, calculado a partir del CSS de la 6.0.0-alpha.2:</p>
+          <ul>
+            <li><strong>Modo claro, no pasan AA:</strong> sólidos <code>primary</code> (≈3,6), <code>success</code> (≈2,8) y <code>danger</code> (≈4,4, por muy poco); suaves <code>primary</code> (≈4,3), <code>success</code> (≈3,6), <code>warning</code> (≈3,7) e <code>info</code> (≈3,1); con borde <code>success</code> (≈4,4), <code>warning</code> (≈4,0) e <code>info</code> (≈3,7).</li>
+            <li><strong>Modo oscuro:</strong> suaves y con borde pasan todos; los tres sólidos de arriba siguen fallando, porque usan los mismos colores.</li>
+            <li><strong>Apuestas seguras en ambos modos:</strong> <code>inverse</code>, <code>secondary</code>, el gris sin tema, y los sólidos <code>warning</code>, <code>info</code> y <code>accent</code>.</li>
+          </ul>
+          <p>¿Quieres conservar el color? Oscurécelo:</p>
+          <div class="demo resultado" data-abierto data-css="aa">
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge theme-primary aa-primary">primary AA</span>
+              <span class="badge theme-success aa-success">success AA</span>
+              <span class="badge theme-danger aa-danger">danger AA</span>
+              <span class="badge badge-subtle theme-info aa-info">info suave AA</span>
+              <span class="badge badge-subtle theme-warning aa-warning">warning suave AA</span>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">No dependas solo del color</h3>
+          <p>Alrededor de 1 de cada 12 hombres distingue mal algunos colores. Dos puntos, uno verde y otro rojo, pueden ser idénticos para ellos. Añade <strong>texto o icono</strong>.</p>
+          <div class="demo resultado" data-abierto data-css="punto">
+            <p class="etiqueta-valor">Mal: solo el color da la información</p>
+            <p>Servidor 1 <span class="badge punto theme-success rounded-circle"><span class="visually-hidden">Activo</span></span> · Servidor 2 <span class="badge punto theme-danger rounded-circle"><span class="visually-hidden">Caído</span></span></p>
+            <p class="etiqueta-valor">Bien: color + icono + palabra</p>
+            <p class="mb-0">Servidor 1 <span class="badge badge-subtle theme-success aa-success"><i class="bi bi-check-lg" aria-hidden="true"></i> Activo</span> · Servidor 2 <span class="badge badge-subtle theme-danger"><i class="bi bi-x-lg" aria-hidden="true"></i> Caído</span></p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Dale contexto al número</h3>
+          <p>Un lector de pantalla que oye “Bandeja 4” no sabe si son 4 mensajes, 4 errores o la bandeja número 4. Completa la frase con <code>visually-hidden</code>:</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-outline theme-secondary">
+              Bandeja
+              <span class="badge theme-inverse rounded-pill">4<span class="visually-hidden"> mensajes sin leer</span></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: construye tu badge</h2>
+          <p>Elige las opciones, mira el resultado y copia el código. Fíjate en cómo cambia el HTML, no solo el dibujo.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-5">
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTexto">Texto o número</label>
+                <input class="form-control" id="labTexto" value="Nuevo" maxlength="24">
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labVariante">Variante</label>
+                <select class="form-control" id="labVariante">
+                  <option value="">Sólido</option>
+                  <option>badge-subtle</option>
+                  <option>badge-outline</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labTema">Tema</label>
+                <select class="form-control" id="labTema">
+                  <option>theme-primary</option>
+                  <option selected>theme-accent</option>
+                  <option>theme-success</option>
+                  <option>theme-danger</option>
+                  <option>theme-warning</option>
+                  <option>theme-info</option>
+                  <option>theme-secondary</option>
+                  <option>theme-inverse</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labForma">Forma</label>
+                <select class="form-control" id="labForma">
+                  <option value="">De serie</option>
+                  <option>rounded-0</option>
+                  <option>rounded-pill</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labIcono">Icono</label>
+                <select class="form-control" id="labIcono">
+                  <option value="">Ninguno</option>
+                  <option value="bi-star-fill">Estrella</option>
+                  <option value="bi-check-circle-fill">Check</option>
+                  <option value="bi-truck">Camión</option>
+                  <option value="bi-fire">Fuego</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labFuente">Fuente del padre</label>
+                <select class="form-control" id="labFuente">
+                  <option value="">Normal</option>
+                  <option>fs-xl</option>
+                  <option>fs-3xl</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labSitio">Dónde va</label>
+                <select class="form-control" id="labSitio">
+                  <option value="solo">Suelto</option>
+                  <option value="boton">Dentro de un botón</option>
+                  <option value="esquina">Esquina de un botón</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="labOculto">Texto solo para lectores</label>
+                <input class="form-control" id="labOculto" placeholder="p. ej. mensajes sin leer">
+              </div>
+              <div class="col-12">
+                <div class="form-field">
+                  <input type="checkbox" class="check" id="labGrande">
+                  <label for="labGrande">badge-lg</label>
+                </div>
+              </div>
+            </div>
+            <div id="labVista" class="muestra-lab d-flex justify-content-center align-items-center border rounded-7 p-5 mb-3 overflow-x-auto"></div>
+            <div class="d-flex justify-content-between align-items-center gap-3">
+              <strong>Tu código</strong>
+              <button type="button" class="btn-text theme-secondary btn-sm" id="labCopiar">📋 Copiar</button>
+            </div>
+            <pre class="bloque mt-2 mb-0"><code id="labCodigo"></code></pre>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Cabecera de artículo</h3>
+          <div class="demo resultado" data-abierto>
+            <article>
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                <a href="#recetas" class="badge badge-lg badge-subtle theme-accent rounded-pill">Diseño</a>
+                <span class="badge badge-lg badge-outline theme-secondary rounded-pill"><i class="bi bi-clock" aria-hidden="true"></i> 5 min de lectura</span>
+              </div>
+              <h4 class="fs-2xl fw-bold mb-0">Cómo elegir colores sin ser diseñador</h4>
+            </article>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Barra de una tienda</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-4 p-4 border rounded-7 bg-1">
+              <strong class="me-auto">🛍️ MiTienda</strong>
+              <button type="button" class="btn-text theme-secondary btn-icon position-relative">
+                <i class="bi bi-heart icono-grande" aria-hidden="true"></i>
+                <span class="visually-hidden">Favoritos</span>
+              </button>
+              <button type="button" class="btn-text theme-secondary btn-icon position-relative me-2" aria-label="Carrito: 3 productos">
+                <i class="bi bi-cart3 icono-grande" aria-hidden="true"></i>
+                <span class="badge theme-inverse rounded-pill position-absolute top-0 start-100 translate-middle" aria-hidden="true">3</span>
+              </button>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Tarjeta de plan de precios</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="card position-relative border-primary mt-3" style="max-width: 18rem">
+              <span class="badge badge-lg theme-inverse rounded-pill position-absolute top-0 start-50 translate-middle">Más elegido</span>
+              <div class="card-body">
+                <strong>Plan Pro</strong>
+                <div><span class="fs-4xl fw-bold">12 €</span> <span class="fg-3">/mes</span></div>
+                <span class="badge badge-subtle theme-success aa-success align-self-start">Ahorras 20 %</span>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">4. Habilidades de un perfil</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex gap-4">
+              <span class="avatar avatar-lg theme-accent flex-shrink-0">JL</span>
+              <div>
+                <strong>Julia López</strong>
+                <span class="badge badge-subtle theme-success aa-success">Disponible</span>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                  <span class="badge">HTML</span>
+                  <span class="badge">CSS</span>
+                  <span class="badge">JavaScript</span>
+                  <span class="badge">Figma</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 ¿Una etiqueta con texto muy largo en móvil? El badge lleva <code>white-space: nowrap</code> y se sale. Acorta el texto o añade <code>text-wrap</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de badges y chips</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Quiero…</th><th>Clases / atributos</th></tr></thead>
+              <tbody>
+                <tr><td>Badge sólido</td><td><code>badge theme-*</code></td></tr>
+                <tr><td>Suave / con borde</td><td><code>badge badge-subtle theme-*</code>, <code>badge badge-outline theme-*</code></td></tr>
+                <tr><td>Gris neutro</td><td><code>badge</code></td></tr>
+                <tr><td>Más grande</td><td><code>badge-lg</code> (relleno), <code>fs-*</code> en el padre (letra)</td></tr>
+                <tr><td>Píldora</td><td><code>rounded-pill</code></td></tr>
+                <tr><td>En la esquina</td><td>padre <code>position-relative</code>; badge <code>position-absolute top-0 start-100 translate-middle</code></td></tr>
+                <tr><td>Punto</td><td>CSS propio de tamaño + <code>rounded-circle</code> + texto <code>visually-hidden</code></td></tr>
+                <tr><td>Ocultar</td><td>badge vacío (<code>:empty</code>)</td></tr>
+                <tr><td>Enlace</td><td><code>&lt;a class="badge …"&gt;</code></td></tr>
+                <tr><td>Chip</td><td><code>chip</code>, <code>chip-icon</code>, <code>chip-img</code>, <code>chip-dismiss</code></td></tr>
+                <tr><td>Filtro pulsado</td><td><code>chip active</code> + <code>aria-pressed="true"</code></td></tr>
+                <tr><td>Texto para lectores</td><td><code>visually-hidden</code> o <code>aria-label</code> en el botón</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">1. ¿Cómo haces un badge verde sólido en Bootstrap 6?</summary><p class="mt-3 mb-0"><code>&lt;span class="badge theme-success"&gt;</code>. No hay <code>text-bg-success</code>. Y recuerda que ese blanco sobre verde no pasa AA.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">2. Pones un punto con un <code>span class="badge"</code> vacío y no se ve. ¿Por qué?</summary><p class="mt-3 mb-0">Por la regla <code>.badge:empty { display: none }</code>. Añade dentro un texto <code>visually-hidden</code>.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">3. Tu contador aparece en la esquina de la página, no del botón. ¿Qué falta?</summary><p class="mt-3 mb-0"><code>position-relative</code> en el botón.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">4. ¿Cómo agrandas la letra de un badge?</summary><p class="mt-3 mb-0">Agrandando la fuente del padre (el badge usa 0.75em). <code>badge-lg</code> solo añade relleno.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">5. ¿Badge o chip para un filtro que se activa al pulsarlo?</summary><p class="mt-3 mb-0">Chip, en un <code>&lt;button&gt;</code>, con <code>active</code> y <code>aria-pressed</code>.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">6. Un badge dentro de un botón <code>theme-accent</code> casi no se ve. ¿Qué ha pasado?</summary><p class="mt-3 mb-0">Ha heredado el tema del botón. Dale uno propio, por ejemplo <code>theme-secondary</code>.</p></details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: el panel de una tienda</h2>
+              <ul>
+                <li>Una barra con campana y carrito, cada uno con su contador (99+ y oculto a 0).</li>
+                <li>Chips para filtrar pedidos por estado, con <code>aria-pressed</code>.</li>
+                <li>Una tabla de pedidos con badges suaves que combinen color, icono y texto.</li>
+                <li>Una tarjeta de producto con una cinta “Oferta”.</li>
+                <li>Revisa el contraste en modo claro y oscuro, y recorre todo solo con el teclado.</li>
+              </ul>
+              <p class="mb-0">Nivel extra: haz que cada chip de filtro lleve un badge con el número de pedidos de ese estado, calculado con JavaScript.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-listas.html" class="btn-outline theme-secondary">← Lección 37: Listas</a>
+            <a href="leccion-personalizacion.html" class="btn-solid theme-inverse">Lección 39: Personalización avanzada →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    const $ = id => document.getElementById(id)
+
+    // ---- 11. Etiquetas eliminables ----
+    function crearChip (texto) {
+      const chip = document.createElement('span')
+      chip.className = 'chip theme-primary'
+      chip.append(texto + ' ')          // texto plano: nada de innerHTML con lo que escribe el usuario
+      const boton = document.createElement('button')
+      boton.type = 'button'
+      boton.className = 'chip-dismiss'
+      boton.setAttribute('aria-label', 'Quitar ' + texto)
+      boton.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>'
+      chip.append(boton)
+      return chip
+    }
+
+    $('etiquetas').addEventListener('click', e => {
+      const boton = e.target.closest('.chip-dismiss')
+      if (!boton) return
+      const chip = boton.closest('.chip')
+      const vecino = chip.nextElementSibling || chip.previousElementSibling
+      const nombre = chip.textContent.trim()
+      chip.remove()
+      const destino = vecino ? vecino.querySelector('button') : $('nuevaEtiqueta')
+      destino.focus()
+      $('avisoEtiquetas').textContent = 'Etiqueta ' + nombre + ' eliminada'
+    })
+
+    $('formEtiqueta').addEventListener('submit', e => {
+      e.preventDefault()
+      const texto = $('nuevaEtiqueta').value.trim()
+      if (!texto) return
+      $('etiquetas').append(crearChip(texto))
+      $('nuevaEtiqueta').value = ''
+      $('avisoEtiquetas').textContent = 'Etiqueta ' + texto + ' añadida'
+    })
+
+    // ---- 11. Filtros ----
+    $('filtros').addEventListener('click', e => {
+      const elegido = e.target.closest('[data-filtro]')
+      if (!elegido) return
+      $('filtros').querySelectorAll('[data-filtro]').forEach(chip => {
+        const activo = chip === elegido
+        chip.classList.toggle('active', activo)
+        chip.setAttribute('aria-pressed', activo)
+      })
+      let visibles = 0
+      document.querySelectorAll('#productos [data-cat]').forEach(p => {
+        const ver = elegido.dataset.filtro === 'todo' || p.dataset.cat === elegido.dataset.filtro
+        p.hidden = !ver
+        if (ver) visibles++
+      })
+      $('cuentaFiltro').textContent = visibles + (visibles === 1 ? ' producto' : ' productos')
+    })
+
+    // ---- 13. Contador ----
+    let total = 3
+    function pintarContador () {
+      const frase = total === 0 ? 'No hay notificaciones nuevas'
+        : total === 1 ? '1 notificación sin leer'
+          : total + ' notificaciones sin leer'
+      $('contador').textContent = total === 0 ? '' : total > 99 ? '99+' : total
+      $('campana').setAttribute('aria-label', 'Notificaciones: ' + frase)
+      $('avisoContador').textContent = frase
+    }
+    document.querySelectorAll('[data-sumar]').forEach(b => b.addEventListener('click', () => {
+      total = Math.max(0, total + Number(b.dataset.sumar))
+      pintarContador()
+    }))
+    $('leerTodo').addEventListener('click', () => { total = 0; pintarContador() })
+
+    // ---- 14. Interruptor de animaciones ----
+    $('forzarAnim').addEventListener('change', e => {
+      document.body.classList.toggle('ver-animaciones', e.target.checked)
+    })
+
+    // ---- 16. Medidor de contraste ----
+    const lienzo = document.createElement('canvas')
+    lienzo.width = lienzo.height = 1
+    const ctx = lienzo.getContext('2d', { willReadFrequently: true })
+
+    // Pinta el color (aunque venga en oklch) y lee el píxel en RGB
+    function aRgb (color) {
+      ctx.clearRect(0, 0, 1, 1)
+      ctx.fillStyle = color
+      ctx.fillRect(0, 0, 1, 1)
+      return ctx.getImageData(0, 0, 1, 1).data
+    }
+    function luminancia (rgb) {
+      const [r, g, b] = [0, 1, 2].map(i => {
+        const c = rgb[i] / 255
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    function contraste (elemento) {
+      const texto = luminancia(aRgb(getComputedStyle(elemento).color))
+      // Si el badge es transparente, el fondo real es el de algún antepasado
+      let nodo = elemento
+      let fondo = aRgb(getComputedStyle(nodo).backgroundColor)
+      while (fondo[3] === 0 && nodo.parentElement) {
+        nodo = nodo.parentElement
+        fondo = aRgb(getComputedStyle(nodo).backgroundColor)
+      }
+      const f = luminancia(fondo)
+      return (Math.max(texto, f) + 0.05) / (Math.min(texto, f) + 0.05)
+    }
+
+    const temas = ['primary', 'accent', 'success', 'danger', 'warning', 'info', 'secondary', 'inverse']
+    $('tablaContraste').innerHTML = temas.map(t => `<tr><th scope="row">${t}</th>` +
+      ['', 'badge-subtle', 'badge-outline'].map(v =>
+        `<td><span class="badge ${v} theme-${t}">Aa</span> <span class="fs-xs d-inline-block" data-ratio></span></td>`
+      ).join('') + '</tr>').join('')
+
+    function medir () {
+      document.querySelectorAll('#tablaContraste [data-ratio]').forEach(salida => {
+        const ratio = contraste(salida.previousElementSibling)
+        salida.textContent = ratio.toFixed(1).replace('.', ',') + (ratio >= 4.5 ? ' ✅' : ' ❌')
+      })
+    }
+    medir()
+    addEventListener('load', medir)
+    new MutationObserver(() => requestAnimationFrame(medir))
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] })
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', medir)
+
+    // ---- Laboratorio ----
+    function crear (etiqueta, clases, texto) {
+      const el = document.createElement(etiqueta)
+      if (clases) el.className = clases
+      if (texto) el.textContent = texto
+      return el
+    }
+    const escapar = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+    function pintarLab () {
+      const texto = $('labTexto').value.trim()
+      const oculto = $('labOculto').value.trim()
+      const icono = $('labIcono').value
+      const sitio = $('labSitio').value
+      const clases = ['badge', $('labVariante').value, $('labGrande').checked ? 'badge-lg' : '',
+        $('labTema').value, $('labForma').value,
+        sitio === 'esquina' ? 'position-absolute top-0 start-100 translate-middle' : ''
+      ].filter(Boolean).join(' ')
+
+      // Se construye a la vez el elemento real y su código
+      const badge = crear('span', clases)
+      let dentro = ''
+      if (icono) {
+        const i = crear('i', 'bi ' + icono)
+        i.setAttribute('aria-hidden', 'true')
+        badge.append(i, ' ')
+        dentro += `<i class="bi ${icono}" aria-hidden="true"></i> `
+      }
+      badge.append(texto)
+      dentro += escapar(texto)
+      if (oculto) {
+        badge.append(crear('span', 'visually-hidden', ' ' + oculto))
+        dentro += `<span class="visually-hidden"> ${escapar(oculto)}</span>`
+      }
+      let codigo = `<span class="${clases}">${dentro}</span>`
+      let nodo = badge
+
+      if (sitio !== 'solo') {
+        const claseBoton = 'btn-outline theme-secondary' + (sitio === 'esquina' ? ' position-relative' : '')
+        const boton = crear('button', claseBoton)
+        boton.type = 'button'
+        boton.append('Mensajes ', badge)
+        nodo = boton
+        codigo = `<button type="button" class="${claseBoton}">\n  Mensajes\n  ${codigo}\n</button>`
+      }
+      const fuente = $('labFuente').value
+      if (fuente) {
+        const caja = crear('div', fuente)
+        caja.append(nodo)
+        nodo = caja
+        codigo = `<div class="${fuente}">\n  ${codigo.replace(/\n/g, '\n  ')}\n</div>`
+      }
+
+      $('labVista').replaceChildren(nodo)
+      $('labCodigo').textContent = codigo
+    }
+
+    ;['labTexto', 'labVariante', 'labTema', 'labForma', 'labIcono', 'labFuente', 'labSitio', 'labOculto', 'labGrande']
+      .forEach(id => {
+        $(id).addEventListener('input', pintarLab)
+        $(id).addEventListener('change', pintarLab)
+      })
+    pintarLab()
+
+    $('labCopiar').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('labCodigo').textContent)
+        $('labCopiar').textContent = '✅ ¡Copiado!'
+      } catch {
+        $('labCopiar').textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { $('labCopiar').textContent = '📋 Copiar' }, 1800)
+    })
+  </script>
+</body>
+</html>

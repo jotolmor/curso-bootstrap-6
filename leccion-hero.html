@@ -1,0 +1,1515 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 14 · Hero profesional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN DE LA LECCIÓN (no lo copies a tu web)
+       - En tu web, min-dvh-100 hace que el hero ocupe toda la
+         pantalla. Aquí cada hero vive dentro de una caja .demo,
+         así que le ponemos una altura moderada.
+       - Las esquinas redondeadas de cada hero también son solo
+         para que se vea bonito dentro de la caja.
+       ========================================================== */
+    .demo .min-dvh-100 { min-height: 26rem; }
+    .demo > section { border-radius: 1rem; }
+    .demo > section.bg-1, .demo > section.bg-body { border: 1px dashed var(--bs-border-color); }
+    .svg-diagrama text { font: 600 13px Inter, sans-serif; }
+    .svg-diagrama .peque { font-size: 11px; font-weight: 500; }
+    .prueba5 { min-height: 15rem; }
+    .medidor-barra { height: .5rem; border-radius: 1rem; background: var(--bs-bg-3); overflow: hidden; }
+    .medidor-barra > div { height: 100%; transition: width .2s ease, background-color .2s ease; }
+    #genVista { max-height: 40rem; overflow: auto; border-radius: 1rem; }
+  </style>
+
+  <!-- ==========================================================
+       CSS DE LOS HEROES: cada bloque se muestra en el "Ver código"
+       de su ejemplo (data-css="nombre").
+       ========================================================== -->
+  <style data-efecto="medidas">
+    /* Ancho de línea cómodo: ~20 caracteres el titular, ~60 el texto */
+    .medida-titular {
+      max-width: 20ch;
+      /* Palabras largas ("Fisioterapia", "Mediterráneo") en móvil:
+         que partan con guion en vez de salirse (necesita lang="es") */
+      overflow-wrap: break-word;
+      hyphens: auto;
+    }
+    .medida-texto { max-width: 60ch; }
+  </style>
+  <style data-efecto="velo">
+    /* Velo oscuro sobre la foto: garantiza el contraste del texto */
+    .hero-velo {
+      background: linear-gradient(to top, oklch(14% 0.02 260 / .92), oklch(14% 0.02 260 / .45));
+    }
+    /* Variante para texto alineado a la izquierda: más oscuro a ese lado */
+    .hero-velo-lateral {
+      background: linear-gradient(90deg, oklch(14% 0.02 260 / .9) 0%, oklch(14% 0.02 260 / .6) 55%, oklch(14% 0.02 260 / .15) 100%);
+    }
+  </style>
+  <style data-efecto="mesh">
+    /* "Mesh gradient": varias manchas de color sobre un fondo oscuro */
+    .hero-mesh {
+      background:
+        radial-gradient(at 15% 20%, oklch(48% 0.2 300 / .9), transparent 55%),
+        radial-gradient(at 85% 10%, oklch(46% 0.15 220 / .85), transparent 50%),
+        radial-gradient(at 70% 90%, oklch(45% 0.2 350 / .85), transparent 55%),
+        oklch(20% 0.05 280);
+      background-size: 150% 150%;
+    }
+    /* Se mueve muy despacio... solo si la persona no pidió menos movimiento */
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-mesh { animation: mesh-flotar 20s ease-in-out infinite alternate; }
+    }
+    @keyframes mesh-flotar {
+      to { background-position: 100% 100%; }
+    }
+  </style>
+  <style data-efecto="marcos">
+    /* Marco de navegador hecho con CSS: los 3 puntos de la barra */
+    .punto { width: .7rem; height: .7rem; }
+    /* Marco de móvil */
+    .marco-movil {
+      width: 9.5rem;
+      aspect-ratio: 9 / 19;
+      border: .45rem solid oklch(18% 0.01 260);
+      border-radius: 1.75rem;
+      overflow: hidden;
+      background: oklch(18% 0.01 260);
+    }
+  </style>
+  <style data-efecto="titular-gigante">
+    /* Más grande que fs-6xl, pero fluido: mínimo 2.75rem, máximo 6.5rem */
+    .titular-gigante {
+      font-size: clamp(2.75rem, 1.5rem + 6vw, 6.5rem);
+      line-height: .95;
+      letter-spacing: -0.04em;
+    }
+  </style>
+  <style data-efecto="cta-accesible">
+    /* En 6.0.0-alpha.2 el blanco sobre el azul por defecto (blue-500)
+       da ~3,6:1. Con el tono 700 de cada color supera de sobra el
+       4,5:1 que pide WCAG AA para texto normal. */
+    .cta-accesible {
+      --bs-primary-bg: var(--bs-blue-700);
+      --bs-accent-bg: var(--bs-indigo-700);
+      --bs-success-bg: var(--bs-green-700);
+      --bs-danger-bg: var(--bs-red-700);
+    }
+  </style>
+  <style data-efecto="entrada">
+    /* Entrada escalonada: corta, solo opacity + transform, y SOLO si
+       la persona no ha pedido reducir el movimiento */
+    @media (prefers-reduced-motion: no-preference) {
+      .entrada {
+        animation: entrada .6s cubic-bezier(.22, 1, .36, 1) both;
+        animation-delay: calc(var(--orden, 0) * 90ms);
+      }
+      /* Para el titular (posible LCP): se mueve, pero NUNCA empieza invisible */
+      .entrada-lcp { animation: entrada-lcp .6s cubic-bezier(.22, 1, .36, 1) both; }
+    }
+    @keyframes entrada { from { opacity: 0; translate: 0 1rem; } }
+    @keyframes entrada-lcp { from { translate: 0 .5rem; } }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-danger mb-4">Lección 14 · Avanzado</span>
+      <h1 class="fs-5xl fw-bold lh-1">Hero profesional 🦸</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">La primera pantalla de tu web decide si la gente se queda o se va. Aprende a diseñarla, escribirla, hacerla rápida y accesible… y a generarla con Bootstrap 6.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#que-es">1. Qué es un hero</a>
+          <a href="#anatomia">2. Anatomía que convierte</a>
+          <a href="#copy">3. Copywriting</a>
+          <a href="#jerarquia">4. Jerarquía visual</a>
+          <a href="#tipos">5. Ocho tipos de hero</a>
+          <a href="#responsive">6. Responsive</a>
+          <a href="#rendimiento">7. Rendimiento (LCP)</a>
+          <a href="#accesibilidad">8. Accesibilidad</a>
+          <a href="#entrada">9. Animación de entrada</a>
+          <a href="#generador">10. 🧪 Generador</a>
+          <a href="#recetas">11. 🍳 Recetas</a>
+          <a href="#checklist">12. ✅ Checklist</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p><strong>Antes de empezar, tres avisos sobre los ejemplos:</strong></p>
+          <ul class="mb-0">
+            <li>En tu web el titular del hero será el <strong>único <code>&lt;h1&gt;</code></strong> de la página. Aquí lo escribimos como <code>&lt;h2&gt;</code> porque esta lección ya tiene su propio <code>h1</code> (¡predicamos con el ejemplo!). Al copiar, cámbialo a <code>h1</code>.</li>
+            <li>Los heroes llevan <code>min-dvh-100</code> (altura de pantalla completa). Dentro de las cajas de ejemplo los limitamos a una altura moderada con CSS de decoración, para que no ocupen toda tu pantalla.</li>
+            <li>Las fotos vienen de <code>picsum.photos</code>, que da imágenes <strong>aleatorias</strong>: los textos <code>alt</code> de los ejemplos describen lo que pondrías con una foto real.</li>
+          </ul>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="que-es">
+          <h2 class="fs-3xl fw-bold">1. Qué es un hero y por qué es lo más importante de tu web</h2>
+          <p>El <strong>hero</strong> (o “héroe”) es el bloque grande que ves nada más abrir una página: el titular gordo, un texto corto, uno o dos botones y, casi siempre, una imagen. Es el “cartel” de tu web.</p>
+          <p>Piensa en el <strong>escaparate de una tienda</strong> 🛍️. Nadie entra en una tienda a ver qué hay: miras el escaparate un par de segundos mientras caminas y decides si entrar o seguir. Si el escaparate está desordenado o no se entiende qué venden, sigues andando. Tu hero es exactamente eso: el escaparate de tu web.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">La regla de los 5 segundos</h3>
+          <p>Los estudios de comportamiento coinciden en algo: la gente decide en <strong>muy pocos segundos</strong> si una página le interesa. En ese tiempo solo lee el titular, quizá el subtítulo, y mira la imagen. Por eso un hero tiene que responder, sin hacer scroll, a tres preguntas:</p>
+          <div class="row row-cols-1 md:row-cols-3 g-4">
+            <div class="col"><div class="card h-100"><div class="card-body"><strong class="fs-lg">1️⃣ ¿Qué es esto?</strong><p class="fg-2 mb-0">Qué ofreces, en palabras normales. Sin jerga ni “soluciones integrales”.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong class="fs-lg">2️⃣ ¿Es para mí?</strong><p class="fg-2 mb-0">Para quién es y qué gana esa persona (el beneficio, no la característica).</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong class="fs-lg">3️⃣ ¿Qué hago ahora?</strong><p class="fg-2 mb-0">Un botón claro con el siguiente paso: probar, reservar, comprar, apuntarse.</p></div></div></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">“Above the fold”: lo que se ve sin hacer scroll</h3>
+          <p>La expresión viene de los periódicos: lo que quedaba <strong>por encima del pliegue</strong> (<em>above the fold</em>) era lo que veías en el quiosco con el periódico doblado, así que ahí iban los titulares que vendían. En la web, el “pliegue” es el borde inferior de la pantalla al abrir la página.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Error típico:</strong> pensar que el pliegue está en un sitio fijo. No existe un único pliegue: en un móvil son unos 600–750 px de alto, en un portátil unos 700–800 y en un monitor grande más de 1000. Por eso no diseñamos “para que quepa en 768 px”, sino que ponemos <strong>lo importante arriba del todo</strong> (titular y botón) y el resto, debajo.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🧪 Haz tú mismo la prueba de los 5 segundos</h3>
+          <p>Pulsa un botón: verás un hero durante 5 segundos y luego desaparecerá. Después intenta responder a las tres preguntas de arriba. Compara los dos.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="d-flex flex-wrap gap-3 mb-5">
+              <button type="button" class="btn-outline theme-secondary" onclick="prueba5('A')">👀 Ver hero A (5 s)</button>
+              <button type="button" class="btn-outline theme-secondary" onclick="prueba5('B')">👀 Ver hero B (5 s)</button>
+            </div>
+            <div id="prueba5Caja" class="prueba5 d-flex align-items-center justify-content-center rounded-7 bg-1 p-6 text-center">
+              <p class="fg-3 mb-0">Aquí aparecerá el hero…</p>
+            </div>
+            <template id="prueba5A">
+              <div>
+                <p class="fs-sm fg-3 mb-2">Bienvenido a Synergix</p>
+                <p class="fs-3xl fw-bold lh-sm mb-3">Soluciones integrales para un mundo en transformación</p>
+                <p class="fg-2">Impulsamos sinergias innovadoras que potencian el valor de tu ecosistema empresarial mediante tecnología disruptiva.</p>
+                <div class="d-flex flex-wrap justify-content-center gap-2"><span class="btn-outline theme-secondary btn-sm">Saber más</span><span class="btn-outline theme-secondary btn-sm">Contacto</span><span class="btn-outline theme-secondary btn-sm">Servicios</span><span class="btn-outline theme-secondary btn-sm">Blog</span></div>
+              </div>
+            </template>
+            <template id="prueba5B">
+              <div>
+                <span class="badge badge-subtle theme-success rounded-pill mb-3">Para autónomos</span>
+                <p class="fs-3xl fw-bold lh-sm mb-3">Haz tus facturas en 30 segundos desde el móvil</p>
+                <p class="fg-2">Crea, envía y cobra facturas sin hojas de cálculo. Hacienda incluida.</p>
+                <span class="btn-solid theme-inverse">Empieza gratis</span>
+                <p class="fs-sm fg-3 mt-3 mb-0">Sin tarjeta · 14 días gratis</p>
+              </div>
+            </template>
+          </div>
+          <details class="card mt-5"><summary class="card-body fw-bold">¿Qué deberías haber notado?</summary>
+            <div class="card-body pt-0">Con el <strong>A</strong> no sabes qué venden, ni para quién es, ni qué botón pulsar (hay 4 iguales). Con el <strong>B</strong> en 5 segundos sabes que es una app de facturas para autónomos, que es rápida y que puedes empezar gratis. La diferencia no es el diseño: es la <strong>claridad</strong>. Un hero bonito pero confuso pierde contra uno sencillo pero claro.</div>
+          </details>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">2. Anatomía de un hero que convierte</h2>
+          <p>“Convertir” significa que la persona hace lo que esperas (apuntarse, comprar, reservar). Casi todos los heroes que funcionan tienen las mismas piezas, siempre en el mismo orden de lectura:</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="svg-diagrama w-100" viewBox="0 0 720 360" role="img" aria-label="Esquema de un hero: a la izquierda etiqueta, titular, subtítulo, dos botones y prueba social; a la derecha el visual">
+              <rect x="10" y="10" width="700" height="340" rx="16" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2" stroke-dasharray="8 6"/>
+              <!-- 1 eyebrow -->
+              <rect x="40" y="45" width="130" height="22" rx="11" fill="oklch(70% 0.15 160 / .35)"/>
+              <!-- 2 titular -->
+              <rect x="40" y="82" width="320" height="30" rx="6" fill="currentColor" fill-opacity=".75"/>
+              <rect x="40" y="118" width="250" height="30" rx="6" fill="currentColor" fill-opacity=".75"/>
+              <!-- 3 subtítulo -->
+              <rect x="40" y="166" width="300" height="10" rx="5" fill="currentColor" fill-opacity=".3"/>
+              <rect x="40" y="182" width="270" height="10" rx="5" fill="currentColor" fill-opacity=".3"/>
+              <!-- 4 CTAs -->
+              <rect x="40" y="214" width="130" height="38" rx="10" fill="oklch(55% 0.2 260)"/>
+              <rect x="182" y="214" width="110" height="38" rx="10" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/>
+              <!-- 5 prueba social -->
+              <circle cx="52" cy="292" r="12" fill="oklch(70% 0.15 30)"/>
+              <circle cx="68" cy="292" r="12" fill="oklch(70% 0.15 200)"/>
+              <circle cx="84" cy="292" r="12" fill="oklch(70% 0.15 300)"/>
+              <rect x="106" y="286" width="150" height="12" rx="6" fill="currentColor" fill-opacity=".3"/>
+              <!-- 6 visual -->
+              <rect x="420" y="45" width="260" height="270" rx="14" fill="oklch(65% 0.12 280 / .35)"/>
+              <path d="M450 270 l60-80 45 55 30-35 70 60z" fill="oklch(60% 0.15 280 / .6)"/>
+              <circle cx="620" cy="110" r="22" fill="oklch(80% 0.15 80 / .7)"/>
+              <!-- Números -->
+              <g fill="oklch(60% 0.22 20)">
+                <circle cx="190" cy="56" r="13"/><circle cx="385" cy="97" r="13"/><circle cx="360" cy="179" r="13"/>
+                <circle cx="312" cy="233" r="13"/><circle cx="276" cy="292" r="13"/><circle cx="660" cy="290" r="13"/>
+              </g>
+              <g fill="#fff" text-anchor="middle">
+                <text x="190" y="61">1</text><text x="385" y="102">2</text><text x="360" y="184">3</text>
+                <text x="312" y="238">4</text><text x="276" y="297">5</text><text x="660" y="295">6</text>
+              </g>
+              <g fill="currentColor" class="peque">
+                <text x="210" y="61">Etiqueta (eyebrow)</text>
+                <text x="404" y="337" text-anchor="start">6 · Visual: foto, captura, ilustración</text>
+                <text x="296" y="297">Prueba social</text>
+              </g>
+            </svg>
+          </div>
+          <div class="row row-cols-1 md:row-cols-2 g-4 mt-2">
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>1 · Etiqueta (eyebrow)</strong><p class="fg-2 mb-0">Una línea pequeña encima del titular: “Nuevo”, “Para autónomos”, “Curso 2027”. Sitúa al lector y da contexto en 2 palabras. <em>Opcional.</em></p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>2 · Titular</strong><p class="fg-2 mb-0">La promesa principal. Lo más grande de la pantalla. Si solo leen esto, debe bastar para entender qué ofreces.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>3 · Subtítulo</strong><p class="fg-2 mb-0">Una o dos frases que explican el <em>cómo</em> o resuelven la duda principal. Más pequeño y con un color más suave.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>4 · CTA principal + secundario</strong><p class="fg-2 mb-0">CTA = <em>call to action</em>, llamada a la acción. Un botón protagonista (relleno) y, si hace falta, otro discreto para quien aún no está listo (“Ver cómo funciona”).</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>5 · Prueba social</strong><p class="fg-2 mb-0">Logos de clientes, estrellas, “+12.000 personas”. Responde a la duda “¿y esto es fiable?”. Funciona porque confiamos en lo que otros ya han probado.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>6 · Visual</strong><p class="fg-2 mb-0">Muestra el producto, el resultado o el ambiente. Una captura real de tu app convence más que una ilustración genérica.</p></div></div></div>
+          </div>
+
+          <p class="mt-8">Y así se ve todo junto, con Bootstrap. Fíjate en que no hay nada mágico: una fila de dos columnas, un poco de tipografía y los botones del curso.</p>
+          <div class="demo resultado" data-css="medidas" data-abierto>
+            <section class="bg-1 py-12">
+              <div class="container">
+                <div class="row align-items-center g-8">
+                  <div class="lg:col-6">
+                    <span class="badge badge-subtle badge-lg theme-success rounded-pill mb-4">🌱 Nuevo: plan para equipos</span>
+                    <h2 class="fs-5xl fw-bold lh-1 text-balance medida-titular mb-5">Organiza tu semana en 10 minutos</h2>
+                    <p class="fs-lg fg-2 text-pretty medida-texto mb-8">Tareas, calendario y notas en un solo sitio. Planifica el lunes y olvídate de lo demás.</p>
+                    <div class="d-flex flex-wrap gap-3">
+                      <a href="#registro" class="btn-solid theme-inverse btn-lg">Empieza gratis</a>
+                      <a href="#video" class="btn-text theme-secondary btn-lg">▶ Ver demo de 1 min</a>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-3 mt-8">
+                      <div class="avatar-stack avatar-stack-sm">
+                        <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/cara1/64/64" alt=""></span>
+                        <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/cara2/64/64" alt=""></span>
+                        <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/cara3/64/64" alt=""></span>
+                      </div>
+                      <p class="fs-sm fg-2 mb-0"><span class="fg-warning" aria-hidden="true">★★★★★</span> 4,9/5 · +12.000 personas</p>
+                    </div>
+                  </div>
+                  <div class="lg:col-6">
+                    <img src="https://picsum.photos/seed/agenda/800/600" width="800" height="600" alt="Vista semanal de la app con tareas por colores" class="img-fluid rounded-7 shadow-xl">
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Errores típicos de anatomía:</strong></p>
+            <ul class="mb-0">
+              <li><strong>Carrusel en el hero.</strong> Casi nadie ve la segunda diapositiva y el mensaje se diluye. Elige UN mensaje.</li>
+              <li><strong>Cuatro botones iguales.</strong> Si todo es importante, nada lo es. Un protagonista y, como mucho, un secundario.</li>
+              <li><strong>Prueba social inventada.</strong> “+1 millón de clientes” en una web recién creada destruye la confianza. Si aún no tienes, usa una garantía (“Devolución en 30 días”).</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="copy">
+          <h2 class="fs-3xl fw-bold">3. Copywriting: las palabras venden más que el diseño</h2>
+          <p><em>Copywriting</em> es escribir textos que convencen. En un hero, las palabras pesan más que los colores: puedes tener el hero más bonito del mundo, pero si el titular dice “Bienvenido a nuestra web”, has desperdiciado el espacio más valioso de tu página.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Tres fórmulas de titular que funcionan</h3>
+          <div class="row row-cols-1 md:row-cols-3 g-4">
+            <div class="col"><div class="card h-100 border-primary"><div class="card-body">
+              <strong class="fg-primary">⏱️ Resultado + tiempo</strong>
+              <p class="fg-2">Promete un resultado concreto y cuánto tarda.</p>
+              <p class="fw-semibold mb-0">“Habla inglés con soltura en 6 meses”<br>“Tu web lista en un fin de semana”</p>
+            </div></div></div>
+            <div class="col"><div class="card h-100 border-accent"><div class="card-body">
+              <strong class="fg-accent">🔧 Problema → solución</strong>
+              <p class="fg-2">Nombra el dolor y ofrece la salida.</p>
+              <p class="fw-semibold mb-0">“¿Harto de perseguir facturas? Cobra automáticamente”<br>“Se acabó perder recetas: guárdalas todas aquí”</p>
+            </div></div></div>
+            <div class="col"><div class="card h-100 border-success"><div class="card-body">
+              <strong class="fg-success">✨ X sin Y</strong>
+              <p class="fg-2">El beneficio sin el inconveniente típico.</p>
+              <p class="fw-semibold mb-0">“Pan de masa madre sin madrugar”<br>“Contabilidad sin hojas de cálculo”</p>
+            </div></div></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Longitudes que funcionan</h3>
+          <ul>
+            <li><strong>Titular:</strong> entre 4 y 10 palabras (menos de unos 60 caracteres). Si necesitas más, probablemente estás metiendo el subtítulo dentro.</li>
+            <li><strong>Subtítulo:</strong> 1 o 2 frases, unas 15–30 palabras. Explica el <em>cómo</em> o quita el miedo principal.</li>
+            <li><strong>Botón:</strong> 2–4 palabras, con <strong>verbo + beneficio</strong>: “Empieza gratis”, “Reserva tu mesa”, “Descarga la guía”. Nunca “Enviar” ni “Haz clic aquí”.</li>
+            <li><strong>Microtexto bajo el botón:</strong> responde a la objeción: “Sin tarjeta · Cancela cuando quieras”.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">Antes ❌ / después ✅</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Pieza</th><th>❌ Antes</th><th>✅ Después</th><th>Por qué</th></tr></thead>
+              <tbody>
+                <tr><td>Titular</td><td>Bienvenido a nuestra web</td><td>Clases de yoga online para empezar desde cero</td><td>Dice qué es y para quién</td></tr>
+                <tr><td>Titular</td><td>Soluciones innovadoras de software</td><td>Haz tus nóminas en 5 minutos al mes</td><td>Resultado + tiempo, nada de jerga</td></tr>
+                <tr><td>Titular</td><td>La mejor pizzería de la ciudad</td><td>Pizza napolitana en tu casa en 30 minutos</td><td>“La mejor” no se lo cree nadie; un hecho, sí</td></tr>
+                <tr><td>Subtítulo</td><td>Somos una empresa líder con más de 20 años de experiencia…</td><td>Elige la clase, conéctate desde el salón y practica a tu ritmo.</td><td>Habla del cliente, no de ti</td></tr>
+                <tr><td>Botón</td><td>Enviar</td><td>Quiero mi guía gratis</td><td>Verbo + beneficio (y en primera persona)</td></tr>
+                <tr><td>Botón</td><td>Más información</td><td>Ver planes y precios</td><td>Dice exactamente qué pasará al pulsar</td></tr>
+                <tr><td>Microtexto</td><td>(nada)</td><td>Sin tarjeta · 14 días gratis</td><td>Elimina el miedo justo antes del clic</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🧪 Medidor de titulares</h3>
+          <p>Escribe un titular y mira si está en la zona buena. Es una guía orientativa, no una ley: un titular de 3 palabras brillante (“Piensa diferente”) también vale.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="form-field">
+              <label class="form-label" for="medidorTexto">Tu titular</label>
+              <input type="text" id="medidorTexto" class="form-control" value="Soluciones integrales para un mundo en constante transformación digital">
+            </div>
+            <div class="medidor-barra mt-4"><div id="medidorBarra"></div></div>
+            <p id="medidorInfo" class="fs-sm mt-3 mb-0" aria-live="polite"></p>
+          </div>
+
+          <div class="nota theme-success mt-5">
+            <p>💡 <strong>Truco profesional:</strong> lee el titular en voz alta y pregúntate “¿y qué?”. Si la respuesta es un beneficio más claro, ese debería ser tu titular. “Software en la nube” → ¿y qué? → “Accedes desde cualquier sitio” → ¿y qué? → “Trabaja desde la playa sin perder ni un archivo”. 🏖️</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="jerarquia">
+          <h2 class="fs-3xl fw-bold">4. Jerarquía visual: que el ojo sepa por dónde empezar</h2>
+          <p>Jerarquía visual es <strong>ordenar la importancia con el diseño</strong>: lo más importante, más grande, más contrastado y con más aire alrededor. El ojo humano sigue siempre ese orden sin pensarlo. Si todo tiene el mismo tamaño, el ojo no sabe dónde mirar y se cansa.</p>
+
+          <div class="demo resultado" data-sin-codigo>
+            <div class="row g-6">
+              <div class="md:col-6">
+                <p class="fs-sm fw-bold fg-danger mb-3">❌ Sin jerarquía</p>
+                <div class="bg-1 rounded-7 p-6">
+                  <p class="fw-semibold">Nuevo plan para equipos</p>
+                  <p class="fw-semibold">Organiza tu semana en 10 minutos</p>
+                  <p class="fw-semibold">Tareas, calendario y notas en un solo sitio.</p>
+                  <div class="d-flex flex-wrap gap-2"><span class="btn-solid theme-primary btn-sm">Empieza</span><span class="btn-solid theme-success btn-sm">Demo</span><span class="btn-solid theme-danger btn-sm">Precios</span></div>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <p class="fs-sm fw-bold fg-success mb-3">✅ Con jerarquía</p>
+                <div class="bg-1 rounded-7 p-6">
+                  <p class="fs-xs text-uppercase fw-bold fg-3 mb-2">Nuevo plan para equipos</p>
+                  <p class="fs-3xl fw-bold lh-1 mb-3">Organiza tu semana en 10 minutos</p>
+                  <p class="fg-2 mb-5">Tareas, calendario y notas en un solo sitio.</p>
+                  <div class="d-flex flex-wrap gap-2"><span class="btn-solid theme-inverse">Empieza gratis</span><span class="btn-text theme-secondary">Ver demo</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Las 6 palancas de la jerarquía</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Palanca</th><th>Qué hacer</th><th>Con Bootstrap</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Escala tipográfica</strong></td><td>Titular ~3–4 veces el texto normal. Subtítulo algo mayor que el cuerpo.</td><td><code>fs-5xl</code>/<code>fs-6xl</code> titular, <code>fs-lg</code> subtítulo, <code>fs-sm</code> eyebrow</td></tr>
+                <tr><td><strong>Peso</strong></td><td>Titular grueso, subtítulo normal o ligero.</td><td><code>fw-bold</code>, <code>fw-light</code></td></tr>
+                <tr><td><strong>Interlineado</strong></td><td>Titulares grandes con líneas juntas; texto con aire.</td><td><code>lh-1</code> titular, normal en texto</td></tr>
+                <tr><td><strong>Ancho de línea</strong></td><td>~20 caracteres el titular, ~60 el texto.</td><td><code>.medida-titular</code> / <code>.medida-texto</code> + <code>text-balance</code> / <code>text-pretty</code></td></tr>
+                <tr><td><strong>Contraste</strong></td><td>Titular con el color más fuerte; subtítulo un paso más suave.</td><td><code>fg-body</code> / <code>fg-2</code> (evita <code>fg-3</code>/<code>fg-4</code> en textos largos)</td></tr>
+                <tr><td><strong>Espacio en blanco</strong></td><td>Más margen debajo del titular y antes de los botones que entre líneas.</td><td><code>mb-5</code> titular, <code>mb-8</code> subtítulo</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Escala fluida: Bootstrap ya usa <code>clamp()</code></h3>
+          <p>Buena noticia: los tamaños grandes de Bootstrap 6 <strong>ya son fluidos</strong>. Por ejemplo, <code>fs-6xl</code> es <code>clamp(3.75rem, 2.5rem + 6.25vw, 5rem)</code>: nunca baja de 3.75rem (60 px), crece con el ancho de la pantalla (<code>vw</code>) y nunca pasa de 5rem (80 px). No necesitas media queries para el titular.</p>
+          <p>Si quieres un titular <strong>aún más grande</strong> (típico de portfolios y heroes minimalistas), crea tu propio <code>clamp()</code> con la misma idea: <code>clamp(mínimo, preferido, máximo)</code>.</p>
+          <div class="demo resultado" data-css="titular-gigante" data-abierto>
+            <p class="titular-gigante fw-bold mb-0">Diseño que se entiende.</p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Ojo en móvil:</strong> <code>fs-6xl</code> nunca baja de 60 px. Con palabras largas (“Personalización”, “Internacionalización”) puede no caber en un móvil de 360 px. Para titulares largos usa <code>fs-4xl</code> o <code>fs-5xl</code>, o un <code>clamp()</code> propio con un mínimo más pequeño.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">¿Por qué limitar el ancho de línea?</h3>
+          <p>Cuando una línea es muy larga, al terminarla al ojo le cuesta encontrar el principio de la siguiente. Los tipógrafos llevan siglos recomendando entre 45 y 75 caracteres por línea para leer cómodo. El titular, como se lee de un vistazo, queda mejor aún más estrecho (unos 15–22 caracteres por línea) y en bloques equilibrados. La unidad <code>ch</code> mide justo eso: el ancho del carácter “0” de esa fuente.</p>
+          <div class="demo resultado" data-css="medidas" data-abierto>
+            <h2 class="fs-4xl fw-bold lh-1 text-balance medida-titular">Un titular estrecho se lee de un solo vistazo</h2>
+            <p class="fg-2 text-pretty medida-texto mb-0">Y el párrafo, con unos 60 caracteres por línea, se lee sin perder el hilo. <code>text-balance</code> reparte las palabras del titular en líneas parecidas y <code>text-pretty</code> evita que la última línea del párrafo se quede con una palabra suelta.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Un solo botón protagonista</h3>
+          <p>Si pones dos botones rellenos de colores fuertes, compiten entre sí y la persona duda (y quien duda, no pulsa). La regla: <strong>uno relleno</strong> (<code>btn-solid</code>) para la acción que quieres, y el secundario <strong>discreto</strong> (<code>btn-text</code> o <code>btn-outline</code>).</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Patrones de lectura: F y Z</h3>
+          <p>Los estudios con seguimiento ocular muestran dos recorridos típicos del ojo:</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="svg-diagrama w-100" viewBox="0 0 720 230" role="img" aria-label="Patrón Z: el ojo va del logo al menú, baja en diagonal al titular y termina en el botón. Patrón F: el ojo lee la primera línea, luego una más corta, y baja por el lateral izquierdo.">
+              <defs>
+                <marker id="flechaZ" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="oklch(60% 0.22 20)"/></marker>
+              </defs>
+              <rect x="10" y="10" width="330" height="190" rx="12" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2"/>
+              <rect x="30" y="28" width="60" height="14" rx="4" fill="currentColor" fill-opacity=".5"/>
+              <rect x="250" y="28" width="70" height="14" rx="4" fill="currentColor" fill-opacity=".3"/>
+              <rect x="30" y="150" width="120" height="30" rx="8" fill="currentColor" fill-opacity=".3"/>
+              <rect x="220" y="150" width="100" height="30" rx="8" fill="oklch(55% 0.2 260)"/>
+              <polyline points="60,50 280,50 70,140 270,140" fill="none" stroke="oklch(60% 0.22 20)" stroke-width="4" marker-end="url(#flechaZ)"/>
+              <text x="175" y="222" text-anchor="middle" fill="currentColor">Patrón Z: heroes con poco texto</text>
+
+              <rect x="380" y="10" width="330" height="190" rx="12" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2"/>
+              <rect x="400" y="30" width="280" height="12" rx="4" fill="currentColor" fill-opacity=".3"/>
+              <rect x="400" y="70" width="200" height="12" rx="4" fill="currentColor" fill-opacity=".3"/>
+              <rect x="400" y="110" width="120" height="10" rx="4" fill="currentColor" fill-opacity=".2"/>
+              <rect x="400" y="140" width="90" height="10" rx="4" fill="currentColor" fill-opacity=".2"/>
+              <rect x="400" y="170" width="70" height="10" rx="4" fill="currentColor" fill-opacity=".2"/>
+              <polyline points="400,48 680,48" fill="none" stroke="oklch(60% 0.22 20)" stroke-width="4" marker-end="url(#flechaZ)"/>
+              <polyline points="400,88 600,88" fill="none" stroke="oklch(60% 0.22 20)" stroke-width="4" marker-end="url(#flechaZ)"/>
+              <polyline points="392,48 392,185" fill="none" stroke="oklch(60% 0.22 20)" stroke-width="4" marker-end="url(#flechaZ)"/>
+              <text x="545" y="222" text-anchor="middle" fill="currentColor">Patrón F: páginas con mucho texto</text>
+            </svg>
+          </div>
+          <p class="mt-4">Conclusión práctica: en un hero alineado a la izquierda, el ojo empieza arriba a la izquierda (pon ahí la etiqueta y el titular) y termina abajo (pon ahí el botón). En un layout de dos columnas, el texto va a la izquierda y el visual a la derecha: el ojo lee primero el mensaje y luego “descansa” en la imagen.</p>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="tipos">
+          <h2 class="fs-3xl fw-bold">5. Ocho tipos de hero (con su código)</h2>
+          <p>No hay un hero “mejor”: cada tipo encaja con un tipo de negocio y de mensaje. Aquí tienes los ocho más usados, completos y listos para copiar. Lee el “cuándo usarlo” de cada uno: elegir bien el tipo es la mitad del trabajo.</p>
+
+          <!-- a) Centrado -->
+          <h3 class="fs-2xl fw-bold mt-8">a) Centrado clásico</h3>
+          <p><strong>Cuándo:</strong> mensajes cortos y potentes, lanzamientos, apps y servicios donde el texto es el protagonista. <strong>Por qué funciona:</strong> el ojo va directo al centro y no hay distracciones. <strong>Cuidado:</strong> el texto centrado solo se lee bien en bloques cortos (2–3 líneas); un párrafo largo centrado cansa.</p>
+          <div class="demo resultado" data-css="medidas" data-abierto>
+            <section class="bg-1 py-12 text-center">
+              <div class="container">
+                <span class="badge badge-subtle badge-lg theme-accent rounded-pill mb-4">✨ Versión 3.0 ya disponible</span>
+                <h2 class="fs-5xl fw-bold lh-1 text-balance medida-titular mx-auto mb-5">Tu dinero, ordenado sin esfuerzo</h2>
+                <p class="fs-lg fg-2 text-pretty medida-texto mx-auto mb-8">Conecta tus cuentas y mira en qué se va cada euro. Sin hojas de cálculo, sin sustos a fin de mes.</p>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                  <a href="#registro" class="btn-solid theme-inverse btn-lg">Pruébalo gratis</a>
+                  <a href="#como-funciona" class="btn-outline theme-secondary btn-lg">Cómo funciona</a>
+                </div>
+                <p class="fs-sm fg-3 mt-4 mb-0">Gratis para siempre en el plan básico</p>
+              </div>
+            </section>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Ves <code>mx-auto</code> en el titular y el párrafo: como les hemos limitado el ancho (<code>medida-*</code>), ahora son cajas más estrechas que el contenedor, y <code>mx-auto</code> las centra. <code>text-center</code> solo centra el texto <em>dentro</em> de cada caja. Sin <code>mx-auto</code> verías el texto centrado… pero pegado a la izquierda.</p>
+          </div>
+
+          <!-- b) Split -->
+          <h3 class="fs-2xl fw-bold mt-10">b) Dos columnas: texto + imagen (split)</h3>
+          <p><strong>Cuándo:</strong> es el más versátil; sirve casi para todo (servicios, productos, negocios locales). <strong>Por qué funciona:</strong> separa “lo que dices” de “lo que enseñas” y aprovecha bien las pantallas anchas. En móvil, las columnas se apilan solas: primero el texto (que es lo que vende) y después la imagen.</p>
+          <div class="demo resultado" data-css="medidas cta-accesible" data-abierto>
+            <section class="bg-body py-12">
+              <div class="container">
+                <div class="row align-items-center g-8">
+                  <div class="lg:col-6">
+                    <h2 class="fs-5xl fw-bold lh-1 text-balance medida-titular mb-5">Fisioterapia que te devuelve el movimiento</h2>
+                    <p class="fs-lg fg-2 text-pretty medida-texto mb-8">Sesiones de 45 minutos con un plan hecho para ti. Primera valoración sin compromiso en Valencia centro.</p>
+                    <div class="d-flex flex-wrap gap-3">
+                      <a href="#cita" class="btn-solid theme-success btn-lg cta-accesible">Pide tu cita</a>
+                      <a href="tel:+34960000000" class="btn-text theme-secondary btn-lg">📞 960 000 000</a>
+                    </div>
+                  </div>
+                  <div class="lg:col-6">
+                    <img src="https://picsum.photos/seed/fisio/800/600" width="800" height="600" alt="Fisioterapeuta trabajando la rodilla de un paciente" class="img-fluid rounded-9 shadow-xl" fetchpriority="high">
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Error típico:</strong> usar <code>md:col-6</code> en un split. Entre 768 y 1024 px (tablets) cada columna queda muy estrecha y el titular grande se parte en 5 líneas. Con <code>lg:col-6</code> las columnas solo aparecen a partir de 1024 px; por debajo, todo apilado y cómodo. Y fíjate en <code>align-items-center</code> en la <code>row</code>: centra en vertical el texto respecto a la imagen.</p>
+          </div>
+
+          <!-- c) Foto de fondo -->
+          <h3 class="fs-2xl fw-bold mt-10">c) Foto de fondo con velo degradado</h3>
+          <p><strong>Cuándo:</strong> negocios donde el ambiente vende (restaurantes, hoteles, viajes, eventos). <strong>Por qué funciona:</strong> una foto a pantalla completa transmite emoción al instante.</p>
+          <p><strong>El problema:</strong> el texto blanco sobre una foto puede volverse ilegible donde la foto es clara (un cielo, una pared blanca). La solución profesional es un <strong>velo</strong> (<em>overlay</em>): una capa con un degradado oscuro semitransparente entre la foto y el texto. Así el contraste está <strong>garantizado</strong> sea cual sea la foto.</p>
+          <div class="demo resultado" data-css="velo medidas" data-abierto>
+            <section class="position-relative z-0 overflow-hidden d-flex align-items-center min-dvh-100 py-12 fg-body" data-bs-theme="dark">
+              <img src="https://picsum.photos/seed/terraza/1600/900"
+                   srcset="https://picsum.photos/seed/terraza/800/450 800w, https://picsum.photos/seed/terraza/1200/675 1200w, https://picsum.photos/seed/terraza/1600/900 1600w"
+                   sizes="100vw" width="1600" height="900" alt="" fetchpriority="high"
+                   class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover z-n1">
+              <div class="position-absolute top-0 start-0 w-100 h-100 hero-velo-lateral z-n1"></div>
+              <div class="container">
+                <span class="badge badge-subtle badge-lg theme-warning rounded-pill mb-4">🌅 Terraza abierta hasta las 01:00</span>
+                <h2 class="fs-5xl fw-bold lh-1 text-balance medida-titular mb-5">Cenas con vistas al mar Mediterráneo</h2>
+                <p class="fs-lg fg-2 text-pretty medida-texto mb-8">Producto de lonja, arroces a la leña y la mejor puesta de sol de la costa.</p>
+                <div class="d-flex flex-wrap gap-3">
+                  <a href="#reservar" class="btn-solid theme-inverse btn-lg">Reservar mesa</a>
+                  <a href="#carta" class="btn-outline theme-secondary btn-lg">Ver la carta</a>
+                </div>
+              </div>
+            </section>
+          </div>
+          <p class="mt-5">Las claves de este código, una a una:</p>
+          <ul>
+            <li><strong><code>data-bs-theme="dark"</code> + <code>fg-body</code></strong> en la sección: le dice a Bootstrap “aquí dentro el fondo es oscuro”. Todos los textos, badges y botones se adaptan solos (el <code>fg-2</code> del subtítulo pasa a ser gris claro, el <code>btn-solid theme-inverse</code> pasa a ser blanco…).</li>
+            <li><strong>La foto es un <code>&lt;img&gt;</code>, no un <code>background-image</code></strong>. Así el navegador la descubre antes, puede elegir tamaño con <code>srcset</code> y le damos prioridad con <code>fetchpriority="high"</code> (lo explicamos en la sección 7).</li>
+            <li><strong><code>position-absolute top-0 start-0 w-100 h-100 object-fit-cover</code></strong>: la foto ocupa toda la sección y se recorta sin deformarse.</li>
+            <li><strong>Capas:</strong> la sección lleva <code>position-relative z-0</code>, que crea una “pila” propia; foto y velo llevan <code>z-n1</code> (por detrás del texto). El velo va después de la foto en el HTML, por eso queda encima de ella.</li>
+            <li><strong><code>alt=""</code></strong>: la foto es decorativa (el mensaje está en el texto), así que el lector de pantalla se la salta.</li>
+          </ul>
+          <div class="nota theme-danger mt-5">
+            <p>🚫 <strong>Error típico:</strong> bajar la opacidad de la foto (<code>opacity: .5</code>) en vez de usar un velo. La foto se vuelve gris y lavada, y el contraste depende del color de fondo de la página. El velo oscuro mantiene la foto viva y el texto legible.</p>
+          </div>
+
+          <!-- d) Vídeo -->
+          <h3 class="fs-2xl fw-bold mt-10">d) Vídeo de fondo</h3>
+          <p><strong>Cuándo:</strong> cuando el movimiento cuenta algo que una foto no puede (una cocina en acción, un deporte, un viaje). <strong>Cuándo NO:</strong> casi siempre. Un vídeo pesa mucho, gasta datos móviles, distrae del mensaje y puede marear. Úsalo solo si de verdad aporta, y siempre con estas cinco protecciones:</p>
+          <ol>
+            <li><strong><code>poster</code></strong>: una imagen que se ve mientras el vídeo carga (o si falla). Es tu red de seguridad.</li>
+            <li><strong><code>muted autoplay loop playsinline</code></strong>: los navegadores solo permiten reproducir solo un vídeo si está silenciado (<code>muted</code>); <code>playsinline</code> evita que el iPhone lo abra a pantalla completa.</li>
+            <li><strong>Botón de pausa visible</strong>: las pautas de accesibilidad (WCAG 2.2.2) piden poder parar cualquier movimiento que dure más de 5 segundos.</li>
+            <li><strong>Respetar “reducir movimiento”</strong>: si la persona lo tiene activado en su sistema, el vídeo no arranca solo y se queda el póster.</li>
+            <li><strong>Vídeo corto y ligero</strong>: 10–20 segundos, sin sonido, comprimido (idealmente menos de 2–3 MB).</li>
+          </ol>
+          <div class="demo resultado" data-css="velo medidas" data-abierto>
+            <section class="position-relative z-0 overflow-hidden d-flex align-items-center min-dvh-100 py-12 fg-body text-center" data-bs-theme="dark">
+              <video id="videoHero" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover z-n1"
+                     poster="https://picsum.photos/seed/flores/1280/720"
+                     muted autoplay loop playsinline aria-hidden="true">
+                <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm" type="video/webm">
+                <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+              </video>
+              <div class="position-absolute top-0 start-0 w-100 h-100 hero-velo z-n1"></div>
+              <div class="container">
+                <h2 class="fs-5xl fw-bold lh-1 text-balance medida-titular mx-auto mb-5">Floristería de temporada en tu puerta</h2>
+                <p class="fs-lg fg-2 text-pretty medida-texto mx-auto mb-8">Ramos frescos cada viernes, cortados el mismo día. Entrega gratis en toda la ciudad.</p>
+                <a href="#suscripcion" class="btn-solid theme-inverse btn-lg">Elige tu ramo</a>
+              </div>
+              <button type="button" id="videoPausa" class="btn-subtle theme-secondary btn-sm position-absolute bottom-0 end-0 m-4">⏸ Pausar vídeo</button>
+            </section>
+          </div>
+          <p class="mt-5">El JavaScript del botón de pausa (y del “reducir movimiento”). Ponlo al final del <code>&lt;body&gt;</code>:</p>
+<pre class="bloque"><code>&lt;script&gt;
+  const video = document.getElementById('videoHero')
+  const boton = document.getElementById('videoPausa')
+  const reducir = matchMedia('(prefers-reduced-motion: reduce)')
+
+  function pintarBoton () {
+    boton.textContent = video.paused ? '▶ Reproducir vídeo' : '⏸ Pausar vídeo'
+  }
+
+  boton.addEventListener('click', () =&gt; {
+    if (video.paused) video.play()
+    else video.pause()
+  })
+  video.addEventListener('play', pintarBoton)
+  video.addEventListener('pause', pintarBoton)
+
+  // Movimiento reducido: no arranca solo (se queda el póster)
+  if (reducir.matches) video.pause()
+
+  // Si el vídeo no carga, el póster sigue ahí; el botón ya no tiene sentido
+  video.querySelector('source:last-of-type')
+    .addEventListener('error', () =&gt; { boton.hidden = true })
+&lt;/script&gt;</code></pre>
+          <div class="nota theme-info mt-5">
+            <p>📼 <strong>Sobre el vídeo de muestra:</strong> usamos un clip libre (CC0) de los ejemplos de MDN. Si algún día ese enlace deja de funcionar, <strong>no se rompe nada</strong>: verás el póster (la foto) con su velo y el texto igual de legible. Eso es justo lo que queremos de un hero con vídeo: que el vídeo sea un extra, nunca algo imprescindible. En tu web, sube el vídeo a tu propio servidor.</p>
+            <p>Lleva <code>aria-hidden="true"</code> porque es decorativo (no aporta información): el lector de pantalla no tiene que anunciarlo.</p>
+          </div>
+
+          <!-- e) Mesh -->
+          <h3 class="fs-2xl fw-bold mt-10">e) Degradado “mesh” animado</h3>
+          <p><strong>Cuándo:</strong> startups, tecnología, eventos, productos digitales sin una buena foto. <strong>Por qué funciona:</strong> da personalidad y color sin el peso de una foto (son unas pocas líneas de CSS, cero descargas). <strong>Cómo:</strong> varias manchas de color (<code>radial-gradient</code>) sobre un fondo oscuro; un fondo más grande que la caja que se desplaza muy despacio. Es pariente del “degradado vivo” de la <a href="leccion-05-efectos.html#s68">lección 11</a>, pero más sutil: en un hero el fondo no debe robar protagonismo al mensaje.</p>
+          <div class="demo resultado" data-css="mesh medidas" data-abierto>
+            <section class="hero-mesh d-flex align-items-center min-dvh-100 py-12 fg-body text-center" data-bs-theme="dark">
+              <div class="container">
+                <span class="badge badge-subtle badge-lg theme-accent rounded-pill mb-4">📅 12–14 de marzo · Málaga</span>
+                <h2 class="fs-6xl fw-bold lh-1 text-balance medida-titular mx-auto mb-5">FrontConf 2027</h2>
+                <p class="fs-lg fg-2 text-pretty medida-texto mx-auto mb-8">Tres días de charlas y talleres sobre CSS, accesibilidad y rendimiento. 40 ponentes, 800 asistentes y playa.</p>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                  <a href="#entradas" class="btn-solid theme-inverse btn-lg">Compra tu entrada</a>
+                  <a href="#programa" class="btn-text theme-secondary btn-lg">Ver programa →</a>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Cuidado con el contraste:</strong> las manchas de color son <em>oscuras</em> (luminosidad 45–48 % en <code>oklch</code>) a propósito. Si subes la luminosidad para que el degradado sea más alegre, el texto blanco dejará de leerse bien en esas zonas. Comprueba el contraste en la zona más clara del degradado, no en la más oscura.</p>
+          </div>
+
+          <!-- f) Producto -->
+          <h3 class="fs-2xl fw-bold mt-10">f) Producto o app con captura enmarcada</h3>
+          <p><strong>Cuándo:</strong> software, apps, plantillas, cualquier producto que se “usa” en una pantalla. <strong>Por qué funciona:</strong> la gente quiere ver <em>cómo es</em> antes de registrarse. Enmarcar la captura en un navegador o un móvil dibujado con CSS le da contexto (“esto es una web”, “esto es una app”) y un aspecto muy profesional, sin necesidad de imágenes de maquetas.</p>
+          <div class="demo resultado" data-css="marcos medidas" data-abierto>
+            <section class="bg-1 py-12 overflow-hidden">
+              <div class="container">
+                <div class="row align-items-center g-10">
+                  <div class="xl:col-5">
+                    <span class="badge badge-subtle badge-lg theme-primary rounded-pill mb-4">Para restaurantes</span>
+                    <h2 class="fs-4xl fw-bold lh-1 text-balance medida-titular mb-5">Tu carta digital, actualizada en segundos</h2>
+                    <p class="fs-lg fg-2 text-pretty medida-texto mb-8">Cambia precios y platos desde el móvil. Tus clientes lo ven al momento escaneando el QR de la mesa.</p>
+                    <a href="#prueba" class="btn-solid theme-inverse btn-lg">Crea tu carta gratis</a>
+                  </div>
+                  <div class="xl:col-7">
+                    <div class="position-relative">
+                      <div class="border rounded-7 overflow-hidden shadow-xl bg-body">
+                        <div class="d-flex align-items-center gap-2 px-4 py-3 border-bottom bg-2">
+                          <span class="punto rounded-circle bg-danger"></span>
+                          <span class="punto rounded-circle bg-warning"></span>
+                          <span class="punto rounded-circle bg-success"></span>
+                          <span class="fs-xs fg-3 ms-3">tucarta.app/panel</span>
+                        </div>
+                        <img src="https://picsum.photos/seed/panel/1000/625" width="1000" height="625" alt="Panel de edición de la carta con la lista de platos y sus precios" class="img-fluid d-block">
+                      </div>
+                      <div class="marco-movil shadow-xl position-absolute bottom-0 end-0 d-none sm:d-block" style="margin-bottom: -1.5rem; margin-right: -.5rem">
+                        <img src="https://picsum.photos/seed/movilcarta/300/630" width="300" height="630" alt="La carta tal como la ve el cliente en su móvil" class="w-100 h-100 object-fit-cover">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 El marco del navegador es <strong>casi todo Bootstrap</strong>: <code>border rounded-7 overflow-hidden shadow-xl</code> para la ventana, una barra <code>d-flex align-items-center gap-2 border-bottom bg-2</code> y tres puntos <code>rounded-circle bg-danger|warning|success</code>. Solo hemos necesitado CSS propio para el tamaño de los puntos y el marco del móvil. El móvil se oculta en pantallas muy pequeñas (<code>d-none sm:d-block</code>) porque ahí taparía media captura.</p>
+          </div>
+
+          <!-- g) Formulario -->
+          <h3 class="fs-2xl fw-bold mt-10">g) Hero con formulario (captación de email)</h3>
+          <p><strong>Cuándo:</strong> listas de espera, newsletters, guías descargables, lanzamientos. <strong>Por qué funciona:</strong> elimina un paso. En vez de “pulsa aquí → ve a otra página → rellena”, la persona escribe su email ahí mismo. Cada paso que quitas sube la conversión.</p>
+          <div class="demo resultado" data-css="medidas cta-accesible" data-abierto>
+            <section class="bg-body py-12 text-center">
+              <div class="container">
+                <span class="badge badge-subtle badge-lg theme-success rounded-pill mb-4">📘 Guía gratuita · 42 páginas</span>
+                <h2 class="fs-5xl fw-bold lh-1 text-balance medida-titular mx-auto mb-5">Tu primer huerto urbano sin errores</h2>
+                <p class="fs-lg fg-2 text-pretty medida-texto mx-auto mb-8">Qué plantar cada mes, cómo regar y qué hacer con las plagas. Te la enviamos al momento.</p>
+                <form class="mx-auto" style="max-width: 32rem" action="/alta-guia" method="post">
+                  <label class="visually-hidden" for="emailHero">Tu correo electrónico</label>
+                  <div class="input-group">
+                    <input type="email" id="emailHero" name="email" class="form-control form-control-lg" placeholder="tu@email.com" autocomplete="email" required>
+                    <button type="submit" class="btn-solid theme-success btn-lg cta-accesible">Quiero la guía</button>
+                  </div>
+                  <p class="form-text mt-3 mb-0">Sin spam. Un email al mes y te das de baja con un clic.</p>
+                </form>
+              </div>
+            </section>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Errores típicos:</strong> usar el <code>placeholder</code> como única etiqueta (desaparece al escribir y muchos lectores de pantalla no lo leen: por eso hay un <code>&lt;label class="visually-hidden"&gt;</code>); pedir nombre, apellidos y teléfono (cada campo extra reduce las altas: pide solo el email); y olvidar <code>type="email"</code> y <code>autocomplete="email"</code>, que en el móvil muestran el teclado con @ y autocompletan tu correo.</p>
+          </div>
+
+          <!-- h) Minimalista -->
+          <h3 class="fs-2xl fw-bold mt-10">h) Minimalista: solo tipografía</h3>
+          <p><strong>Cuándo:</strong> portfolios, estudios de diseño, escritores, marcas con mucha personalidad. <strong>Por qué funciona:</strong> sin imagen, toda la atención va a las palabras; transmite seguridad (“no necesito adornos”). Es el más difícil: el titular tiene que ser bueno de verdad y la tipografía, impecable. Y es el más rápido de cargar: no hay nada que descargar.</p>
+          <div class="demo resultado" data-css="titular-gigante" data-abierto>
+            <section class="bg-body py-12">
+              <div class="container">
+                <p class="fs-sm fw-semibold fg-3 mb-5">Lucía Ferrer — Diseñadora de producto · Valencia</p>
+                <h2 class="titular-gigante fw-bold mb-8">Diseño interfaces que la gente entiende a la primera.</h2>
+                <div class="d-flex flex-wrap align-items-center gap-6">
+                  <a href="#proyectos" class="btn-solid theme-inverse btn-lg">Ver proyectos</a>
+                  <a href="mailto:hola@ejemplo.com" class="fw-semibold">hola@ejemplo.com</a>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Aquí el titular gigante usa nuestro <code>clamp()</code> propio, con <code>letter-spacing</code> negativo: en tamaños enormes las letras parecen más separadas de lo que están y conviene “apretarlas” un poco. Es el detalle que distingue un titular de aficionado de uno profesional.</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="responsive">
+          <h2 class="fs-3xl fw-bold">6. Responsive: el hero en el móvil manda</h2>
+          <p>Más de la mitad de las visitas llegan desde un móvil. Por eso se diseña <strong>mobile-first</strong>: primero piensas cómo se ve en una pantalla estrecha y luego vas añadiendo cosas para las anchas con los prefijos <code>sm:</code> (576 px), <code>md:</code> (768 px), <code>lg:</code> (1024 px), <code>xl:</code> (1280 px) y <code>2xl:</code> (1536 px). Una clase sin prefijo vale para todos los tamaños; una con prefijo, “desde ese ancho hacia arriba”.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">El orden del visual en móvil</h3>
+          <p>En móvil, las dos columnas de un split se apilan. ¿Qué va primero? La regla general: <strong>el texto</strong>, porque el titular y el botón son lo que tiene que verse sin hacer scroll. La excepción: cuando el producto <em>es</em> la imagen (unas zapatillas, un plato, una casa en venta). Entonces puede ir primero, pero sin cambiar el orden del HTML: con <code>order-first</code> lo subes en móvil y con <code>lg:order-last</code> lo devuelves a la derecha en pantallas grandes.</p>
+          <div class="demo resultado" data-css="medidas" data-abierto>
+            <section class="bg-1 py-12">
+              <div class="container">
+                <div class="row align-items-center g-8">
+                  <div class="lg:col-6">
+                    <h2 class="fs-4xl fw-bold lh-1 text-balance medida-titular mb-5">Zapatillas Brisa: 180 gramos de nada</h2>
+                    <p class="fs-lg fg-2 text-pretty medida-texto mb-8">La zapatilla de running más ligera que hemos hecho. Envío y cambios gratis.</p>
+                    <a href="#comprar" class="btn-solid theme-inverse btn-lg">Comprar · 119 €</a>
+                  </div>
+                  <div class="lg:col-6 order-first lg:order-last">
+                    <img src="https://picsum.photos/seed/zapatilla/800/600" width="800" height="600" alt="Zapatilla Brisa en color coral, vista lateral" class="img-fluid rounded-9">
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Estrecha la ventana del navegador por debajo de 1024 px y verás la foto subir arriba. En el HTML el texto sigue estando antes, así que el lector de pantalla y Google leen primero el titular. ⚠️ No abuses de <code>order-*</code>: si el orden visual y el del HTML son muy distintos, quien navega con teclado se pierde.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8"><code>min-dvh-100</code> y no <code>vh-100</code></h3>
+          <p>Un hero “a pantalla completa” parece fácil: <code>100vh</code>. Pero en el móvil hay una trampa. <code>vh</code> mide la pantalla <strong>como si la barra del navegador estuviera escondida</strong>. Al abrir la página, la barra está visible… así que tu hero es más alto que la pantalla y el botón queda cortado por abajo. 😩</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="svg-diagrama w-100" viewBox="0 0 640 290" role="img" aria-label="Dos móviles: con 100vh el hero se sale por debajo de la pantalla y el botón queda oculto; con 100dvh el hero encaja justo en el hueco visible">
+              <g>
+                <rect x="80" y="20" width="160" height="250" rx="22" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="3"/>
+                <rect x="88" y="34" width="144" height="26" rx="6" fill="currentColor" fill-opacity=".25"/>
+                <text x="160" y="51" text-anchor="middle" fill="currentColor" class="peque">barra del navegador</text>
+                <rect x="88" y="62" width="144" height="225" fill="oklch(60% 0.18 280 / .35)"/>
+                <rect x="118" y="240" width="84" height="22" rx="6" fill="oklch(55% 0.2 260)"/>
+                <rect x="118" y="268" width="84" height="22" rx="6" fill="oklch(60% 0.22 20)"/>
+                <text x="160" y="283" text-anchor="middle" fill="#fff" class="peque">botón oculto</text>
+                <text x="160" y="14" text-anchor="middle" fill="oklch(60% 0.22 20)">❌ vh-100</text>
+              </g>
+              <g>
+                <rect x="400" y="20" width="160" height="250" rx="22" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="3"/>
+                <rect x="408" y="34" width="144" height="26" rx="6" fill="currentColor" fill-opacity=".25"/>
+                <text x="480" y="51" text-anchor="middle" fill="currentColor" class="peque">barra del navegador</text>
+                <rect x="408" y="62" width="144" height="194" fill="oklch(65% 0.16 160 / .35)"/>
+                <rect x="438" y="222" width="84" height="22" rx="6" fill="oklch(55% 0.2 260)"/>
+                <text x="480" y="237" text-anchor="middle" fill="#fff" class="peque">botón visible</text>
+                <text x="480" y="14" text-anchor="middle" fill="oklch(55% 0.17 160)">✅ min-dvh-100</text>
+              </g>
+            </svg>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table">
+              <thead><tr><th>Clase</th><th>CSS</th><th>¿Para un hero?</th></tr></thead>
+              <tbody>
+                <tr><td><code>vh-100</code></td><td><code>height: 100vh</code></td><td>❌ Altura <strong>fija</strong> y además con la trampa de la barra. Si el texto no cabe (móvil en horizontal), se desborda.</td></tr>
+                <tr><td><code>min-vh-100</code></td><td><code>min-height: 100vh</code></td><td>⚠️ Puede crecer, pero en móvil sigue siendo más alto que la pantalla visible.</td></tr>
+                <tr><td><code>dvh-100</code></td><td><code>height: 100dvh</code></td><td>⚠️ Encaja en la pantalla visible, pero sigue siendo fija.</td></tr>
+                <tr><td><code>min-dvh-100</code></td><td><code>min-height: 100dvh</code></td><td>✅ Ocupa la pantalla visible <strong>y</strong> crece si el contenido no cabe.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><code>dvh</code> significa <em>dynamic viewport height</em>: la altura de la parte <strong>realmente visible</strong>, que cambia cuando la barra aparece o desaparece.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">¿Tiene que ocupar toda la pantalla?</h3>
+          <p><strong>No.</strong> Pantalla completa (<code>min-dvh-100</code>) tiene sentido en heroes de foto, vídeo o degradado, donde la inmersión es parte del mensaje. En el resto (split, centrado, formulario), un hero con buen relleno (<code>py-12</code>) y altura natural suele ser mejor: deja asomar el principio de la siguiente sección, y eso invita a hacer scroll. Un hero gigante y vacío da la sensación de que “la página termina ahí”.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Fotos que no se deforman: <code>object-fit-cover</code></h3>
+          <p>Cuando obligas a una foto a ocupar una caja con otra proporción (por ejemplo, toda la sección), se estira. <code>object-fit-cover</code> la escala para cubrir la caja <strong>sin deformarla</strong>, recortando lo que sobre (como “rellenar” en el fondo de pantalla del móvil).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="col-6">
+                <p class="fs-sm fw-bold mb-2">❌ Sin object-fit</p>
+                <div style="height: 10rem"><img src="https://picsum.photos/seed/retrato/400/600" alt="" class="w-100 h-100 rounded-5"></div>
+              </div>
+              <div class="col-6">
+                <p class="fs-sm fw-bold mb-2">✅ object-fit-cover</p>
+                <div style="height: 10rem"><img src="https://picsum.photos/seed/retrato/400/600" alt="" class="w-100 h-100 object-fit-cover rounded-5"></div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Ocultar una imagen no evita descargarla.</strong> Si pones <code>d-none lg:d-block</code> a la foto del hero, el móvil no la ve… pero la descarga igual (y gasta datos). Si de verdad no la quieres en móvil, usa <code>&lt;picture&gt;</code> con una <code>&lt;source media="…"&gt;</code> (lo ves en la sección siguiente) o asume que se verá también en móvil, más pequeña.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="rendimiento">
+          <h2 class="fs-3xl fw-bold">7. Rendimiento: el hero y el LCP</h2>
+          <p>Google mide la velocidad percibida de tu web con las <strong>Core Web Vitals</strong>. Una de ellas es el <strong>LCP</strong> (<em>Largest Contentful Paint</em>): cuánto tarda en pintarse <strong>el elemento más grande</strong> de la primera pantalla. Debería ser <strong>menos de 2,5 segundos</strong>. Y adivina cuál suele ser ese elemento… exacto: la imagen del hero (o, si no hay imagen, el titular).</p>
+          <p>Conclusión: el hero es lo que más influye en lo rápida que <em>parece</em> tu web. Un LCP lento se nota (pantalla en blanco, foto que aparece a trozos) y Google lo tiene en cuenta para el posicionamiento.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">La imagen del hero, bien hecha</h3>
+<pre class="bloque"><code>&lt;!-- 1. En el &lt;head&gt;: avisa al navegador cuanto antes (opcional, pero ayuda
+        si la imagen está en un CSS o la pinta JavaScript) --&gt;
+&lt;link rel="preload" as="image" fetchpriority="high"
+      href="img/hero-1600.avif"
+      imagesrcset="img/hero-800.avif 800w, img/hero-1600.avif 1600w"
+      imagesizes="100vw" type="image/avif"&gt;
+
+&lt;!-- 2. La imagen: formatos modernos con plan B --&gt;
+&lt;picture&gt;
+  &lt;source type="image/avif"
+          srcset="img/hero-800.avif 800w, img/hero-1600.avif 1600w" sizes="100vw"&gt;
+  &lt;source type="image/webp"
+          srcset="img/hero-800.webp 800w, img/hero-1600.webp 1600w" sizes="100vw"&gt;
+  &lt;img src="img/hero-1600.jpg"
+       srcset="img/hero-800.jpg 800w, img/hero-1600.jpg 1600w" sizes="100vw"
+       width="1600" height="900"
+       fetchpriority="high"
+       alt=""
+       class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover z-n1"&gt;
+&lt;/picture&gt;</code></pre>
+          <div class="table-responsive mt-5">
+            <table class="table">
+              <thead><tr><th>Atributo / técnica</th><th>Qué hace</th><th>Por qué en el hero</th></tr></thead>
+              <tbody>
+                <tr><td><code>fetchpriority="high"</code></td><td>Le dice al navegador: “esta descárgala antes que otras”.</td><td>Por defecto, todas las imágenes salen con prioridad baja. La del hero es la que más importa. Pónselo a <strong>una sola</strong> imagen por página: si todo es prioritario, nada lo es. (En esta lección aparece en varias demos porque cada una representa una página distinta.)</td></tr>
+                <tr><td><strong>Sin</strong> <code>loading="lazy"</code></td><td><code>lazy</code> retrasa la carga hasta que la imagen se acerca a la pantalla.</td><td>La del hero ya está en pantalla: <code>lazy</code> solo la retrasa. Úsalo en las imágenes de más abajo, nunca en la primera.</td></tr>
+                <tr><td><code>width</code> + <code>height</code></td><td>Dan la proporción antes de descargar.</td><td>El navegador reserva el hueco y nada “salta” (mejora el CLS, otra Core Web Vital).</td></tr>
+                <tr><td><code>srcset</code> + <code>sizes</code></td><td>Ofrecen varios tamaños; el navegador elige.</td><td>Un móvil descarga la de 800 px, no la de 1600. Menos peso = antes se pinta.</td></tr>
+                <tr><td><code>&lt;picture&gt;</code> AVIF / WebP</td><td>Formatos modernos, con JPG de reserva.</td><td>AVIF suele pesar la mitad que un JPG de la misma calidad.</td></tr>
+                <tr><td><code>&lt;link rel="preload" as="image"&gt;</code></td><td>Empieza la descarga desde el <code>&lt;head&gt;</code>.</td><td>Imprescindible si la imagen está en un <code>background-image</code> de CSS, que el navegador descubre tarde.</td></tr>
+                <tr><td>Fuentes con <code>display=swap</code></td><td>Muestra el texto con una fuente del sistema mientras llega la tuya.</td><td>Si el titular es el LCP, no queremos que espere invisible a la fuente. (Este curso ya lo hace en su enlace de Google Fonts.)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🚫 <strong>El error más caro:</strong> animar la entrada del hero empezando en <code>opacity: 0</code>. Para el navegador, un elemento invisible no está “pintado”, así que el LCP no cuenta hasta que termina la animación. Si tu titular hace un <em>fade-in</em> de 1 segundo con medio segundo de retraso, acabas de sumar 1,5 s a tu LCP. Anima otros elementos, o anima el titular solo con un pequeño desplazamiento (lo vemos en la sección 9).</p>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>🔍 <strong>¿Cómo lo mido?</strong> En Chrome: F12 → pestaña <em>Lighthouse</em> (o <em>Performance</em>), o en la web <em>PageSpeed Insights</em> de Google. Te dicen cuál es tu elemento LCP y cuánto tarda. Pruébalo con tu web antes y después de aplicar esta sección.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">8. Accesibilidad: un hero para todo el mundo</h2>
+          <p>Un hero accesible no es un hero “más feo”: es uno que funciona con lector de pantalla, con teclado, con poca vista, con mareos por movimiento… y que, de paso, Google entiende mejor. La lista esencial:</p>
+          <div class="row row-cols-1 md:row-cols-2 g-4">
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>1️⃣ Un solo <code>&lt;h1&gt;</code></strong><p class="fg-2 mb-0">El titular del hero es el <code>h1</code> de la página: el resumen de todo. Las secciones de abajo usan <code>h2</code>. El logo de la navbar <strong>no</strong> es un <code>h1</code>.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>2️⃣ Contraste ≥ 4,5:1</strong><p class="fg-2 mb-0">Texto normal 4,5:1; texto grande (≥ 24 px, o ≥ 18,7 px en negrita) 3:1. Sobre una foto, solo lo garantizas con un velo.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>3️⃣ <code>alt</code> con criterio</strong><p class="fg-2 mb-0">Si la imagen informa (tu app, tu plato estrella), descríbela. Si es ambiente o decoración, <code>alt=""</code> (vacío, pero presente).</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>4️⃣ Movimiento con freno</strong><p class="fg-2 mb-0">Vídeo con botón de pausa; animaciones dentro de <code>prefers-reduced-motion: no-preference</code>.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>5️⃣ Botón o enlace, según lo que haga</strong><p class="fg-2 mb-0">¿Lleva a otra página o sección? <code>&lt;a href&gt;</code>. ¿Hace algo aquí (abrir un diálogo, pausar)? <code>&lt;button&gt;</code>. Con las clases <code>btn-*</code> se ven iguales.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>6️⃣ Foco visible</strong><p class="fg-2 mb-0">Pulsa <kbd>Tab</kbd> desde arriba: el primer botón del hero debe verse enfocado. Bootstrap lo hace de serie; no lo quites con <code>outline: none</code>.</p></div></div></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Contraste sobre foto: con y sin velo</h3>
+          <div class="demo resultado" data-css="velo" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-6">
+                <p class="fs-sm fw-bold fg-danger mb-2">❌ Sin velo</p>
+                <div class="position-relative z-0 overflow-hidden rounded-7 p-8 fg-body" data-bs-theme="dark" style="min-height: 12rem">
+                  <img src="https://picsum.photos/seed/nieve/800/450" alt="" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover z-n1">
+                  <p class="fs-2xl fw-bold lh-sm mb-2">¿Me lees bien?</p>
+                  <p class="mb-0">Depende de la foto. Con zonas claras, no.</p>
+                </div>
+              </div>
+              <div class="md:col-6">
+                <p class="fs-sm fw-bold fg-success mb-2">✅ Con velo</p>
+                <div class="position-relative z-0 overflow-hidden rounded-7 p-8 fg-body" data-bs-theme="dark" style="min-height: 12rem">
+                  <img src="https://picsum.photos/seed/nieve/800/450" alt="" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover z-n1">
+                  <div class="position-absolute top-0 start-0 w-100 h-100 hero-velo z-n1"></div>
+                  <p class="fs-2xl fw-bold lh-sm mb-2">¿Me lees bien?</p>
+                  <p class="mb-0">Siempre, sea cual sea la foto.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">⚠️ El botón azul por defecto no llega a 4,5:1</h3>
+          <p>Un aviso importante sobre esta versión: en <strong>Bootstrap 6.0.0-alpha.2</strong>, el texto blanco sobre <code>bg-primary</code> o <code>btn-solid theme-primary</code> da un contraste de <strong>unos 3,6:1</strong>. Vale para texto grande, pero no para el texto normal de un botón (WCAG AA pide 4,5:1). Lo mismo pasa con otros colores medios como <code>success</code>. Como el CTA es lo más importante del hero, merece la pena arreglarlo. Dos alternativas:</p>
+          <div class="demo resultado" data-css="cta-accesible" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-4">
+              <a href="#registro" class="btn-solid theme-primary btn-lg">Por defecto (~3,6:1 ❌)</a>
+              <a href="#registro" class="btn-solid theme-primary btn-lg cta-accesible">Con cta-accesible (~8,3:1 ✅)</a>
+              <a href="#registro" class="btn-solid theme-inverse btn-lg">theme-inverse</a>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><strong>Oscurecer el color de marca</strong> (la clase <code>cta-accesible</code> de arriba): cambia <code>--bs-primary-bg</code> por el tono 700. Si quieres aplicarlo a <strong>toda</strong> la web, ponlo en <code>:root</code> en vez de en una clase.</li>
+            <li><strong>Usar <code>theme-inverse</code></strong>: negro sobre fondo claro, blanco sobre fondo oscuro (cambia solo con el modo). Máximo contraste sin tocar CSS; por eso lo usamos en muchos heroes de esta lección.</li>
+          </ul>
+<pre class="bloque"><code>/* Toda la web: el azul de marca un poco más oscuro */
+:root { --bs-primary-bg: var(--bs-blue-700); }</code></pre>
+          <div class="nota theme-info mt-5">
+            <p>🧮 Comprueba siempre el contraste con una herramienta (en Chrome: F12 → selecciona el botón → en el panel de estilos, pulsa la muestra de color y verás el ratio). Medido en el navegador con esta versión alfa: por defecto 3,56:1 (no pasa), con <code>cta-accesible</code> 8,3:1 en azul y 6,9:1 en verde (pasan AA de sobra); los colores de Bootstrap pueden cambiar en versiones futuras.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="entrada">
+          <h2 class="fs-3xl fw-bold">9. Animación de entrada con buen gusto</h2>
+          <p>Una entrada suave (los elementos aparecen uno tras otro, subiendo un poquito) da sensación de calidad. Pero mal hecha, retrasa el contenido, marea y empeora el LCP. Repasa la <a href="leccion-05-efectos.html">lección 11 (Efectos)</a> si necesitas refrescar <code>@keyframes</code>; aquí aplicamos las reglas al hero:</p>
+          <ul>
+            <li><strong>Corta:</strong> 400–700 ms por elemento, y que todo termine en menos de 1 segundo.</li>
+            <li><strong>Escalonada:</strong> 60–100 ms de diferencia entre elementos, en orden de lectura (etiqueta → titular → texto → botones).</li>
+            <li><strong>Solo <code>transform</code> y <code>opacity</code>:</strong> son las propiedades que el navegador anima sin recalcular la página (fluidas incluso en móviles modestos).</li>
+            <li><strong>Desplazamiento pequeño:</strong> 8–16 px. No hace falta que las cosas “vuelen” desde fuera de la pantalla.</li>
+            <li><strong>Una sola vez</strong>, al cargar. Nada de bucles en el texto.</li>
+            <li><strong>El posible LCP (titular o imagen) nunca empieza invisible.</strong></li>
+            <li><strong>Todo dentro de <code>prefers-reduced-motion: no-preference</code>:</strong> quien pide menos movimiento ve el hero quieto desde el primer instante.</li>
+          </ul>
+          <div class="demo resultado" data-css="entrada medidas" data-abierto>
+            <section id="zonaEntrada" class="bg-1 py-12 text-center">
+              <div class="container">
+                <span class="badge badge-subtle badge-lg theme-accent rounded-pill mb-4 entrada" style="--orden: 0">🎧 Nuevo episodio cada lunes</span>
+                <h2 class="fs-5xl fw-bold lh-1 text-balance medida-titular mx-auto mb-5 entrada-lcp">El pódcast para aprender a programar sin agobios</h2>
+                <p class="fs-lg fg-2 text-pretty medida-texto mx-auto mb-8 entrada" style="--orden: 2">Episodios de 20 minutos, explicados como si se lo contaras a un amigo.</p>
+                <div class="d-flex flex-wrap justify-content-center gap-3 entrada" style="--orden: 3">
+                  <a href="#escuchar" class="btn-solid theme-inverse btn-lg">▶ Escuchar el último</a>
+                  <a href="#episodios" class="btn-outline theme-secondary btn-lg">Ver todos</a>
+                </div>
+              </div>
+            </section>
+          </div>
+          <button type="button" class="btn-subtle theme-secondary mt-4" onclick="repetirEntrada()">🔁 Repetir la entrada</button>
+          <div class="nota mt-5">
+            <p>💡 <strong>Cómo funciona el escalonado:</strong> cada elemento lleva <code>style="--orden: N"</code> y el CSS calcula su retraso con <code>calc(var(--orden) * 90ms)</code>. El <code>animation-fill-mode: both</code> (la palabra <code>both</code>) hace que, durante su retraso, el elemento ya esté en el estado inicial (invisible) en lugar de aparecer, desaparecer y volver a aparecer. Fíjate en que el titular usa <code>entrada-lcp</code>: sube un poco, pero se ve desde el primer instante.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="generador">
+          <h2 class="fs-3xl fw-bold">10. 🧪 Generador de heroes</h2>
+          <p>Combina opciones, escribe tus textos y obtén el HTML (y el CSS, si hace falta) listo para pegar en tu web. Todo usa clases reales de Bootstrap 6; el CSS propio se reduce a lo imprescindible (medidas de línea, velo, degradado).</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-6">
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="genTipo">Tipo de layout</label>
+                <select class="form-control" id="genTipo">
+                  <option value="centrado">Centrado clásico</option>
+                  <option value="split" selected>Dos columnas (split)</option>
+                  <option value="foto">Foto de fondo + velo</option>
+                  <option value="degradado">Degradado de color</option>
+                  <option value="minimal">Minimalista (solo tipografía)</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="genAlin">Alineación</label>
+                <select class="form-control" id="genAlin">
+                  <option value="start">Izquierda</option>
+                  <option value="center">Centrada</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="genTema">Color del botón principal</label>
+                <select class="form-control" id="genTema">
+                  <option value="primary">primary (azul)</option>
+                  <option value="accent">accent (índigo)</option>
+                  <option value="success">success (verde)</option>
+                  <option value="danger">danger (rojo)</option>
+                  <option value="inverse">inverse (negro / blanco)</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-4 form-field">
+                <label class="form-label" for="genTam">Tamaño del titular</label>
+                <select class="form-control" id="genTam">
+                  <option value="fs-4xl">fs-4xl (medio)</option>
+                  <option value="fs-5xl" selected>fs-5xl (grande)</option>
+                  <option value="fs-6xl">fs-6xl (enorme)</option>
+                </select>
+              </div>
+              <div class="sm:col-6 lg:col-8 d-flex flex-wrap align-items-end column-gap-6 row-gap-2">
+                <div class="form-field"><input type="checkbox" id="genEyebrow" class="check" checked><label for="genEyebrow">Etiqueta (eyebrow)</label></div>
+                <div class="form-field"><input type="checkbox" id="genSocial" class="check" checked><label for="genSocial">Prueba social</label></div>
+                <div class="form-field"><input type="checkbox" id="genSecundario" class="check" checked><label for="genSecundario">Botón secundario</label></div>
+                <div class="form-field"><input type="checkbox" id="genOscuro" class="check"><label for="genOscuro">Modo oscuro</label></div>
+                <div class="form-field"><input type="checkbox" id="genAccesible" class="check" checked><label for="genAccesible">CTA accesible (≥ 4,5:1)</label></div>
+              </div>
+              <div class="md:col-6 form-field">
+                <label class="form-label" for="genTxtEyebrow">Texto de la etiqueta</label>
+                <input type="text" class="form-control" id="genTxtEyebrow" value="✨ Nuevo: plan para equipos">
+              </div>
+              <div class="md:col-6 form-field">
+                <label class="form-label" for="genTxtTitular">Titular</label>
+                <input type="text" class="form-control" id="genTxtTitular" value="Organiza tu semana en 10 minutos">
+              </div>
+              <div class="col-12 form-field">
+                <label class="form-label" for="genTxtSub">Subtítulo</label>
+                <input type="text" class="form-control" id="genTxtSub" value="Tareas, calendario y notas en un solo sitio. Planifica el lunes y olvídate de lo demás.">
+              </div>
+              <div class="md:col-6 form-field">
+                <label class="form-label" for="genTxtCta">Botón principal</label>
+                <input type="text" class="form-control" id="genTxtCta" value="Empieza gratis">
+              </div>
+              <div class="md:col-6 form-field">
+                <label class="form-label" for="genTxtCta2">Botón secundario</label>
+                <input type="text" class="form-control" id="genTxtCta2" value="Ver cómo funciona">
+              </div>
+            </div>
+
+            <p class="fs-sm fw-bold fg-3 mb-2">VISTA PREVIA</p>
+            <div id="genVista" class="border"></div>
+            <p id="genAviso" class="fs-sm fg-3 mt-3 mb-0"></p>
+
+            <div class="d-flex justify-content-between align-items-center mt-6 mb-2">
+              <span class="fs-sm fw-bold fg-3">HTML</span>
+              <button type="button" class="btn-text theme-primary btn-sm" id="genCopiarHtml">📋 Copiar HTML</button>
+            </div>
+            <pre class="bloque mb-0"><code id="genHtml"></code></pre>
+            <div id="genCssCaja">
+              <div class="d-flex justify-content-between align-items-center mt-6 mb-2">
+                <span class="fs-sm fw-bold fg-3">CSS (pégalo en tu hoja de estilos)</span>
+                <button type="button" class="btn-text theme-primary btn-sm" id="genCopiarCss">📋 Copiar CSS</button>
+              </div>
+              <pre class="bloque mb-0"><code id="genCss"></code></pre>
+            </div>
+            <style id="genEstilo"></style>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Detalles que el generador decide por ti (y por qué): en los fondos oscuros (foto y degradado) añade <code>data-bs-theme="dark"</code> para que todo el texto se adapte; en el degradado el botón principal pasa a <code>theme-inverse</code> (blanco), porque un botón del mismo color que el fondo no destacaría; y en el split la alineación siempre es a la izquierda, porque el texto centrado junto a una imagen queda “flotando”. En la vista previa el titular es un <code>h2</code> (por el <code>h1</code> de esta página), pero el código que copias ya lleva <code>h1</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">11. 🍳 Recetas por tipo de negocio</h2>
+          <p>Cuatro heroes completos con su copy en español, cada uno con el tipo de hero que mejor encaja con su negocio. Cópialos y cambia los textos.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">1. App SaaS (software por suscripción)</h3>
+          <p class="fg-2">Centrado + captura en marco de navegador + logos de clientes. El producto se enseña; la confianza se demuestra con quién lo usa.</p>
+          <div class="demo resultado" data-css="medidas marcos cta-accesible" data-abierto>
+            <section class="bg-1 pt-12 overflow-hidden text-center">
+              <div class="container">
+                <span class="badge badge-subtle badge-lg theme-primary rounded-pill mb-4">Nuevo · Informes automáticos</span>
+                <h2 class="fs-5xl fw-bold lh-1 text-balance medida-titular mx-auto mb-5">Cobra tus facturas sin perseguir a nadie</h2>
+                <p class="fs-lg fg-2 text-pretty medida-texto mx-auto mb-8">Flujo envía recordatorios automáticos, acepta pagos con tarjeta y te avisa cuando entra el dinero. Tú solo emites la factura.</p>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                  <a href="#registro" class="btn-solid theme-primary btn-lg cta-accesible">Prueba gratis 14 días</a>
+                  <a href="#demo" class="btn-outline theme-secondary btn-lg">Reserva una demo</a>
+                </div>
+                <p class="fs-sm fg-3 mt-4">Sin tarjeta · Cancela cuando quieras</p>
+                <div class="border rounded-top-7 overflow-hidden shadow-xl bg-body mt-8 mx-auto" style="max-width: 56rem">
+                  <div class="d-flex align-items-center gap-2 px-4 py-3 border-bottom bg-2">
+                    <span class="punto rounded-circle bg-danger"></span>
+                    <span class="punto rounded-circle bg-warning"></span>
+                    <span class="punto rounded-circle bg-success"></span>
+                  </div>
+                  <img src="https://picsum.photos/seed/flujo/1200/560" width="1200" height="560" alt="Panel de Flujo con las facturas pendientes y cobradas del mes" class="img-fluid d-block" fetchpriority="high">
+                </div>
+              </div>
+              <div class="bg-body border-top py-6">
+                <div class="container d-flex flex-wrap justify-content-center align-items-center gap-6 fg-3 fw-bold">
+                  <span class="fs-sm fw-normal">Lo usan más de 3.000 empresas:</span>
+                  <span>Nébula</span><span>Kraft&amp;Co</span><span>Olivo</span><span>Marea</span><span>Pixelia</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-10">2. Restaurante</h3>
+          <p class="fg-2">Foto de fondo con velo: aquí el ambiente vende. Datos prácticos (horario, dirección) a la vista, porque es lo que busca quien llega desde el móvil.</p>
+          <div class="demo resultado" data-css="velo medidas" data-abierto>
+            <section class="position-relative z-0 overflow-hidden d-flex align-items-center min-dvh-100 py-12 fg-body text-center" data-bs-theme="dark">
+              <img src="https://picsum.photos/seed/brasa/1600/900"
+                   srcset="https://picsum.photos/seed/brasa/800/450 800w, https://picsum.photos/seed/brasa/1600/900 1600w"
+                   sizes="100vw" width="1600" height="900" alt="" fetchpriority="high"
+                   class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover z-n1">
+              <div class="position-absolute top-0 start-0 w-100 h-100 hero-velo z-n1"></div>
+              <div class="container">
+                <p class="fs-sm fw-semibold text-uppercase fg-2 mb-4">Casa Brasa · Cocina a la leña desde 1987</p>
+                <h2 class="fs-6xl fw-bold lh-1 text-balance medida-titular mx-auto mb-5">Carnes y verduras a la brasa, como en el pueblo</h2>
+                <p class="fs-lg fg-2 text-pretty medida-texto mx-auto mb-8">Producto de la huerta y de ganaderos de la zona. Menú del día a 16 € de martes a viernes.</p>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                  <a href="#reservar" class="btn-solid theme-inverse btn-lg">Reservar mesa</a>
+                  <a href="#carta" class="btn-outline theme-secondary btn-lg">Ver la carta</a>
+                </div>
+                <p class="fs-sm fg-2 mt-6 mb-0">📍 C/ del Mar 12, Alicante · 🕐 Mar–Dom, 13:00–16:00 y 20:00–23:30</p>
+              </div>
+            </section>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-10">3. Portfolio de diseñador</h3>
+          <p class="fg-2">Minimalista: la tipografía es la carta de presentación. Un indicador de disponibilidad responde a la primera pregunta de quien quiere contratarte.</p>
+          <div class="demo resultado" data-css="titular-gigante" data-abierto>
+            <section class="bg-body py-12">
+              <div class="container">
+                <div class="d-flex align-items-center gap-3 mb-8">
+                  <span class="avatar avatar-lg">
+                    <img class="avatar-img" src="https://picsum.photos/seed/marta/96/96" alt="">
+                    <span class="avatar-status status-online"></span>
+                  </span>
+                  <div>
+                    <p class="fw-semibold mb-0">Marta Gil</p>
+                    <p class="fs-sm fg-2 mb-0">Disponible para proyectos en septiembre</p>
+                  </div>
+                </div>
+                <h2 class="titular-gigante fw-bold mb-8">Identidades visuales para marcas pequeñas con ideas grandes.</h2>
+                <div class="d-flex flex-wrap align-items-center gap-6">
+                  <a href="#trabajos" class="btn-solid theme-inverse btn-lg">Ver trabajos</a>
+                  <a href="mailto:hola@ejemplo.com" class="fw-semibold">Escríbeme → hola@ejemplo.com</a>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 El punto verde (<code>avatar-status status-online</code>) es decorativo: el texto “Disponible para proyectos…” ya da la información, así que nadie se pierde nada si no ve el color.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-10">4. Curso online</h3>
+          <p class="fg-2">Split con precio, garantía y prueba social. En un curso, la duda principal es “¿me servirá?”: las valoraciones y la garantía la resuelven.</p>
+          <div class="demo resultado" data-css="medidas cta-accesible" data-abierto>
+            <section class="bg-1 py-12">
+              <div class="container">
+                <div class="row align-items-center g-8">
+                  <div class="lg:col-6">
+                    <span class="badge badge-subtle badge-lg theme-danger rounded-pill mb-4">🔥 Plazas limitadas · Empieza el 15 de enero</span>
+                    <h2 class="fs-5xl fw-bold lh-1 text-balance medida-titular mb-5">Haz fotos de revista con tu móvil en 4 semanas</h2>
+                    <p class="fs-lg fg-2 text-pretty medida-texto mb-8">12 clases cortas, ejercicios prácticos y correcciones personales. Sin cámara cara: solo tu móvil y ganas.</p>
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                      <a href="#inscripcion" class="btn-solid theme-danger btn-lg cta-accesible">Apúntate por 49 €</a>
+                      <a href="#temario" class="btn-text theme-secondary btn-lg">Ver temario</a>
+                    </div>
+                    <p class="fs-sm fg-3 mt-4">✅ Garantía de 30 días: si no te gusta, te devolvemos el dinero.</p>
+                    <div class="d-flex flex-wrap align-items-center gap-3 mt-6">
+                      <div class="avatar-stack avatar-stack-sm">
+                        <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/alumna1/64/64" alt=""></span>
+                        <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/alumno2/64/64" alt=""></span>
+                        <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/alumna3/64/64" alt=""></span>
+                        <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/alumno4/64/64" alt=""></span>
+                      </div>
+                      <p class="fs-sm fg-2 mb-0"><span class="fg-warning" aria-hidden="true">★★★★★</span> 4,8/5 de 2.300 alumnos</p>
+                    </div>
+                  </div>
+                  <div class="lg:col-6">
+                    <img src="https://picsum.photos/seed/fotomovil/800/700" width="800" height="700" alt="Alumna fotografiando un plato con su móvil junto a una ventana" class="img-fluid rounded-9 shadow-xl" fetchpriority="high">
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="checklist">
+          <h2 class="fs-3xl fw-bold">12. ✅ Checklist profesional de un hero</h2>
+          <p>Repásala antes de publicar cualquier hero. Marca las casillas para ir contando (no se guarda: es solo para ti).</p>
+          <div class="demo" data-sin-codigo>
+            <div id="checklistHero" class="vstack gap-3">
+              <div class="form-field"><input type="checkbox" id="ch1" class="check"><label for="ch1">En 5 segundos se entiende <strong>qué es, para quién y qué hacer</strong>.</label></div>
+              <div class="form-field"><input type="checkbox" id="ch2" class="check"><label for="ch2">El titular habla de un <strong>beneficio</strong> (no de mí) y tiene menos de ~10 palabras.</label></div>
+              <div class="form-field"><input type="checkbox" id="ch3" class="check"><label for="ch3">Hay <strong>un solo botón protagonista</strong>, con verbo + beneficio.</label></div>
+              <div class="form-field"><input type="checkbox" id="ch4" class="check"><label for="ch4">Hay alguna <strong>prueba social o garantía</strong> real.</label></div>
+              <div class="form-field"><input type="checkbox" id="ch5" class="check"><label for="ch5">El titular es el <strong>único <code>&lt;h1&gt;</code></strong> de la página.</label></div>
+              <div class="form-field"><input type="checkbox" id="ch6" class="check"><label for="ch6">Todos los textos y el botón tienen <strong>contraste ≥ 4,5:1</strong> (con velo si hay foto).</label></div>
+              <div class="form-field"><input type="checkbox" id="ch7" class="check"><label for="ch7">En un móvil de 360 px, <strong>titular y botón se ven sin hacer scroll</strong>.</label></div>
+              <div class="form-field"><input type="checkbox" id="ch8" class="check"><label for="ch8">Uso <code>min-dvh-100</code> (no <code>vh-100</code>) si es a pantalla completa.</label></div>
+              <div class="form-field"><input type="checkbox" id="ch9" class="check"><label for="ch9">La imagen principal tiene <code>fetchpriority="high"</code>, <code>width</code>/<code>height</code>, <code>srcset</code> y <strong>no</strong> lleva <code>loading="lazy"</code>.</label></div>
+              <div class="form-field"><input type="checkbox" id="ch10" class="check"><label for="ch10">El <code>alt</code> describe la imagen si informa, o está vacío si es decorativa.</label></div>
+              <div class="form-field"><input type="checkbox" id="ch11" class="check"><label for="ch11">Las animaciones respetan <code>prefers-reduced-motion</code> y el vídeo se puede pausar.</label></div>
+              <div class="form-field"><input type="checkbox" id="ch12" class="check"><label for="ch12">He medido el <strong>LCP</strong> (Lighthouse o PageSpeed) y está por debajo de 2,5 s.</label></div>
+            </div>
+            <p class="fw-bold mt-5 mb-0" id="checklistCuenta" aria-live="polite">0 / 12</p>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta del hero</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Para…</th><th>Clases / atributos</th><th>Notas</th></tr></thead>
+              <tbody>
+                <tr><td>Altura</td><td><code>min-dvh-100</code> · <code>py-12</code></td><td>Pantalla completa que crece / altura natural con aire</td></tr>
+                <tr><td>Centrar en vertical</td><td><code>d-flex align-items-center</code> en la sección</td><td>Junto con <code>min-dvh-100</code></td></tr>
+                <tr><td>Split</td><td><code>row align-items-center g-8</code> + <code>lg:col-6</code></td><td>Se apila por debajo de 1024 px</td></tr>
+                <tr><td>Orden en móvil</td><td><code>order-first lg:order-last</code></td><td>Sin tocar el orden del HTML</td></tr>
+                <tr><td>Titular</td><td><code>fs-5xl|fs-6xl fw-bold lh-1 text-balance</code></td><td>Ya son fluidos (<code>clamp()</code>)</td></tr>
+                <tr><td>Subtítulo</td><td><code>fs-lg fg-2 text-pretty</code></td><td>Un paso más suave que el titular</td></tr>
+                <tr><td>Eyebrow</td><td><code>badge badge-subtle badge-lg theme-* rounded-pill</code></td><td>O un <code>p.fs-sm.text-uppercase</code></td></tr>
+                <tr><td>CTAs</td><td><code>btn-solid theme-* btn-lg</code> + <code>btn-outline|btn-text theme-secondary</code></td><td>Uno protagonista; <code>theme-inverse</code> = máximo contraste</td></tr>
+                <tr><td>Centrar bloques</td><td><code>text-center</code> + <code>mx-auto</code></td><td><code>mx-auto</code> centra la caja; <code>text-center</code>, el texto</td></tr>
+                <tr><td>Foto de fondo</td><td><code>position-absolute top-0 start-0 w-100 h-100 object-fit-cover z-n1</code></td><td>Sección con <code>position-relative z-0 overflow-hidden</code></td></tr>
+                <tr><td>Fondo oscuro</td><td><code>data-bs-theme="dark"</code> + <code>fg-body</code></td><td>Todo el contenido se adapta solo</td></tr>
+                <tr><td>Prueba social</td><td><code>avatar-stack avatar-stack-sm</code> &gt; <code>avatar</code> &gt; <code>avatar-img</code></td><td>Fila con <code>d-flex align-items-center gap-3</code></td></tr>
+                <tr><td>Formulario</td><td><code>input-group</code> + <code>form-control-lg</code> + <code>btn-lg</code></td><td><code>&lt;label class="visually-hidden"&gt;</code>, <code>type="email"</code></td></tr>
+                <tr><td>Imagen LCP</td><td><code>fetchpriority="high"</code>, <code>width</code>/<code>height</code>, <code>srcset</code>/<code>sizes</code></td><td>Nunca <code>loading="lazy"</code></td></tr>
+                <tr><td>Vídeo</td><td><code>muted autoplay loop playsinline poster</code></td><td>+ botón de pausa + movimiento reducido</td></tr>
+                <tr><td>CSS propio</td><td><code>.medida-titular</code> (20ch), <code>.medida-texto</code> (60ch), <code>.hero-velo</code>, <code>.cta-accesible</code></td><td>Lo mínimo que Bootstrap no trae</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test: ¿lo has pillado?</h2>
+          <div class="vstack gap-3">
+            <details class="card"><summary class="card-body fw-bold">1. ¿Qué tres preguntas tiene que responder un hero en 5 segundos?</summary>
+              <div class="card-body pt-0">¿Qué es esto? ¿Es para mí? ¿Qué hago ahora? Es decir: qué ofreces, a quién y cuál es el siguiente paso (el botón).</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">2. Tu hero a pantalla completa tiene el botón cortado en el iPhone. ¿Qué clase has usado y cuál deberías usar?</summary>
+              <div class="card-body pt-0">Seguramente <code>vh-100</code> (o <code>min-vh-100</code>): <code>vh</code> no descuenta la barra del navegador. Usa <code>min-dvh-100</code>: mide la parte visible y además deja crecer el hero si el contenido no cabe.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">3. ¿Por qué la foto del hero no debe llevar <code>loading="lazy"</code>? ¿Qué atributo le pones en su lugar?</summary>
+              <div class="card-body pt-0">Porque ya está en pantalla al cargar y suele ser el elemento LCP: <code>lazy</code> solo retrasa su descarga. Se le pone <code>fetchpriority="high"</code> (además de <code>width</code>, <code>height</code> y <code>srcset</code>).</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">4. Tienes texto blanco sobre una foto de una playa con cielo muy claro. ¿Cómo garantizas que se lea?</summary>
+              <div class="card-body pt-0">Con un <strong>velo</strong>: una capa con degradado oscuro semitransparente entre la foto y el texto (<code>.hero-velo</code>), y <code>data-bs-theme="dark"</code> en la sección para que el texto se adapte. No bajando la opacidad de la foto.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">5. Mejora este botón: <em>“Enviar”</em> (en un formulario para descargar un ebook de recetas).</summary>
+              <div class="card-body pt-0">Verbo + beneficio, por ejemplo “Quiero mis recetas gratis” o “Descarga el recetario”. Y debajo un microtexto que quite el miedo: “Sin spam. Te das de baja con un clic.”</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">6. Quieres que el titular aparezca con un <em>fade-in</em> de 1 segundo. ¿Qué problema tiene y qué haces?</summary>
+              <div class="card-body pt-0">Si empieza en <code>opacity: 0</code> y es el elemento LCP, el LCP se retrasa hasta que termina la animación. Anima el titular solo con un pequeño <code>translate</code> (sin opacidad), deja el fade para la etiqueta, el texto y los botones, y mételo todo dentro de <code>@media (prefers-reduced-motion: no-preference)</code>.</div>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: el hero de tu propio proyecto</h2>
+              <p>Elige un negocio real o inventado (tu barrio está lleno de ideas: una peluquería, una academia, un taller de bicis) y crea su hero:</p>
+              <ul>
+                <li>Escribe <strong>tres titulares</strong>, uno con cada fórmula (resultado + tiempo, problema → solución, X sin Y), y quédate con el mejor tras pasarle el medidor.</li>
+                <li>Elige el <strong>tipo de hero</strong> que mejor encaje y justifica por qué en un comentario HTML.</li>
+                <li>Un solo <code>h1</code>, un CTA protagonista con verbo + beneficio, y una prueba social o garantía.</li>
+                <li>Imagen con <code>fetchpriority="high"</code>, <code>width</code>/<code>height</code> y <code>srcset</code> con al menos 2 tamaños.</li>
+                <li>Contraste ≥ 4,5:1 en todo (con velo si hay foto; <code>cta-accesible</code> o <code>theme-inverse</code> en el botón).</li>
+                <li>Entrada escalonada respetando <code>prefers-reduced-motion</code>, sin esconder el titular.</li>
+                <li>Pruébalo en móvil (360 px de ancho) y pasa la <strong>✅ checklist</strong> completa. Extra: mide el LCP con Lighthouse.</li>
+              </ul>
+              <p class="mb-0">Pista: empieza en el 🧪 generador para tener la base y luego ajústala a mano.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-05-efectos.html" class="btn-outline theme-secondary">← Lección 13: Efectos</a>
+            <a href="leccion-carrusel.html" class="btn-solid theme-inverse">Lección 15: Carrusel de imágenes →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    const $ = id => document.getElementById(id)
+    const escapar = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+    // ---- 1. Prueba de los 5 segundos ----
+    let temporizador5 = null
+    window.prueba5 = cual => {
+      const caja = $('prueba5Caja')
+      clearInterval(temporizador5)
+      caja.replaceChildren($('prueba5' + cual).content.cloneNode(true))
+      const contador = document.createElement('p')
+      contador.className = 'fs-sm fg-3 mt-4 mb-0'
+      caja.firstElementChild.append(contador)
+      let quedan = 5
+      contador.textContent = `Desaparece en ${quedan} s…`
+      temporizador5 = setInterval(() => {
+        quedan--
+        contador.textContent = `Desaparece en ${quedan} s…`
+        if (quedan > 0) return
+        clearInterval(temporizador5)
+        caja.innerHTML = '<div><p class="fs-xl fw-bold mb-2">⏱️ ¡Tiempo!</p><p class="fg-2 mb-0">¿Qué vendían? ¿Para quién? ¿Qué botón pulsarías?</p></div>'
+      }, 1000)
+    }
+
+    // ---- 2. Medidor de titulares ----
+    function medirTitular () {
+      const texto = $('medidorTexto').value.trim()
+      const palabras = texto ? texto.split(/\s+/).length : 0
+      const letras = texto.length
+      let color, mensaje, ancho
+      if (palabras === 0) {
+        color = 'var(--bs-bg-3)'; ancho = 0; mensaje = 'Escribe un titular…'
+      } else if (palabras < 4) {
+        color = 'var(--bs-warning-bg)'; ancho = 30; mensaje = `${palabras} palabras · ${letras} caracteres. Muy corto: ¿se entiende qué ofreces?`
+      } else if (palabras <= 10 && letras <= 60) {
+        color = 'var(--bs-success-bg)'; ancho = 65; mensaje = `${palabras} palabras · ${letras} caracteres. ✅ Zona buena.`
+      } else {
+        color = 'var(--bs-danger-bg)'; ancho = 100; mensaje = `${palabras} palabras · ${letras} caracteres. Demasiado largo: pasa una parte al subtítulo.`
+      }
+      $('medidorBarra').style.width = ancho + '%'
+      $('medidorBarra').style.backgroundColor = color
+      $('medidorInfo').textContent = mensaje
+    }
+    $('medidorTexto').addEventListener('input', medirTitular)
+    medirTitular()
+
+    // ---- 3. Vídeo del hero: pausa + movimiento reducido ----
+    const video = $('videoHero')
+    const botonVideo = $('videoPausa')
+    function pintarBotonVideo () {
+      botonVideo.textContent = video.paused ? '▶ Reproducir vídeo' : '⏸ Pausar vídeo'
+    }
+    botonVideo.addEventListener('click', () => {
+      if (video.paused) video.play()
+      else video.pause()
+    })
+    video.addEventListener('play', pintarBotonVideo)
+    video.addEventListener('pause', pintarBotonVideo)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) video.pause()
+    video.querySelector('source:last-of-type').addEventListener('error', () => { botonVideo.hidden = true })
+    pintarBotonVideo()
+
+    // ---- 4. Formularios de ejemplo: no se envían de verdad ----
+    document.querySelectorAll('main form').forEach(form => {
+      form.addEventListener('submit', evento => {
+        evento.preventDefault()
+        const boton = form.querySelector('[type="submit"]')
+        const original = boton.textContent
+        boton.textContent = '✅ ¡Hecho! (es un ejemplo)'
+        setTimeout(() => { boton.textContent = original }, 2000)
+      })
+    })
+
+    // ---- 5. Repetir la animación de entrada ----
+    window.repetirEntrada = () => {
+      const zona = $('zonaEntrada')
+      zona.replaceWith(zona.cloneNode(true))
+    }
+
+    // ---- 6. Generador de heroes ----
+    const ACCESIBLE = {
+      primary: '--bs-primary-bg: var(--bs-blue-700);',
+      accent: '--bs-accent-bg: var(--bs-indigo-700);',
+      success: '--bs-success-bg: var(--bs-green-700);',
+      danger: '--bs-danger-bg: var(--bs-red-700);'
+    }
+    const CSS_GEN = {
+      medidas: `/* Ancho de línea cómodo: ~20 caracteres el titular, ~60 el texto */
+.medida-titular { max-width: 20ch; }
+.medida-texto { max-width: 60ch; }`,
+      velo: `/* Velo oscuro sobre la foto: contraste garantizado */
+.hero-velo {
+  background: linear-gradient(to top, oklch(14% 0.02 260 / .92), oklch(14% 0.02 260 / .45));
+}`,
+      veloLateral: `/* Velo oscuro, más intenso en el lado del texto */
+.hero-velo-lateral {
+  background: linear-gradient(90deg, oklch(14% 0.02 260 / .9) 0%, oklch(14% 0.02 260 / .6) 55%, oklch(14% 0.02 260 / .15) 100%);
+}`,
+      degradado: `/* Degradado "mesh" que sale del color del tema (theme-* de la sección) */
+.hero-degradado {
+  background:
+    radial-gradient(at 15% 20%, oklch(from var(--bs-theme-bg) 45% c h / .9), transparent 55%),
+    radial-gradient(at 85% 15%, oklch(from var(--bs-theme-bg) 42% c calc(h + 60) / .85), transparent 50%),
+    radial-gradient(at 70% 90%, oklch(from var(--bs-theme-bg) 40% c calc(h - 50) / .85), transparent 55%),
+    oklch(from var(--bs-theme-bg) 18% calc(c * .4) h);
+}`,
+      gigante: `/* Titular más grande que fs-6xl, pero fluido */
+.titular-gigante {
+  font-size: clamp(2.75rem, 1.5rem + 6vw, 6.5rem);
+  line-height: .95;
+  letter-spacing: -0.04em;
+}`
+    }
+
+    function generarHero () {
+      const tipo = $('genTipo').value
+      const centro = tipo !== 'split' && $('genAlin').value === 'center'
+      const tema = $('genTema').value
+      const fondoOscuro = tipo === 'foto' || tipo === 'degradado'
+      const oscuro = fondoOscuro || $('genOscuro').checked
+      const temaCta = tipo === 'degradado' ? 'inverse' : tema
+      const accesible = $('genAccesible').checked && ACCESIBLE[temaCta]
+      const minimal = tipo === 'minimal'
+
+      $('genAlin').disabled = tipo === 'split'
+      $('genTam').disabled = minimal
+
+      const txt = {
+        eyebrow: escapar($('genTxtEyebrow').value.trim()),
+        titular: escapar($('genTxtTitular').value.trim()) || 'Tu titular aquí',
+        sub: escapar($('genTxtSub').value.trim()),
+        cta: escapar($('genTxtCta').value.trim()) || 'Empieza ahora',
+        cta2: escapar($('genTxtCta2').value.trim())
+      }
+
+      const css = ['medidas']
+      const lineas = []
+      const linea = (n, s) => lineas.push('  '.repeat(n) + s)
+
+      // <section>
+      const clases = []
+      if (tipo === 'foto') clases.push('position-relative z-0 overflow-hidden d-flex align-items-center min-dvh-100 py-12')
+      else if (tipo === 'degradado') clases.push(`hero-degradado theme-${tema} d-flex align-items-center min-dvh-100 py-12`)
+      else clases.push('bg-body py-12')
+      if (oscuro) clases.push('fg-body')
+      if (centro) clases.push('text-center')
+      linea(0, `<section class="${clases.join(' ')}"${oscuro ? ' data-bs-theme="dark"' : ''}>`)
+
+      if (tipo === 'foto') {
+        const s = 'https://picsum.photos/seed/heroGenerado'
+        linea(1, `<img src="${s}/1600/900"`)
+        linea(1, `     srcset="${s}/800/450 800w, ${s}/1200/675 1200w, ${s}/1600/900 1600w"`)
+        linea(1, '     sizes="100vw" width="1600" height="900" alt="" fetchpriority="high"')
+        linea(1, '     class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover z-n1">')
+        linea(1, `<div class="position-absolute top-0 start-0 w-100 h-100 ${centro ? 'hero-velo' : 'hero-velo-lateral'} z-n1"></div>`)
+        css.push(centro ? 'velo' : 'veloLateral')
+      }
+      if (tipo === 'degradado') css.push('degradado')
+      if (minimal) css.push('gigante')
+
+      linea(1, '<div class="container">')
+      let n = 2
+      if (tipo === 'split') {
+        linea(2, '<div class="row align-items-center g-8">')
+        linea(3, '<div class="lg:col-6">')
+        n = 4
+      }
+
+      const mx = centro ? ' mx-auto' : ''
+      const jc = centro ? ' justify-content-center' : ''
+
+      if ($('genEyebrow').checked && txt.eyebrow) {
+        if (minimal) linea(n, `<p class="fs-sm fw-semibold fg-3 mb-5">${txt.eyebrow}</p>`)
+        else linea(n, `<span class="badge badge-subtle badge-lg theme-${tema === 'inverse' ? 'secondary' : tema} rounded-pill mb-4">${txt.eyebrow}</span>`)
+      }
+      if (minimal) linea(n, `<h1 class="titular-gigante fw-bold${mx} mb-8">${txt.titular}</h1>`)
+      else linea(n, `<h1 class="${$('genTam').value} fw-bold lh-1 text-balance medida-titular${mx} mb-5">${txt.titular}</h1>`)
+      if (txt.sub) linea(n, `<p class="fs-lg fg-2 text-pretty medida-texto${mx} mb-8">${txt.sub}</p>`)
+
+      linea(n, `<div class="d-flex flex-wrap align-items-center gap-3${jc}">`)
+      linea(n + 1, `<a href="#empezar" class="btn-solid theme-${temaCta} btn-lg${accesible ? ' cta-accesible' : ''}">${txt.cta}</a>`)
+      if ($('genSecundario').checked && txt.cta2) {
+        linea(n + 1, `<a href="#mas-info" class="${minimal ? 'btn-text' : 'btn-outline'} theme-secondary btn-lg">${txt.cta2}</a>`)
+      }
+      linea(n, '</div>')
+
+      if ($('genSocial').checked) {
+        linea(n, `<div class="d-flex flex-wrap align-items-center gap-3 mt-8${jc}">`)
+        linea(n + 1, '<div class="avatar-stack avatar-stack-sm">')
+        for (let i = 1; i <= 3; i++) {
+          linea(n + 2, `<span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/cliente${i}/64/64" alt=""></span>`)
+        }
+        linea(n + 1, '</div>')
+        linea(n + 1, '<p class="fs-sm fg-2 mb-0"><span class="fg-warning" aria-hidden="true">★★★★★</span> 4,9/5 · +12.000 clientes</p>')
+        linea(n, '</div>')
+      }
+
+      if (tipo === 'split') {
+        linea(3, '</div>')
+        linea(3, '<div class="lg:col-6">')
+        linea(4, '<img src="https://picsum.photos/seed/heroSplit/800/600" width="800" height="600" alt="Describe aquí lo que muestra la imagen" class="img-fluid rounded-7 shadow-xl" fetchpriority="high">')
+        linea(3, '</div>')
+        linea(2, '</div>')
+      }
+      linea(1, '</div>')
+      linea(0, '</section>')
+
+      const html = lineas.join('\n')
+      let codigoCss = css.map(c => CSS_GEN[c]).join('\n\n')
+      if (accesible) {
+        codigoCss += `\n\n/* Botón principal con contraste AA (≥ 4,5:1) */\n.cta-accesible { ${ACCESIBLE[temaCta]} }`
+      }
+
+      $('genHtml').textContent = html
+      $('genCss').textContent = codigoCss
+      $('genEstilo').textContent = codigoCss
+      // En la vista previa, h2 en lugar de h1 (esta página ya tiene su h1)
+      $('genVista').innerHTML = html.replace(/<h1/g, '<h2').replace(/<\/h1>/g, '</h2>')
+
+      const avisos = []
+      if (tipo === 'degradado') avisos.push('En el degradado, el botón principal es theme-inverse (blanco) para destacar sobre el color.')
+      if (!accesible && ['primary', 'accent', 'success', 'danger'].includes(temaCta)) avisos.push('⚠️ Sin “CTA accesible”, el texto blanco del botón no llega a 4,5:1.')
+      if (tipo === 'split') avisos.push('En el split la alineación es siempre a la izquierda.')
+      $('genAviso').textContent = avisos.join(' ')
+    }
+
+    ;['genTipo', 'genAlin', 'genTema', 'genTam', 'genEyebrow', 'genSocial', 'genSecundario', 'genOscuro', 'genAccesible',
+      'genTxtEyebrow', 'genTxtTitular', 'genTxtSub', 'genTxtCta', 'genTxtCta2']
+      .forEach(id => $(id).addEventListener('input', generarHero))
+    generarHero()
+
+    function activarCopiar (idBoton, idCodigo) {
+      const boton = $(idBoton)
+      const texto = boton.textContent
+      boton.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText($(idCodigo).textContent)
+          boton.textContent = '✅ ¡Copiado!'
+        } catch {
+          boton.textContent = 'Selecciona y copia a mano'
+        }
+        setTimeout(() => { boton.textContent = texto }, 1800)
+      })
+    }
+    activarCopiar('genCopiarHtml', 'genHtml')
+    activarCopiar('genCopiarCss', 'genCss')
+
+    // ---- 7. Contador de la checklist ----
+    const casillas = document.querySelectorAll('#checklistHero input')
+    casillas.forEach(c => c.addEventListener('change', () => {
+      const hechas = [...casillas].filter(x => x.checked).length
+      $('checklistCuenta').textContent = `${hechas} / ${casillas.length}` + (hechas === casillas.length ? ' 🏆 ¡Hero de nivel profesional!' : '')
+    }))
+  </script>
+</body>
+</html>

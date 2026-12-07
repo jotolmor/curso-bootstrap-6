@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 34 · Popovers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="estilos-popover">
+    .popover-lila {
+      --bs-popover-border-color: var(--bs-purple-500);
+      --bs-popover-header-bg: light-dark(var(--bs-purple-100), var(--bs-purple-900));
+    }
+    .popover-ancho {
+      --bs-popover-max-width: min(360px, calc(100vw - 2rem));
+    }
+  </style>
+  <style data-efecto="pop-popover">
+    @media (prefers-reduced-motion: no-preference) {
+      .popover.popover-pop {
+        transition: opacity .25s, scale .25s cubic-bezier(.2, .9, .3, 1.4);
+      }
+      .popover.popover-pop:not(.show) { scale: .85; }
+      @starting-style {
+        .popover.popover-pop.show { opacity: 0; scale: .85; }
+      }
+    }
+  </style>
+  <style>
+    /* Solo para estudiar: la casilla "ver animaciones" del punto 16 */
+    html.forzar-animacion .popover.popover-pop { transition: opacity .25s, scale .25s cubic-bezier(.2, .9, .3, 1.4); }
+    html.forzar-animacion .popover.popover-pop:not(.show) { scale: .85; }
+    @starting-style {
+      html.forzar-animacion .popover.popover-pop.show { opacity: 0; scale: .85; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 34 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Popovers 🗨️</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Cajitas que salen junto a un botón: de la ayuda de un campo a un recorrido guiado, con seguridad y accesibilidad.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. La idea</a>
+          <a href="#comparar">2. Popover, tooltip, menú o modal</a>
+          <a href="#iniciar">3. Inicialización</a>
+          <a href="#contenido">4. Título y contenido</a>
+          <a href="#posiciones">5. Posiciones</a>
+          <a href="#disparadores">6. Disparadores y cerrar fuera</a>
+          <a href="#template">7. HTML desde un template</a>
+          <a href="#saneado">8. Saneado y seguridad</a>
+          <a href="#interactivo">9. Botones y formularios</a>
+          <a href="#perfil">10. Tarjeta de perfil</a>
+          <a href="#borrar">11. Confirmar borrado</a>
+          <a href="#ayuda">12. Ayuda en campos</a>
+          <a href="#recorrido">13. Recorrido guiado</a>
+          <a href="#carga">14. Contenido que llega tarde</a>
+          <a href="#estilos">15. Estilos propios</a>
+          <a href="#animacion">16. Animación</a>
+          <a href="#api">17. API y eventos</a>
+          <a href="#nativo">18. API nativa popover</a>
+          <a href="#accesibilidad">19. Accesibilidad</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#recetas">🍳 Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+<section id="idea">
+<h2 class="fs-3xl fw-bold">1. El post-it que sale de un botón 🗨️</h2>
+
+<p>Estás rellenando un formulario y ves un <strong>«?»</strong> junto a «CVV». Lo pulsas, aparece un cartelito al lado, lo lees y sigues donde estabas. Eso es un <strong>popover</strong>: como un <strong>post-it pegado a un botón</strong>. No te saca de la página, no la oscurece y señala con su flechita de qué está hablando.</p>
+<p>El problema que resuelve: tienes información o acciones <em>secundarias</em> que no merecen ocupar sitio siempre, pero que deben aparecer <em>junto a</em> aquello a lo que se refieren.</p>
+<p>En la <a href="leccion-javascript.html#tooltip-popover">lección de JavaScript</a> ya encendiste un popover básico. Hoy vamos a por todo lo demás: HTML dentro, botones, tarjetas de perfil, recorridos guiados, seguridad, accesibilidad y la API <code>popover</code> del navegador.</p>
+</section>
+
+<section id="comparar">
+<h2 class="fs-3xl fw-bold">2. ¿Popover, tooltip, menú o modal?</h2>
+
+<p>Los cuatro son «cosas que aparecen», y elegir mal es el error más común. Hazte dos preguntas: <strong>¿qué hay dentro?</strong> y <strong>¿puede el usuario seguir con la página?</strong></p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Componente</th><th>Para qué</th><th>Cómo se abre</th><th>¿Bloquea?</th></tr></thead>
+<tbody>
+<tr><td><a href="leccion-tooltips.html">Tooltip</a></td><td>Una etiqueta de pocas palabras («Copiar»)</td><td>Ratón o foco</td><td>No</td></tr>
+<tr><td><strong>Popover</strong></td><td>Explicación con título, ficha o miniacción</td><td>Clic (por defecto)</td><td>No</td></tr>
+<tr><td><a href="leccion-menus.html">Menú</a></td><td>Una lista de opciones o enlaces</td><td>Clic</td><td>No</td></tr>
+<tr><td><a href="leccion-modales.html">Modal (dialog)</a></td><td>Decisión importante o formulario largo</td><td>Clic</td><td>Sí</td></tr>
+</tbody></table></div><div class="demo resultado" data-abierto>
+<div class="d-flex flex-wrap gap-3">
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="tooltip" data-bs-title="Copiar enlace">🔗 Tooltip</button>
+
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-bs-title="Enlace público" data-bs-content="Cualquiera que lo tenga podrá ver el álbum, pero no editarlo.">💬 Popover</button>
+
+  <div>
+    <button type="button" class="btn-outline theme-secondary" data-bs-toggle="menu" aria-expanded="false">📋 Menú</button>
+    <div class="menu">
+      <button type="button" class="menu-item">Renombrar</button>
+      <button type="button" class="menu-item">Duplicar</button>
+    </div>
+  </div>
+
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#dlgComparar">🪟 Modal</button>
+</div>
+
+<dialog class="dialog dialog-sm" id="dlgComparar" aria-labelledby="dlgCompararTitulo">
+  <div class="dialog-header">
+    <h2 class="dialog-title fs-lg" id="dlgCompararTitulo">¿Borrar el álbum?</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+  </div>
+  <div class="dialog-body"><p>Se perderán 240 fotos. Esto sí merece parar al usuario.</p></div>
+  <div class="dialog-footer">
+    <button type="button" class="btn-solid theme-inverse" data-bs-dismiss="dialog">Cancelar</button>
+  </div>
+</dialog>
+</div><div class="nota theme-info mt-5"><p>🧭 <strong>Regla rápida:</strong> ¿solo nombra algo? Tooltip. ¿Explica algo? Popover. ¿Es una lista de acciones? Menú (trae las flechas del teclado gratis). ¿Si te equivocas lo lamentas? Modal.</p></div>
+</section>
+
+<section id="iniciar">
+<h2 class="fs-3xl fw-bold">3. Inicializar: el paso que no se salta</h2>
+
+<p>Un popover necesita JavaScript porque alguien tiene que <strong>calcular dónde cabe</strong> la caja (lo hace la librería Floating UI, incluida en el <em>bundle</em>). El patrón de siempre:</p><pre class="bloque"><code>&lt;button type="button" class="btn-solid theme-inverse"
+        data-bs-toggle="popover"
+        data-bs-title="Título"
+        data-bs-content="El texto del cuerpo"&gt;Púlsame&lt;/button&gt;
+
+&lt;script type="module"&gt;
+  import { Popover } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+  document.querySelectorAll('[data-bs-toggle="popover"]')
+    .forEach(el =&gt; Popover.getOrCreateInstance(el))
+&lt;/script&gt;</code></pre>
+<p>Las opciones se pueden dar como atributos (<code>data-bs-placement="top"</code>) o como objeto en JS (<code>new Popover(el, { placement: 'top' })</code>). Si coinciden, <strong>gana el objeto de JS</strong>.</p><div class="nota theme-warning mt-5"><p>⚠️ El bundle de esta alpha también crea la instancia solo, la primera vez que tocas el botón, pero <strong>únicamente con los atributos</strong>. Si tu popover necesita opciones por JS, créalo tú al cargar la página. Y ojo: <code>getOrCreateInstance</code> reutiliza la instancia que haya e <strong>ignora las opciones nuevas</strong> si ya existía. Para cambiarlas, primero <code>dispose()</code>.</p></div>
+</section>
+
+<section id="contenido">
+<h2 class="fs-3xl fw-bold">4. Título y contenido</h2>
+
+<p>Un popover tiene dos huecos: <code>.popover-header</code> (título) y <code>.popover-body</code> (cuerpo). Tú no escribes esa estructura: Bootstrap la fabrica al abrir y la borra al cerrar. Un hueco vacío desaparece; con los dos vacíos no se muestra nada.</p><div class="demo resultado" data-abierto>
+<div class="d-flex flex-wrap gap-3">
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-bs-title="Envío gratis" data-bs-content="En pedidos de más de 30 € dentro de la península.">Título + cuerpo</button>
+
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-bs-content="Solo cuerpo: perfecto para una aclaración corta.">Solo cuerpo</button>
+
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-bs-title="Con negritas" data-bs-html="true" data-bs-content="Te quedan <strong>3 días</strong> de prueba.">Con HTML</button>
+</div>
+</div>
+<p class="mt-5">Por defecto el texto se escribe <strong>tal cual</strong>: si metes <code>&lt;strong&gt;</code>, verás los símbolos. Hay que pedirlo con <code>data-bs-html="true"</code>. ¿Por qué no viene activado? Porque si ese texto lo ha escrito un usuario, interpretar HTML es abrirle una puerta (punto 8).</p>
+<p>Desde JS, <code>title</code> y <code>content</code> aceptan texto, un elemento del DOM o una <strong>función</strong> que recibe el botón. La función se ejecuta al abrir, así que el texto siempre está fresco:</p><pre class="bloque"><code>new Popover(boton, {
+  title: 'Tu carrito',
+  content: el =&gt; `Tienes ${carrito.length} productos`
+})</code></pre><div class="nota mt-5"><p>💡 Que esa función solo <em>devuelva</em> contenido. Bootstrap puede llamarla más de una vez por apertura, así que no pongas ahí peticiones ni contadores: para eso están los eventos (punto 17).</p></div>
+</section>
+
+<section id="posiciones">
+<h2 class="fs-3xl fw-bold">5. Posiciones: dónde aparece</h2>
+
+<p><code>data-bs-placement</code> admite <code>top</code>, <code>right</code> (por defecto), <code>bottom</code> y <code>left</code>, y las variantes <code>-start</code> / <code>-end</code> para alinear a un borde. Es una <strong>preferencia, no una orden</strong>: si no cabe, Bootstrap prueba las posiciones de la lista <code>fallbackPlacements</code>.</p><div class="demo resultado" data-abierto>
+<div class="d-flex flex-wrap justify-content-center gap-3 py-5">
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-bs-placement="top" data-bs-content="Estoy en: top">top</button>
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-bs-placement="right" data-bs-content="Estoy en: right">right</button>
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-content="Estoy en: bottom">bottom</button>
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-bs-placement="left" data-bs-content="Estoy en: left">left</button>
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-bs-placement="bottom-start" data-bs-content="Estoy en: bottom-start">bottom-start</button>
+</div>
+</div>
+<h3 class="fs-xl fw-bold mt-8">Distinto según la pantalla, y separación</h3>
+<p>En v6 puedes escribir posiciones por <em>breakpoint</em>: la que va sin prefijo es para móvil. Y <code>data-bs-offset="desliz,separación"</code> mueve la caja en píxeles (por defecto <code>0,8</code>).</p><div class="demo resultado" data-abierto>
+<div class="d-flex flex-wrap gap-3">
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-bs-placement="bottom lg:right" data-bs-content="Abajo en móvil, a la derecha desde 1024 px.">Responsive</button>
+
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-offset="0,24" data-bs-content="Me separo 24 px.">Más separado</button>
+</div>
+</div><div class="nota mt-5"><p>📱 En un móvil de 375 px casi nunca cabe nada a izquierda o derecha. Diseña pensando en <code>top</code> o <code>bottom</code>.</p></div>
+</section>
+
+<section id="disparadores">
+<h2 class="fs-3xl fw-bold">6. Disparadores y cómo cerrar al pulsar fuera</h2>
+
+<p><code>trigger</code> decide qué gesto lo abre. Se pueden combinar separados por espacios.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Valor</th><th>Abre</th><th>Cierra</th></tr></thead>
+<tbody>
+<tr><td><code>click</code> (defecto)</td><td>Clic</td><td>Otro clic en el botón, o <kbd>Esc</kbd></td></tr>
+<tr><td><code>focus</code></td><td>Al recibir el foco</td><td>Al perderlo, pulsar fuera o <kbd>Esc</kbd></td></tr>
+<tr><td><code>hover focus</code></td><td>Ratón encima o foco</td><td>Al irse, o <kbd>Esc</kbd></td></tr>
+<tr><td><code>manual</code></td><td>Solo con <code>show()</code></td><td>Con <code>hide()</code> o <kbd>Esc</kbd></td></tr>
+</tbody></table></div>
+<p>Ojo: con <code>click</code>, pulsar en otro sitio <strong>no lo cierra</strong>. La solución sin código es <code>focus</code>:</p><div class="demo resultado" data-abierto>
+<a tabindex="0" role="button" class="btn-outline theme-secondary"
+   data-bs-toggle="popover" data-bs-trigger="focus" data-bs-placement="bottom"
+   data-bs-title="Me cierro solo" data-bs-content="Pulsa en cualquier otro sitio y me voy.">
+  Pulsa y luego pulsa fuera
+</a>
+</div><div class="nota theme-warning mt-5"><p>🍎 ¿Por qué un <code>&lt;a tabindex="0" role="button"&gt;</code> y no un <code>&lt;button&gt;</code>? Porque Safari (Mac e iPhone) <strong>no da el foco a los botones al hacer clic</strong>, y sin foco el disparador <code>focus</code> no se entera.</p></div>
+<h3 class="fs-xl fw-bold mt-8">Cerrar al pulsar fuera conservando <code>click</code></h3>
+<p>Si dentro hay botones o campos, es mejor quedarse con <code>click</code> y añadir tú el cierre. Marcamos esos botones con un atributo nuestro (<code>data-cerrar-fuera</code>, no es de Bootstrap). Mientras un popover está abierto, su botón tiene <code>aria-describedby</code>, y eso sirve para encontrarlo:</p><div class="demo resultado" data-abierto>
+<button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-cerrar-fuera
+        data-bs-placement="bottom" data-bs-content="Puedes seleccionar este texto sin que me cierre. Pulsa fuera para cerrarme.">
+  Click + cerrar fuera
+</button>
+</div><pre class="bloque"><code>document.addEventListener('pointerdown', e =&gt; {
+  document.querySelectorAll('[data-cerrar-fuera][aria-describedby]').forEach(boton =&gt; {
+    const popover = Popover.getInstance(boton)
+    if (!boton.contains(e.target) &amp;&amp; !popover.tip?.contains(e.target)) popover.hide()
+  })
+})</code></pre>
+<h3 class="fs-xl fw-bold mt-8">Botones desactivados</h3>
+<p>Un <code>&lt;button disabled&gt;</code> no recibe ratón ni foco, así que su popover nunca salta. Pon el popover en un envoltorio:</p><div class="demo resultado" data-abierto>
+<span class="d-inline-block" tabindex="0" data-bs-toggle="popover" data-bs-trigger="hover focus"
+      data-bs-placement="top" data-bs-content="Acepta las condiciones para continuar.">
+  <button type="button" class="btn-solid theme-inverse pe-none" disabled>Continuar</button>
+</span>
+</div>
+</section>
+
+<section id="template">
+<h2 class="fs-3xl fw-bold">7. Contenido rico desde un <code>&lt;template&gt;</code></h2>
+
+<p>Escribir HTML dentro de un atributo es un infierno de comillas. La etiqueta <code>&lt;template&gt;</code> lo soluciona: su contenido <strong>no se pinta ni se ejecuta</strong>, es un molde del que sacamos una copia cada vez que se abre el popover.</p><div class="demo resultado" data-abierto>
+<button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-propio id="btnPlan">
+  Ver qué incluye el plan Pro
+</button>
+
+<template id="tplPlan">
+  <div>
+    <ul class="mb-3 ps-5">
+      <li>Proyectos ilimitados</li>
+      <li><strong>100 GB</strong> de espacio</li>
+      <li>Soporte en 24 h</li>
+    </ul>
+    <span class="badge badge-subtle theme-success">14 días de prueba</span>
+  </div>
+</template>
+</div><pre class="bloque"><code>const molde = document.querySelector('#tplPlan')
+
+new Popover(document.querySelector('#btnPlan'), {
+  title: 'Plan Pro',
+  html: true,   // sin esto solo se copiaría el texto
+  content: () =&gt; molde.content.firstElementChild.cloneNode(true)
+})</code></pre><div class="nota theme-warning mt-5"><p>⚠️ Dos trampas: envuelve el molde en <strong>un único elemento raíz</strong> (aquí el <code>div</code>) y devuelve siempre un <strong>clon</strong>. Si entregas un elemento que ya está en tu página, Bootstrap lo <em>mueve</em> al popover y desaparece de su sitio. (<code>data-propio</code> es un atributo nuestro para que la inicialización general se salte este botón.)</p></div>
+</section>
+
+<section id="saneado">
+<h2 class="fs-3xl fw-bold">8. El saneador: <code>sanitize</code> y <code>allowList</code> 🧼</h2>
+
+<p>Imagina que el popover muestra el nombre de un usuario y alguien se registra llamándose <code>&lt;img src=x onerror="robarSesion()"&gt;</code>. Si lo interpretas como HTML, su código se ejecuta en el navegador de otros. Eso se llama <strong>XSS</strong>.</p>
+<p>Por eso, cuando pasas una <strong>cadena de texto</strong> con <code>html: true</code>, Bootstrap la filtra con una <strong>lista de invitados</strong> (<code>allowList</code>): la etiqueta que no está se elimina entera (con todo lo de dentro) y el atributo que no está se borra.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>✅ Pasan</th><th>❌ Se eliminan</th></tr></thead>
+<tbody><tr>
+<td><code>div p span a img ul ol li strong em small b i u s br hr h1–h6 code pre</code> y alguna más; atributos <code>class id role dir lang aria-*</code>, y <code>href</code> / <code>src</code> seguros</td>
+<td><code>button input select form label table svg script iframe</code>; atributos <code>style</code>, <code>data-*</code>, <code>onclick</code>; enlaces <code>javascript:</code></td>
+</tr></tbody></table></div><div class="demo resultado" data-abierto>
+<div class="d-flex flex-wrap gap-3">
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-bs-html="true" data-bs-title="Filtrado"
+          data-bs-content="<p>Esto se ve.</p><button>Este botón desaparece</button><p style='color:red'>Y este párrafo pierde su color.</p>">
+    Mira lo que sobrevive
+  </button>
+
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-propio id="btnTabla">
+    Permitir una tabla
+  </button>
+</div>
+</div>
+<h3 class="fs-xl fw-bold mt-8">Ampliar la lista</h3>
+<p>Si de verdad necesitas más etiquetas, <strong>copia</strong> la lista por defecto y añade lo justo:</p><pre class="bloque"><code>const lista = {
+  ...Popover.Default.allowList,
+  table: [], tbody: [], tr: [], td: [], th: ['scope']
+}
+
+new Popover(document.querySelector('#btnTabla'), {
+  title: 'Tallas',
+  html: true,
+  allowList: lista,
+  content: '&lt;table class="table table-sm mb-0"&gt;&lt;tbody&gt;' +
+           '&lt;tr&gt;&lt;th scope="row"&gt;M&lt;/th&gt;&lt;td&gt;38–40&lt;/td&gt;&lt;/tr&gt;' +
+           '&lt;tr&gt;&lt;th scope="row"&gt;L&lt;/th&gt;&lt;td&gt;42–44&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;'
+})</code></pre><div class="nota theme-danger mt-5"><p>🚨 <strong>Muy importante:</strong> el saneador solo revisa <em>cadenas</em>. Un <strong>elemento del DOM</strong> (como el clon del punto 7) entra <strong>sin filtrar</strong>. Úsalo solo con HTML tuyo, y pon los datos de usuarios con <code>textContent</code>. Además, <code>sanitize</code>, <code>allowList</code> y <code>sanitizeFn</code> no se pueden cambiar con atributos <code>data-bs-*</code>, a propósito. Y no escribas <code>sanitize: false</code> «para que funcione».</p></div>
+</section>
+
+<section id="interactivo">
+<h2 class="fs-3xl fw-bold">9. Botones y formularios dentro (y sus límites)</h2>
+
+<p>Se puede, pasando un elemento sacado de un <code>&lt;template&gt;</code>. Pero tienes que ocuparte de cosas que un modal te da hechas:</p>
+<ul>
+<li><strong>Rol:</strong> la plantilla por defecto dice <code>role="tooltip"</code>. Con controles dentro, cámbiala a <code>role="dialog"</code> y ponle nombre.</li>
+<li><strong>Foco:</strong> la caja se añade al final del <code>body</code>, lejos del botón para quien usa teclado. Usa <code>container</code> para dejarla al lado y lleva el foco dentro al abrir.</li>
+<li><strong>Vuelta del foco</strong> al botón al cerrar.</li>
+<li><strong>Eventos:</strong> engánchalos en <code>inserted.bs.popover</code>, cuando la caja ya existe.</li>
+</ul><div class="demo resultado" data-abierto>
+<div class="d-flex flex-wrap align-items-center gap-3">
+  <div class="d-inline-block">
+    <button type="button" class="btn-solid theme-inverse" data-bs-toggle="popover" data-propio id="btnNota">⭐ Valorar</button>
+  </div>
+  <span id="salidaNota" class="fs-sm fg-2" aria-live="polite">Sin valorar</span>
+</div>
+
+<template id="tplNota">
+  <form class="vstack gap-3">
+    <div>
+      <label class="form-label" for="notaTexto">¿Qué te ha parecido?</label>
+      <input class="form-control" id="notaTexto" name="texto" required>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn-solid theme-inverse btn-sm">Enviar</button>
+      <button type="button" class="btn-text theme-secondary btn-sm" data-cerrar>Cancelar</button>
+    </div>
+  </form>
+</template>
+</div>
+<p class="mt-5">Esta función sirve para cualquier popover con controles (la reutilizaremos en el borrado):</p><pre class="bloque"><code>function popoverInteractivo (boton, titulo, idTemplate, alInsertar) {
+  const molde = document.querySelector(idTemplate)
+  const popover = new Popover(boton, {
+    title: titulo,
+    html: true,
+    placement: 'bottom',
+    container: boton.parentElement,   // queda justo después del botón
+    template: '&lt;div class="popover" role="dialog"&gt;&lt;div class="popover-arrow"&gt;&lt;/div&gt;' +
+              '&lt;h3 class="popover-header"&gt;&lt;/h3&gt;&lt;div class="popover-body"&gt;&lt;/div&gt;&lt;/div&gt;',
+    content: () =&gt; molde.content.firstElementChild.cloneNode(true)
+  })
+
+  const alInsertarCaja = () =&gt; {
+    popover.tip.setAttribute('aria-label', titulo)
+    popover.tip.addEventListener('click', e =&gt; {
+      if (e.target.closest('[data-cerrar]')) popover.hide()
+    })
+    alInsertar?.(popover.tip, popover)
+  }
+  const alAbrir = () =&gt; popover.tip.querySelector('input, button')?.focus()
+  const alCerrar = () =&gt; {
+    if (popover.tip.contains(document.activeElement)) boton.focus()
+  }
+  boton.addEventListener('inserted.bs.popover', alInsertarCaja)
+  boton.addEventListener('shown.bs.popover', alAbrir)
+  boton.addEventListener('hide.bs.popover', alCerrar)
+
+  // para poder destruirlo sin dejar oyentes sueltos
+  popover.quitar = () =&gt; {
+    boton.removeEventListener('inserted.bs.popover', alInsertarCaja)
+    boton.removeEventListener('shown.bs.popover', alAbrir)
+    boton.removeEventListener('hide.bs.popover', alCerrar)
+    popover.dispose()
+  }
+  return popover
+}</code></pre><pre class="bloque"><code>popoverInteractivo(document.querySelector('#btnNota'), 'Tu opinión', '#tplNota', (tip, popover) =&gt; {
+  tip.querySelector('form').addEventListener('submit', e =&gt; {
+    e.preventDefault()
+    const texto = new FormData(e.target).get('texto')
+    document.querySelector('#salidaNota').textContent = 'Has escrito: ' + texto
+    popover.hide()
+  })
+})</code></pre><div class="nota theme-warning mt-5"><p>🚧 <strong>Límites:</strong> al cerrar, la caja se destruye y <strong>lo escrito se pierde</strong>; no bloquea el fondo ni atrapa el foco; en móvil el teclado puede taparla; y no forma parte de ningún <code>&lt;form&gt;</code> de tu página. Un campo y dos botones, bien. Más que eso: <a href="leccion-modales.html">modal o drawer</a>.</p></div>
+</section>
+
+<section id="perfil">
+<h2 class="fs-3xl fw-bold">10. Receta: tarjeta de perfil al pasar</h2>
+
+<p>La ficha que sale al dejar el ratón sobre un nombre. Parece que basta con <code>trigger: 'hover focus'</code>, pero hay unos píxeles de aire entre el nombre y la ficha, y al cruzarlos se cierra antes de que llegues al botón «Seguir». Solución: <code>manual</code> más un pequeño retraso, <em>«espera antes de cerrar, quizá va hacia la ficha»</em>.</p><div class="demo resultado" data-abierto>
+<p class="mb-0">Foto subida por
+  <span class="d-inline-block">
+    <button type="button" class="btn-text theme-primary btn-sm" data-bs-toggle="popover" data-propio id="btnPerfil" aria-expanded="false">@lucia.fotos</button>
+  </span>
+  hace dos horas.</p>
+
+<template id="tplPerfil">
+  <div class="vstack gap-3">
+    <div class="d-flex gap-3 align-items-center">
+      <span class="avatar flex-shrink-0"><img class="avatar-img" src="https://picsum.photos/seed/lucia/96/96" alt=""></span>
+      <div><strong>Lucía Martín</strong><div class="fg-3">Fotógrafa · Sevilla</div></div>
+    </div>
+    <p class="mb-0">Paisajes, calle y mucha luz de tarde.</p>
+    <button type="button" class="btn-solid theme-inverse btn-sm" aria-pressed="false">Seguir</button>
+  </div>
+</template>
+</div><pre class="bloque"><code>const boton = document.querySelector('#btnPerfil')
+const molde = document.querySelector('#tplPerfil')
+const zona = boton.parentElement      // contendrá el botón Y la ficha
+let siguiendo = false, abierta = false, reloj
+
+const ficha = new Popover(boton, {
+  trigger: 'manual', html: true, placement: 'bottom', container: zona,
+  content: () =&gt; molde.content.firstElementChild.cloneNode(true)
+})
+
+const abrir = () =&gt; {
+  clearTimeout(reloj)
+  if (!abierta) { abierta = true; ficha.show() }
+}
+const cerrarLuego = () =&gt; {
+  clearTimeout(reloj)
+  reloj = setTimeout(() =&gt; ficha.hide(), 250)
+}
+
+zona.addEventListener('mouseenter', abrir)
+zona.addEventListener('mouseleave', cerrarLuego)
+zona.addEventListener('focusin', abrir)
+zona.addEventListener('focusout', e =&gt; { if (!zona.contains(e.relatedTarget)) cerrarLuego() })
+boton.addEventListener('click', abrir)          // pantallas táctiles
+
+boton.addEventListener('inserted.bs.popover', () =&gt; {
+  ficha.tip.setAttribute('role', 'dialog')
+  ficha.tip.setAttribute('aria-label', 'Perfil de Lucía')
+  ficha.tip.addEventListener('mouseenter', abrir)   // cancela el cierre
+  ficha.tip.addEventListener('mouseleave', cerrarLuego)
+  const seguir = ficha.tip.querySelector('button')
+  const pintar = () =&gt; {
+    seguir.textContent = siguiendo ? '✓ Siguiendo' : 'Seguir'
+    seguir.setAttribute('aria-pressed', siguiendo)
+  }
+  pintar()
+  seguir.addEventListener('click', () =&gt; { siguiendo = !siguiendo; pintar() })
+})
+boton.addEventListener('shown.bs.popover', () =&gt; boton.setAttribute('aria-expanded', 'true'))
+boton.addEventListener('hide.bs.popover', () =&gt; {
+  abierta = false
+  boton.setAttribute('aria-expanded', 'false')
+})</code></pre><div class="nota theme-info mt-5"><p>📱 En una pantalla táctil <strong>no existe el «pasar por encima»</strong>. Todo lo que se vea al pasar debe poder abrirse también con un toque (o estar en la página del perfil).</p></div>
+</section>
+
+<section id="borrar">
+<h2 class="fs-3xl fw-bold">11. Receta: confirmar un borrado</h2>
+
+<p>Para algo pequeño (quitar un archivo de una lista) un modal es matar moscas a cañonazos. Un popover pregunta <strong>justo al lado</strong> de la papelera. Y mejor aún si además se puede deshacer.</p><div class="demo resultado" data-abierto>
+<ul class="list-group">
+  <li class="list-group-item" id="filaArchivo">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 w-100">
+      <span><i class="bi bi-file-earmark-image" aria-hidden="true"></i> vacaciones.jpg</span>
+      <div class="d-inline-block">
+        <button type="button" class="btn-outline theme-danger btn-sm" data-bs-toggle="popover" data-propio data-cerrar-fuera id="btnBorrar" aria-label="Eliminar vacaciones.jpg">
+          <i class="bi bi-trash" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </li>
+</ul>
+<p class="mt-3 mb-0" id="avisoBorrado" aria-live="polite"></p>
+<button type="button" class="btn-text theme-primary btn-sm" id="btnDeshacer" hidden>Deshacer</button>
+
+<template id="tplBorrar">
+  <div>
+    <p>Irá a la papelera durante 30 días.</p>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn-subtle theme-secondary btn-sm" data-cerrar>Cancelar</button>
+      <button type="button" class="btn-solid theme-inverse btn-sm" data-confirmar>Sí, eliminar</button>
+    </div>
+  </div>
+</template>
+</div><pre class="bloque"><code>const btnBorrar = document.querySelector('#btnBorrar')
+const fila = document.querySelector('#filaArchivo')
+const aviso = document.querySelector('#avisoBorrado')
+const deshacer = document.querySelector('#btnDeshacer')
+
+const crear = () =&gt; popoverInteractivo(btnBorrar, '¿Eliminar archivo?', '#tplBorrar', (tip, popover) =&gt; {
+  tip.querySelector('[data-confirmar]').addEventListener('click', () =&gt; {
+    popover.quitar()          // ¡destruir antes de quitar el botón!
+    fila.hidden = true
+    aviso.textContent = 'Archivo eliminado.'
+    deshacer.hidden = false
+    deshacer.focus()
+  })
+})
+crear()
+
+deshacer.addEventListener('click', () =&gt; {
+  fila.hidden = false
+  deshacer.hidden = true
+  aviso.textContent = 'Archivo recuperado.'
+  crear()
+  btnBorrar.focus()
+})</code></pre><div class="nota theme-warning mt-5"><p>⚠️ Si quitas de la página un botón con el popover abierto, la caja se queda <strong>huérfana</strong> flotando: llama antes a <code>dispose()</code>. Fíjate además en que el primer control es «Cancelar», para que el foco caiga en la opción segura.</p></div>
+</section>
+
+<section id="ayuda">
+<h2 class="fs-3xl fw-bold">12. Receta: ayuda en los campos de un formulario</h2>
+
+<p>Un botón «?» junto a la etiqueta. Fíjate en el reparto: lo <strong>imprescindible</strong> (el formato) está siempre visible con <code>form-text</code>; lo <strong>opcional</strong> (la explicación) va en el popover.</p><div class="demo resultado" data-abierto>
+<div style="max-width: 22rem">
+  <div class="d-flex align-items-center gap-2 mb-1">
+    <label class="form-label mb-0" for="campoCvv">Código CVV</label>
+    <a tabindex="0" role="button" class="btn-text theme-secondary btn-sm" aria-label="¿Qué es el CVV?"
+       data-bs-toggle="popover" data-bs-trigger="focus" data-bs-placement="top"
+       data-bs-title="¿Qué es el CVV?" data-bs-content="El número de seguridad impreso en el reverso de la tarjeta.">
+      <i class="bi bi-question-circle" aria-hidden="true"></i>
+    </a>
+  </div>
+  <input class="form-control" id="campoCvv" inputmode="numeric" maxlength="4" aria-describedby="ayudaCvv">
+  <div class="form-text" id="ayudaCvv">3 o 4 cifras.</div>
+</div>
+</div><div class="nota theme-danger mt-5"><p>❌ No pongas el popover en el propio campo con <code>trigger: "focus"</code>: salta cada vez que alguien tabula, tapa lo que escribe y cansa. Y los <strong>mensajes de error</strong> nunca van en un popover (mira <a href="leccion-formularios.html">Formularios</a>).</p></div>
+</section>
+
+<section id="recorrido">
+<h2 class="fs-3xl fw-bold">13. Receta: recorrido guiado paso a paso 🧭</h2>
+
+<p>Ese «te enseñamos la aplicación» es una fila de popovers <code>manual</code>: se crea el del paso actual y al avanzar se destruye y se crea el siguiente. Reglas de buen anfitrión: que lo <strong>inicie el usuario</strong>, que diga cuántos pasos quedan y que se pueda salir siempre (botón y <kbd>Esc</kbd>).</p><div class="demo resultado" data-abierto>
+<div class="d-flex flex-wrap gap-3 p-4 border rounded-7">
+  <button type="button" class="btn-subtle theme-secondary" data-paso="Aquí creas un proyecto nuevo.">➕ Nuevo</button>
+  <button type="button" class="btn-subtle theme-secondary" data-paso="Busca cualquier cosa por su nombre.">🔍 Buscar</button>
+  <button type="button" class="btn-subtle theme-secondary" data-paso="Invita a tu equipo desde aquí.">👥 Invitar</button>
+</div>
+<button type="button" class="btn-solid theme-inverse mt-4" id="btnTour">▶ Empezar recorrido</button>
+</div><pre class="bloque"><code>const btnTour = document.querySelector('#btnTour')
+const pasos = [...document.querySelectorAll('[data-paso]')]
+let actual = null
+
+function limpiar () {
+  actual?.control.abort()     // quita los oyentes del paso
+  actual?.popover.dispose()   // quita la caja
+  actual = null
+}
+function terminar () {
+  limpiar()
+  btnTour.focus()
+}
+
+function irA (i) {
+  limpiar()
+  const destino = pasos[i]
+  const caja = document.createElement('div')
+  const texto = document.createElement('p')
+  texto.textContent = destino.dataset.paso
+  caja.append(texto)
+
+  const crearBoton = (rotulo, clases, accion) =&gt; {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = clases + ' btn-sm me-2'
+    b.textContent = rotulo
+    b.addEventListener('click', accion)
+    caja.append(b)
+    return b
+  }
+  const ultimo = i === pasos.length - 1
+  if (i &gt; 0) crearBoton('Atrás', 'btn-subtle theme-secondary', () =&gt; irA(i - 1))
+  const seguir = crearBoton(ultimo ? 'Terminar' : 'Siguiente', 'btn-solid theme-inverse',
+    () =&gt; ultimo ? terminar() : irA(i + 1))
+  if (!ultimo) crearBoton('Salir', 'btn-text theme-secondary', terminar)
+
+  const titulo = `Paso ${i + 1} de ${pasos.length}`
+  const popover = new Popover(destino, {
+    trigger: 'manual', html: true, placement: 'bottom', title: titulo, content: caja,
+    template: '&lt;div class="popover" role="dialog"&gt;&lt;div class="popover-arrow"&gt;&lt;/div&gt;' +
+              '&lt;h3 class="popover-header"&gt;&lt;/h3&gt;&lt;div class="popover-body"&gt;&lt;/div&gt;&lt;/div&gt;'
+  })
+  const control = new AbortController()
+  const opciones = { signal: control.signal }
+  destino.addEventListener('inserted.bs.popover', () =&gt; popover.tip.setAttribute('aria-label', titulo), opciones)
+  destino.addEventListener('shown.bs.popover', () =&gt; seguir.focus(), opciones)
+  destino.addEventListener('hidden.bs.popover', terminar, opciones)   // tecla Esc
+  actual = { popover, control }
+  popover.show()
+}
+
+btnTour.addEventListener('click', () =&gt; irA(0))</code></pre><div class="nota mt-5"><p>💡 Aquí <code>content</code> es un elemento creado con <code>createElement</code> y <code>textContent</code>: nada de pegar cadenas, así no hay riesgo aunque el texto venga de una base de datos. Para recordar que ya lo ha visto, guarda una marca en <code>localStorage</code>.</p></div>
+</section>
+
+<section id="carga">
+<h2 class="fs-3xl fw-bold">14. Contenido cargado después (simulado)</h2>
+
+<p>A veces los datos están en el servidor. Patrón: abrir <strong>ya</strong> con un indicador de carga, pedir los datos y cambiar el contenido con <code>setContent()</code>. Aquí la «petición» es un <code>setTimeout</code> de 1,5 segundos.</p><div class="demo resultado" data-abierto>
+<button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-propio data-cerrar-fuera id="btnCarga">
+  📦 ¿Dónde está mi pedido?
+</button>
+</div><pre class="bloque"><code>const btn = document.querySelector('#btnCarga')
+const cargando = '&lt;div class="spinner-border spinner-sm" role="status"&gt;' +
+                 '&lt;span class="visually-hidden"&gt;Cargando…&lt;/span&gt;&lt;/div&gt;'
+let datos = null, pidiendo = false
+
+const popover = new Popover(btn, {
+  title: 'Pedido 1042', html: true, placement: 'bottom',
+  content: () =&gt; datos ?? cargando
+})
+
+btn.addEventListener('shown.bs.popover', () =&gt; {
+  if (datos || pidiendo) return        // imprescindible
+  pidiendo = true
+  setTimeout(() =&gt; {                    // aquí iría tu fetch()
+    datos = '&lt;p class="mb-0"&gt;🚚 En reparto. Llega &lt;strong&gt;mañana&lt;/strong&gt;.&lt;/p&gt;'
+    popover.setContent({ '.popover-header': 'Pedido 1042', '.popover-body': datos })
+  }, 1500)
+})</code></pre><div class="nota theme-warning mt-5"><p>🔁 <code>setContent()</code> vuelve a pintar la caja y por tanto dispara <strong>otra vez</strong> <code>shown.bs.popover</code>. Sin la comprobación <code>if (datos || pidiendo)</code> tendrías un bucle sin fin. En un caso real añade un mensaje de error si la petición falla. Si el usuario cierra antes de que lleguen los datos, no pasa nada: se verán la próxima vez.</p></div>
+</section>
+
+<section id="estilos">
+<h2 class="fs-3xl fw-bold">15. Estilos propios con variables CSS</h2>
+
+<p>La caja cuelga del <code>body</code>, así que no puedes llegar a ella desde el contenedor del botón. Se usa <code>customClass</code> (<code>data-bs-custom-class</code>) para ponerle tu clase y se cambian las variables <code>--bs-popover-*</code>. Las clases <code>theme-*</code> del botón no pintan el popover.</p><div class="demo resultado" data-abierto data-css="estilos-popover">
+<div class="d-flex flex-wrap gap-3">
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-bs-custom-class="popover-lila"
+          data-bs-title="Lila" data-bs-content="Cabecera y borde a juego, en claro y en oscuro.">Lila</button>
+
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-bs-custom-class="popover-ancho" data-bs-placement="bottom"
+          data-bs-title="Más ancho" data-bs-content="Por defecto el máximo son 280 px. Este llega a 360 px, pero nunca se sale de la pantalla del móvil.">Ancho</button>
+</div>
+</div>
+<p class="mt-5">Otras variables útiles: <code>--bs-popover-bg</code>, <code>--bs-popover-border-radius</code>, <code>--bs-popover-box-shadow</code>, <code>--bs-popover-font-size</code>, <code>--bs-popover-body-padding-x</code> y <code>--bs-popover-arrow-width</code>.</p><div class="nota mt-5"><p>🌙 Si pones <code>data-bs-theme="dark"</code> solo en una sección, el popover <strong>no se entera</strong> porque vive en el <code>body</code>. Usa <code>container</code> para meterlo dentro de esa sección.</p></div>
+</section>
+
+<section id="animacion">
+<h2 class="fs-3xl fw-bold">16. Animación (y quien no la quiere)</h2>
+
+<p>De serie el popover solo hace un fundido de 0,15 s, y <strong>únicamente si el sistema no pide reducir movimiento</strong> (<code>prefers-reduced-motion</code>). Puedes añadir un pequeño «pop» siguiendo la misma regla. Floating UI coloca la caja con <code>left</code> y <code>top</code>, así que <code>scale</code> queda libre para ti. Con <code>animation: false</code> aparece al instante.</p>
+<div class="form-field mb-3">
+  <input type="checkbox" class="check" id="forzarAnimacion">
+  <label for="forzarAnimacion">Ver animaciones aunque mi sistema pida reducir movimiento</label>
+</div>
+<p class="fs-sm fg-2" id="estadoMovimiento"></p><div class="demo resultado" data-abierto data-css="pop-popover">
+<div class="d-flex flex-wrap gap-3">
+  <button type="button" class="btn-solid theme-inverse" data-bs-toggle="popover" data-bs-custom-class="popover-pop" data-bs-placement="bottom"
+          data-cerrar-fuera data-bs-content="¡Pop! Con movimiento reducido aparezco sin más.">Con «pop»</button>
+
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-bs-animation="false" data-bs-placement="bottom"
+          data-cerrar-fuera data-bs-content="Sin ninguna transición.">animation: false</button>
+</div>
+</div><div class="nota theme-info mt-5"><p>♿ El movimiento reducido no es un capricho: hay personas a las que las animaciones les provocan mareo. En tu web respétalo; la casilla de arriba existe <strong>solo para estudiar</strong> el efecto. En Windows la preferencia está en Configuración → Accesibilidad → Efectos visuales → Efectos de animación.</p></div>
+</section>
+
+<section id="api">
+<h2 class="fs-3xl fw-bold">17. API: métodos, opciones y eventos</h2>
+
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><code>show()</code> · <code>hide()</code> · <code>toggle()</code></td><td>Abrir, cerrar, alternar</td></tr>
+<tr><td><code>update()</code></td><td>Recolocar la caja</td></tr>
+<tr><td><code>setContent({...})</code></td><td>Cambiar <code>'.popover-header'</code> y <code>'.popover-body'</code></td></tr>
+<tr><td><code>enable()</code> · <code>disable()</code> · <code>toggleEnabled()</code></td><td>Permitir o no que se abra</td></tr>
+<tr><td><code>dispose()</code></td><td>Destruir la instancia y su caja</td></tr>
+<tr><td><code>Popover.getInstance(el)</code></td><td>La instancia o <code>null</code></td></tr>
+<tr><td><code>Popover.getOrCreateInstance(el, opciones)</code></td><td>La existente o una nueva</td></tr>
+</tbody></table></div>
+<p>Los eventos se disparan en el <strong>botón</strong>. <code>show</code> y <code>hide</code> se pueden cancelar con <code>preventDefault()</code>.</p>
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Evento</th><th>Cuándo</th></tr></thead>
+<tbody>
+<tr><td><code>show.bs.popover</code></td><td>Va a abrirse</td></tr>
+<tr><td><code>inserted.bs.popover</code></td><td>La caja ya está en el DOM</td></tr>
+<tr><td><code>shown.bs.popover</code></td><td>Abierto y transición terminada</td></tr>
+<tr><td><code>hide.bs.popover</code></td><td>Va a cerrarse</td></tr>
+<tr><td><code>hidden.bs.popover</code></td><td>Cerrado del todo</td></tr>
+</tbody></table></div><div class="demo resultado" data-abierto>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-propio id="apiDiana" data-bs-placement="bottom" data-bs-title="Diana" data-bs-content="Me controlan desde fuera.">Diana</button>
+  <button type="button" class="btn-subtle theme-secondary btn-sm" data-api="show">show()</button>
+  <button type="button" class="btn-subtle theme-secondary btn-sm" data-api="hide">hide()</button>
+  <button type="button" class="btn-subtle theme-secondary btn-sm" data-api="toggle">toggle()</button>
+  <button type="button" class="btn-subtle theme-secondary btn-sm" data-api="toggleEnabled">toggleEnabled()</button>
+</div>
+<pre class="bloque mb-0"><code id="apiRegistro">Eventos: (todavía ninguno)</code></pre>
+</div><pre class="bloque"><code>const diana = document.querySelector('#apiDiana')
+const popover = new Popover(diana, { trigger: 'manual' })
+
+document.querySelectorAll('[data-api]').forEach(b =&gt;
+  b.addEventListener('click', () =&gt; popover[b.dataset.api]()))
+
+;['show', 'inserted', 'shown', 'hide', 'hidden'].forEach(nombre =&gt;
+  diana.addEventListener(`${nombre}.bs.popover`, () =&gt; console.log(nombre)))</code></pre>
+<p class="mt-5">¿Botones que aparecen después? Crea una sola instancia en el contenedor con <code>selector</code> (lo viste en <a href="leccion-javascript.html#tooltip-popover">JavaScript</a>). Otras opciones: <code>delay</code> (<code>{"show": 300, "hide": 100}</code>), <code>boundary</code>, <code>fallbackPlacements</code> y <code>floatingConfig</code>.</p>
+</section>
+
+<section id="nativo">
+<h2 class="fs-3xl fw-bold">18. La API nativa: <code>popover</code> + <code>popovertarget</code></h2>
+
+<p>Los navegadores actuales traen su propio popover, <strong>sin una línea de JavaScript</strong>. Ojo al nombre: el atributo HTML <code>popover</code> y el componente <code>Popover</code> de Bootstrap son <strong>cosas distintas</strong>.</p><div class="demo resultado" data-abierto>
+<button type="button" class="btn-solid theme-inverse" popovertarget="nativo1">Abrir popover nativo</button>
+
+<div id="nativo1" popover class="p-5 border rounded-7 shadow-lg bg-body fg-body" style="max-width: min(20rem, 90vw)">
+  <h3 class="fs-lg fw-bold">Sin JavaScript</h3>
+  <p>Pulsa fuera o <kbd>Esc</kbd> y me cierro.</p>
+  <button type="button" class="btn-subtle theme-secondary btn-sm" popovertarget="nativo1" popovertargetaction="hide">Cerrar</button>
+</div>
+</div>
+<div class="table-responsive mt-5"><table class="table">
+<thead><tr><th></th><th>Bootstrap <code>Popover</code></th><th>Atributo nativo <code>popover</code></th></tr></thead>
+<tbody>
+<tr><th scope="row">JavaScript</th><td>Obligatorio</td><td>No hace falta</td></tr>
+<tr><th scope="row">Junto al botón, con flecha</th><td>Automático</td><td>Sale centrado; para anclarlo, CSS <em>anchor positioning</em> (comprueba el soporte)</td></tr>
+<tr><th scope="row">Cerrar al pulsar fuera</th><td>Con <code>focus</code> o tu código</td><td>Incluido con <code>popover="auto"</code></td></tr>
+<tr><th scope="row">Contenido</th><td>Generado (cadenas saneadas)</td><td>Tu HTML normal, con formularios</td></tr>
+<tr><th scope="row">Capa</th><td><code>z-index</code></td><td><em>Top layer</em>: por encima de todo</td></tr>
+<tr><th scope="row">Por JS</th><td><code>show()</code>, eventos <code>*.bs.popover</code></td><td><code>showPopover()</code>, <code>hidePopover()</code>, <code>togglePopover()</code>, eventos <code>beforetoggle</code> y <code>toggle</code></td></tr>
+</tbody></table></div>
+<p><code>popover="auto"</code> (el valor por defecto) se cierra solo y cierra otros <code>auto</code> abiertos; <code>popover="manual"</code> permanece hasta que lo cierres. En CSS, el estado abierto es <code>:popover-open</code>.</p><div class="nota theme-danger mt-5"><p>🪤 No pongas <code>d-flex</code>, <code>card</code> ni <code>class="popover"</code> en el elemento nativo. Las dos primeras cambian su <code>display</code> y se verá <strong>siempre</strong>; la tercera es la de Bootstrap y lo deja <strong>transparente</strong>. La maquetación, en un <code>div</code> de dentro.</p></div>
+</section>
+
+<section id="accesibilidad">
+<h2 class="fs-3xl fw-bold">19. Accesibilidad: que lo pueda usar todo el mundo</h2>
+
+<ul>
+<li><strong>Disparador enfocable:</strong> un <code>&lt;button&gt;</code> (o el enlace con <code>tabindex="0" role="button"</code>). Nunca un icono suelto.</li>
+<li><strong>Con nombre:</strong> si el botón es solo un icono o un «?», ponle <code>aria-label</code> y oculta el icono con <code>aria-hidden="true"</code>.</li>
+<li><strong>Solo texto:</strong> la configuración por defecto sirve. Bootstrap enlaza botón y caja con <code>aria-describedby</code> y la cierra con <kbd>Esc</kbd>.</li>
+<li><strong>Con controles:</strong> <code>role="dialog"</code>, nombre, foco dentro al abrir y vuelta al botón (punto 9).</li>
+<li><strong>Nada imprescindible escondido:</strong> precios, errores o requisitos van visibles.</li>
+<li><strong>Nada solo con ratón</strong>, y textos cortos: una caja de 280 px no es un artículo.</li>
+</ul><div class="nota theme-success mt-5"><p>🧪 <strong>La prueba de 30 segundos:</strong> suelta el ratón. ¿Llegas con <kbd>Tab</kbd>, abres con <kbd>Intro</kbd>, usas lo de dentro, cierras con <kbd>Esc</kbd> y sigues donde estabas?</p></div>
+</section>
+
+<section id="laboratorio">
+<h2 class="fs-3xl fw-bold">🧪 Laboratorio: construye tu popover</h2>
+<p>Configura, prueba con el botón y copia el código.</p>
+<div class="demo" data-sin-codigo>
+<div class="row g-4 mb-6">
+<div class="sm:col-6"><label class="form-label" for="labTitulo">Título</label><input class="form-control" id="labTitulo" value="Hola"></div>
+<div class="sm:col-6"><label class="form-label" for="labTexto">Contenido</label><input class="form-control" id="labTexto" value="Soy tu popover a medida."></div>
+<div class="sm:col-6 lg:col-4"><label class="form-label" for="labPos">Posición</label><select class="form-control" id="labPos"><option value="bottom">bottom</option><option value="top">top</option><option value="right">right</option><option value="left">left</option><option value="bottom-start">bottom-start</option><option value="bottom-end">bottom-end</option></select></div>
+<div class="sm:col-6 lg:col-4"><label class="form-label" for="labTrigger">Disparador</label><select class="form-control" id="labTrigger"><option value="click">click</option><option value="focus">focus</option><option value="hover focus">hover focus</option></select></div>
+<div class="sm:col-6 lg:col-4"><label class="form-label" for="labClase">Estilo</label><select class="form-control" id="labClase"><option value="">De serie</option><option value="popover-lila">popover-lila</option><option value="popover-ancho">popover-ancho</option><option value="popover-pop">popover-pop (animado)</option></select></div>
+<div class="sm:col-6 lg:col-4"><label class="form-label" for="labOffset">Separación</label><select class="form-control" id="labOffset"><option value="8">8 px (defecto)</option><option value="16">16 px</option><option value="32">32 px</option></select></div>
+<div class="sm:col-6 lg:col-4"><label class="form-label" for="labDelay">Retraso al abrir</label><select class="form-control" id="labDelay"><option value="0">0 ms</option><option value="300">300 ms</option><option value="800">800 ms</option></select></div>
+<div class="col-12 d-flex flex-wrap gap-6">
+<div class="form-field"><input type="checkbox" class="check" id="labHtml"><label for="labHtml">Interpretar HTML</label></div>
+<div class="form-field"><input type="checkbox" class="check" id="labAnim" checked><label for="labAnim">Animación</label></div>
+</div>
+</div>
+<div class="d-flex justify-content-center py-12" id="labZona"></div>
+<pre class="bloque"><code id="labCodigo"></code></pre>
+<button type="button" class="btn-outline theme-primary btn-sm" id="labCopiar">📋 Copiar código</button>
+<p class="fs-sm fg-2 mt-3 mb-0">Prueba a escribir <code>&lt;strong&gt;negrita&lt;/strong&gt;</code> con y sin «Interpretar HTML». Si eliges un estilo propio, copia también su CSS (puntos 15 y 16).</p>
+</div>
+</section>
+
+<section id="recetas">
+<h2 class="fs-3xl fw-bold">🍳 Recetas rápidas de páginas reales</h2>
+
+<h3 class="fs-xl fw-bold mt-4">1. Tabla de precios: «¿qué significa esto?»</h3><div class="demo resultado" data-abierto>
+<div class="card" style="max-width: 20rem">
+  <div class="card-body">
+    <strong>Plan Equipo</strong>
+    <div class="d-flex align-items-center gap-1">
+      <span>5 asientos incluidos</span>
+      <button type="button" class="btn-text theme-secondary btn-sm" aria-label="¿Qué es un asiento?"
+              data-bs-toggle="popover" data-cerrar-fuera data-bs-placement="top"
+              data-bs-content="Cada persona con acceso propio ocupa un asiento.">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</div>
+</div>
+<h3 class="fs-xl fw-bold mt-8">2. «Novedad» en una barra de herramientas</h3><div class="demo resultado" data-abierto>
+<button type="button" class="btn-outline theme-secondary" data-bs-toggle="popover" data-cerrar-fuera data-bs-placement="bottom"
+        data-bs-html="true" data-bs-title="Nuevo: exportar a PDF"
+        data-bs-content="<p class='mb-2'>Ya puedes descargar tus informes.</p><a href='#recetas'>Ver cómo funciona</a>">
+  <i class="bi bi-download" aria-hidden="true"></i> Exportar <span class="badge theme-accent">Nuevo</span>
+</button>
+</div>
+<h3 class="fs-xl fw-bold mt-8">3. El resto de personas de un grupo</h3><div class="demo resultado" data-abierto>
+<button type="button" class="btn-subtle theme-secondary btn-sm" data-bs-toggle="popover" data-cerrar-fuera data-bs-placement="bottom"
+        data-bs-title="También asisten" data-bs-html="true"
+        data-bs-content="<ul class='mb-0 ps-5'><li>Marta</li><li>Iván</li><li>Noor</li></ul>">
+  +3 personas
+</button>
+</div>
+</section>
+
+<section id="chuleta">
+<h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+<div class="table-responsive"><table class="table"><thead><tr><th>Atributo o pieza</th><th>Para qué</th></tr></thead><tbody><tr><td><code>data-bs-toggle=&quot;popover&quot;</code></td><td>Marca el disparador (hay que inicializar)</td></tr>
+<tr><td><code>data-bs-title / data-bs-content</code></td><td>Título y cuerpo</td></tr>
+<tr><td><code>data-bs-placement</code></td><td>top, right (defecto), bottom, left, -start/-end, &quot;bottom lg:right&quot;</td></tr>
+<tr><td><code>data-bs-trigger</code></td><td>click (defecto), focus, hover, manual</td></tr>
+<tr><td><code>data-bs-html</code></td><td>Interpretar HTML (defecto false)</td></tr>
+<tr><td><code>data-bs-container</code></td><td>Dónde se añade la caja (defecto body)</td></tr>
+<tr><td><code>data-bs-custom-class</code></td><td>Tu clase para darle estilo</td></tr>
+<tr><td><code>data-bs-offset / data-bs-delay</code></td><td>Separación &quot;0,8&quot; y retraso en ms</td></tr>
+<tr><td><code>data-bs-animation=&quot;false&quot;</code></td><td>Sin transición</td></tr>
+<tr><td><code>data-bs-selector</code></td><td>Delegación para elementos futuros</td></tr>
+<tr><td><code>Solo por JS</code></td><td>content como función o elemento, allowList, sanitizeFn, template</td></tr>
+<tr><td><code>.popover-header / .popover-body</code></td><td>Las dos zonas de la caja</td></tr>
+<tr><td><code>--bs-popover-*</code></td><td>Variables de estilo</td></tr>
+<tr><td><code>popover / popovertarget</code></td><td>API nativa del navegador (no es Bootstrap)</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="test">
+<h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+<div class="vstack gap-3"><details class="border rounded-7 p-4"><summary class="fw-semibold">1. Quieres una lista de cinco acciones sobre un archivo. ¿Popover?</summary><p class="mt-3 mb-0">No: un <strong>menú</strong>. Está pensado para listas de opciones y trae la navegación con flechas.</p></details>
+<details class="border rounded-7 p-4"><summary class="fw-semibold">2. Pones un <code>&lt;button&gt;</code> en <code>data-bs-content</code> con <code>data-bs-html="true"</code> y no aparece. ¿Por qué?</summary><p class="mt-3 mb-0">El saneador elimina las etiquetas que no están en <code>allowList</code>. Usa un elemento clonado de un <code>&lt;template&gt;</code> con HTML tuyo.</p></details>
+<details class="border rounded-7 p-4"><summary class="fw-semibold">3. Tu popover de ayuda no se cierra al pulsar fuera. ¿Dos soluciones?</summary><p class="mt-3 mb-0"><code>trigger: "focus"</code> (sobre <code>&lt;a tabindex="0" role="button"&gt;</code>) o un oyente de <code>pointerdown</code> en el documento que llame a <code>hide()</code>.</p></details>
+<details class="border rounded-7 p-4"><summary class="fw-semibold">4. ¿Se sanea un elemento del DOM pasado como <code>content</code>?</summary><p class="mt-3 mb-0">No. Solo se sanean las cadenas. Con datos de usuarios, usa <code>textContent</code>.</p></details>
+<details class="border rounded-7 p-4"><summary class="fw-semibold">5. ¿Por qué un <code>setContent()</code> dentro de <code>shown.bs.popover</code> puede dar un bucle?</summary><p class="mt-3 mb-0">Porque vuelve a mostrar la caja y dispara <code>shown</code> otra vez. Necesitas una condición de salida.</p></details>
+<details class="border rounded-7 p-4"><summary class="fw-semibold">6. ¿Qué te da gratis el atributo nativo <code>popover</code>? ¿Y el de Bootstrap?</summary><p class="mt-3 mb-0">El nativo: sin JS, cierre al pulsar fuera y <em>top layer</em>. Bootstrap: colocación junto al botón con flecha y volteo automático.</p></details>
+</div>
+</section>
+
+<section id="reto">
+<div class="card bg-subtle-primary border-primary"><div class="card-body">
+<h2 class="fs-2xl fw-bold">🎯 Reto final: el panel de un equipo</h2>
+<p>Construye una lista de tres personas con:</p>
+<ul>
+<li>Una <strong>ficha de perfil</strong> al pasar o tocar cada nombre, salida de <em>un solo</em> <code>&lt;template&gt;</code> rellenado con <code>textContent</code>.</li>
+<li>Un botón «Quitar» con <strong>confirmación</strong> en popover y opción de deshacer.</li>
+<li>Un «?» junto a la columna «Rol» que se cierre al pulsar fuera.</li>
+<li>Un <strong>recorrido de dos pasos</strong> que solo se ofrezca la primera visita (<code>localStorage</code>).</li>
+<li>Compruébalo todo con teclado, a 375 px y en modo oscuro.</li>
+</ul>
+<p class="mb-0">Pista: parte de la función <code>popoverInteractivo</code> del punto 9.</p>
+</div></div>
+<div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+<a href="leccion-tooltips.html" class="btn-outline theme-secondary">← Lección 33: Tooltips</a>
+<a href="leccion-spinners.html" class="btn-solid theme-inverse">Lección 35: Spinners →</a>
+</div>
+</section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+    import { Popover, Tooltip } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    // Popovers y tooltips "de atributos" (los de data-propio se crean aparte)
+    document.querySelectorAll('[data-bs-toggle="popover"]:not([data-propio])')
+      .forEach(el => Popover.getOrCreateInstance(el))
+    document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      .forEach(el => Tooltip.getOrCreateInstance(el))
+
+    // ---- Cerrar al pulsar fuera ----
+    document.addEventListener('pointerdown', e => {
+      document.querySelectorAll('[data-cerrar-fuera][aria-describedby]').forEach(boton => {
+        const popover = Popover.getInstance(boton)
+        if (!boton.contains(e.target) && !popover.tip?.contains(e.target)) popover.hide()
+      })
+    })
+
+    // ---- Popovers con controles (función compartida) ----
+    function popoverInteractivo (boton, titulo, idTemplate, alInsertar) {
+      const molde = document.querySelector(idTemplate)
+      const popover = new Popover(boton, {
+        title: titulo,
+        html: true,
+        placement: 'bottom',
+        container: boton.parentElement,   // queda justo después del botón
+        template: '<div class="popover" role="dialog"><div class="popover-arrow"></div>' +
+                  '<h3 class="popover-header"></h3><div class="popover-body"></div></div>',
+        content: () => molde.content.firstElementChild.cloneNode(true)
+      })
+
+      const alInsertarCaja = () => {
+        popover.tip.setAttribute('aria-label', titulo)
+        popover.tip.addEventListener('click', e => {
+          if (e.target.closest('[data-cerrar]')) popover.hide()
+        })
+        alInsertar?.(popover.tip, popover)
+      }
+      const alAbrir = () => popover.tip.querySelector('input, button')?.focus()
+      const alCerrar = () => {
+        if (popover.tip.contains(document.activeElement)) boton.focus()
+      }
+      boton.addEventListener('inserted.bs.popover', alInsertarCaja)
+      boton.addEventListener('shown.bs.popover', alAbrir)
+      boton.addEventListener('hide.bs.popover', alCerrar)
+
+      // para poder destruirlo sin dejar oyentes sueltos
+      popover.quitar = () => {
+        boton.removeEventListener('inserted.bs.popover', alInsertarCaja)
+        boton.removeEventListener('shown.bs.popover', alAbrir)
+        boton.removeEventListener('hide.bs.popover', alCerrar)
+        popover.dispose()
+      }
+      return popover
+    }
+
+    // ---- Demos (el mismo código que ves en la lección) ----
+    {
+      const molde = document.querySelector('#tplPlan')
+
+      new Popover(document.querySelector('#btnPlan'), {
+        title: 'Plan Pro',
+        html: true,   // sin esto solo se copiaría el texto
+        content: () => molde.content.firstElementChild.cloneNode(true)
+      })
+    }
+    {
+      const lista = {
+        ...Popover.Default.allowList,
+        table: [], tbody: [], tr: [], td: [], th: ['scope']
+      }
+
+      new Popover(document.querySelector('#btnTabla'), {
+        title: 'Tallas',
+        html: true,
+        allowList: lista,
+        content: '<table class="table table-sm mb-0"><tbody>' +
+                 '<tr><th scope="row">M</th><td>38–40</td></tr>' +
+                 '<tr><th scope="row">L</th><td>42–44</td></tr></tbody></table>'
+      })
+    }
+    {
+      popoverInteractivo(document.querySelector('#btnNota'), 'Tu opinión', '#tplNota', (tip, popover) => {
+        tip.querySelector('form').addEventListener('submit', e => {
+          e.preventDefault()
+          const texto = new FormData(e.target).get('texto')
+          document.querySelector('#salidaNota').textContent = 'Has escrito: ' + texto
+          popover.hide()
+        })
+      })
+    }
+    {
+      const boton = document.querySelector('#btnPerfil')
+      const molde = document.querySelector('#tplPerfil')
+      const zona = boton.parentElement      // contendrá el botón Y la ficha
+      let siguiendo = false, abierta = false, reloj
+
+      const ficha = new Popover(boton, {
+        trigger: 'manual', html: true, placement: 'bottom', container: zona,
+        content: () => molde.content.firstElementChild.cloneNode(true)
+      })
+
+      const abrir = () => {
+        clearTimeout(reloj)
+        if (!abierta) { abierta = true; ficha.show() }
+      }
+      const cerrarLuego = () => {
+        clearTimeout(reloj)
+        reloj = setTimeout(() => ficha.hide(), 250)
+      }
+
+      zona.addEventListener('mouseenter', abrir)
+      zona.addEventListener('mouseleave', cerrarLuego)
+      zona.addEventListener('focusin', abrir)
+      zona.addEventListener('focusout', e => { if (!zona.contains(e.relatedTarget)) cerrarLuego() })
+      boton.addEventListener('click', abrir)          // pantallas táctiles
+
+      boton.addEventListener('inserted.bs.popover', () => {
+        ficha.tip.setAttribute('role', 'dialog')
+        ficha.tip.setAttribute('aria-label', 'Perfil de Lucía')
+        ficha.tip.addEventListener('mouseenter', abrir)   // cancela el cierre
+        ficha.tip.addEventListener('mouseleave', cerrarLuego)
+        const seguir = ficha.tip.querySelector('button')
+        const pintar = () => {
+          seguir.textContent = siguiendo ? '✓ Siguiendo' : 'Seguir'
+          seguir.setAttribute('aria-pressed', siguiendo)
+        }
+        pintar()
+        seguir.addEventListener('click', () => { siguiendo = !siguiendo; pintar() })
+      })
+      boton.addEventListener('shown.bs.popover', () => boton.setAttribute('aria-expanded', 'true'))
+      boton.addEventListener('hide.bs.popover', () => {
+        abierta = false
+        boton.setAttribute('aria-expanded', 'false')
+      })
+    }
+    {
+      const btnBorrar = document.querySelector('#btnBorrar')
+      const fila = document.querySelector('#filaArchivo')
+      const aviso = document.querySelector('#avisoBorrado')
+      const deshacer = document.querySelector('#btnDeshacer')
+
+      const crear = () => popoverInteractivo(btnBorrar, '¿Eliminar archivo?', '#tplBorrar', (tip, popover) => {
+        tip.querySelector('[data-confirmar]').addEventListener('click', () => {
+          popover.quitar()          // ¡destruir antes de quitar el botón!
+          fila.hidden = true
+          aviso.textContent = 'Archivo eliminado.'
+          deshacer.hidden = false
+          deshacer.focus()
+        })
+      })
+      crear()
+
+      deshacer.addEventListener('click', () => {
+        fila.hidden = false
+        deshacer.hidden = true
+        aviso.textContent = 'Archivo recuperado.'
+        crear()
+        btnBorrar.focus()
+      })
+    }
+    {
+      const btnTour = document.querySelector('#btnTour')
+      const pasos = [...document.querySelectorAll('[data-paso]')]
+      let actual = null
+
+      function limpiar () {
+        actual?.control.abort()     // quita los oyentes del paso
+        actual?.popover.dispose()   // quita la caja
+        actual = null
+      }
+      function terminar () {
+        limpiar()
+        btnTour.focus()
+      }
+
+      function irA (i) {
+        limpiar()
+        const destino = pasos[i]
+        const caja = document.createElement('div')
+        const texto = document.createElement('p')
+        texto.textContent = destino.dataset.paso
+        caja.append(texto)
+
+        const crearBoton = (rotulo, clases, accion) => {
+          const b = document.createElement('button')
+          b.type = 'button'
+          b.className = clases + ' btn-sm me-2'
+          b.textContent = rotulo
+          b.addEventListener('click', accion)
+          caja.append(b)
+          return b
+        }
+        const ultimo = i === pasos.length - 1
+        if (i > 0) crearBoton('Atrás', 'btn-subtle theme-secondary', () => irA(i - 1))
+        const seguir = crearBoton(ultimo ? 'Terminar' : 'Siguiente', 'btn-solid theme-inverse',
+          () => ultimo ? terminar() : irA(i + 1))
+        if (!ultimo) crearBoton('Salir', 'btn-text theme-secondary', terminar)
+
+        const titulo = `Paso ${i + 1} de ${pasos.length}`
+        const popover = new Popover(destino, {
+          trigger: 'manual', html: true, placement: 'bottom', title: titulo, content: caja,
+          template: '<div class="popover" role="dialog"><div class="popover-arrow"></div>' +
+                    '<h3 class="popover-header"></h3><div class="popover-body"></div></div>'
+        })
+        const control = new AbortController()
+        const opciones = { signal: control.signal }
+        destino.addEventListener('inserted.bs.popover', () => popover.tip.setAttribute('aria-label', titulo), opciones)
+        destino.addEventListener('shown.bs.popover', () => seguir.focus(), opciones)
+        destino.addEventListener('hidden.bs.popover', terminar, opciones)   // tecla Esc
+        actual = { popover, control }
+        popover.show()
+      }
+
+      btnTour.addEventListener('click', () => irA(0))
+    }
+    {
+      const btn = document.querySelector('#btnCarga')
+      const cargando = '<div class="spinner-border spinner-sm" role="status">' +
+                       '<span class="visually-hidden">Cargando…</span></div>'
+      let datos = null, pidiendo = false
+
+      const popover = new Popover(btn, {
+        title: 'Pedido 1042', html: true, placement: 'bottom',
+        content: () => datos ?? cargando
+      })
+
+      btn.addEventListener('shown.bs.popover', () => {
+        if (datos || pidiendo) return        // imprescindible
+        pidiendo = true
+        setTimeout(() => {                    // aquí iría tu fetch()
+          datos = '<p class="mb-0">🚚 En reparto. Llega <strong>mañana</strong>.</p>'
+          popover.setContent({ '.popover-header': 'Pedido 1042', '.popover-body': datos })
+        }, 1500)
+      })
+    }
+
+    // ---- API y eventos ----
+    {
+      const diana = document.querySelector('#apiDiana')
+      const popover = new Popover(diana, { trigger: 'manual' })
+      const registro = document.querySelector('#apiRegistro')
+      const lineas = []
+      document.querySelectorAll('[data-api]').forEach(b =>
+        b.addEventListener('click', () => popover[b.dataset.api]()))
+      ;['show', 'inserted', 'shown', 'hide', 'hidden'].forEach(nombre =>
+        diana.addEventListener(`${nombre}.bs.popover`, () => {
+          lineas.push(`${nombre}.bs.popover`)
+          registro.textContent = lineas.slice(-6).join('\n')
+        }))
+    }
+
+    // ---- Interruptor de animaciones ----
+    {
+      const casilla = document.querySelector('#forzarAnimacion')
+      const reducir = matchMedia('(prefers-reduced-motion: reduce)')
+      const estado = document.querySelector('#estadoMovimiento')
+      const pintar = () => {
+        document.documentElement.classList.toggle('forzar-animacion', casilla.checked)
+        estado.textContent = !reducir.matches
+          ? 'Tu sistema permite animaciones.'
+          : casilla.checked
+            ? 'Tu sistema pide reducir el movimiento, pero estás forzando la animación.'
+            : 'Tu sistema pide reducir el movimiento: marca la casilla para ver el efecto.'
+      }
+      casilla.addEventListener('change', pintar)
+      reducir.addEventListener('change', pintar)
+      pintar()
+    }
+
+    // ---- Laboratorio ----
+    {
+      const $ = id => document.getElementById(id)
+      const zona = $('labZona')
+      let popover = null
+      const atributo = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+
+      const montar = () => {
+        popover?.dispose()
+        const trigger = $('labTrigger').value
+        const esEnlace = trigger === 'focus'
+        const boton = document.createElement(esEnlace ? 'a' : 'button')
+        if (esEnlace) { boton.tabIndex = 0; boton.setAttribute('role', 'button') } else boton.type = 'button'
+        boton.className = 'btn-solid theme-inverse'
+        boton.textContent = 'Prueba tu popover'
+        zona.replaceChildren(boton)
+
+        const titulo = $('labTitulo').value
+        const texto = $('labTexto').value
+        const placement = $('labPos').value
+        const clase = $('labClase').value
+        const separacion = Number($('labOffset').value)
+        const retraso = Number($('labDelay').value)
+        const html = $('labHtml').checked
+        const animation = $('labAnim').checked
+
+        popover = new Popover(boton, {
+          title: titulo, content: texto, placement, trigger, html, animation,
+          customClass: clase, offset: [0, separacion], delay: { show: retraso, hide: 0 }
+        })
+
+        const attrs = ['data-bs-toggle="popover"']
+        if (titulo) attrs.push(`data-bs-title="${atributo(titulo)}"`)
+        attrs.push(`data-bs-content="${atributo(texto)}"`, `data-bs-placement="${placement}"`)
+        if (trigger !== 'click') attrs.push(`data-bs-trigger="${trigger}"`)
+        if (clase) attrs.push(`data-bs-custom-class="${clase}"`)
+        if (separacion !== 8) attrs.push(`data-bs-offset="0,${separacion}"`)
+        if (retraso) attrs.push(`data-bs-delay='{"show":${retraso},"hide":0}'`)
+        if (html) attrs.push('data-bs-html="true"')
+        if (!animation) attrs.push('data-bs-animation="false"')
+        const apertura = esEnlace ? '<a tabindex="0" role="button"' : '<button type="button"'
+        const cierre = esEnlace ? '</a>' : '</button>'
+        $('labCodigo').textContent =
+          `${apertura} class="btn-solid theme-inverse"\n        ${attrs.join('\n        ')}>\n  Prueba tu popover\n${cierre}\n\n` +
+          `<script type="module">\n  import { Popover } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'\n` +
+          `  document.querySelectorAll('[data-bs-toggle="popover"]')\n    .forEach(el => Popover.getOrCreateInstance(el))\n<\/script>`
+      }
+
+      ;['labTitulo', 'labTexto', 'labPos', 'labTrigger', 'labClase', 'labOffset', 'labDelay', 'labHtml', 'labAnim']
+        .forEach(id => $(id).addEventListener('input', montar))
+      montar()
+
+      $('labCopiar').addEventListener('click', async e => {
+        const b = e.currentTarget
+        try {
+          await navigator.clipboard.writeText($('labCodigo').textContent)
+          b.textContent = '✅ ¡Copiado!'
+        } catch {
+          b.textContent = 'Selecciona y copia a mano'
+        }
+        setTimeout(() => { b.textContent = '📋 Copiar código' }, 1800)
+      })
+    }
+  </script>
+</body>
+</html>

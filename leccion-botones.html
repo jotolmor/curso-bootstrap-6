@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 25 · Botones de todo tipo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* SOLO DECORACIÓN de esta página (no hace falta que lo copies) */
+    .indice-largo { max-height: calc(100vh - 6rem); overflow: auto; flex-wrap: nowrap; }
+    .movil-falso { height: 17rem; max-width: 22rem; }
+    .lab-escenario { min-height: 9rem; }
+    #labCodigo, #labCss { max-height: 18rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+
+  <!-- CSS QUE SÍ FORMA PARTE DE LOS EJEMPLOS (se ve en "Ver código") -->
+  <style data-efecto="marca">
+    .boton-marca {
+      --bs-btn-bg: oklch(48% 0.19 300);
+      --bs-btn-color: white;
+      --bs-btn-border-color: transparent;
+      --bs-btn-hover-bg: oklch(42% 0.19 300);
+      --bs-btn-hover-color: white;
+      --bs-btn-active-bg: oklch(36% 0.17 300);
+      --bs-btn-active-color: white;
+      --bs-btn-border-radius: .25rem 1rem;
+      --bs-btn-padding-x: 1.5rem;
+      --bs-btn-font-weight: 700;
+    }
+  </style>
+  <style data-efecto="carga">
+    /* Las dos "caras" ocupan la misma celda: el botón no cambia de ancho */
+    .boton-carga { display: inline-grid; place-items: center; }
+    .boton-carga > span {
+      grid-area: 1 / 1;
+      display: inline-flex; align-items: center; gap: .5rem;
+    }
+    .boton-carga .cara-cargando,
+    .boton-carga[aria-disabled="true"] .cara-normal { visibility: hidden; }
+    .boton-carga[aria-disabled="true"] .cara-cargando { visibility: visible; }
+    .boton-carga[aria-disabled="true"] { cursor: progress; opacity: .8; }
+  </style>
+  <style data-efecto="degradado">
+    .boton-degradado {
+      --bs-btn-border-color: transparent;
+      color: white;
+      background: linear-gradient(100deg, oklch(48% 0.2 270), oklch(50% 0.21 340), oklch(48% 0.2 270));
+      background-size: 200% 100%;
+      transition: background-position .5s ease;
+    }
+    .boton-degradado:hover { color: white; background-position: 100% 0; }
+    @media (prefers-reduced-motion: reduce) {
+      .boton-degradado { transition: none; }
+    }
+  </style>
+  <style data-efecto="brillo">
+    .boton-brillo { position: relative; overflow: hidden; }
+    .boton-brillo::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%;
+      background: linear-gradient(90deg, transparent, rgb(255 255 255 / .45), transparent);
+      transform: translateX(-120%) skewX(-20deg);
+      pointer-events: none;
+    }
+    .boton-brillo:hover::after,
+    .boton-brillo:focus-visible::after {
+      transform: translateX(320%) skewX(-20deg);
+      transition: transform .7s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .boton-brillo::after { display: none; }
+    }
+  </style>
+  <style data-efecto="borde">
+    @property --angulo { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+    .boton-borde {
+      border: 3px solid transparent;
+      /* capa 1: relleno (hasta el padding) · capa 2: el arcoíris (hasta el borde) */
+      background:
+        linear-gradient(var(--bs-bg-body), var(--bs-bg-body)) padding-box,
+        conic-gradient(from var(--angulo), oklch(60% 0.22 300), oklch(75% 0.15 200), oklch(70% 0.2 20), oklch(60% 0.22 300)) border-box;
+      animation: girar-borde 3s linear infinite;
+    }
+    @keyframes girar-borde { to { --angulo: 360deg; } }
+    @media (prefers-reduced-motion: reduce) {
+      .boton-borde { animation: none; }
+    }
+  </style>
+  <style data-efecto="relleno">
+    .boton-relleno { position: relative; isolation: isolate; overflow: hidden; }
+    .boton-relleno::before {
+      content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+      z-index: -1;                       /* detrás del texto */
+      background: var(--bs-fg-body);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .3s ease;
+    }
+    .boton-relleno:hover::before,
+    .boton-relleno:focus-visible::before { transform: scaleX(1); }
+    .boton-relleno:hover,
+    .boton-relleno:focus-visible {
+      color: var(--bs-bg-body);
+      background: transparent;           /* si no, el hover de outline taparía el efecto */
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .boton-relleno::before { transition: none; }
+    }
+  </style>
+  <style data-efecto="tresd">
+    .boton-3d {
+      --fondo: oklch(52% 0.16 150);
+      --canto: oklch(36% 0.12 150);
+      color: white; background: var(--fondo);
+      --bs-btn-border-color: transparent;
+      box-shadow: 0 6px 0 var(--canto);   /* el "grosor" de la tecla */
+      transition: transform .08s, box-shadow .08s;
+    }
+    .boton-3d:hover { color: white; background: var(--fondo); }
+    .boton-3d:active { transform: translateY(6px); box-shadow: 0 0 0 var(--canto); }
+    @media (prefers-reduced-motion: reduce) {
+      .boton-3d { transition: none; }
+    }
+  </style>
+  <style data-efecto="neu">
+    .lienzo-neu { background: light-dark(oklch(92% 0.01 260), oklch(26% 0.01 260)); }
+    .boton-neu {
+      background: light-dark(oklch(92% 0.01 260), oklch(26% 0.01 260));
+      color: var(--bs-fg-body);
+      border: 1px solid light-dark(oklch(82% 0.02 260), oklch(40% 0.02 260));
+      box-shadow:
+        6px 6px 12px light-dark(oklch(78% 0.02 260), oklch(18% 0.01 260)),
+        -6px -6px 12px light-dark(white, oklch(33% 0.01 260));
+    }
+    .boton-neu:active, .boton-neu[aria-pressed="true"] {
+      background: light-dark(oklch(90% 0.01 260), oklch(24% 0.01 260));
+      box-shadow:
+        inset 4px 4px 8px light-dark(oklch(78% 0.02 260), oklch(18% 0.01 260)),
+        inset -4px -4px 8px light-dark(white, oklch(33% 0.01 260));
+    }
+  </style>
+  <style data-efecto="onda">
+    .boton-onda { position: relative; overflow: hidden; }
+    .onda {
+      position: absolute; border-radius: 50%; pointer-events: none;
+      background: currentColor; opacity: .35;
+      transform: scale(0);
+      animation: onda .6s ease-out forwards;
+    }
+    @keyframes onda { to { transform: scale(2.5); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .onda { display: none; }
+    }
+  </style>
+  <style data-efecto="iman">
+    .boton-iman { transition: translate .2s ease-out; }
+    .zona-iman { display: inline-block; padding: 1.5rem; }
+    @media (prefers-reduced-motion: reduce) {
+      .boton-iman { transition: none; translate: none !important; }
+    }
+  </style>
+  <style data-efecto="mantener">
+    .boton-mantener { position: relative; isolation: isolate; overflow: hidden; touch-action: none; }
+    .boton-mantener::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 0; z-index: -1;
+      width: calc(var(--progreso, 0) * 100%);   /* lo actualiza el JS */
+      background: var(--bs-theme-bg-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button type="button" class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar entre modo claro y oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 25 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Botones de todo tipo 🔘</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">De la etiqueta HTML correcta al botón con efecto 3D: cómo funcionan, cómo se combinan y cómo hacer que cualquiera pueda usarlos.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice indice-largo sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. La idea</a>
+          <a href="#enlace">2. ¿Botón o enlace?</a>
+          <a href="#type">3. El atributo type</a>
+          <a href="#anatomia">4. Anatomía y variables</a>
+          <a href="#variantes">5. Variantes y temas</a>
+          <a href="#formas">6. Tamaños y formas</a>
+          <a href="#iconos">7. Iconos</a>
+          <a href="#ancho">8. Ancho y responsive</a>
+          <a href="#estados">9. Estados y toggle</a>
+          <a href="#carga">10. Cargando…</a>
+          <a href="#grupos">11. Grupos y toolbar</a>
+          <a href="#segmentado">12. Control segmentado</a>
+          <a href="#dividido">13. Botón dividido</a>
+          <a href="#fab">14. Botón flotante (FAB)</a>
+          <a href="#cta">15. CTA y jerarquía</a>
+          <a href="#creativos">16. Estilos creativos</a>
+          <a href="#destructivo">17. Acciones peligrosas</a>
+          <a href="#copiar">18. Copiar al portapapeles</a>
+          <a href="#accesibilidad">19. Accesibilidad</a>
+          <a href="#laboratorio">🧪 Constructor</a>
+          <a href="#recetas">🍳 Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. La idea: el botón es un contrato</h2>
+          <p>Piensa en el botón de un ascensor. Sin leer instrucciones sabes tres cosas: que <strong>se puede pulsar</strong>, <strong>qué va a pasar</strong> y, cuando lo pulsas, se enciende para decirte <strong>“te he oído”</strong>. Un buen botón web cumple ese mismo contrato. Cuando falla, la gente hace clic cinco veces, borra lo que no quería o directamente se va.</p>
+          <p>Ya conoces la fórmula básica de v6 (variante + tema + tamaño) por la <a href="leccion-02-componentes.html#botones">lección de componentes</a>, y los efectos de pulso y presión por <a href="leccion-05-efectos.html#s66">“Botones con vida”</a>. Aquí no los repetimos: vamos a lo que separa un botón “que se ve” de un botón <strong>que funciona</strong>.</p>
+          <div class="nota theme-info">
+            <p>👩‍🏫 <strong>Cómo estudiar esta lección:</strong> toca cada ejemplo con el ratón <em>y también con el teclado</em> (<kbd>Tab</kbd> para moverte, <kbd>Enter</kbd> o <kbd>Espacio</kbd> para pulsar). Descubrirás muchas cosas.</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="enlace">
+          <h2 class="fs-3xl fw-bold">2. ¿Botón o enlace? La pregunta que decide la etiqueta</h2>
+          <p>Las clases de Bootstrap solo cambian el <strong>aspecto</strong>. El <strong>comportamiento</strong> lo pone la etiqueta HTML. La pregunta es: <em>“¿me lleva a un sitio o hace algo aquí?”</em></p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th></th><th><code>&lt;a href&gt;</code></th><th><code>&lt;button&gt;</code></th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Sirve para</th><td>Ir a otra URL o ancla</td><td>Ejecutar una acción</td></tr>
+                <tr><th scope="row">Teclado</th><td><kbd>Enter</kbd></td><td><kbd>Enter</kbd> y <kbd>Espacio</kbd></td></tr>
+                <tr><th scope="row">Abrir en pestaña nueva</th><td>Sí (Ctrl+clic, menú contextual)</td><td>No</td></tr>
+                <tr><th scope="row"><code>disabled</code></th><td>No existe</td><td>Sí, nativo</td></tr>
+                <tr><th scope="row">El lector de pantalla dice</th><td>“enlace”</td><td>“botón”</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <a class="btn-solid theme-inverse" href="#chuleta">Ver la chuleta</a>
+              <button type="button" class="btn-outline theme-secondary">Añadir a favoritos</button>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-4">
+            <p>🚫 <strong>Los dos errores clásicos:</strong> <code>&lt;div class="btn-solid" onclick="…"&gt;</code> (no recibe foco ni responde al teclado: para mucha gente <em>no existe</em>) y <code>&lt;a href="#" onclick="…"&gt;</code> para una acción (salta arriba de la página y promete una navegación que no ocurre). En ambos casos la solución es la misma: <code>&lt;button type="button"&gt;</code>.</p>
+          </div>
+          <p class="mt-4">Más sobre la trampa del enlace desactivado en <a href="leccion-02-componentes.html#a-o-button">la lección de componentes</a>.</p>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="type">
+          <h2 class="fs-3xl fw-bold">3. El atributo <code>type</code>: tres botones distintos</h2>
+          <p>Un <code>&lt;button&gt;</code> tiene tres personalidades. La trampa: si no dices cuál, dentro de un formulario es <code>submit</code>. Así nacen los “¿por qué se recarga la página al pulsar el ojo de la contraseña?”.</p>
+          <ul>
+            <li><code>type="submit"</code>: envía el formulario. También se activa al pulsar <kbd>Enter</kbd> en un campo.</li>
+            <li><code>type="button"</code>: no hace nada por sí mismo; le das tú el comportamiento.</li>
+            <li><code>type="reset"</code>: devuelve los campos a su valor inicial. Úsalo muy poco: es fácil pulsarlo sin querer y perder todo lo escrito.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <form id="formTipos" class="vstack gap-3">
+              <div class="form-field">
+                <label class="form-label" for="tipoNombre">Tu nombre</label>
+                <input class="form-control" id="tipoNombre" name="nombre" autocomplete="off">
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn-solid theme-inverse">submit</button>
+                <button type="button" class="btn-outline theme-secondary">button</button>
+                <button type="reset" class="btn-text theme-secondary">reset</button>
+              </div>
+            </form>
+          </div>
+          <p class="fs-sm fg-2 mt-3" id="tipoSalida" role="status">Escribe algo y prueba los tres.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Regla de la casa:</strong> escribe <em>siempre</em> el <code>type</code>. Extra útil: <code>form="idDelFormulario"</code> permite que un botón situado <em>fuera</em> del formulario (por ejemplo en el pie de una tarjeta) lo envíe.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">4. Anatomía de un botón y sus variables <code>--bs-btn-*</code></h2>
+          <p>Por dentro, todo botón de v6 es una cajita <code>inline-flex</code> centrada, con un <code>gap</code> entre icono y texto, una altura mínima, un borde (aunque sea transparente) y una transición de colores. Nada de esos valores está “escrito a fuego”: cada uno sale de una <strong>variable CSS</strong>. Es como una mesa de mezclas: no desmontas el aparato, mueves los controles.</p>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>Variable</th><th>Controla</th></tr></thead>
+              <tbody>
+                <tr><td><code>--bs-btn-bg</code>, <code>--bs-btn-color</code>, <code>--bs-btn-border-color</code></td><td>Reposo</td></tr>
+                <tr><td><code>--bs-btn-hover-bg</code>, <code>-hover-color</code>, <code>-hover-border-color</code></td><td>Ratón encima</td></tr>
+                <tr><td><code>--bs-btn-active-bg</code>, <code>-active-color</code>, <code>-active-border-color</code></td><td>Activado</td></tr>
+                <tr><td><code>--bs-btn-disabled-bg</code>, <code>-disabled-color</code>, <code>-disabled-opacity</code></td><td>Desactivado</td></tr>
+                <tr><td><code>--bs-btn-padding-x</code>, <code>-padding-y</code>, <code>-min-height</code>, <code>-gap</code></td><td>Tamaño y espacio</td></tr>
+                <tr><td><code>--bs-btn-font-size</code>, <code>-font-weight</code>, <code>-line-height</code>, <code>-white-space</code></td><td>Texto</td></tr>
+                <tr><td><code>--bs-btn-border-radius</code>, <code>-border-width</code></td><td>Forma</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Para crear tu botón de marca, no pelees con <code>:hover</code> y <code>!important</code>: redefine las variables en una clase propia y aplícala sobre <code>btn-solid</code>.</p>
+          <div class="demo resultado" data-css="marca" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <button type="button" class="btn-solid boton-marca">Botón de la casa</button>
+              <button type="button" class="btn-solid boton-marca" disabled>Desactivado</button>
+            </div>
+          </div>
+          <div class="nota theme-info mt-4">
+            <p>💡 <strong>¿Y por qué mi clase gana sin <code>!important</code>?</strong> Porque Bootstrap vive dentro de <code>@layer</code> y tu CSS sin capa tiene prioridad (lo viste en <a href="leccion-05-efectos.html#s63">“tu CSS siempre gana”</a>). Ojo: eso significa que tu clase también gana a las utilidades. Si quieres que <code>px-8</code> pueda corregirla, mete tu regla en <code>@layer custom { }</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="variantes">
+          <h2 class="fs-3xl fw-bold">5. Variantes y temas: volumen y significado</h2>
+          <p>La <strong>variante</strong> dice <em>cuánto grita</em> el botón; el <strong>tema</strong> dice <em>de qué habla</em>. Son dos decisiones independientes.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <button type="button" class="btn-solid theme-success">solid</button>
+              <button type="button" class="btn-solid btn-styled theme-success">styled</button>
+              <button type="button" class="btn-subtle theme-success">subtle</button>
+              <button type="button" class="btn-outline theme-success">outline</button>
+              <button type="button" class="btn-text theme-success">text</button>
+              <button type="button" class="btn-link">link</button>
+            </div>
+          </div>
+          <p class="mt-4"><code>btn-styled</code> no va solo: acompaña a <code>btn-solid</code> y le añade un degradado suave y una sombra. <code>btn-link</code> parece un enlace pero sigue siendo un botón (útil para “¿Olvidaste algo?” cuando es una acción).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn-solid theme-primary">primary</button>
+              <button type="button" class="btn-solid theme-accent">accent</button>
+              <button type="button" class="btn-solid theme-secondary">secondary</button>
+              <button type="button" class="btn-solid theme-success">success</button>
+              <button type="button" class="btn-solid theme-danger">danger</button>
+              <button type="button" class="btn-solid theme-warning">warning</button>
+              <button type="button" class="btn-solid theme-info">info</button>
+              <button type="button" class="btn-solid theme-inverse">inverse</button>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ Usa los colores con significado de forma coherente: <code>danger</code> solo para lo que destruye, <code>success</code> para confirmar. Y nunca dependas <em>solo</em> del color: el texto (“Eliminar”) debe decirlo también, porque no todo el mundo distingue rojo de verde.</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="formas">
+          <h2 class="fs-3xl fw-bold">6. Tamaños y formas: píldora, cuadrado y círculo</h2>
+          <p>Hay cuatro tamaños. Fíjate en la altura mínima: es la misma que la de los campos de formulario, para que queden alineados.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <button type="button" class="btn-solid theme-inverse btn-xs">xs · 24px</button>
+              <button type="button" class="btn-solid theme-inverse btn-sm">sm · 32px</button>
+              <button type="button" class="btn-solid theme-inverse">normal · 38px</button>
+              <button type="button" class="btn-solid theme-inverse btn-lg">lg · 44px</button>
+            </div>
+          </div>
+          <p class="mt-5">La forma se cambia con utilidades. La píldora se siente amable y destaca en portadas; las esquinas rectas transmiten sobriedad. Lo importante es <strong>elegir una y mantenerla</strong> en todo el sitio.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <button type="button" class="btn-solid theme-accent">Normal</button>
+              <button type="button" class="btn-solid theme-accent rounded-pill px-6">Píldora</button>
+              <button type="button" class="btn-solid theme-accent rounded-0">Cuadrado</button>
+              <button type="button" class="btn-solid theme-accent btn-icon rounded-circle" aria-label="Añadir"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <div class="nota theme-info mt-4">
+            <p>💡 A una píldora dale un poco más de <code>px-*</code>: las puntas redondas “se comen” espacio visual y el texto parece apretado.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="iconos">
+          <h2 class="fs-3xl fw-bold">7. Iconos: delante, detrás o solos</h2>
+          <p>Usamos <a href="leccion-iconos-redes.html">Bootstrap Icons</a> (añade su hoja de estilos en el <code>&lt;head&gt;</code>). Como el botón ya tiene <code>gap</code>, no hacen falta márgenes. Costumbre útil: el icono que <strong>describe</strong> la acción va delante; el que indica <strong>dirección</strong> (→) va detrás.</p>
+          <pre class="bloque">&lt;link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet"&gt;</pre>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <button type="button" class="btn-solid theme-inverse"><i class="bi bi-download" aria-hidden="true"></i> Descargar</button>
+              <button type="button" class="btn-outline theme-secondary">Continuar <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+              <button type="button" class="btn-subtle theme-accent flex-column py-3 px-5"><i class="bi bi-camera fs-2xl" aria-hidden="true"></i> Subir foto</button>
+            </div>
+          </div>
+          <p class="mt-5"><strong>Solo icono:</strong> <code>btn-icon</code> lo hace cuadrado. Ya no hay texto, así que el nombre accesible lo pones tú con <code>aria-label</code> (o con un <code>&lt;span class="visually-hidden"&gt;</code>).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn-outline theme-secondary btn-icon" aria-label="Editar" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+              <button type="button" class="btn-subtle theme-danger btn-icon">
+                <i class="bi bi-trash" aria-hidden="true"></i>
+                <span class="visually-hidden">Eliminar</span>
+              </button>
+              <button type="button" class="btn-text theme-secondary btn-icon btn-lg rounded-circle" aria-label="Más opciones"><i class="bi bi-three-dots-vertical" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ Solo los iconos universales (cerrar ✕, buscar 🔍, menú ☰) se entienden sin texto. Para todo lo demás, <strong>icono + palabra</strong>. <code>title</code> ayuda con ratón, pero en el móvil no aparece.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="ancho">
+          <h2 class="fs-3xl fw-bold">8. Ancho completo y ancho responsive</h2>
+          <p>Por defecto el botón mide lo que mide su texto. En móvil, un botón ancho es más fácil de acertar con el pulgar. Dos formas de lograrlo: <code>w-100</code> en el botón, o <code>d-grid</code> en el padre (todos se estiran).</p>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-solid theme-inverse btn-lg w-100">Pagar 39,90 €</button>
+            <div class="d-grid gap-2 mt-3">
+              <button type="button" class="btn-outline theme-secondary">Continuar con correo</button>
+              <button type="button" class="btn-outline theme-secondary">Continuar como invitado</button>
+            </div>
+          </div>
+          <p class="mt-5">Lo más habitual: <strong>apilados y anchos en móvil, en fila a partir de <code>sm:</code></strong>. Como no existe <code>sm:w-auto</code>, el truco es cambiar el <em>contenedor</em>: <code>d-grid sm:d-flex</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-grid sm:d-flex sm:justify-content-end gap-2">
+              <button type="button" class="btn-text theme-secondary">Cancelar</button>
+              <button type="button" class="btn-solid theme-inverse">Guardar cambios</button>
+            </div>
+          </div>
+          <p class="fs-sm fg-2 mt-2">Estrecha la ventana por debajo de 576px para ver cómo cambia.</p>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="estados">
+          <h2 class="fs-3xl fw-bold">9. Estados: el botón te contesta</h2>
+          <ul>
+            <li><strong>Reposo</strong>: “puedes pulsarme”.</li>
+            <li><strong><code>:hover</code></strong>: el ratón está encima. En pantallas táctiles no existe: nunca escondas información ahí.</li>
+            <li><strong><code>:focus-visible</code></strong>: el teclado está aquí. Bootstrap dibuja un anillo. Solo aparece cuando hace falta (con teclado), no al hacer clic.</li>
+            <li><strong><code>:active</code></strong>: el instante en que se pulsa.</li>
+            <li><strong><code>.active</code> / <code>aria-pressed="true"</code></strong>: se queda encendido.</li>
+            <li><strong><code>disabled</code></strong>: ahora no se puede.</li>
+          </ul>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <button type="button" class="btn-outline theme-primary">Reposo</button>
+              <button type="button" class="btn-outline theme-primary active">.active</button>
+              <button type="button" class="btn-outline theme-primary" disabled>disabled</button>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-4">
+            <p>🚫 <strong>Nunca escribas <code>outline: none</code></strong> sin poner otro indicador. Es como apagar el cursor del ratón a quien usa teclado. Si el anillo no combina, cambia su color con <code>outline-color</code>, no lo quites.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">¿Desactivar o no desactivar?</h3>
+          <p>Un botón <code>disabled</code> no se puede enfocar y no explica por qué está apagado. En un formulario suele ser mejor <strong>dejarlo activo</strong> y, al pulsarlo, señalar qué falta. Reserva <code>disabled</code> para casos obvios (la flecha “anterior” en la primera página), y si hace falta explicarlo, escribe el motivo al lado.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Botón conmutable (toggle)</h3>
+          <p>Con <code>data-bs-toggle="button"</code>, el plugin <code>Button</code> alterna la clase <code>active</code> <em>y</em> el atributo <code>aria-pressed</code>. Así el lector de pantalla dice “Silenciar, botón de alternancia, pulsado”.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="button" aria-pressed="false"><i class="bi bi-volume-mute" aria-hidden="true"></i> Silenciar</button>
+              <button type="button" class="btn-outline theme-danger active" data-bs-toggle="button" aria-pressed="true"><i class="bi bi-heart-fill" aria-hidden="true"></i> Favorito</button>
+            </div>
+          </div>
+          <p class="mt-4">Desde JavaScript:</p>
+          <pre class="bloque"><code>import { Button } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+Button.getOrCreateInstance(document.querySelector('#miBoton')).toggle()</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ En un toggle, <strong>el texto no cambia</strong>. “Silenciar (pulsado)” se entiende; “Activar sonido (pulsado)” es un lío. Si quieres que cambie el texto, no uses <code>aria-pressed</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="carga">
+          <h2 class="fs-3xl fw-bold">10. Estado de carga con spinner</h2>
+          <p>Si una acción tarda y el botón no reacciona, la gente vuelve a pulsar… y paga dos veces. El estado de carga hace tres cosas: <strong>muestra que trabaja</strong>, <strong>ignora más clics</strong> y <strong>no cambia de tamaño</strong> (para que la página no dé saltos).</p>
+          <div class="demo resultado" data-css="carga" data-abierto>
+            <button type="button" class="btn-solid theme-inverse boton-carga" data-carga>
+              <span class="cara-normal"><i class="bi bi-cloud-upload" aria-hidden="true"></i> Guardar cambios</span>
+              <span class="cara-cargando"><span class="spinner-border spinner-sm" aria-hidden="true"></span> Guardando…</span>
+            </button>
+            <p class="fs-sm fg-2 mt-3 mb-0" role="status"></p>
+          </div>
+          <pre class="bloque mt-4"><code>boton.addEventListener('click', async () =&gt; {
+  if (boton.getAttribute('aria-disabled') === 'true') return   // ya está trabajando
+  boton.setAttribute('aria-disabled', 'true')
+  aviso.textContent = 'Guardando…'
+  try {
+    await guardar()                       // tu fetch()
+    aviso.textContent = '✅ Cambios guardados'
+  } catch {
+    aviso.textContent = 'No se pudo guardar. Inténtalo otra vez.'
+  } finally {
+    boton.removeAttribute('aria-disabled') // pase lo que pase, se libera
+  }
+})</code></pre>
+          <div class="nota theme-info">
+            <p>💡 Usamos <code>aria-disabled</code> y no <code>disabled</code> para que el foco del teclado <strong>no se pierda</strong> a mitad de la operación. Como <code>aria-disabled</code> no bloquea nada por sí solo, el <code>if</code> inicial es imprescindible. El párrafo con <code>role="status"</code> avisa a los lectores de pantalla.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="grupos">
+          <h2 class="fs-3xl fw-bold">11. Grupos y barras de herramientas</h2>
+          <p>Lo básico de <code>btn-group</code> está en <a href="leccion-02-componentes.html#botones-grupos">la lección de componentes</a>. La idea clave es semántica: un grupo son <strong>acciones hermanas</strong>; una toolbar es <strong>una colección de grupos</strong>. Esto es una barra de reproducción:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="btn-toolbar" role="toolbar" aria-label="Reproductor">
+              <div class="btn-group" role="group" aria-label="Reproducción">
+                <button type="button" class="btn-outline theme-secondary btn-icon" aria-label="Anterior"><i class="bi bi-skip-backward-fill" aria-hidden="true"></i></button>
+                <button type="button" class="btn-outline theme-secondary btn-icon" aria-label="Reproducir"><i class="bi bi-play-fill" aria-hidden="true"></i></button>
+                <button type="button" class="btn-outline theme-secondary btn-icon" aria-label="Siguiente"><i class="bi bi-skip-forward-fill" aria-hidden="true"></i></button>
+              </div>
+              <div class="btn-group" role="group" aria-label="Modo">
+                <button type="button" class="btn-outline theme-secondary btn-icon" data-bs-toggle="button" aria-pressed="false" aria-label="Aleatorio"><i class="bi bi-shuffle" aria-hidden="true"></i></button>
+                <button type="button" class="btn-outline theme-secondary btn-icon" data-bs-toggle="button" aria-pressed="false" aria-label="Repetir"><i class="bi bi-repeat" aria-hidden="true"></i></button>
+              </div>
+              <button type="button" class="btn-subtle theme-accent ms-auto"><i class="bi bi-music-note-list" aria-hidden="true"></i> Cola</button>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ <code>role="toolbar"</code> promete a los lectores de pantalla que se puede navegar con las flechas, y Bootstrap <strong>no lo programa</strong>. Los botones siguen funcionando con <kbd>Tab</kbd>; si tu barra es grande y quieres cumplir la promesa, añade el JavaScript de las flechas o usa <code>role="group"</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="segmentado">
+          <h2 class="fs-3xl fw-bold">12. Control segmentado: radios y checks disfrazados</h2>
+          <p>“Mensual / Anual” no son dos acciones: es <strong>elegir un valor</strong>. Para eso ya existen los radios. Con <code>btn-check</code> el <code>&lt;label&gt;</code> toma aspecto de botón y el <code>&lt;input&gt;</code> queda escondido dentro, pero vivo: se envía con el formulario, se mueve con las flechas y no necesita JavaScript.</p>
+          <div class="demo resultado" data-abierto>
+            <fieldset>
+              <legend class="fs-sm fw-semibold">Facturación (elige una)</legend>
+              <div class="btn-group">
+                <label class="btn-outline theme-primary btn-check"><input type="radio" name="plan" value="mensual" checked> Mensual</label>
+                <label class="btn-outline theme-primary btn-check"><input type="radio" name="plan" value="anual"> Anual</label>
+                <label class="btn-outline theme-primary btn-check"><input type="radio" name="plan" value="vida" disabled> De por vida</label>
+              </div>
+            </fieldset>
+            <fieldset class="mt-5">
+              <legend class="fs-sm fw-semibold">Días de entrega (los que quieras)</legend>
+              <div class="d-flex flex-wrap gap-2">
+                <label class="btn-outline theme-secondary btn-check rounded-pill"><input type="checkbox" name="dia" value="lu" checked> Lunes</label>
+                <label class="btn-outline theme-secondary btn-check rounded-pill"><input type="checkbox" name="dia" value="mi"> Miércoles</label>
+                <label class="btn-outline theme-secondary btn-check rounded-pill"><input type="checkbox" name="dia" value="vi"> Viernes</label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="nota theme-info mt-4">
+            <p>💡 <strong>¿Toggle o <code>btn-check</code>?</strong> Si es un dato de formulario → <code>btn-check</code>. Si es un interruptor de la interfaz que actúa al momento (silenciar, negrita) → <code>data-bs-toggle="button"</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="dividido">
+          <h2 class="fs-3xl fw-bold">13. Botón dividido con menú</h2>
+          <p>Cuando hay una acción muy frecuente y varias primas suyas: la principal a un clic y las demás en la flechita. Son <strong>dos botones distintos</strong> pegados; el segundo lleva <code>menu-toggle-split</code> y <code>data-bs-toggle="menu"</code>, seguido del <code>.menu</code>. Los menús se explican a fondo en <a href="leccion-menus.html">su lección</a>.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="btn-group">
+              <button type="button" class="btn-solid theme-inverse"><i class="bi bi-send" aria-hidden="true"></i> Enviar</button>
+              <button type="button" class="btn-solid theme-inverse menu-toggle-split" data-bs-toggle="menu" aria-expanded="false" aria-label="Más formas de enviar"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+              <div class="menu">
+                <button type="button" class="menu-item"><i class="bi bi-clock" aria-hidden="true"></i> Programar envío</button>
+                <button type="button" class="menu-item"><i class="bi bi-file-earmark" aria-hidden="true"></i> Guardar borrador</button>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ La flecha necesita su propio <code>aria-label</code>. Y no escondas en el menú algo que la mayoría usa a diario.</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="fab">
+          <h2 class="fs-3xl fw-bold">14. Botón de acción flotante (FAB)</h2>
+          <p>Es el círculo que flota en la esquina de muchas apps: <strong>la acción estrella de la pantalla</strong>, siempre a mano del pulgar. No existe una clase “fab”: se compone con utilidades. Aquí lo encerramos en un “móvil” de mentira con <code>position-absolute</code>; en tu web usarás <code>position-fixed</code> (es lo que ves en el código).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="position-relative movil-falso border rounded-7 bg-1 mx-auto">
+              <p class="p-4 fg-2 mb-0">📒 Mis notas…</p>
+              <div class="position-absolute bottom-0 end-0 m-3">
+                <button type="button" class="btn-solid theme-inverse btn-lg btn-icon rounded-circle shadow-lg" data-bs-toggle="menu" data-bs-placement="top-end" aria-expanded="false" aria-label="Crear"><i class="bi bi-plus-lg fs-xl" aria-hidden="true"></i></button>
+                <div class="menu">
+                  <button type="button" class="menu-item"><i class="bi bi-card-text" aria-hidden="true"></i> Nota</button>
+                  <button type="button" class="menu-item"><i class="bi bi-mic" aria-hidden="true"></i> Audio</button>
+                </div>
+              </div>
+            </div>
+            <template class="fuente">
+              <!-- FAB sencillo, con texto ("extendido") -->
+              <button type="button" class="btn-solid theme-inverse btn-lg rounded-pill shadow-lg position-fixed bottom-0 end-0 m-4 z-3">
+                <i class="bi bi-pencil" aria-hidden="true"></i> Redactar
+              </button>
+
+              <!-- FAB con menú de opciones hacia arriba -->
+              <div class="position-fixed bottom-0 end-0 m-4 z-3">
+                <button type="button" class="btn-solid theme-inverse btn-lg btn-icon rounded-circle shadow-lg" data-bs-toggle="menu" data-bs-placement="top-end" aria-expanded="false" aria-label="Crear">
+                  <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                </button>
+                <div class="menu">
+                  <button type="button" class="menu-item">Nota</button>
+                  <button type="button" class="menu-item">Audio</button>
+                </div>
+              </div>
+            </template>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ Un solo FAB por pantalla, y deja espacio al final de la página (por ejemplo <code>pb-12</code>) para que no tape el último contenido.</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="cta">
+          <h2 class="fs-3xl fw-bold">15. CTA y jerarquía: quién manda en la pantalla</h2>
+          <p>CTA significa <em>call to action</em>, “llamada a la acción”. La regla es de escenario de teatro: <strong>un solo foco de luz</strong>. Un botón primario (sólido) por bloque; el secundario, más discreto (<code>outline</code> o <code>subtle</code>); lo terciario, <code>text</code> o un enlace.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="text-center py-5 px-3 rounded-7 bg-1">
+              <h3 class="fs-3xl fw-bold">Tu huerto en el balcón</h3>
+              <p class="fg-2">Kit con semillas, tierra y guía paso a paso.</p>
+              <div class="d-grid sm:d-flex sm:justify-content-center gap-3">
+                <button type="button" class="btn-solid theme-inverse btn-lg">Pedir mi kit</button>
+                <a class="btn-outline theme-secondary btn-lg" href="#cta">Ver qué incluye</a>
+              </div>
+              <p class="fs-sm fg-3 mt-3 mb-0">Envío gratis · Devuélvelo en 30 días</p>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Escribe verbos, no “Aceptar”</h3>
+          <div class="row g-4">
+            <div class="sm:col-6"><div class="nota theme-danger h-100"><p>❌ “Enviar”, “OK”, “Sí”, “Haz clic aquí”</p></div></div>
+            <div class="sm:col-6"><div class="nota theme-success h-100"><p>✅ “Crear mi cuenta”, “Pagar 39,90 €”, “Borrar 3 fotos”</p></div></div>
+          </div>
+          <p class="mt-4">Prueba del algodón: si alguien lee <em>solo</em> el botón, ¿sabe qué pasará al pulsarlo?</p>
+        </section>
+
+        <!-- ============ 16 ============ -->
+        <section id="creativos">
+          <h2 class="fs-3xl fw-bold">16. Estilos creativos</h2>
+          <p>Aquí partimos de <code>btn</code> (la base neutra) o de una variante y añadimos CSS propio. Son la guindilla: <strong>un toque en la CTA principal</strong>, no en los veinte botones de un panel.</p>
+          <div class="nota theme-warning">
+            <p>🎬 <strong>Movimiento reducido:</strong> hay personas a las que las animaciones les marean. Cada efecto que se mueve lleva su alternativa con <code>prefers-reduced-motion</code>. Si tu sistema la tiene activada no verás el movimiento; para <em>estudiarlo</em> puedes forzarlo solo en esta página:</p>
+            <div class="form-field mt-3">
+              <div class="switch">
+                <input type="checkbox" id="forzarMovimiento" role="switch" switch>
+              </div>
+              <label for="forzarMovimiento">Ver las animaciones aunque mi sistema pida movimiento reducido</label>
+            </div>
+            <p class="fs-sm fg-2 mt-2" id="estadoMovimiento" aria-live="polite"></p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🌈 Degradado</h3>
+          <p>El fondo mide el doble que el botón y al pasar el ratón lo deslizamos. Los colores son oscuros a propósito: el texto blanco debe leerse sobre <em>todos</em> los puntos del degradado.</p>
+          <div class="demo resultado" data-css="degradado" data-abierto>
+            <button type="button" class="btn btn-lg rounded-pill px-8 boton-degradado">Empezar ahora</button>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">✨ Brillo que pasa</h3>
+          <p>Un <code>::after</code> inclinado espera fuera por la izquierda y cruza el botón; <code>overflow: hidden</code> lo recorta.</p>
+          <div class="demo resultado" data-css="brillo" data-abierto>
+            <button type="button" class="btn-solid theme-inverse btn-lg boton-brillo">Oferta de hoy</button>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🌀 Borde animado</h3>
+          <p>Un degradado cónico se ve solo en el borde transparente. <code>@property</code> le enseña al navegador que <code>--angulo</code> es un ángulo, y así puede animarlo.</p>
+          <div class="demo resultado" data-css="borde" data-abierto>
+            <button type="button" class="btn btn-lg rounded-pill px-8 boton-borde">Probar la IA</button>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🫗 Relleno que entra</h3>
+          <p>Una capa escalada a cero crece desde la izquierda. Animar <code>transform</code> es barato para el navegador (mucho mejor que animar <code>width</code>).</p>
+          <div class="demo resultado" data-css="relleno" data-abierto>
+            <button type="button" class="btn-outline theme-inverse btn-lg boton-relleno">Ver portfolio</button>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🕹️ 3D de tecla</h3>
+          <p>Una sombra sólida simula el canto. Al pulsar, el botón baja justo esos 6px y la sombra desaparece: parece que se hunde.</p>
+          <div class="demo resultado" data-css="tresd" data-abierto>
+            <div class="pb-2"><button type="button" class="btn btn-lg boton-3d fw-bold">¡Jugar!</button></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🧼 Neumórfico</h3>
+          <p>El botón parece moldeado en el propio fondo gracias a dos sombras: una oscura y otra clara. Púlsalo: es un toggle.</p>
+          <div class="demo resultado" data-css="neu" data-abierto>
+            <div class="lienzo-neu p-6 rounded-7">
+              <button type="button" class="btn btn-lg boton-neu rounded-pill px-8" data-bs-toggle="button" aria-pressed="false"><i class="bi bi-lightbulb" aria-hidden="true"></i> Luz del salón</button>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-4">
+            <p>🚫 El neumorfismo “puro” (sin borde) casi no se distingue del fondo: mucha gente no ve que sea un botón. Por eso aquí lleva borde y texto con contraste. Úsalo con mucha prudencia.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">💧 Onda al pulsar (ripple)</h3>
+          <p>CSS no sabe <em>dónde</em> has hecho clic; JavaScript sí. Creamos un círculo en ese punto y lo borramos al terminar.</p>
+          <div class="demo resultado" data-css="onda" data-abierto>
+            <button type="button" class="btn-solid theme-inverse btn-lg boton-onda">Tócame en distintos sitios</button>
+          </div>
+          <pre class="bloque mt-4"><code>document.querySelectorAll('.boton-onda').forEach(boton =&gt; {
+  boton.addEventListener('click', e =&gt; {
+    const r = boton.getBoundingClientRect()
+    const lado = Math.max(r.width, r.height)
+    // Con teclado no hay coordenadas (detail === 0): la onda sale del centro
+    const x = e.detail ? e.clientX - r.left : r.width / 2
+    const y = e.detail ? e.clientY - r.top : r.height / 2
+    const onda = document.createElement('span')
+    onda.className = 'onda'
+    onda.setAttribute('aria-hidden', 'true')
+    onda.style.cssText = `width:${lado}px;height:${lado}px;left:${x - lado / 2}px;top:${y - lado / 2}px`
+    boton.append(onda)
+    setTimeout(() =&gt; onda.remove(), 650)
+  })
+})</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">🧲 Magnético</h3>
+          <p>El botón se acerca un poco al cursor. Solo tiene sentido con ratón (en táctil no hay cursor que seguir) y el desplazamiento debe ser pequeño: un botón que huye es una broma pesada.</p>
+          <div class="demo resultado" data-css="iman" data-abierto>
+            <div class="zona-iman">
+              <button type="button" class="btn-solid theme-inverse btn-lg rounded-pill px-8 boton-iman">Acércate</button>
+            </div>
+          </div>
+          <pre class="bloque mt-4"><code>const reducir = matchMedia('(prefers-reduced-motion: reduce)')
+document.querySelectorAll('.zona-iman').forEach(zona =&gt; {
+  const boton = zona.querySelector('.boton-iman')
+  zona.addEventListener('pointermove', e =&gt; {
+    if (e.pointerType !== 'mouse' || reducir.matches) return
+    const r = zona.getBoundingClientRect()
+    const x = (e.clientX - r.left - r.width / 2) * 0.2
+    const y = (e.clientY - r.top - r.height / 2) * 0.3
+    boton.style.translate = `${x}px ${y}px`
+  })
+  zona.addEventListener('pointerleave', () =&gt; { boton.style.translate = '' })
+})</code></pre>
+        </section>
+
+        <!-- ============ 17 ============ -->
+        <section id="destructivo">
+          <h2 class="fs-3xl fw-bold">17. Acciones peligrosas: deshacer o mantener pulsado</h2>
+          <p>Borrar de un toque es jugar a la ruleta. El clásico “¿Seguro?” se acepta sin leer. Hay dos alternativas mejores (y para lo gravísimo, como borrar una cuenta, un diálogo de confirmación: lo verás en la lección de ventanas modales).</p>
+
+          <h3 class="fs-xl fw-bold mt-6">A) Hazlo ya y ofrece “Deshacer” (la preferida)</h3>
+          <p>No interrumpe a quien sí quería borrar y salva a quien se equivocó. El borrado real en el servidor se hace cuando el aviso desaparece.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 border rounded-5 p-3" id="filaArchivo">
+              <span><i class="bi bi-file-earmark-image" aria-hidden="true"></i> vacaciones.jpg</span>
+              <button type="button" class="btn-subtle theme-danger btn-sm" id="botonBorrar"><i class="bi bi-trash" aria-hidden="true"></i> Borrar</button>
+            </div>
+            <div class="toast-container position-fixed bottom-0 end-0 p-3">
+              <div class="toast" id="avisoDeshacer" role="status" aria-live="polite" aria-atomic="true" data-bs-delay="8000">
+                <div class="toast-body d-flex align-items-center gap-3">
+                  <span class="me-auto">Archivo borrado</span>
+                  <button type="button" class="btn-solid theme-inverse btn-sm" id="botonDeshacer">Deshacer</button>
+                  <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <pre class="bloque mt-4"><code>import { Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+const aviso = Toast.getOrCreateInstance('#avisoDeshacer')
+botonBorrar.addEventListener('click', () =&gt; {
+  fila.classList.replace('d-flex', 'd-none')   // d-flex taparía a d-none
+  botonDeshacer.dataset.deshecho = ''
+  aviso.show()
+})
+botonDeshacer.addEventListener('click', () =&gt; {
+  botonDeshacer.dataset.deshecho = 'si'
+  fila.classList.replace('d-none', 'd-flex')
+  botonBorrar.focus()
+  aviso.hide()
+})
+avisoDeshacer.addEventListener('hidden.bs.toast', () =&gt; {
+  if (!botonDeshacer.dataset.deshecho) { /* aquí borras de verdad en el servidor */ }
+})</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">B) Mantener pulsado</h3>
+          <p>Exige intención: hay que sostener 1,5 segundos. Funciona con ratón, dedo y teclado (<kbd>Espacio</kbd> o <kbd>Enter</kbd> mantenidos).</p>
+          <div class="demo resultado" data-css="mantener" data-abierto>
+            <button type="button" class="btn-outline theme-danger boton-mantener" data-mantener>
+              <i class="bi bi-trash" aria-hidden="true"></i> Mantén pulsado para vaciar
+            </button>
+            <p class="fs-sm fg-2 mt-3 mb-0" role="status"></p>
+          </div>
+          <pre class="bloque mt-4"><code>const DURACION = 1500
+let inicio = 0, cuadro = 0
+
+function empezar () {
+  if (inicio) return                 // el teclado repite keydown
+  inicio = performance.now()
+  const paso = ahora =&gt; {
+    const p = Math.min((ahora - inicio) / DURACION, 1)
+    boton.style.setProperty('--progreso', p)
+    if (p &lt; 1) cuadro = requestAnimationFrame(paso)
+    else { soltar(); confirmar() }
+  }
+  cuadro = requestAnimationFrame(paso)
+}
+function soltar () {
+  cancelAnimationFrame(cuadro)
+  inicio = 0
+  boton.style.setProperty('--progreso', 0)
+}
+boton.addEventListener('pointerdown', e =&gt; { if (e.button === 0) empezar() })
+boton.addEventListener('keydown', e =&gt; {
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) empezar() }
+})
+for (const tipo of ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur']) {
+  boton.addEventListener(tipo, soltar)
+}</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Mantener pulsado es difícil para quien tiene temblor, y algunos lectores de pantalla no permiten sostener una tecla. Dilo en el texto del botón y ofrece <strong>otra vía</strong> (menú, diálogo). Si dudas, usa “Deshacer”.</p>
+          </div>
+        </section>
+
+        <!-- ============ 18 ============ -->
+        <section id="copiar">
+          <h2 class="fs-3xl fw-bold">18. Copiar al portapapeles</h2>
+          <p>Un botón pequeño que ahorra muchos errores (códigos, IBAN, enlaces). Copiar es invisible, así que la <strong>confirmación es obligatoria</strong>: cambia el icono y anúncialo.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <code class="fs-lg border rounded-5 px-3 py-1" id="cupon">HUERTO-2026</code>
+              <button type="button" class="btn-outline theme-secondary" data-copiar="#cupon"><i class="bi bi-clipboard" aria-hidden="true"></i> <span>Copiar</span></button>
+            </div>
+            <span class="visually-hidden" role="status"></span>
+          </div>
+          <pre class="bloque mt-4"><code>boton.addEventListener('click', async () =&gt; {
+  const texto = document.querySelector(boton.dataset.copiar).textContent.trim()
+  try {
+    await navigator.clipboard.writeText(texto)
+    etiqueta.textContent = '¡Copiado!'
+    icono.className = 'bi bi-check-lg'
+  } catch {
+    etiqueta.textContent = 'Cópialo a mano'
+  }
+  setTimeout(() =&gt; { etiqueta.textContent = 'Copiar'; icono.className = 'bi bi-clipboard' }, 2000)
+})</code></pre>
+          <div class="nota theme-info">
+            <p>💡 <code>navigator.clipboard</code> solo funciona en contextos seguros (<code>https://</code> o <code>localhost</code>) y puede fallar. Por eso el <code>try/catch</code>: nunca digas “copiado” si no lo está.</p>
+          </div>
+        </section>
+
+        <!-- ============ 19 ============ -->
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">19. Accesibilidad: contraste, tamaño táctil y nombres</h2>
+          <h3 class="fs-xl fw-bold mt-4">Contraste</h3>
+          <p>WCAG nivel AA pide <strong>4,5:1</strong> para texto normal. Aviso importante: el blanco sobre <code>btn-solid theme-primary</code> da <strong>3,56:1</strong>, así que <em>no llega</em>. Dos soluciones: usar <code>theme-inverse</code> en la CTA, u oscurecer el primario con <code>--bs-primary-bg: var(--bs-blue-700)</code> (8,3:1).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <button type="button" class="btn-solid theme-primary">Por defecto · 3,56:1 ⚠️</button>
+              <button type="button" class="btn-solid theme-primary" style="--bs-primary-bg: var(--bs-blue-700)">Azul 700 · 8,3:1 ✅</button>
+              <button type="button" class="btn-solid theme-inverse">theme-inverse ✅</button>
+            </div>
+          </div>
+          <p class="mt-4">Para toda la web, ponlo una vez en tu CSS: <code>:root { --bs-primary-bg: var(--bs-blue-700); }</code>. Y comprueba cada color propio en claro y en oscuro (más en <a href="leccion-accesibilidad.html">la lección de accesibilidad</a>).</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Área táctil</h3>
+          <p>Un dedo no es un puntero. WCAG 2.2 pide al menos <strong>24×24px</strong> (AA) y recomienda <strong>44×44px</strong> (AAA). En móvil apunta a <code>btn-lg</code> (44px) para lo principal, y separa los botones pequeños con <code>gap-2</code> como mínimo. <code>btn-close</code> mide solo unos 20px: dale aire alrededor o amplía su zona con <code>p-3</code>.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Lista de comprobación</h3>
+          <ul>
+            <li>¿Es un <code>&lt;button&gt;</code> o un <code>&lt;a href&gt;</code> de verdad?</li>
+            <li>¿Tiene nombre? (texto, o <code>aria-label</code> si es solo icono).</li>
+            <li>Si hay texto visible, el <code>aria-label</code> debe contenerlo: quien controla el ordenador por voz dice lo que <em>lee</em>.</li>
+            <li>¿Se ve el foco al tabular?</li>
+            <li>¿El estado se comunica sin depender del color (<code>aria-pressed</code>, texto, icono)?</li>
+            <li>¿Varios botones iguales (“Borrar”) se distinguen? Ej.: <code>aria-label="Borrar vacaciones.jpg"</code>.</li>
+          </ul>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Constructor de botones</h2>
+          <p>Elige y observa. Obtienes el HTML y, si personalizas color, redondeo o relleno, también el CSS. El color propio redefine las variables del tema, así que hover, foco y activo se calculan solos.</p>
+          <div class="card">
+            <div class="card-body">
+              <form id="lab" class="row g-3" onsubmit="return false">
+                <div class="col-6 md:col-4 form-field">
+                  <label class="form-label" for="labVariante">Variante</label>
+                  <select class="form-control" id="labVariante">
+                    <option value="btn-solid">solid</option>
+                    <option value="btn-solid btn-styled">styled</option>
+                    <option value="btn-subtle">subtle</option>
+                    <option value="btn-outline">outline</option>
+                    <option value="btn-text">text</option>
+                  </select>
+                </div>
+                <div class="col-6 md:col-4 form-field">
+                  <label class="form-label" for="labTema">Tema</label>
+                  <select class="form-control" id="labTema">
+                    <option>inverse</option><option>primary</option><option>accent</option><option>secondary</option>
+                    <option>success</option><option>danger</option><option>warning</option><option>info</option>
+                  </select>
+                </div>
+                <div class="col-6 md:col-4 form-field">
+                  <label class="form-label" for="labTamano">Tamaño</label>
+                  <select class="form-control" id="labTamano">
+                    <option value="btn-xs">xs</option><option value="btn-sm">sm</option>
+                    <option value="" selected>normal</option><option value="btn-lg">lg</option>
+                  </select>
+                </div>
+                <div class="col-6 md:col-4 form-field">
+                  <label class="form-label" for="labForma">Forma</label>
+                  <select class="form-control" id="labForma">
+                    <option value="">normal</option><option value="rounded-pill">píldora</option><option value="rounded-0">cuadrada</option>
+                  </select>
+                </div>
+                <div class="col-6 md:col-4 form-field">
+                  <label class="form-label" for="labContenido">Contenido</label>
+                  <select class="form-control" id="labContenido">
+                    <option value="texto">solo texto</option><option value="antes">icono + texto</option>
+                    <option value="despues">texto + icono</option><option value="solo">solo icono</option>
+                  </select>
+                </div>
+                <div class="col-6 md:col-4 form-field">
+                  <label class="form-label" for="labEstado">Estado</label>
+                  <select class="form-control" id="labEstado">
+                    <option value="">normal</option><option value="active">pulsado</option>
+                    <option value="disabled">desactivado</option><option value="carga">cargando</option>
+                  </select>
+                </div>
+                <div class="md:col-6 form-field">
+                  <label class="form-label" for="labTexto">Texto</label>
+                  <input class="form-control" id="labTexto" value="Guardar cambios" maxlength="40">
+                </div>
+                <div class="col-6 md:col-3 form-field">
+                  <label class="form-label" for="labRadio">Redondeo (px)</label>
+                  <input type="number" class="form-control" id="labRadio" min="0" max="40" placeholder="auto">
+                </div>
+                <div class="col-6 md:col-3 form-field">
+                  <label class="form-label" for="labRelleno">Relleno lateral (px)</label>
+                  <input type="number" class="form-control" id="labRelleno" min="0" max="64" placeholder="auto">
+                </div>
+                <div class="col-12 d-flex flex-wrap align-items-center gap-4">
+                  <label class="d-flex align-items-center gap-2"><input type="checkbox" class="check" id="labPropio"> Color propio</label>
+                  <label class="d-flex align-items-center gap-2">Color <input type="color" id="labColor" value="#6d28d9"></label>
+                  <label class="d-flex align-items-center gap-2"><input type="checkbox" class="check" id="labAncho"> Ancho completo</label>
+                </div>
+              </form>
+              <div class="lab-escenario d-flex align-items-center justify-content-center border rounded-5 bg-1 p-4 mt-4" id="labEscenario"></div>
+              <p class="fs-sm mt-2 mb-0" id="labContraste" role="status"></p>
+              <div class="d-flex justify-content-between align-items-center mt-4">
+                <strong>HTML</strong>
+                <button type="button" class="btn-outline theme-secondary btn-sm" data-copiar="#labCodigo"><i class="bi bi-clipboard" aria-hidden="true"></i> <span>Copiar</span></button>
+              </div>
+              <pre class="bloque mt-2"><code id="labCodigo"></code></pre>
+              <div class="d-flex justify-content-between align-items-center">
+                <strong>CSS</strong>
+                <button type="button" class="btn-outline theme-secondary btn-sm" data-copiar="#labCss"><i class="bi bi-clipboard" aria-hidden="true"></i> <span>Copiar</span></button>
+              </div>
+              <pre class="bloque mt-2 mb-0"><code id="labCss"></code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+
+          <h3 class="fs-xl fw-bold mt-4">1. Pie de formulario</h3>
+          <p>Primario a la derecha en escritorio; en móvil, arriba. <code>flex-column-reverse</code> invierte solo lo visual, así que úsalo con pocos botones.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-column-reverse sm:flex-row sm:justify-content-between gap-2 border-top pt-3">
+              <button type="button" class="btn-text theme-danger">Eliminar borrador</button>
+              <button type="button" class="btn-solid theme-inverse">Publicar artículo</button>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Acceso con proveedores</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-grid gap-2 mx-auto" style="max-width: 20rem">
+              <button type="button" class="btn-outline theme-secondary btn-lg"><i class="bi bi-google" aria-hidden="true"></i> Continuar con Google</button>
+              <button type="button" class="btn-outline theme-secondary btn-lg"><i class="bi bi-github" aria-hidden="true"></i> Continuar con GitHub</button>
+              <button type="button" class="btn-solid theme-inverse btn-lg"><i class="bi bi-envelope" aria-hidden="true"></i> Usar mi correo</button>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Selector de cantidad</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-inline-flex align-items-center gap-3 border rounded-pill p-1" data-cantidad>
+              <button type="button" class="btn-subtle theme-secondary btn-icon rounded-circle" data-paso="-1" aria-label="Quitar una unidad"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+              <output class="fw-bold" aria-label="Cantidad">1</output>
+              <button type="button" class="btn-subtle theme-secondary btn-icon rounded-circle" data-paso="1" aria-label="Añadir una unidad"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">4. Contador de notificaciones</h3>
+          <div class="demo resultado" data-abierto>
+            <button type="button" class="btn-outline theme-secondary">
+              <i class="bi bi-bell" aria-hidden="true"></i> Avisos
+              <span class="badge theme-danger">3</span>
+              <span class="visually-hidden">sin leer</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de botones</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Quiero…</th><th>Uso</th></tr></thead>
+              <tbody>
+                <tr><td>Navegar / actuar</td><td><code>&lt;a href&gt;</code> / <code>&lt;button type="button"&gt;</code></td></tr>
+                <tr><td>Variante</td><td><code>btn-solid</code> (+<code>btn-styled</code>), <code>btn-subtle</code>, <code>btn-outline</code>, <code>btn-text</code>, <code>btn-link</code></td></tr>
+                <tr><td>Tema</td><td><code>theme-{primary|accent|secondary|success|danger|warning|info|inverse}</code></td></tr>
+                <tr><td>Tamaño</td><td><code>btn-xs</code>, <code>btn-sm</code>, <code>btn-lg</code></td></tr>
+                <tr><td>Forma</td><td><code>rounded-pill</code>, <code>rounded-0</code>, <code>btn-icon rounded-circle</code></td></tr>
+                <tr><td>Ancho</td><td><code>w-100</code>, <code>d-grid</code>, <code>d-grid sm:d-flex</code></td></tr>
+                <tr><td>Toggle</td><td><code>data-bs-toggle="button"</code> + <code>aria-pressed</code></td></tr>
+                <tr><td>Elegir un valor</td><td><code>label.btn-check</code> &gt; <code>input[type=radio|checkbox]</code></td></tr>
+                <tr><td>Cargando</td><td><code>spinner-border spinner-sm</code> + <code>aria-disabled="true"</code></td></tr>
+                <tr><td>Agrupar</td><td><code>btn-group</code>, <code>btn-group-vertical</code>, <code>btn-group-divider</code>, <code>btn-toolbar</code></td></tr>
+                <tr><td>Dividido</td><td><code>menu-toggle-split</code> + <code>data-bs-toggle="menu"</code> + <code>.menu</code></td></tr>
+                <tr><td>Flotante</td><td><code>position-fixed bottom-0 end-0 m-4 z-3 shadow-lg</code></td></tr>
+                <tr><td>Personalizar</td><td><code>--bs-btn-bg</code>, <code>--bs-btn-hover-bg</code>, <code>--bs-btn-border-radius</code>…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="border rounded-5 p-3"><summary>1. “Ver mis pedidos” lleva a otra página. ¿Botón o enlace?</summary>
+              <p class="mt-3 mb-0">Enlace (<code>&lt;a href&gt;</code>), aunque tenga aspecto de botón: navega y se puede abrir en otra pestaña.</p></details>
+            <details class="border rounded-5 p-3"><summary>2. Pulsas el “ojo” de la contraseña y el formulario se envía. ¿Por qué?</summary>
+              <p class="mt-3 mb-0">Falta <code>type="button"</code>: dentro de un formulario, el valor por defecto es <code>submit</code>.</p></details>
+            <details class="border rounded-5 p-3"><summary>3. ¿Qué hace <code>data-bs-toggle="button"</code>?</summary>
+              <p class="mt-3 mb-0">Alterna la clase <code>active</code> y el atributo <code>aria-pressed</code>.</p></details>
+            <details class="border rounded-5 p-3"><summary>4. “Mensual / Anual” en un formulario: ¿qué usas?</summary>
+              <p class="mt-3 mb-0">Radios con <code>btn-check</code>: son un dato, se envían y se manejan con las flechas.</p></details>
+            <details class="border rounded-5 p-3"><summary>5. ¿Pasa AA el texto blanco sobre <code>btn-solid theme-primary</code>?</summary>
+              <p class="mt-3 mb-0">No: 3,56:1 (se piden 4,5:1). Usa <code>theme-inverse</code> o <code>--bs-primary-bg: var(--bs-blue-700)</code>.</p></details>
+            <details class="border rounded-5 p-3"><summary>6. ¿Mejor “¿Seguro?” o “Deshacer” para borrar un correo?</summary>
+              <p class="mt-3 mb-0">“Deshacer”: no interrumpe y permite corregir el error. La confirmación previa se acepta sin leer.</p></details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: la barra de compra de una tienda</h2>
+              <p>Maqueta la zona de compra de un producto:</p>
+              <ul>
+                <li>Talla con un control segmentado de radios (<code>btn-check</code>), con una talla agotada desactivada.</li>
+                <li>Selector de cantidad con dos botones solo icono bien etiquetados.</li>
+                <li>CTA “Añadir a la cesta” con estado de carga sin saltos de ancho, y un corazón toggle al lado.</li>
+                <li>Un botón secundario “Compartir” que copie el enlace y lo confirme.</li>
+                <li>En móvil, la CTA a todo el ancho; contraste AA y todo usable solo con teclado.</li>
+              </ul>
+              <p class="mb-0">Extra: añade <em>un</em> efecto creativo a la CTA, con su alternativa para movimiento reducido.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-galerias.html" class="btn-outline theme-secondary">← Lección 24: Galerías</a>
+            <a href="leccion-modales.html" class="btn-solid theme-inverse">Lección 26: Ventanas modales →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+
+  <script>
+    const $ = s => document.querySelector(s)
+    const $$ = s => document.querySelectorAll(s)
+
+    // ---- Interruptor de movimiento reducido ----
+    // Desactiva (solo aquí) los bloques @media (prefers-reduced-motion) de los efectos.
+    const reducido = matchMedia('(prefers-reduced-motion: reduce)')
+    const interruptor = $('#forzarMovimiento')
+    const reglas = []
+    $$('style[data-efecto]').forEach(estilo => {
+      for (const regla of estilo.sheet.cssRules) {
+        if (regla.media && regla.media.mediaText.includes('prefers-reduced-motion')) reglas.push(regla)
+      }
+    })
+    const sinMovimiento = () => reducido.matches && !interruptor.checked
+
+    function pintarMovimiento () {
+      for (const regla of reglas) {
+        regla.media.mediaText = interruptor.checked ? 'not all' : '(prefers-reduced-motion: reduce)'
+      }
+      $('#estadoMovimiento').textContent = !reducido.matches
+        ? 'ℹ️ Tu sistema no pide movimiento reducido: ya ves todas las animaciones.'
+        : interruptor.checked
+          ? '✅ Tu sistema pide movimiento reducido, pero aquí estás viendo las animaciones.'
+          : 'ℹ️ Tu sistema pide movimiento reducido: los efectos están quietos. Activa el interruptor para verlos.'
+    }
+    try { interruptor.checked = localStorage.getItem('curso-forzar-movimiento') === '1' } catch {}
+    interruptor.addEventListener('change', () => {
+      try { localStorage.setItem('curso-forzar-movimiento', interruptor.checked ? '1' : '0') } catch {}
+      pintarMovimiento()
+    })
+    reducido.addEventListener('change', pintarMovimiento)
+    pintarMovimiento()
+
+    // ---- 3. type ----
+    $('#formTipos').addEventListener('submit', e => {
+      e.preventDefault()
+      $('#tipoSalida').textContent = '📨 submit: se envía el formulario (aquí lo hemos frenado con preventDefault).'
+    })
+    $('#formTipos').addEventListener('reset', () => { $('#tipoSalida').textContent = '🧹 reset: campos vaciados.' })
+    $('#formTipos [type="button"]').addEventListener('click', () => { $('#tipoSalida').textContent = '🖐️ button: solo hace lo que tú programes.' })
+
+    // ---- 10. Carga ----
+    $$('[data-carga]').forEach(boton => {
+      const aviso = boton.parentElement.querySelector('[role="status"]')
+      boton.addEventListener('click', () => {
+        if (boton.getAttribute('aria-disabled') === 'true') return
+        boton.setAttribute('aria-disabled', 'true')
+        aviso.textContent = 'Guardando…'
+        setTimeout(() => {
+          boton.removeAttribute('aria-disabled')
+          aviso.textContent = '✅ Cambios guardados'
+        }, 2000)
+      })
+    })
+
+    // ---- 16. Onda ----
+    $$('.boton-onda').forEach(boton => {
+      boton.addEventListener('click', e => {
+        if (sinMovimiento()) return
+        const r = boton.getBoundingClientRect()
+        const lado = Math.max(r.width, r.height)
+        const x = e.detail ? e.clientX - r.left : r.width / 2
+        const y = e.detail ? e.clientY - r.top : r.height / 2
+        const onda = document.createElement('span')
+        onda.className = 'onda'
+        onda.setAttribute('aria-hidden', 'true')
+        onda.style.cssText = `width:${lado}px;height:${lado}px;left:${x - lado / 2}px;top:${y - lado / 2}px`
+        boton.append(onda)
+        setTimeout(() => onda.remove(), 650)
+      })
+    })
+
+    // ---- 16. Magnético ----
+    $$('.zona-iman').forEach(zona => {
+      const boton = zona.querySelector('.boton-iman')
+      zona.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse' || sinMovimiento()) return
+        const r = zona.getBoundingClientRect()
+        boton.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.2}px ${(e.clientY - r.top - r.height / 2) * 0.3}px`
+      })
+      zona.addEventListener('pointerleave', () => { boton.style.translate = '' })
+    })
+
+    // ---- 17. Mantener pulsado ----
+    $$('[data-mantener]').forEach(boton => {
+      const aviso = boton.parentElement.querySelector('[role="status"]')
+      const DURACION = 1500
+      let inicio = 0
+      let cuadro = 0
+      function soltar () {
+        cancelAnimationFrame(cuadro)
+        inicio = 0
+        boton.style.setProperty('--progreso', 0)
+      }
+      function empezar () {
+        if (inicio) return
+        inicio = performance.now()
+        aviso.textContent = 'Sigue pulsando…'
+        const paso = ahora => {
+          const p = Math.min(Math.max((ahora - inicio) / DURACION, 0), 1)
+          boton.style.setProperty('--progreso', p)
+          if (p < 1) cuadro = requestAnimationFrame(paso)
+          else { soltar(); aviso.textContent = '🗑️ Papelera vaciada (de mentira).' }
+        }
+        cuadro = requestAnimationFrame(paso)
+      }
+      function cancelar () {
+        if (!inicio) return
+        soltar()
+        aviso.textContent = 'Cancelado: has soltado antes de tiempo.'
+      }
+      boton.addEventListener('pointerdown', e => { if (e.button === 0) empezar() })
+      boton.addEventListener('keydown', e => {
+        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) empezar() }
+      })
+      for (const tipo of ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur']) {
+        boton.addEventListener(tipo, cancelar)
+      }
+      boton.addEventListener('contextmenu', e => e.preventDefault())
+    })
+
+    // ---- 18. Copiar ----
+    $$('[data-copiar]').forEach(boton => {
+      const etiqueta = boton.querySelector('span')
+      const icono = boton.querySelector('i')
+      const aviso = boton.closest('.demo')?.querySelector('[role="status"]')
+      let reloj
+      boton.addEventListener('click', async () => {
+        const texto = $(boton.dataset.copiar).textContent.trim()
+        try {
+          await navigator.clipboard.writeText(texto)
+          etiqueta.textContent = '¡Copiado!'
+          icono.className = 'bi bi-check-lg'
+        } catch {
+          etiqueta.textContent = 'Cópialo a mano'
+        }
+        if (aviso) aviso.textContent = etiqueta.textContent
+        clearTimeout(reloj)
+        reloj = setTimeout(() => {
+          etiqueta.textContent = 'Copiar'
+          icono.className = 'bi bi-clipboard'
+          if (aviso) aviso.textContent = ''
+        }, 2000)
+      })
+    })
+
+    // ---- Receta: cantidad ----
+    $$('[data-cantidad]').forEach(caja => {
+      const salida = caja.querySelector('output')
+      caja.addEventListener('click', e => {
+        const boton = e.target.closest('[data-paso]')
+        if (boton) salida.textContent = Math.min(99, Math.max(1, +salida.textContent + +boton.dataset.paso))
+      })
+    })
+
+    // ---- Constructor de botones ----
+    const escapar = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+    function luminancia (hex) {
+      const [r, g, b] = [1, 3, 5].map(i => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+
+    const estiloLab = document.createElement('style')
+    document.head.append(estiloLab)
+
+    function pintarLab () {
+      const variante = $('#labVariante').value
+      const contenido = $('#labContenido').value
+      const estado = $('#labEstado').value
+      const texto = escapar($('#labTexto').value.trim() || 'Botón')
+      const propio = $('#labPropio').checked
+      const radio = $('#labRadio').value
+      const relleno = $('#labRelleno').value
+      const soloIcono = contenido === 'solo'
+      const personalizado = propio || radio !== '' || (relleno !== '' && !soloIcono)
+
+      const clases = [variante, 'theme-' + $('#labTema').value, $('#labTamano').value, $('#labForma').value,
+        soloIcono ? 'btn-icon' : '', $('#labAncho').checked ? 'w-100' : '',
+        estado === 'active' ? 'active' : '', personalizado ? 'mi-boton' : ''].filter(Boolean).join(' ')
+
+      let atributos = `type="button" class="${clases}"`
+      if (estado === 'active') atributos += ' aria-pressed="true"'
+      if (estado === 'disabled') atributos += ' disabled'
+      if (estado === 'carga') atributos += ' aria-disabled="true"'
+      if (soloIcono) atributos += ` aria-label="${texto}"`
+
+      const icono = '<i class="bi bi-save" aria-hidden="true"></i>'
+      const giro = '<span class="spinner-border spinner-sm" aria-hidden="true"></span>'
+      let partes
+      if (estado === 'carga') partes = soloIcono ? [giro] : [giro, texto]
+      else if (soloIcono) partes = [icono]
+      else if (contenido === 'antes') partes = [icono, texto]
+      else if (contenido === 'despues') partes = [texto, icono]
+      else partes = [texto]
+
+      const html = `<button ${atributos}>\n  ${partes.join('\n  ')}\n</button>`
+      $('#labEscenario').innerHTML = html
+      $('#labCodigo').textContent = html
+
+      const lineas = []
+      let nota = 'ℹ️ Activa “Color propio” para medir el contraste de tu color. Recuerda: theme-primary sólido con blanco da 3,56:1.'
+      if (propio) {
+        const color = $('#labColor').value
+        const l = luminancia(color)
+        const conBlanco = 1.05 / (l + 0.05)
+        const conNegro = (l + 0.05) / 0.05
+        const sobre = conBlanco >= conNegro ? 'white' : 'black'
+        const ratio = Math.max(conBlanco, conNegro)
+        lineas.push(
+          `--bs-theme-bg: ${color};`,
+          `--bs-theme-contrast: ${sobre};`,
+          `--bs-theme-fg: light-dark(color-mix(in oklch, ${color}, black 25%), color-mix(in oklch, ${color}, white 55%));`,
+          `--bs-theme-fg-emphasis: var(--bs-theme-fg);`,
+          `--bs-theme-bg-subtle: color-mix(in oklch, ${color} 14%, var(--bs-bg-body));`,
+          `--bs-theme-bg-muted: color-mix(in oklch, ${color} 30%, var(--bs-bg-body));`,
+          `--bs-theme-border: color-mix(in oklch, ${color} 55%, var(--bs-bg-body));`,
+          `--bs-theme-focus-ring: color-mix(in oklch, ${color} 60%, transparent);`
+        )
+        nota = `${ratio >= 4.5 ? '✅' : '⚠️'} Texto ${sobre === 'white' ? 'blanco' : 'negro'} sobre tu color (variante sólida): ${ratio.toFixed(2).replace('.', ',')}:1. ` +
+          (variante.includes('solid') ? '' : 'En esta variante, comprueba también el texto sobre el fondo en claro y oscuro.')
+      }
+      if (radio !== '') lineas.push(`--bs-btn-border-radius: ${+radio}px;`)
+      if (relleno !== '' && !soloIcono) lineas.push(`--bs-btn-padding-x: ${+relleno}px;`)
+
+      const css = lineas.length ? `.mi-boton {\n  ${lineas.join('\n  ')}\n}` : ''
+      estiloLab.textContent = css.replace('.mi-boton', '#labEscenario .mi-boton')
+      $('#labCss').textContent = css || '/* No necesitas CSS: todo son clases de Bootstrap */'
+      $('#labContraste').textContent = nota
+      // La utilidad de forma gana a la variable: avisa para no confundir
+      if (radio !== '' && $('#labForma').value) $('#labContraste').textContent += ' (La clase de forma tiene prioridad sobre tu redondeo: elige forma “normal”.)'
+    }
+    $('#lab').addEventListener('input', pintarLab)
+    $('#lab').addEventListener('change', pintarLab)
+    $('#labColor').addEventListener('input', () => { $('#labPropio').checked = true; pintarLab() })
+    pintarLab()
+  </script>
+
+  <script type="module">
+    import { Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    // ---- 17. Borrar con "Deshacer" ----
+    const fila = document.getElementById('filaArchivo')
+    const borrar = document.getElementById('botonBorrar')
+    const deshacer = document.getElementById('botonDeshacer')
+    const nodo = document.getElementById('avisoDeshacer')
+    const aviso = Toast.getOrCreateInstance(nodo)
+    borrar.addEventListener('click', () => {
+      // d-flex lleva !important: se quita para poder ocultar
+      fila.classList.replace('d-flex', 'd-none')
+      aviso.show()
+    })
+    deshacer.addEventListener('click', () => {
+      fila.classList.replace('d-none', 'd-flex')
+      borrar.focus()
+      aviso.hide()
+    })
+    nodo.addEventListener('hidden.bs.toast', () => {
+      // En una app real, aquí borrarías en el servidor si no se deshizo.
+      // En la demo devolvemos el archivo para poder repetir.
+      setTimeout(() => fila.classList.replace('d-none', 'd-flex'), 2000)
+    })
+  </script>
+</body>
+</html>

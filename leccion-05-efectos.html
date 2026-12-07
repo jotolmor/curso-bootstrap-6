@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 13 · Efectos y animaciones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <!-- =====================================================================
+       BIBLIOTECA DE EFECTOS
+       Cada <style data-efecto="..."> es un efecto independiente. El "Ver código"
+       de cada ejemplo muestra exactamente el CSS que usa: cópialo tal cual.
+       ===================================================================== -->
+
+  <!-- 6.3 Capas -->
+  <style data-efecto="capa-gana">
+    /* CSS normal (fuera de capas): gana a Bootstrap sin !important */
+    .card-redonda {
+      border-radius: 2rem;
+      border: 2px dashed var(--bs-accent-border);
+    }
+  </style>
+  <style data-efecto="capa-trampa">
+    /* ❌ Fuera de capa: gana SIEMPRE, también a las utilidades */
+    .texto-gris { color: var(--bs-gray-500); }
+
+    /* ✅ Dentro de @layer custom: las utilidades (fg-*) pueden sobrescribirlo */
+    @layer custom {
+      .texto-gris-capa { color: var(--bs-gray-500); }
+    }
+  </style>
+
+  <!-- 6.4 Ingredientes -->
+  <style data-efecto="transform-basico">
+    .t-mover    { transform: translateY(-12px); }
+    .t-derecha  { transform: translateX(20px); }
+    .t-escalar  { transform: scale(1.15); }
+    .t-girar    { transform: rotate(8deg); }
+    .t-combinar { transform: translateY(-8px) scale(1.05) rotate(-4deg); }
+  </style>
+  <style data-efecto="transition-comparar">
+    /* 1. Sin transition: salto brusco */
+    .sin-transicion:hover { transform: translateY(-12px); }
+
+    /* 2. Con transition en el estado NORMAL: suave al entrar y al salir ✅ */
+    .con-transicion { transition: transform .25s ease; }
+    .con-transicion:hover { transform: translateY(-12px); }
+
+    /* 3. Error típico: transition dentro del :hover ❌
+          suave al entrar, pero vuelve de golpe al salir */
+    .transicion-mal:hover {
+      transition: transform .25s ease;
+      transform: translateY(-12px);
+    }
+  </style>
+
+  <!-- 6.5 Efectos hover -->
+  <style data-efecto="fx-elevar">
+    .fx-elevar {
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .fx-elevar:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / .18);
+    }
+  </style>
+  <style data-efecto="fx-zoom">
+    .fx-zoom { overflow: hidden; }                 /* recorta lo que sobresale */
+    .fx-zoom img {
+      display: block; width: 100%;
+      transition: transform .6s cubic-bezier(.22, 1, .36, 1);
+    }
+    .fx-zoom:hover img { transform: scale(1.12); } /* el hover está en la tarjeta, se mueve la imagen */
+  </style>
+  <style data-efecto="fx-inclinar">
+    .fx-inclinar { transition: transform .3s ease; }
+    .fx-inclinar:hover {
+      /* perspective: cuanto MENOR, más exagerado el 3D */
+      transform: perspective(600px) rotateX(6deg) rotateY(-8deg);
+    }
+  </style>
+  <style data-efecto="fx-brillo">
+    .fx-brillo {
+      position: relative;   /* para colocar el destello dentro */
+      overflow: hidden;     /* para que no se vea fuera */
+    }
+    .fx-brillo::after {
+      content: "";          /* obligatorio para que exista el pseudo-elemento */
+      position: absolute;
+      inset: 0;             /* ocupa toda la tarjeta */
+      background: linear-gradient(120deg, transparent 30%, rgb(255 255 255 / .45) 50%, transparent 70%);
+      transform: translateX(-100%);      /* empieza escondido a la izquierda */
+      transition: transform .7s ease;
+      pointer-events: none;
+    }
+    .fx-brillo:hover::after {
+      transform: translateX(100%);       /* cruza hasta la derecha */
+    }
+  </style>
+  <style data-efecto="fx-borde-degradado">
+    .fx-borde-degradado {
+      border: 3px solid transparent;
+      background:
+        /* capa de arriba: fondo liso que solo cubre el interior */
+        linear-gradient(var(--bs-bg-body), var(--bs-bg-body)) padding-box,
+        /* capa de abajo: degradado que llega hasta el borde */
+        linear-gradient(135deg, var(--bs-pink-500), var(--bs-violet-500), var(--bs-cyan-400)) border-box;
+    }
+  </style>
+  <style data-efecto="fx-subrayado">
+    .fx-subrayado { position: relative; text-decoration: none; }
+    .fx-subrayado::after {
+      content: "";
+      position: absolute; left: 0; bottom: -2px;
+      height: 2px; width: 100%;
+      background: currentColor;        /* mismo color que el texto */
+      transform: scaleX(0);            /* empieza con ancho 0 */
+      transform-origin: right;         /* al salir, encoge hacia la derecha */
+      transition: transform .3s ease;
+    }
+    .fx-subrayado:hover::after {
+      transform: scaleX(1);            /* crece a ancho completo */
+      transform-origin: left;          /* al entrar, crece desde la izquierda */
+    }
+  </style>
+  <style data-efecto="fx-voltear">
+    .fx-voltear { perspective: 1000px; width: 16rem; height: 12rem; }
+    .fx-voltear .cara-cont {
+      position: relative; height: 100%;
+      transition: transform .6s;
+      transform-style: preserve-3d;    /* los hijos viven en 3D */
+    }
+    .fx-voltear:hover .cara-cont { transform: rotateY(180deg); }
+    .fx-voltear .cara {
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      border-radius: 1rem;
+      backface-visibility: hidden;     /* oculta la cara que queda de espaldas */
+    }
+    .fx-voltear .detras { transform: rotateY(180deg); }  /* empieza ya girada */
+  </style>
+
+  <!-- 6.6 Botones -->
+  <style data-efecto="btn-pulso">
+    .btn-pulso { animation: pulso 2s infinite; }
+    @keyframes pulso {
+      /* var(--bs-theme-bg) = el color del tema del botón (theme-danger → rojo) */
+      0%   { box-shadow: 0 0 0 0 color-mix(in oklch, var(--bs-theme-bg) 60%, transparent); }
+      70%  { box-shadow: 0 0 0 16px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+  </style>
+  <style data-efecto="btn-presion">
+    .btn-presion { transition: transform .1s ease; }
+    .btn-presion:active { transform: scale(.94); }   /* :active = mientras está pulsado */
+  </style>
+  <style data-efecto="btn-degradado">
+    .btn-degradado {
+      background: linear-gradient(90deg, var(--bs-violet-500), var(--bs-pink-500), var(--bs-violet-500));
+      background-size: 200% 100%;      /* el degradado es el doble de ancho que el botón */
+      color: #fff; border: 0;
+      transition: background-position .5s ease;
+    }
+    .btn-degradado:hover {
+      background-position: 100% 0;     /* lo desplazamos: vemos otra zona de colores */
+      color: #fff;
+    }
+  </style>
+
+  <!-- 6.7 Keyframes -->
+  <style data-efecto="animaciones-entrada">
+    /* Base común: duración, relleno y easing */
+    .anim {
+      animation-duration: .8s;
+      animation-fill-mode: both;
+      animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+    }
+    /* Cada clase elige QUÉ animación */
+    .anim-aparecer  { animation-name: aparecer; }
+    .anim-subir     { animation-name: subir; }
+    .anim-izquierda { animation-name: izquierda; }
+    .anim-girar     { animation-name: girar; }
+    .anim-rebote    { animation-name: rebote; animation-timing-function: ease; }
+    .anim-latido    { animation-name: latido; animation-duration: 1.2s; animation-iteration-count: infinite; }
+
+    /* Si solo pones "from", el "to" es el estado normal del elemento */
+    @keyframes aparecer  { from { opacity: 0; } }
+    @keyframes subir     { from { opacity: 0; transform: translateY(40px); } }
+    @keyframes izquierda { from { opacity: 0; transform: translateX(-60px); } }
+    @keyframes girar     { from { opacity: 0; transform: rotate(-180deg) scale(.3); } }
+    @keyframes rebote {
+      0%, 100% { transform: translateY(0); }
+      30%      { transform: translateY(-30px); }
+      50%      { transform: translateY(0); }
+      65%      { transform: translateY(-12px); }
+      80%      { transform: translateY(0); }
+    }
+    @keyframes latido {
+      0%, 100% { transform: scale(1); }
+      15%      { transform: scale(1.18); }
+      30%      { transform: scale(1); }
+      45%      { transform: scale(1.12); }
+    }
+  </style>
+
+  <!-- 6.8 Fondos -->
+  <style data-efecto="degradado-vivo">
+    .degradado-vivo {
+      background: linear-gradient(120deg, var(--bs-pink-500), var(--bs-amber-400), var(--bs-teal-500), var(--bs-violet-500));
+      background-size: 300% 300%;      /* el degradado es 3 veces más grande que la caja */
+      animation: mover-fondo 10s ease infinite;
+    }
+    @keyframes mover-fondo {
+      50% { background-position: 100% 50%; }   /* a mitad de la animación, se desplaza */
+    }
+  </style>
+  <style data-efecto="cristal">
+    .cristal {
+      background: rgb(255 255 255 / .14);                /* blanco casi transparente */
+      backdrop-filter: blur(14px) saturate(170%);        /* desenfoca LO QUE HAY DETRÁS */
+      -webkit-backdrop-filter: blur(14px) saturate(170%); /* para Safari */
+      border: 1px solid rgb(255 255 255 / .35);          /* "canto" del cristal */
+      color: #fff;
+    }
+  </style>
+  <style data-efecto="burbujas">
+    .burbuja {
+      position: absolute;
+      border-radius: 50%;          /* círculo */
+      filter: blur(30px);          /* muy difuminado = mancha de luz */
+      opacity: .8;
+      animation: flotar 8s ease-in-out infinite;
+    }
+    @keyframes flotar {
+      50% { transform: translate(30px, -25px) scale(1.15); }
+    }
+  </style>
+  <style data-efecto="puntos">
+    .fondo-puntos {
+      /* un punto de 1px repetido cada 18px; usa el color del texto → vale en modo oscuro */
+      background-image: radial-gradient(color-mix(in oklch, var(--bs-fg-body) 25%, transparent) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+  </style>
+
+  <!-- 6.9 Scroll -->
+  <style data-efecto="al-scroll">
+    .al-scroll {
+      animation: entrar linear both;
+      animation-timeline: view();             /* la "línea de tiempo" es la posición en pantalla */
+      animation-range: entry 0% cover 30%;    /* empieza al asomar y termina al 30 % */
+    }
+    @keyframes entrar {
+      from { opacity: 0; transform: translateY(50px) scale(.96); }
+    }
+  </style>
+  <style data-efecto="barra-lectura">
+    .barra-lectura {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: 4px; z-index: 2000;
+      background: linear-gradient(90deg, var(--bs-violet-500), var(--bs-pink-500));
+      transform-origin: left;
+      animation: progreso linear;
+      animation-timeline: scroll(root);       /* avanza con el scroll de TODA la página */
+    }
+    @keyframes progreso { from { transform: scaleX(0); } }
+  </style>
+
+  <!-- 6.10 Movimiento reducido -->
+  <style data-efecto="reducir-movimiento">
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+  <style>
+    /* Solo para el simulador de esta página (hace lo mismo que el bloque de arriba) */
+    html.simular-reducido *, html.simular-reducido *::before, html.simular-reducido *::after {
+      animation: none !important; transition: none !important;
+    }
+  </style>
+
+  <!-- 6.11 Easing -->
+  <style data-efecto="easing">
+    .pista { background: var(--bs-bg-2); border-radius: 999px; padding: .25rem; overflow: hidden; }
+    .coche {
+      width: 100%;
+      transition: transform 1.2s;
+    }
+    .coche span {
+      display: grid; place-items: center;
+      width: 2.5rem; height: 2.5rem; border-radius: 50%;
+    }
+    .carrera-activa .coche { transform: translateX(calc(100% - 2.5rem)); }
+
+    .e-linear   { transition-timing-function: linear; }
+    .e-ease     { transition-timing-function: ease; }
+    .e-in       { transition-timing-function: ease-in; }
+    .e-out      { transition-timing-function: ease-out; }
+    .e-favorito { transition-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  </style>
+
+  <!-- Ejercicio -->
+  <style data-efecto="ejercicio">
+    .ej-tarjeta { transition: transform .25s ease, box-shadow .25s ease; overflow: hidden; }
+    .ej-tarjeta:hover { transform: translateY(-8px); box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / .18); }
+    .ej-tarjeta img { transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+    .ej-tarjeta:hover img { transform: scale(1.1); }
+    .ej-presion { transition: transform .1s ease; }
+    .ej-presion:active { transform: scale(.94); }
+  </style>
+</head>
+<body>
+  <div class="barra-lectura" aria-hidden="true"></div>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="degradado-vivo position-relative overflow-hidden">
+    <div class="container py-12 position-relative">
+      <div class="cristal rounded-9 p-8 md:p-12" style="max-width: 46rem">
+        <span class="badge theme-inverse mb-4">Lección 13 · Módulo 6 del manual · Avanzado</span>
+        <h1 class="fs-5xl fw-bold lh-1">Efectos y animaciones ✨</h1>
+        <p class="fs-lg fw-light mb-0">Hasta ahora Bootstrap te ha dado <strong>estructura</strong>. Los efectos hacen que una web se sienta <strong>viva</strong>. Cada ejemplo tiene su explicación, el <strong>resultado</strong> en vivo y el <strong>código CSS + HTML</strong> listo para copiar.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#s61">6.1 Sombras</a>
+          <a href="#s62">6.2 Estados hover:</a>
+          <a href="#s63">6.3 Tu CSS siempre gana</a>
+          <a href="#s64">6.4 Los 3 ingredientes</a>
+          <a href="#s65">6.5 Efectos hover</a>
+          <a href="#s66">6.6 Botones con vida</a>
+          <a href="#s67">6.7 @keyframes</a>
+          <a href="#s68">6.8 Fondos</a>
+          <a href="#s69">6.9 Scroll sin JS</a>
+          <a href="#s610">6.10 Movimiento reducido</a>
+          <a href="#s611">6.11 Reglas de oro</a>
+          <a href="#ejercicio">🎯 Ejercicio</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>Este módulo tiene dos partes: lo que <strong>Bootstrap 6 ya trae</strong> (sombras y estados <code>hover:</code>) y lo que <strong>añades tú</strong> con unas líneas de CSS. Todos los efectos están en el <code>&lt;head&gt;</code> de esta página, cada uno en su propio <code>&lt;style data-efecto="…"&gt;</code>.</p>
+        </div>
+
+        <!-- ================= 6.1 ================= -->
+        <section id="s61">
+          <h2 class="fs-3xl fw-bold">6.1 Sombras de Bootstrap</h2>
+          <p>Una sombra da <strong>profundidad</strong>: hace que un elemento parezca flotar sobre la página.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">Tamaños</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-5">
+              <div class="shadow-none p-5 rounded-5 bg-body border">shadow-none</div>
+              <div class="shadow-xs p-5 rounded-5 bg-body">shadow-xs</div>
+              <div class="shadow-sm p-5 rounded-5 bg-body">shadow-sm</div>
+              <div class="shadow p-5 rounded-5 bg-body">shadow</div>
+              <div class="shadow-lg p-5 rounded-5 bg-body">shadow-lg</div>
+              <div class="shadow-xl p-5 rounded-5 bg-body">shadow-xl</div>
+            </div>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table">
+              <thead><tr><th>Clase</th><th>Uso típico</th></tr></thead>
+              <tbody>
+                <tr><td><code>shadow-sm</code></td><td>Tarjetas en reposo, campos de formulario</td></tr>
+                <tr><td><code>shadow</code></td><td>Tarjetas destacadas, menús</td></tr>
+                <tr><td><code>shadow-lg</code></td><td>Elementos que flotan: diálogos, paneles</td></tr>
+                <tr><td><code>shadow-xl</code></td><td>El protagonista: el plan “Popular”, la imagen del hero</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fg-3 fs-sm">💡 En modo oscuro las sombras grises casi no se ven (sombra oscura sobre fondo oscuro). Pulsa 🌓 para comparar. Para eso existen las sombras de color 👇</p>
+
+          <h3 class="fs-xl fw-bold mt-6">🆕 Sombras de color (novedad de v6)</h3>
+          <p>Hacen falta <strong>dos clases</strong>: <code>shadow-xl</code> dice el <strong>tamaño</strong> y <code>shadow-primary</code> el <strong>color</strong>. Colores: <code>primary</code>, <code>accent</code>, <code>success</code>, <code>danger</code>, <code>warning</code>, <code>info</code>, <code>inverse</code>, <code>secondary</code>, <code>black</code>, <code>white</code> y <code>current</code> (el color del texto).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-6">
+              <div class="shadow-xl shadow-primary p-5 rounded-7 bg-body">shadow-primary</div>
+              <div class="shadow-xl shadow-accent p-5 rounded-7 bg-body">shadow-accent</div>
+              <div class="shadow-xl shadow-success p-5 rounded-7 bg-body">shadow-success</div>
+              <div class="shadow-xl shadow-danger p-5 rounded-7 bg-body">shadow-danger</div>
+              <div class="shadow-xl shadow-warning p-5 rounded-7 bg-body">shadow-warning</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-6">Intensidad</h3>
+          <p>De <code>shadow-opacity-10</code> a <code>shadow-opacity-100</code>, en pasos de 10 (por defecto, 50).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-6">
+              <div class="shadow-xl shadow-primary shadow-opacity-20 p-5 rounded-7 bg-body">opacity-20</div>
+              <div class="shadow-xl shadow-primary shadow-opacity-50 p-5 rounded-7 bg-body">opacity-50</div>
+              <div class="shadow-xl shadow-primary shadow-opacity-100 p-5 rounded-7 bg-body">opacity-100</div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-6">💡 Truco pro: el botón que brilla</h3>
+          <p>Un botón principal con <code>shadow-xl shadow-primary</code> parece que emite luz. Es el botón del hero del proyecto final.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-4 align-items-center">
+              <button class="btn-solid theme-primary btn-lg rounded-pill px-8">Normal</button>
+              <button class="btn-solid theme-primary btn-lg rounded-pill px-8 shadow-xl shadow-primary">Con brillo ✨</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 6.2 ================= -->
+        <section id="s62">
+          <h2 class="fs-3xl fw-bold">6.2 Estados <code>hover:</code> de Bootstrap</h2>
+          <p>El prefijo <code>hover:</code> significa “aplica esto <strong>solo al pasar el ratón</strong>”. En v6 funciona con las utilidades de <strong>enlaces y subrayados</strong>. Pasa el ratón por encima:</p>
+          <div class="demo resultado fs-xl" data-abierto>
+            <p><a href="#s62" class="underline-opacity-20 hover:underline-opacity-100">Subrayado casi invisible que aparece</a></p>
+            <p class="mb-0"><a href="#s62" class="underline-offset-1 hover:underline-offset-3">Subrayado que se separa del texto</a></p>
+          </div>
+          <p class="mt-5">Para efectos más vistosos (elevar, girar, brillar) necesitas tu propio CSS. Para eso está el resto de la lección.</p>
+        </section>
+
+        <!-- ================= 6.3 ================= -->
+        <section id="s63">
+          <h2 class="fs-3xl fw-bold">6.3 La clave: tu CSS siempre gana 🏆</h2>
+          <p>Bootstrap 6 mete todos sus estilos dentro de <strong>capas CSS</strong> (<code>@layer</code>). La regla de oro de las capas:</p>
+          <div class="nota theme-success mb-5">
+            <p class="fs-lg"><strong>El CSS que escribes fuera de una capa le gana SIEMPRE al que está dentro de una capa</strong>, da igual el orden de los archivos o la especificidad.</p>
+          </div>
+          <p>Por eso puedes cambiar un componente sin <code>!important</code> ni selectores larguísimos (en Bootstrap 5 era una pelea):</p>
+          <div class="demo resultado" data-css="capa-gana" data-abierto>
+            <div class="d-flex flex-wrap gap-5">
+              <div class="card" style="width: 15rem"><div class="card-body">Card normal de Bootstrap</div></div>
+              <div class="card card-redonda" style="width: 15rem"><div class="card-body">Card con mi <code>.card-redonda</code> ✅</div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">⚠️ La trampa: también gana cuando NO quieres</h3>
+          <p>Si tu clase pone un color, la utilidad <code>fg-primary</code> ya no puede cambiarlo, porque tu CSS fuera de capa le gana. La solución es meter tu CSS en <code>@layer custom</code>: así las utilidades de Bootstrap vuelven a poder sobrescribirlo.</p>
+          <div class="demo resultado fs-lg" data-css="capa-trampa" data-abierto>
+            <p class="texto-gris fg-primary">❌ <code>class="texto-gris fg-primary"</code> → sigue gris</p>
+            <p class="texto-gris-capa fg-primary mb-0">✅ <code>class="texto-gris-capa fg-primary"</code> → azul</p>
+          </div>
+        </section>
+
+        <!-- ================= 6.4 ================= -->
+        <section id="s64">
+          <h2 class="fs-3xl fw-bold">6.4 Los 3 ingredientes de cualquier efecto</h2>
+          <p>Casi todos los efectos se construyen con estas 3 piezas:</p>
+          <div class="row row-cols-1 md:row-cols-3 g-4 mb-6">
+            <div class="col"><div class="card h-100"><div class="card-body"><span class="badge theme-primary align-self-start">1</span><strong>transform</strong><p class="fg-2 mb-0">QUÉ cambia: mover, escalar, girar.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><span class="badge theme-accent align-self-start">2</span><strong>transition</strong><p class="fg-2 mb-0">CÓMO cambia: suave y con cierta duración.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><span class="badge theme-success align-self-start">3</span><strong>:hover</strong><p class="fg-2 mb-0">CUÁNDO cambia: al pasar el ratón.</p></div></div></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold">🧩 Ingrediente 1: <code>transform</code></h3>
+          <p>Cada caja tiene aplicado un <code>transform</code> distinto. La línea punteada marca dónde estaría sin él:</p>
+          <div class="demo resultado" data-css="transform-basico" data-abierto>
+            <div class="d-flex flex-wrap gap-8 py-4">
+              <div class="rounded-5" style="border: 2px dashed var(--bs-border-color)"><div class="t-mover p-4 rounded-5 bg-primary fg-contrast-primary">translateY</div></div>
+              <div class="rounded-5" style="border: 2px dashed var(--bs-border-color)"><div class="t-derecha p-4 rounded-5 bg-accent fg-contrast-accent">translateX</div></div>
+              <div class="rounded-5" style="border: 2px dashed var(--bs-border-color)"><div class="t-escalar p-4 rounded-5 bg-success fg-contrast-success">scale</div></div>
+              <div class="rounded-5" style="border: 2px dashed var(--bs-border-color)"><div class="t-girar p-4 rounded-5 bg-warning fg-contrast-warning">rotate</div></div>
+              <div class="rounded-5" style="border: 2px dashed var(--bs-border-color)"><div class="t-combinar p-4 rounded-5 bg-danger fg-contrast-danger">combinados</div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🧩 Ingredientes 2 y 3: <code>transition</code> + <code>:hover</code></h3>
+          <p>La sintaxis es <code>transition: transform .25s ease;</code>, es decir: <strong>qué</strong> propiedad se anima, <strong>cuánto</strong> dura y <strong>cómo</strong> acelera. Pasa el ratón por las tres tarjetas y <strong>sácalo despacio</strong>:</p>
+          <div class="demo resultado" data-css="transition-comparar" data-abierto>
+            <div class="d-flex flex-wrap gap-5 pt-4">
+              <div class="card sin-transicion" style="width: 14rem"><div class="card-body"><strong>1. Sin transition</strong><span class="fg-2">Salta de golpe 😖</span></div></div>
+              <div class="card con-transicion" style="width: 14rem"><div class="card-body"><strong>2. Con transition ✅</strong><span class="fg-2">Suave al entrar y al salir</span></div></div>
+              <div class="card transicion-mal" style="width: 14rem"><div class="card-body"><strong>3. Error típico ❌</strong><span class="fg-2">Suave al entrar, brusco al salir</span></div></div>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p><strong>Error típico de principiante:</strong> poner la <code>transition</code> dentro del <code>:hover</code>. Al quitar el ratón, el <code>:hover</code> deja de aplicarse y la <code>transition</code> desaparece con él, así que vuelve de golpe. La <code>transition</code> va <strong>siempre en el estado normal</strong>.</p>
+          </div>
+          <p class="mt-5">Otros estados útiles: <code>:active</code> (mientras se mantiene pulsado) y <code>:focus-visible</code> (cuando llegas con la tecla Tab).</p>
+        </section>
+
+        <!-- ================= 6.5 ================= -->
+        <section id="s65">
+          <h2 class="fs-3xl fw-bold">6.5 Biblioteca de efectos hover 🖱️</h2>
+          <p>Pasa el ratón por cada ejemplo. Debajo tienes el CSS comentado línea a línea.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">🔼 Elevar</h3>
+          <p>La tarjeta sube y gana sombra, como si la levantaras de la mesa. Funciona porque el movimiento hacia arriba y la sombra más grande engañan al ojo: parece que el objeto se separa del fondo.</p>
+          <div class="demo resultado" data-css="fx-elevar" data-abierto>
+            <div class="card fx-elevar" style="max-width: 18rem">
+              <div class="card-body"><strong>Pasa el ratón</strong><span class="fg-2">Subo 8px y gano sombra.</span></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🔍 Zoom en imagen</h3>
+          <p>La imagen se acerca <strong>sin salirse</strong> de la tarjeta. La clave es <code>overflow: hidden</code>: la imagen crece, pero el contenedor corta lo que se sale. El selector <code>.fx-zoom:hover img</code> se lee como “la imagen que está dentro de una <code>.fx-zoom</code> a la que se le pasa el ratón”.</p>
+          <div class="demo resultado" data-css="fx-zoom" data-abierto>
+            <div class="card fx-zoom" style="max-width: 18rem">
+              <img src="https://picsum.photos/id/1043/600/360" alt="Paisaje">
+              <div class="card-body"><strong>Paisaje</strong><span class="fg-2">La imagen se acerca.</span></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🎴 Inclinar en 3D</h3>
+          <p><code>perspective()</code> crea la profundidad (cuanto <strong>menor</strong> el número, <strong>más exagerado</strong>). <code>rotateX</code> inclina hacia delante o hacia atrás y <code>rotateY</code> gira hacia los lados.</p>
+          <div class="demo resultado" data-css="fx-inclinar" data-abierto>
+            <div class="card fx-inclinar bg-subtle-accent" style="max-width: 18rem">
+              <div class="card-body"><strong>Tarjeta 3D</strong><span class="fg-2">Me inclino hacia ti.</span></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">✨ Destello que cruza</h3>
+          <p><strong>Concepto nuevo, <code>::after</code>:</strong> es un elemento “fantasma” que CSS crea dentro de tu elemento sin tocar el HTML. Aquí es una franja blanca semitransparente en diagonal que viaja de izquierda a derecha.</p>
+          <div class="demo resultado" data-css="fx-brillo" data-abierto>
+            <div class="d-flex flex-wrap gap-4 align-items-center">
+              <div class="card fx-brillo bg-primary fg-contrast-primary" style="width: 18rem">
+                <div class="card-body"><strong>Tarjeta premium</strong><span>Un destello me cruza.</span></div>
+              </div>
+              <button class="btn-solid theme-success btn-lg fx-brillo">Botón con brillo</button>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🌈 Borde degradado</h3>
+          <p>CSS no permite poner un degradado directamente en <code>border-color</code>. El truco son <strong>dos fondos superpuestos</strong>: el degradado ocupa toda la caja, borde incluido (<code>border-box</code>), y encima va un fondo liso que solo cubre el interior (<code>padding-box</code>). Como el borde es transparente, a través de él se ve el degradado. Usa <code>var(--bs-bg-body)</code> para que el interior coincida con el fondo <strong>también en modo oscuro</strong>.</p>
+          <div class="demo resultado" data-css="fx-borde-degradado fx-elevar" data-abierto>
+            <div class="card fx-borde-degradado fx-elevar" style="max-width: 18rem">
+              <div class="card-body"><strong>Borde de colores</strong><span class="fg-2">Combinado con .fx-elevar</span></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">➖ Subrayado que crece</h3>
+          <p><strong>El detalle fino:</strong> como <code>transform-origin</code> cambia entre los dos estados, la línea <strong>entra por la izquierda y sale por la derecha</strong>. Queda mucho más elegante que entrar y salir por el mismo lado.</p>
+          <div class="demo resultado fs-2xl" data-css="fx-subrayado" data-abierto>
+            <a href="#s65" class="fx-subrayado fg-primary fw-semibold">Pasa el ratón por este enlace</a>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🃏 Tarjeta que se voltea</h3>
+          <p>Las dos caras están una encima de otra. La de detrás empieza girada 180° y <code>backface-visibility: hidden</code> la oculta mientras está de espaldas. Al girar el contenedor 180°, se intercambian.</p>
+          <div class="demo resultado" data-css="fx-voltear" data-abierto>
+            <div class="fx-voltear">
+              <div class="cara-cont">
+                <div class="cara bg-accent fg-contrast-accent fw-bold fs-xl">Delante 🃏</div>
+                <div class="cara detras bg-warning fg-contrast-warning fw-bold fs-xl">¡Detrás! 🎉</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 6.6 ================= -->
+        <section id="s66">
+          <h2 class="fs-3xl fw-bold">6.6 Botones con vida</h2>
+
+          <h3 class="fs-xl fw-bold mt-6">🔴 Pulso (para llamar la atención)</h3>
+          <p><code>var(--bs-theme-bg)</code> hace que el pulso <strong>tome automáticamente el color del tema</strong> del botón, sin tocar el CSS. Esa es la magia de los temas de v6:</p>
+          <div class="demo resultado" data-css="btn-pulso" data-abierto>
+            <div class="d-flex flex-wrap gap-6">
+              <button class="btn-solid theme-danger btn-pulso rounded-pill px-8">🔴 En directo</button>
+              <button class="btn-solid theme-success btn-pulso rounded-pill px-8">🟢 Disponible</button>
+              <button class="btn-solid theme-accent btn-pulso rounded-pill px-8">🟣 Novedad</button>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">👇 Efecto de presión</h3>
+          <p>Un detalle mínimo, pero el botón se siente <strong>físico</strong>, como si lo apretaras de verdad. Haz clic y mantén pulsado:</p>
+          <div class="demo resultado" data-css="btn-presion" data-abierto>
+            <button class="btn-solid theme-primary btn-lg btn-presion">Púlsame y mantén</button>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🌈 Degradado que se desliza</h3>
+          <p>El degradado es más ancho que el botón (<code>background-size: 200%</code>). Al pasar el ratón <strong>lo desplazamos</strong> y vemos otra zona de colores.</p>
+          <div class="demo resultado" data-css="btn-degradado" data-abierto>
+            <button class="btn btn-lg btn-degradado rounded-pill px-8">Pasa el ratón</button>
+          </div>
+        </section>
+
+        <!-- ================= 6.7 ================= -->
+        <section id="s67">
+          <h2 class="fs-3xl fw-bold">6.7 Animaciones con <code>@keyframes</code></h2>
+          <p><code>transition</code> sirve para ir <strong>de A a B</strong> cuando algo cambia (como un hover). Para animaciones que van <strong>solas</strong>, en bucle o al cargar la página, se usa <code>@keyframes</code>:</p>
+<pre class="bloque"><code>/* 1. Defines la animación: qué pasa en cada momento */
+@keyframes subir {
+  from { opacity: 0; transform: translateY(40px); }   /* inicio */
+  to   { opacity: 1; transform: translateY(0); }      /* final */
+}
+
+/* 2. Se la aplicas a un elemento */
+.anim-subir {
+  animation: subir .8s ease-out both;
+  /*         ↑nombre ↑duración ↑easing ↑relleno */
+}</code></pre>
+
+          <div class="table-responsive my-5">
+            <table class="table">
+              <thead><tr><th>Propiedad</th><th>Ejemplo</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>animation-duration</code></td><td><code>.8s</code></td><td>Cuánto dura</td></tr>
+                <tr><td><code>animation-delay</code></td><td><code>.2s</code></td><td>Espera antes de empezar</td></tr>
+                <tr><td><code>animation-iteration-count</code></td><td><code>infinite</code></td><td>Cuántas veces se repite</td></tr>
+                <tr><td><code>animation-fill-mode</code></td><td><code>both</code></td><td>Mantiene el estado inicial durante la espera y el final al terminar</td></tr>
+                <tr><td><code>animation-direction</code></td><td><code>alternate</code></td><td>Va y vuelve</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="fs-xl fw-bold">Catálogo de entradas</h3>
+          <p>Pulsa <strong>🔁 Repetir</strong> para verlas otra vez.</p>
+          <div class="demo resultado" data-css="animaciones-entrada" data-abierto>
+            <div class="row row-cols-2 md:row-cols-3 g-4 text-center" id="zonaEntradas">
+              <div class="col"><div class="anim anim-aparecer p-5 rounded-5 bg-subtle-primary fg-primary fw-semibold">aparecer</div></div>
+              <div class="col"><div class="anim anim-subir p-5 rounded-5 bg-subtle-success fg-success fw-semibold">subir</div></div>
+              <div class="col"><div class="anim anim-izquierda p-5 rounded-5 bg-subtle-accent fg-accent fw-semibold">izquierda</div></div>
+              <div class="col"><div class="anim anim-girar p-5 rounded-5 bg-subtle-info fg-info fw-semibold">girar</div></div>
+              <div class="col"><div class="anim anim-rebote p-5 rounded-5 bg-subtle-warning fg-warning fw-semibold">rebote</div></div>
+              <div class="col"><div class="p-5 rounded-5 bg-subtle-danger fg-danger fw-semibold"><span class="anim anim-latido d-inline-block fs-2xl">❤️</span><br>latido</div></div>
+            </div>
+          </div>
+          <button class="btn-subtle theme-secondary mt-4" onclick="repetir('zonaEntradas')">🔁 Repetir</button>
+
+          <h3 class="fs-xl fw-bold mt-8">El efecto “cascada” ✨</h3>
+          <p>Es el truco de las webs caras: los elementos aparecen <strong>uno detrás de otro</strong> gracias a un <code>animation-delay</code> que va creciendo.</p>
+          <div class="demo resultado" data-css="animaciones-entrada" data-abierto>
+            <div class="vstack gap-3" id="zonaCascada">
+              <div class="anim anim-subir p-4 rounded-5 bg-2" style="animation-delay: 0s">Uno (0s)</div>
+              <div class="anim anim-subir p-4 rounded-5 bg-2" style="animation-delay: .15s">Dos (.15s)</div>
+              <div class="anim anim-subir p-4 rounded-5 bg-2" style="animation-delay: .3s">Tres (.3s)</div>
+              <div class="anim anim-subir p-4 rounded-5 bg-2" style="animation-delay: .45s">Cuatro (.45s)</div>
+            </div>
+          </div>
+          <button class="btn-subtle theme-secondary mt-4" onclick="repetir('zonaCascada')">🔁 Repetir cascada</button>
+        </section>
+
+        <!-- ================= 6.8 ================= -->
+        <section id="s68">
+          <h2 class="fs-3xl fw-bold">6.8 Fondos espectaculares</h2>
+
+          <h3 class="fs-xl fw-bold mt-6">🌊 Degradado animado</h3>
+          <p>Es la misma idea que el botón degradado, pero automática y en bucle: un degradado 3 veces más grande que la caja que se va desplazando.</p>
+          <div class="demo resultado" data-css="degradado-vivo" data-abierto>
+            <div class="degradado-vivo rounded-9 p-12 text-center fw-bold fs-2xl" style="color: #fff">Degradado vivo</div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🧊 Efecto cristal (glassmorphism)</h3>
+          <p><code>backdrop-filter</code> desenfoca <strong>lo que hay detrás</strong> del elemento. ⚠️ El cristal solo luce si detrás hay algo colorido (una foto, un degradado, manchas de color). Sobre un fondo liso no se nota nada.</p>
+          <div class="demo resultado" data-css="cristal degradado-vivo" data-abierto>
+            <div class="degradado-vivo rounded-9 p-8 md:p-12">
+              <div class="cristal rounded-7 p-8" style="max-width: 24rem">
+                <h4 class="fw-bold">Tarjeta de cristal</h4>
+                <p class="mb-0">Fondo semitransparente + desenfoque de lo que hay detrás.</p>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🫧 Burbujas difuminadas</h3>
+          <p>Círculos de color con <code>filter: blur()</code> que flotan. Un <code>animation-delay</code> <strong>negativo</strong> (<code>-3s</code>) hace que la animación empiece “ya avanzada”, así las burbujas no se mueven sincronizadas.</p>
+          <div class="demo resultado" data-css="burbujas cristal" data-abierto>
+            <div class="position-relative overflow-hidden rounded-9 p-12" style="background: oklch(22% 0.06 280); min-height: 240px">
+              <div class="burbuja" style="width: 180px; height: 180px; background: var(--bs-pink-500); top: 10%; left: 5%"></div>
+              <div class="burbuja" style="width: 220px; height: 220px; background: var(--bs-cyan-400); bottom: -10%; right: 10%; animation-delay: -3s"></div>
+              <div class="burbuja" style="width: 140px; height: 140px; background: var(--bs-amber-400); top: 30%; left: 45%; animation-delay: -5s"></div>
+              <div class="cristal rounded-7 p-6 position-relative" style="max-width: 24rem">
+                <strong class="fs-xl">Cristal sobre burbujas</strong>
+                <p class="mb-0">La combinación más vistosa de la lección.</p>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">⚫ Fondo de puntos</h3>
+          <p>Un solo <code>radial-gradient</code> repetido. Como usa el color del texto, se adapta solo al modo oscuro.</p>
+          <div class="demo resultado" data-css="puntos" data-abierto>
+            <div class="fondo-puntos rounded-9 p-12 text-center border">
+              <p class="fs-2xl fw-bold mb-0">Fondo de puntos</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 6.9 ================= -->
+        <section id="s69">
+          <h2 class="fs-3xl fw-bold">6.9 Aparecer al hacer scroll (sin JavaScript) 🤯</h2>
+          <p>Antes esto necesitaba librerías como AOS o código con <code>IntersectionObserver</code>. Ahora es <strong>CSS puro</strong>.</p>
+          <div class="nota mb-5">
+            <p><strong>Cómo pensar en ello:</strong> normalmente una animación avanza con el <strong>tiempo</strong> (segundos). Con <code>animation-timeline: view()</code> avanza con el <strong>scroll</strong>: 0 % cuando el elemento asoma por abajo y 100 % cuando ya ha entrado bastante. Si haces scroll hacia arriba, ¡la animación va marcha atrás!</p>
+          </div>
+          <p>Haz scroll despacio 👇</p>
+          <div class="demo resultado" data-css="al-scroll" data-abierto>
+            <div class="vstack gap-5">
+              <div class="card al-scroll shadow-lg"><div class="card-body"><strong>Tarjeta 1</strong> aparece al entrar en pantalla.</div></div>
+              <div class="card al-scroll shadow-lg shadow-primary"><div class="card-body"><strong>Tarjeta 2</strong> ¡y yo también!</div></div>
+              <div class="card al-scroll shadow-lg shadow-accent"><div class="card-body"><strong>Tarjeta 3</strong> sin una sola línea de JS.</div></div>
+              <div class="card al-scroll shadow-lg shadow-success"><div class="card-body"><strong>Tarjeta 4</strong> Sube y baja para verlo en los dos sentidos.</div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Barra de progreso de lectura</h3>
+          <p>Mira <strong>arriba del todo</strong> de la página: esa barrita de colores crece según bajas. Es este código:</p>
+          <div class="demo resultado" data-css="barra-lectura" data-abierto>
+            <template class="fuente">
+              <!-- Ponlo justo después de abrir el <body> -->
+              <div class="barra-lectura" aria-hidden="true"></div>
+            </template>
+            <p class="mb-0 fg-2">☝️ El resultado es la barra fija de arriba de la página (se ve al hacer scroll).</p>
+          </div>
+          <p class="fg-3 fs-sm mt-4"><strong>Compatibilidad:</strong> funciona en Chrome, Edge y Safari recientes. En los navegadores que aún no lo soportan, el contenido se ve igual, solo que sin animar. No se rompe nada.</p>
+        </section>
+
+        <!-- ================= 6.10 ================= -->
+        <section id="s610">
+          <h2 class="fs-3xl fw-bold">6.10 Respeta a quien no quiere movimiento ♿</h2>
+          <p>Algunas personas sufren mareos o migrañas con las animaciones y lo indican en su sistema operativo. Pon esto <strong>siempre</strong> al final de tu CSS. Es de los pocos casos donde <code>!important</code> está justificado, porque queremos que gane a todo:</p>
+          <div class="demo resultado" data-css="reducir-movimiento" data-abierto>
+            <template class="fuente">
+              <!-- No necesita HTML: el bloque CSS de arriba afecta a toda la página -->
+            </template>
+            <p>Pruébalo sin tocar tu sistema: este interruptor simula esa preferencia en toda la página. Actívalo y vuelve arriba a ver la cabecera y los botones con pulso.</p>
+            <div class="form-field">
+              <div class="switch"><input type="checkbox" id="simularReducido" role="switch" switch onchange="document.documentElement.classList.toggle('simular-reducido', this.checked)"></div>
+              <label for="simularReducido">Simular “reducir movimiento”</label>
+            </div>
+          </div>
+          <p class="mt-5"><strong>Para probarlo de verdad en Windows:</strong> Configuración → Accesibilidad → Efectos visuales → desactiva <em>Efectos de animación</em>, y recarga la página.</p>
+        </section>
+
+        <!-- ================= 6.11 ================= -->
+        <section id="s611">
+          <h2 class="fs-3xl fw-bold">6.11 Las 5 reglas de buen gusto</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>#</th><th>Regla</th><th>Por qué</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td><strong>Rápido:</strong> 150–300 ms en hover y clics, 400–800 ms en entradas</td><td>Más lento parece torpe; más rápido no se percibe</td></tr>
+                <tr><td>2</td><td><strong>Anima solo <code>transform</code> y <code>opacity</code></strong></td><td>Son las únicas que el navegador anima por la tarjeta gráfica. Animar <code>width</code>, <code>top</code> o <code>margin</code> va a tirones</td></tr>
+                <tr><td>3</td><td><strong><code>ease-out</code> para entrar, <code>ease-in</code> para salir</strong></td><td>Imita el mundo real: las cosas frenan al llegar. <code>linear</code> solo para cosas infinitas, como spinners</td></tr>
+                <tr><td>4</td><td><strong>Menos es más</strong></td><td>Si todo se mueve, nada destaca. Anima lo importante</td></tr>
+                <tr><td>5</td><td><strong>Siempre <code>prefers-reduced-motion</code></strong></td><td>Accesibilidad, no es opcional</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-6">🏁 Carrera de easings</h3>
+          <p>Todas las bolas tardan <strong>lo mismo</strong> (1,2 s); solo cambia <strong>cómo aceleran</strong>. Pulsa “¡Salida!” y fíjate en cómo frena cada una al llegar:</p>
+          <div class="demo resultado" data-css="easing" data-abierto>
+            <div class="vstack gap-3" id="carrera">
+              <div><code class="fs-xs">linear</code><div class="pista"><div class="coche e-linear"><span class="bg-secondary fg-contrast-secondary">L</span></div></div></div>
+              <div><code class="fs-xs">ease</code><div class="pista"><div class="coche e-ease"><span class="bg-info fg-contrast-info">E</span></div></div></div>
+              <div><code class="fs-xs">ease-in</code><div class="pista"><div class="coche e-in"><span class="bg-danger fg-contrast-danger">I</span></div></div></div>
+              <div><code class="fs-xs">ease-out</code><div class="pista"><div class="coche e-out"><span class="bg-success fg-contrast-success">O</span></div></div></div>
+              <div><code class="fs-xs">cubic-bezier(.22, 1, .36, 1) ⭐ favorito</code><div class="pista"><div class="coche e-favorito"><span class="bg-accent fg-contrast-accent">★</span></div></div></div>
+            </div>
+          </div>
+          <button class="btn-solid theme-primary mt-4" onclick="document.getElementById('carrera').classList.toggle('carrera-activa')">🏁 ¡Salida! / Volver</button>
+          <div class="nota theme-accent mt-5">
+            <p>El ⭐ <code>cubic-bezier(.22, 1, .36, 1)</code> arranca rápido y frena muy suave. Queda bien casi siempre: <code>transition: transform .4s cubic-bezier(.22, 1, .36, 1);</code></p>
+          </div>
+        </section>
+
+        <!-- ================= EJERCICIO ================= -->
+        <section id="ejercicio">
+          <div class="card bg-subtle-success border-success">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Mini-ejercicio guiado</h2>
+              <p>Crea <code>practica-efectos.html</code> con la plantilla base y construye una <strong>tarjeta de producto</strong> que:</p>
+              <ol>
+                <li>Tenga <code>shadow-sm</code> en reposo y se <strong>eleve</strong> al pasar el ratón.</li>
+                <li>Tenga la <strong>imagen con zoom</strong>.</li>
+                <li>Tenga un botón “Comprar” con <code>shadow-lg shadow-primary</code> y <strong>efecto de presión</strong>.</li>
+                <li><strong>Aparezca al hacer scroll</strong>. Pon 6 tarjetas en un grid <code>row row-cols-1 md:row-cols-3</code> para tener scroll de sobra.</li>
+                <li>Lleve el bloque de <code>prefers-reduced-motion</code> al final.</li>
+              </ol>
+              <p class="mb-0">Inténtalo tú primero. Si te atascas, abajo tienes la solución 👇</p>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Solución (resultado + código)</h3>
+          <div class="demo resultado" data-css="ejercicio al-scroll reducir-movimiento">
+            <div class="row row-cols-1 md:row-cols-3 g-6">
+              <div class="col al-scroll">
+                <div class="card ej-tarjeta shadow-sm h-100">
+                  <img src="https://picsum.photos/id/30/600/400" class="card-img-top" alt="Taza artesanal">
+                  <div class="card-body">
+                    <h3 class="fs-lg fw-bold mb-0">Taza artesanal</h3>
+                    <p class="fg-2">12,90 €</p>
+                    <button class="btn-solid theme-primary ej-presion shadow-lg shadow-primary mt-auto">Comprar</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col al-scroll">
+                <div class="card ej-tarjeta shadow-sm h-100">
+                  <img src="https://picsum.photos/id/225/600/400" class="card-img-top" alt="Té verde">
+                  <div class="card-body">
+                    <h3 class="fs-lg fw-bold mb-0">Té verde</h3>
+                    <p class="fg-2">8,50 €</p>
+                    <button class="btn-solid theme-primary ej-presion shadow-lg shadow-primary mt-auto">Comprar</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col al-scroll">
+                <div class="card ej-tarjeta shadow-sm h-100">
+                  <img src="https://picsum.photos/id/42/600/400" class="card-img-top" alt="Café de especialidad">
+                  <div class="card-body">
+                    <h3 class="fs-lg fw-bold mb-0">Café de especialidad</h3>
+                    <p class="fg-2">15,00 €</p>
+                    <button class="btn-solid theme-primary ej-presion shadow-lg shadow-primary mt-auto">Comprar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-3 mt-8"><a href="leccion-04-tipografia.html" class="btn-outline theme-secondary">← Lección 12: Tipografía</a><a href="leccion-hero.html" class="btn-solid theme-success">Lección 14: Hero profesional →</a></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    // Reinicia las animaciones de una zona: las quita, fuerza un "repintado" y las devuelve
+    function repetir (id) {
+      document.querySelectorAll('#' + id + ' .anim').forEach(el => {
+        el.style.animation = 'none'
+        void el.offsetWidth          // obliga al navegador a "olvidar" la animación
+        el.style.animation = ''
+      })
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 31 · Migas de pan (breadcrumbs)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="sep">
+    /* Separador dibujado con un SVG propio (vale para TODOS los separadores vacíos) */
+    .miga-doble {
+      --bs-breadcrumb-divider-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='black' stroke-width='2' d='M3 3l5 5-5 5M8 3l5 5-5 5'/%3e%3c/svg%3e");
+      --bs-breadcrumb-divider-width: .8rem;
+      --bs-breadcrumb-divider-color: var(--bs-primary-fg);
+    }
+  </style>
+
+  <style data-efecto="pildora">
+    .miga-pildora {
+      --bs-breadcrumb-bg: var(--bs-bg-2);
+      --bs-breadcrumb-border-radius: var(--bs-radius-pill);
+      --bs-breadcrumb-padding-x: .35rem;
+      --bs-breadcrumb-padding-y: .35rem;
+      --bs-breadcrumb-link-border-radius: var(--bs-radius-pill);
+      --bs-breadcrumb-link-hover-bg: var(--bs-bg-body);
+      width: fit-content;
+      max-width: 100%;
+    }
+    .miga-pildora .breadcrumb-link.active {
+      background: var(--bs-bg-body);
+      font-weight: 600;
+    }
+  </style>
+
+  <style data-efecto="flechas">
+    .miga-flechas { --punta: .8rem; row-gap: .35rem; }
+    .miga-flechas .breadcrumb-link {
+      padding-inline: calc(var(--punta) + .6rem);
+      border-radius: 0;
+      background: var(--bs-bg-2);
+      color: var(--bs-fg-1);
+      /* Forma de flecha: punta a la derecha y muesca a la izquierda */
+      clip-path: polygon(0 0, calc(100% - var(--punta)) 0, 100% 50%, calc(100% - var(--punta)) 100%, 0 100%, var(--punta) 50%);
+    }
+    .miga-flechas .breadcrumb-item + .breadcrumb-item { margin-inline-start: calc(var(--punta) * -.6); }
+    .miga-flechas .breadcrumb-item:first-child .breadcrumb-link {
+      clip-path: polygon(0 0, calc(100% - var(--punta)) 0, 100% 50%, calc(100% - var(--punta)) 100%, 0 100%);
+    }
+    .miga-flechas .breadcrumb-link:hover { background: var(--bs-border-color); }
+    .miga-flechas .breadcrumb-link.active { background: var(--bs-blue-700); color: #fff; }
+    /* El recorte se comería el anillo de foco: lo marcamos por dentro */
+    .miga-flechas .breadcrumb-link:focus-visible { outline: 0; text-decoration: underline; font-weight: 700; }
+  </style>
+
+  <style data-efecto="pasos">
+    .miga-pasos { counter-reset: paso; row-gap: .35rem; }
+    .miga-pasos .breadcrumb-link { counter-increment: paso; gap: .45rem; }
+    .miga-pasos .breadcrumb-link::before {
+      content: counter(paso);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      border: 1px solid currentcolor;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+    .miga-pasos .breadcrumb-link.active { font-weight: 700; }
+    .miga-pasos .breadcrumb-link.active::before {
+      background: var(--bs-blue-700);
+      border-color: var(--bs-blue-700);
+      color: #fff;
+    }
+  </style>
+
+  <style data-efecto="cabecera">
+    .cabecera-foto {
+      /* El degradado oscuro va ENCIMA de la foto para que el texto se lea siempre */
+      background:
+        linear-gradient(to top, rgb(0 0 0 / .85), rgb(0 0 0 / .45)),
+        url("https://picsum.photos/seed/montana/900/400") center / cover;
+      color: #fff;
+    }
+    .cabecera-foto .breadcrumb {
+      --bs-breadcrumb-link-color: rgb(255 255 255 / .85);
+      --bs-breadcrumb-link-hover-color: #fff;
+      --bs-breadcrumb-link-hover-bg: rgb(255 255 255 / .18);
+      --bs-breadcrumb-link-active-color: #fff;
+      --bs-breadcrumb-divider-color: rgb(255 255 255 / .6);
+    }
+  </style>
+
+  <style data-efecto="scroll">
+    .miga-scroll { scrollbar-width: thin; }
+    .miga-scroll > * { flex-shrink: 0; white-space: nowrap; }
+  </style>
+
+  <style data-efecto="truncar">
+    .miga-truncar { flex-wrap: nowrap; }
+    .miga-truncar .breadcrumb-item { min-width: 0; }          /* permite encoger */
+    .miga-truncar .breadcrumb-link { min-width: 0; }
+    .miga-truncar .breadcrumb-link > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 14ch;
+    }
+    .miga-truncar .breadcrumb-item:first-child,
+    .miga-truncar .breadcrumb-divider { flex-shrink: 0; }
+  </style>
+
+  <style>
+    /* SOLO DECORACIÓN de la lección */
+    .movil { max-width: 20rem; border: 2px dashed var(--bs-border-color); border-radius: .75rem; padding: .75rem; }
+    .etiqueta-valor { font-family: var(--bs-font-mono, monospace); font-size: .8rem; color: var(--bs-fg-2); margin: 1rem 0 .35rem; }
+    pre.bloque code { white-space: pre; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-warning mb-4">Lección 31 · Intermedio</span>
+      <h1 class="fs-5xl fw-bold lh-1">Migas de pan (breadcrumbs) 🍞</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">El “estás aquí” de tu web: cuándo ponerlas, cómo vestirlas, cómo hacer que quepan en un móvil y cómo generarlas solas.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-1 fs-sm overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. La idea</a>
+          <a href="#cuando">2. Cuándo sí y cuándo no</a>
+          <a href="#tipos">3. Los tres tipos</a>
+          <a href="#anatomia">4. Anatomía en v6</a>
+          <a href="#separadores">5. Separadores propios</a>
+          <a href="#iconos">6. Iconos</a>
+          <a href="#estilos">7. Cuatro estilos</a>
+          <a href="#movil">8. En el móvil</a>
+          <a href="#js">9. Generarlas con JavaScript</a>
+          <a href="#seo">10. Datos estructurados</a>
+          <a href="#wordpress">11. En WordPress</a>
+          <a href="#joomla">12. En Joomla</a>
+          <a href="#accesibilidad">13. Accesibilidad</a>
+          <a href="#laboratorio">🧪 Constructor</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. La idea: el plano del centro comercial</h2>
+          <p>Imagina que entras en un edificio enorme por una puerta lateral, sin pasar por la recepción. Lo primero que buscas es el cartel que dice <strong>“Planta 2 › Deportes › Calzado”</strong>. Te dice dónde estás y, sobre todo, <strong>cómo subir un nivel</strong>.</p>
+          <p>En la web pasa lo mismo: mucha gente <strong>no entra por la portada</strong>. Llega desde Google directamente a la ficha de unas zapatillas. Sin migas, esa persona no sabe que existe una categoría con otras 80 zapatillas a un clic.</p>
+          <p>Lo básico ya lo viste en <a href="leccion-navegacion-contenido.html#breadcrumb">Navegación y contenido</a>, y el plegado con menú asomó en <a href="leccion-menus.html#migas">Menús</a>. Aquí vamos <strong>a fondo</strong>: decisiones de diseño, estilos, móvil, generación automática, SEO y CMS.</p>
+          <div class="nota theme-info">
+            <p>💡 El nombre viene del cuento de Hansel y Gretel, que dejaban migas para encontrar el camino de vuelta. Ojo: la analogía engaña un poco, porque normalmente las migas web <strong>no</strong> marcan por dónde has pasado, sino <strong>dónde está la página dentro del sitio</strong> (lo verás en el punto 3).</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="cuando">
+          <h2 class="fs-3xl fw-bold">2. Para qué sirven y cuándo NO ponerlas</h2>
+          <p>Resuelven tres problemas: <strong>orientación</strong> (¿dónde estoy?), <strong>atajo</strong> (subir uno o varios niveles de un clic) y <strong>contexto</strong> (“Mecánico 75 %” no dice mucho; “Periféricos › Teclados › Mecánico 75 %”, sí). Además cuestan muy poco espacio: una sola línea.</p>
+          <div class="row g-4">
+            <div class="md:col-6"><div class="card h-100 border-success"><div class="card-body">
+              <strong class="fg-success">✅ Ponlas si…</strong>
+              <ul class="mb-0">
+                <li>Hay <strong>3 niveles o más</strong> (tienda, documentación, intranet, administración).</li>
+                <li>Se llega a páginas profundas desde buscadores o enlaces compartidos.</li>
+                <li>Los usuarios saltan entre categorías hermanas.</li>
+              </ul>
+            </div></div></div>
+            <div class="md:col-6"><div class="card h-100 border-danger"><div class="card-body">
+              <strong class="fg-danger">❌ No las pongas si…</strong>
+              <ul class="mb-0">
+                <li>La web es plana (portada, servicios, contacto). “Inicio › Contacto” no aporta casi nada.</li>
+                <li>Es la propia portada.</li>
+                <li>Es un proceso por pasos (carrito, registro): eso es un <a href="leccion-navegacion-contenido.html#stepper">stepper</a>.</li>
+                <li>Pretendes que sustituyan al menú principal.</li>
+              </ul>
+            </div></div></div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Error típico:</strong> usar migas para tapar una arquitectura confusa. Si no sabes cuál es el “padre” de una página, primero ordena el contenido; las migas solo lo dibujan.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="tipos">
+          <h2 class="fs-3xl fw-bold">3. Los tres tipos de migas</h2>
+
+          <h3 class="fs-xl fw-bold mt-6">a) De ubicación (jerarquía)</h3>
+          <p>Muestran el sitio de la página en el árbol de la web. Son <strong>iguales para todo el mundo</strong>, vengas de donde vengas. Es el tipo que debes usar por defecto.</p>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Ruta de la página">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Inicio</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Recetas</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link active" href="#" aria-current="page">Paella</a></li>
+              </ol>
+            </nav>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">b) De atributos (filtros)</h3>
+          <p>Típicos de tiendas: muestran las <strong>características elegidas</strong>. No son una jerarquía (da igual elegir antes el color que la talla), así que lo honesto es pintarlos como <strong>chips que se pueden quitar</strong>, junto a unas migas normales.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="fs-sm fg-3">Filtros:</span>
+              <span class="chip">Talla 42 <button type="button" class="chip-dismiss" aria-label="Quitar filtro Talla 42"><i class="bi bi-x" aria-hidden="true"></i></button></span>
+              <span class="chip">Color negro <button type="button" class="chip-dismiss" aria-label="Quitar filtro Color negro"><i class="bi bi-x" aria-hidden="true"></i></button></span>
+              <a class="fs-sm" href="#">Limpiar todo</a>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">c) De historial (camino recorrido)</h3>
+          <p>Reflejan por dónde has pasado. Pintar la lista entera suele ser mala idea: duplica el botón Atrás y puede salir un camino absurdo (“Inicio › Contacto › Inicio › Blog”). Lo útil es <strong>un solo enlace</strong>: “Volver a los resultados”, que conserva la búsqueda y los filtros.</p>
+          <div class="demo resultado" data-abierto>
+            <a class="d-inline-flex align-items-center gap-2" href="#">
+              <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a los resultados de “zapatillas”
+            </a>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 Un <code>history.back()</code> a ciegas es peligroso: si la persona llegó desde Google, “Volver” la <strong>saca de tu web</strong>. Pon siempre un <code>href</code> real al padre y usa el historial solo si vienes de tu propio sitio (receta 3).</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">4. Anatomía real en Bootstrap 6</h2>
+          <p>Son seis piezas, y cada una está ahí por algo:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Pieza</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>&lt;nav aria-label&gt;</code></td><td>Crea una zona de navegación con nombre, a la que se puede saltar.</td></tr>
+                <tr><td><code>&lt;ol class="breadcrumb"&gt;</code></td><td>Lista <strong>ordenada</strong>. Es un <code>flex</code> con <code>flex-wrap</code>.</td></tr>
+                <tr><td><code>li.breadcrumb-item</code></td><td>Cada nivel.</td></tr>
+                <tr><td><code>a.breadcrumb-link</code></td><td>El enlace: tiene relleno, altura mínima de 2,25rem (fácil de pulsar) y fondo al pasar el ratón.</td></tr>
+                <tr><td><code>.active</code> + <code>aria-current="page"</code></td><td>La página actual: la clase la <strong>pinta</strong> y el atributo la <strong>anuncia</strong>.</td></tr>
+                <tr><td><code>li.breadcrumb-divider</code></td><td>El separador, como elemento propio.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>La página actual puede ser un <code>&lt;span&gt;</code>: un enlace a la página en la que ya estás no lleva a ningún sitio.</p>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Ruta de la página">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Inicio</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Cursos</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><span class="breadcrumb-link active" aria-current="page">Bootstrap 6</span></li>
+              </ol>
+            </nav>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Si vienes de Bootstrap 5:</strong> allí el separador lo ponía el CSS solo, con la variable <code>--bs-breadcrumb-divider</code>. En v6, <strong>si no escribes el <code>li.breadcrumb-divider</code>, no hay separador</strong>, y la clase <code>.active</code> va en el <em>enlace</em>, no en el <code>li</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="separadores">
+          <h2 class="fs-3xl fw-bold">5. Separadores propios</h2>
+          <p>Si el <code>li.breadcrumb-divider</code> está <strong>vacío</strong> (ni un espacio ni un salto de línea dentro, porque usa <code>:empty</code>), Bootstrap dibuja un chevrón. Si escribes algo, se muestra eso:</p>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Ejemplo con barra">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Docs</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true">/</li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link active" href="#" aria-current="page">Barra</a></li>
+              </ol>
+            </nav>
+            <nav aria-label="Ejemplo con punto">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Docs</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true">•</li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link active" href="#" aria-current="page">Punto</a></li>
+              </ol>
+            </nav>
+            <nav aria-label="Ejemplo con icono">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Docs</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"><i class="bi bi-arrow-right-short"></i></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link active" href="#" aria-current="page">Icono</a></li>
+              </ol>
+            </nav>
+          </div>
+          <p class="mt-5">Para cambiar <strong>todos</strong> los separadores sin repetir nada en el HTML, redefine las variables. El SVG se usa como <em>máscara</em>: solo importa su forma, y el color sale de <code>--bs-breadcrumb-divider-color</code> (por eso funciona en modo oscuro).</p>
+          <div class="demo resultado" data-abierto data-css="sep">
+            <nav aria-label="Ejemplo con separador propio">
+              <ol class="breadcrumb miga-doble">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Música</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Discos</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link active" href="#" aria-current="page">Vinilos</a></li>
+              </ol>
+            </nav>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 En webs de derecha a izquierda (árabe, hebreo) el chevrón debe apuntar al otro lado. Compruébalo siempre si tu sitio es multiidioma.</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="iconos">
+          <h2 class="fs-3xl fw-bold">6. Iconos (con cabeza)</h2>
+          <p>El más útil es la <strong>casita</strong> para “Inicio”: ahorra sitio y todo el mundo la entiende. Usamos <a href="https://icons.getbootstrap.com/">Bootstrap Icons</a>, que se carga aparte:</p>
+          <pre class="bloque"><code>&lt;link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet"&gt;</code></pre>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Ruta con iconos">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                  <a class="breadcrumb-link" href="#">
+                    <i class="bi bi-house-door" aria-hidden="true"></i>
+                    <span class="visually-hidden">Inicio</span>
+                  </a>
+                </li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link gap-2" href="#"><i class="bi bi-folder2" aria-hidden="true"></i>Proyectos</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><span class="breadcrumb-link active gap-2" aria-current="page"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>Informe.pdf</span></li>
+              </ol>
+            </nav>
+          </div>
+          <p class="mt-5">Como <code>.breadcrumb-link</code> ya es un <code>flex</code> centrado, basta con <code>gap-2</code> para separar icono y texto.</p>
+          <div class="nota theme-danger">
+            <p>♿ <strong>Error típico:</strong> un enlace que solo tiene un icono no tiene nombre; el lector de pantalla dice “enlace” a secas. Añade el <code>span.visually-hidden</code> (o <code>aria-label</code>). Y no pongas un icono distinto en cada nivel sin motivo: es ruido.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="estilos">
+          <h2 class="fs-3xl fw-bold">7. Cuatro estilos listos para usar</h2>
+          <p>Bootstrap da unas migas discretas a propósito: son navegación secundaria. Si el diseño pide más, cambia primero las <strong>variables</strong> <code>--bs-breadcrumb-*</code> y escribe CSS nuevo solo para lo que las variables no cubren.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">a) Píldora</h3>
+          <p>Un fondo agrupa la ruta y la separa del contenido. Casi todo son variables.</p>
+          <div class="demo resultado" data-abierto data-css="pildora">
+            <nav aria-label="Ruta en píldora">
+              <ol class="breadcrumb miga-pildora">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Inicio</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Blog</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><span class="breadcrumb-link active" aria-current="page">Diseño</span></li>
+              </ol>
+            </nav>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">b) Flechas / chevrón</h3>
+          <p>Cada nivel se recorta con <code>clip-path</code>. Aquí la forma ya separa, así que <strong>no se escriben separadores</strong>. Queda bien en paneles de administración, con textos cortos.</p>
+          <div class="demo resultado" data-abierto data-css="flechas">
+            <nav aria-label="Ruta en flechas">
+              <ol class="breadcrumb miga-flechas">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Panel</a></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Pedidos</a></li>
+                <li class="breadcrumb-item"><span class="breadcrumb-link active" aria-current="page">#4821</span></li>
+              </ol>
+            </nav>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">c) Pasos numerados</h3>
+          <p>Los números los pone un contador CSS. Úsalo para <strong>profundidad</strong> (nivel 1, 2, 3). Si es un proceso con orden obligatorio, usa el stepper: se parecen, pero significan cosas distintas.</p>
+          <div class="demo resultado" data-abierto data-css="pasos">
+            <nav aria-label="Ruta numerada">
+              <ol class="breadcrumb miga-pasos">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Curso</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Módulo 4</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><span class="breadcrumb-link active" aria-current="page">Práctica</span></li>
+              </ol>
+            </nav>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">d) En una cabecera con imagen</h3>
+          <p>El problema es el contraste: una foto tiene zonas claras y oscuras. La solución es un <strong>velo oscuro</strong> encima de la foto y colores claros para las migas, <em>también en modo claro</em>.</p>
+          <div class="demo resultado" data-abierto data-css="cabecera">
+            <div class="cabecera-foto rounded-7 p-5 pt-12">
+              <nav aria-label="Ruta en cabecera">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Inicio</a></li>
+                  <li class="breadcrumb-divider" aria-hidden="true"></li>
+                  <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Rutas</a></li>
+                  <li class="breadcrumb-divider" aria-hidden="true"></li>
+                  <li class="breadcrumb-item"><span class="breadcrumb-link active" aria-current="page">Picos</span></li>
+                </ol>
+              </nav>
+              <h3 class="fs-3xl fw-bold mb-0">Ruta de los tres picos</h3>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Sea cual sea el estilo, las migas <strong>no deben competir</strong> con el título ni con el botón principal de la página.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="movil">
+          <h2 class="fs-3xl fw-bold">8. En el móvil: cinco niveles en 375 píxeles</h2>
+          <p>Por defecto las migas <strong>saltan de línea</strong> (<code>flex-wrap</code>). Con dos o tres niveles cortos está perfecto. Con cinco, ocupan media pantalla. Tienes cuatro soluciones; las cajas punteadas imitan un móvil.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">a) Deslizar en horizontal</h3>
+          <p>Una sola línea que se arrastra con el dedo. No se pierde nada, pero lo oculto no se ve a simple vista.</p>
+          <div class="demo resultado" data-abierto data-css="scroll">
+            <nav aria-label="Ruta deslizable" class="movil">
+              <ol class="breadcrumb miga-scroll flex-nowrap overflow-auto">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Inicio</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Electrónica</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Ordenadores</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Periféricos</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><span class="breadcrumb-link active" aria-current="page">Teclados</span></li>
+              </ol>
+            </nav>
+          </div>
+          <p class="mt-4">Truco: al cargar, desplázalo hasta el final para que se vea dónde estás.</p>
+          <pre class="bloque"><code>document.querySelectorAll('.miga-scroll').forEach(ol =&gt; { ol.scrollLeft = ol.scrollWidth })</code></pre>
+
+          <h3 class="fs-xl fw-bold mt-8">b) Truncar con puntos suspensivos</h3>
+          <p>Cada nombre largo se corta con “…”. Hace falta <code>min-width: 0</code> (un hijo flex no encoge por debajo de su contenido) y envolver el texto en un <code>span</code>, porque <code>text-overflow</code> no actúa sobre el propio contenedor flex.</p>
+          <div class="demo resultado" data-abierto data-css="truncar">
+            <nav aria-label="Ruta truncada" class="movil">
+              <ol class="breadcrumb miga-truncar">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#"><span>Inicio</span></a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#" title="Electrodomésticos de cocina"><span>Electrodomésticos de cocina</span></a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><span class="breadcrumb-link active" aria-current="page"><span>Cafetera superautomática con molinillo</span></span></li>
+              </ol>
+            </nav>
+          </div>
+          <p class="mt-4">El lector de pantalla lee el texto completo (el recorte es solo visual), pero en un móvil no hay <code>title</code> que valga: asegúrate de que el nombre completo sale en el <code>&lt;h1&gt;</code>.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">c) Plegar los niveles intermedios en un menú</h3>
+          <p>Quedan a la vista el inicio, el padre y la página actual. El botón “…” abre el resto con el componente <a href="leccion-menus.html#migas">Menu</a> (necesita el JavaScript de Bootstrap).</p>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Ruta plegada">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#"><i class="bi bi-house-door" aria-hidden="true"></i><span class="visually-hidden">Inicio</span></a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item">
+                  <button type="button" class="breadcrumb-link bg-transparent border-0" data-bs-toggle="menu" aria-expanded="false" aria-label="Ver niveles intermedios">…</button>
+                  <div class="menu">
+                    <a class="menu-item" href="#">Electrónica</a>
+                    <a class="menu-item" href="#">Ordenadores</a>
+                  </div>
+                </li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Periféricos</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><span class="breadcrumb-link active" aria-current="page">Teclados</span></li>
+              </ol>
+            </nav>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">d) Solo “volver” al padre</h3>
+          <p>La opción más limpia: en móvil, un único enlace al nivel superior; desde <code>sm:</code> (576px), la ruta completa. Estrecha la ventana para verlo.</p>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Ruta adaptable">
+              <a class="d-inline-flex align-items-center gap-2 py-2 sm:d-none" href="#">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i> Periféricos
+              </a>
+              <ol class="breadcrumb d-none sm:d-flex">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Inicio</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Periféricos</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item"><span class="breadcrumb-link active" aria-current="page">Teclados</span></li>
+              </ol>
+            </nav>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <strong>¿Cuál elijo?</strong> Tienda: “volver”. Documentación o gestor de archivos: plegar. Pocos niveles: dejar que salten de línea. Evita esconderlas del todo en móvil: es donde más cuesta orientarse.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="js">
+          <h2 class="fs-3xl fw-bold">9. Generarlas con JavaScript</h2>
+          <p>Escribir las migas a mano en 200 páginas es una receta para que se desactualicen. Hay dos fuentes posibles.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">a) Desde la URL</h3>
+          <p>Se parte la ruta por las barras. Es rápido, pero depende de que tus URLs sean <strong>limpias y reales</strong>: cada tramo debe ser una página que exista. Prueba a cambiar la ruta:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="form-field mb-4">
+              <label class="form-label" for="urlRuta">Ruta (lo que sería <code>location.pathname</code>)</label>
+              <input class="form-control" id="urlRuta" value="/tienda/ropa-de-hombre/camisas-lino" autocomplete="off">
+            </div>
+            <nav aria-label="Ruta generada desde la URL"><ol class="breadcrumb" id="urlMigas"></ol></nav>
+          </div>
+<pre class="bloque mt-3"><code>// Nombres bonitos para los tramos que los necesiten
+const nombres = { tienda: 'Tienda' }
+
+function migasDesdeURL (ruta) {
+  const tramos = ruta.split('/').filter(Boolean)
+  const migas = [{ nombre: 'Inicio', url: '/' }]
+  tramos.forEach((tramo, i) =&gt; {
+    let texto = tramo
+    try { texto = decodeURIComponent(tramo) } catch {}
+    texto = texto.replace(/[-_]+/g, ' ')
+    migas.push({
+      nombre: nombres[tramo] || texto.charAt(0).toUpperCase() + texto.slice(1),
+      url: '/' + tramos.slice(0, i + 1).join('/')
+    })
+  })
+  return migas
+}</code></pre>
+
+          <p>Y esta es la función que las pinta. La usaremos con cualquiera de las dos fuentes:</p>
+<pre class="bloque"><code>function pintarMigas (ol, migas) {
+  ol.replaceChildren()
+  migas.forEach((miga, i) =&gt; {
+    const ultima = i === migas.length - 1
+    if (i &gt; 0) {
+      const sep = document.createElement('li')
+      sep.className = 'breadcrumb-divider'
+      sep.setAttribute('aria-hidden', 'true')
+      ol.append(sep)
+    }
+    const li = document.createElement('li')
+    li.className = 'breadcrumb-item'
+    const el = document.createElement(ultima ? 'span' : 'a')
+    el.className = 'breadcrumb-link' + (ultima ? ' active' : '')
+    el.textContent = miga.nombre
+    if (ultima) el.setAttribute('aria-current', 'page')
+    else el.href = miga.url
+    li.append(el)
+    ol.append(li)
+  })
+}
+
+pintarMigas(document.querySelector('#migas'), migasDesdeURL(location.pathname))</code></pre>
+          <div class="nota theme-danger">
+            <p>🔒 Usa <code>textContent</code>, <strong>nunca</strong> <code>innerHTML</code>, con datos que vienen de la URL: cualquiera puede fabricar un enlace con código dentro (ataque XSS).</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">b) Desde un árbol del sitio</h3>
+          <p>Más fiable: cada página sabe quién es su padre. Se empieza en la actual y se <strong>sube</strong> hasta la raíz. Los nombres llevan sus tildes y la jerarquía no depende de la URL.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="form-field mb-4">
+              <label class="form-label" for="arbolPagina">Página actual</label>
+              <select class="form-control" id="arbolPagina">
+                <option value="inicio">Inicio</option>
+                <option value="cocina">Cocina</option>
+                <option value="cafe">Café y té</option>
+                <option value="molinillo" selected>Molinillo manual</option>
+                <option value="contacto">Contacto</option>
+              </select>
+            </div>
+            <nav aria-label="Ruta generada desde el árbol"><ol class="breadcrumb" id="arbolMigas"></ol></nav>
+          </div>
+<pre class="bloque mt-3"><code>const sitio = {
+  inicio:    { nombre: 'Inicio',           url: '/' },
+  cocina:    { nombre: 'Cocina',           url: '/cocina/',         padre: 'inicio' },
+  cafe:      { nombre: 'Café y té',        url: '/cocina/cafe/',    padre: 'cocina' },
+  molinillo: { nombre: 'Molinillo manual', url: '/p/molinillo-m1/', padre: 'cafe' },
+  contacto:  { nombre: 'Contacto',         url: '/contacto/',       padre: 'inicio' }
+}
+
+function migasDesdeArbol (id) {
+  const migas = []
+  for (let n = sitio[id]; n; n = sitio[n.padre]) migas.unshift(n)
+  return migas
+}</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Si tienes servidor (PHP, un CMS, un generador estático), <strong>genera las migas allí</strong>: llegan ya en el HTML, no “parpadean” y las ve cualquiera, con o sin JavaScript.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="seo">
+          <h2 class="fs-3xl fw-bold">10. Datos estructurados: <code>BreadcrumbList</code></h2>
+          <p>El HTML dice cómo <em>se ven</em> las migas. Los <strong>datos estructurados</strong> de <a href="https://schema.org/BreadcrumbList">schema.org</a> le explican al buscador qué <em>son</em>, para que pueda mostrar “tienda.es › Cocina › Café” en lugar de la URL cruda. El formato recomendado es JSON-LD, un bloque invisible:</p>
+<pre class="bloque"><code>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Inicio",
+      "item": "https://tienda.es/" },
+    { "@type": "ListItem", "position": 2, "name": "Cocina",
+      "item": "https://tienda.es/cocina/" },
+    { "@type": "ListItem", "position": 3, "name": "Café y té" }
+  ]
+}
+&lt;/script&gt;</code></pre>
+          <ul>
+            <li><code>position</code> empieza en <strong>1</strong> y no se salta números.</li>
+            <li><code>item</code> es la URL <strong>absoluta</strong>. En el último elemento (la página actual) puede omitirse.</li>
+            <li>Los nombres y el orden deben <strong>coincidir con lo que se ve</strong> en la página.</li>
+            <li>Google pide al menos dos elementos.</li>
+          </ul>
+          <p>Si ya tienes el array de migas del punto 9, el JSON sale solo:</p>
+<pre class="bloque"><code>function jsonLd (migas) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: migas.map((m, i) =&gt; ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: m.nombre,
+      item: new URL(m.url, location.origin).href
+    }))
+  }
+}
+
+const s = document.createElement('script')
+s.type = 'application/ld+json'
+s.textContent = JSON.stringify(jsonLd(migas))
+document.head.append(s)</code></pre>
+          <div class="nota theme-info">
+            <p>💡 No es magia: no garantiza que el buscador las muestre ni te sube posiciones por sí solo, y Google dejó de enseñar la ruta en sus resultados para móvil en 2025 (en escritorio sí). Compruébalo con la <a href="https://search.google.com/test/rich-results">Prueba de resultados enriquecidos</a>. Mejor generarlo en el servidor, y <strong>una sola vez</strong>: si tu plugin de SEO ya lo pone, no lo dupliques.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="wordpress">
+          <h2 class="fs-3xl fw-bold">11. En WordPress</h2>
+          <p>Un tema clásico no trae una función como <code>the_breadcrumb()</code>. Tienes tres caminos: el bloque de migas del editor (en las versiones recientes), un <strong>plugin</strong> de SEO (Yoast, Rank Math…) o una función propia en tu tema, que es la que te da el marcado exacto de Bootstrap. Si aún no sabes montar un tema, empieza por <a href="leccion-wordpress.html">la lección de WordPress</a>.</p>
+          <p>En <code>functions.php</code>:</p>
+<pre class="bloque"><code>function mitema_migas() {
+	if ( is_front_page() ) {
+		return; // en la portada no hacen falta
+	}
+
+	$migas = array( array( 'Inicio', home_url( '/' ) ) );
+
+	if ( is_page() ) {
+		// Páginas: sus antepasados, del más lejano al más cercano
+		foreach ( array_reverse( get_post_ancestors( get_the_ID() ) ) as $id ) {
+			$migas[] = array( get_the_title( $id ), get_permalink( $id ) );
+		}
+		$migas[] = array( get_the_title(), '' );
+
+	} elseif ( is_singular( 'post' ) ) {
+		// Entradas: la primera categoría y sus categorías madre
+		$cats = get_the_category();
+		if ( $cats ) {
+			$ids   = array_reverse( get_ancestors( $cats[0]-&gt;term_id, 'category' ) );
+			$ids[] = $cats[0]-&gt;term_id;
+			foreach ( $ids as $id ) {
+				$migas[] = array( get_cat_name( $id ), get_category_link( $id ) );
+			}
+		}
+		$migas[] = array( get_the_title(), '' );
+
+	} elseif ( is_category() ) {
+		$actual = get_queried_object();
+		foreach ( array_reverse( get_ancestors( $actual-&gt;term_id, 'category' ) ) as $id ) {
+			$migas[] = array( get_cat_name( $id ), get_category_link( $id ) );
+		}
+		$migas[] = array( single_cat_title( '', false ), '' );
+
+	} elseif ( is_search() ) {
+		$migas[] = array( 'Búsqueda: ' . get_search_query( false ), '' );
+	} elseif ( is_404() ) {
+		$migas[] = array( 'Página no encontrada', '' );
+	} else {
+		$migas[] = array( wp_strip_all_tags( get_the_archive_title() ), '' );
+	}
+
+	echo '&lt;nav aria-label="Ruta de navegación"&gt;&lt;ol class="breadcrumb"&gt;';
+	foreach ( $migas as $i =&gt; list( $nombre, $url ) ) {
+		if ( $i &gt; 0 ) {
+			echo '&lt;li class="breadcrumb-divider" aria-hidden="true"&gt;&lt;/li&gt;';
+		}
+		// get_the_title() puede traer entidades HTML: esc_html no las duplica
+		echo '&lt;li class="breadcrumb-item"&gt;';
+		if ( $url ) {
+			printf( '&lt;a class="breadcrumb-link" href="%s"&gt;%s&lt;/a&gt;', esc_url( $url ), esc_html( $nombre ) );
+		} else {
+			printf( '&lt;span class="breadcrumb-link active" aria-current="page"&gt;%s&lt;/span&gt;', esc_html( $nombre ) );
+		}
+		echo '&lt;/li&gt;';
+	}
+	echo '&lt;/ol&gt;&lt;/nav&gt;';
+}</code></pre>
+          <p>Y en <code>single.php</code>, <code>page.php</code> o al final de <code>header.php</code>:</p>
+<pre class="bloque"><code>&lt;div class="container py-3"&gt;
+	&lt;?php mitema_migas(); ?&gt;
+&lt;/div&gt;</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ Una entrada puede tener varias categorías y la función coge la primera. Los tipos de contenido propios y los productos de WooCommerce necesitan su propia rama (WooCommerce ya trae <code>woocommerce_breadcrumb()</code>).</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="joomla">
+          <h2 class="fs-3xl fw-bold">12. En Joomla</h2>
+          <p>Joomla lo trae de serie: el módulo <strong>Breadcrumbs</strong> (<code>mod_breadcrumbs</code>). La ruta sale de tus <strong>menús</strong>, así que ordenar bien los elementos de menú es ordenar las migas. Repasa plantillas, posiciones y overrides en <a href="leccion-joomla.html">la lección de Joomla</a>.</p>
+          <ol>
+            <li>Declara una posición en <code>templateDetails.xml</code>: <code>&lt;position&gt;breadcrumbs&lt;/position&gt;</code>.</li>
+            <li>Píntala en <code>index.php</code>.</li>
+            <li>En el administrador, crea un módulo <em>Breadcrumbs</em>, asígnalo a esa posición y publícalo. Sus opciones permiten ocultar el texto “Estás aquí”, el inicio o la página actual.</li>
+            <li>Para que use el marcado de v6, haz un <strong>override</strong>: <code>templates/mitema/html/mod_breadcrumbs/default.php</code>.</li>
+          </ol>
+<pre class="bloque"><code>&lt;?php if ($this-&gt;countModules('breadcrumbs', true)) : ?&gt;
+  &lt;div class="container py-3"&gt;
+    &lt;jdoc:include type="modules" name="breadcrumbs" style="none" /&gt;
+  &lt;/div&gt;
+&lt;?php endif; ?&gt;</code></pre>
+          <p>El override (Joomla 4 y 5):</p>
+<pre class="bloque"><code>&lt;?php
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Router\Route;
+
+// Opción del módulo "mostrar el último elemento"
+if (!$params-&gt;get('showLast', 1)) {
+    array_pop($list);
+}
+
+$total = count($list);
+$ultimaEsActual = $params-&gt;get('showLast', 1);
+?&gt;
+&lt;nav aria-label="&lt;?php echo htmlspecialchars($module-&gt;title, ENT_QUOTES, 'UTF-8'); ?&gt;"&gt;
+  &lt;ol class="breadcrumb"&gt;
+    &lt;?php foreach (array_values($list) as $i =&gt; $item) : ?&gt;
+      &lt;?php $nombre = htmlspecialchars($item-&gt;name, ENT_QUOTES, 'UTF-8'); ?&gt;
+      &lt;?php if ($i &gt; 0) : ?&gt;
+        &lt;li class="breadcrumb-divider" aria-hidden="true"&gt;&lt;/li&gt;
+      &lt;?php endif; ?&gt;
+      &lt;li class="breadcrumb-item"&gt;
+        &lt;?php if ($ultimaEsActual &amp;&amp; $i === $total - 1) : ?&gt;
+          &lt;span class="breadcrumb-link active" aria-current="page"&gt;&lt;?php echo $nombre; ?&gt;&lt;/span&gt;
+        &lt;?php elseif (!empty($item-&gt;link)) : ?&gt;
+          &lt;a class="breadcrumb-link" href="&lt;?php echo Route::_($item-&gt;link); ?&gt;"&gt;&lt;?php echo $nombre; ?&gt;&lt;/a&gt;
+        &lt;?php else : ?&gt;
+          &lt;span class="breadcrumb-link"&gt;&lt;?php echo $nombre; ?&gt;&lt;/span&gt;
+        &lt;?php endif; ?&gt;
+      &lt;/li&gt;
+    &lt;?php endforeach; ?&gt;
+  &lt;/ol&gt;
+&lt;/nav&gt;</code></pre>
+          <div class="nota theme-warning">
+            <p>⚠️ El diseño original del módulo puede incluir ya el JSON-LD de <code>BreadcrumbList</code>. Al sobrescribirlo se pierde: copia primero el archivo original de tu versión (<em>Sistema → Plantillas → Crear overrides</em>) y conserva esa parte, cambiando solo el HTML.</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">13. Accesibilidad: la lista de comprobación</h2>
+          <ul>
+            <li><strong><code>&lt;nav&gt;</code> con <code>aria-label</code></strong> (“Ruta de navegación”). Así se distingue del menú principal. No escribas “navegación” solo: el lector ya lo dice.</li>
+            <li><strong><code>&lt;ol&gt;</code></strong>: el orden es información.</li>
+            <li><strong><code>aria-current="page"</code></strong> en el elemento de la página actual, y solo en uno.</li>
+            <li><strong>Separadores con <code>aria-hidden="true"</code></strong>. Bootstrap no puede hacerlo por ti: son elementos de tu HTML. Sin ello se pueden contar como elementos de la lista (“lista de 5” en vez de 3) o leerse en voz alta (“barra”).</li>
+            <li><strong>Iconos</strong>: ocultos, y el enlace con texto (aunque sea <code>visually-hidden</code>).</li>
+            <li><strong>Teclado</strong>: recorre la ruta con Tab y comprueba que se ve el foco, sobre todo si usas <code>clip-path</code>.</li>
+            <li><strong>Contraste</strong>: el color gris por defecto es suave a propósito; sobre fondos de color o fotos, mídelo (mínimo 4,5:1 para texto normal).</li>
+          </ul>
+          <div class="nota theme-success">
+            <p>✅ Prueba rápida: abre tu lector de pantalla y salta por las zonas de navegación. Deberías oír algo como “Ruta de navegación, lista de 3 elementos… Café, página actual”.</p>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Constructor de migas</h2>
+          <p>Escribe tu ruta, elige estilo y comportamiento y copia el HTML y el CSS. El último elemento es siempre la página actual.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-6">
+              <div class="col-12 form-field">
+                <label class="form-label" for="labRuta">Niveles, separados por <code>&gt;</code></label>
+                <input class="form-control" id="labRuta" value="Inicio > Electrónica > Periféricos > Teclados > Mecánico 75 %" autocomplete="off">
+              </div>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labEstilo">Estilo</label>
+                <select class="form-control" id="labEstilo">
+                  <option value="">Normal</option>
+                  <option value="pildora">Píldora</option>
+                  <option value="flechas">Flechas</option>
+                  <option value="pasos">Pasos numerados</option>
+                </select>
+              </div>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labSep">Separador</label>
+                <select class="form-control" id="labSep">
+                  <option value="">Chevrón (por defecto)</option>
+                  <option value="doble">Doble chevrón (CSS)</option>
+                  <option value="/">Barra /</option>
+                  <option value="•">Punto •</option>
+                  <option value="→">Flecha →</option>
+                </select>
+              </div>
+              <div class="sm:col-6 form-field">
+                <label class="form-label" for="labMovil">Rutas largas</label>
+                <select class="form-control" id="labMovil">
+                  <option value="">Saltar de línea</option>
+                  <option value="scroll">Deslizar</option>
+                  <option value="truncar">Truncar</option>
+                  <option value="plegar">Plegar en menú</option>
+                  <option value="volver">Solo “volver” en móvil</option>
+                </select>
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-6">
+                <div class="form-field">
+                  <input type="checkbox" id="labCasa" class="check" checked>
+                  <label for="labCasa">Icono de casa en el primero</label>
+                </div>
+                <div class="form-field">
+                  <input type="checkbox" id="labSimular" class="check">
+                  <label for="labSimular">Simular móvil</label>
+                </div>
+              </div>
+            </div>
+
+            <div id="labCaja"></div>
+
+            <div class="d-flex justify-content-between align-items-center mt-6">
+              <strong>HTML</strong>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-copiar="labHtml">📋 Copiar HTML</button>
+            </div>
+            <pre class="bloque mt-2"><code id="labHtml"></code></pre>
+            <div class="d-flex justify-content-between align-items-center">
+              <strong>CSS</strong>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-copiar="labCss">📋 Copiar CSS</button>
+            </div>
+            <pre class="bloque mt-2 mb-0"><code id="labCss"></code></pre>
+            <p class="visually-hidden" role="status" id="labAviso"></p>
+          </div>
+          <p class="fs-sm fg-3 mt-3">El estilo de flechas no lleva separadores. “Plegar” necesita al menos 4 niveles y el JavaScript de Bootstrap. Los iconos necesitan el <code>&lt;link&gt;</code> de Bootstrap Icons.</p>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Cabecera de panel de administración</h3>
+          <p>Migas arriba, título debajo y acciones a la derecha.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="border-bottom pb-4">
+              <nav aria-label="Ruta del panel">
+                <ol class="breadcrumb fs-sm">
+                  <li class="breadcrumb-item"><a class="breadcrumb-link ps-0" href="#">Panel</a></li>
+                  <li class="breadcrumb-divider" aria-hidden="true"></li>
+                  <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Clientes</a></li>
+                  <li class="breadcrumb-divider" aria-hidden="true"></li>
+                  <li class="breadcrumb-item"><span class="breadcrumb-link active" aria-current="page">Marta Ruiz</span></li>
+                </ol>
+              </nav>
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <h3 class="fs-2xl fw-bold mb-0">Marta Ruiz</h3>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn-outline theme-secondary btn-sm">Editar</button>
+                  <button type="button" class="btn-solid theme-inverse btn-sm">Nuevo pedido</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Ficha de producto: ruta + hermanos</h3>
+          <p>El último nivel abre un menú para saltar a categorías vecinas.</p>
+          <div class="demo resultado" data-abierto>
+            <nav aria-label="Ruta de la categoría">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">Tienda</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item">
+                  <button type="button" class="breadcrumb-link active bg-transparent border-0 gap-2" data-bs-toggle="menu" aria-expanded="false">
+                    Zapatillas <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <div class="menu">
+                    <a class="menu-item" href="#">Botas</a>
+                    <a class="menu-item" href="#">Sandalias</a>
+                    <a class="menu-item" href="#">Zapatos</a>
+                  </div>
+                </li>
+              </ol>
+            </nav>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. “Volver” que respeta los filtros</h3>
+<pre class="bloque"><code>&lt;a href="/zapatillas/" id="volver"&gt;← Volver a Zapatillas&lt;/a&gt;
+
+&lt;script&gt;
+  document.querySelector('#volver').addEventListener('click', e =&gt; {
+    // Solo usamos el historial si la página anterior es el listado de NUESTRA web
+    if (!document.referrer) return
+    const anterior = new URL(document.referrer)
+    if (anterior.origin === location.origin &amp;&amp; anterior.pathname === '/zapatillas/') {
+      e.preventDefault()
+      history.back()
+    }
+  })
+&lt;/script&gt;</code></pre>
+          <p>Si no se cumple la condición, el enlace funciona como un enlace normal. A eso se le llama <em>mejora progresiva</em>.</p>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Clase / atributo / variable</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>breadcrumb</code></td><td>El <code>&lt;ol&gt;</code> contenedor</td></tr>
+                <tr><td><code>breadcrumb-item</code></td><td>Cada nivel</td></tr>
+                <tr><td><code>breadcrumb-link</code> (+ <code>active</code>)</td><td>Enlace o texto (página actual)</td></tr>
+                <tr><td><code>breadcrumb-divider</code></td><td>Separador (vacío = chevrón)</td></tr>
+                <tr><td><code>aria-label</code>, <code>aria-current="page"</code>, <code>aria-hidden="true"</code></td><td>Nombre, página actual, separadores ocultos</td></tr>
+                <tr><td><code>--bs-breadcrumb-divider-icon</code>, <code>-width</code>, <code>-height</code>, <code>-color</code>, <code>-margin-x</code></td><td>Separador</td></tr>
+                <tr><td><code>--bs-breadcrumb-bg</code>, <code>-border-radius</code>, <code>-padding-x</code>, <code>-padding-y</code>, <code>-font-size</code></td><td>Contenedor</td></tr>
+                <tr><td><code>--bs-breadcrumb-link-color</code>, <code>-hover-color</code>, <code>-hover-bg</code>, <code>-active-color</code>, <code>-border-radius</code>, <code>-padding-x</code>, <code>-padding-y</code></td><td>Enlaces (todas empiezan por <code>--bs-breadcrumb-link-</code>)</td></tr>
+                <tr><td><code>flex-nowrap overflow-auto</code></td><td>Deslizar en móvil</td></tr>
+                <tr><td><code>sm:d-none</code> / <code>d-none sm:d-flex</code></td><td>“Volver” en móvil, ruta en grande</td></tr>
+                <tr><td><code>data-bs-toggle="menu"</code> + <code>.menu</code></td><td>Plegar niveles</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">1. Llegas a un producto desde Google. ¿Qué deben mostrar las migas?</summary>
+              <p class="mt-3 mb-0">La jerarquía del sitio (Inicio › categoría › producto), no tu historial.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">2. Has escrito tus migas y no sale ningún separador. ¿Por qué?</summary>
+              <p class="mt-3 mb-0">En v6 hay que poner un <code>li.breadcrumb-divider</code> entre niveles. Si está pero no se ve el chevrón, revisa que esté completamente vacío (sin espacios).</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">3. ¿Qué diferencia hay entre <code>.active</code> y <code>aria-current="page"</code>?</summary>
+              <p class="mt-3 mb-0">La clase cambia el aspecto; el atributo informa a las tecnologías de apoyo. Hacen falta las dos.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">4. ¿Por qué <code>text-overflow: ellipsis</code> no funciona puesto en <code>.breadcrumb-link</code>?</summary>
+              <p class="mt-3 mb-0">Porque es un contenedor flex. Hay que envolver el texto en un <code>span</code> y permitir encoger con <code>min-width: 0</code>.</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">5. ¿Qué propiedades lleva cada <code>ListItem</code> del JSON-LD?</summary>
+              <p class="mt-3 mb-0"><code>position</code> (desde 1), <code>name</code> e <code>item</code> (URL absoluta; opcional en el último).</p></details>
+            <details class="border rounded-5 p-4"><summary class="fw-semibold">6. En Joomla las migas salen mal ordenadas. ¿Dónde miras primero?</summary>
+              <p class="mt-3 mb-0">En la estructura de los menús: <code>mod_breadcrumbs</code> construye la ruta a partir de ella.</p></details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: las migas de una biblioteca</h2>
+              <p>Crea la ficha de un libro con la ruta <strong>Inicio › Catálogo › Novela › Ciencia ficción › (título largo)</strong>:</p>
+              <ul>
+                <li>Casita con texto oculto en el primer nivel y separador propio.</li>
+                <li>En móvil, solo “volver a Ciencia ficción”; desde <code>sm:</code>, la ruta completa.</li>
+                <li>Genera el HTML y el JSON-LD desde <strong>el mismo array</strong>.</li>
+                <li>Pasa la lista de comprobación del punto 13 con el teclado y en modo oscuro.</li>
+              </ul>
+              <p class="mb-0">Extra: conviértelo en la función <code>mitema_migas()</code> de WordPress o en el override de Joomla.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-progreso.html" class="btn-outline theme-secondary">← Lección 30: Barras de progreso</a>
+            <a href="leccion-paginacion.html" class="btn-solid theme-inverse">Lección 32: Paginación →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    const $ = id => document.getElementById(id)
+
+    // Los enlaces "#" de los ejemplos no deben llevarte arriba
+    document.addEventListener('click', e => {
+      if (e.target.closest('a[href="#"], .demo ol.breadcrumb a, #labCaja a')) e.preventDefault()
+    })
+
+    // ---- Generar migas (punto 9) ----
+    function pintarMigas (ol, migas) {
+      ol.replaceChildren()
+      migas.forEach((miga, i) => {
+        const ultima = i === migas.length - 1
+        if (i > 0) {
+          const sep = document.createElement('li')
+          sep.className = 'breadcrumb-divider'
+          sep.setAttribute('aria-hidden', 'true')
+          ol.append(sep)
+        }
+        const li = document.createElement('li')
+        li.className = 'breadcrumb-item'
+        const el = document.createElement(ultima ? 'span' : 'a')
+        el.className = 'breadcrumb-link' + (ultima ? ' active' : '')
+        el.textContent = miga.nombre
+        if (ultima) el.setAttribute('aria-current', 'page')
+        else el.href = miga.url
+        li.append(el)
+        ol.append(li)
+      })
+    }
+
+    const nombres = { tienda: 'Tienda' }
+    function migasDesdeURL (ruta) {
+      const tramos = ruta.split('/').filter(Boolean)
+      const migas = [{ nombre: 'Inicio', url: '/' }]
+      tramos.forEach((tramo, i) => {
+        let texto = tramo
+        try { texto = decodeURIComponent(tramo) } catch {}
+        texto = texto.replace(/[-_]+/g, ' ')
+        migas.push({
+          nombre: nombres[tramo] || texto.charAt(0).toUpperCase() + texto.slice(1),
+          url: '/' + tramos.slice(0, i + 1).join('/')
+        })
+      })
+      return migas
+    }
+
+    const sitio = {
+      inicio: { nombre: 'Inicio', url: '/' },
+      cocina: { nombre: 'Cocina', url: '/cocina/', padre: 'inicio' },
+      cafe: { nombre: 'Café y té', url: '/cocina/cafe/', padre: 'cocina' },
+      molinillo: { nombre: 'Molinillo manual', url: '/p/molinillo-m1/', padre: 'cafe' },
+      contacto: { nombre: 'Contacto', url: '/contacto/', padre: 'inicio' }
+    }
+    function migasDesdeArbol (id) {
+      const migas = []
+      for (let n = sitio[id]; n; n = sitio[n.padre]) migas.unshift(n)
+      return migas
+    }
+
+    const pintarURL = () => pintarMigas($('urlMigas'), migasDesdeURL($('urlRuta').value))
+    const pintarArbol = () => pintarMigas($('arbolMigas'), migasDesdeArbol($('arbolPagina').value))
+    $('urlRuta').addEventListener('input', pintarURL)
+    $('arbolPagina').addEventListener('change', pintarArbol)
+    pintarURL()
+    pintarArbol()
+
+    // El ejemplo deslizable arranca mostrando el final
+    document.querySelectorAll('.miga-scroll').forEach(ol => { ol.scrollLeft = ol.scrollWidth })
+
+    // ---- Constructor ----
+    const escapar = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+    // El CSS se lee de los <style data-efecto> de esta página, así no se repite
+    const css = nombre => {
+      const lineas = document.querySelector(`style[data-efecto="${nombre}"]`).textContent.replace(/^\n+|\s+$/g, '').split('\n')
+      const sangria = lineas[0].match(/^\s*/)[0].length
+      return lineas.map(l => l.slice(sangria)).join('\n')
+    }
+
+    function construir () {
+      let niveles = $('labRuta').value.split('>').map(t => t.trim()).filter(Boolean)
+      if (!niveles.length) niveles = ['Inicio']
+      const estilo = $('labEstilo').value
+      const sep = $('labSep').value
+      const movil = $('labMovil').value
+      const casa = $('labCasa').checked
+      const total = niveles.length
+      $('labSep').disabled = estilo === 'flechas'
+
+      const clases = ['breadcrumb']
+      if (estilo) clases.push('miga-' + estilo)
+      if (sep === 'doble' && estilo !== 'flechas') clases.push('miga-doble')
+      if (movil === 'scroll') clases.push('miga-scroll', 'flex-nowrap', 'overflow-auto')
+      if (movil === 'truncar') clases.push('miga-truncar')
+      if (movil === 'volver') clases.push('d-none', 'sm:d-flex')
+
+      const separador = estilo === 'flechas'
+        ? null
+        : `    <li class="breadcrumb-divider" aria-hidden="true">${sep === 'doble' ? '' : escapar(sep)}</li>`
+
+      const contenido = i => {
+        const texto = escapar(niveles[i])
+        if (i === 0 && casa) return `<i class="bi bi-house-door" aria-hidden="true"></i><span class="visually-hidden">${texto}</span>`
+        return movil === 'truncar' ? `<span>${texto}</span>` : texto
+      }
+      const nivel = i => i === total - 1
+        ? `    <li class="breadcrumb-item"><span class="breadcrumb-link active" aria-current="page">${contenido(i)}</span></li>`
+        : `    <li class="breadcrumb-item"><a class="breadcrumb-link" href="#">${contenido(i)}</a></li>`
+
+      const piezas = []
+      const plegar = movil === 'plegar' && total >= 4
+      for (let i = 0; i < total; i++) {
+        if (plegar && i > 0 && i < total - 2) {
+          if (i === 1) {
+            const ocultos = niveles.slice(1, total - 2)
+              .map(n => `        <a class="menu-item" href="#">${escapar(n)}</a>`).join('\n')
+            piezas.push(`    <li class="breadcrumb-item">\n      <button type="button" class="breadcrumb-link bg-transparent border-0" data-bs-toggle="menu" aria-expanded="false" aria-label="Ver niveles intermedios">…</button>\n      <div class="menu">\n${ocultos}\n      </div>\n    </li>`)
+          }
+          continue
+        }
+        piezas.push(nivel(i))
+      }
+
+      let volver = ''
+      if (movil === 'volver' && total > 1) {
+        volver = `  <a class="d-inline-flex align-items-center gap-2 py-2 sm:d-none" href="#">\n    <i class="bi bi-chevron-left" aria-hidden="true"></i> ${escapar(niveles[total - 2])}\n  </a>\n`
+      } else if (movil === 'volver') {
+        clases.splice(clases.indexOf('d-none'), 2)
+      }
+
+      const unir = separador ? '\n' + separador + '\n' : '\n'
+      const html = `<nav aria-label="Ruta de navegación">\n${volver}  <ol class="${clases.join(' ')}">\n${piezas.join(unir)}\n  </ol>\n</nav>`
+
+      const hojas = []
+      if (estilo) hojas.push(css(estilo))
+      if (clases.includes('miga-doble')) hojas.push(css('sep'))
+      if (movil === 'scroll') hojas.push(css('scroll'))
+      if (movil === 'truncar') hojas.push(css('truncar'))
+
+      $('labHtml').textContent = html
+      $('labCss').textContent = hojas.join('\n\n') || '/* No hace falta CSS propio: todo es Bootstrap */'
+
+      // Vista previa. Las clases sm: miran la ventana, no la caja, así que al simular se ajustan a mano
+      const simular = $('labSimular').checked
+      $('labCaja').className = simular ? 'movil' : ''
+      $('labCaja').innerHTML = simular
+        ? html.replace(' sm:d-none', '').replace(' sm:d-flex', '')
+        : html
+      if (movil === 'scroll') {
+        const ol = $('labCaja').querySelector('ol')
+        ol.scrollLeft = ol.scrollWidth
+      }
+    }
+
+    ;['labRuta', 'labEstilo', 'labSep', 'labMovil', 'labCasa', 'labSimular'].forEach(id => {
+      $(id).addEventListener('input', construir)
+      $(id).addEventListener('change', construir)
+    })
+    construir()
+
+    document.querySelectorAll('[data-copiar]').forEach(boton => {
+      const original = boton.textContent
+      boton.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText($(boton.dataset.copiar).textContent)
+          boton.textContent = '✅ ¡Copiado!'
+          $('labAviso').textContent = 'Código copiado'
+        } catch {
+          boton.textContent = 'Selecciona y copia a mano'
+        }
+        setTimeout(() => { boton.textContent = original; $('labAviso').textContent = '' }, 1800)
+      })
+    })
+  </script>
+</body>
+</html>

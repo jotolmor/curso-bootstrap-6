@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 22 · Tarjetas de todo tipo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="tokens">
+    .card-viaje {
+      --bs-card-spacer-x: 1.75rem;
+      --bs-card-spacer-y: 1.75rem;
+      --bs-card-body-gap: .5rem;
+      --bs-card-border-radius: 1.5rem;
+      --bs-card-border-color: var(--bs-primary-base);
+    }
+  </style>
+  <style data-efecto="horizontal">
+    /* Vertical por defecto; en fila cuando SU HUECO mide 28rem o más */
+    @container (width >= 28rem) {
+      .card-adaptable { flex-direction: row; }
+      .card-adaptable > img {
+        width: 40%;
+        aspect-ratio: auto;
+        border-radius: var(--bs-card-inner-border-radius) 0 0 var(--bs-card-inner-border-radius);
+      }
+    }
+  </style>
+  <style data-efecto="overlay">
+    /* Velo oscuro para que el texto blanco se lea sobre cualquier foto */
+    .velo { background: linear-gradient(to top, oklch(0% 0 0 / .85), oklch(0% 0 0 / .55) 45%, oklch(0% 0 0 / 0) 80%); }
+  </style>
+  <style data-efecto="subgrid">
+    .rejilla-sub {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+      gap: 1rem;
+    }
+    .rejilla-sub > .card {
+      display: grid;
+      grid-row: span 3;                 /* cada card ocupa 3 filas: título, texto, precio */
+      grid-template-rows: subgrid;      /* …y las comparte con sus vecinas */
+      row-gap: .5rem;
+      padding: 1.25rem;
+    }
+  </style>
+  <style data-efecto="autofill">
+    .rejilla-auto {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+      gap: 1rem;
+    }
+  </style>
+  <style data-efecto="masonry">
+    .muro { columns: 3 13rem; column-gap: 1rem; }
+    .muro > .card {
+      break-inside: avoid;   /* que una card no se parta entre dos columnas */
+      margin-bottom: 1rem;
+    }
+  </style>
+  <style data-efecto="clicable">
+    .card-clicable:hover { --bs-card-border-color: var(--bs-primary-base); }
+    /* El foco del teclado se dibuja alrededor de TODA la card */
+    .card-clicable:has(.stretched-link:focus-visible) {
+      outline: 3px solid var(--bs-primary-base);
+      outline-offset: 2px;
+    }
+    .card-clicable .stretched-link:focus-visible { outline: 0; }
+  </style>
+  <style data-efecto="elevar">
+    .elevar:hover, .elevar:focus-within { box-shadow: var(--bs-box-shadow-lg); }
+    @media (prefers-reduced-motion: no-preference) {
+      .elevar { transition: transform .2s ease, box-shadow .2s ease; }
+      .elevar:hover, .elevar:focus-within { transform: translateY(-.4rem); }
+    }
+  </style>
+  <style data-efecto="zoom">
+    .zoom-marco { overflow: hidden; border-radius: var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius) 0 0; }
+    .zoom-marco img { display: block; }
+    @media (prefers-reduced-motion: no-preference) {
+      .zoom-marco img { transition: transform .4s ease; }
+      .zoom:hover .zoom-marco img, .zoom:focus-within .zoom-marco img { transform: scale(1.1); }
+    }
+  </style>
+  <style data-efecto="revelar">
+    .revelar-info { background: oklch(0% 0 0 / .8); color: #fff; opacity: 0; }
+    .revelar:hover .revelar-info, .revelar:focus-within .revelar-info { opacity: 1; }
+    /* Pantallas táctiles: no hay hover, así que se muestra siempre */
+    @media (hover: none) {
+      .revelar-info { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .revelar-info { transition: opacity .3s ease; }
+    }
+  </style>
+  <style data-efecto="volteo">
+    .giro { perspective: 1000px; }
+    .giro-interior { display: grid; transform-style: preserve-3d; }
+    .giro-cara { grid-area: 1 / 1; backface-visibility: hidden; }
+    .giro-detras { transform: rotateY(180deg); }
+    .giro.volteada .giro-interior { transform: rotateY(180deg); }
+    @media (prefers-reduced-motion: no-preference) {
+      .giro-interior { transition: transform .6s ease; }
+    }
+  </style>
+  <style data-efecto="cristal">
+    .fondo-colores {
+      background:
+        radial-gradient(circle at 20% 30%, oklch(70% 0.22 330), transparent 45%),
+        radial-gradient(circle at 80% 70%, oklch(75% 0.18 200), transparent 45%),
+        oklch(55% 0.2 280);
+    }
+  </style>
+  <style data-efecto="borde">
+    .borde-degradado {
+      border: 3px solid transparent;
+      background:
+        linear-gradient(var(--bs-bg-body), var(--bs-bg-body)) padding-box,
+        linear-gradient(135deg, oklch(65% 0.25 330), oklch(70% 0.18 220), oklch(75% 0.18 150)) border-box;
+    }
+  </style>
+
+  <style>
+    /* SOLO DECORACIÓN y ayudas de esta página */
+    .redim { resize: horizontal; overflow: auto; max-width: 100%; min-width: min(100%, 14rem); border: 2px dashed var(--bs-border-color); border-radius: .75rem; padding: .75rem; }
+    #labEscena { min-height: 20rem; }
+    /* Interruptor "ver animaciones": reactiva los placeholders de Bootstrap */
+    html.ver-animaciones .placeholder-wave {
+      mask-image: linear-gradient(110deg, rgb(0 0 0 / .4) 35%, #000 50%, rgb(0 0 0 / .4) 65%);
+      mask-size: 250% 100%;
+      mask-repeat: no-repeat;
+      animation: placeholder-wave 1.6s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar entre modo claro y oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 22 · Intermedio → Avanzado</span>
+      <h1 class="fs-5xl fw-bold lh-1">Tarjetas de todo tipo 🃏</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">De la caja con borde a un catálogo que filtra y ordena: imágenes, rejillas, once modelos listos para copiar, efectos y accesibilidad.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-1 overflow-y-auto fs-sm" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">La idea</a>
+          <a href="#anatomia">1. Anatomía v6</a>
+          <a href="#imagenes">2. Imágenes y proporciones</a>
+          <a href="#horizontal">3. Tarjeta horizontal</a>
+          <a href="#overlay">4. Imagen de fondo</a>
+          <a href="#alturas">5. Alturas iguales</a>
+          <a href="#autofill">6. Auto-fill y containers</a>
+          <a href="#masonry">7. Masonry</a>
+          <a href="#grupos">8. Grupos</a>
+          <a href="#producto">9. Producto y precios</a>
+          <a href="#contenido">10. Blog, perfil, testimonio</a>
+          <a href="#datos">11. KPI y evento</a>
+          <a href="#aprender">12. Receta y curso</a>
+          <a href="#avisos">13. Notificación y archivo</a>
+          <a href="#clicable">14. Tarjeta clicable</a>
+          <a href="#hover">15. Efectos hover</a>
+          <a href="#vistosas">16. Volteo, cristal, borde</a>
+          <a href="#skeleton">17. Skeleton</a>
+          <a href="#expandible">18. Expandible</a>
+          <a href="#filtrar">19. Filtrar y ordenar</a>
+          <a href="#accesibilidad">20. Accesibilidad</a>
+          <a href="#laboratorio">🧪 Constructor</a>
+          <a href="#recetas">🍳 Recetas</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12 min-w-0">
+
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">La idea: una ficha que se puede barajar</h2>
+          <p>Piensa en un <strong>archivador de fichas</strong>. Cada ficha habla de <em>una sola cosa</em> (una receta, un producto, una persona), todas tienen una estructura parecida y puedes ponerlas en fila, ordenarlas o apartar las que no te interesan. Eso es una tarjeta: una <strong>unidad de contenido autónoma</strong>.</p>
+          <p>En la <a href="leccion-02-componentes.html#cards">lección de componentes</a> ya viste las piezas básicas, <code>card-row</code>, <code>stretched-link</code> y <code>card-group</code>; y en <a href="leccion-navegacion-contenido.html#ratio">navegación y contenido</a>, <code>ratio</code> y <code>object-fit</code>. Aquí vamos a <strong>diseñar tarjetas reales</strong> y a entender por qué se rompen.</p>
+          <div class="nota theme-info">
+            <p><strong>¿Cuándo NO usar tarjetas?</strong> Si los datos se van a <em>comparar columna a columna</em> (precios de 40 productos), una tabla es mejor. Si es texto seguido, un párrafo. Si todo está enmarcado, nada destaca.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p><strong>🎬 Animaciones:</strong> si tu sistema tiene activado “reducir movimiento”, los efectos de las secciones 15 a 17 estarán quietos (como debe ser). Para estudiarlos puedes activarlos solo en esta página:</p>
+            <div class="form-field">
+              <div class="switch"><input type="checkbox" id="verAnimaciones" role="switch" switch></div>
+              <label for="verAnimaciones">Ver animaciones aunque tenga movimiento reducido</label>
+            </div>
+            <p class="fs-sm fg-2 mt-2">En tu web no copies este interruptor para forzar movimiento: respeta la preferencia.</p>
+          </div>
+        </section>
+
+        <!-- ============ 1 ============ -->
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">1. Anatomía de la card en v6</h2>
+          <p>Una card son <strong>pisos apilados</strong>. <code>.card</code> es un flex en columna, con borde y esquinas redondeadas, <strong>sin relleno y sin sombra</strong>. El relleno lo pone cada piso:</p>
+          <div class="demo resultado" data-abierto>
+            <article class="card shadow-sm" style="max-width: 22rem">
+              <div class="card-header fw-semibold">card-header</div>
+              <img src="https://picsum.photos/seed/sendero/600/300" class="w-100" alt="Sendero entre árboles">
+              <div class="card-body">
+                <h3 class="fs-xl fw-bold">Título (un h3 normal)</h3>
+                <p class="card-subtitle fg-3 fs-sm">card-subtitle</p>
+                <p>Texto: un párrafo normal.</p>
+                <a href="#anatomia" class="btn-solid theme-inverse">Acción</a>
+              </div>
+              <div class="card-footer fs-sm fg-3">card-footer</div>
+            </article>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>⚠️ En v6 <strong>no existen <code>card-title</code> ni <code>card-text</code></strong>. Si copias código de Bootstrap 5 no darán error: simplemente no harán nada. El título es un encabezado con utilidades (<code>fs-xl fw-bold</code>) y el texto es un <code>&lt;p&gt;</code>. No necesitan márgenes: el <code>card-body</code> pone <code>margin-block: 0</code> a sus hijos y los separa con <code>gap</code>.</p>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Los mandos internos: variables <code>--bs-card-*</code></h3>
+          <p>En lugar de pelearte con <code>padding</code> y <code>border-radius</code> en cada pieza, cambia la variable en la card y todas las piezas se enteran (incluidas las esquinas de las imágenes):</p>
+          <div class="demo resultado" data-abierto data-css="tokens">
+            <article class="card card-viaje" style="max-width: 20rem">
+              <div class="card-body">
+                <h3 class="fs-xl fw-bold">Más aire y más curva</h3>
+                <p class="fg-2">Sin tocar ni una clase interior.</p>
+              </div>
+            </article>
+          </div>
+          <p class="mt-5">Las más útiles: <code>--bs-card-spacer-x</code> y <code>--bs-card-spacer-y</code> (relleno), <code>--bs-card-body-gap</code>, <code>--bs-card-border-radius</code>, <code>--bs-card-border-color</code>, <code>--bs-card-bg</code> y <code>--bs-card-cap-bg</code> (fondo de cabecera y pie).</p>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="imagenes">
+          <h2 class="fs-3xl fw-bold">2. Imágenes arriba, abajo y proporciones</h2>
+          <p><code>card-img-top</code> y <code>card-img-bottom</code> hacen dos cosas: ancho del 100&nbsp;% y redondear <em>solo</em> las esquinas que tocan el borde de la card.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-1 sm:row-cols-2 g-4">
+              <div class="col">
+                <article class="card">
+                  <img src="https://picsum.photos/seed/faro/600/400" class="card-img-top ratio-16x9 object-fit-cover" alt="Faro junto al mar">
+                  <div class="card-body"><h3 class="fs-lg fw-bold">Imagen arriba</h3><p>Lo habitual: la foto engancha y el texto explica.</p></div>
+                </article>
+              </div>
+              <div class="col">
+                <article class="card">
+                  <div class="card-body"><h3 class="fs-lg fw-bold">Imagen abajo</h3><p>Útil cuando el titular manda y la foto acompaña.</p></div>
+                  <img src="https://picsum.photos/seed/puente/600/400" class="card-img-bottom ratio-16x9 object-fit-cover" alt="Puente sobre un río">
+                </article>
+              </div>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">El problema de las fotos desiguales</h3>
+          <p>En la vida real cada foto llega con un tamaño. La solución son <strong>dos clases juntas</strong> en la propia <code>&lt;img&gt;</code>: <code>ratio-*</code> fija la forma de la caja y <code>object-fit-cover</code> la rellena recortando, sin deformar.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-3 g-2">
+              <div class="col"><div class="card"><img src="https://picsum.photos/seed/uno/400/600" class="card-img ratio-1x1 object-fit-cover" alt="Foto vertical recortada en cuadrado"><div class="card-body p-2 fs-xs">ratio-1x1</div></div></div>
+              <div class="col"><div class="card"><img src="https://picsum.photos/seed/dos/800/300" class="card-img ratio-4x3 object-fit-cover" alt="Foto apaisada recortada en 4 por 3"><div class="card-body p-2 fs-xs">ratio-4x3</div></div></div>
+              <div class="col"><div class="card"><img src="https://picsum.photos/seed/tres/500/500" class="card-img ratio-16x9 object-fit-cover" alt="Foto cuadrada recortada en 16 por 9"><div class="card-body p-2 fs-xs">ratio-16x9</div></div></div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ En v6 no existe el envoltorio <code>.ratio</code> de v5: las clases <code>ratio-1x1|4x3|16x9|21x9|auto</code> van <strong>sobre el elemento</strong>. Además, la proporción reserva el hueco antes de que llegue la foto y la página no “salta”. Añade <code>loading="lazy"</code> a las imágenes lejanas de la primera pantalla.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="horizontal">
+          <h2 class="fs-3xl fw-bold">3. Tarjeta horizontal que sabe volverse vertical</h2>
+          <p><code>card-row</code> pone la card en fila, pero <strong>siempre</strong>: no hay <code>md:card-row</code>, y en un móvil la foto queda como una tira. Como una card puede estar en una columna estrecha incluso en un monitor enorme, lo correcto es preguntar por el ancho de <em>su hueco</em> (container query). El padre lleva <code>contains-inline</code> y escribimos unas líneas de CSS.</p>
+          <p class="fs-sm fg-3">Con ratón, arrastra la esquina inferior derecha del recuadro punteado:</p>
+          <div class="demo resultado" data-abierto data-css="horizontal">
+            <div class="redim contains-inline">
+              <article class="card card-adaptable">
+                <img src="https://picsum.photos/seed/biblioteca/500/500" class="card-img-top ratio-16x9 object-fit-cover" alt="Estantería de una biblioteca">
+                <div class="card-body">
+                  <h3 class="fs-lg fw-bold">El club de lectura</h3>
+                  <p class="card-subtitle fg-3 fs-sm">Jueves · 19:00</p>
+                  <p>Si hay sitio, foto a la izquierda. Si no, foto arriba.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 Un elemento no puede consultar su propio ancho: el contenedor medido tiene que ser un <strong>antecesor</strong>. Por eso <code>contains-inline</code> va en el padre, no en la card.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="overlay">
+          <h2 class="fs-3xl fw-bold">4. Imagen de fondo con texto encima</h2>
+          <p><code>card-img</code> es la foto completa y <code>card-img-overlay</code> es una capa absoluta que la cubre. El problema no es colocar el texto, es <strong>leerlo</strong>: no controlas los colores de la foto, así que siempre va un <strong>velo</strong> oscuro entre foto y texto.</p>
+          <div class="demo resultado" data-abierto data-css="overlay">
+            <article class="card" style="max-width: 26rem">
+              <img src="https://picsum.photos/seed/volcan/600/450" class="card-img ratio-4x3 object-fit-cover" alt="">
+              <div class="card-img-overlay velo d-flex flex-column justify-content-end fg-white">
+                <h3 class="fs-2xl fw-bold mb-1">Ruta de los volcanes</h3>
+                <p class="mb-0">Lanzarote · 4 días</p>
+              </div>
+            </article>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ El overlay <strong>no hace crecer la card</strong> (es <code>position: absolute</code>): la altura la da la imagen. Con mucho texto en un móvil, se sale. Usa textos cortos o una proporción más alta. Aquí la foto es decorativa, así que lleva <code>alt=""</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="alturas">
+          <h2 class="fs-3xl fw-bold">5. Rejillas: misma altura (y mismas líneas)</h2>
+          <p>Receta de siempre: <code>row row-cols-1 sm:row-cols-2 lg:row-cols-3 g-4</code> y <code>h-100</code> en cada card. Las columnas ya miden lo mismo (flex las estira); <code>h-100</code> hace que la card llene su columna, y <code>mt-auto</code> empuja el botón al fondo.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-1 sm:row-cols-3 g-4">
+              <div class="col"><article class="card h-100"><div class="card-body"><h3 class="fs-lg fw-bold">Corta</h3><p>Poco texto.</p><button type="button" class="btn-outline theme-secondary btn-sm mt-auto">Elegir</button></div></article></div>
+              <div class="col"><article class="card h-100"><div class="card-body"><h3 class="fs-lg fw-bold">Larga</h3><p>Bastante más texto para obligar a esta columna a crecer y arrastrar a las demás con ella.</p><button type="button" class="btn-outline theme-secondary btn-sm mt-auto">Elegir</button></div></article></div>
+              <div class="col"><article class="card h-100"><div class="card-body"><h3 class="fs-lg fw-bold">Media</h3><p>Un par de líneas de texto.</p><button type="button" class="btn-outline theme-secondary btn-sm mt-auto">Elegir</button></div></article></div>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Nivel experto: <code>subgrid</code></h3>
+          <p><code>h-100</code> iguala el exterior, pero si un título ocupa dos líneas, los textos quedan escalonados. Con <code>subgrid</code> las cards de una fila <strong>comparten las filas internas</strong>:</p>
+          <div class="demo resultado" data-abierto data-css="subgrid">
+            <div class="rejilla-sub">
+              <article class="card"><h3 class="fs-lg fw-bold mb-0">Té verde</h3><p class="mb-0 fg-2">Suave.</p><strong>6 €</strong></article>
+              <article class="card"><h3 class="fs-lg fw-bold mb-0">Infusión de frutos rojos del bosque</h3><p class="mb-0 fg-2">Sin teína, para la noche.</p><strong>7 €</strong></article>
+              <article class="card"><h3 class="fs-lg fw-bold mb-0">Café</h3><p class="mb-0 fg-2">Tueste medio, con notas de cacao y un final largo.</p><strong>9 €</strong></article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="autofill">
+          <h2 class="fs-3xl fw-bold">6. Auto-fill y container queries</h2>
+          <p>Con <code>row-cols</code> decides <em>cuántas</em> columnas hay en cada breakpoint. Con <code>auto-fill</code> decides el <strong>ancho mínimo</strong> de la tarjeta y el navegador calcula cuántas caben. Ideal para catálogos en paneles de tamaño variable.</p>
+          <div class="demo resultado" data-abierto data-css="autofill">
+            <div class="rejilla-auto">
+              <div class="card"><div class="card-body">1</div></div>
+              <div class="card"><div class="card-body">2</div></div>
+              <div class="card"><div class="card-body">3</div></div>
+              <div class="card"><div class="card-body">4</div></div>
+              <div class="card"><div class="card-body">5</div></div>
+            </div>
+          </div>
+          <p class="mt-5">El <code>min(100%, 12rem)</code> evita que en pantallas muy estrechas la columna mínima sea más ancha que la página. <code>auto-fill</code> conserva las columnas vacías; <code>auto-fit</code> las colapsa y estira las tarjetas (con una sola quedaría gigante).</p>
+          <h3 class="fs-xl fw-bold mt-8">El grid de Bootstrap ya usa container queries</h3>
+          <p><code>.grid</code> es un contenedor de consulta: los <code>sm:g-col-*</code> y <code>lg:g-col-*</code> de sus hijos miran <strong>el ancho del grid</strong>, no el de la ventana (los <code>col-*</code> de <code>row</code> miran la ventana). Arrastra el recuadro:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="redim">
+              <div class="grid">
+                <div class="card g-col-12 sm:g-col-6 lg:g-col-3"><div class="card-body">A</div></div>
+                <div class="card g-col-12 sm:g-col-6 lg:g-col-3"><div class="card-body">B</div></div>
+                <div class="card g-col-12 sm:g-col-6 lg:g-col-3"><div class="card-body">C</div></div>
+                <div class="card g-col-12 sm:g-col-6 lg:g-col-3"><div class="card-body">D</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 Regla rápida: <code>row-cols</code> para la maqueta de la página; <code>.grid</code> o <code>auto-fill</code> para componentes que no saben dónde los van a colocar. Más en la <a href="leccion-grid.html">lección de Grid</a>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="masonry">
+          <h2 class="fs-3xl fw-bold">7. Masonry (estilo Pinterest) con <code>columns</code></h2>
+          <p>Cuando las alturas son muy distintas y no quieres huecos, CSS multicolumna apila las tarjetas como ladrillos. Bootstrap 6 no trae una clase para esto: son dos reglas propias.</p>
+          <div class="demo resultado" data-abierto data-css="masonry">
+            <div class="muro">
+              <div class="card"><img src="https://picsum.photos/seed/muro1/400/500" class="card-img-top" alt="Foto 1"><div class="card-body">1 · Alta</div></div>
+              <div class="card card-subtle theme-warning"><div class="card-body">2 · Solo una nota corta.</div></div>
+              <div class="card"><img src="https://picsum.photos/seed/muro3/400/260" class="card-img-top" alt="Foto 3"><div class="card-body">3 · Apaisada</div></div>
+              <div class="card"><div class="card-body">4 · Un texto algo más largo para variar la altura de este ladrillo y que se note el efecto.</div></div>
+              <div class="card"><img src="https://picsum.photos/seed/muro5/400/400" class="card-img-top" alt="Foto 5"><div class="card-body">5 · Cuadrada</div></div>
+              <div class="card card-subtle theme-info"><div class="card-body">6 · Otra nota.</div></div>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>⚠️ Fíjate en los números: se leen <strong>de arriba abajo por columnas</strong>, no por filas. Para fotos de inspiración da igual; para noticias por fecha o resultados ordenados, <strong>no uses masonry</strong>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="grupos">
+          <h2 class="fs-3xl fw-bold">8. Grupos de tarjetas</h2>
+          <p><code>card-group</code> <strong>pega</strong> las tarjetas en un solo bloque con bordes compartidos. Comunica “son partes de lo mismo” (opciones a comparar, tres cifras de un resumen). Si son cosas independientes, usa una rejilla con separación.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="contains-inline">
+              <div class="card-group">
+                <div class="card"><div class="card-body text-center"><strong class="fs-2xl">128</strong><span class="fg-3">Pedidos</span></div></div>
+                <div class="card"><div class="card-body text-center"><strong class="fs-2xl">4,8</strong><span class="fg-3">Valoración</span></div></div>
+                <div class="card"><div class="card-body text-center"><strong class="fs-2xl">12</strong><span class="fg-3">Devoluciones</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <code>card-group</code> usa <code>@container (width &gt;= 576px)</code>. Sin un antecesor con <code>contains-inline</code> (u otro contenedor de consulta), las tarjetas <strong>se quedan apiladas para siempre</strong>. En un móvil se apilan, y eso es lo correcto.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="producto">
+          <h2 class="fs-3xl fw-bold">9. Tarjetas de producto y de precios</h2>
+          <h3 class="fs-xl fw-bold">Producto</h3>
+          <p>Orden de importancia: foto, nombre, valoración, precio y <strong>una</strong> acción principal. El precio rebajado necesita texto oculto, porque un lector de pantalla no suele anunciar el tachado. El corazón es un botón con <code>aria-pressed</code> (lo activa un JS de tres líneas).</p>
+          <div class="demo resultado" data-abierto>
+            <article class="card" style="max-width: 18rem">
+              <div class="position-relative">
+                <img src="https://picsum.photos/seed/zapatilla/500/500" class="card-img-top ratio-1x1 object-fit-cover" alt="Zapatillas de running">
+                <span class="badge theme-inverse position-absolute top-0 start-0 m-3">-25&nbsp;%</span>
+                <button type="button" class="btn-solid theme-inverse btn-icon rounded-circle position-absolute top-0 end-0 m-2" aria-label="Favorito: Zapatillas Nube" aria-pressed="false"><i class="bi bi-heart" aria-hidden="true"></i></button>
+              </div>
+              <div class="card-body">
+                <h3 class="fs-lg fw-bold">Zapatillas Nube</h3>
+                <p class="fs-sm"><span class="fg-warning" aria-hidden="true">★★★★☆</span> <span class="fg-3">4,2 de 5 (318)</span></p>
+                <p class="d-flex align-items-baseline gap-2">
+                  <span class="fs-2xl fw-bold"><span class="visually-hidden">Precio actual: </span>59 €</span>
+                  <s class="fg-3"><span class="visually-hidden">Antes: </span>79 €</s>
+                </p>
+                <button type="button" class="btn-solid theme-inverse w-100"><i class="bi bi-bag-plus" aria-hidden="true"></i> Añadir al carrito</button>
+              </div>
+            </article>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Planes de precios</h3>
+          <p>El plan recomendado se distingue con <strong>tres señales</strong> (etiqueta con texto, borde y botón sólido), no solo con color.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-1 md:row-cols-2 g-4">
+              <div class="col">
+                <article class="card h-100">
+                  <div class="card-body">
+                    <h3 class="fs-lg fw-bold">Libre</h3>
+                    <p><span class="fs-4xl fw-bold">0 €</span> <span class="fg-3">/mes</span></p>
+                    <ul class="list-unstyled">
+                      <li><i class="bi bi-check2" aria-hidden="true"></i> 1 proyecto</li>
+                      <li><i class="bi bi-check2" aria-hidden="true"></i> Soporte por foro</li>
+                    </ul>
+                    <button type="button" class="btn-outline theme-secondary w-100 mt-auto">Empezar gratis</button>
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article class="card theme-primary shadow h-100">
+                  <div class="card-header fw-semibold text-center">⭐ Recomendado</div>
+                  <div class="card-body">
+                    <h3 class="fs-lg fw-bold">Pro</h3>
+                    <p><span class="fs-4xl fw-bold">12 €</span> <span class="fg-3">/mes</span></p>
+                    <ul class="list-unstyled">
+                      <li><i class="bi bi-check2" aria-hidden="true"></i> Proyectos ilimitados</li>
+                      <li><i class="bi bi-check2" aria-hidden="true"></i> Soporte en 24 h</li>
+                      <li><i class="bi bi-check2" aria-hidden="true"></i> Copias de seguridad</li>
+                    </ul>
+                    <button type="button" class="btn-solid theme-inverse w-100 mt-auto">Elegir Pro</button>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <code>theme-primary</code> pinta la cabecera sólida con texto claro, y ese contraste es justo para texto pequeño. Si necesitas cumplir AA, usa <code>card-subtle theme-primary</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="contenido">
+          <h2 class="fs-3xl fw-bold">10. Blog, perfil y testimonio</h2>
+          <h3 class="fs-xl fw-bold">Entrada de blog</h3>
+          <p>La fecha va en <code>&lt;time datetime&gt;</code> para que máquinas y buscadores la entiendan. El autor, en el pie.</p>
+          <div class="demo resultado" data-abierto>
+            <article class="card" style="max-width: 22rem">
+              <img src="https://picsum.photos/seed/escritorio/600/340" class="card-img-top ratio-16x9 object-fit-cover" alt="">
+              <div class="card-body">
+                <span class="badge badge-subtle theme-accent align-self-start">Diseño</span>
+                <h3 class="fs-xl fw-bold">Cómo elegir una paleta sin sufrir</h3>
+                <p class="fg-2">Un método de cuatro pasos para no acabar con once azules distintos.</p>
+              </div>
+              <div class="card-footer d-flex flex-wrap align-items-center gap-3">
+                <span class="avatar avatar-sm"><img class="avatar-img" src="https://picsum.photos/seed/lucia/80" alt=""></span>
+                <span class="fs-sm">Lucía Pérez</span>
+                <span class="fs-sm fg-3 ms-auto"><time datetime="2026-11-18">18 nov</time> · 5 min</span>
+              </div>
+            </article>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Perfil</h3>
+          <p>Centrado: <code>text-center</code> para el texto y <code>align-items-center</code> para que avatar y botones no se estiren.</p>
+          <div class="demo resultado" data-abierto>
+            <article class="card text-center" style="max-width: 18rem">
+              <div class="card-body align-items-center">
+                <span class="avatar avatar-xl"><img class="avatar-img" src="https://picsum.photos/seed/marcos/160" alt=""></span>
+                <h3 class="fs-lg fw-bold">Marcos Vidal</h3>
+                <p class="card-subtitle fg-3 fs-sm">Desarrollador front-end · Valencia</p>
+                <div class="d-flex gap-6">
+                  <div><strong>42</strong><div class="fs-xs fg-3">proyectos</div></div>
+                  <div><strong>1,3k</strong><div class="fs-xs fg-3">seguidores</div></div>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn-solid theme-inverse btn-sm">Seguir</button>
+                  <button type="button" class="btn-outline theme-secondary btn-sm">Mensaje</button>
+                </div>
+              </div>
+            </article>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Testimonio</h3>
+          <p>La semántica correcta es <code>&lt;figure&gt;</code> con <code>&lt;blockquote&gt;</code> y <code>&lt;figcaption&gt;</code>: la frase y quien la dice quedan unidas.</p>
+          <div class="demo resultado" data-abierto>
+            <figure class="card card-subtle theme-primary mb-0" style="max-width: 26rem">
+              <div class="card-body">
+                <i class="bi bi-quote fs-3xl fg-primary" aria-hidden="true"></i>
+                <blockquote class="fs-lg mb-0"><p class="mb-0">Montamos la tienda en un fin de semana y las ventas llegaron el lunes.</p></blockquote>
+              </div>
+              <figcaption class="card-footer d-flex align-items-center gap-3">
+                <span class="avatar"><img class="avatar-img" src="https://picsum.photos/seed/nuria/96" alt=""></span>
+                <span><strong>Nuria Soler</strong><br><span class="fs-sm">Cerámicas Soler</span></span>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="datos">
+          <h2 class="fs-3xl fw-bold">11. Estadística (KPI) y evento</h2>
+          <p>Un KPI responde a tres preguntas: <strong>qué es, cuánto vale y si va bien</strong>. La tendencia lleva flecha y texto además del color (hay personas que no distinguen rojo de verde).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-1 sm:row-cols-2 g-4">
+              <div class="col">
+                <div class="card h-100"><div class="card-body">
+                  <div class="d-flex justify-content-between fg-3"><span>Ingresos del mes</span><i class="bi bi-cash-stack" aria-hidden="true"></i></div>
+                  <strong class="fs-4xl lh-1">8.420 €</strong>
+                  <span class="fs-sm fg-success"><i class="bi bi-arrow-up-right" aria-hidden="true"></i> Sube un 12 % frente a octubre</span>
+                  <svg viewBox="0 0 120 30" class="w-100 fg-success" role="img" aria-label="Tendencia creciente en las últimas semanas"><polyline points="0,26 20,22 40,24 60,15 80,17 100,8 120,4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                </div></div>
+              </div>
+              <div class="col">
+                <div class="card h-100"><div class="card-body">
+                  <div class="d-flex justify-content-between fg-3"><span>Objetivo de altas</span><i class="bi bi-people" aria-hidden="true"></i></div>
+                  <strong class="fs-4xl lh-1">340 <span class="fs-md fg-3">de 500</span></strong>
+                  <div class="progress" role="progressbar" aria-label="Objetivo de altas" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar" style="width: 68%"></div>
+                  </div>
+                  <span class="fs-sm fg-3">68 % completado</span>
+                </div></div>
+              </div>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Evento</h3>
+          <p>El bloque de fecha grande permite escanear una agenda de un vistazo. Aquí sí vale <code>card-row</code>: el bloque es estrecho y cabe en cualquier móvil.</p>
+          <div class="demo resultado" data-abierto>
+            <article class="card card-row" style="max-width: 28rem">
+              <div class="card-body flex-grow-0 align-items-center justify-content-center bg-subtle-danger rounded-start-6">
+                <time datetime="2026-12-18" class="text-center lh-1"><span class="d-block fs-3xl fw-bold">18</span><span class="text-uppercase fs-sm">dic</span></time>
+              </div>
+              <div class="card-body">
+                <h3 class="fs-lg fw-bold">Quedada de maquetadores</h3>
+                <p class="fs-sm fg-2"><i class="bi bi-clock" aria-hidden="true"></i> 18:30 · <i class="bi bi-geo-alt" aria-hidden="true"></i> Sevilla</p>
+                <button type="button" class="btn-subtle theme-primary btn-sm">Apuntarme</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="aprender">
+          <h2 class="fs-3xl fw-bold">12. Receta y curso</h2>
+          <p>Ambas tienen <strong>metadatos comparables</strong> (tiempo, nivel, raciones). Ponlos siempre en el mismo orden y con icono más texto. Una <code>list-group-flush</code> los separa con líneas sin escribir CSS.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-1 sm:row-cols-2 g-4">
+              <div class="col">
+                <article class="card h-100">
+                  <img src="https://picsum.photos/seed/risotto/600/400" class="card-img-top ratio-4x3 object-fit-cover" alt="Plato de risotto">
+                  <div class="card-body"><h3 class="fs-lg fw-bold">Risotto de setas</h3></div>
+                  <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><i class="bi bi-clock" aria-hidden="true"></i> 35 minutos</li>
+                    <li class="list-group-item"><i class="bi bi-people" aria-hidden="true"></i> 4 raciones</li>
+                    <li class="list-group-item"><i class="bi bi-bar-chart" aria-hidden="true"></i> Dificultad media</li>
+                  </ul>
+                </article>
+              </div>
+              <div class="col">
+                <article class="card h-100">
+                  <img src="https://picsum.photos/seed/codigo/600/400" class="card-img-top ratio-4x3 object-fit-cover" alt="">
+                  <div class="card-body">
+                    <span class="badge badge-subtle theme-info align-self-start">Principiante</span>
+                    <h3 class="fs-lg fw-bold">CSS desde cero</h3>
+                    <p class="fs-sm fg-3">24 lecciones · 6 h</p>
+                    <div class="mt-auto">
+                      <div class="d-flex justify-content-between fs-sm"><span>Tu progreso</span><span>9 de 24</span></div>
+                      <div class="progress" role="progressbar" aria-label="Progreso del curso" aria-valuenow="9" aria-valuemin="0" aria-valuemax="24" style="--bs-progress-height: .5rem">
+                        <div class="progress-bar theme-success" style="width: 37.5%"></div>
+                      </div>
+                    </div>
+                    <button type="button" class="btn-solid theme-inverse w-100">Continuar</button>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="avisos">
+          <h2 class="fs-3xl fw-bold">13. Notificación y archivo</h2>
+          <p>Son tarjetas <strong>compactas y horizontales</strong>: basta con poner <code>flex-row</code> en el <code>card-body</code>. La clave del archivo es <code>min-w-0</code> + <code>text-truncate</code>: sin <code>min-w-0</code>, un nombre larguísimo ensancha la tarjeta en vez de recortarse.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="vstack gap-3" style="max-width: 26rem">
+              <div class="card card-subtle theme-info" data-aviso>
+                <div class="card-body flex-row align-items-start gap-3">
+                  <i class="bi bi-bell-fill fs-xl fg-info" aria-hidden="true"></i>
+                  <div class="flex-grow-1">
+                    <strong>Nuevo comentario</strong>
+                    <p class="mb-0 fs-sm">Iván ha respondido en “Portada”.</p>
+                    <span class="fs-xs fg-3">hace 2 min</span>
+                  </div>
+                  <button type="button" class="btn-close" aria-label="Descartar notificación: nuevo comentario" data-descartar></button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-body flex-row align-items-center gap-3">
+                  <i class="bi bi-file-earmark-pdf fs-2xl fg-danger" aria-hidden="true"></i>
+                  <div class="flex-grow-1 min-w-0">
+                    <div class="fw-semibold text-truncate">presupuesto-reforma-cocina-version-definitiva-v7.pdf</div>
+                    <span class="fs-xs fg-3">PDF · 2,4 MB</span>
+                  </div>
+                  <a href="#avisos" class="btn-outline theme-secondary btn-icon align-self-center" aria-label="Descargar presupuesto en PDF"><i class="bi bi-download" aria-hidden="true"></i></a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn-text theme-primary btn-sm mt-3" id="restaurarAviso">↺ Recuperar la notificación descartada</button>
+          <div class="nota theme-info mt-4">
+            <p>♿ Al eliminar algo, el foco no puede quedarse en el vacío: llévalo a un sitio lógico (aquí, al botón de recuperar).</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="clicable">
+          <h2 class="fs-3xl fw-bold">14. Tarjeta clicable entera (bien hecha)</h2>
+          <p><code>stretched-link</code> estira el área de clic de <em>un</em> enlace sobre toda la card. Frente a envolver la card en un <code>&lt;a&gt;</code>, el lector de pantalla anuncia solo “enlace, Guía de senderismo” y no un párrafo entero. Ahora lo terminamos de pulir:</p>
+          <ul>
+            <li><strong>Foco visible en la card entera</strong>, con <code>:has()</code>.</li>
+            <li><strong>Acciones secundarias por encima</strong>, con <code>position-relative z-2</code>.</li>
+            <li>El texto del enlace es el título: nada de “leer más” repetido diez veces.</li>
+          </ul>
+          <div class="demo resultado" data-abierto data-css="clicable">
+            <article class="card card-clicable" style="max-width: 22rem">
+              <img src="https://picsum.photos/seed/senderismo/600/340" class="card-img-top ratio-16x9 object-fit-cover" alt="">
+              <div class="card-body">
+                <h3 class="fs-lg fw-bold"><a href="#clicable" class="stretched-link text-decoration-none">Guía de senderismo</a></h3>
+                <p class="fg-2">Pulsa en cualquier punto, o usa la tecla Tab.</p>
+                <button type="button" class="btn-outline theme-secondary btn-sm position-relative z-2">
+                  <i class="bi bi-bookmark" aria-hidden="true"></i> Guardar
+                </button>
+              </div>
+            </article>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Contrapartidas: la capa invisible <strong>dificulta seleccionar el texto</strong> con el ratón. Y si un antecesor intermedio del enlace tiene <code>position-relative</code> o un <code>transform</code>, el enlace solo cubrirá hasta ahí (el clásico “solo funciona en el título”).</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="hover">
+          <h2 class="fs-3xl fw-bold">15. Efectos al pasar el ratón</h2>
+          <p>Un efecto hover dice “esto se puede pulsar”. Tres reglas: que responda también al <strong>teclado</strong> (<code>:focus-within</code>), que el movimiento viva dentro de <code>prefers-reduced-motion: no-preference</code> y que <strong>nada importante dependa solo del hover</strong> (en el móvil no existe). Bootstrap no trae utilidades <code>hover:</code> para esto: es CSS tuyo.</p>
+          <h3 class="fs-xl fw-bold">a) Elevar</h3>
+          <div class="demo resultado" data-abierto data-css="elevar">
+            <article class="card elevar" style="max-width: 18rem">
+              <div class="card-body"><h3 class="fs-lg fw-bold"><a href="#hover" class="stretched-link">Me elevo</a></h3><p class="fg-2">Sube un poco y gana sombra.</p></div>
+            </article>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">b) Zoom de la imagen</h3>
+          <p>Crece la foto, no la tarjeta: el marco con <code>overflow: hidden</code> recorta lo que sobra.</p>
+          <div class="demo resultado" data-abierto data-css="zoom">
+            <article class="card zoom" style="max-width: 18rem">
+              <div class="zoom-marco"><img src="https://picsum.photos/seed/bosque/600/400" class="card-img-top ratio-4x3 object-fit-cover" alt=""></div>
+              <div class="card-body"><h3 class="fs-lg fw-bold"><a href="#hover" class="stretched-link">Bosque de hayas</a></h3></div>
+            </article>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">c) Revelar información</h3>
+          <p>La capa se oculta con <code>opacity</code> (no con <code>display: none</code>), así el lector de pantalla la lee siempre y el enlace sigue siendo enfocable. En táctil se muestra siempre.</p>
+          <div class="demo resultado" data-abierto data-css="revelar">
+            <article class="card revelar" style="max-width: 18rem">
+              <img src="https://picsum.photos/seed/lago/600/600" class="card-img ratio-1x1 object-fit-cover" alt="Lago entre montañas">
+              <div class="card-img-overlay revelar-info d-flex flex-column justify-content-end">
+                <h3 class="fs-lg fw-bold">Lago Azul</h3>
+                <p class="mb-2">Acampada de junio a septiembre.</p>
+                <a href="#hover" class="fg-white stretched-link">Ver el lago</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============ 16 ============ -->
+        <section id="vistosas">
+          <h2 class="fs-3xl fw-bold">16. Volteo, cristal y borde degradado</h2>
+          <h3 class="fs-xl fw-bold">Volteo</h3>
+          <p>Con botón (no con hover), las dos caras en la misma celda del grid y <code>inert</code> en la cara oculta para que no reciba el foco. La explicación completa de <code>perspective</code> y <code>backface-visibility</code> está en la <a href="leccion-3d.html#volteo">lección de 3D</a>.</p>
+          <div class="demo resultado" data-abierto data-css="volteo">
+            <div class="giro" style="max-width: 18rem">
+              <div class="giro-interior">
+                <div class="giro-cara card">
+                  <div class="card-body"><strong>¿Qué hace <code>gap</code>?</strong><button type="button" class="btn-outline theme-secondary btn-sm mt-auto" data-girar>Ver respuesta</button></div>
+                </div>
+                <div class="giro-cara giro-detras card border-success" inert>
+                  <div class="card-body"><p>Separa los elementos en flex y grid.</p><button type="button" class="btn-outline theme-secondary btn-sm mt-auto" data-girar>Volver</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-3"><code>document.querySelectorAll('[data-girar]').forEach(boton =&gt; {
+  boton.addEventListener('click', () =&gt; {
+    const giro = boton.closest('.giro')
+    giro.classList.toggle('volteada')
+    giro.querySelectorAll('.giro-cara').forEach(cara =&gt; { cara.inert = !cara.inert })
+    giro.querySelector('.giro-cara:not([inert]) [data-girar]').focus({ preventScroll: true })
+  })
+})</code></pre>
+          <h3 class="fs-xl fw-bold mt-8">Cristal (glassmorphism)</h3>
+          <p>Bootstrap ya lo trae: <code>card-translucent</code> (fondo al 80&nbsp;% y <code>backdrop-filter</code>). Solo se nota si <strong>detrás hay algo con color</strong>; sobre blanco es una card normal.</p>
+          <div class="demo resultado" data-abierto data-css="cristal">
+            <div class="fondo-colores p-6 rounded-7">
+              <div class="card card-translucent mx-auto" style="max-width: 18rem">
+                <div class="card-body"><h3 class="fs-lg fw-bold">Cristal esmerilado</h3><p>El fondo se adivina, el texto se lee.</p></div>
+              </div>
+            </div>
+          </div>
+          <p class="fs-sm fg-3 mt-3">¿Más transparencia? Baja <code>--bs-card-bg</code> con tu propio color, pero comprueba el contraste en la zona más clara y en la más oscura del fondo.</p>
+          <h3 class="fs-xl fw-bold mt-8">Borde degradado</h3>
+          <p><code>border-color</code> no admite degradados. El truco: borde transparente y <strong>dos fondos</strong>, uno que llega hasta el relleno (<code>padding-box</code>) y otro hasta el borde (<code>border-box</code>). Respeta las esquinas redondeadas.</p>
+          <div class="demo resultado" data-abierto data-css="borde">
+            <div class="card borde-degradado" style="max-width: 18rem">
+              <div class="card-body"><h3 class="fs-lg fw-bold">Plan Fundador</h3><p>Úsalo para destacar <em>una</em> sola tarjeta.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 17 ============ -->
+        <section id="skeleton">
+          <h2 class="fs-3xl fw-bold">17. Skeleton: mientras carga</h2>
+          <p>Los <a href="leccion-02-componentes.html#placeholders">placeholders</a> dibujan la silueta. Lo que casi nadie hace bien es el <strong>intercambio</strong>: que el esqueleto tenga la misma forma (para que nada salte), marcar la zona con <code>aria-busy</code> y avisar cuando termina.</p>
+          <div class="demo resultado" data-sin-codigo>
+            <button type="button" class="btn-solid theme-inverse btn-sm mb-4" id="recargar">Simular carga</button>
+            <p class="visually-hidden" role="status" id="estadoCarga"></p>
+            <div id="zonaCarga" aria-busy="false" style="max-width: 20rem">
+              <div class="card d-none" id="esqueleto" aria-hidden="true">
+                <div class="card-img-top ratio-16x9 bg-2"></div>
+                <div class="card-body placeholder-wave">
+                  <span class="placeholder placeholder-lg w-75"></span>
+                  <span class="placeholder w-100"></span>
+                  <span class="placeholder w-50"></span>
+                </div>
+              </div>
+              <div class="card" id="cargada">
+                <img src="https://picsum.photos/seed/taller/600/340" class="card-img-top ratio-16x9 object-fit-cover" alt="Taller de carpintería">
+                <div class="card-body"><h3 class="fs-lg fw-bold">Taller de madera</h3><p>Sábados por la mañana, herramientas incluidas.</p></div>
+              </div>
+            </div>
+          </div>
+<pre class="bloque mt-3"><code>&lt;div id="zonaCarga" aria-busy="true"&gt;
+  &lt;div class="card" aria-hidden="true"&gt;
+    &lt;div class="card-img-top ratio-16x9 bg-2"&gt;&lt;/div&gt;
+    &lt;div class="card-body placeholder-wave"&gt;
+      &lt;span class="placeholder placeholder-lg w-75"&gt;&lt;/span&gt;
+      &lt;span class="placeholder w-100"&gt;&lt;/span&gt;
+      &lt;span class="placeholder w-50"&gt;&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;p class="visually-hidden" role="status" id="estadoCarga"&gt;&lt;/p&gt;
+
+// Al llegar los datos (en JavaScript):
+zonaCarga.replaceChildren(tarjetaConDatos)
+zonaCarga.setAttribute('aria-busy', 'false')
+estadoCarga.textContent = 'Contenido cargado'</code></pre>
+        </section>
+
+        <!-- ============ 18 ============ -->
+        <section id="expandible">
+          <h2 class="fs-3xl fw-bold">18. Tarjeta expandible sin JavaScript</h2>
+          <p><code>&lt;details&gt;</code> + <code>&lt;summary&gt;</code> ya funciona con teclado y anuncia “contraído” o “expandido”. Sirve para guardar lo secundario (ingredientes, condiciones) sin llenar la card.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-1 sm:row-cols-2 g-4 align-items-start">
+              <div class="col">
+                <article class="card">
+                  <div class="card-body">
+                    <h3 class="fs-lg fw-bold">Envío estándar</h3>
+                    <p class="fg-2">Gratis desde 30 €.</p>
+                    <details><summary class="fw-semibold">Ver condiciones</summary><p class="mb-0 mt-2 fs-sm">Entrega en 3 a 5 días laborables. Islas: 7 días.</p></details>
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article class="card">
+                  <div class="card-body">
+                    <h3 class="fs-lg fw-bold">Envío exprés</h3>
+                    <p class="fg-2">6,90 €.</p>
+                    <details><summary class="fw-semibold">Ver condiciones</summary><p class="mb-0 mt-2 fs-sm">Pedidos antes de las 14:00 llegan al día siguiente.</p></details>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 <code>align-items-start</code> en la fila evita que al abrir una tarjeta se estiren sus vecinas. Si quieres que al abrir una se cierre la otra, pon el mismo <code>name</code> en los dos <code>&lt;details&gt;</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 19 ============ -->
+        <section id="filtrar">
+          <h2 class="fs-3xl fw-bold">19. Filtrar y ordenar tarjetas con JS</h2>
+          <p>Los datos viajan en atributos <code>data-*</code> de cada columna. Filtrar es poner o quitar <code>d-none</code> a la <strong>columna</strong> (si ocultas solo la card, queda el hueco). Ordenar es <strong>mover los nodos en el DOM</strong> con <code>append</code>, no usar <code>order</code> de CSS, para que el orden de lectura coincida con el visual.</p>
+          <div class="demo resultado" data-sin-codigo>
+            <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filtrar por categoría">
+              <button type="button" class="btn-solid theme-inverse btn-sm" data-filtro="todo" aria-pressed="true">Todo</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-filtro="cafe" aria-pressed="false">Café</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-filtro="te" aria-pressed="false">Té</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-filtro="accesorio" aria-pressed="false">Accesorios</button>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="sm:col-6 form-field"><label class="form-label" for="buscar">Buscar por nombre</label><input type="search" class="form-control" id="buscar"></div>
+              <div class="sm:col-6 form-field"><label class="form-label" for="ordenar">Ordenar</label>
+                <select class="form-control" id="ordenar">
+                  <option value="nombre">Nombre (A–Z)</option>
+                  <option value="barato">Precio: menor primero</option>
+                  <option value="caro">Precio: mayor primero</option>
+                </select>
+              </div>
+            </div>
+            <p class="fs-sm fg-3" role="status" id="cuenta"></p>
+            <div class="row row-cols-1 sm:row-cols-2 md:row-cols-3 g-3" id="catalogo">
+              <div class="col" data-cat="cafe" data-nombre="Café de Colombia" data-precio="11"><article class="card h-100"><div class="card-body"><span class="fs-3xl" aria-hidden="true">☕</span><h3 class="fs-md fw-bold">Café de Colombia</h3><p class="mt-auto">11 €</p></div></article></div>
+              <div class="col" data-cat="te" data-nombre="Té matcha" data-precio="16"><article class="card h-100"><div class="card-body"><span class="fs-3xl" aria-hidden="true">🍵</span><h3 class="fs-md fw-bold">Té matcha</h3><p class="mt-auto">16 €</p></div></article></div>
+              <div class="col" data-cat="accesorio" data-nombre="Molinillo manual" data-precio="39"><article class="card h-100"><div class="card-body"><span class="fs-3xl" aria-hidden="true">⚙️</span><h3 class="fs-md fw-bold">Molinillo manual</h3><p class="mt-auto">39 €</p></div></article></div>
+              <div class="col" data-cat="cafe" data-nombre="Café de Etiopía" data-precio="13"><article class="card h-100"><div class="card-body"><span class="fs-3xl" aria-hidden="true">🫘</span><h3 class="fs-md fw-bold">Café de Etiopía</h3><p class="mt-auto">13 €</p></div></article></div>
+              <div class="col" data-cat="te" data-nombre="Té rooibos" data-precio="8"><article class="card h-100"><div class="card-body"><span class="fs-3xl" aria-hidden="true">🌿</span><h3 class="fs-md fw-bold">Té rooibos</h3><p class="mt-auto">8 €</p></div></article></div>
+              <div class="col" data-cat="accesorio" data-nombre="Taza de cerámica" data-precio="14"><article class="card h-100"><div class="card-body"><span class="fs-3xl" aria-hidden="true">🏺</span><h3 class="fs-md fw-bold">Taza de cerámica</h3><p class="mt-auto">14 €</p></div></article></div>
+            </div>
+            <p class="d-none text-center fg-3 py-6" id="vacio">No hay resultados. Prueba con otra palabra.</p>
+          </div>
+<pre class="bloque mt-3"><code>&lt;button type="button" data-filtro="cafe" aria-pressed="false"&gt;Café&lt;/button&gt;
+&lt;input type="search" id="buscar" aria-label="Buscar"&gt;
+&lt;select id="ordenar" aria-label="Ordenar"&gt;
+  &lt;option value="nombre"&gt;Nombre&lt;/option&gt;
+  &lt;option value="barato"&gt;Más barato&lt;/option&gt;
+  &lt;option value="caro"&gt;Más caro&lt;/option&gt;
+&lt;/select&gt;
+&lt;p role="status" id="cuenta"&gt;&lt;/p&gt;
+&lt;div class="row row-cols-1 sm:row-cols-2 md:row-cols-3 g-3" id="catalogo"&gt;
+  &lt;div class="col" data-cat="cafe" data-nombre="Café de Colombia" data-precio="11"&gt;
+    &lt;article class="card h-100"&gt;…&lt;/article&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre class="bloque"><code>const items = [...catalogo.children]
+let filtro = 'todo'
+// Quita acentos: así "te" encuentra "Té"
+const limpiar = t =&gt; t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+
+function actualizar () {
+  const texto = limpiar(buscar.value.trim())
+  const criterios = {
+    nombre: (a, b) =&gt; a.dataset.nombre.localeCompare(b.dataset.nombre, 'es'),
+    barato: (a, b) =&gt; a.dataset.precio - b.dataset.precio,
+    caro:   (a, b) =&gt; b.dataset.precio - a.dataset.precio
+  }
+  let visibles = 0
+  items.sort(criterios[ordenar.value]).forEach(item =&gt; {
+    const ok = (filtro === 'todo' || item.dataset.cat === filtro) &amp;&amp;
+               limpiar(item.dataset.nombre).includes(texto)
+    item.classList.toggle('d-none', !ok)
+    if (ok) visibles++
+    catalogo.append(item)               // reordena de verdad en el DOM
+  })
+  cuenta.textContent = `${visibles} de ${items.length} productos`
+}
+
+document.querySelectorAll('[data-filtro]').forEach(boton =&gt; {
+  boton.addEventListener('click', () =&gt; {
+    filtro = boton.dataset.filtro
+    document.querySelectorAll('[data-filtro]').forEach(b =&gt; b.setAttribute('aria-pressed', b === boton))
+    actualizar()
+  })
+})
+buscar.addEventListener('input', actualizar)
+ordenar.addEventListener('change', actualizar)
+actualizar()</code></pre>
+        </section>
+
+        <!-- ============ 20 ============ -->
+        <section id="accesibilidad">
+          <h2 class="fs-3xl fw-bold">20. Accesibilidad: la lista de repaso</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Haz esto</th><th>Porque…</th></tr></thead>
+              <tbody>
+                <tr><td>Un <strong>encabezado</strong> por tarjeta, del nivel que toque</td><td>Quien usa lector de pantalla salta de título en título.</td></tr>
+                <tr><td><code>&lt;article&gt;</code> si se entiende sola; lista (<code>ul</code>/<code>li</code>) si son un conjunto</td><td>Se anuncia “lista de 6 elementos”.</td></tr>
+                <tr><td><code>alt</code> descriptivo, o <code>alt=""</code> si es decorativa</td><td>Evita oír nombres de archivo o repetir el título.</td></tr>
+                <tr><td>Un enlace principal con texto significativo</td><td>Diez “Ver más” no dicen nada.</td></tr>
+                <tr><td>Botones de icono con <code>aria-label</code> que nombre el producto</td><td>“Favorito”, ¿de qué?</td></tr>
+                <tr><td>Foco visible y nada que dependa solo del hover</td><td>Teclado y táctil.</td></tr>
+                <tr><td>Estado con texto o icono, no solo color</td><td>Daltonismo.</td></tr>
+                <tr><td>Orden del DOM = orden visual</td><td>Evita saltos raros con Tab (ojo con <code>order</code> y masonry).</td></tr>
+                <tr><td>Contraste mínimo 4,5:1 en texto normal</td><td><code>btn-solid theme-primary</code> con blanco no llega: aquí usamos <code>theme-inverse</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Más a fondo en la <a href="leccion-accesibilidad.html">lección de accesibilidad</a>.</p>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Constructor de tarjetas</h2>
+          <p>Elige las piezas, mira el resultado y copia el HTML y el CSS. Prueba a combinar cosas que “no pegan” para entender por qué.</p>
+          <div class="demo" data-sin-codigo>
+            <form class="row g-3 mb-5" id="labForm">
+              <div class="sm:col-6 form-field"><label class="form-label" for="labTitulo">Título</label><input class="form-control" id="labTitulo" value="Escapada a la sierra" maxlength="60"></div>
+              <div class="sm:col-6 form-field"><label class="form-label" for="labDiseno">Diseño</label>
+                <select class="form-control" id="labDiseno">
+                  <option value="arriba">Imagen arriba</option><option value="abajo">Imagen abajo</option>
+                  <option value="lado">Horizontal</option><option value="fondo">Imagen de fondo</option><option value="sin">Sin imagen</option>
+                </select>
+              </div>
+              <div class="sm:col-6 form-field"><label class="form-label" for="labRatio">Proporción de la imagen</label>
+                <select class="form-control" id="labRatio"><option>ratio-4x3</option><option>ratio-16x9</option><option>ratio-1x1</option><option>ratio-21x9</option></select>
+              </div>
+              <div class="sm:col-6 form-field"><label class="form-label" for="labEstilo">Estilo</label>
+                <select class="form-control" id="labEstilo">
+                  <option value="">Normal</option><option value="theme-primary">theme-primary</option>
+                  <option value="card-subtle theme-success">card-subtle theme-success</option>
+                  <option value="card-translucent">card-translucent</option><option value="borde-degradado">Borde degradado</option>
+                </select>
+              </div>
+              <div class="sm:col-6 form-field"><label class="form-label" for="labSombra">Sombra</label>
+                <select class="form-control" id="labSombra"><option value="">Ninguna</option><option>shadow-sm</option><option>shadow</option><option>shadow-lg</option></select>
+              </div>
+              <div class="sm:col-6 form-field"><label class="form-label" for="labEfecto">Efecto hover</label>
+                <select class="form-control" id="labEfecto"><option value="">Ninguno</option><option value="elevar">Elevar</option><option value="zoom">Zoom de imagen</option></select>
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-5">
+                <div class="form-field"><input type="checkbox" class="check" id="labBadge" checked><label for="labBadge">Etiqueta</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labPie"><label for="labPie">Cabecera y pie</label></div>
+                <div class="form-field"><input type="checkbox" class="check" id="labEnlace"><label for="labEnlace">Clicable entera</label></div>
+              </div>
+            </form>
+            <div id="labEscena" class="d-flex align-items-center justify-content-center p-4 rounded-7 bg-2"></div>
+            <p class="fs-sm fg-3 mt-2 mb-0" id="labAviso" role="status"></p>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4"><strong>HTML</strong><button type="button" class="btn-outline theme-secondary btn-sm" data-copiar="labHtml">📋 Copiar HTML</button></div>
+            <pre class="bloque mt-2"><code id="labHtml"></code></pre>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><strong>CSS</strong><button type="button" class="btn-outline theme-secondary btn-sm" data-copiar="labCss">📋 Copiar CSS</button></div>
+            <pre class="bloque mt-2 mb-0"><code id="labCss"></code></pre>
+          </div>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+          <h3 class="fs-xl fw-bold">1. Portada de blog: una destacada y dos secundarias</h3>
+          <div class="demo resultado" data-abierto data-css="overlay clicable">
+            <div class="row g-4">
+              <div class="md:col-8">
+                <article class="card card-clicable h-100">
+                  <img src="https://picsum.photos/seed/portada/900/560" class="card-img h-100 object-fit-cover" alt="">
+                  <div class="card-img-overlay velo d-flex flex-column justify-content-end fg-white">
+                    <h3 class="fs-xl fw-bold mb-0"><a href="#recetas" class="stretched-link fg-white text-decoration-none">El año del CSS nativo</a></h3>
+                  </div>
+                </article>
+              </div>
+              <div class="md:col-4 vstack gap-4">
+                <article class="card card-clicable flex-fill"><div class="card-body"><h3 class="fs-md fw-bold"><a href="#recetas" class="stretched-link">Container queries en la práctica</a></h3><p class="fs-sm fg-3">4 min</p></div></article>
+                <article class="card card-clicable flex-fill"><div class="card-body"><h3 class="fs-md fw-bold"><a href="#recetas" class="stretched-link">Adiós a los trucos de altura</a></h3><p class="fs-sm fg-3">3 min</p></div></article>
+              </div>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">2. Panel de control: cifra principal y actividad</h3>
+          <div class="demo resultado" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-5">
+                <div class="card h-100"><div class="card-body justify-content-center">
+                  <span class="fg-3">Visitas hoy</span><strong class="fs-5xl lh-1">2.318</strong>
+                  <span class="fs-sm fg-danger"><i class="bi bi-arrow-down-right" aria-hidden="true"></i> Baja un 4 % frente a ayer</span>
+                </div></div>
+              </div>
+              <div class="md:col-7">
+                <div class="card h-100">
+                  <div class="card-header fw-semibold">Actividad reciente</div>
+                  <ul class="list-group list-group-flush">
+                    <li class="list-group-item">🛒 Pedido #5120 pagado</li>
+                    <li class="list-group-item">👤 Alta de un nuevo cliente</li>
+                    <li class="list-group-item">⭐ Reseña de 5 estrellas</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">3. Equipo como lista semántica</h3>
+          <div class="demo resultado" data-abierto>
+            <ul class="row row-cols-2 md:row-cols-4 g-3 list-unstyled mb-0">
+              <li class="col"><div class="card h-100 text-center"><div class="card-body align-items-center"><span class="avatar avatar-lg theme-inverse" aria-hidden="true">AR</span><strong>Ana</strong><span class="fs-sm fg-3">Diseño</span></div></div></li>
+              <li class="col"><div class="card h-100 text-center"><div class="card-body align-items-center"><span class="avatar avatar-lg theme-inverse" aria-hidden="true">BL</span><strong>Bruno</strong><span class="fs-sm fg-3">Código</span></div></div></li>
+              <li class="col"><div class="card h-100 text-center"><div class="card-body align-items-center"><span class="avatar avatar-lg theme-inverse" aria-hidden="true">CM</span><strong>Carla</strong><span class="fs-sm fg-3">Contenido</span></div></div></li>
+              <li class="col"><div class="card h-100 text-center"><div class="card-body align-items-center"><span class="avatar avatar-lg theme-inverse" aria-hidden="true">DP</span><strong>Dani</strong><span class="fs-sm fg-3">Soporte</span></div></div></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Clase / técnica</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>card</code>, <code>card-body</code>, <code>card-header</code>, <code>card-footer</code>, <code>card-subtitle</code></td><td>Anatomía</td></tr>
+                <tr><td><code>card-img-top</code>, <code>card-img-bottom</code></td><td>Imagen arriba / abajo</td></tr>
+                <tr><td><code>card-row</code> + <code>card-img-start</code> / <code>card-img-end</code></td><td>Horizontal</td></tr>
+                <tr><td><code>card-img</code> + <code>card-img-overlay</code></td><td>Imagen de fondo</td></tr>
+                <tr><td><code>ratio-*</code> + <code>object-fit-cover</code></td><td>Fotos uniformes</td></tr>
+                <tr><td><code>theme-*</code>, <code>card-subtle</code>, <code>card-translucent</code></td><td>Variantes</td></tr>
+                <tr><td><code>row-cols-*</code> + <code>h-100</code> + <code>mt-auto</code></td><td>Rejilla alineada</td></tr>
+                <tr><td><code>grid</code> + <code>g-col-*</code></td><td>Rejilla que mide su contenedor</td></tr>
+                <tr><td><code>contains-inline</code> + <code>card-group</code></td><td>Grupo pegado</td></tr>
+                <tr><td><code>stretched-link</code> (+ <code>position-relative z-2</code> en lo demás)</td><td>Card clicable</td></tr>
+                <tr><td><code>placeholder</code>, <code>placeholder-wave</code>, <code>placeholder-glow</code></td><td>Skeleton</td></tr>
+                <tr><td><code>repeat(auto-fill, minmax(min(100%, 14rem), 1fr))</code></td><td>Columnas automáticas (CSS)</td></tr>
+                <tr><td><code>columns</code> + <code>break-inside: avoid</code></td><td>Masonry (CSS)</td></tr>
+                <tr><td><code>grid-template-rows: subgrid</code></td><td>Alinear el interior (CSS)</td></tr>
+                <tr><td><code>--bs-card-*</code></td><td>Personalizar relleno, radio, colores</td></tr>
+                <tr><td>❌ <code>card-title</code>, <code>card-text</code>, <code>md:card-row</code></td><td>No existen en v6</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="border rounded-7 p-4"><summary class="fw-semibold">1. Has puesto <code>card-group</code> y las tarjetas salen apiladas en tu monitor. ¿Por qué?</summary><p class="mt-3 mb-0">Falta un antecesor contenedor de consulta, por ejemplo <code>&lt;div class="contains-inline"&gt;</code>.</p></details>
+            <details class="border rounded-7 p-4"><summary class="fw-semibold">2. ¿Qué dos clases evitan que fotos de distinto tamaño descuadren la rejilla?</summary><p class="mt-3 mb-0"><code>ratio-*</code> y <code>object-fit-cover</code>, ambas en la <code>&lt;img&gt;</code>.</p></details>
+            <details class="border rounded-7 p-4"><summary class="fw-semibold">3. Con <code>stretched-link</code>, el botón “Guardar” ya no responde. ¿Solución?</summary><p class="mt-3 mb-0">Ponerle <code>position-relative z-2</code> para que quede sobre la capa invisible.</p></details>
+            <details class="border rounded-7 p-4"><summary class="fw-semibold">4. ¿Cuándo no deberías usar masonry?</summary><p class="mt-3 mb-0">Cuando el orden importa: el contenido fluye por columnas, de arriba abajo.</p></details>
+            <details class="border rounded-7 p-4"><summary class="fw-semibold">5. Para ordenar por precio, ¿por qué mover nodos y no usar <code>order</code>?</summary><p class="mt-3 mb-0">Porque <code>order</code> solo cambia lo visual: teclado y lector de pantalla seguirían el orden antiguo.</p></details>
+            <details class="border rounded-7 p-4"><summary class="fw-semibold">6. ¿Cómo se llama en v6 la clase del título de una card?</summary><p class="mt-3 mb-0">No hay. Usa un encabezado con utilidades, como <code>fs-lg fw-bold</code>.</p></details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: el escaparate de una escuela de cocina</h2>
+              <p>Crea una página con 6 tarjetas de curso que cumpla:</p>
+              <ul>
+                <li>Rejilla de 1 columna en móvil, 2 en <code>sm:</code> y 3 en <code>lg:</code>, todas igual de altas.</li>
+                <li>Foto 4:3 recortada, etiqueta de nivel, duración, precio y botón al fondo.</li>
+                <li>Toda la card clicable, con un botón de favorito que siga funcionando.</li>
+                <li>Filtro por nivel y orden por precio, con contador anunciado (<code>role="status"</code>).</li>
+                <li>Skeleton durante 1 segundo al cargar, y zoom de imagen respetando <code>prefers-reduced-motion</code>.</li>
+                <li>Pruébala a 375&nbsp;px, en modo oscuro y solo con teclado.</li>
+              </ul>
+              <p class="mb-0">Pista: empieza la tarjeta en el 🧪 constructor y añade el resto a mano.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-formularios-pro.html" class="btn-outline theme-secondary">← Lección 21: Formularios profesionales</a>
+            <a href="leccion-tablas.html" class="btn-solid theme-inverse">Lección 23: Tablas →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    const $ = id => document.getElementById(id)
+
+    // ---- Interruptor de animaciones (solo para estudiar) ----
+    const reglasMovimiento = []
+    document.querySelectorAll('style[data-efecto]').forEach(estilo => {
+      [...estilo.sheet.cssRules].forEach(regla => {
+        if (regla.media && regla.media.mediaText.includes('no-preference')) {
+          reglasMovimiento.push([regla, regla.media.mediaText])
+        }
+      })
+    })
+    $('verAnimaciones').addEventListener('change', e => {
+      document.documentElement.classList.toggle('ver-animaciones', e.target.checked)
+      reglasMovimiento.forEach(([regla, original]) => {
+        regla.media.mediaText = e.target.checked ? 'all' : original
+      })
+    })
+
+    // ---- Notificación descartable ----
+    const aviso = document.querySelector('[data-aviso]')
+    document.querySelector('[data-descartar]').addEventListener('click', () => {
+      aviso.classList.add('d-none')
+      $('restaurarAviso').focus()
+    })
+    $('restaurarAviso').addEventListener('click', () => aviso.classList.remove('d-none'))
+
+    // ---- Botón de favorito ----
+    document.querySelectorAll('#producto [aria-pressed]').forEach(boton => {
+      boton.addEventListener('click', () => {
+        const activo = boton.getAttribute('aria-pressed') !== 'true'
+        boton.setAttribute('aria-pressed', activo)
+        boton.querySelector('i').className = activo ? 'bi bi-heart-fill' : 'bi bi-heart'
+      })
+    })
+
+    // ---- Volteo ----
+    document.querySelectorAll('[data-girar]').forEach(boton => {
+      boton.addEventListener('click', () => {
+        const giro = boton.closest('.giro')
+        giro.classList.toggle('volteada')
+        giro.querySelectorAll('.giro-cara').forEach(cara => { cara.inert = !cara.inert })
+        giro.querySelector('.giro-cara:not([inert]) [data-girar]').focus({ preventScroll: true })
+      })
+    })
+
+    // ---- Skeleton ----
+    $('recargar').addEventListener('click', () => {
+      const ver = cargando => {
+        $('esqueleto').classList.toggle('d-none', !cargando)
+        $('cargada').classList.toggle('d-none', cargando)
+        $('zonaCarga').setAttribute('aria-busy', cargando)
+        $('recargar').disabled = cargando
+        $('estadoCarga').textContent = cargando ? 'Cargando…' : 'Contenido cargado'
+      }
+      ver(true)
+      setTimeout(() => ver(false), 2500)
+    })
+
+    // ---- Filtrar y ordenar ----
+    const catalogo = $('catalogo')
+    const items = [...catalogo.children]
+    const botonesFiltro = document.querySelectorAll('[data-filtro]')
+    let filtro = 'todo'
+    const limpiar = t => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+
+    function actualizar () {
+      const texto = limpiar($('buscar').value.trim())
+      const criterios = {
+        nombre: (a, b) => a.dataset.nombre.localeCompare(b.dataset.nombre, 'es'),
+        barato: (a, b) => a.dataset.precio - b.dataset.precio,
+        caro: (a, b) => b.dataset.precio - a.dataset.precio
+      }
+      let visibles = 0
+      items.sort(criterios[$('ordenar').value]).forEach(item => {
+        const ok = (filtro === 'todo' || item.dataset.cat === filtro) && limpiar(item.dataset.nombre).includes(texto)
+        item.classList.toggle('d-none', !ok)
+        if (ok) visibles++
+        catalogo.append(item)
+      })
+      $('cuenta').textContent = `${visibles} de ${items.length} productos`
+      $('vacio').classList.toggle('d-none', visibles > 0)
+    }
+    botonesFiltro.forEach(boton => boton.addEventListener('click', () => {
+      filtro = boton.dataset.filtro
+      botonesFiltro.forEach(b => {
+        const activo = b === boton
+        b.setAttribute('aria-pressed', activo)
+        b.className = (activo ? 'btn-solid theme-inverse' : 'btn-outline theme-secondary') + ' btn-sm'
+      })
+      actualizar()
+    }))
+    $('buscar').addEventListener('input', actualizar)
+    $('ordenar').addEventListener('change', actualizar)
+    actualizar()
+
+    // ---- Constructor de tarjetas ----
+    const escapar = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+    const cssDe = nombre => {
+      const lineas = document.querySelector(`style[data-efecto="${nombre}"]`).textContent.replace(/^\n+|\s+$/g, '').split('\n')
+      const sangria = lineas[0].match(/^\s*/)[0].length
+      return lineas.map(l => l.slice(sangria)).join('\n')
+    }
+    const sangrar = (t, n) => t.split('\n').map(l => ' '.repeat(n) + l).join('\n')
+
+    function construir () {
+      const diseno = $('labDiseno').value
+      const estilo = $('labEstilo').value
+      let efecto = $('labEfecto').value
+      const avisos = []
+      if (efecto === 'zoom' && (diseno !== 'arriba' || $('labPie').checked)) {
+        efecto = ''
+        avisos.push('El zoom de este constructor solo se aplica con la imagen arriba y sin cabecera.')
+      }
+      $('labRatio').disabled = diseno === 'sin' || diseno === 'lado'
+
+      const titulo = escapar($('labTitulo').value.trim() || 'Sin título')
+      const enlazar = $('labEnlace').checked
+      const conPie = $('labPie').checked && diseno !== 'lado' && diseno !== 'fondo'
+      if ($('labPie').checked && !conPie) avisos.push('Cabecera y pie no encajan en el diseño horizontal ni con imagen de fondo.')
+      if (diseno === 'lado') avisos.push('card-row no se apila en móvil: para eso mira la sección 3.')
+      if (estilo === 'card-translucent') avisos.push('El cristal se aprecia porque aquí hay un fondo de colores detrás.')
+
+      const ratio = $('labRatio').value
+      const src = 'https://picsum.photos/seed/sierra/600/450'
+      const clases = ['card', diseno === 'lado' ? 'card-row' : '', estilo, $('labSombra').value, efecto, enlazar ? 'card-clicable' : ''].filter(Boolean).join(' ')
+      const enlaceClases = 'stretched-link' + (diseno === 'fondo' ? ' fg-white' : '')
+      const h = enlazar ? `<a href="#laboratorio" class="${enlaceClases}">${titulo}</a>` : titulo
+
+      const cuerpo = []
+      if ($('labBadge').checked) cuerpo.push('<span class="badge theme-inverse align-self-start">Novedad</span>')
+      cuerpo.push(`<h3 class="fs-xl fw-bold">${h}</h3>`)
+      cuerpo.push('<p>Dos noches con ruta guiada.</p>')
+      if (!enlazar && diseno !== 'fondo') cuerpo.push('<button type="button" class="btn-solid theme-inverse mt-auto">Reservar</button>')
+
+      const partes = []
+      if (conPie) partes.push('<div class="card-header fw-semibold">Oferta</div>')
+      const img = c => `<img src="${src}" class="${c}" alt="Montañas">`
+      const body = `<div class="card-body">\n${sangrar(cuerpo.join('\n'), 2)}\n</div>`
+
+      if (diseno === 'arriba') {
+        const clasesImg = `${conPie ? 'w-100' : 'card-img-top'} ${ratio} object-fit-cover`
+        partes.push(efecto === 'zoom' ? `<div class="zoom-marco">\n  ${img(clasesImg)}\n</div>` : img(clasesImg), body)
+      } else if (diseno === 'abajo') {
+        partes.push(body, img(`${conPie ? 'w-100' : 'card-img-bottom'} ${ratio} object-fit-cover`))
+      } else if (diseno === 'lado') {
+        partes.push(`<img src="${src}" class="card-img-start object-fit-cover" style="width: 38%" alt="Montañas">`, body)
+      } else if (diseno === 'fondo') {
+        partes.push(img(`card-img ${ratio} object-fit-cover`),
+          `<div class="card-img-overlay velo d-flex flex-column justify-content-end gap-2 fg-white">\n${sangrar(cuerpo.join('\n'), 2)}\n</div>`)
+        if (ratio === 'ratio-21x9' || ratio === 'ratio-16x9') avisos.push('Con una proporción tan baja el texto puede salirse: prueba 4x3 o 1x1.')
+      } else {
+        partes.push(body)
+      }
+      if (conPie) partes.push('<div class="card-footer fs-sm">Plazas limitadas</div>')
+
+      const ancho = diseno === 'lado' ? '32rem' : '20rem'
+      const html = `<article class="${clases}" style="max-width: ${ancho}">\n${sangrar(partes.join('\n'), 2)}\n</article>`
+
+      $('labEscena').innerHTML = html
+      $('labEscena').classList.toggle('fondo-colores', estilo === 'card-translucent')
+      $('labHtml').textContent = html
+
+      const css = []
+      if (diseno === 'fondo') css.push(cssDe('overlay'))
+      if (estilo === 'borde-degradado') css.push(cssDe('borde'))
+      if (efecto) css.push(cssDe(efecto))
+      if (enlazar) css.push(cssDe('clicable'))
+      $('labCss').textContent = css.join('\n\n') || '/* No hace falta CSS propio: todo son clases de Bootstrap */'
+      $('labAviso').textContent = avisos.join(' ')
+    }
+    $('labForm').addEventListener('input', construir)
+    $('labForm').addEventListener('change', construir)
+    $('labForm').addEventListener('submit', e => e.preventDefault())
+    construir()
+
+    document.querySelectorAll('[data-copiar]').forEach(boton => {
+      const original = boton.textContent
+      boton.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText($(boton.dataset.copiar).textContent)
+          boton.textContent = '✅ ¡Copiado!'
+        } catch {
+          boton.textContent = 'Selecciona y copia a mano'
+        }
+        setTimeout(() => { boton.textContent = original }, 1800)
+      })
+    })
+  </script>
+</body>
+</html>

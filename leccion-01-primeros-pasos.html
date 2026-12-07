@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 1 · Primeros pasos con Bootstrap 6</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN de esta lección (no es Bootstrap):
+       línea de tiempo, anatomía de clases, maqueta de DevTools,
+       dibujos SVG, iframes de comparación y el laboratorio.
+       ========================================================== */
+    .linea-tiempo { list-style: none; padding: 0; margin: 0; border-left: 3px solid light-dark(oklch(80% 0.08 280), oklch(45% 0.1 280)); }
+    .linea-tiempo li { position: relative; padding: 0 0 1.5rem 1.5rem; }
+    .linea-tiempo li:last-child { padding-bottom: 0; }
+    .linea-tiempo li::before {
+      content: ""; position: absolute; left: -.6rem; top: .25rem;
+      width: 1rem; height: 1rem; border-radius: 50%;
+      background: oklch(60% 0.2 280); border: 3px solid var(--bs-bg-body);
+    }
+    .linea-tiempo .anio { font-family: "Space Grotesk", sans-serif; font-weight: 700; color: var(--bs-primary-fg); }
+
+    .anatomia { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
+    .anatomia .pieza { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+    .anatomia .trozo { font-family: var(--bs-font-monospace, monospace); font-size: clamp(1.2rem, 4vw, 2rem); font-weight: 700; padding: .2rem .6rem; border-radius: .5rem; color: #fff; }
+    .anatomia .pieza small { font-size: .75rem; font-weight: 600; color: var(--bs-fg-2); text-align: center; max-width: 9rem; }
+    .t1 { background: oklch(60% 0.2 260); } .t2 { background: oklch(62% 0.2 330); }
+    .t3 { background: oklch(60% 0.15 160); } .t4 { background: oklch(66% 0.16 60); }
+
+    .devtools { border-radius: .75rem; overflow: hidden; border: 1px solid var(--bs-border-color); font-family: var(--bs-font-monospace, monospace); font-size: .78rem; }
+    .devtools .barra { background: light-dark(oklch(93% 0.005 260), oklch(28% 0.01 260)); padding: .4rem .75rem; display: flex; gap: 1rem; }
+    .devtools .barra span.activa { border-bottom: 2px solid oklch(60% 0.2 260); font-weight: 700; }
+    .devtools .panel { padding: .75rem; background: light-dark(#fff, oklch(20% 0.01 260)); min-height: 100%; }
+    .devtools .resaltado { background: light-dark(oklch(92% 0.05 250), oklch(35% 0.08 250)); display: block; border-radius: .25rem; }
+    .devtools .capa { color: light-dark(oklch(50% 0.15 300), oklch(75% 0.12 300)); }
+    .devtools .tachado { text-decoration: line-through; opacity: .6; }
+
+    .dibujo text { font: 600 13px Inter, sans-serif; }
+    .marco-iframe { border: 1px solid var(--bs-border-color); border-radius: .75rem; overflow: hidden; background: #fff; }
+    .marco-iframe iframe { display: block; width: 100%; border: 0; }
+    .lab-zona { overflow-x: auto; background: light-dark(oklch(95% 0.01 260), oklch(17% 0.01 260)); border-radius: .75rem; padding: .75rem; }
+    #labVista { display: block; margin-inline: auto; width: 100%; height: 420px; border: 1px solid var(--bs-border-color); border-radius: .5rem; background: #fff; transition: width .3s; }
+    #labHtml { font-family: var(--bs-font-monospace, monospace); font-size: .8rem; line-height: 1.5; min-height: 18rem; tab-size: 2; }
+    .paso-num { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; font-weight: 700; flex-shrink: 0; background: oklch(60% 0.2 280); color: #fff; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 1 · Básico</span>
+      <h1 class="fs-5xl fw-bold lh-1">Primeros pasos con Bootstrap 6 🚀</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Qué es Bootstrap, cómo se instala, cómo se “lee” una clase y tu primera página web completa, paso a paso y sin miedo.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#que-es">1. ¿Qué es Bootstrap?</a>
+          <a href="#historia">2. Un poco de historia</a>
+          <a href="#novedades">3. Novedades de v6</a>
+          <a href="#herramientas">4. Herramientas</a>
+          <a href="#devtools">5. DevTools paso a paso</a>
+          <a href="#instalar">6. Formas de instalar</a>
+          <a href="#plantilla">7. La plantilla, línea a línea</a>
+          <a href="#gramatica">8. La gramática de las clases</a>
+          <a href="#mobile-first">9. Mobile first</a>
+          <a href="#contenedores">10. Contenedores</a>
+          <a href="#grid">11. Adelanto: el grid</a>
+          <a href="#espaciado">12. Adelanto: espaciado</a>
+          <a href="#flex">13. Adelanto: flexbox</a>
+          <a href="#display">14. Mostrar y ocultar</a>
+          <a href="#modo-oscuro">15. Modo oscuro</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#primera-pagina">👣 Tu primera página</a>
+          <a href="#errores">🐞 Errores típicos</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- ============ INTRO ============ -->
+        <div class="vstack gap-4">
+          <p class="fs-lg">¡Bienvenido/a! 👋 Esta es la puerta de entrada del curso. Antes de construir nada vamos a entender <strong>qué es</strong> la herramienta, <strong>por qué</strong> existe y <strong>cómo piensa</strong>. Si entiendes bien esta lección, el resto del curso será como montar piezas que ya conoces.</p>
+          <div class="nota theme-info">
+            <p>🧱 <strong>La analogía de la lección:</strong> hacer una web solo con CSS es como construir un mueble cortando tú mismo la madera. Bootstrap es como una caja de <strong>piezas de LEGO</strong>: ya vienen fabricadas, encajan entre sí y tienen un “idioma” común (los nombres de las clases). Tú decides qué construyes; las piezas ya están hechas.</p>
+          </div>
+          <div class="row g-4">
+            <div class="md:col-4"><div class="p-5 rounded-7 bg-1 h-100"><strong>🧠 Entenderás</strong><p class="fg-2 mb-0">Qué es un framework CSS, de dónde viene Bootstrap y qué trae la versión 6.</p></div></div>
+            <div class="md:col-4"><div class="p-5 rounded-7 bg-1 h-100"><strong>🛠️ Prepararás</strong><p class="fg-2 mb-0">Tu editor, el navegador y las DevTools para trabajar como un profesional.</p></div></div>
+            <div class="md:col-4"><div class="p-5 rounded-7 bg-1 h-100"><strong>🏗️ Construirás</strong><p class="fg-2 mb-0">Tu primera página de presentación personal, de cero a terminada.</p></div></div>
+          </div>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="que-es">
+          <h2 class="fs-3xl fw-bold">1. ¿Qué es Bootstrap? ¿Qué es un framework CSS?</h2>
+          <p>Una web se hace con tres lenguajes: <strong>HTML</strong> (el contenido: títulos, párrafos, botones), <strong>CSS</strong> (el aspecto: colores, tamaños, posiciones) y <strong>JavaScript</strong> (el comportamiento: abrir un menú, cerrar un aviso…).</p>
+          <p>Un <strong>framework CSS</strong> es un archivo de CSS (y a veces JS) <strong>ya escrito por otros</strong> que resuelve los problemas que todo el mundo tiene: que los botones se vean bonitos, que la página se adapte al móvil, que los formularios sean cómodos… En vez de escribir tú cientos de líneas de CSS, <strong>añades clases</strong> a tu HTML y el framework hace el trabajo.</p>
+          <p><strong>Bootstrap</strong> es el framework CSS más famoso del mundo. Trae tres cosas:</p>
+          <div class="row g-4 mb-5">
+            <div class="md:col-4"><div class="card h-100 border-primary"><div class="card-body">
+              <strong class="fg-primary">🧩 Componentes</strong>
+              <p class="mb-0">Piezas completas listas para usar: botones, tarjetas, menús, ventanas emergentes, formularios…</p>
+            </div></div></div>
+            <div class="md:col-4"><div class="card h-100 border-accent"><div class="card-body">
+              <strong class="fg-accent">🔧 Utilidades</strong>
+              <p class="mb-0">Clases pequeñitas que hacen <strong>una sola cosa</strong>: <code>p-5</code> pone relleno, <code>text-center</code> centra texto…</p>
+            </div></div></div>
+            <div class="md:col-4"><div class="card h-100 border-success"><div class="card-body">
+              <strong class="fg-success">📐 Layout</strong>
+              <p class="mb-0">Un sistema de contenedores, filas y columnas para organizar la página y que se adapte a cualquier pantalla.</p>
+            </div></div></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Compruébalo con tus propios ojos 👀</h3>
+          <p>Abajo tienes <strong>exactamente el mismo HTML</strong> dos veces. A la izquierda, sin Bootstrap (el estilo “de fábrica” del navegador). A la derecha, con Bootstrap cargado. La única diferencia es <strong>una línea</strong> <code>&lt;link&gt;</code> y unas pocas clases:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4">
+              <div class="md:col-6">
+                <p class="fs-sm fw-bold fg-3 mb-2">❌ SIN BOOTSTRAP</p>
+                <div class="marco-iframe"><iframe class="comparar" data-plantilla="tplComparar" title="Ejemplo sin Bootstrap"></iframe></div>
+              </div>
+              <div class="md:col-6">
+                <p class="fs-sm fw-bold fg-3 mb-2">✅ CON BOOTSTRAP</p>
+                <div class="marco-iframe"><iframe class="comparar" data-plantilla="tplComparar" data-bootstrap title="Ejemplo con Bootstrap"></iframe></div>
+              </div>
+            </div>
+          </div>
+          <template id="tplComparar">
+<div class="p-5 vstack gap-3">
+  <h1 class="fs-3xl fw-bold mb-0">Mi tienda</h1>
+  <p class="fg-2 mb-0">Los mejores calcetines del barrio.</p>
+  <input class="form-control" placeholder="Tu email">
+  <div class="d-flex gap-2">
+    <button class="btn-solid theme-primary">Suscribirme</button>
+    <button class="btn-outline theme-secondary">Más info</button>
+  </div>
+</div>
+          </template>
+<pre class="bloque mt-4"><code>&lt;div class="p-5 vstack gap-3"&gt;
+  &lt;h1 class="fs-3xl fw-bold mb-0"&gt;Mi tienda&lt;/h1&gt;
+  &lt;p class="fg-2 mb-0"&gt;Los mejores calcetines del barrio.&lt;/p&gt;
+  &lt;input class="form-control" placeholder="Tu email"&gt;
+  &lt;div class="d-flex gap-2"&gt;
+    &lt;button class="btn-solid theme-primary"&gt;Suscribirme&lt;/button&gt;
+    &lt;button class="btn-outline theme-secondary"&gt;Más info&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+          <div class="row g-4 mt-2">
+            <div class="md:col-6"><div class="nota theme-success h-100">
+              <p><strong>✅ Úsalo cuando…</strong> quieras resultados rápidos y consistentes, trabajes en equipo (todos hablan el mismo “idioma” de clases), hagas prototipos, paneles de administración, webs corporativas, landings…</p>
+            </div></div>
+            <div class="md:col-6"><div class="nota theme-warning h-100">
+              <p><strong>🤔 Piénsalo dos veces si…</strong> tu diseño es tan artístico y único que vas a sobrescribir casi todo, o si tu web es una sola página minúscula donde 10 líneas de CSS bastan.</p>
+            </div></div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <strong>Bootstrap no sustituye a saber CSS</strong>, lo complementa. Cuanto más CSS sepas, mejor entenderás qué hace cada clase por dentro (y en la sección 5 aprenderás a mirarlo con las DevTools).</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="historia">
+          <h2 class="fs-3xl fw-bold">2. Un poco de historia (de Twitter a la v6)</h2>
+          <p>Bootstrap nació <strong>dentro de Twitter</strong>: cada equipo hacía los botones y formularios a su manera y aquello era un caos. Dos empleados, <strong>Mark Otto</strong> y <strong>Jacob Thornton</strong>, crearon un kit común para unificarlo… y lo regalaron al mundo como código abierto. Conocer su historia te ayuda a entender por qué funciona como funciona (y por qué verás tutoriales antiguos con otra sintaxis).</p>
+          <ol class="linea-tiempo mt-6">
+            <li><span class="anio">2011 · v1</span><p class="mb-0">Nace como proyecto interno de Twitter (“Twitter Blueprint”) y se publica en agosto como código abierto. Solo pensaba en escritorio.</p></li>
+            <li><span class="anio">2012 · v2</span><p class="mb-0">Llega el <strong>diseño adaptable</strong> (responsive): la web se reorganiza según el tamaño de pantalla. Se convierte en el proyecto más popular de GitHub.</p></li>
+            <li><span class="anio">2013 · v3</span><p class="mb-0">Cambio de filosofía: <strong>mobile first</strong> (primero el móvil) y estilo plano. El grid con <code>col-md-6</code> se hace famoso en medio internet.</p></li>
+            <li><span class="anio">2018 · v4</span><p class="mb-0">Se pasa a <strong>flexbox</strong> y a Sass, y aparecen muchas utilidades (<code>d-flex</code>, <code>mt-3</code>…).</p></li>
+            <li><span class="anio">2021 · v5</span><p class="mb-0">Adiós a <strong>jQuery</strong> (JavaScript puro), llegan las variables CSS y el soporte para idiomas de derecha a izquierda. En la 5.3 (2023) aparece el modo oscuro con <code>data-bs-theme</code>.</p></li>
+            <li><span class="anio">2026 · v6</span><p class="mb-0">La gran modernización: CSS de última generación, nueva forma de escribir el responsive y componentes basados en elementos nativos del navegador. Es la que usamos en este curso (versión <code>6.0.0-alpha.2</code>).</p></li>
+          </ol>
+          <div class="nota theme-warning mt-6">
+            <p>⚠️ <strong>Cuidado con los tutoriales antiguos.</strong> Si buscas en internet encontrarás muchísimo código de v3, v4 y v5: <code>col-md-6</code>, <code>btn btn-primary</code>, <code>text-muted</code>… <strong>En v6 esas clases ya no existen.</strong> Si algo “no hace nada”, lo primero es comprobar que la clase sea de v6.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="novedades">
+          <h2 class="fs-3xl fw-bold">3. ¿Qué trae de nuevo Bootstrap 6?</h2>
+          <p>Si es tu primera vez con Bootstrap, no te agobies: no necesitas entender todo esto hoy. Léelo como un “mapa” de lo que irás descubriendo en el curso. Todo lo de esta lista lo hemos comprobado en el propio código de Bootstrap 6.</p>
+          <div class="row row-cols-1 md:row-cols-2 g-4">
+            <div class="col"><div class="card h-100"><div class="card-body">
+              <strong>📱 Prefijos responsive: <code>md:col-6</code></strong>
+              <p class="mb-0 fg-2">El tamaño de pantalla va <strong>delante</strong> y con dos puntos: <code>md:col-6</code>, <code>lg:d-none</code>. Antes era <code>col-md-6</code>. Se lee como una frase: “en md, col-6”. Los puntos de corte también cambian: <code>lg</code> ahora empieza en 1024 px, <code>xl</code> en 1280 y <code>2xl</code> en 1536.</p>
+            </div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body">
+              <strong>🎨 Colores en <code>oklch</code></strong>
+              <p class="mb-0 fg-2">Las paletas se definen con <code>oklch()</code> y se mezclan con <code>color-mix()</code>. Es un formato moderno en el que “50 % de luminosidad” se ve igual de claro en azul que en amarillo, así las escalas (<code>--bs-blue-100</code> … <code>--bs-blue-900</code>) son más uniformes.</p>
+            </div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body">
+              <strong>🌗 <code>light-dark()</code> y modo oscuro automático</strong>
+              <p class="mb-0 fg-2">Cada color de fondo y texto se define con <code>light-dark(claro, oscuro)</code> y la raíz declara <code>color-scheme: light dark</code>. Resultado: <strong>la web sigue el tema de tu sistema</strong> sin hacer nada, y puedes forzarlo con <code>data-bs-theme</code> (sección 15).</p>
+            </div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body">
+              <strong>🥞 Capas <code>@layer</code></strong>
+              <p class="mb-0 fg-2">Todo el CSS va ordenado en capas: <code>colors, config, root, reboot, layout, content, forms, components, custom, helpers, utilities</code>. Las utilidades siempre ganan a los componentes, y <strong>tu CSS sin capa gana a todo</strong> (¡ojo con eso, lo verás en errores típicos!).</p>
+            </div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body">
+              <strong>🎭 Temas <code>theme-*</code> para todo</strong>
+              <p class="mb-0 fg-2">El color ya no va pegado al componente (adiós <code>btn-primary</code>). Ahora se separa: el estilo (<code>btn-solid</code>, <code>btn-outline</code>…) y el color (<code>theme-primary</code>, <code>theme-danger</code>…), y la misma clase de tema sirve para botones, alertas, insignias…</p>
+            </div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body">
+              <strong>🪟 Elementos nativos: <code>&lt;dialog&gt;</code> y <code>&lt;details&gt;</code></strong>
+              <p class="mb-0 fg-2">Las ventanas emergentes (<code>Dialog</code>) y los paneles laterales (<code>Drawer</code>) usan el elemento <code>&lt;dialog&gt;</code> del navegador con <code>showModal()</code>; el acordeón usa <code>&lt;details name&gt;</code>; el selector de fechas usa la API <code>popover</code>. Menos JavaScript inventado y mejor accesibilidad.</p>
+            </div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body">
+              <strong>📦 JavaScript como módulo ESM</strong>
+              <p class="mb-0 fg-2">El archivo JS termina con <code>export { Alert, Button, … Tooltip }</code>: es un <strong>módulo</strong>. Por eso se carga con <code>type="module"</code> y puedes hacer <code>import { Tooltip } from '…'</code>. Para posicionar tooltips usa <strong>Floating UI</strong> (antes Popper).</p>
+            </div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body">
+              <strong>✨ Componentes nuevos</strong>
+              <p class="mb-0 fg-2"><code>Combobox</code> (desplegable con buscador), <code>Datepicker</code> (calendario), <code>OtpInput</code> (códigos de verificación), <code>Strength</code> (fuerza de contraseña), <code>Range</code>, <code>NavOverflow</code>, <code>Toggler</code>, <code>Drawer</code> y <code>Menu</code> (sustituye al antiguo dropdown).</p>
+            </div></div></div>
+          </div>
+          <div class="nota mt-5">
+            <p>🔬 <strong>Para curiosos:</strong> también usa CSS muy moderno por dentro, como <code>:has()</code> (el interruptor <code>switch</code> cambia de color según si su casilla está marcada), <code>accent-color</code> y <em>container queries</em> (<code>@container</code>) en el grid CSS <code>.grid</code>. Por eso necesitas un <strong>navegador actualizado</strong>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="herramientas">
+          <h2 class="fs-3xl fw-bold">4. Requisitos y herramientas</h2>
+          <p>La buena noticia: <strong>no necesitas instalar nada raro</strong> ni saber programar en serio. Con esto tienes un taller completo:</p>
+          <div class="row row-cols-1 md:row-cols-3 g-4">
+            <div class="col"><div class="card h-100"><div class="card-body">
+              <span class="fs-4xl">📝</span>
+              <strong>Un editor de código</strong>
+              <p class="mb-0 fg-2">Te recomendamos <strong>Visual Studio Code</strong> (gratis, Windows/Mac/Linux). Colorea el código, autocompleta etiquetas y cierra lo que abres. Escribe <code>!</code> + <kbd>Tab</kbd> en un archivo <code>.html</code> vacío y te genera el esqueleto.</p>
+            </div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body">
+              <span class="fs-4xl">⚡</span>
+              <strong>La extensión Live Server</strong>
+              <p class="mb-0 fg-2">En VS Code: icono de extensiones → busca <em>Live Server</em> → Instalar. Luego, clic derecho sobre tu <code>.html</code> → <strong>Open with Live Server</strong>. Abre la página en <code>http://127.0.0.1:5500</code> y <strong>se recarga sola</strong> cada vez que guardas.</p>
+            </div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body">
+              <span class="fs-4xl">🌐</span>
+              <strong>Un navegador moderno</strong>
+              <p class="mb-0 fg-2">Chrome, Edge, Firefox o Safari <strong>actualizados</strong>. Bootstrap 6 usa CSS reciente (<code>oklch</code>, <code>@layer</code>, <code>light-dark()</code>) que los navegadores viejos no entienden.</p>
+            </div></div></div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>🤷 <strong>¿Por qué Live Server y no doble clic en el archivo?</strong> Con doble clic, la página se abre como <code>file:///C:/…</code>. Funciona para empezar, pero tiene límites: los navegadores bloquean cosas en <code>file://</code> (por ejemplo, importar tus propios módulos JS locales) y además tendrías que pulsar F5 cada vez. Con Live Server trabajas como en un servidor real.</p>
+          </div>
+          <h3 class="fs-xl fw-bold mt-8">Tu carpeta de trabajo</h3>
+          <p>Organízate desde el primer día. Una estructura sencilla y clásica:</p>
+<pre class="bloque"><code>mi-web/
+├── index.html        ← la página principal
+├── css/
+│   └── estilos.css   ← tu CSS propio (poquito)
+├── js/
+│   └── app.js        ← tu JavaScript propio (si hace falta)
+└── img/
+    └── foto.jpg</code></pre>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="devtools">
+          <h2 class="fs-3xl fw-bold">5. DevTools: tu “rayos X” 🩻 (paso a paso)</h2>
+          <p>Las <strong>herramientas de desarrollo</strong> (DevTools) vienen dentro de todos los navegadores. Te dejan ver el HTML real de cualquier página, qué clases tiene cada elemento y <strong>qué CSS se le está aplicando</strong> (y cuál no, y por qué). Es la herramienta nº 1 para entender Bootstrap y para encontrar fallos.</p>
+
+          <p>Practica con este botón. Tiene varias clases de Bootstrap; vamos a descubrirlas:</p>
+          <div class="demo resultado" data-abierto>
+            <button id="inspeccioname" class="btn-solid theme-accent px-8 shadow-lg">🔍 Inspecciónalo</button>
+          </div>
+
+          <ol class="vstack gap-3 mt-6">
+            <li><strong>Abre las DevTools sobre el elemento.</strong> Haz <strong>clic derecho</strong> sobre el botón → <strong>Inspeccionar</strong>. (Atajos: <kbd>F12</kbd> o <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>I</kbd>; en Mac <kbd>Cmd</kbd>+<kbd>Opt</kbd>+<kbd>I</kbd>.)</li>
+            <li><strong>Mira el panel “Elementos”</strong> (<em>Elements</em>). Verás el HTML de la página con tu botón <strong>resaltado</strong>. Ahí lees su atributo <code>class="btn-solid theme-accent px-8 shadow-lg"</code>.</li>
+            <li><strong>Mira el panel “Estilos”</strong> (<em>Styles</em>), a la derecha o debajo. Aparecen <strong>todas las reglas CSS</strong> que afectan al elemento, ordenadas de más a menos importante. Encima de cada regla de Bootstrap verás <code>@layer utilities</code>, <code>@layer components</code>… (las capas de la v6).</li>
+            <li><strong>Busca lo tachado.</strong> Una propiedad <span class="text-decoration-line-through">tachada</span> es una regla que ha <strong>perdido</strong> contra otra más fuerte. Cuando “mi clase no funciona”, casi siempre está aquí, tachada.</li>
+            <li><strong>Pasa el ratón por encima del nodo.</strong> El navegador pinta el elemento: en azul el contenido, en <strong>verde el padding</strong> y en <strong>naranja el margin</strong>. Ideal para entender el espaciado.</li>
+            <li><strong>Experimenta en vivo.</strong> Haz doble clic sobre el valor de <code>class</code> y añade, por ejemplo, <code>btn-lg</code> o <code>rounded-pill</code>. Pulsa Intro: el botón cambia al instante. (Es solo en tu navegador; al recargar se pierde. ¡Perfecto para probar sin miedo!)</li>
+            <li><strong>Pestaña “Calculado”</strong> (<em>Computed</em>): el valor <strong>final</strong> de cada propiedad y un dibujo del modelo de caja con las medidas exactas.</li>
+            <li><strong>Modo dispositivo:</strong> <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>M</kbd> (o el icono del móvil). Simula pantallas de móvil y tablet para probar el responsive.</li>
+            <li><strong>Pestaña “Consola”:</strong> si algo falla (un archivo que no carga, un error de JavaScript), sale aquí <strong>en rojo</strong>. Ábrela siempre que algo “no haga nada”.</li>
+          </ol>
+
+          <p class="mt-6">Así se ve más o menos (dibujo simplificado):</p>
+          <div class="demo" data-sin-codigo>
+            <div class="devtools">
+              <div class="barra"><span class="activa">Elementos</span><span>Consola</span><span>Red</span></div>
+              <div class="row g-0">
+                <div class="md:col-6 border-end">
+                  <div class="panel">
+                    &lt;div class="demo resultado"&gt;<br>
+                    <span class="resaltado">&nbsp;&nbsp;&lt;button id="inspeccioname" class="btn-solid theme-accent px-8 shadow-lg"&gt;</span>
+                    &nbsp;&nbsp;&nbsp;&nbsp;🔍 Inspecciónalo<br>
+                    &nbsp;&nbsp;&lt;/button&gt;<br>
+                    &lt;/div&gt;
+                  </div>
+                </div>
+                <div class="md:col-6">
+                  <div class="panel">
+                    <strong>Estilos</strong><br><br>
+                    <span class="capa">@layer utilities</span><br>
+                    .px-8 {<br>&nbsp;&nbsp;padding-inline: 1.75rem;<br>}<br><br>
+                    <span class="capa">@layer components</span><br>
+                    .btn, …, .btn-solid {<br>&nbsp;&nbsp;padding: var(--bs-btn-padding-y) <span class="tachado">var(--bs-btn-padding-x)</span>;<br>&nbsp;&nbsp;background-color: var(--bs-btn-bg, …);<br>}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>🕵️ <strong>Fíjate en la jugada:</strong> el botón trae su propio relleno lateral, pero <code>px-8</code> está en la capa <code>utilities</code>, que va <strong>después</strong> de <code>components</code>, así que gana y el relleno del componente sale tachado. Así funciona Bootstrap 6: <strong>una utilidad siempre puede corregir a un componente</strong>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="instalar">
+          <h2 class="fs-3xl fw-bold">6. Formas de instalar Bootstrap</h2>
+          <p>“Instalar” Bootstrap es simplemente conseguir que tu página cargue <strong>dos archivos</strong>: el CSS (<code>bootstrap.min.css</code>) y el JavaScript (<code>bootstrap.bundle.min.js</code>). Hay tres maneras:</p>
+
+          <h3 class="fs-xl fw-bold mt-6">A) CDN — la más fácil (la que usamos en el curso) ☁️</h3>
+          <p>Un <strong>CDN</strong> (<em>Content Delivery Network</em>) es una red de servidores repartidos por el mundo que te sirven el archivo desde el más cercano. No descargas nada: pegas dos etiquetas y listo.</p>
+<pre class="bloque"><code>&lt;!-- En el &lt;head&gt; --&gt;
+&lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ"
+      crossorigin="anonymous"&gt;
+
+&lt;!-- Al final del &lt;body&gt; --&gt;
+&lt;script type="module"
+        src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
+        crossorigin="anonymous"&gt;&lt;/script&gt;</code></pre>
+          <p>¿Qué significa cada atributo?</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Atributo</th><th>Qué hace</th><th>Si te equivocas…</th></tr></thead>
+              <tbody>
+                <tr><td><code>href</code> / <code>src</code></td><td>La dirección del archivo. Fíjate en que lleva la <strong>versión exacta</strong> (<code>@6.0.0-alpha.2</code>): así tu web no cambia sola cuando salga otra versión.</td><td>Si la URL está mal, el archivo no carga y la página sale “desnuda”.</td></tr>
+                <tr><td><code>rel="stylesheet"</code></td><td>Le dice al navegador que ese <code>&lt;link&gt;</code> es una hoja de estilos.</td><td>Sin él, el CSS se ignora.</td></tr>
+                <tr><td><code>integrity</code></td><td>La “huella dactilar” (hash <code>sha384</code>) del archivo. El navegador la calcula al descargarlo y, si <strong>no coincide</strong>, se niega a usarlo. Te protege si alguien manipulara el archivo del CDN. Se llama <strong>SRI</strong> (<em>Subresource Integrity</em>).</td><td>Si copias mal un solo carácter, el archivo se <strong>bloquea</strong> y en la Consola verás un error de <em>integrity</em>. Copia siempre el par URL + hash juntos.</td></tr>
+                <tr><td><code>crossorigin="anonymous"</code></td><td>El archivo viene de <strong>otro dominio</strong> (jsdelivr.net). Este atributo pide el archivo sin enviar cookies ni credenciales tuyas, y es <strong>obligatorio</strong> para que <code>integrity</code> pueda comprobarse.</td><td>Sin él, la comprobación de integridad falla y el archivo se bloquea.</td></tr>
+                <tr><td><code>type="module"</code></td><td>El JS de Bootstrap 6 es un <strong>módulo ES</strong> (termina con <code>export {…}</code>). Los módulos se ejecutan en modo estricto y <strong>esperan a que el HTML esté leído</strong> (como si llevaran <code>defer</code>).</td><td>Sin <code>type="module"</code>, el navegador lo lee como script clásico y falla con <em>“Unexpected token 'export'”</em>: los componentes con JS (menús, diálogos…) no funcionan.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>¿Y qué es eso de <strong>bundle</strong>? Significa “paquete”: un solo archivo que incluye todo el JavaScript de Bootstrap <strong>más</strong> lo que necesita para funcionar (como Floating UI para colocar tooltips). Un archivo, cero líos. Y <code>.min</code> significa <strong>minificado</strong>: sin espacios ni comentarios, para que pese menos.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">B) npm — la profesional 📦</h3>
+          <p>Cuando trabajes en proyectos más grandes usarás <strong>npm</strong> (el gestor de paquetes de Node.js) y una herramienta como Vite:</p>
+<pre class="bloque"><code>npm install bootstrap@6.0.0-alpha.2</code></pre>
+          <p>Así Bootstrap queda dentro de tu proyecto y puedes <strong>personalizarlo con Sass</strong> (cambiar colores, quitar lo que no uses…). Lo verás con calma en la <a href="leccion-personalizacion.html"><strong>Lección 39: Personalización</strong></a>. Para aprender, el CDN es perfecto.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">C) Descargar los archivos 💾</h3>
+          <p>Desde la web oficial (<a href="https://getbootstrap.com/" target="_blank" rel="noopener">getbootstrap.com</a> → <em>Download</em>) bajas un <code>.zip</code> con las carpetas <code>css/</code> y <code>js/</code>. Copias los archivos a tu proyecto y los enlazas con ruta local:</p>
+<pre class="bloque"><code>&lt;link href="css/bootstrap.min.css" rel="stylesheet"&gt;
+…
+&lt;script type="module" src="js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;</code></pre>
+          <p>Ventaja: funciona <strong>sin internet</strong>. Aquí no hace falta <code>integrity</code> ni <code>crossorigin</code>, porque el archivo es tuyo y está en tu mismo dominio.</p>
+
+          <div class="table-responsive mt-4">
+            <table class="table">
+              <thead><tr><th></th><th>CDN</th><th>npm</th><th>Descarga</th></tr></thead>
+              <tbody>
+                <tr><td>Dificultad</td><td>⭐ Copiar y pegar</td><td>⭐⭐⭐ Necesita Node</td><td>⭐⭐ Copiar archivos</td></tr>
+                <tr><td>Sin internet</td><td>❌</td><td>✅</td><td>✅</td></tr>
+                <tr><td>Personalizar con Sass</td><td>❌</td><td>✅</td><td>Limitado</td></tr>
+                <tr><td>Ideal para</td><td>Aprender, prototipos</td><td>Proyectos reales</td><td>Webs sencillas offline</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="plantilla">
+          <h2 class="fs-3xl fw-bold">7. La plantilla base, línea a línea</h2>
+          <p>Todo proyecto con Bootstrap empieza con este esqueleto. Cópialo en un archivo <code>index.html</code> y ábrelo con Live Server:</p>
+<pre class="bloque"><code>&lt;!doctype html&gt;                                            &lt;!-- ① --&gt;
+&lt;html lang="es"&gt;                                           &lt;!-- ② --&gt;
+  &lt;head&gt;
+    &lt;meta charset="utf-8"&gt;                                  &lt;!-- ③ --&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;  &lt;!-- ④ --&gt;
+    &lt;title&gt;Mi web&lt;/title&gt;                                   &lt;!-- ⑤ --&gt;
+    &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ"
+          crossorigin="anonymous"&gt;                       &lt;!-- ⑥ --&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;div class="container py-8"&gt;                            &lt;!-- ⑦ --&gt;
+      &lt;h1&gt;¡Hola, Bootstrap!&lt;/h1&gt;
+      &lt;button class="btn-solid theme-primary"&gt;Mi primer botón&lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;script type="module"
+      src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
+      crossorigin="anonymous"&gt;&lt;/script&gt;                   &lt;!-- ⑧ --&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <div class="vstack gap-4 mt-6">
+            <div class="d-flex gap-4 align-items-start"><span class="paso-num">①</span><div><strong><code>&lt;!doctype html&gt;</code></strong><p class="mb-0 fg-2">Le dice al navegador “esto es HTML moderno”. Sin él, el navegador entra en <em>modo quirks</em> (compatibilidad con webs de los 90) y algunas medidas y alineaciones se calculan raro.</p></div></div>
+            <div class="d-flex gap-4 align-items-start"><span class="paso-num">②</span><div><strong><code>&lt;html lang="es"&gt;</code></strong><p class="mb-0 fg-2">El idioma de la página. Lo usan los lectores de pantalla (para pronunciar bien), los buscadores y el traductor automático del navegador.</p></div></div>
+            <div class="d-flex gap-4 align-items-start"><span class="paso-num">③</span><div><strong><code>&lt;meta charset="utf-8"&gt;</code></strong><p class="mb-0 fg-2">La codificación de caracteres. Sin ella, las tildes, la ñ y los emojis pueden salir como <code>Ã±</code> o <code>�</code>. Debe ir lo primero dentro del <code>&lt;head&gt;</code>.</p></div></div>
+            <div class="d-flex gap-4 align-items-start"><span class="paso-num">④</span><div><strong><code>&lt;meta name="viewport" …&gt;</code></strong><p class="mb-0 fg-2">La línea más importante para el móvil. <code>width=device-width</code> = “mide lo que mide de verdad la pantalla” e <code>initial-scale=1</code> = “sin zoom al abrir”. Mira abajo qué pasa si la quitas. 👇</p></div></div>
+            <div class="d-flex gap-4 align-items-start"><span class="paso-num">⑤</span><div><strong><code>&lt;title&gt;</code></strong><p class="mb-0 fg-2">El texto de la pestaña del navegador y el título que sale en Google.</p></div></div>
+            <div class="d-flex gap-4 align-items-start"><span class="paso-num">⑥</span><div><strong>El CSS de Bootstrap, en el <code>&lt;head&gt;</code></strong><p class="mb-0 fg-2">Va arriba para que el navegador tenga los estilos <strong>antes</strong> de pintar nada. Si lo pusieras al final, verías un instante la página sin estilos (el famoso “parpadeo” o <em>FOUC</em>). Si tienes un CSS propio, enlázalo <strong>después</strong> de este.</p></div></div>
+            <div class="d-flex gap-4 align-items-start"><span class="paso-num">⑦</span><div><strong>Tu contenido</strong><p class="mb-0 fg-2">Aquí va tu web. Normalmente, todo dentro de un <code>container</code> (sección 10).</p></div></div>
+            <div class="d-flex gap-4 align-items-start"><span class="paso-num">⑧</span><div><strong>El JavaScript, al final del <code>&lt;body&gt;</code></strong><p class="mb-0 fg-2">Solo hace falta para los componentes interactivos (diálogos, menús, tooltips…). Va al final por costumbre y claridad: así el HTML ya existe cuando el script se ejecuta. Como es un módulo, lleva <code>type="module"</code>.</p></div></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">¿Qué pasa si quitas el viewport? 📱</h3>
+          <p>Por compatibilidad con las webs antiguas, si no hay etiqueta viewport el móvil <strong>finge</strong> que su pantalla mide unos 980 px de ancho, dibuja la página como si fuera un ordenador y luego la <strong>encoge</strong> para que quepa. Resultado: todo diminuto, y además tus clases <code>md:</code>, <code>lg:</code>… se activan en el móvil porque “cree” que es grande.</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="dibujo w-100" viewBox="0 0 640 330" role="img" aria-label="Comparación de un móvil sin viewport y con viewport">
+              <!-- Móvil sin viewport -->
+              <rect x="80" y="10" width="160" height="280" rx="20" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="3"/>
+              <rect x="92" y="34" width="136" height="232" rx="4" fill="currentColor" fill-opacity=".05"/>
+              <rect x="98" y="40" width="124" height="8" rx="2" fill="oklch(60% 0.2 260)"/>
+              <rect x="98" y="54" width="38" height="40" rx="2" fill="oklch(62% 0.2 330)"/>
+              <rect x="141" y="54" width="38" height="40" rx="2" fill="oklch(64% 0.17 160)"/>
+              <rect x="184" y="54" width="38" height="40" rx="2" fill="oklch(70% 0.16 70)"/>
+              <rect x="98" y="100" width="124" height="2" fill="currentColor" fill-opacity=".4"/>
+              <rect x="98" y="105" width="110" height="2" fill="currentColor" fill-opacity=".4"/>
+              <rect x="98" y="110" width="118" height="2" fill="currentColor" fill-opacity=".4"/>
+              <rect x="98" y="115" width="90" height="2" fill="currentColor" fill-opacity=".4"/>
+              <text x="160" y="190" text-anchor="middle" fill="currentColor" fill-opacity=".6">🔍 ¿Hola? No leo nada</text>
+              <text x="160" y="315" text-anchor="middle" fill="oklch(60% 0.2 25)">❌ Sin viewport</text>
+              <!-- Móvil con viewport -->
+              <rect x="400" y="10" width="160" height="280" rx="20" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="3"/>
+              <rect x="412" y="34" width="136" height="232" rx="4" fill="currentColor" fill-opacity=".05"/>
+              <rect x="418" y="40" width="124" height="26" rx="4" fill="oklch(60% 0.2 260)"/>
+              <rect x="418" y="72" width="124" height="50" rx="4" fill="oklch(62% 0.2 330)"/>
+              <rect x="418" y="128" width="124" height="50" rx="4" fill="oklch(64% 0.17 160)"/>
+              <rect x="418" y="184" width="124" height="8" rx="2" fill="currentColor" fill-opacity=".4"/>
+              <rect x="418" y="198" width="100" height="8" rx="2" fill="currentColor" fill-opacity=".4"/>
+              <rect x="418" y="212" width="116" height="8" rx="2" fill="currentColor" fill-opacity=".4"/>
+              <text x="480" y="315" text-anchor="middle" fill="oklch(55% 0.17 160)">✅ Con viewport</text>
+            </svg>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ En el ordenador <strong>no notarás nada</strong> si te olvidas del viewport (los navegadores de escritorio lo ignoran). El problema aparece en un móvil de verdad. Por eso es un error tan traicionero: pruébalo siempre en tu móvil o con el modo dispositivo de las DevTools.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="gramatica">
+          <h2 class="fs-3xl fw-bold">8. La “gramática” de Bootstrap: cómo se nombran las clases</h2>
+          <p>Bootstrap tiene cientos de clases, pero <strong>no hay que memorizarlas</strong>: siguen unas reglas fijas, como un idioma. Si aprendes la gramática, podrás <strong>adivinar</strong> clases que nunca has visto. Hay tres tipos de “palabras”:</p>
+
+          <h3 class="fs-xl fw-bold mt-6">Tipo 1 · Componentes: <em>componente + variante + tema + tamaño</em></h3>
+          <div class="demo" data-sin-codigo>
+            <div class="anatomia">
+              <div class="pieza"><span class="trozo t1">btn-solid</span><small>componente + variante (estilo)</small></div>
+              <div class="pieza"><span class="trozo t2">theme-primary</span><small>tema (color)</small></div>
+              <div class="pieza"><span class="trozo t3">btn-lg</span><small>modificador (tamaño)</small></div>
+            </div>
+          </div>
+          <p class="mt-5">Cada clase hace <strong>un solo trabajo</strong> y se combinan como piezas. El tema es <strong>independiente</strong> del componente: <code>theme-success</code> significa “verde de éxito” en un botón, una insignia o una alerta.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+              <button class="btn-solid theme-success">btn-solid</button>
+              <button class="btn-outline theme-success">btn-outline</button>
+              <button class="btn-subtle theme-success">btn-subtle</button>
+              <button class="btn-text theme-success">btn-text</button>
+              <span class="badge theme-success">badge</span>
+              <button class="btn-solid theme-danger btn-sm">pequeño</button>
+              <button class="btn-solid theme-danger btn-lg">grande</button>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Tipo 2 · Utilidades: <em>propiedad + (lado) + valor</em></h3>
+          <p>Son abreviaturas de una propiedad CSS y su valor:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="anatomia">
+              <div class="pieza"><span class="trozo t2">p</span><small>propiedad: padding</small></div>
+              <div class="pieza"><span class="trozo t3">x</span><small>lado: horizontal (izq. + der.)</small></div>
+              <div class="pieza"><span class="trozo t4">-5</span><small>valor: paso 5 de la escala (1rem)</small></div>
+            </div>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table">
+              <thead><tr><th>Clase</th><th>Se lee…</th><th>CSS equivalente</th></tr></thead>
+              <tbody>
+                <tr><td><code>mt-3</code></td><td>margin-top, paso 3</td><td><code>margin-top: .5rem</code></td></tr>
+                <tr><td><code>d-flex</code></td><td>display flex</td><td><code>display: flex</code></td></tr>
+                <tr><td><code>text-center</code></td><td>texto centrado</td><td><code>text-align: center</code></td></tr>
+                <tr><td><code>fw-bold</code></td><td><em>font-weight</em> negrita</td><td><code>font-weight: 700</code></td></tr>
+                <tr><td><code>fs-2xl</code></td><td><em>font-size</em> talla 2XL</td><td>un tamaño de letra de la escala</td></tr>
+                <tr><td><code>fg-2</code> / <code>bg-1</code></td><td><em>foreground</em> (texto) / <em>background</em> (fondo), tono 2 / 1</td><td><code>color</code> / <code>background-color</code></td></tr>
+                <tr><td><code>w-100</code></td><td>width 100 %</td><td><code>width: 100%</code></td></tr>
+                <tr><td><code>rounded-circle</code></td><td>esquinas: círculo</td><td><code>border-radius: 50%</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Tipo 3 · Prefijos responsive: <em>pantalla + dos puntos + clase</em></h3>
+          <div class="demo" data-sin-codigo>
+            <div class="anatomia">
+              <div class="pieza"><span class="trozo t1">md:</span><small>“a partir de tablet (≥ 768 px)…”</small></div>
+              <div class="pieza"><span class="trozo t2">p</span><small>padding</small></div>
+              <div class="pieza"><span class="trozo t3">x</span><small>horizontal</small></div>
+              <div class="pieza"><span class="trozo t4">-5</span><small>1rem</small></div>
+            </div>
+          </div>
+          <p class="mt-5">Casi cualquier utilidad o columna acepta un prefijo delante: <code>md:col-6</code>, <code>lg:d-none</code>, <code>xl:fs-5xl</code>, <code>md:flex-row</code>… Sin prefijo, la clase vale <strong>para todas las pantallas</strong>. Lo explicamos a fondo en la siguiente sección.</p>
+          <div class="nota theme-info mt-5">
+            <p>📖 <strong>Leer en voz alta ayuda:</strong> <code>class="col-12 md:col-6 lg:col-4"</code> se lee “12 columnas; en tablet, 6; en portátil, 4”. Si una lista de clases se puede leer como una frase, está bien escrita.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="mobile-first">
+          <h2 class="fs-3xl fw-bold">9. Mobile first: primero el móvil 📱→💻</h2>
+          <p>Más de la mitad de las visitas a una web llegan desde un móvil. Bootstrap está pensado <strong>primero para el móvil</strong> y luego “mejora” la página según hay más sitio. En la práctica significa:</p>
+          <ul>
+            <li>Una clase <strong>sin prefijo</strong> se aplica <strong>desde 0 px</strong>: es decir, en el móvil… <strong>y en todo lo demás</strong>, salvo que la corrijas.</li>
+            <li>Una clase con prefijo (<code>md:</code>) se aplica <strong>a partir de</strong> ese ancho <strong>y hacia arriba</strong>. Nunca hacia abajo.</li>
+          </ul>
+          <p>Es como vestirse por capas 🧅: empiezas con la camiseta (móvil) y vas añadiendo el jersey (<code>md:</code>) y el abrigo (<code>xl:</code>) cuando hace falta.</p>
+
+          <div class="demo" data-sin-codigo>
+            <svg class="dibujo w-100" viewBox="0 0 720 330" role="img" aria-label="Mobile first: 1 columna en móvil, 2 en tablet, 4 en escritorio">
+              <!-- móvil -->
+              <rect x="30" y="20" width="120" height="220" rx="16" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="3"/>
+              <rect x="44" y="44" width="92" height="36" rx="5" fill="oklch(60% 0.2 260)"/>
+              <rect x="44" y="86" width="92" height="36" rx="5" fill="oklch(62% 0.2 330)"/>
+              <rect x="44" y="128" width="92" height="36" rx="5" fill="oklch(64% 0.17 160)"/>
+              <rect x="44" y="170" width="92" height="36" rx="5" fill="oklch(70% 0.16 70)"/>
+              <text x="90" y="268" text-anchor="middle" fill="currentColor">📱 Sin prefijo (0 px)</text>
+              <text x="90" y="290" text-anchor="middle" fill="oklch(60% 0.2 260)">col-12</text>
+              <!-- flecha -->
+              <text x="180" y="135" text-anchor="middle" fill="currentColor" fill-opacity=".6">→</text>
+              <!-- tablet -->
+              <rect x="210" y="30" width="190" height="200" rx="14" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="3"/>
+              <rect x="226" y="52" width="76" height="70" rx="5" fill="oklch(60% 0.2 260)"/>
+              <rect x="308" y="52" width="76" height="70" rx="5" fill="oklch(62% 0.2 330)"/>
+              <rect x="226" y="132" width="76" height="70" rx="5" fill="oklch(64% 0.17 160)"/>
+              <rect x="308" y="132" width="76" height="70" rx="5" fill="oklch(70% 0.16 70)"/>
+              <text x="305" y="268" text-anchor="middle" fill="currentColor">📟 md: (≥ 768 px)</text>
+              <text x="305" y="290" text-anchor="middle" fill="oklch(62% 0.2 330)">+ md:col-6</text>
+              <!-- flecha -->
+              <text x="430" y="135" text-anchor="middle" fill="currentColor" fill-opacity=".6">→</text>
+              <!-- escritorio -->
+              <rect x="460" y="40" width="240" height="160" rx="8" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="3"/>
+              <rect x="560" y="200" width="40" height="20" fill="currentColor" fill-opacity=".3"/>
+              <rect x="540" y="220" width="80" height="6" rx="3" fill="currentColor" fill-opacity=".3"/>
+              <rect x="474" y="80" width="50" height="80" rx="5" fill="oklch(60% 0.2 260)"/>
+              <rect x="530" y="80" width="50" height="80" rx="5" fill="oklch(62% 0.2 330)"/>
+              <rect x="586" y="80" width="50" height="80" rx="5" fill="oklch(64% 0.17 160)"/>
+              <rect x="642" y="80" width="44" height="80" rx="5" fill="oklch(70% 0.16 70)"/>
+              <text x="580" y="268" text-anchor="middle" fill="currentColor">🖥️ xl: (≥ 1280 px)</text>
+              <text x="580" y="290" text-anchor="middle" fill="oklch(55% 0.17 160)">+ xl:col-3</text>
+              <text x="360" y="322" text-anchor="middle" fill="currentColor" fill-opacity=".7">class="col-12 md:col-6 xl:col-3"</text>
+            </svg>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Los puntos de corte (breakpoints) de Bootstrap 6</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Prefijo</th><th>Se activa desde</th><th>Piensa en…</th></tr></thead>
+              <tbody>
+                <tr><td><em>sin prefijo</em></td><td>0 px</td><td>📱 cualquier pantalla (empezando por el móvil)</td></tr>
+                <tr><td><code>sm:</code></td><td>576 px</td><td>📱 móvil grande / horizontal</td></tr>
+                <tr><td><code>md:</code></td><td>768 px</td><td>📟 tablet</td></tr>
+                <tr><td><code>lg:</code></td><td>1024 px</td><td>💻 portátil</td></tr>
+                <tr><td><code>xl:</code></td><td>1280 px</td><td>🖥️ escritorio</td></tr>
+                <tr><td><code>2xl:</code></td><td>1536 px</td><td>🖥️ pantalla grande</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-success">
+            <p>📏 <strong>En directo:</strong> tu ventana mide ahora <strong id="anchoActual">…</strong> px de ancho, así que están activas las clases <strong id="bpActual">…</strong>. Cambia el tamaño de la ventana y mira cómo cambia.</p>
+          </div>
+
+          <p class="mt-6">Ahora con cajas de verdad. Haz la ventana estrecha y ancha (o usa el modo dispositivo de las DevTools):</p>
+          <div class="demo resultado caja-grid" data-abierto>
+            <div class="row g-3">
+              <div class="col-12 md:col-6 xl:col-3">Caja 1</div>
+              <div class="col-12 md:col-6 xl:col-3">Caja 2</div>
+              <div class="col-12 md:col-6 xl:col-3">Caja 3</div>
+              <div class="col-12 md:col-6 xl:col-3">Caja 4</div>
+            </div>
+          </div>
+          <div class="nota theme-danger mt-5">
+            <p>🧠 <strong>El malentendido nº 1:</strong> creer que <code>md:d-none</code> significa “ocultar <em>solo</em> en tablet”. ¡No! Significa “ocultar <strong>desde</strong> tablet <strong>hacia arriba</strong>”. Si quieres “solo en tablet”, tienes que volver a mostrarlo en la siguiente talla: <code>d-none md:d-block lg:d-none</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="contenedores">
+          <h2 class="fs-3xl fw-bold">10. Contenedores: el marco de tu página</h2>
+          <p>Imagina leer un texto que ocupa los 2.000 px de ancho de un monitor gigante: tus ojos se pierden al cambiar de línea. El <strong>contenedor</strong> pone un <strong>ancho máximo</strong>, centra el contenido y le da un pequeño margen lateral para que no toque los bordes en el móvil. Casi todo tu contenido irá dentro de uno.</p>
+          <p>Cambia el tamaño de la ventana y fíjate en cómo se comportan:</p>
+          <div class="demo resultado vstack gap-3 overflow-hidden caja-grid" data-abierto>
+            <div class="container"><code>.container</code> → ancho máximo que crece “a saltos”</div>
+            <div class="container-fluid"><code>.container-fluid</code> → siempre el 100 %</div>
+            <div class="md:container"><code>.md:container</code> → 100 % hasta tablet, luego a saltos</div>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table">
+              <thead><tr><th>Pantalla</th><th>&lt; 576</th><th>≥ 576</th><th>≥ 768</th><th>≥ 1024</th><th>≥ 1280</th><th>≥ 1536</th></tr></thead>
+              <tbody>
+                <tr><td><code>.container</code></td><td>100 %</td><td>540 px</td><td>720 px</td><td>960 px</td><td>1200 px</td><td>1440 px</td></tr>
+                <tr><td><code>.container-fluid</code></td><td colspan="6">100 % siempre</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota mt-3">
+            <p>💡 <strong>¿Cuál uso?</strong> <code>container</code> para el contenido normal (textos, tarjetas). <code>container-fluid</code> para cosas que deben ir de borde a borde (un mapa, una barra a todo lo ancho). Un truco habitual: la sección a todo lo ancho con su color de fondo y, <strong>dentro</strong>, un <code>container</code> para el contenido.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="grid">
+          <h2 class="fs-3xl fw-bold">11. Adelanto: el grid de 12 columnas</h2>
+          <p>Para colocar cosas en columnas, Bootstrap divide el ancho en <strong>12 partes</strong>, como una tableta de chocolate de 12 onzas 🍫. ¿Por qué 12? Porque se puede dividir entre 1, 2, 3, 4 y 6: mitades, tercios, cuartos y sextos salen exactos. La receta tiene siempre dos piezas: una <code>row</code> (fila) y dentro las <code>col</code> (columnas).</p>
+          <div class="demo resultado caja-grid vstack gap-3" data-abierto>
+            <div class="row g-3">
+              <div class="col">col</div>
+              <div class="col">col</div>
+              <div class="col">col</div>
+            </div>
+            <div class="row g-3">
+              <div class="col-8">col-8</div>
+              <div class="col-4">col-4</div>
+            </div>
+            <div class="row g-3">
+              <div class="col-auto">col-auto (lo justo)</div>
+              <div class="col">col (el resto)</div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p><code>row</code> = fila · <code>col-N</code> = ocupa N de 12 · <code>col</code> = “repartid a partes iguales” · <code>col-auto</code> = lo que mida su contenido · <code>g-3</code> = hueco entre columnas (<em>gutter</em>).</p>
+          </div>
+          <p class="mt-5">Y el atajo estrella para rejillas de tarjetas, <code>row-cols-*</code>: decides en la fila cuántas columnas quieres por tamaño de pantalla.</p>
+          <div class="demo resultado caja-grid" data-abierto>
+            <div class="row row-cols-1 md:row-cols-2 xl:row-cols-4 g-3">
+              <div class="col">A</div>
+              <div class="col">B</div>
+              <div class="col">C</div>
+              <div class="col">D</div>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>📚 Esto es solo un aperitivo. Desplazamientos (<code>offset</code>), anidar filas, alinear columnas, el grid CSS <code>.grid</code>… todo con dibujos en la <a href="leccion-grid.html"><strong>Lección 3: Grid →</strong></a></p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="espaciado">
+          <h2 class="fs-3xl fw-bold">12. Adelanto: espaciado (margin y padding)</h2>
+          <p>Separar bien las cosas es el 50 % de que una web “se vea profesional”. Recuerda la diferencia:</p>
+          <ul>
+            <li><strong>padding (p)</strong> = relleno <strong>por dentro</strong> del elemento (como el acolchado de un sobre).</li>
+            <li><strong>margin (m)</strong> = espacio <strong>por fuera</strong>, que lo separa de sus vecinos.</li>
+          </ul>
+          <p>La fórmula: <code>{m|p}{t|b|s|e|x|y}-{0…12|auto}</code></p>
+          <div class="row g-3 mb-5">
+            <div class="md:col-4"><div class="p-4 rounded-5 bg-2 h-100"><strong>m</strong> margin (fuera)<br><strong>p</strong> padding (dentro)</div></div>
+            <div class="md:col-4"><div class="p-4 rounded-5 bg-2 h-100"><strong>t</strong> top · <strong>b</strong> bottom<br><strong>s</strong> start · <strong>e</strong> end<br><strong>x</strong> horiz. · <strong>y</strong> vert.</div></div>
+            <div class="md:col-4"><div class="p-4 rounded-5 bg-2 h-100"><strong>1</strong>=.25rem · <strong>3</strong>=.5rem<br><strong>5</strong>=1rem · <strong>8</strong>=1.75rem<br><strong>12</strong>=3rem · <strong>auto</strong></div></div>
+          </div>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3 align-items-start">
+              <div class="bg-subtle-primary rounded-5"><div class="p-1 bg-primary fg-contrast-primary rounded-3">p-1</div></div>
+              <div class="bg-subtle-primary rounded-5"><div class="p-5 bg-primary fg-contrast-primary rounded-3">p-5</div></div>
+              <div class="bg-subtle-primary rounded-5"><div class="p-12 bg-primary fg-contrast-primary rounded-3">p-12</div></div>
+            </div>
+            <div class="bg-subtle-accent rounded-5 mt-5 p-3">
+              <div class="px-12 py-3 bg-accent fg-contrast-accent rounded-3 mx-auto" style="width: fit-content">px-12 py-3 mx-auto (centrado)</div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>🤔 <strong>¿Por qué <code>s</code>/<code>e</code> y no <code>l</code>/<code>r</code>?</strong> Porque significan <em>start</em> (inicio) y <em>end</em> (final) del texto. En español el inicio es la izquierda, pero en árabe o hebreo es la derecha: así la misma clase funciona en cualquier idioma. Más trucos en la <a href="leccion-utilidades.html"><strong>Lección 4: Utilidades →</strong></a></p>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="flex">
+          <h2 class="fs-3xl fw-bold">13. Adelanto: flexbox para alinear sin sufrir</h2>
+          <p>Flexbox es la herramienta para colocar cosas <strong>en fila o en columna</strong> y alinearlas. Con <code>d-flex</code> en el padre, sus hijos se ponen en fila; con <code>justify-content-*</code> y <code>align-items-*</code> decides dónde van. Mira cuatro usos típicos:</p>
+          <div class="demo resultado vstack gap-5" data-abierto>
+            <div class="d-flex justify-content-between align-items-center p-4 bg-2 rounded-5">
+              <strong>Logo</strong>
+              <div class="d-flex gap-3">
+                <button class="btn-text theme-secondary btn-sm">Inicio</button>
+                <button class="btn-solid theme-primary btn-sm">Entrar</button>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-center align-items-center bg-2 rounded-5" style="height: 140px">
+              <span class="badge theme-accent">¡Centrado perfecto! 🎯</span>
+            </div>
+
+            <div class="d-flex flex-column md:flex-row gap-3">
+              <div class="flex-grow-1 p-4 bg-subtle-success rounded-5">flex-grow-1 (me estiro)</div>
+              <div class="p-4 bg-subtle-warning rounded-5">fijo</div>
+            </div>
+
+            <div class="hstack gap-3 p-4 bg-2 rounded-5">
+              <span>hstack</span><span>con</span><span>gap-3</span>
+              <button class="btn-solid theme-danger btn-sm ms-auto">ms-auto me empuja →</button>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>📐 ¿Quieres dominar flexbox de verdad? Tienes una lección entera con dibujos, un laboratorio interactivo y recetas reales: <a href="leccion-flexbox.html"><strong>Flexbox a fondo →</strong></a> (es justo la siguiente, la Lección 2).</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 ============ -->
+        <section id="display">
+          <h2 class="fs-3xl fw-bold">14. Mostrar y ocultar según la pantalla</h2>
+          <p>Las clases <code>d-*</code> cambian el <em>display</em> del elemento: <code>d-none</code> lo oculta, <code>d-block</code> / <code>d-flex</code> lo muestran. Combinadas con prefijos, deciden <strong>en qué pantallas</strong> se ve algo. Cambia el ancho de la ventana:</p>
+          <div class="demo resultado" data-abierto>
+            <div class="alert theme-danger d-block md:d-none"><p>📱 Solo me ves en <strong>móvil</strong> (<code>d-block md:d-none</code>)</p></div>
+            <div class="alert theme-warning d-none md:d-block xl:d-none"><p>📟 Solo me ves en <strong>tablet/portátil</strong> (<code>d-none md:d-block xl:d-none</code>)</p></div>
+            <div class="alert theme-success d-none xl:d-block"><p>🖥️ Solo me ves en <strong>escritorio</strong> (<code>d-none xl:d-block</code>)</p></div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Ocultar no es borrar: el contenido <strong>sigue descargándose</strong> y estando en el HTML. No lo uses para esconder cosas pesadas ni privadas, y no dupliques todo el contenido “versión móvil / versión escritorio”: casi siempre es mejor reorganizar con el grid o con flexbox.</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 ============ -->
+        <section id="modo-oscuro">
+          <h2 class="fs-3xl fw-bold">15. Modo oscuro en una línea 🌙</h2>
+          <p>Gracias a <code>light-dark()</code>, Bootstrap 6 <strong>ya sigue el tema de tu sistema</strong> automáticamente. Y si quieres <strong>forzarlo</strong>, basta un atributo: <code>data-bs-theme="dark"</code> (o <code>"light"</code>). Lo bonito es que funciona <strong>en cualquier elemento</strong>, no solo en toda la página:</p>
+          <div class="demo resultado" data-abierto>
+            <div data-bs-theme="dark" class="bg-body fg-body p-6 rounded-7 vstack gap-4">
+              <strong class="fs-xl">Esta caja siempre es oscura 🌙</strong>
+              <div class="card"><div class="card-body">
+                <p class="mb-0">Y la tarjeta de dentro también se adapta sola.</p>
+              </div></div>
+              <div class="d-flex gap-2">
+                <button class="btn-solid theme-primary">Aceptar</button>
+                <button class="btn-outline theme-secondary">Cancelar</button>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Para toda la página, ponlo en la etiqueta <code>&lt;html&gt;</code>:</p>
+<pre class="bloque"><code>&lt;html lang="es" data-bs-theme="dark"&gt;</code></pre>
+          <div class="nota theme-info">
+            <p>🌓 ¿Ves el botón 🌓 de arriba del campus? Lo único que hace es cambiar <code>data-bs-theme</code> en el <code>&lt;html&gt;</code> con una línea de JavaScript. Fíjate en que en la caja de ejemplo hemos añadido <code>bg-body fg-body</code>: así la caja pinta su propio fondo y color de texto oscuros (si no, solo cambiarían los componentes de dentro). Lo verás a fondo en la <a href="leccion-03-colores-y-temas.html">lección de colores y temas</a>.</p>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: tu primera página en vivo</h2>
+          <p>Escribe HTML con clases de Bootstrap en el editor y míralo <strong>al instante</strong> en la ventanita de la derecha (es una mini-página con Bootstrap 6 cargado). Carga un ejemplo, cámbiale clases, rompe cosas… ¡aquí no pasa nada! Prueba también los botones de tamaño para ver el responsive.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              <button type="button" class="btn-subtle theme-primary btn-sm" data-ejemplo="ejHola">👋 Hola mundo</button>
+              <button type="button" class="btn-subtle theme-primary btn-sm" data-ejemplo="ejTarjeta">🃏 Tarjeta</button>
+              <button type="button" class="btn-subtle theme-primary btn-sm" data-ejemplo="ejGrid">📐 Grid responsive</button>
+              <button type="button" class="btn-subtle theme-primary btn-sm" data-ejemplo="ejOscuro">🌙 Modo oscuro</button>
+              <button type="button" class="btn-subtle theme-accent btn-sm" data-ejemplo="ejFinal">🧑 Página personal completa</button>
+            </div>
+            <div class="row g-4">
+              <div class="xl:col-5 form-field">
+                <label class="form-label" for="labHtml">Tu HTML (solo lo que va dentro del <code>&lt;body&gt;</code>)</label>
+                <textarea id="labHtml" class="form-control" spellcheck="false" rows="16"></textarea>
+              </div>
+              <div class="xl:col-7 vstack gap-2">
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                  <span class="fs-sm fw-bold fg-3 me-auto">Vista previa</span>
+                  <button type="button" class="btn-outline theme-secondary btn-sm" data-ancho="375">📱 375 px</button>
+                  <button type="button" class="btn-outline theme-secondary btn-sm" data-ancho="768">📟 768 px</button>
+                  <button type="button" class="btn-outline theme-secondary btn-sm" data-ancho="">↔️ Todo</button>
+                </div>
+                <div class="lab-zona">
+                  <iframe id="labVista" title="Vista previa del laboratorio"></iframe>
+                </div>
+                <p class="fs-sm fg-3 mb-0" id="labInfo">Se actualiza solo mientras escribes.</p>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>💡 La vista de <strong>375 px</strong> es un iframe estrecho: ahí dentro los prefijos <code>md:</code>, <code>lg:</code>… se desactivan igual que en un móvil. Es la forma más rápida de comprobar tu diseño mobile first.</p>
+          </div>
+
+          <!-- Ejemplos precargables del laboratorio -->
+          <template id="ejHola">
+<div class="container py-8">
+  <h1 class="fs-4xl fw-bold">¡Hola, Bootstrap! 👋</h1>
+  <p class="fs-lg fg-2">Cambia las clases y mira qué pasa.</p>
+  <button class="btn-solid theme-primary">Mi primer botón</button>
+  <button class="btn-outline theme-danger">Otro botón</button>
+</div>
+          </template>
+          <template id="ejTarjeta">
+<div class="container py-8">
+  <div class="card shadow-lg" style="max-width: 22rem">
+    <img src="https://picsum.photos/seed/montana/600/400" class="card-img-top" alt="Montaña">
+    <div class="card-body">
+      <h2 class="fs-xl fw-bold mb-0">Ruta por la sierra</h2>
+      <p class="fg-2 mb-0">12 km · Dificultad media</p>
+      <button class="btn-solid theme-success">Apuntarme</button>
+    </div>
+  </div>
+</div>
+          </template>
+          <template id="ejGrid">
+<div class="container py-8">
+  <div class="row row-cols-1 md:row-cols-3 g-4">
+    <div class="col"><div class="p-5 bg-subtle-primary rounded-5">Uno</div></div>
+    <div class="col"><div class="p-5 bg-subtle-accent rounded-5">Dos</div></div>
+    <div class="col"><div class="p-5 bg-subtle-success rounded-5">Tres</div></div>
+  </div>
+  <p class="mt-5 fg-2">Pulsa 📱 375 px y 📟 768 px para ver el cambio.</p>
+</div>
+          </template>
+          <template id="ejOscuro">
+<div data-bs-theme="dark" class="bg-body fg-body p-8 min-vh-100">
+  <h1 class="fs-3xl fw-bold">Modo oscuro 🌙</h1>
+  <p class="fg-2">Cambia "dark" por "light" en la primera línea.</p>
+  <div class="alert theme-info"><p>Las alertas se adaptan solas.</p></div>
+  <button class="btn-solid theme-primary">Botón</button>
+</div>
+          </template>
+          <template id="ejFinal">
+<div class="container py-12">
+  <header class="vstack gap-4 align-items-center text-center">
+    <img src="https://picsum.photos/seed/retrato/200/200" alt="Foto de Lucía" class="rounded-circle shadow-lg" width="120" height="120">
+    <h1 class="fs-5xl fw-bold mb-0">Hola, soy Lucía 👋</h1>
+    <p class="fs-lg fg-2 mb-0">Estoy aprendiendo diseño web con Bootstrap 6.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      <a href="#proyectos" class="btn-solid theme-primary btn-lg">Ver proyectos</a>
+      <a href="#contacto" class="btn-outline theme-secondary btn-lg">Contactar</a>
+    </div>
+  </header>
+
+  <section class="row g-6 align-items-center mt-12">
+    <div class="md:col-6">
+      <h2 class="fs-3xl fw-bold">Sobre mí</h2>
+      <p class="fg-2 mb-0">Me encanta la fotografía y quiero crear webs bonitas y fáciles de usar.</p>
+    </div>
+    <div class="md:col-6">
+      <ul class="list-unstyled vstack gap-2 p-5 bg-1 rounded-7 mb-0">
+        <li>📍 Sevilla</li>
+        <li>🎓 Estudiante de DAW</li>
+        <li>📷 Fotógrafa aficionada</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="proyectos" class="mt-12">
+    <h2 class="fs-3xl fw-bold">Proyectos</h2>
+    <div class="row row-cols-1 md:row-cols-3 g-4">
+      <div class="col"><div class="card h-100">
+        <img src="https://picsum.photos/seed/web1/600/400" class="card-img-top" alt="Proyecto 1">
+        <div class="card-body">
+          <h3 class="fs-lg fw-bold mb-0">Mi blog</h3>
+          <p class="fg-2 mb-0">Un blog de fotografía.</p>
+        </div>
+      </div></div>
+      <div class="col"><div class="card h-100">
+        <img src="https://picsum.photos/seed/web2/600/400" class="card-img-top" alt="Proyecto 2">
+        <div class="card-body">
+          <h3 class="fs-lg fw-bold mb-0">Tienda</h3>
+          <p class="fg-2 mb-0">Catálogo de una panadería.</p>
+        </div>
+      </div></div>
+      <div class="col"><div class="card h-100">
+        <img src="https://picsum.photos/seed/web3/600/400" class="card-img-top" alt="Proyecto 3">
+        <div class="card-body">
+          <h3 class="fs-lg fw-bold mb-0">Portfolio</h3>
+          <p class="fg-2 mb-0">¡Esta misma página!</p>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <footer id="contacto" class="mt-12 pt-6 border-top text-center fg-3">
+    <p class="mb-0">✉️ lucia@ejemplo.com · Hecho con Bootstrap 6</p>
+  </footer>
+</div>
+          </template>
+        </section>
+
+        <!-- ============ PRIMERA PÁGINA ============ -->
+        <section id="primera-pagina">
+          <h2 class="fs-3xl fw-bold">👣 Tu primera página, paso a paso</h2>
+          <p>Vamos a construir juntos una <strong>página de presentación personal</strong>, de un HTML vacío a una web terminada, en 6 pasos. En cada paso verás el resultado y <strong>solo el código nuevo</strong>. Al final tienes el botón para cargarla completa en el laboratorio.</p>
+
+          <!-- Paso 1 -->
+          <div class="d-flex gap-4 align-items-center mt-8 mb-3"><span class="paso-num">1</span><h3 class="fs-xl fw-bold mb-0">El esqueleto</h3></div>
+          <p>Crea <code>index.html</code>, pega la <a href="#plantilla">plantilla base</a> y borra lo de dentro del <code>&lt;body&gt;</code> (menos el script). Pon un <code>container</code> con espacio vertical (<code>py-12</code> = 3rem arriba y abajo). Todo lo demás irá aquí dentro.</p>
+<pre class="bloque"><code>&lt;body&gt;
+  &lt;div class="container py-12"&gt;
+    &lt;!-- aquí irán los pasos 2 a 6 --&gt;
+  &lt;/div&gt;
+  &lt;script type="module" src="…bootstrap.bundle.min.js" …&gt;&lt;/script&gt;
+&lt;/body&gt;</code></pre>
+          <p>Abre la página con Live Server. Estará en blanco, pero si la inspeccionas con las DevTools verás el <code>div.container</code> con su ancho máximo. ✅</p>
+
+          <!-- Paso 2 -->
+          <div class="d-flex gap-4 align-items-center mt-8 mb-3"><span class="paso-num">2</span><h3 class="fs-xl fw-bold mb-0">La cabecera: foto, nombre y frase</h3></div>
+          <p>Un <code>&lt;header&gt;</code> con <code>vstack</code> (columna con separación) centrado. La foto se hace redonda con <code>rounded-circle</code>; el título, enorme con <code>fs-5xl</code>; la frase, en gris suave con <code>fg-2</code>.</p>
+          <div class="demo resultado" data-abierto>
+            <header class="vstack gap-4 align-items-center text-center">
+              <img src="https://picsum.photos/seed/retrato/200/200" alt="Foto de Lucía" class="rounded-circle shadow-lg" width="120" height="120">
+              <h1 class="fs-5xl fw-bold mb-0">Hola, soy Lucía 👋</h1>
+              <p class="fs-lg fg-2 mb-0">Estoy aprendiendo diseño web con Bootstrap 6.</p>
+            </header>
+          </div>
+
+          <!-- Paso 3 -->
+          <div class="d-flex gap-4 align-items-center mt-8 mb-3"><span class="paso-num">3</span><h3 class="fs-xl fw-bold mb-0">Los botones de acción</h3></div>
+          <p>Debajo de la frase (dentro del <code>header</code>), dos enlaces con aspecto de botón. Uno <strong>sólido</strong> (la acción principal) y otro con <strong>borde</strong> (la secundaria): así el ojo sabe a dónde ir primero. <code>flex-wrap</code> hace que, si no caben, bajen de línea en vez de salirse.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+              <a href="#primera-pagina" class="btn-solid theme-primary btn-lg">Ver proyectos</a>
+              <a href="#primera-pagina" class="btn-outline theme-secondary btn-lg">Contactar</a>
+            </div>
+          </div>
+
+          <!-- Paso 4 -->
+          <div class="d-flex gap-4 align-items-center mt-8 mb-3"><span class="paso-num">4</span><h3 class="fs-xl fw-bold mb-0">“Sobre mí” en dos columnas</h3></div>
+          <p>Primer uso del grid: en móvil, texto y datos uno debajo de otro; desde tablet (<code>md:col-6</code>), lado a lado. <code>mt-12</code> la separa de la cabecera. Haz la ventana estrecha para ver el cambio.</p>
+          <div class="demo resultado" data-abierto>
+            <section class="row g-6 align-items-center">
+              <div class="md:col-6">
+                <h2 class="fs-3xl fw-bold">Sobre mí</h2>
+                <p class="fg-2 mb-0">Me encanta la fotografía y quiero crear webs bonitas y fáciles de usar.</p>
+              </div>
+              <div class="md:col-6">
+                <ul class="list-unstyled vstack gap-2 p-5 bg-1 rounded-7 mb-0">
+                  <li>📍 Sevilla</li>
+                  <li>🎓 Estudiante de DAW</li>
+                  <li>📷 Fotógrafa aficionada</li>
+                </ul>
+              </div>
+            </section>
+          </div>
+
+          <!-- Paso 5 -->
+          <div class="d-flex gap-4 align-items-center mt-8 mb-3"><span class="paso-num">5</span><h3 class="fs-xl fw-bold mb-0">Tarjetas de proyectos</h3></div>
+          <p>Una rejilla 1 → 3 columnas con <code>row-cols-1 md:row-cols-3</code> y, dentro de cada columna, una <code>card</code>. Con <code>h-100</code> todas las tarjetas miden lo mismo de alto aunque el texto sea distinto.</p>
+          <div class="demo resultado" data-abierto>
+            <div class="row row-cols-1 md:row-cols-3 g-4">
+              <div class="col"><div class="card h-100">
+                <img src="https://picsum.photos/seed/web1/600/400" class="card-img-top" alt="Proyecto 1">
+                <div class="card-body">
+                  <h3 class="fs-lg fw-bold mb-0">Mi blog</h3>
+                  <p class="fg-2 mb-0">Un blog de fotografía.</p>
+                </div>
+              </div></div>
+              <div class="col"><div class="card h-100">
+                <img src="https://picsum.photos/seed/web2/600/400" class="card-img-top" alt="Proyecto 2">
+                <div class="card-body">
+                  <h3 class="fs-lg fw-bold mb-0">Tienda</h3>
+                  <p class="fg-2 mb-0">Catálogo de una panadería.</p>
+                </div>
+              </div></div>
+              <div class="col"><div class="card h-100">
+                <img src="https://picsum.photos/seed/web3/600/400" class="card-img-top" alt="Proyecto 3">
+                <div class="card-body">
+                  <h3 class="fs-lg fw-bold mb-0">Portfolio</h3>
+                  <p class="fg-2 mb-0">¡Esta misma página!</p>
+                </div>
+              </div></div>
+            </div>
+          </div>
+
+          <!-- Paso 6 -->
+          <div class="d-flex gap-4 align-items-center mt-8 mb-3"><span class="paso-num">6</span><h3 class="fs-xl fw-bold mb-0">Pie de página y modo oscuro</h3></div>
+          <p>Un pie sencillo con línea superior (<code>border-top</code>) y texto suave (<code>fg-3</code>). Y el toque final: <code>data-bs-theme="dark"</code> en la etiqueta <code>&lt;html&gt;</code> para tener toda la página en oscuro (aquí lo aplicamos a una caja para que veas el efecto).</p>
+          <div class="demo resultado" data-abierto>
+            <div data-bs-theme="dark" class="bg-body fg-body p-6 rounded-7">
+              <footer class="pt-6 border-top text-center fg-3">
+                <p class="mb-0">✉️ lucia@ejemplo.com · Hecho con Bootstrap 6</p>
+              </footer>
+            </div>
+          </div>
+
+          <div class="card bg-subtle-success border-success mt-8">
+            <div class="card-body">
+              <strong class="fs-lg">🎉 ¡Página terminada!</strong>
+              <p class="mb-0">Has usado contenedor, grid, flexbox, espaciado, tipografía, botones, tarjetas y modo oscuro… <strong>sin escribir ni una línea de CSS propio</strong>. Cárgala entera en el laboratorio para verla junta, cambiarla y copiar el código:</p>
+              <div><button type="button" class="btn-solid theme-success" data-ejemplo="ejFinal" data-ir-lab>🧪 Abrir la página completa en el laboratorio</button></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ ERRORES ============ -->
+        <section id="errores">
+          <h2 class="fs-3xl fw-bold">🐞 Errores típicos del principiante</h2>
+          <p>Todos los hemos cometido. Si algo “no funciona”, repasa esta lista antes de desesperarte:</p>
+          <div class="vstack gap-4">
+            <div class="nota theme-danger">
+              <p><strong>1. Usar clases de versiones antiguas.</strong> <code>col-md-6</code>, <code>btn btn-primary</code>, <code>text-muted</code>, <code>text-primary</code>… no existen en v6. Las equivalentes son <code>md:col-6</code>, <code>btn-solid theme-primary</code>, <code>fg-3</code>, <code>fg-primary</code>. Si copias de un tutorial, mira de qué versión es.</p>
+            </div>
+            <div class="nota theme-danger">
+              <p><strong>2. Olvidar el viewport.</strong> En el ordenador todo parece perfecto y en el móvil sale diminuto y sin responsive. Revisa que tengas <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code>.</p>
+            </div>
+            <div class="nota theme-danger">
+              <p><strong>3. El JS sin <code>type="module"</code>.</strong> En la Consola sale <em>“Unexpected token 'export'”</em> y nada interactivo funciona (diálogos, menús…). Añade <code>type="module"</code> a la etiqueta <code>&lt;script&gt;</code>.</p>
+            </div>
+            <div class="nota theme-danger">
+              <p><strong>4. Copiar mal el <code>integrity</code>.</strong> Si cambias la versión en la URL pero dejas el hash antiguo (o al revés), el navegador bloquea el archivo y la página sale sin estilos. Copia siempre URL y hash juntos de la misma fuente.</p>
+            </div>
+            <div class="nota theme-danger">
+              <p><strong>5. Columnas sin fila (o fila sin columnas).</strong> Una <code>col-6</code> que no está <strong>directamente</strong> dentro de una <code>row</code> no hace nada, porque la <code>row</code> es la que activa el flexbox. Y al revés: dentro de una <code>row</code>, un hijo sin <code>col</code> ocupa el 100 %.</p>
+            </div>
+            <div class="nota theme-danger">
+              <p><strong>6. Leer los prefijos al revés.</strong> <code>md:d-none</code> no es “ocultar en tablet”, es “ocultar <strong>desde</strong> tablet en adelante”. Diseña primero el móvil sin prefijos y luego corrige hacia arriba.</p>
+            </div>
+            <div class="nota theme-danger">
+              <p><strong>7. Tu CSS “aplasta” a las utilidades.</strong> Bootstrap 6 va en capas <code>@layer</code> y el CSS <strong>sin capa</strong> gana siempre. Si en tu <code>estilos.css</code> pones <code>.tarjeta { padding: 2rem }</code>, luego <code>class="tarjeta p-0"</code> <strong>no quitará el padding</strong>. Solución: mete tu CSS en <code>@layer custom { … }</code> y las utilidades volverán a poder corregirlo.</p>
+            </div>
+            <div class="nota theme-danger">
+              <p><strong>8. Escribir mal una clase.</strong> <code>class="btn-solid theme-primay"</code> no da error: simplemente no hace nada. El navegador ignora las clases que no existen sin avisar. Inspecciona el elemento y revisa letra a letra.</p>
+            </div>
+            <div class="nota theme-danger">
+              <p><strong>9. Poner el CSS propio antes que Bootstrap.</strong> Enlaza siempre primero Bootstrap y después tu hoja de estilos, para que lo tuyo se lea al final y sea más fácil de razonar.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de la lección 1</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Tema</th><th>Clases / código</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td>Instalar</td><td><code>&lt;link … bootstrap.min.css&gt;</code> + <code>&lt;script type="module" … bootstrap.bundle.min.js&gt;</code></td><td>Cargar CSS (en el head) y JS (al final del body)</td></tr>
+                <tr><td>Imprescindible</td><td><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></td><td>Que el móvil use su ancho real</td></tr>
+                <tr><td>Componentes</td><td><code>btn-solid theme-primary btn-lg</code></td><td>componente-variante + tema + tamaño</td></tr>
+                <tr><td>Responsive</td><td><code>sm:</code> 576 · <code>md:</code> 768 · <code>lg:</code> 1024 · <code>xl:</code> 1280 · <code>2xl:</code> 1536</td><td>Aplicar “desde” ese ancho</td></tr>
+                <tr><td>Contenedores</td><td><code>container</code>, <code>container-fluid</code>, <code>md:container</code></td><td>Ancho máximo y centrado</td></tr>
+                <tr><td>Grid</td><td><code>row</code>, <code>col</code>, <code>col-6</code>, <code>col-auto</code>, <code>row-cols-3</code>, <code>g-4</code></td><td>Columnas (12 partes) → <a href="leccion-grid.html">Lección 3</a></td></tr>
+                <tr><td>Espaciado</td><td><code>{m|p}{t|b|s|e|x|y}-{0…12|auto}</code></td><td>Margen y relleno → <a href="leccion-utilidades.html">Lección 4</a></td></tr>
+                <tr><td>Flex</td><td><code>d-flex</code>, <code>justify-content-*</code>, <code>align-items-*</code>, <code>gap-*</code>, <code>hstack</code>, <code>vstack</code></td><td>Alinear en fila/columna → <a href="leccion-flexbox.html">Lección 2</a></td></tr>
+                <tr><td>Display</td><td><code>d-none</code>, <code>d-block</code>, <code>md:d-none</code>…</td><td>Mostrar / ocultar por pantalla</td></tr>
+                <tr><td>Texto</td><td><code>fs-5xl</code>, <code>fw-bold</code>, <code>fg-2</code>, <code>text-center</code></td><td>Tamaño, grosor, color, alineación</td></tr>
+                <tr><td>Modo oscuro</td><td><code>data-bs-theme="dark"</code> (+ <code>bg-body fg-body</code> en cajas)</td><td>Forzar tema oscuro en cualquier elemento</td></tr>
+                <tr><td>DevTools</td><td><kbd>F12</kbd> · clic derecho → Inspeccionar · <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>M</kbd></td><td>Ver clases, estilos y simular móviles</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ MINI-TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test: ¿lo has pillado?</h2>
+          <p>Piensa la respuesta antes de abrirla. ¡Sin trampas! 😉</p>
+          <div class="vstack gap-3">
+            <details class="p-4 rounded-7 bg-1">
+              <summary class="fw-bold">1. Tu web se ve perfecta en el ordenador pero diminuta en el móvil. ¿Qué es lo primero que revisas?</summary>
+              <p class="mt-3 mb-0">La etiqueta <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code>. Sin ella el móvil finge medir ~980 px y encoge la página.</p>
+            </details>
+            <details class="p-4 rounded-7 bg-1">
+              <summary class="fw-bold">2. ¿Qué significa <code>lg:col-4</code>? ¿Y qué ancho tiene ese elemento en un móvil?</summary>
+              <p class="mt-3 mb-0">“A partir de 1024 px, ocupa 4 de 12 columnas (un tercio)”. En el móvil no se aplica, así que mide lo que diga la clase sin prefijo (si no hay ninguna, el 100 % de la fila).</p>
+            </details>
+            <details class="p-4 rounded-7 bg-1">
+              <summary class="fw-bold">3. ¿Para qué sirven <code>integrity</code> y <code>crossorigin</code> en el enlace del CDN?</summary>
+              <p class="mt-3 mb-0"><code>integrity</code> es la huella del archivo: si lo que llega no coincide, el navegador lo bloquea (seguridad). <code>crossorigin="anonymous"</code> pide el archivo de otro dominio sin credenciales y es necesario para que esa comprobación funcione.</p>
+            </details>
+            <details class="p-4 rounded-7 bg-1">
+              <summary class="fw-bold">4. Descompón <code>btn-outline theme-danger btn-sm</code>.</summary>
+              <p class="mt-3 mb-0">Componente botón con variante “contorno” (<code>btn-outline</code>) + tema de color peligro/rojo (<code>theme-danger</code>) + tamaño pequeño (<code>btn-sm</code>).</p>
+            </details>
+            <details class="p-4 rounded-7 bg-1">
+              <summary class="fw-bold">5. Quieres que un aviso se vea solo en móvil. ¿Qué clases pones?</summary>
+              <p class="mt-3 mb-0"><code>d-block md:d-none</code>: visible desde 0 px y oculto desde tablet en adelante.</p>
+            </details>
+            <details class="p-4 rounded-7 bg-1">
+              <summary class="fw-bold">6. En la Consola aparece “Unexpected token 'export'”. ¿Qué has olvidado?</summary>
+              <p class="mt-3 mb-0">El <code>type="module"</code> en el <code>&lt;script&gt;</code> de Bootstrap. El bundle de v6 es un módulo ES y sin ese atributo el navegador no entiende el <code>export</code>.</p>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto de la lección 1: tu página de enlaces</h2>
+              <p>Crea <code>reto1.html</code> desde la plantilla base (sin copiar y pegar: ¡escríbela tú!) y maqueta una página tipo “link in bio” <strong>sobre ti</strong>:</p>
+              <ul>
+                <li>Todo dentro de un <code>container</code>, con la foto redonda, tu nombre y una frase, centrados.</li>
+                <li>Una columna de 4–5 enlaces con aspecto de botón (<code>btn-outline</code> con distintos <code>theme-*</code>), cada uno a todo el ancho (<code>w-100</code>), separados con <code>vstack gap-3</code>.</li>
+                <li>Que en móvil ocupe todo el ancho y desde tablet quede más estrecha y centrada (pista: <code>row</code> + <code>justify-content-center</code> + <code>md:col-6</code>).</li>
+                <li>Un pie de página con texto suave (<code>fg-3</code>).</li>
+                <li><strong>Extra:</strong> ponla en modo oscuro con <code>data-bs-theme</code>, y ábrela en tu móvil (o en modo dispositivo) para comprobar que el viewport funciona.</li>
+                <li><strong>Extra 2:</strong> inspecciona uno de tus botones con las DevTools y encuentra en qué <code>@layer</code> está cada regla.</li>
+              </ul>
+              <p class="mb-0">Pista: pruébalo primero en el 🧪 laboratorio de arriba y, cuando te guste, pásalo a tu archivo.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="index.html" class="btn-outline theme-secondary">← Campus</a>
+            <a href="leccion-flexbox.html" class="btn-solid theme-primary">Lección 2: Flexbox →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    // =========================================================
+    // JS propio de esta lección (no es Bootstrap)
+    // =========================================================
+    const CSS_BS = '<link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">'
+    const JS_BS = '<script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"><\/script>'
+
+    function temaActual () {
+      return document.documentElement.dataset.bsTheme ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    }
+
+    // Construye un documento HTML completo para un iframe
+    function documento (cuerpo, conBootstrap) {
+      const tema = conBootstrap ? ` data-bs-theme="${temaActual()}"` : ''
+      return `<!doctype html><html lang="es"${tema}><head><meta charset="utf-8">` +
+        `<meta name="viewport" content="width=device-width, initial-scale=1">` +
+        (conBootstrap ? CSS_BS : '') +
+        `</head><body>${cuerpo}${conBootstrap ? JS_BS : ''}</body></html>`
+    }
+
+    function quitarSangria (texto) {
+      const lineas = texto.replace(/^\n+|\s+$/g, '').split('\n')
+      const sangrias = lineas.filter(l => l.trim()).map(l => l.match(/^\s*/)[0].length)
+      const min = sangrias.length ? Math.min(...sangrias) : 0
+      return lineas.map(l => l.slice(min)).join('\n')
+    }
+
+    // Ajusta la altura del iframe a su contenido (mismo origen gracias a srcdoc)
+    function autoAltura (iframe, min, max) {
+      iframe.addEventListener('load', () => {
+        const medir = () => {
+          try {
+            const alto = iframe.contentDocument.documentElement.scrollHeight
+            iframe.style.height = Math.min(max, Math.max(min, alto)) + 'px'
+          } catch {}
+        }
+        medir()
+        setTimeout(medir, 600)   // otra vez cuando hayan cargado CSS e imágenes
+        setTimeout(medir, 1500)
+      })
+    }
+
+    // ---- 1. Comparación sin / con Bootstrap ----
+    function pintarComparacion () {
+      document.querySelectorAll('iframe.comparar').forEach(iframe => {
+        const tpl = document.getElementById(iframe.dataset.plantilla)
+        iframe.srcdoc = documento(tpl.innerHTML, iframe.hasAttribute('data-bootstrap'))
+      })
+    }
+    document.querySelectorAll('iframe.comparar').forEach(f => autoAltura(f, 200, 420))
+    pintarComparacion()
+
+    // ---- 2. Indicador de breakpoint en directo ----
+    const puntos = [['2xl:', 1536], ['xl:', 1280], ['lg:', 1024], ['md:', 768], ['sm:', 576]]
+    function pintarAncho () {
+      const ancho = window.innerWidth
+      const activos = puntos.filter(([, px]) => ancho >= px).map(([p]) => p).reverse()
+      document.getElementById('anchoActual').textContent = ancho
+      document.getElementById('bpActual').textContent =
+        activos.length ? 'sin prefijo + ' + activos.join(' + ') : 'sin prefijo (solo las de móvil)'
+    }
+    window.addEventListener('resize', pintarAncho)
+    pintarAncho()
+
+    // ---- 3. Laboratorio ----
+    const editor = document.getElementById('labHtml')
+    const vista = document.getElementById('labVista')
+    let temporizador
+
+    function pintarLaboratorio () {
+      vista.srcdoc = documento(editor.value, true)
+    }
+    function cargarEjemplo (id) {
+      editor.value = quitarSangria(document.getElementById(id).innerHTML)
+      pintarLaboratorio()
+    }
+
+    editor.addEventListener('input', () => {
+      clearTimeout(temporizador)
+      temporizador = setTimeout(pintarLaboratorio, 400)
+    })
+    // Tabulador = 2 espacios dentro del editor
+    editor.addEventListener('keydown', e => {
+      if (e.key !== 'Tab') return
+      e.preventDefault()
+      const { selectionStart: ini, selectionEnd: fin } = editor
+      editor.setRangeText('  ', ini, fin, 'end')
+    })
+
+    document.querySelectorAll('[data-ejemplo]').forEach(boton => {
+      boton.addEventListener('click', () => {
+        cargarEjemplo(boton.dataset.ejemplo)
+        if (boton.hasAttribute('data-ir-lab')) {
+          document.getElementById('laboratorio').scrollIntoView({ behavior: 'smooth' })
+        }
+      })
+    })
+
+    document.querySelectorAll('[data-ancho]').forEach(boton => {
+      boton.addEventListener('click', () => {
+        const px = boton.dataset.ancho
+        vista.style.width = px ? px + 'px' : '100%'
+        document.getElementById('labInfo').textContent =
+          px ? `Simulando una pantalla de ${px} px de ancho.` : 'Usando todo el ancho disponible.'
+      })
+    })
+
+    cargarEjemplo('ejHola')
+
+    // Si cambias el tema con 🌓, los iframes también cambian
+    new MutationObserver(() => { pintarComparacion(); pintarLaboratorio() })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] })
+  </script>
+</body>
+</html>

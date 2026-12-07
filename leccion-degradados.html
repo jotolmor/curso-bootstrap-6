@@ -1,0 +1,1885 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 11 · Degradados y degradados en movimiento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN para ver los ejemplos (no es parte de la lección):
+       .muestra       = caja donde se pinta cada degradado
+       .rejilla-muestras = rejilla de muestras
+       .etiqueta-valor = rotulito de código encima de cada muestra
+       ========================================================== */
+    .muestra {
+      min-height: 7rem;
+      border-radius: .9rem;
+      border: 1px solid var(--bs-border-color);
+    }
+    .muestra.alta { min-height: 12rem; }
+    .muestra.baja { min-height: 3.5rem; }
+    .rejilla-muestras {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    }
+    .etiqueta-valor { font-family: var(--bs-font-mono, monospace); font-size: .78rem; color: var(--bs-fg-2); margin: .9rem 0 .35rem; overflow-wrap: anywhere; }
+    .diagrama { min-width: 32rem; }   /* en móvil el dibujo se desliza dentro de su caja en vez de encogerse ilegible */
+    .diagrama text { font: 600 13px Inter, sans-serif; fill: currentColor; }
+    .diagrama .suave { fill-opacity: .7; font-weight: 500; }
+    /* Laboratorio */
+    #gVista { min-height: 18rem; border-radius: 1rem; border: 1px solid var(--bs-border-color); }
+    .parada-fila { display: grid; grid-template-columns: auto 1fr auto auto; gap: .6rem; align-items: center; }
+    .parada-fila output { font-family: var(--bs-font-mono, monospace); font-size: .8rem; min-width: 3.2rem; text-align: right; }
+    .tira { height: 3rem; border-radius: .6rem; border: 1px solid var(--bs-border-color); }
+    .lienzo-scroll-relleno { height: 46rem; }
+  </style>
+
+  <!-- ================== CSS DE LOS EJEMPLOS (lo muestra cada demo) ================== -->
+  <style data-efecto="velo-propio">
+    /* Bootstrap pinta .bg-gradient con la variable --bs-gradient.
+       Si la redefines en el elemento, cambias el "velo" sin tocar Bootstrap. */
+    .velo-diagonal {
+      --bs-gradient: linear-gradient(135deg, rgb(255 255 255 / .35), transparent 60%);
+    }
+    .velo-sombra {
+      --bs-gradient: linear-gradient(to bottom, transparent 40%, rgb(0 0 0 / .35));
+    }
+  </style>
+
+  <style data-efecto="mesh">
+    .mesh {
+      background:
+        radial-gradient(at 15% 20%, var(--bs-pink-400) 0, transparent 55%),
+        radial-gradient(at 85% 15%, var(--bs-amber-300) 0, transparent 50%),
+        radial-gradient(at 80% 85%, var(--bs-cyan-400) 0, transparent 55%),
+        radial-gradient(at 10% 90%, var(--bs-violet-500) 0, transparent 55%),
+        var(--bs-indigo-950);   /* la última capa: color de base */
+    }
+  </style>
+
+  <style data-efecto="grano">
+    /* Grano: ruido SVG (feTurbulence) en un pseudo-elemento por encima del fondo
+       y por debajo del texto (z-index: -1 dentro de un contexto aislado). */
+    .con-grano { position: relative; isolation: isolate; }
+    .con-grano::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+      opacity: .3;
+      mix-blend-mode: overlay;
+      pointer-events: none;
+    }
+  </style>
+
+  <style data-efecto="cristal">
+    .cristal-g {
+      background: color-mix(in oklch, var(--bs-bg-body) 55%, transparent);
+      backdrop-filter: blur(14px) saturate(1.5);
+      border: 1px solid color-mix(in oklch, var(--bs-white) 35%, transparent);
+    }
+  </style>
+
+  <style data-efecto="texto-degradado">
+    .texto-degradado {
+      display: inline-block;                 /* el fondo mide lo que mide el texto */
+      color: light-dark(var(--bs-violet-600), var(--bs-violet-300)); /* 1) respaldo */
+    }
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+      .texto-degradado {
+        /* 2) versión clásica y 3) versión moderna: si el navegador no entiende
+              "in oklch" descarta la 3ª línea y se queda con la 2ª */
+        background-image: linear-gradient(90deg, light-dark(var(--bs-violet-600), var(--bs-violet-300)), light-dark(var(--bs-pink-600), var(--bs-pink-300)));
+        background-image: linear-gradient(90deg in oklch, light-dark(var(--bs-violet-600), var(--bs-violet-300)), light-dark(var(--bs-pink-600), var(--bs-pink-300)));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+    }
+    /* Modo de alto contraste de Windows: fuera adornos */
+    @media (forced-colors: active) {
+      .texto-degradado { background: none; color: CanvasText; }
+    }
+  </style>
+
+  <style data-efecto="bordes">
+    /* A) border-image: facilísimo… pero IGNORA border-radius */
+    .borde-image {
+      border: 4px solid;
+      border-image: linear-gradient(135deg, var(--bs-pink-500), var(--bs-cyan-400)) 1;
+    }
+    /* B) Doble fondo: relleno en padding-box + degradado en border-box */
+    .borde-doble {
+      border: 4px solid transparent;
+      border-radius: 1rem;
+      background:
+        linear-gradient(var(--bs-bg-body), var(--bs-bg-body)) padding-box,
+        linear-gradient(135deg, var(--bs-pink-500), var(--bs-amber-400), var(--bs-cyan-400)) border-box;
+    }
+    /* C) Máscara: el interior queda TRANSPARENTE (se ve lo de detrás) */
+    .borde-mascara { position: relative; border-radius: 1rem; }
+    .borde-mascara::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      padding: 4px;                       /* = grosor del borde */
+      border-radius: inherit;
+      background: linear-gradient(135deg, var(--bs-pink-500), var(--bs-amber-400), var(--bs-cyan-400));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+      pointer-events: none;
+    }
+  </style>
+
+  <style data-efecto="brillo">
+    /* box-shadow no admite degradados: el "brillo" es un pseudo-elemento
+       con el degradado, desenfocado y metido DETRÁS de la tarjeta */
+    .brillo { position: relative; isolation: isolate; }
+    .brillo::before {
+      content: "";
+      position: absolute;
+      inset: .75rem;
+      z-index: -1;
+      border-radius: 1rem;
+      background: linear-gradient(135deg, var(--bs-pink-500), var(--bs-violet-500), var(--bs-cyan-400));
+      filter: blur(1.5rem);
+      opacity: .8;
+      transform: translateY(.6rem);
+    }
+  </style>
+
+  <style data-efecto="btn-degradado">
+    .btn-degradado {
+      /* Respaldo y colores del botón (variables de Bootstrap) */
+      --bs-btn-bg: var(--bs-blue-700);
+      --bs-btn-color: var(--bs-white);
+      --bs-btn-hover-color: var(--bs-white);
+      --bs-btn-active-color: var(--bs-white);
+      background-image: linear-gradient(135deg, var(--bs-blue-700), var(--bs-violet-700));
+      border-color: transparent;
+    }
+    /* Hover: una capa negra al 15 % POR ENCIMA del mismo degradado */
+    .btn-degradado:hover {
+      background-image:
+        linear-gradient(rgb(0 0 0 / .15), rgb(0 0 0 / .15)),
+        linear-gradient(135deg, var(--bs-blue-700), var(--bs-violet-700));
+      border-color: transparent;
+    }
+    /* Nuestro CSS sin capa gana a Bootstrap… también al :disabled */
+    .btn-degradado:disabled,
+    .btn-degradado.disabled { background-image: none; }
+  </style>
+
+  <style data-efecto="scrim">
+    .foto-scrim { position: relative; overflow: hidden; border-radius: 1rem; margin: 0; }
+    .foto-scrim figcaption {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 4rem 1.25rem 1.25rem;
+      color: #fff;
+    }
+    /* Ingenuo: 2 paradas → se nota la "línea" donde empieza */
+    .scrim-ingenuo figcaption {
+      background: linear-gradient(to top, rgb(0 0 0 / .8), transparent);
+    }
+    /* Suavizado: varias paradas imitan una curva (ease-out) */
+    .scrim-suave figcaption {
+      background: linear-gradient(to top,
+        rgb(0 0 0 / .8) 0%,
+        rgb(0 0 0 / .6) 30%,
+        rgb(0 0 0 / .3) 60%,
+        rgb(0 0 0 / .1) 85%,
+        transparent 100%);
+    }
+  </style>
+
+  <style data-efecto="desplazar">
+    .desplazar {
+      /* el último color repite el primero: así el mosaico encaja consigo mismo */
+      background: linear-gradient(90deg, var(--bs-violet-600), var(--bs-pink-600), var(--bs-blue-700), var(--bs-violet-600));
+      background-size: 200% 100%;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .desplazar { animation: desplazar 8s linear infinite; }
+    }
+    /* Con tamaño 200 %, moverse -200 % = recorrer un mosaico entero → bucle perfecto */
+    @keyframes desplazar {
+      to { background-position: -200% 0; }
+    }
+  </style>
+
+  <style data-efecto="tono">
+    .tono-vivo {
+      background: linear-gradient(135deg, var(--bs-violet-500), var(--bs-pink-500));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .tono-vivo { animation: tono 10s linear infinite; }
+    }
+    @keyframes tono {
+      to { filter: hue-rotate(360deg); }
+    }
+  </style>
+
+  <style data-efecto="salto">
+    /* ❌ Esto NO se anima: background-image no es interpolable → salta */
+    .salto {
+      background: linear-gradient(135deg, var(--bs-violet-600), var(--bs-pink-700));
+      transition: background 1s;
+    }
+    .salto:hover, .salto:focus-visible {
+      background: linear-gradient(135deg, var(--bs-teal-700), var(--bs-blue-700));
+    }
+  </style>
+
+  <style data-efecto="property-color">
+    /* ✅ Registramos dos variables como COLORES: ahora sí se pueden interpolar */
+    @property --c1 { syntax: '<color>'; inherits: false; initial-value: transparent; }
+    @property --c2 { syntax: '<color>'; inherits: false; initial-value: transparent; }
+
+    .suave {
+      --c1: var(--bs-violet-600);
+      --c2: var(--bs-pink-700);
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      transition: --c1 1s, --c2 1s;
+    }
+    .suave:hover, .suave:focus-visible {
+      --c1: var(--bs-teal-700);
+      --c2: var(--bs-blue-700);
+    }
+  </style>
+
+  <style data-efecto="property-angulo">
+    @property --angulo {
+      syntax: '<angle>';
+      inherits: false;
+      initial-value: 0deg;
+    }
+    .gira-angulo {
+      background: linear-gradient(var(--angulo), var(--bs-blue-500), var(--bs-violet-500) 40%, var(--bs-pink-500) 60%, var(--bs-amber-400));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .gira-angulo { animation: girar-angulo 6s linear infinite; }
+    }
+    @keyframes girar-angulo {
+      to { --angulo: 360deg; }
+    }
+  </style>
+
+  <style data-efecto="property-parada">
+    @property --p {
+      syntax: '<percentage>';
+      inherits: false;
+      initial-value: 0%;
+    }
+    .barrido {
+      background: linear-gradient(90deg,
+        var(--bs-bg-3) calc(var(--p) - 25%),
+        var(--bs-primary-bg) var(--p),
+        var(--bs-bg-3) calc(var(--p) + 25%));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .barrido { animation: barrido 2.4s ease-in-out infinite alternate; }
+    }
+    @keyframes barrido {
+      to { --p: 100%; }
+    }
+  </style>
+
+  <style data-efecto="borde-giratorio">
+    @property --giro {
+      syntax: '<angle>';
+      inherits: false;
+      initial-value: 0deg;
+    }
+    .borde-giratorio {
+      border: 3px solid transparent;
+      border-radius: 1.25rem;
+      background:
+        linear-gradient(var(--bs-bg-body), var(--bs-bg-body)) padding-box,
+        conic-gradient(from var(--giro), var(--bs-violet-500), var(--bs-pink-500), var(--bs-amber-400), var(--bs-cyan-400), var(--bs-violet-500)) border-box;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .borde-giratorio { animation: borde-giratorio 5s linear infinite; }
+    }
+    @keyframes borde-giratorio {
+      to { --giro: 360deg; }
+    }
+  </style>
+
+  <style data-efecto="blobs">
+    .blobs {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background: var(--bs-gray-975);
+    }
+    /* Dos manchas = dos radiales en pseudo-elementos. Solo movemos transform. */
+    .blobs::before,
+    .blobs::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 75%;
+      aspect-ratio: 1;
+    }
+    .blobs::before {
+      top: -35%; left: -15%;
+      background: radial-gradient(closest-side, var(--bs-violet-500), transparent);
+    }
+    .blobs::after {
+      bottom: -40%; right: -15%;
+      background: radial-gradient(closest-side, var(--bs-cyan-400), transparent);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .blobs::before { animation: flotar 14s ease-in-out infinite alternate; }
+      .blobs::after  { animation: flotar 19s ease-in-out infinite alternate-reverse; }
+    }
+    @keyframes flotar {
+      to { transform: translate(30%, 20%) scale(1.2); }
+    }
+  </style>
+
+  <style data-efecto="foco-raton">
+    .foco-raton {
+      --x: 50%;
+      --y: 50%;
+      background:
+        radial-gradient(circle 14rem at var(--x) var(--y),
+          color-mix(in oklch, var(--bs-violet-500) 45%, transparent), transparent 70%),
+        var(--bs-bg-2);
+    }
+  </style>
+
+  <style data-efecto="esqueleto">
+    .esqueleto {
+      position: relative;
+      overflow: hidden;
+      background: var(--bs-bg-3);
+      border-radius: .5rem;
+    }
+    /* El brillo es un pseudo-elemento que se DESPLAZA (transform), no un fondo que se repinta */
+    .esqueleto::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--bs-bg-body) 75%, transparent), transparent);
+      transform: translateX(-100%);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .esqueleto::after { animation: esqueleto 1.6s ease-in-out infinite; }
+    }
+    @keyframes esqueleto {
+      to { transform: translateX(100%); }
+    }
+  </style>
+
+  <style data-efecto="brillo-pasa">
+    .brillo-pasa { position: relative; overflow: hidden; isolation: isolate; }
+    .brillo-pasa::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;            /* encima del fondo del botón, debajo del texto */
+      background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .45) 50%, transparent 65%);
+      transform: translateX(-100%);
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .brillo-pasa::after { animation: brillo-pasa 4s ease-in-out infinite; }
+    }
+    /* Del 0 al 60 % no se mueve: es la "pausa" entre brillos */
+    @keyframes brillo-pasa {
+      0%, 60% { transform: translateX(-100%); }
+      100%    { transform: translateX(100%); }
+    }
+  </style>
+
+  <style data-efecto="texto-vivo">
+    .texto-vivo {
+      display: inline-block;
+      color: light-dark(var(--bs-violet-600), var(--bs-violet-300)); /* respaldo */
+    }
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+      .texto-vivo {
+        background-image: linear-gradient(90deg,
+          light-dark(var(--bs-violet-600), var(--bs-violet-300)),
+          light-dark(var(--bs-pink-600), var(--bs-pink-300)),
+          light-dark(var(--bs-blue-600), var(--bs-cyan-300)),
+          light-dark(var(--bs-violet-600), var(--bs-violet-300)));
+        background-size: 200% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .texto-vivo { animation: texto-vivo 6s linear infinite; }
+      }
+    }
+    @keyframes texto-vivo {
+      to { background-position: -200% 0; }
+    }
+  </style>
+
+  <style data-efecto="cielo-scroll">
+    @property --cielo-1 { syntax: '<color>'; inherits: false; initial-value: oklch(78% 0.11 230); }
+    @property --cielo-2 { syntax: '<color>'; inherits: false; initial-value: oklch(96% 0.04 95); }
+
+    .cielo-scroll {
+      height: 16rem;
+      overflow-y: auto;
+      color: oklch(22% 0.03 260);
+      background: linear-gradient(to bottom, var(--cielo-1), var(--cielo-2));
+    }
+    /* Solo si el navegador entiende las animaciones ligadas al scroll */
+    @supports (animation-timeline: scroll()) {
+      .cielo-scroll {
+        animation: anochecer linear both;
+        animation-timeline: scroll(self);   /* el progreso = el scroll de la propia caja */
+      }
+    }
+    @keyframes anochecer {
+      50%  { --cielo-1: oklch(62% 0.17 35);  --cielo-2: oklch(86% 0.14 75); color: oklch(22% 0.03 260); }
+      100% { --cielo-1: oklch(16% 0.05 275); --cielo-2: oklch(32% 0.12 300); color: oklch(96% 0.01 260); }
+    }
+  </style>
+
+  <style data-efecto="pausa">
+    /* Botón de pausa: congela todas las animaciones de dentro */
+    .pausado,
+    .pausado *,
+    .pausado *::before,
+    .pausado *::after,
+    .pausado::before,
+    .pausado::after { animation-play-state: paused !important; }
+  </style>
+
+  <!-- ===== Recetas ===== -->
+  <style data-efecto="receta-hero">
+    .hero-aurora {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background: var(--bs-gray-975);
+    }
+    /* Una capa ENORME con tres radiales que gira despacio: la aurora */
+    .hero-aurora::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -50%;
+      background:
+        radial-gradient(closest-side at 30% 35%, color-mix(in oklch, var(--bs-violet-500) 70%, transparent), transparent),
+        radial-gradient(closest-side at 70% 40%, color-mix(in oklch, var(--bs-cyan-400) 55%, transparent), transparent),
+        radial-gradient(closest-side at 50% 70%, color-mix(in oklch, var(--bs-pink-500) 50%, transparent), transparent);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-aurora::before { animation: aurora 30s linear infinite; }
+    }
+    @keyframes aurora {
+      to { transform: rotate(1turn); }
+    }
+  </style>
+
+  <style data-efecto="receta-login">
+    .login-mesh {
+      background:
+        radial-gradient(at 10% 10%, color-mix(in oklch, var(--bs-violet-500) 80%, transparent) 0, transparent 50%),
+        radial-gradient(at 90% 20%, color-mix(in oklch, var(--bs-pink-500) 70%, transparent) 0, transparent 45%),
+        radial-gradient(at 75% 95%, color-mix(in oklch, var(--bs-cyan-400) 70%, transparent) 0, transparent 50%),
+        light-dark(var(--bs-indigo-100), var(--bs-indigo-950));
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">Lección 11 · Intermedio → Avanzado</span>
+      <h1 class="fs-5xl fw-bold lh-1">Degradados y degradados en movimiento 🌈</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">De “un color que pasa a otro” a auroras, bordes que giran, brillos y fondos que siguen al ratón. Entendiendo cada pieza, sin que la web vaya a tirones y sin marear a nadie.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#intro">Qué vas a aprender</a>
+          <a href="#bootstrap">1. Lo que trae Bootstrap 6</a>
+          <a href="#lineal">2. Anatomía de linear-gradient</a>
+          <a href="#paradas">3. Paradas y pistas de color</a>
+          <a href="#rayas">4. Paradas duras y repeating</a>
+          <a href="#radial">5. radial-gradient</a>
+          <a href="#conico">6. conic-gradient</a>
+          <a href="#patrones">7. Patrones</a>
+          <a href="#interpolacion">8. Espacios de color</a>
+          <a href="#capas">9. Capas, mesh y grano</a>
+          <a href="#texto">10. Texto con degradado</a>
+          <a href="#bordes">11. Bordes y brillos</a>
+          <a href="#botones">12. Botones y fotos</a>
+          <a href="#mover">13. Mover un degradado</a>
+          <a href="#property">14. @property</a>
+          <a href="#catalogo">15. Catálogo en movimiento</a>
+          <a href="#rendimiento">16. Rendimiento y accesibilidad</a>
+          <a href="#laboratorio">🧪 Generador</a>
+          <a href="#recetas">🍳 Recetas reales</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- Interruptor de movimiento (arriba del todo) -->
+        <div class="nota theme-warning">
+          <p><strong>🎬 Antes de nada: ¿ves las cosas moverse?</strong> Si tu sistema tiene activado <em>“reducir movimiento”</em>, los degradados animados de esta lección se quedan <strong>quietos a propósito</strong> (es justo lo que te voy a enseñar a hacer). Para estudiarlos, activa este interruptor: solo afecta a esta página y puedes apagarlo cuando quieras.</p>
+          <div class="form-field">
+            <div class="switch"><input type="checkbox" id="verAnimaciones1" class="interruptor-movimiento" role="switch" switch></div>
+            <label for="verAnimaciones1">Ver animaciones aunque mi sistema pida reducir movimiento</label>
+          </div>
+          <p class="fs-sm fg-2 mt-3 estado-movimiento" aria-live="polite"></p>
+        </div>
+
+        <!-- ============ INTRO ============ -->
+        <section id="intro">
+          <h2 class="fs-3xl fw-bold">Qué vas a aprender (y por qué importa)</h2>
+          <p>Un degradado es una <strong>imagen que dibuja el navegador</strong> a partir de unas pocas instrucciones: “empieza en este color, acaba en este otro, en esta dirección”. No pesa nada (no hay que descargar ningún archivo), se adapta a cualquier tamaño sin pixelarse y, si usas las variables de Bootstrap, <strong>cambia solo con el tema y el modo oscuro</strong>.</p>
+          <p>Piensa en un <strong>pintor con un aerógrafo</strong> 🎨: tú no le das un cuadro terminado, le das instrucciones (“desde la esquina de arriba a la izquierda, violeta; al llegar a la mitad, rosa; al final, naranja”). Cuanto mejor conozcas su idioma (ángulos, paradas, espacios de color, capas), más cosas le podrás pedir. Y si además le pides que <strong>mueva</strong> el aerógrafo, tienes degradados animados… que, mal hechos, hacen sudar al ordenador y marean a la gente.</p>
+          <div class="nota theme-info">
+            <p>📚 Ya tienes una base: en la <a href="leccion-03-colores-y-temas.html#opacidad">Lección 3 · Colores y temas</a> viste <code>.bg-gradient</code> y cuatro degradados de ejemplo, y en la <a href="leccion-05-efectos.html#s68">Lección 5 · Efectos</a> el degradado animado básico, el cristal, el borde degradado y <code>prefers-reduced-motion</code>. Aquí <strong>no lo repetimos</strong>: lo desmontamos pieza a pieza y vamos mucho más lejos.</p>
+          </div>
+          <div class="row row-cols-1 md:row-cols-3 g-4 mt-2">
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>🧠 Entender</strong><p class="fg-2 mb-0">Ángulos, paradas, pistas, formas, espacios de color y por qué algunos degradados se ven “sucios”.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>🛠️ Construir</strong><p class="fg-2 mb-0">Patrones, mesh, grano, texto y bordes degradados, botones de Bootstrap y fotos legibles.</p></div></div></div>
+            <div class="col"><div class="card h-100"><div class="card-body"><strong>🎬 Animar bien</strong><p class="fg-2 mb-0"><code>@property</code>, auroras, bordes que giran, brillos, scroll… sin tirones y respetando a quien no quiere movimiento.</p></div></div></div>
+          </div>
+        </section>
+
+        <!-- ============ 1 BOOTSTRAP ============ -->
+        <section id="bootstrap">
+          <h2 class="fs-3xl fw-bold">1. Lo que trae Bootstrap 6 (y lo que no)</h2>
+          <p>Antes de escribir CSS propio, mira qué hay en la caja. He buscado <code>gradient</code> en el CSS de Bootstrap 6 y esto es todo lo que aparece:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Pieza</th><th>Qué hace por dentro</th></tr></thead>
+              <tbody>
+                <tr><td><code>--bs-gradient</code></td><td>Una variable en <code>:root</code>: <code>linear-gradient(180deg, blanco al 15 %, blanco al 0 %)</code>. Un “velo” de luz de arriba abajo.</td></tr>
+                <tr><td><code>.bg-gradient</code></td><td><code>background-image: var(--bs-gradient)</code>. Pone ese velo <strong>encima</strong> del <code>background-color</code> que ya tengas (<code>bg-primary</code>, <code>bg-success</code>…).</td></tr>
+                <tr><td><code>btn-styled</code></td><td>Junto a <code>btn-solid</code>, añade su propio degradado sutil (<code>--bs-btn-gradient-start/end</code>) más sombra y borde. Botones “con relieve”.</td></tr>
+                <tr><td><code>progress-bar-striped</code> + <code>progress-bar-animated</code></td><td>Rayas hechas con un <code>linear-gradient(45deg…)</code> repetido que se desplaza animando <code>background-position</code>.</td></tr>
+                <tr><td><code>placeholder-wave</code></td><td>El brillo de los <em>skeletons</em> de carga: una <strong>máscara</strong> con degradado que se desplaza.</td></tr>
+                <tr><td>Pills activas, thumb del <code>range</code></td><td>Usan <code>var(--bs-gradient)</code> por dentro, así que también cambian si la redefines.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Y lo que <strong>no</strong> trae: no hay clases de ángulo, ni de colores de degradado, ni radiales o cónicos, ni animaciones de degradado. Para eso está esta lección. 😉</p>
+
+          <div class="demo resultado" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <div class="p-6 rounded-7 bg-primary fg-contrast-primary">bg-primary (sin velo)</div>
+              <div class="p-6 rounded-7 bg-primary bg-gradient fg-contrast-primary">bg-primary bg-gradient</div>
+              <button type="button" class="btn-solid theme-inverse">btn-solid</button>
+              <button type="button" class="btn-solid btn-styled theme-inverse">btn-solid btn-styled</button>
+            </div>
+            <div class="progress mt-5" role="progressbar" aria-label="Ejemplo de barra con rayas" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 65%">65 %</div>
+            </div>
+            <p class="placeholder-wave mt-5 mb-0" aria-hidden="true">
+              <span class="placeholder col-7"></span>
+              <span class="placeholder col-4"></span>
+              <span class="placeholder col-9"></span>
+            </p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Personaliza el velo sin tocar Bootstrap</h3>
+          <p>Como <code>.bg-gradient</code> solo lee una variable, puedes <strong>redefinir <code>--bs-gradient</code></strong> en un elemento (o en <code>:root</code> para toda la web) y el velo cambia. Es el patrón de Bootstrap 6 en estado puro: las clases leen variables, tú cambias variables.</p>
+          <div class="demo resultado" data-css="velo-propio" data-abierto>
+            <div class="d-flex flex-wrap gap-3">
+              <div class="p-6 rounded-7 bg-accent bg-gradient velo-diagonal fg-contrast-accent">Velo diagonal</div>
+              <div class="p-6 rounded-7 bg-success bg-gradient velo-sombra fg-contrast-success">Velo de sombra</div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Las animaciones de Bootstrap (<code>progress-bar-animated</code>, <code>placeholder-wave</code>) llevan su propio <code>@media (prefers-reduced-motion: reduce)</code> y viven en el CSS del CDN, que esta página no puede tocar. Si tu sistema pide reducir movimiento, esas dos se quedan quietas <strong>aunque actives el interruptor</strong>: es Bootstrap haciendo bien su trabajo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 2 LINEAL ============ -->
+        <section id="lineal">
+          <h2 class="fs-3xl fw-bold">2. Anatomía de <code>linear-gradient</code></h2>
+          <p>La receta completa es:</p>
+<pre class="bloque"><code>linear-gradient( [dirección] [espacio de color], color1 [posición], [pista], color2 [posición], … )</code></pre>
+          <p>Lo primero es la <strong>dirección</strong>. Hay dos formas de darla:</p>
+          <ul>
+            <li><strong>Palabras</strong>: <code>to right</code>, <code>to bottom</code> (la de por defecto), <code>to top left</code>… Dicen <em>hacia dónde va</em> el degradado.</li>
+            <li><strong>Ángulos</strong>: <code>0deg</code> apunta <strong>hacia arriba</strong> y se gira <strong>en el sentido de las agujas del reloj</strong>: <code>90deg</code> = hacia la derecha, <code>180deg</code> = hacia abajo, <code>270deg</code> = hacia la izquierda. También vale <code>0.25turn</code> (= 90deg).</li>
+          </ul>
+          <div class="demo" data-sin-codigo>
+            <svg class="diagrama w-100" viewBox="0 0 660 300" role="img" aria-label="Diagrama: 0deg apunta arriba, 90deg a la derecha, 180deg abajo y 270deg a la izquierda. A la derecha, una caja con la línea del degradado a 135 grados.">
+              <defs>
+                <marker id="fl1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="oklch(62% 0.2 330)"/></marker>
+                <marker id="fl2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker>
+                <linearGradient id="dg135" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="oklch(56% 0.24 300)"/>
+                  <stop offset="1" stop-color="oklch(80% 0.15 75)"/>
+                </linearGradient>
+              </defs>
+              <!-- brújula -->
+              <circle cx="160" cy="150" r="95" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2"/>
+              <line x1="160" y1="150" x2="160" y2="65" stroke="currentColor" stroke-width="2" marker-end="url(#fl2)"/>
+              <line x1="160" y1="150" x2="245" y2="150" stroke="currentColor" stroke-width="2" marker-end="url(#fl2)"/>
+              <line x1="160" y1="150" x2="160" y2="235" stroke="currentColor" stroke-width="2" marker-end="url(#fl2)"/>
+              <line x1="160" y1="150" x2="75" y2="150" stroke="currentColor" stroke-width="2" marker-end="url(#fl2)"/>
+              <line x1="160" y1="150" x2="222" y2="212" stroke="oklch(62% 0.2 330)" stroke-width="3" marker-end="url(#fl1)"/>
+              <text x="160" y="40" text-anchor="middle">0deg · to top</text>
+              <text x="262" y="146" text-anchor="start">90deg</text>
+              <text x="262" y="162" text-anchor="start" class="suave">to right</text>
+              <text x="160" y="270" text-anchor="middle">180deg · to bottom</text>
+              <text x="58" y="146" text-anchor="end">270deg</text>
+              <text x="58" y="162" text-anchor="end" class="suave">to left</text>
+              <text x="236" y="232" fill="oklch(62% 0.2 330)">135deg</text>
+              <path d="M160 92 A58 58 0 0 1 201 191" fill="none" stroke="oklch(62% 0.2 330)" stroke-dasharray="4 4"/>
+              <!-- caja -->
+              <rect x="390" y="60" width="230" height="170" rx="12" fill="url(#dg135)"/>
+              <line x1="380" y1="50" x2="630" y2="240" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#fl2)"/>
+              <text x="505" y="270" text-anchor="middle">la “línea del degradado” cruza la caja</text>
+              <text x="505" y="288" text-anchor="middle" class="suave">el 0 % y el 100 % tocan justo las esquinas</text>
+            </svg>
+          </div>
+          <p class="mt-5">Un detalle fino: con <code>to top right</code> (palabras de esquina) el navegador calcula el ángulo para que la diagonal vaya <strong>exactamente de esquina a esquina</strong>, sea cual sea la proporción de la caja. Con <code>45deg</code> el ángulo es fijo: en una caja muy apaisada no coincide con la diagonal. Por eso a veces “parece que no llega” al rincón.</p>
+
+          <div class="demo resultado" data-abierto>
+            <div class="rejilla-muestras">
+              <div><p class="etiqueta-valor">to right</p><div class="muestra" style="background: linear-gradient(to right, var(--bs-violet-500), var(--bs-amber-400))"></div></div>
+              <div><p class="etiqueta-valor">180deg (= por defecto)</p><div class="muestra" style="background: linear-gradient(180deg, var(--bs-violet-500), var(--bs-amber-400))"></div></div>
+              <div><p class="etiqueta-valor">to top right</p><div class="muestra" style="background: linear-gradient(to top right, var(--bs-violet-500), var(--bs-amber-400))"></div></div>
+              <div><p class="etiqueta-valor">45deg</p><div class="muestra" style="background: linear-gradient(45deg, var(--bs-violet-500), var(--bs-amber-400))"></div></div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Error típico:</strong> escribir <code>linear-gradient(right, …)</code> (sin <code>to</code>). Era la sintaxis antigua con prefijo <code>-webkit-</code> y significaba lo contrario (“desde la derecha”). Hoy es inválida y el navegador <strong>descarta toda la declaración</strong>: no ves nada y no sale ningún error. Si un degradado “no aparece”, revisa primero la sintaxis en las DevTools (sale tachado).</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 PARADAS ============ -->
+        <section id="paradas">
+          <h2 class="fs-3xl fw-bold">3. Paradas, posiciones y pistas de color</h2>
+          <p>Cada color de la lista es una <strong>parada de color</strong> (<em>color stop</em>). Si no les das posición, el navegador las reparte a partes iguales: con 3 colores, en 0 %, 50 % y 100 %. Si les das posición, tú mandas:</p>
+          <ul>
+            <li><strong>Antes de la primera parada</strong> y <strong>después de la última</strong>, el color es <strong>sólido</strong>. <code>violeta 20%, ámbar 80%</code> = violeta liso hasta el 20 %, transición del 20 al 80 %, ámbar liso hasta el final.</li>
+            <li><strong>Dos posiciones en un mismo color</strong>: <code>violeta 0 30%</code> es una franja sólida del 0 al 30 %.</li>
+            <li><strong>Pista de color</strong> (<em>color hint</em>): un porcentaje <em>suelto</em> entre dos colores (<code>violeta, 25%, ámbar</code>) dice dónde está el <strong>punto medio</strong> de la mezcla. La transición sigue ocupando todo el tramo, pero se “apresura” o se “frena”.</li>
+          </ul>
+          <div class="demo" data-sin-codigo>
+            <svg class="diagrama w-100" viewBox="0 0 660 290" role="img" aria-label="Tres barras: paradas en 20 y 80 por ciento con zonas sólidas, una parada dura en el 50 por ciento y una pista de color en el 25 por ciento.">
+              <defs>
+                <linearGradient id="dgA" x1="0" x2="1"><stop offset=".2" stop-color="oklch(56% 0.24 300)"/><stop offset=".8" stop-color="oklch(80% 0.15 75)"/></linearGradient>
+                <linearGradient id="dgB" x1="0" x2="1"><stop offset=".5" stop-color="oklch(56% 0.24 300)"/><stop offset=".5" stop-color="oklch(80% 0.15 75)"/></linearGradient>
+                <linearGradient id="dgC" x1="0" x2="1"><stop offset="0" stop-color="oklch(56% 0.24 300)"/><stop offset=".25" stop-color="oklch(68% 0.2 340)"/><stop offset="1" stop-color="oklch(80% 0.15 75)"/></linearGradient>
+              </defs>
+              <text x="40" y="28">violeta 20%, ámbar 80%</text>
+              <rect x="40" y="38" width="580" height="40" rx="8" fill="url(#dgA)"/>
+              <path d="M156 84 l-6 10 h12z M504 84 l-6 10 h12z" fill="currentColor"/>
+              <text x="98" y="112" text-anchor="middle" class="suave">sólido</text>
+              <text x="330" y="112" text-anchor="middle" class="suave">transición</text>
+              <text x="562" y="112" text-anchor="middle" class="suave">sólido</text>
+
+              <text x="40" y="146">violeta 50%, ámbar 50%  → parada dura</text>
+              <rect x="40" y="156" width="580" height="30" rx="8" fill="url(#dgB)"/>
+              <path d="M330 190 l-6 10 h12z" fill="currentColor"/>
+
+              <text x="40" y="232">violeta, 25%, ámbar  → pista: el punto medio va al 25 %</text>
+              <rect x="40" y="242" width="580" height="30" rx="8" fill="url(#dgC)"/>
+              <path d="M185 276 l-6 10 h12z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="demo resultado mt-5" data-abierto>
+            <p class="etiqueta-valor">Reparto automático (0 %, 50 %, 100 %)</p>
+            <div class="muestra baja" style="background: linear-gradient(to right, var(--bs-violet-500), var(--bs-pink-500), var(--bs-amber-400))"></div>
+            <p class="etiqueta-valor">Posiciones propias: el rosa se queda en una franja estrecha</p>
+            <div class="muestra baja" style="background: linear-gradient(to right, var(--bs-violet-500) 40%, var(--bs-pink-500) 50%, var(--bs-amber-400) 60%)"></div>
+            <p class="etiqueta-valor">Franja sólida con dos posiciones</p>
+            <div class="muestra baja" style="background: linear-gradient(to right, var(--bs-violet-500), var(--bs-pink-500) 35% 65%, var(--bs-amber-400))"></div>
+            <p class="etiqueta-valor">Pista de color al 15 %: el ámbar “llega antes”</p>
+            <div class="muestra baja" style="background: linear-gradient(to right, var(--bs-violet-500), 15%, var(--bs-amber-400))"></div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <strong>Para qué sirve la pista en la vida real:</strong> para que una sombra o un velo <em>parezca natural</em>. La luz no se apaga en línea recta; con una pista (<code>rgb(0 0 0 / .6), 30%, transparent</code>) el oscuro se concentra cerca del borde y se desvanece rápido. Lo usarás en los velos sobre fotos (sección 12).</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 RAYAS ============ -->
+        <section id="rayas">
+          <h2 class="fs-3xl fw-bold">4. Paradas duras y <code>repeating-linear-gradient</code>: rayas</h2>
+          <p>Si dos paradas consecutivas están <strong>en la misma posición</strong>, la transición mide cero: el color cambia de golpe. Eso es una <strong>parada dura</strong>, y con ellas un “degradado” se convierte en <strong>bandas</strong>: banderas, barras de progreso, rayas.</p>
+          <p>Truco de sintaxis: si una posición es <strong>menor</strong> que la anterior, el navegador la sube hasta la anterior. Por eso todo el mundo escribe <code>0</code> en la segunda: <code>rojo 50%, azul 0</code> significa “azul empieza justo donde acabó el rojo”. Te ahorra repetir números.</p>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">Tres bandas con paradas duras (cada color con dos posiciones)</p>
+            <div class="muestra baja" style="background: linear-gradient(to right, var(--bs-red-500) 0 33.3%, var(--bs-amber-400) 0 66.6%, var(--bs-teal-500) 0)"></div>
+            <p class="etiqueta-valor">repeating-linear-gradient: el patrón se repite cada 24px</p>
+            <div class="muestra baja" style="background: repeating-linear-gradient(45deg, var(--bs-amber-400) 0 12px, var(--bs-gray-900) 0 24px)"></div>
+            <p class="etiqueta-valor">Rayas sutiles sobre un color de tema (así son las de progress-bar-striped)</p>
+            <div class="muestra baja" style="background: repeating-linear-gradient(-45deg, rgb(255 255 255 / .18) 0 10px, transparent 0 20px), var(--bs-primary-bg)"></div>
+          </div>
+          <p class="mt-5"><strong>¿Cómo funciona <code>repeating-</code>?</strong> Coge el tramo entre la primera y la última parada (aquí, de 0 a 24px) y lo repite como un azulejo a lo largo de toda la línea del degradado. Por eso con <code>repeating-</code> las posiciones suelen ir en <strong>px o rem</strong>: si pones la última parada en 100 %, el azulejo ocupa toda la caja y no se repite nada.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Bordes de sierra:</strong> las paradas duras en diagonal pueden verse dentadas (el navegador no suaviza el cambio). Si se nota, separa las posiciones 1px: <code>amarillo 0 12px, negro 13px 24px</code>. Ese píxel de transición actúa como antialias.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 RADIAL ============ -->
+        <section id="radial">
+          <h2 class="fs-3xl fw-bold">5. <code>radial-gradient</code>: forma, tamaño y posición</h2>
+          <p>En un radial, la “línea del degradado” sale del <strong>centro</strong> hacia fuera, como las ondas al tirar una piedra al agua. Su receta:</p>
+<pre class="bloque"><code>radial-gradient( [forma] [tamaño] [at posición] [espacio], paradas… )</code></pre>
+          <ul>
+            <li><strong>Forma</strong>: <code>ellipse</code> (por defecto, se estira con la caja) o <code>circle</code> (siempre redondo).</li>
+            <li><strong>Tamaño</strong>: hasta dónde llega el 100 %. Palabras: <code>closest-side</code>, <code>farthest-side</code>, <code>closest-corner</code>, <code>farthest-corner</code> (por defecto). O medidas: <code>circle 8rem</code>, <code>ellipse 60% 40%</code>.</li>
+            <li><strong>Posición</strong>: <code>at 30% 20%</code>, <code>at top left</code>, <code>at center</code> (por defecto).</li>
+          </ul>
+          <div class="demo" data-sin-codigo>
+            <svg class="diagrama w-100" viewBox="0 0 660 250" role="img" aria-label="Diagrama de un radial con centro en el 30 por ciento: una flecha corta llega al lado más cercano y otra larga a la esquina más lejana.">
+              <defs>
+                <marker id="fl3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker>
+                <radialGradient id="dgR" cx=".3" cy=".4" r=".8"><stop offset="0" stop-color="oklch(80% 0.15 75)"/><stop offset="1" stop-color="oklch(56% 0.24 300)"/></radialGradient>
+              </defs>
+              <rect x="40" y="30" width="360" height="190" rx="12" fill="url(#dgR)"/>
+              <circle cx="148" cy="106" r="5" fill="currentColor"/>
+              <line x1="148" y1="106" x2="148" y2="36" stroke="currentColor" stroke-width="2" marker-end="url(#fl3)"/>
+              <line x1="148" y1="106" x2="394" y2="214" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#fl3)"/>
+              <text x="430" y="60">● at 30% 40% = el centro</text>
+              <text x="430" y="100">│ closest-side:</text>
+              <text x="442" y="118" class="suave">el 100 % toca el lado más cercano</text>
+              <text x="430" y="158">╲ farthest-corner (defecto):</text>
+              <text x="442" y="176" class="suave">el 100 % llega a la esquina</text>
+              <text x="442" y="194" class="suave">más lejana</text>
+            </svg>
+          </div>
+          <div class="demo resultado mt-5" data-abierto>
+            <div class="rejilla-muestras">
+              <div><p class="etiqueta-valor">por defecto (ellipse, centro)</p><div class="muestra" style="background: radial-gradient(var(--bs-amber-300), var(--bs-violet-600))"></div></div>
+              <div><p class="etiqueta-valor">circle at 30% 30%</p><div class="muestra" style="background: radial-gradient(circle at 30% 30%, var(--bs-amber-300), var(--bs-violet-600))"></div></div>
+              <div><p class="etiqueta-valor">circle closest-side</p><div class="muestra" style="background: radial-gradient(circle closest-side, var(--bs-amber-300), var(--bs-violet-600))"></div></div>
+              <div><p class="etiqueta-valor">foco de luz con transparent</p><div class="muestra" style="background: radial-gradient(circle 6rem at 70% 30%, var(--bs-cyan-300), transparent), var(--bs-gray-900)"></div></div>
+              <div><p class="etiqueta-valor">esfera (luz arriba a la izquierda)</p><div class="muestra d-flex align-items-center justify-content-center" style="background: var(--bs-bg-2)"><div style="width: 5rem; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--bs-pink-200), var(--bs-pink-600) 60%, var(--bs-pink-900))"></div></div></div>
+              <div><p class="etiqueta-valor">repeating-radial (ondas)</p><div class="muestra" style="background: repeating-radial-gradient(circle at 50% 120%, var(--bs-cyan-400) 0 10px, var(--bs-blue-700) 0 20px)"></div></div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <strong>El truco del foco:</strong> un radial que acaba en <code>transparent</code> no tapa lo de debajo. Es la pieza básica de los fondos “mesh”, las auroras y el degradado que sigue al ratón. Y fíjate en el orden del último ejemplo: el radial va <strong>primero</strong> (encima) y el color de base <strong>al final</strong> (debajo).</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 CÓNICO ============ -->
+        <section id="conico">
+          <h2 class="fs-3xl fw-bold">6. <code>conic-gradient</code>: tartas, ruedas y bordes</h2>
+          <p>El cónico no va “hacia fuera” sino <strong>alrededor</strong> de un punto, como la aguja de un reloj o el radar de un barco. Las posiciones son <strong>ángulos</strong> (o porcentajes de la vuelta: 25 % = 90deg).</p>
+<pre class="bloque"><code>conic-gradient( [from ángulo] [at posición] [espacio], paradas… )</code></pre>
+          <div class="demo" data-sin-codigo>
+            <svg class="diagrama w-100" viewBox="0 0 660 230" role="img" aria-label="Diagrama de un cónico: empieza arriba en from 0deg y gira en el sentido de las agujas del reloj; con paradas duras forma una tarta de 40, 35 y 25 por ciento.">
+              <defs><marker id="fl4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
+              <g transform="rotate(-90 140 115)">
+                <circle cx="140" cy="115" r="45" fill="none" stroke="oklch(56% 0.24 300)" stroke-width="90" pathLength="100" stroke-dasharray="40 100"/>
+                <circle cx="140" cy="115" r="45" fill="none" stroke="oklch(62% 0.2 0)" stroke-width="90" pathLength="100" stroke-dasharray="35 100" stroke-dashoffset="-40"/>
+                <circle cx="140" cy="115" r="45" fill="none" stroke="oklch(80% 0.15 75)" stroke-width="90" pathLength="100" stroke-dasharray="25 100" stroke-dashoffset="-75"/>
+              </g>
+              <path d="M140 8 A107 107 0 0 1 247 115" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fl4)"/>
+              <text x="300" y="60">from 0deg → empieza arriba (las 12)</text>
+              <text x="300" y="90">y gira como las agujas del reloj</text>
+              <text x="300" y="130" class="suave">violeta 0 40%, rosa 0 75%, ámbar 0</text>
+              <text x="300" y="150" class="suave">= una tarta de 40 % · 35 % · 25 %</text>
+            </svg>
+          </div>
+          <div class="demo resultado mt-5" data-abierto>
+            <div class="rejilla-muestras">
+              <div><p class="etiqueta-valor">gráfico de tarta (paradas duras)</p><div class="muestra d-flex align-items-center justify-content-center"><div role="img" aria-label="Gráfico: 40 % violeta, 35 % rosa, 25 % ámbar" style="width: 7rem; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--bs-violet-500) 0 40%, var(--bs-pink-500) 0 75%, var(--bs-amber-400) 0)"></div></div></div>
+              <div><p class="etiqueta-valor">donut (tarta + máscara radial)</p><div class="muestra d-flex align-items-center justify-content-center"><div role="img" aria-label="Progreso: 70 %" style="width: 7rem; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--bs-primary-bg) 0 70%, var(--bs-bg-3) 0); mask: radial-gradient(closest-side, transparent 68%, #000 70%)"></div></div></div>
+              <div><p class="etiqueta-valor">rueda de color (in oklch longer hue)</p><div class="muestra d-flex align-items-center justify-content-center"><div style="width: 7rem; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(in oklch longer hue, oklch(70% 0.2 0), oklch(70% 0.2 0))"></div></div></div>
+              <div><p class="etiqueta-valor">from 45deg at 25% 75%</p><div class="muestra" style="background: conic-gradient(from 45deg at 25% 75%, var(--bs-violet-500), var(--bs-cyan-400), var(--bs-violet-500))"></div></div>
+            </div>
+          </div>
+          <p class="mt-5">Dos cosas que hacen especial al cónico:</p>
+          <ul>
+            <li><strong>Para gráficos de tarta</strong> es perfecto: cada porción es una parada dura. Pero un gráfico de CSS es una imagen: ponle <code>role="img"</code> y un <code>aria-label</code> con los datos, o una tabla al lado. Si no, un lector de pantalla no “ve” nada.</li>
+            <li><strong>Para bordes giratorios</strong> es el rey: como el color depende del ángulo, girar <code>from</code> hace que el color recorra el borde. Lo animaremos en la sección 15.</li>
+          </ul>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>La costura:</strong> el cónico empieza y acaba en el mismo sitio (las 12). Si el primer y el último color son distintos, verás una <strong>línea dura</strong> ahí. Para una vuelta suave, repite el primer color al final (como en el ejemplo <code>from 45deg</code>).</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 PATRONES ============ -->
+        <section id="patrones">
+          <h2 class="fs-3xl fw-bold">7. Patrones con degradados (sin una sola imagen)</h2>
+          <p>Con paradas duras + <code>background-size</code> (el tamaño del “azulejo”) puedes hacer casi cualquier patrón geométrico. La idea: dibujas <strong>un solo azulejo</strong> con un degradado y el navegador lo repite (<code>background-repeat</code> es <code>repeat</code> por defecto).</p>
+          <div class="demo resultado" data-abierto>
+            <div class="rejilla-muestras">
+              <div><p class="etiqueta-valor">tablero de ajedrez (conic repetido)</p>
+                <div class="muestra" style="background: repeating-conic-gradient(var(--bs-bg-3) 0 25%, var(--bs-bg-body) 0 50%) 0 0 / 2rem 2rem"></div></div>
+              <div><p class="etiqueta-valor">lunares (radial + background-size)</p>
+                <div class="muestra" style="background: radial-gradient(circle, var(--bs-pink-500) 25%, transparent 27%) 0 0 / 1.5rem 1.5rem, var(--bs-pink-100)"></div></div>
+              <div><p class="etiqueta-valor">rayas diagonales</p>
+                <div class="muestra" style="background: repeating-linear-gradient(135deg, var(--bs-teal-500) 0 8px, var(--bs-teal-300) 0 16px)"></div></div>
+              <div><p class="etiqueta-valor">cuadrícula de papel (2 lineales)</p>
+                <div class="muestra" style="background: linear-gradient(var(--bs-border-color) 1px, transparent 0) 0 0 / 1.25rem 1.25rem, linear-gradient(90deg, var(--bs-border-color) 1px, transparent 0) 0 0 / 1.25rem 1.25rem, var(--bs-bg-body)"></div></div>
+              <div><p class="etiqueta-valor">rayos de sol (repeating-conic)</p>
+                <div class="muestra" style="background: repeating-conic-gradient(from 0deg at 50% 110%, var(--bs-amber-300) 0 6deg, var(--bs-orange-400) 0 12deg)"></div></div>
+              <div><p class="etiqueta-valor">zigzag (2 cónicos)</p>
+                <div class="muestra" style="background: conic-gradient(from -45deg at 50% 0, var(--bs-violet-500) 90deg, transparent 0) 0 0 / 2rem 1rem, conic-gradient(from 135deg at 50% 100%, var(--bs-violet-500) 90deg, transparent 0) 0 0 / 2rem 1rem, var(--bs-violet-200)"></div></div>
+            </div>
+          </div>
+          <p class="mt-5"><strong>Cómo leer la sintaxis corta</strong> <code>degradado 0 0 / 2rem 2rem</code>: dentro del atajo <code>background</code>, lo que va antes de la barra es la <strong>posición</strong> (<code>0 0</code>) y lo de después el <strong>tamaño</strong> del azulejo. Cambia el tamaño y cambia la escala del patrón sin tocar el degradado.</p>
+          <div class="nota">
+            <p>💡 Los patrones con <code>var(--bs-bg-3)</code>, <code>var(--bs-bg-body)</code> o <code>var(--bs-border-color)</code> se adaptan solos al modo oscuro (pulsa 🌓 y mira el tablero y la cuadrícula). Los de colores fijos (<code>--bs-teal-500</code>) no cambian: decide en cada caso si quieres que cambien o no.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 INTERPOLACIÓN ============ -->
+        <section id="interpolacion">
+          <h2 class="fs-3xl fw-bold">8. Espacios de color: adiós a la “zona gris”</h2>
+          <p>¿Alguna vez has hecho un degradado de azul a amarillo y en el medio te ha salido un <strong>gris sucio</strong>? No es culpa tuya: es culpa del <strong>espacio de color</strong> en el que el navegador hace la mezcla.</p>
+          <p>Para pintar los colores intermedios, el navegador traza un camino entre los dos colores. En <strong>sRGB</strong> (el espacio clásico de <code>#hex</code> y <code>rgb()</code>) ese camino es una línea recta entre los números R, G y B. Azul es <code>(0, 0, 255)</code> y amarillo <code>(255, 255, 0)</code>: a mitad de camino queda <code>(128, 128, 128)</code>… ¡gris! El camino <strong>atraviesa el centro sin color</strong> de la rueda.</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="diagrama w-100" viewBox="0 0 660 260" role="img" aria-label="Rueda de colores: la línea recta de azul a amarillo pasa por el centro gris; el arco de oklch rodea la rueda por el borde y mantiene la saturación.">
+              <circle cx="170" cy="130" r="100" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
+              <circle cx="170" cy="30" r="12" fill="oklch(65% 0.25 30)"/>
+              <circle cx="257" cy="80" r="12" fill="oklch(85% 0.17 95)"/>
+              <circle cx="257" cy="180" r="12" fill="oklch(75% 0.2 145)"/>
+              <circle cx="170" cy="230" r="12" fill="oklch(78% 0.13 200)"/>
+              <circle cx="83" cy="180" r="12" fill="oklch(50% 0.25 265)"/>
+              <circle cx="83" cy="80" r="12" fill="oklch(60% 0.27 330)"/>
+              <circle cx="170" cy="130" r="14" fill="oklch(60% 0 0)"/>
+              <line x1="92" y1="174" x2="248" y2="86" stroke="currentColor" stroke-width="3" stroke-dasharray="7 5"/>
+              <path d="M83 180 A100 100 0 0 0 257 80" fill="none" stroke="oklch(62% 0.2 330)" stroke-width="4"/>
+              <text x="170" y="160" text-anchor="middle" class="suave">gris</text>
+              <text x="320" y="70">- - -  sRGB / oklab: línea recta</text>
+              <text x="332" y="90" class="suave">pasa cerca del centro → se apaga</text>
+              <text x="332" y="108" class="suave">(oklab mucho mejor que sRGB)</text>
+              <text x="320" y="160" fill="oklch(62% 0.2 330)">───  oklch / hsl: rodea la rueda</text>
+              <text x="332" y="180" class="suave">mantiene la saturación; elige el arco</text>
+              <text x="332" y="198" class="suave">corto (shorter hue) o el largo (longer hue)</text>
+            </svg>
+          </div>
+          <p class="mt-5">Desde CSS Color 4 puedes decir <strong>en qué espacio</strong> mezclar, justo después de la dirección:</p>
+<pre class="bloque"><code>linear-gradient(to right in oklch, azul, amarillo)
+linear-gradient(90deg in oklab, azul, amarillo)
+conic-gradient(in oklch longer hue, rojo, rojo)   /* arcoíris completo */</code></pre>
+          <ul>
+            <li><code>in srgb</code>: el clásico. Zona gris en colores opuestos y degradados que se “oscurecen” en medio.</li>
+            <li><code>in oklab</code>: línea recta, pero en un espacio <strong>perceptual</strong> (pensado para el ojo humano). El brillo cambia de forma uniforme y el centro no se oscurece ni se ensucia, aunque entre colores opuestos sigue pasando por un tono apagado. Ideal para velos, sombras y degradados “serios”.</li>
+            <li><code>in oklch</code>: da la vuelta por el borde de la rueda (cambia el <em>tono</em>). Colores vivos todo el camino. Ideal para degradados vistosos. <code>shorter hue</code> (por defecto) va por el arco corto; <code>longer hue</code> por el largo (pasa por más colores).</li>
+          </ul>
+          <div class="nota theme-info">
+            <p>🤓 <strong>Dato fino:</strong> según la especificación, si <strong>todos</strong> los colores del degradado son “clásicos” (<code>#hex</code>, <code>rgb()</code>, <code>hsl()</code>, nombres), el navegador mezcla en sRGB por compatibilidad. Si alguno es moderno (<code>oklch()</code>, <code>color-mix()</code>…), mezcla en <strong>oklab</strong> por defecto. La paleta de Bootstrap 6 está definida en <code>oklch</code>, así que <strong>tus degradados con <code>var(--bs-*)</code> ya salen en oklab</strong> sin hacer nada. Con <code>#hex</code> tienes que pedirlo tú.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Compáralo tú: el mismo par de colores en cuatro espacios</h3>
+          <div class="demo resultado" data-abierto>
+            <p class="etiqueta-valor">in srgb</p>
+            <div class="muestra baja" style="background: linear-gradient(to right in srgb, var(--bs-blue-500), var(--bs-yellow-300))"></div>
+            <p class="etiqueta-valor">in oklab</p>
+            <div class="muestra baja" style="background: linear-gradient(to right in oklab, var(--bs-blue-500), var(--bs-yellow-300))"></div>
+            <p class="etiqueta-valor">in oklch</p>
+            <div class="muestra baja" style="background: linear-gradient(to right in oklch, var(--bs-blue-500), var(--bs-yellow-300))"></div>
+            <p class="etiqueta-valor">in oklch longer hue</p>
+            <div class="muestra baja" style="background: linear-gradient(to right in oklch longer hue, var(--bs-blue-500), var(--bs-yellow-300))"></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🔬 Comparador con tus propios colores</h3>
+          <p>Elige dos colores (prueba parejas “opuestas”: azul y amarillo, rojo y cian, verde y magenta) y mira cómo cambia el centro:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="d-flex flex-wrap align-items-end gap-4 mb-4">
+              <div class="form-field">
+                <label class="form-label" for="compA">Color inicial</label>
+                <input type="color" class="form-control form-control-color" id="compA" value="#0040ff">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="compB">Color final</label>
+                <input type="color" class="form-control form-control-color" id="compB" value="#ffd500">
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn-outline theme-secondary btn-sm" data-par="#0040ff,#ffd500">azul → amarillo</button>
+                <button type="button" class="btn-outline theme-secondary btn-sm" data-par="#ff0000,#00ffff">rojo → cian</button>
+                <button type="button" class="btn-outline theme-secondary btn-sm" data-par="#00a000,#ff00ff">verde → magenta</button>
+                <button type="button" class="btn-outline theme-secondary btn-sm" data-par="#000000,#ffffff">negro → blanco</button>
+              </div>
+            </div>
+            <div class="vstack gap-3" id="comparador">
+              <div><p class="etiqueta-valor mt-0">in srgb (lo que pasa con #hex si no dices nada)</p><div class="tira" data-espacio="in srgb"></div></div>
+              <div><p class="etiqueta-valor mt-0">in oklab</p><div class="tira" data-espacio="in oklab"></div></div>
+              <div><p class="etiqueta-valor mt-0">in oklch</p><div class="tira" data-espacio="in oklch"></div></div>
+              <div><p class="etiqueta-valor mt-0">in oklch longer hue</p><div class="tira" data-espacio="in oklch longer hue"></div></div>
+            </div>
+            <p class="fs-sm fg-3 mt-4 mb-0" id="compAviso"></p>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Compatibilidad:</strong> la sintaxis <code>in …</code> funciona en Chrome/Edge 111+, Safari 16.2+ y Firefox 127+. En un navegador más viejo, <strong>la declaración entera se descarta</strong>. Por eso, en sitios importantes, escribe primero una versión sin <code>in</code> y debajo la moderna: el que no entienda la segunda se queda con la primera.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 CAPAS ============ -->
+        <section id="capas">
+          <h2 class="fs-3xl fw-bold">9. Capas: mesh, aurora, grano y cristal</h2>
+          <p><code>background</code> acepta <strong>varias capas separadas por comas</strong>. La regla de oro: <strong>la primera es la de arriba</strong> y la última la de abajo (al revés que en Photoshop). Solo la última puede ser un color liso. Con capas de radiales semitransparentes se hacen los fondos “mesh” (malla) que ves en tantas webs modernas.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">Desmonta un mesh capa a capa</h3>
+          <p>Apaga y enciende capas para ver qué aporta cada una:</p>
+          <div class="demo resultado" data-css="mesh" data-abierto>
+            <template class="fuente">
+              <div class="mesh rounded-9 p-12"></div>
+            </template>
+            <div class="mesh rounded-9 p-12" id="meshVivo" style="min-height: 14rem"></div>
+            <div class="d-flex flex-wrap gap-4 mt-4" id="meshCapas">
+              <div class="form-field"><input type="checkbox" class="check" id="capa0" checked><label for="capa0">1 · rosa (arriba izq.)</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="capa1" checked><label for="capa1">2 · ámbar (arriba dcha.)</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="capa2" checked><label for="capa2">3 · cian (abajo dcha.)</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="capa3" checked><label for="capa3">4 · violeta (abajo izq.)</label></div>
+            </div>
+          </div>
+          <p class="mt-5">Cada capa es un <code>radial-gradient(at X Y, color 0, transparent 55%)</code>: una mancha de color que se desvanece. Donde se solapan, los colores se mezclan. La base oscura (<code>--bs-indigo-950</code>) da profundidad. Para una <strong>aurora</strong> usa lo mismo con manchas más grandes, alargadas (<code>ellipse</code>) y colores fríos (cian, violeta, verde), normalmente sobre un fondo casi negro.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">Grano: el truco de los profesionales</h3>
+          <p>Los degradados grandes y suaves a veces muestran <strong>bandas</strong> (<em>banding</em>): escalones visibles porque la pantalla no tiene tonos suficientes entre dos colores parecidos. La cura es añadir un poco de <strong>ruido</strong>: rompe los escalones (lo que en imagen se llama <em>dithering</em>) y además da un acabado “de papel” muy elegante.</p>
+          <p>El ruido lo genera un filtro SVG, <code>feTurbulence</code>, metido como imagen en una URL <code>data:</code> (no se descarga nada). <code>feColorMatrix saturate 0</code> lo pasa a gris y <code>mix-blend-mode: overlay</code> lo funde con los colores de debajo.</p>
+          <div class="demo resultado" data-css="mesh grano" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-6"><p class="etiqueta-valor mt-0">sin grano</p><div class="mesh rounded-9" style="min-height: 12rem"></div></div>
+              <div class="md:col-6"><p class="etiqueta-valor mt-0">con grano</p><div class="mesh con-grano rounded-9" style="min-height: 12rem"></div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Cristal sobre degradado</h3>
+          <p>El cristal (<code>backdrop-filter</code>) ya lo viste en la <a href="leccion-05-efectos.html#s68">lección 5</a>. Lo nuevo: <strong>el degradado de detrás es lo que lo hace lucir</strong>. Sobre un mesh, el desenfoque mezcla las manchas y <code>saturate(1.5)</code> recupera la viveza que el blur apaga. El fondo de la tarjeta usa <code>--bs-bg-body</code> semitransparente, así que en modo oscuro el cristal se vuelve “ahumado” solo.</p>
+          <div class="demo resultado" data-css="mesh cristal" data-abierto>
+            <div class="mesh rounded-9 p-6 md:p-12">
+              <div class="cristal-g rounded-7 p-6" style="max-width: 22rem">
+                <strong class="fs-xl">Tarjeta de cristal</strong>
+                <p class="mb-0 mt-2">El texto va sobre el cristal, no sobre el degradado: así el contraste es estable.</p>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Contraste:</strong> nunca pongas texto normal <em>directamente</em> sobre un mesh: en unas zonas se leerá y en otras no. Ponlo sobre una superficie (el cristal) o asegúrate de que el texto contrasta con <strong>el punto más claro</strong> del fondo, no con la media.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 TEXTO ============ -->
+        <section id="texto">
+          <h2 class="fs-3xl fw-bold">10. Degradados en texto (con respaldo accesible)</h2>
+          <p>El texto no admite un degradado en <code>color</code>. El truco es otro: ponemos el degradado de <strong>fondo</strong>, lo <strong>recortamos con la forma de las letras</strong> (<code>background-clip: text</code>) y hacemos el texto transparente para que se vea el fondo a través.</p>
+          <div class="demo resultado" data-css="texto-degradado" data-abierto>
+            <h3 class="fs-5xl fw-bold lh-1 mb-0"><span class="texto-degradado">Aprende degradados</span></h3>
+          </div>
+          <p class="mt-5">Fíjate en las <strong>tres capas de seguridad</strong> del CSS:</p>
+          <ol>
+            <li><strong>Respaldo</strong>: un <code>color</code> normal fuera del <code>@supports</code>. Si el navegador no sabe recortar, ves texto violeta (no texto invisible).</li>
+            <li><strong><code>@supports</code></strong>: el <code>color: transparent</code> solo se aplica si el recorte funciona. Si pusieras <code>color: transparent</code> sin protección y el recorte fallara… texto <strong>invisible</strong>. Es el error nº 1.</li>
+            <li><strong>Doble <code>background-image</code></strong>: si no entiende <code>in oklch</code>, descarta esa línea y usa la anterior. Así nunca te quedas con texto transparente y sin fondo.</li>
+          </ol>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Problema</th><th>Por qué pasa</th><th>Solución</th></tr></thead>
+              <tbody>
+                <tr><td>En un título ancho solo se ve el primer color</td><td>El fondo mide lo que el <em>elemento</em> (todo el ancho), no lo que el texto</td><td><code>display: inline-block</code> o <code>width: fit-content</code></td></tr>
+                <tr><td>En varias líneas, cada línea “corta” el degradado</td><td>En elementos <code>inline</code> el fondo se reparte entre las líneas</td><td><code>box-decoration-break: clone</code> (y <code>-webkit-</code>) para que cada línea tenga su degradado completo</td></tr>
+                <tr><td>Al seleccionar el texto, desaparece</td><td>La selección pinta encima y el texto sigue transparente</td><td><code>::selection { color: …; }</code> con un color sólido</td></tr>
+                <tr><td><code>text-shadow</code> tapa el degradado</td><td>La sombra se pinta por encima del fondo recortado</td><td>Usa <code>filter: drop-shadow()</code> en un contenedor</td></tr>
+                <tr><td>Alto contraste de Windows</td><td>Los fondos se eliminan y el texto transparente se pierde</td><td><code>@media (forced-colors: active)</code> devolviendo un color</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-success">
+            <p>♿ <strong>¿Y los lectores de pantalla?</strong> Leen el texto sin problema: el degradado es solo pintura. Lo que sí debes vigilar es el <strong>contraste</strong> de <em>cada</em> color del degradado con el fondo. Por eso el ejemplo usa <code>light-dark()</code>: tonos 600 (oscuros) en modo claro y 300 (claros) en modo oscuro. Resérvalo para <strong>titulares grandes</strong>, no para párrafos.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 BORDES ============ -->
+        <section id="bordes">
+          <h2 class="fs-3xl fw-bold">11. Bordes y brillos degradados</h2>
+          <p><code>border-color</code> tampoco acepta degradados. Hay tres técnicas, y cada una tiene su “pero”:</p>
+          <div class="demo resultado" data-css="bordes" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-4"><div class="borde-image p-5 h-100"><strong>A · border-image</strong><p class="fs-sm fg-2 mb-0 mt-2">Una línea. Pero las esquinas son rectas aunque pongas <code>border-radius</code>.</p></div></div>
+              <div class="md:col-4"><div class="borde-doble p-5 h-100"><strong>B · doble fondo</strong><p class="fs-sm fg-2 mb-0 mt-2">Respeta el redondeo. Pero el interior tiene que ser un color sólido.</p></div></div>
+              <div class="md:col-4"><div class="borde-mascara p-5 h-100"><strong>C · máscara</strong><p class="fs-sm fg-2 mb-0 mt-2">Redondeo e interior transparente. Pero es más código.</p></div></div>
+            </div>
+          </div>
+          <ul class="mt-5">
+            <li><strong>A · <code>border-image</code></strong>: el <code>1</code> final es el “corte” (usa la imagen entera para los cuatro lados). Útil para líneas separadoras o subrayados, no para tarjetas redondeadas.</li>
+            <li><strong>B · doble fondo</strong>: el borde es transparente. Debajo hay dos capas: el degradado ocupa todo (<code>border-box</code>, asoma por el borde) y encima un color liso que solo llega hasta el relleno (<code>padding-box</code>). El “interior” es esa capa lisa: por eso debe coincidir con el fondo (<code>--bs-bg-body</code>, que ya cambia con el modo oscuro).</li>
+            <li><strong>C · máscara</strong>: un pseudo-elemento con el degradado y un <code>padding</code> igual al grosor. La máscara “resta” la caja de contenido a la caja entera (<code>exclude</code>) y solo queda el marco. Imprescindible si el fondo de detrás es una foto o un mesh.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">Brillos de color (sombras degradadas)</h3>
+          <p><code>box-shadow</code> solo admite un color. Para un brillo multicolor se hace una <strong>copia borrosa del degradado detrás</strong> de la tarjeta: un pseudo-elemento con <code>filter: blur()</code>. Bootstrap 6 tiene sombras de un color (<code>shadow-primary</code>, <code>shadow-accent</code>…), que son más ligeras; usa esto solo para la pieza estrella.</p>
+          <div class="demo resultado" data-css="brillo" data-abierto>
+            <div class="p-8">
+              <div class="brillo mx-auto" style="max-width: 22rem">
+                <div class="card">
+                  <div class="card-body">
+                    <strong class="fs-xl">Plan Pro ✨</strong>
+                    <p class="fg-2 mb-0 mt-2">El halo de colores es un pseudo-elemento desenfocado detrás de la tarjeta.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>¿Por qué un envoltorio?</strong> El halo usa <code>z-index: -1</code> dentro de un contexto aislado (<code>isolation: isolate</code>). Eso lo pinta <em>encima</em> del fondo del propio elemento aislado pero <em>debajo</em> de sus hijos. Si lo pusieras en la propia <code>.card</code>, el halo taparía el fondo de la tarjeta. Con el envoltorio <code>.brillo</code>, la tarjeta (hija) queda encima del halo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 BOTONES Y FOTOS ============ -->
+        <section id="botones">
+          <h2 class="fs-3xl fw-bold">12. Degradados en botones de Bootstrap y velos sobre fotos</h2>
+          <h3 class="fs-xl fw-bold mt-6">Botones: degradado encima de <code>btn-solid</code></h3>
+          <p>Los botones de Bootstrap 6 pintan su color con <code>background-color: var(--bs-btn-bg)</code>. Si añades un <code>background-image</code>, el degradado se pinta <strong>encima</strong> y el color queda debajo como <strong>respaldo</strong>. Tres decisiones importantes:</p>
+          <ol>
+            <li><strong>Contraste</strong>: el blanco sobre <code>theme-primary</code> (azul 500) se queda en 3,56:1 y no pasa AA. Por eso el degradado va de <code>--bs-blue-700</code> a <code>--bs-violet-700</code>: el blanco pasa de sobra en <strong>los dos extremos</strong>. Comprueba siempre el color <em>más claro</em> del degradado.</li>
+            <li><strong>Hover</strong>: no cambiamos colores; ponemos una capa negra al 15 % <strong>encima</strong> del mismo degradado. Oscurece por igual y nunca baja el contraste.</li>
+            <li><strong>Disabled</strong>: Bootstrap quita el <code>background-image</code> a los botones deshabilitados… pero dentro de su <code>@layer</code>, y nuestro CSS sin capa le gana. Hay que repetirlo nosotros.</li>
+          </ol>
+          <div class="demo resultado" data-css="btn-degradado" data-abierto>
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+              <button type="button" class="btn-solid theme-primary btn-degradado">Empezar ahora</button>
+              <button type="button" class="btn-solid theme-primary btn-degradado btn-lg">Botón grande</button>
+              <button type="button" class="btn-solid theme-primary btn-degradado" disabled>Deshabilitado</button>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 ¿Y <code>btn-styled</code>? También usa <code>background-image</code> (su degradadito de relieve). Si lo combinas con <code>.btn-degradado</code>, gana el tuyo y el relieve desaparece. Elige uno de los dos.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Velos (scrim) para leer texto sobre fotos</h3>
+          <p>Una foto tiene zonas claras y oscuras que no controlas. Un <strong>scrim</strong> es un degradado oscuro bajo el texto que garantiza el contraste. El degradado de dos paradas deja una “línea” visible donde empieza; con varias paradas imitas una <strong>curva suave</strong> (como hace la luz real) y el velo desaparece sin que se note.</p>
+          <div class="demo resultado" data-css="scrim" data-abierto>
+            <div class="row g-4">
+              <div class="md:col-6">
+                <figure class="foto-scrim scrim-ingenuo">
+                  <img src="https://picsum.photos/seed/montana/600/400" alt="Paisaje de montaña" class="w-100 d-block object-fit-cover" style="height: 16rem">
+                  <figcaption><strong class="fs-xl">Ingenuo (2 paradas)</strong><br><span class="fs-sm">Se nota dónde empieza el velo</span></figcaption>
+                </figure>
+              </div>
+              <div class="md:col-6">
+                <figure class="foto-scrim scrim-suave">
+                  <img src="https://picsum.photos/seed/montana/600/400" alt="Paisaje de montaña" class="w-100 d-block object-fit-cover" style="height: 16rem">
+                  <figcaption><strong class="fs-xl">Suavizado (5 paradas)</strong><br><span class="fs-sm">El velo se funde con la foto</span></figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>♿ El velo debe garantizar el contraste <strong>en la peor foto posible</strong> (una muy clara). Prueba tu diseño con una imagen casi blanca: si el texto se lee ahí, se leerá en todas. Un <code>rgb(0 0 0 / .8)</code> bajo texto blanco da más de 10:1 incluso sobre blanco puro.</p>
+          </div>
+        </section>
+
+        <!-- ============ 13 MOVER ============ -->
+        <section id="mover">
+          <h2 class="fs-3xl fw-bold">13. Mover un degradado: <code>background-position</code> y <code>hue-rotate</code></h2>
+          <p>Aquí viene la sorpresa: <strong>un degradado no se puede animar directamente</strong>. Para CSS, <code>linear-gradient(…)</code> es una <em>imagen</em>, y el navegador no sabe “interpolar” entre dos imágenes: salta de una a otra. Así que los trucos clásicos animan <strong>otra cosa</strong> que sí es animable:</p>
+
+          <h3 class="fs-xl fw-bold mt-6">Truco 1: un degradado más grande que la caja, desplazándose</h3>
+          <p>Haces el fondo el doble de ancho (<code>background-size: 200% 100%</code>) y mueves su posición. La caja es una ventana por la que ves pasar el degradado. En la <a href="leccion-05-efectos.html#s68">lección 5</a> lo hicimos de ida y vuelta (<code>alternate</code>); aquí va la versión de <strong>bucle infinito sin costura</strong>:</p>
+          <div class="demo resultado" data-css="desplazar" data-abierto>
+            <div class="desplazar rounded-9 p-12 text-center fw-bold fs-2xl" style="color: #fff">Bucle sin costura</div>
+          </div>
+          <ul class="mt-5">
+            <li>El último color <strong>repite el primero</strong>: así el final del mosaico encaja con el principio del siguiente.</li>
+            <li>Con tamaño 200 %, cada 100 % de <code>background-position</code> mueve <em>media</em> imagen (las posiciones en % son relativas a la diferencia de tamaños). <code>-200%</code> = un mosaico entero, y al volver a 0 la imagen es idéntica: no se nota el salto.</li>
+            <li>Usa <code>90deg</code>: con ángulos diagonales, los bordes del mosaico no casan y verás una costura.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">Truco 2: girar el tono con <code>filter: hue-rotate()</code></h3>
+          <p>Gira todos los colores alrededor de la rueda. Es barato (el navegador puede hacerlo en la tarjeta gráfica), pero <strong>afecta a todo el elemento</strong>: texto, imágenes, iconos… Úsalo en un elemento que solo sea fondo, o en un pseudo-elemento.</p>
+          <div class="demo resultado" data-css="tono" data-abierto>
+            <div class="tono-vivo rounded-9 p-12" aria-hidden="true"></div>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <code>hue-rotate()</code> es una aproximación matemática en RGB: durante el giro algunos colores se <strong>oscurecen o aclaran</strong> (el amarillo, sobre todo). Si te importa que el brillo sea constante, usa <code>@property</code> con colores <code>oklch</code> (siguiente sección).</p>
+          </div>
+        </section>
+
+        <!-- ============ 14 @PROPERTY ============ -->
+        <section id="property">
+          <h2 class="fs-3xl fw-bold">14. <code>@property</code>: animar lo inanimable</h2>
+          <p>Vamos a ver el problema en directo. Pasa el ratón (o el foco con Tab) por los dos botones. Los dos cambian a los mismos colores con <code>transition</code> de 1 segundo:</p>
+          <div class="demo resultado" data-css="salto property-color" data-abierto>
+            <div class="d-flex flex-wrap gap-4">
+              <button type="button" class="salto btn-solid theme-inverse btn-lg border-0" style="color: #fff">❌ Salta de golpe</button>
+              <button type="button" class="suave btn-solid theme-inverse btn-lg border-0" style="color: #fff">✅ Se funde suave</button>
+            </div>
+          </div>
+          <p class="mt-5"><strong>¿Por qué funciona el segundo?</strong> Una variable CSS normal (<code>--c1</code>) es, para el navegador, un trozo de texto: no sabe si es un color, un número o una palabra, así que no puede calcular valores intermedios. Con <code>@property</code> le <strong>dices el tipo</strong>:</p>
+<pre class="bloque"><code>@property --c1 {
+  syntax: '&lt;color&gt;';      /* qué es: &lt;color&gt;, &lt;angle&gt;, &lt;percentage&gt;, &lt;length&gt;, &lt;number&gt;… */
+  inherits: false;         /* ¿lo heredan los hijos? false = más rápido */
+  initial-value: transparent; /* valor por defecto (obligatorio salvo con '*') */
+}</code></pre>
+          <p>Ahora el navegador sabe que <code>--c1</code> es un color y puede animarlo. Y como el degradado <strong>usa</strong> esa variable, el degradado se redibuja en cada fotograma con el color intermedio. No animamos el degradado: animamos sus <strong>ingredientes</strong>.</p>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Errores típicos con <code>@property</code>:</strong> (1) <code>initial-value</code> no puede usar <code>var()</code> ni unidades relativas como <code>em</code>: tiene que ser un valor fijo (por eso ponemos <code>transparent</code> y el color real en la regla). (2) <code>@property</code> va en el nivel superior del CSS, no dentro de <code>@media</code>. (3) El nombre de la sintaxis va <strong>entre comillas</strong>: <code>'&lt;angle&gt;'</code>.</p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Animar el ángulo</h3>
+          <p>Registra <code>--angulo</code> como <code>&lt;angle&gt;</code> y anímalo de 0 a 360deg: el degradado gira sobre sí mismo. Con <code>background-position</code> esto era imposible.</p>
+          <div class="demo resultado" data-css="property-angulo" data-abierto>
+            <div class="gira-angulo rounded-9 p-12" aria-hidden="true"></div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">Animar la posición de una parada</h3>
+          <p>Con <code>&lt;percentage&gt;</code> puedes mover una parada. Aquí un foco de color que recorre una barra (un indicador de “trabajando…”):</p>
+          <div class="demo resultado" data-css="property-parada" data-abierto>
+            <div class="barrido rounded-pill" style="height: .75rem" role="progressbar" aria-label="Cargando" aria-valuetext="Cargando…"></div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <strong>Compatibilidad:</strong> <code>@property</code> funciona en Chrome/Edge 85+, Safari 16.4+ y Firefox 128+. Donde no exista, la variable vuelve a ser texto: la animación no se interpola, pero <strong>el degradado se ve</strong> (quieto o saltando). Es una mejora progresiva perfecta.</p>
+          </div>
+        </section>
+
+        <!-- ============ 15 CATÁLOGO ============ -->
+        <section id="catalogo">
+          <h2 class="fs-3xl fw-bold">15. Catálogo de degradados en movimiento</h2>
+          <p>Con todo lo anterior ya puedes entender cualquier efecto “wow” de las webs de moda. Aquí van los más útiles, cada uno con su porqué.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">🔄 Borde cónico que gira</h3>
+          <p>Doble fondo (sección 11) + cónico (sección 6) + <code>@property</code> para girar el <code>from</code>. El color recorre el borde como una luz de neón.</p>
+          <div class="demo resultado" data-css="borde-giratorio" data-abierto>
+            <div class="borde-giratorio p-6 mx-auto" style="max-width: 22rem">
+              <strong class="fs-xl">Tarjeta destacada</strong>
+              <p class="fg-2 mb-0 mt-2">Solo se anima un ángulo; el resto es CSS estático.</p>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🫧 Manchas que flotan (blobs)</h3>
+          <p>Dos radiales en <code>::before</code> y <code>::after</code> que se mueven con <code>transform</code>. Fíjate: <strong>no hay <code>filter: blur()</code></strong>. Un radial que acaba en <code>transparent</code> ya es difuso, y el blur es de lo más caro que puedes pedirle al navegador en una animación.</p>
+          <div class="demo resultado" data-css="blobs" data-abierto>
+            <div class="blobs rounded-9 p-12 fg-body" data-bs-theme="dark" style="min-height: 14rem">
+              <strong class="fs-2xl">Manchas vivas</strong>
+              <p class="fg-2 mb-0 mt-2">Velocidades distintas (14 s y 19 s) → nunca se repite igual.</p>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🔦 Degradado que sigue al ratón</h3>
+          <p>El CSS deja la posición del radial en dos variables (<code>--x</code>, <code>--y</code>); un poco de JavaScript las actualiza al mover el puntero. Pasa el ratón (o el dedo) por la caja:</p>
+          <div class="demo resultado" data-css="foco-raton" data-abierto>
+            <div class="foco-raton rounded-9 p-12 text-center border">
+              <strong class="fs-2xl">Mueve el puntero aquí 👆</strong>
+            </div>
+          </div>
+<pre class="bloque"><code>document.querySelectorAll('.foco-raton').forEach(caja =&gt; {
+  let x = 0, y = 0, pendiente = false
+  caja.addEventListener('pointermove', e =&gt; {
+    const r = caja.getBoundingClientRect()
+    x = e.clientX - r.left
+    y = e.clientY - r.top
+    if (pendiente) return            // ya hay un fotograma pedido
+    pendiente = true
+    requestAnimationFrame(() =&gt; {    // como mucho, 1 actualización por fotograma
+      caja.style.setProperty('--x', x + 'px')
+      caja.style.setProperty('--y', y + 'px')
+      pendiente = false
+    })
+  })
+})</code></pre>
+          <p><strong>¿Por qué <code>requestAnimationFrame</code>?</strong> El ratón puede disparar <code>pointermove</code> más veces que fotogramas pinta la pantalla. Si actualizas el estilo en cada evento, obligas al navegador a recalcular para nada. Con rAF agrupas: guardas la última posición y la aplicas una vez por fotograma.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">💀 Skeleton de carga con brillo</h3>
+          <p>Mientras llegan los datos, cajas grises con un brillo que pasa. El brillo es un pseudo-elemento que se <strong>desplaza con <code>transform</code></strong>: mucho más barato que animar <code>background-position</code> (lo explicamos en la sección 16).</p>
+          <div class="demo resultado" data-css="esqueleto" data-abierto>
+            <div class="d-flex gap-4 align-items-center" aria-busy="true">
+              <span class="visually-hidden">Cargando…</span>
+              <div class="esqueleto rounded-circle flex-shrink-0" style="width: 3.5rem; height: 3.5rem"></div>
+              <div class="flex-grow-1 vstack gap-2">
+                <div class="esqueleto" style="height: .9rem; width: 60%"></div>
+                <div class="esqueleto" style="height: .9rem; width: 90%"></div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">✨ Botón con brillo que pasa solo</h3>
+          <p>En la lección 5 el destello cruzaba al pasar el ratón. Esta versión pasa <strong>sola cada 4 segundos</strong>: el truco está en los <code>@keyframes</code>, que se quedan quietos del 0 al 60 % (esa es la pausa entre brillos).</p>
+          <div class="demo resultado" data-css="brillo-pasa" data-abierto>
+            <button type="button" class="btn-solid theme-inverse btn-lg brillo-pasa">Descargar la app</button>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🌈 Texto con degradado animado</h3>
+          <p>Texto recortado (sección 10) + bucle sin costura (sección 13). La animación va <strong>dentro</strong> del <code>@supports</code>: si no hay recorte, no hay nada que animar.</p>
+          <div class="demo resultado" data-css="texto-vivo" data-abierto>
+            <p class="fs-4xl fw-bold lh-1 mb-0"><span class="texto-vivo">Hecho con CSS</span></p>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">🌇 Degradado que cambia con el scroll</h3>
+          <p>Con <code>animation-timeline: scroll(self)</code>, el “reloj” de la animación no es el tiempo sino <strong>cuánto has desplazado</strong> la caja. Haz scroll <em>dentro</em> de la caja: el cielo pasa del día al atardecer y a la noche. Para toda la página usarías <code>scroll(root)</code>.</p>
+          <div class="demo resultado" data-css="cielo-scroll" data-abierto>
+            <div class="cielo-scroll rounded-9 p-6" tabindex="0" role="region" aria-label="Caja con scroll: cielo que anochece">
+              <div class="lienzo-scroll-relleno">
+                <p class="fs-xl fw-bold">☀️ Mediodía. Haz scroll aquí dentro ↓</p>
+                <p style="margin-top: 14rem" class="fs-xl fw-bold">🌇 Atardecer…</p>
+                <p style="margin-top: 14rem" class="fs-xl fw-bold mb-0">🌙 Noche.</p>
+              </div>
+            </div>
+          </div>
+          <div class="nota mt-5">
+            <p>💡 <strong>¿Por qué este no está dentro de <code>prefers-reduced-motion</code>?</strong> Porque no mueve nada por la pantalla: solo cambia colores, y lo controla la propia persona con su scroll. Lo que marea es el <strong>desplazamiento</strong> (cosas que se mueven, crecen, giran o hacen parallax), no un cambio de color lento. Aun así, va dentro de <code>@supports</code>: donde no hay soporte, el cielo se queda de día y todo funciona.</p>
+          </div>
+        </section>
+
+        <!-- ============ 16 RENDIMIENTO Y A11Y ============ -->
+        <section id="rendimiento">
+          <h2 class="fs-3xl fw-bold">16. Rendimiento y accesibilidad</h2>
+          <p>Para pintar cada fotograma, el navegador puede tener que hacer hasta cuatro trabajos. Cuantos menos repita, más fluida va la animación (y menos batería gasta el móvil):</p>
+          <div class="demo" data-sin-codigo>
+            <svg class="diagrama w-100" viewBox="0 0 660 230" role="img" aria-label="Las cuatro fases: estilo, layout, pintar y componer. background-position y las variables con @property obligan a pintar cada fotograma; transform y opacity solo a componer.">
+              <defs><marker id="fl5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
+              <g>
+                <rect x="20" y="30" width="130" height="56" rx="10" fill="oklch(70% 0.1 260 / .25)" stroke="currentColor" stroke-opacity=".3"/>
+                <text x="85" y="63" text-anchor="middle">1. Estilo</text>
+                <rect x="185" y="30" width="130" height="56" rx="10" fill="oklch(70% 0.1 200 / .25)" stroke="currentColor" stroke-opacity=".3"/>
+                <text x="250" y="63" text-anchor="middle">2. Layout</text>
+                <rect x="350" y="30" width="130" height="56" rx="10" fill="oklch(70% 0.15 30 / .3)" stroke="currentColor" stroke-opacity=".3"/>
+                <text x="415" y="63" text-anchor="middle">3. Pintar 🐢</text>
+                <rect x="515" y="30" width="130" height="56" rx="10" fill="oklch(70% 0.15 145 / .3)" stroke="currentColor" stroke-opacity=".3"/>
+                <text x="580" y="63" text-anchor="middle">4. Componer 🚀</text>
+                <line x1="150" y1="58" x2="182" y2="58" stroke="currentColor" stroke-width="2" marker-end="url(#fl5)"/>
+                <line x1="315" y1="58" x2="347" y2="58" stroke="currentColor" stroke-width="2" marker-end="url(#fl5)"/>
+                <line x1="480" y1="58" x2="512" y2="58" stroke="currentColor" stroke-width="2" marker-end="url(#fl5)"/>
+              </g>
+              <text x="415" y="120" text-anchor="middle">background-position</text>
+              <text x="415" y="140" text-anchor="middle">--angulo con @property</text>
+              <text x="415" y="160" text-anchor="middle" class="suave">→ repinta los píxeles</text>
+              <text x="415" y="178" text-anchor="middle" class="suave">en cada fotograma</text>
+              <text x="580" y="120" text-anchor="middle">transform</text>
+              <text x="580" y="140" text-anchor="middle">opacity (y casi siempre filter)</text>
+              <text x="580" y="160" text-anchor="middle" class="suave">→ mueve una capa ya pintada</text>
+              <text x="580" y="178" text-anchor="middle" class="suave">(lo hace la tarjeta gráfica)</text>
+              <text x="250" y="120" text-anchor="middle">width, height, top…</text>
+              <text x="250" y="140" text-anchor="middle" class="suave">→ ¡recolocar TODO!</text>
+              <text x="250" y="160" text-anchor="middle" class="suave">no los animes</text>
+            </svg>
+          </div>
+          <div class="table-responsive mt-5">
+            <table class="table">
+              <thead><tr><th>Técnica</th><th>Coste por fotograma</th><th>Cuándo está bien</th></tr></thead>
+              <tbody>
+                <tr><td><code>background-position</code> / <code>background-size</code></td><td>Repintar el área entera</td><td>Zonas pequeñas: un botón, un texto, una barra. Evítalo en fondos a pantalla completa.</td></tr>
+                <tr><td><code>@property</code> (ángulo, color, parada)</td><td>Repintar el área (el degradado se recalcula)</td><td>Bordes finos, tarjetas, botones. En un hero gigante, mejor transform.</td></tr>
+                <tr><td><code>transform</code> de un pseudo-elemento grande</td><td>Solo componer</td><td>Fondos grandes: auroras, blobs, brillos que pasan. <strong>La opción por defecto.</strong></td></tr>
+                <tr><td><code>opacity</code> (fundir dos capas)</td><td>Solo componer</td><td>Cambiar de un degradado a otro: dos pseudo-elementos y animar la opacidad del de arriba.</td></tr>
+                <tr><td><code>filter: blur()</code> animado o sobre áreas grandes</td><td>Muy alto</td><td>Casi nunca. Un radial con <code>transparent</code> ya es difuso.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li><strong>El patrón ganador</strong>: pinta el degradado <strong>una vez</strong> en un pseudo-elemento más grande que la caja (<code>inset: -50%</code>) y mueve/gira ese pseudo-elemento con <code>transform</code>. Es lo que hace la aurora del hero de las recetas.</li>
+            <li><strong><code>will-change: transform</code></strong> pide al navegador que prepare una capa propia por adelantado. Úsalo solo en el elemento que se anima de verdad, y no en decenas de elementos: cada capa consume memoria de la tarjeta gráfica. En animaciones infinitas con <code>transform</code> el navegador ya lo hace solo; no suele hacer falta.</li>
+            <li><strong>Mídelo</strong>: en las DevTools de Chrome, menú ⋮ → <em>More tools → Rendering</em> → activa <strong>Paint flashing</strong>. Lo que se repinta se ilumina en verde. Compara el skeleton de esta lección (transform) con la barra de <code>progress-bar-animated</code> (background-position).</li>
+            <li><strong>Lo que no se ve, no se anima</strong>: si tienes muchas animaciones, pausa las que están fuera de pantalla con un <code>IntersectionObserver</code> que añada una clase con <code>animation-play-state: paused</code>.</li>
+          </ul>
+
+          <h3 class="fs-xl fw-bold mt-8">♿ Accesibilidad: las cuatro reglas</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>#</th><th>Regla</th><th>Cómo</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td><strong>Movimiento opcional</strong></td><td>Escribe la animación <strong>dentro</strong> de <code>@media (prefers-reduced-motion: no-preference)</code>. Así, quien pide reducir movimiento recibe la versión quieta sin tener que “deshacer” nada (todas las demos de esta lección lo hacen).</td></tr>
+                <tr><td>2</td><td><strong>Botón de pausa</strong></td><td>WCAG 2.2.2: si algo se mueve solo más de 5 segundos junto a otro contenido, debe poder pausarse. Para fondos decorativos infinitos, ofrece un botón (mira el hero de las recetas).</td></tr>
+                <tr><td>3</td><td><strong>Nada de parpadeos</strong></td><td>WCAG 2.3.1: nunca más de 3 destellos por segundo, sobre todo con rojos saturados. Un <code>hue-rotate</code> o un brillo de 0,2 s en bucle pueden provocar crisis en personas con epilepsia fotosensible. Animaciones lentas: 4 s o más por ciclo.</td></tr>
+                <tr><td>4</td><td><strong>Contraste en el peor punto</strong></td><td>El texto debe contrastar con <strong>todos</strong> los colores por los que pasa el degradado (y por los que pasará al animarse). Si no, pon el texto sobre una superficie sólida o un velo.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning">
+            <p>🎬 <strong>Recordatorio del interruptor de esta página</strong> (es el mismo que el de arriba):</p>
+            <div class="form-field">
+              <div class="switch"><input type="checkbox" id="verAnimaciones2" class="interruptor-movimiento" role="switch" switch></div>
+              <label for="verAnimaciones2">Ver animaciones aunque mi sistema pida reducir movimiento</label>
+            </div>
+            <p class="fs-sm fg-2 mt-3 estado-movimiento" aria-live="polite"></p>
+            <p class="fs-sm mb-0">Es una herramienta <strong>solo para estudiar</strong>. En tu web no fuerces animaciones: respeta siempre la preferencia y, como mucho, ofrece un botón para <strong>pausarlas</strong>. Para probar en Windows: Configuración → Accesibilidad → Efectos visuales → <em>Efectos de animación</em>.</p>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: generador de degradados</h2>
+          <p>Construye tu degradado con controles y copia el CSS. Prueba a cambiar el <strong>espacio de color</strong> con colores opuestos, a activar <strong>Repetir</strong> para hacer rayas o a elegir un tipo de <strong>animación</strong> (el CSS generado ya incluye <code>@property</code> y <code>prefers-reduced-motion</code> cuando hacen falta).</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-6">
+              <div class="lg:col-5 vstack gap-4">
+                <div class="row g-3">
+                  <div class="col-6 form-field">
+                    <label class="form-label" for="gTipo">Tipo</label>
+                    <select class="form-control" id="gTipo">
+                      <option value="linear">linear</option>
+                      <option value="radial">radial</option>
+                      <option value="conic">conic</option>
+                    </select>
+                  </div>
+                  <div class="col-6 form-field">
+                    <label class="form-label" for="gEspacio">Espacio de color</label>
+                    <select class="form-control" id="gEspacio">
+                      <option value="">(por defecto)</option>
+                      <option value="in srgb">in srgb</option>
+                      <option value="in oklab">in oklab</option>
+                      <option value="in oklch" selected>in oklch</option>
+                      <option value="in oklch longer hue">in oklch longer hue</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-field" id="gGrupoAngulo">
+                  <label class="form-label" for="gAngulo"><span id="gAnguloNombre">Ángulo</span>: <strong id="gAnguloValor">135deg</strong></label>
+                  <input type="range" id="gAngulo" min="0" max="360" value="135" class="w-100">
+                </div>
+                <div class="form-field" id="gGrupoForma" hidden>
+                  <label class="form-label" for="gForma">Forma</label>
+                  <select class="form-control" id="gForma">
+                    <option value="circle">circle</option>
+                    <option value="ellipse">ellipse</option>
+                  </select>
+                </div>
+                <div class="row g-3" id="gGrupoPos" hidden>
+                  <div class="col-6 form-field">
+                    <label class="form-label" for="gX">Centro X: <strong id="gXValor">50%</strong></label>
+                    <input type="range" id="gX" min="0" max="100" value="50" class="w-100">
+                  </div>
+                  <div class="col-6 form-field">
+                    <label class="form-label" for="gY">Centro Y: <strong id="gYValor">50%</strong></label>
+                    <input type="range" id="gY" min="0" max="100" value="50" class="w-100">
+                  </div>
+                </div>
+                <div class="form-field">
+                  <input type="checkbox" class="check" id="gRepetir">
+                  <label for="gRepetir">Repetir (<code>repeating-</code>; las posiciones pasan a px)</label>
+                </div>
+                <div>
+                  <strong class="d-block mb-2">Paradas de color</strong>
+                  <div class="vstack gap-2" id="gParadas"></div>
+                  <div class="d-flex flex-wrap gap-2 mt-3">
+                    <button type="button" class="btn-outline theme-primary btn-sm" id="gAnadir">➕ Añadir parada</button>
+                    <button type="button" class="btn-text theme-secondary btn-sm" id="gAzar">🎲 Colores al azar</button>
+                  </div>
+                </div>
+                <div class="row g-3">
+                  <div class="col-6 form-field">
+                    <label class="form-label" for="gAnim">Animar</label>
+                    <select class="form-control" id="gAnim">
+                      <option value="">No</option>
+                      <option value="desplazar">Desplazar (background-position)</option>
+                      <option value="girar">Girar el ángulo (@property)</option>
+                      <option value="tono">Girar el tono (hue-rotate)</option>
+                    </select>
+                  </div>
+                  <div class="col-6 form-field">
+                    <label class="form-label" for="gVel">Duración: <strong id="gVelValor">8s</strong></label>
+                    <input type="range" id="gVel" min="2" max="30" value="8" class="w-100">
+                  </div>
+                </div>
+              </div>
+              <div class="lg:col-7 vstack gap-3">
+                <div id="gVista" class="mi-degradado" aria-label="Vista previa del degradado" role="img"></div>
+                <div class="d-flex justify-content-between align-items-center">
+                  <strong>CSS listo para copiar</strong>
+                  <button type="button" class="btn-text theme-primary btn-sm" id="gCopiar">📋 Copiar</button>
+                </div>
+                <pre class="bloque mb-0"><code id="gCodigo"></code></pre>
+                <p class="fs-sm fg-3 mb-0" id="gAviso"></p>
+              </div>
+            </div>
+          </div>
+          <style id="gEstilo"></style>
+        </section>
+
+        <!-- ============ RECETAS ============ -->
+        <section id="recetas">
+          <h2 class="fs-3xl fw-bold">🍳 Recetas reales</h2>
+          <p>Piezas que verás en webs de verdad, combinando lo aprendido. Cada una muestra todo el CSS que usa.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">1. Hero con aurora animada (y botón de pausa)</h3>
+          <p>Una capa gigante (<code>inset: -50%</code>) con tres radiales que <strong>gira</strong> despacio con <code>transform</code>: el navegador la pinta una vez y luego solo la rota. El bloque lleva <code>data-bs-theme="dark"</code> para que botones y textos de Bootstrap se pongan en modo oscuro sobre el fondo oscuro, y <code>fg-body</code> para que el texto herede el color claro.</p>
+          <div class="demo resultado" data-css="receta-hero pausa" data-abierto>
+            <div class="hero-aurora rounded-9 p-8 md:p-12 fg-body" data-bs-theme="dark" id="heroAurora">
+              <span class="badge badge-subtle theme-info mb-4">Nuevo · versión 2.0</span>
+              <h4 class="fs-4xl fw-bold lh-1 mb-4">Diseña sin límites</h4>
+              <p class="fs-lg fg-2 mb-6" style="max-width: 32rem">Componentes, temas y degradados que se adaptan solos al modo oscuro.</p>
+              <div class="d-flex flex-wrap gap-3">
+                <a href="#recetas" class="btn-solid theme-inverse">Empezar gratis</a>
+                <button type="button" class="btn-outline theme-secondary" aria-pressed="false" onclick="const h = this.closest('.hero-aurora'); const p = h.classList.toggle('pausado'); this.setAttribute('aria-pressed', p); this.textContent = p ? '▶ Reanudar fondo' : '⏸ Pausar fondo'">⏸ Pausar fondo</button>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">2. Tarjeta de precio con borde giratorio</h3>
+          <p>Reutiliza tres piezas: el borde cónico con <code>@property</code>, el texto degradado y el botón degradado con buen contraste.</p>
+          <div class="demo resultado" data-css="borde-giratorio texto-degradado btn-degradado" data-abierto>
+            <div class="row g-4 justify-content-center">
+              <div class="md:col-6">
+                <div class="card h-100"><div class="card-body vstack gap-3">
+                  <strong class="fs-lg">Básico</strong>
+                  <div><span class="fs-4xl fw-bold">0 €</span> <span class="fg-3">/mes</span></div>
+                  <p class="fg-2 mb-0">Para empezar a jugar.</p>
+                  <button type="button" class="btn-outline theme-secondary mt-auto">Elegir</button>
+                </div></div>
+              </div>
+              <div class="md:col-6">
+                <div class="borde-giratorio p-6 h-100 vstack gap-3">
+                  <strong class="fs-lg">Pro <span class="badge badge-subtle theme-accent">Popular</span></strong>
+                  <div><span class="fs-4xl fw-bold texto-degradado">12 €</span> <span class="fg-3">/mes</span></div>
+                  <p class="fg-2 mb-0">Todo lo del básico, sin límites.</p>
+                  <button type="button" class="btn-solid theme-primary btn-degradado mt-auto">Elegir Pro</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">3. Botón CTA con degradado y brillo</h3>
+          <p>Dos clases que se suman: <code>btn-degradado</code> pone el color (con contraste AA) y <code>brillo-pasa</code> el destello periódico. El brillo usa <code>z-index: -1</code> dentro de <code>isolation: isolate</code>: queda por encima del degradado y por debajo del texto.</p>
+          <div class="demo resultado" data-css="btn-degradado brillo-pasa" data-abierto>
+            <div class="text-center py-3">
+              <button type="button" class="btn-solid theme-primary btn-lg btn-degradado brillo-pasa">🚀 Crear mi cuenta</button>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">4. Fondo de login con mesh, grano y cristal</h3>
+          <p>El mesh cambia de base con <code>light-dark()</code> (lila claro en modo claro, índigo casi negro en oscuro), el grano evita las bandas y la tarjeta de cristal asegura que el formulario se lee sobre cualquier zona.</p>
+          <div class="demo resultado" data-css="receta-login grano cristal" data-abierto>
+            <div class="login-mesh con-grano rounded-9 p-6 md:p-12 d-flex justify-content-center">
+              <div class="cristal-g rounded-7 p-6 w-100" style="max-width: 24rem">
+                <h4 class="fs-2xl fw-bold mb-4">Hola de nuevo 👋</h4>
+                <div class="vstack gap-3">
+                  <div class="form-field">
+                    <label class="form-label" for="loginCorreo">Correo</label>
+                    <input type="email" class="form-control" id="loginCorreo" placeholder="tu@correo.com" autocomplete="off">
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="loginClave">Contraseña</label>
+                    <input type="password" class="form-control" id="loginClave" autocomplete="off">
+                  </div>
+                  <button type="button" class="btn-solid theme-inverse w-100">Entrar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">5. Lista de tarjetas cargando (skeleton)</h3>
+          <p>Mientras llega el contenido, la estructura ya ocupa su sitio (la página no “salta” al cargar). <code>aria-busy="true"</code> avisa a los lectores de pantalla de que esa zona está cargando, y el texto oculto <code>visually-hidden</code> lo dice en voz alta.</p>
+          <div class="demo resultado" data-css="esqueleto" data-abierto>
+            <div class="row row-cols-1 md:row-cols-3 g-4" aria-busy="true">
+              <span class="visually-hidden">Cargando artículos…</span>
+              <div class="col"><div class="card h-100"><div class="card-body vstack gap-3">
+                <div class="esqueleto ratio-16x9"></div>
+                <div class="esqueleto" style="height: 1rem; width: 70%"></div>
+                <div class="esqueleto" style="height: .8rem; width: 95%"></div>
+              </div></div></div>
+              <div class="col"><div class="card h-100"><div class="card-body vstack gap-3">
+                <div class="esqueleto ratio-16x9"></div>
+                <div class="esqueleto" style="height: 1rem; width: 55%"></div>
+                <div class="esqueleto" style="height: .8rem; width: 85%"></div>
+              </div></div></div>
+              <div class="col"><div class="card h-100"><div class="card-body vstack gap-3">
+                <div class="esqueleto ratio-16x9"></div>
+                <div class="esqueleto" style="height: 1rem; width: 65%"></div>
+                <div class="esqueleto" style="height: .8rem; width: 90%"></div>
+              </div></div></div>
+            </div>
+          </div>
+
+          <h3 class="fs-xl fw-bold mt-8">6. Titular con degradado</h3>
+          <p>Lo típico de una portada: una palabra clave con degradado animado dentro de un titular normal. El resto del titular usa el color del tema; solo la palabra destaca.</p>
+          <div class="demo resultado" data-css="texto-vivo" data-abierto>
+            <h4 class="fs-4xl fw-bold lh-1 text-center mb-0 text-balance">Tu próxima web, <span class="texto-vivo">más rápida</span> que nunca</h4>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta de degradados</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Quiero…</th><th>Escribo</th></tr></thead>
+              <tbody>
+                <tr><td>Velo de Bootstrap</td><td><code>bg-primary bg-gradient</code>; personalízalo con <code>--bs-gradient</code></td></tr>
+                <tr><td>Lineal con ángulo</td><td><code>linear-gradient(135deg, A, B)</code> (0deg = arriba, sentido horario)</td></tr>
+                <tr><td>Esquina a esquina exacta</td><td><code>linear-gradient(to top right, A, B)</code></td></tr>
+                <tr><td>Franja sólida / parada dura</td><td><code>A 0 40%, B 0 70%, C 0</code></td></tr>
+                <tr><td>Mover el punto medio</td><td><code>A, 25%, B</code> (pista de color)</td></tr>
+                <tr><td>Rayas</td><td><code>repeating-linear-gradient(45deg, A 0 10px, B 0 20px)</code></td></tr>
+                <tr><td>Foco / mancha</td><td><code>radial-gradient(circle at 30% 30%, A, transparent 60%)</code></td></tr>
+                <tr><td>Tarta / rueda / borde giratorio</td><td><code>conic-gradient(from 0deg at 50% 50%, …)</code></td></tr>
+                <tr><td>Patrón</td><td>degradado + <code>0 0 / 2rem 2rem</code> (tamaño del azulejo)</td></tr>
+                <tr><td>Colores vivos, sin gris</td><td><code>linear-gradient(90deg in oklch, A, B)</code>; arcoíris: <code>in oklch longer hue</code></td></tr>
+                <tr><td>Capas</td><td><code>background: capa-de-arriba, …, color-de-abajo</code></td></tr>
+                <tr><td>Texto degradado</td><td><code>background-clip: text; color: transparent</code> dentro de <code>@supports</code> + color de respaldo</td></tr>
+                <tr><td>Borde degradado redondeado</td><td>Doble fondo <code>padding-box</code> / <code>border-box</code>, o máscara con <code>exclude</code></td></tr>
+                <tr><td>Desplazar</td><td><code>background-size: 200% 100%</code> + animar <code>background-position</code></td></tr>
+                <tr><td>Animar ángulo/color/parada</td><td><code>@property --x { syntax: '&lt;angle&gt;'; inherits: false; initial-value: 0deg; }</code></td></tr>
+                <tr><td>Fondo grande animado (barato)</td><td>Pseudo-elemento <code>inset: -50%</code> + <code>transform</code></td></tr>
+                <tr><td>Con el scroll</td><td><code>@supports (animation-timeline: scroll())</code> + <code>animation-timeline: scroll()</code></td></tr>
+                <tr><td>Respetar movimiento</td><td>Animaciones dentro de <code>@media (prefers-reduced-motion: no-preference)</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ MINI-TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test: ¿lo has pillado?</h2>
+          <div class="vstack gap-3">
+            <details class="card"><summary class="card-body fw-bold">1. Tu degradado <code>linear-gradient(to right, #0040ff, #ffd500)</code> tiene un gris feo en el medio. ¿Por qué y cómo lo arreglas?</summary>
+              <div class="card-body pt-0">Con colores <code>#hex</code> el navegador mezcla en <strong>sRGB</strong>, y el camino recto entre azul y amarillo pasa por el centro gris. Arreglo: <code>linear-gradient(to right in oklch, …)</code> (rodea la rueda y mantiene la viveza) o <code>in oklab</code> (recto pero perceptual). Si usas las variables <code>oklch</code> de Bootstrap, ya mezcla en oklab por defecto.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">2. Quieres una bandera de dos colores, mitad y mitad, sin transición. ¿Qué escribes?</summary>
+              <div class="card-body pt-0">Una parada dura: <code>linear-gradient(to right, A 50%, B 50%)</code>, o la forma corta <code>A 50%, B 0</code> (una posición menor que la anterior se sube hasta ella).</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">3. Pones <code>transition: background 1s</code> para pasar de un degradado a otro al hacer hover, y cambia de golpe. ¿Por qué? ¿Cómo lo consigues?</summary>
+              <div class="card-body pt-0">Un degradado es una <strong>imagen</strong> y las imágenes no se interpolan. Solución: registra sus colores con <code>@property --c1 { syntax: '&lt;color&gt;'; … }</code>, usa <code>var(--c1)</code> dentro del degradado y transiciona la variable (<code>transition: --c1 1s</code>). Alternativa barata: dos capas (pseudo-elementos) y animar la <code>opacity</code> de la de arriba.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">4. Un compañero ha hecho un título con degradado y en un navegador antiguo el título no se ve. ¿Qué ha hecho mal?</summary>
+              <div class="card-body pt-0">Puso <code>color: transparent</code> sin protección. Si <code>background-clip: text</code> (o la sintaxis del degradado, por ejemplo <code>in oklch</code>) no se entiende, queda texto transparente sin fondo recortado. Hay que dar un <code>color</code> de respaldo y meter <code>color: transparent</code> dentro de <code>@supports (background-clip: text)</code>; y para <code>in oklch</code>, declarar antes una versión sin <code>in</code>.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">5. Para un fondo animado a pantalla completa, ¿qué es más barato: animar <code>background-position</code> o girar con <code>transform</code> un pseudo-elemento grande con el degradado? ¿Por qué?</summary>
+              <div class="card-body pt-0">El <code>transform</code>. <code>background-position</code> obliga a <strong>repintar</strong> todos los píxeles del área en cada fotograma; con <code>transform</code> el degradado se pinta una vez y la tarjeta gráfica solo <strong>compone</strong> (mueve/gira) esa capa. Para áreas pequeñas (un botón) el repintado no importa tanto.</div>
+            </details>
+            <details class="card"><summary class="card-body fw-bold">6. Pones <code>border-image</code> con un degradado a una tarjeta con <code>border-radius: 1rem</code> y las esquinas salen rectas. ¿Qué alternativas tienes?</summary>
+              <div class="card-body pt-0"><code>border-image</code> ignora <code>border-radius</code>. Usa el <strong>doble fondo</strong> (borde transparente + color liso en <code>padding-box</code> + degradado en <code>border-box</code>) si el interior es sólido, o un <strong>pseudo-elemento con máscara</strong> (<code>mask-composite: exclude</code>) si necesitas el interior transparente.</div>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: la tarjeta “Plan Pro” definitiva</h2>
+              <p>Construye una sola tarjeta de precio que reúna lo mejor de la lección:</p>
+              <ul>
+                <li>Fondo de la sección: un <strong>mesh</strong> de 3–4 radiales con <strong>grano</strong>, con base distinta en modo claro y oscuro (<code>light-dark()</code>).</li>
+                <li>La tarjeta, de <strong>cristal</strong>, con un <strong>borde cónico que gira</strong> gracias a <code>@property</code> (pista: el doble fondo necesita interior sólido; con cristal tendrás que usar la técnica de la <strong>máscara</strong>).</li>
+                <li>El precio con <strong>texto degradado</strong> en <code>oklch</code>, con color de respaldo y <code>@supports</code>.</li>
+                <li>Un botón <code>btn-solid</code> con degradado que pase AA con texto blanco en sus dos extremos, hover con capa oscura y <code>:disabled</code> correcto.</li>
+                <li>Todas las animaciones dentro de <code>prefers-reduced-motion: no-preference</code> y un botón para pausarlas.</li>
+                <li><strong>Bonus</strong>: que el <em>ángulo</em> del borde siga al ratón (calcula <code>Math.atan2</code> entre el centro de la tarjeta y el puntero y escríbelo en <code>--giro</code> con rAF).</li>
+              </ul>
+              <p class="mb-0">Pista: empieza en el 🧪 generador para elegir los colores y el espacio de color del borde.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-combinar-colores.html" class="btn-outline theme-secondary">← Lección 10: Cambiar y combinar colores</a>
+            <a href="leccion-04-tipografia.html" class="btn-solid theme-inverse">Lección 12: Tipografía →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    // =================================================================
+    // MAQUINARIA DE LA LECCIÓN (no la copies a tu web)
+    // Interruptor "Ver animaciones aunque mi sistema pida reducir movimiento".
+    // Para que el código de los ejemplos sea el de una web real, en vez de
+    // tocar cada ejemplo hacemos dos trucos cuando el interruptor está activo:
+    //  1) matchMedia('(prefers-reduced-motion: …)') responde "no reduzcas".
+    //  2) Las reglas @media (prefers-reduced-motion…) de los <style> de esta
+    //     página se reescriben para que se comporten igual.
+    // =================================================================
+    (() => {
+      const CLAVE = 'curso-ver-animaciones'
+      const sistema = window.matchMedia('(prefers-reduced-motion: reduce)')
+      const matchMediaOriginal = window.matchMedia.bind(window)
+      let forzar = false
+      try { forzar = localStorage.getItem(CLAVE) === '1' } catch {}
+      const oyentes = []
+
+      // 1) matchMedia "con interruptor"
+      window.matchMedia = consulta => {
+        const real = matchMediaOriginal(consulta)
+        if (!/prefers-reduced-motion/.test(consulta)) return real
+        const pideReducir = /:\s*reduce\s*\)/.test(consulta)
+        const envoltorio = {
+          media: real.media,
+          get matches () { return forzar ? !pideReducir : real.matches },
+          onchange: null,
+          addEventListener (tipo, fn) { real.addEventListener(tipo, fn); oyentes.push({ envoltorio, fn }) },
+          removeEventListener (tipo, fn) { real.removeEventListener(tipo, fn) },
+          addListener (fn) { this.addEventListener('change', fn) },
+          removeListener (fn) { this.removeEventListener('change', fn) }
+        }
+        return envoltorio
+      }
+
+      // 2) Reescribir las reglas @media de los <style> de la página
+      const originales = new WeakMap()
+      function reescribir (reglas) {
+        for (const regla of reglas) {
+          if (regla instanceof CSSMediaRule) {
+            if (!originales.has(regla)) originales.set(regla, regla.media.mediaText)
+            const texto = originales.get(regla)
+            if (/prefers-reduced-motion/.test(texto)) {
+              regla.media.mediaText = forzar
+                ? texto.replace(/\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/g, '(max-width: 0px)')
+                       .replace(/\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)/g, '(min-width: 0px)')
+                : texto
+            }
+          }
+          if (regla.cssRules) reescribir(regla.cssRules)
+        }
+      }
+      function aplicarCss () {
+        for (const hoja of document.styleSheets) {
+          try { reescribir(hoja.cssRules) } catch { /* hojas de otro dominio (Bootstrap del CDN): no se pueden leer ni hace falta */ }
+        }
+      }
+
+      function pintarInterruptores () {
+        document.querySelectorAll('.interruptor-movimiento').forEach(i => { i.checked = forzar })
+        const texto = !sistema.matches
+          ? '✅ Tu sistema no pide reducir movimiento: ya ves todas las animaciones (el interruptor no cambia nada).'
+          : forzar
+            ? '🎬 Tu sistema pide reducir movimiento, pero en esta página estás viendo las animaciones para estudiarlas.'
+            : '🧘 Tu sistema pide reducir movimiento: los efectos están quietos. Activa el interruptor para verlos.'
+        document.querySelectorAll('.estado-movimiento').forEach(p => { p.textContent = texto })
+      }
+
+      function cambiar (valor) {
+        forzar = valor
+        try { localStorage.setItem(CLAVE, valor ? '1' : '0') } catch {}
+        aplicarCss()
+        pintarInterruptores()
+        oyentes.forEach(({ envoltorio, fn }) => fn({ matches: envoltorio.matches, media: envoltorio.media }))
+      }
+
+      window.cursoAplicarMovimiento = aplicarCss     // el generador la usa al crear su CSS
+      document.querySelectorAll('.interruptor-movimiento').forEach(i => i.addEventListener('change', () => cambiar(i.checked)))
+      sistema.addEventListener('change', pintarInterruptores)
+      aplicarCss()
+      pintarInterruptores()
+    })()
+  </script>
+  <script>
+    // ---- Mesh: encender y apagar capas ----
+    {
+      const capas = [
+        'radial-gradient(at 15% 20%, var(--bs-pink-400) 0, transparent 55%)',
+        'radial-gradient(at 85% 15%, var(--bs-amber-300) 0, transparent 50%)',
+        'radial-gradient(at 80% 85%, var(--bs-cyan-400) 0, transparent 55%)',
+        'radial-gradient(at 10% 90%, var(--bs-violet-500) 0, transparent 55%)'
+      ]
+      const caja = document.getElementById('meshVivo')
+      const pintarMesh = () => {
+        const activas = capas.filter((_, i) => document.getElementById('capa' + i).checked)
+        caja.style.background = [...activas, 'var(--bs-indigo-950)'].join(', ')
+      }
+      document.querySelectorAll('#meshCapas input').forEach(i => i.addEventListener('change', pintarMesh))
+    }
+
+    // ---- Comparador de espacios de color ----
+    {
+      const a = document.getElementById('compA')
+      const b = document.getElementById('compB')
+      const aviso = document.getElementById('compAviso')
+      const soporta = CSS.supports('background-image', 'linear-gradient(in oklch, red, blue)')
+      const pintarComparador = () => {
+        document.querySelectorAll('#comparador .tira').forEach(t => {
+          t.style.background = `linear-gradient(to right ${t.dataset.espacio}, ${a.value}, ${b.value})`
+        })
+      }
+      aviso.textContent = soporta
+        ? 'Tu navegador entiende la sintaxis "in …": las cuatro tiras son reales.'
+        : '⚠️ Tu navegador no entiende "in …": las tiras se quedarán vacías. Actualízalo para ver la diferencia.'
+      a.addEventListener('input', pintarComparador)
+      b.addEventListener('input', pintarComparador)
+      document.querySelectorAll('[data-par]').forEach(boton => boton.addEventListener('click', () => {
+        const [c1, c2] = boton.dataset.par.split(',')
+        a.value = c1; b.value = c2
+        pintarComparador()
+      }))
+      pintarComparador()
+    }
+
+    // ---- Degradado que sigue al ratón (el mismo código que se muestra) ----
+    document.querySelectorAll('.foco-raton').forEach(caja => {
+      let x = 0, y = 0, pendiente = false
+      caja.addEventListener('pointermove', e => {
+        const r = caja.getBoundingClientRect()
+        x = e.clientX - r.left
+        y = e.clientY - r.top
+        if (pendiente) return
+        pendiente = true
+        requestAnimationFrame(() => {
+          caja.style.setProperty('--x', x + 'px')
+          caja.style.setProperty('--y', y + 'px')
+          pendiente = false
+        })
+      })
+    })
+
+    // ---- Generador de degradados ----
+    {
+      const $ = id => document.getElementById(id)
+      const paradas = [
+        { color: '#7c3aed', pos: 0 },
+        { color: '#ec4899', pos: 50 },
+        { color: '#f59e0b', pos: 100 }
+      ]
+      const aleatorio = () => '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0')
+
+      function pintarParadas () {
+        const cont = $('gParadas')
+        cont.innerHTML = ''
+        const rep = $('gRepetir').checked
+        paradas.forEach((p, i) => {
+          const fila = document.createElement('div')
+          fila.className = 'parada-fila'
+          const color = document.createElement('input')
+          color.type = 'color'
+          color.className = 'form-control form-control-color'
+          color.value = p.color
+          color.setAttribute('aria-label', 'Color de la parada ' + (i + 1))
+          color.addEventListener('input', () => { p.color = color.value; generar() })
+          const rango = document.createElement('input')
+          rango.type = 'range'
+          rango.min = 0
+          rango.max = 100
+          rango.value = p.pos
+          rango.className = 'w-100'
+          rango.setAttribute('aria-label', 'Posición de la parada ' + (i + 1))
+          const salida = document.createElement('output')
+          salida.textContent = p.pos + (rep ? 'px' : '%')
+          rango.addEventListener('input', () => { p.pos = +rango.value; salida.textContent = p.pos + (rep ? 'px' : '%'); generar() })
+          const quitar = document.createElement('button')
+          quitar.type = 'button'
+          quitar.className = 'btn-text theme-danger btn-sm'
+          quitar.textContent = '✕'
+          quitar.setAttribute('aria-label', 'Quitar la parada ' + (i + 1))
+          quitar.disabled = paradas.length <= 2
+          quitar.addEventListener('click', () => { paradas.splice(i, 1); pintarParadas(); generar() })
+          fila.append(color, rango, salida, quitar)
+          cont.append(fila)
+        })
+      }
+
+      function generar () {
+        const tipo = $('gTipo').value
+        const rep = $('gRepetir').checked
+        const espacio = $('gEspacio').value
+        const angulo = +$('gAngulo').value
+        const x = $('gX').value, y = $('gY').value
+        let anim = $('gAnim').value
+        const vel = $('gVel').value
+
+        // Mostrar/ocultar controles según el tipo
+        $('gGrupoAngulo').hidden = tipo === 'radial'
+        $('gGrupoForma').hidden = tipo !== 'radial'
+        $('gGrupoPos').hidden = tipo === 'linear'
+        $('gAnguloNombre').textContent = tipo === 'conic' ? 'Empieza en (from)' : 'Ángulo'
+        $('gAnguloValor').textContent = angulo + 'deg'
+        $('gXValor').textContent = x + '%'
+        $('gYValor').textContent = y + '%'
+        $('gVelValor').textContent = vel + 's'
+        const opcionGirar = $('gAnim').querySelector('[value="girar"]')
+        opcionGirar.disabled = tipo === 'radial'
+        let aviso = ''
+        if (anim === 'girar' && tipo === 'radial') {
+          anim = 'tono'
+          aviso = 'Un radial no tiene ángulo: uso "girar el tono" en su lugar.'
+        }
+        const usaVariable = anim === 'girar'
+        const anguloTexto = usaVariable ? 'var(--angulo-anim)' : angulo + 'deg'
+
+        // Primer argumento del degradado
+        let inicio = ''
+        if (tipo === 'linear') inicio = anguloTexto
+        if (tipo === 'radial') inicio = `${$('gForma').value} at ${x}% ${y}%`
+        if (tipo === 'conic') inicio = `from ${anguloTexto} at ${x}% ${y}%`
+        if (espacio) inicio += ' ' + espacio
+
+        const unidad = rep ? 'px' : '%'
+        const lista = paradas.slice().sort((a, b) => a.pos - b.pos).map(p => `    ${p.color} ${p.pos}${unidad}`)
+        const funcion = (rep ? 'repeating-' : '') + tipo + '-gradient'
+        const fondo = `${funcion}(\n    ${inicio},\n${lista.join(',\n')}\n  )`
+
+        let css = ''
+        if (usaVariable) {
+          css += `@property --angulo-anim {\n  syntax: '<angle>';\n  inherits: false;\n  initial-value: ${angulo}deg;\n}\n\n`
+        }
+        css += `.mi-degradado {\n  background: ${fondo};\n`
+        if (anim === 'desplazar') css += '  background-size: 200% 200%;\n'
+        css += '}\n'
+        if (anim) {
+          const nombres = { desplazar: 'desplazar', girar: 'girar', tono: 'tono' }
+          const modo = anim === 'desplazar' ? 'ease-in-out infinite alternate' : 'linear infinite'
+          css += `\n@media (prefers-reduced-motion: no-preference) {\n  .mi-degradado { animation: ${nombres[anim]} ${vel}s ${modo}; }\n}\n`
+          if (anim === 'desplazar') css += '\n@keyframes desplazar {\n  from { background-position: 0% 50%; }\n  to   { background-position: 100% 50%; }\n}\n'
+          if (anim === 'girar') css += `\n@keyframes girar {\n  to { --angulo-anim: ${angulo + 360}deg; }\n}\n`
+          if (anim === 'tono') css += '\n@keyframes tono {\n  to { filter: hue-rotate(360deg); }\n}\n'
+        }
+
+        if (!CSS.supports('background-image', 'linear-gradient(in oklch, red, blue)') && espacio) {
+          aviso += ' ⚠️ Tu navegador no entiende "' + espacio + '": la vista previa puede quedar vacía.'
+        }
+        if (rep && Math.max(...paradas.map(p => p.pos)) === 0) aviso += ' Con "Repetir", separa las paradas unos píxeles para ver el patrón.'
+
+        $('gEstilo').textContent = css
+        $('gCodigo').textContent = css
+        $('gAviso').textContent = aviso.trim()
+        if (window.cursoAplicarMovimiento) window.cursoAplicarMovimiento()
+      }
+
+      $('gAnadir').addEventListener('click', () => {
+        const ultima = Math.max(...paradas.map(p => p.pos))
+        paradas.push({ color: aleatorio(), pos: Math.min(100, ultima + 10) })
+        pintarParadas()
+        generar()
+      })
+      $('gAzar').addEventListener('click', () => {
+        paradas.forEach(p => { p.color = aleatorio() })
+        pintarParadas()
+        generar()
+      })
+      $('gRepetir').addEventListener('change', () => {
+        // Al repetir, ponemos posiciones en px que formen un patrón visible
+        if ($('gRepetir').checked) paradas.forEach((p, i) => { p.pos = Math.round(i * 40 / Math.max(1, paradas.length - 1)) })
+        else paradas.forEach((p, i) => { p.pos = Math.round(i * 100 / Math.max(1, paradas.length - 1)) })
+        pintarParadas()
+        generar()
+      })
+      ;['gTipo', 'gEspacio', 'gAngulo', 'gForma', 'gX', 'gY', 'gAnim', 'gVel'].forEach(id => {
+        $(id).addEventListener('input', generar)
+        $(id).addEventListener('change', generar)
+      })
+      $('gCopiar').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText($('gCodigo').textContent)
+          $('gCopiar').textContent = '✅ ¡Copiado!'
+        } catch {
+          $('gCopiar').textContent = 'Selecciona y copia a mano'
+        }
+        setTimeout(() => { $('gCopiar').textContent = '📋 Copiar' }, 1800)
+      })
+      pintarParadas()
+      generar()
+    }
+  </script>
+</body>
+</html>

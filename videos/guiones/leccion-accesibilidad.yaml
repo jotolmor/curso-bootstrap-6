@@ -1,0 +1,183 @@
+# Guion del vídeo de la lección «Accesibilidad, rendimiento y buenas prácticas»
+leccion: leccion-accesibilidad.html
+titulo: Accesibilidad, rendimiento y buenas prácticas
+etiqueta: Lección 44 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Semántica, encabezados, contraste, foco, teclado, imágenes, formularios, ARIA, preferencias, pruebas, rendimiento, código y SEO
+    voz:
+      - Hola. Una web accesible es una web que puede usar todo el mundo. Con teclado, con un lector de pantalla, con baja visión, o leyendo el móvil en la playa.
+      - Y no es un extra. Hoy aprendemos a hacerla accesible, rápida, y bien escrita.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Por qué importa
+    puntos:
+      - "Ayuda a muchísima más gente de la que crees"
+      - "Permanente, temporal o de situación"
+      - "Mejor para todos, mejor SEO, y es ley"
+      - "WCAG 2.2, nivel AA"
+    voz:
+      - {texto: "La accesibilidad ayuda a muchísima más gente de la que crees.", muestra: 1}
+      - {texto: "A quien no ve, pero también a quien tiene un brazo escayolado, o a quien lleva a un bebé en brazos y usa el móvil con una mano.", muestra: 2}
+      - {texto: "Tres razones de peso. Mejora la web para todos, ayuda a los buscadores, y en muchos sitios es obligatoria por ley.", muestra: 3}
+      - {texto: "Las reglas del juego son las pautas WCAG. El objetivo habitual: nivel doble A.", muestra: 4}
+
+  - tipo: puntos
+    numero: 2
+    titulo: HTML semántico y encabezados
+    puntos:
+      - "header, nav, main, footer, section, article"
+      - "Un solo <h1> por página"
+      - "Encabezados en orden, como un índice"
+      - "El tamaño lo da fs-*, no el nivel"
+    voz:
+      - {texto: "Cada cosa con su etiqueta. Header, nav, main, footer. Un lector de pantalla salta entre esas regiones como tú entre capítulos.", muestra: 1}
+      - {texto: "Un solo h1 por página: el título.", muestra: 2}
+      - {texto: "Y los encabezados en orden, como el índice de un libro. Después de un h2, un h3. Sin saltarse niveles.", muestra: 3}
+      - {texto: "Si quieres un título más pequeño, el tamaño lo da fs. El nivel lo decide la estructura.", muestra: 4}
+
+  - tipo: codigo
+    numero: 3
+    titulo: Botón, enlace o div clicable
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2.2
+    envoltorio: '<div class="p-4 d-flex flex-column align-items-start gap-3">{}</div>'
+    voz:
+      - "La regla. Si cambia de página, es un enlace. Si hace algo aquí, abrir un diálogo, enviar, añadir al carrito, es un botón."
+      - {texto: "Y el div con onclick, nunca. Funciona con el ratón, pero no se alcanza con el tabulador, no responde a intro, y el lector no dice botón. Es un botón de cartón piedra.", escribe: "<div class=\"bg-primary p-2 rounded-5\" onclick=\"comprar()\">\n  Añadir al carrito\n</div>\n"}
+      - {texto: "La solución es un botón de verdad. Con type button. Teclado, foco y rol, gratis.", cambia: {de: "<div class=\"bg-primary p-2 rounded-5\" onclick=\"comprar()\">\n  Añadir al carrito\n</div>", a: "<button type=\"button\" class=\"btn-solid theme-primary\" onclick=\"comprar()\">\n  Añadir al carrito\n</button>"}}
+      - {texto: "Y un botón de solo icono necesita nombre, con aria label. El icono, con aria hidden.", escribe: "\n<button type=\"button\" class=\"btn-icon btn-outline theme-secondary\" aria-label=\"Añadir a favoritos\">\n  <i class=\"bi bi-heart\" aria-hidden=\"true\"></i>\n</button>\n"}
+
+  - tipo: puntos
+    numero: 4
+    titulo: Contraste de color
+    puntos:
+      - "Texto normal: 4,5:1 · texto grande: 3:1"
+      - "Componentes e iconos: 3:1"
+      - "El gris clarito «elegante»: el fallo más común"
+      - "No dependas solo del color"
+      - "Mídelo en las DevTools"
+    voz:
+      - {texto: "El contraste va de uno a uno, invisible, a veintiuno a uno, negro sobre blanco. Las pautas piden cuatro coma cinco a uno para el texto normal, y tres a uno para el grande.", muestra: 1}
+      - {texto: "Y tres a uno para los bordes de los campos, y los iconos.", muestra: 2}
+      - {texto: "El gris clarito elegante sobre blanco es el fallo de accesibilidad más común de internet.", muestra: 3}
+      - {texto: "Y no dependas solo del color. Un error en rojo, también con un icono y la palabra error.", muestra: 4}
+      - {texto: "Para medirlo, las herramientas del navegador te dan el contraste al inspeccionar un texto.", muestra: 5}
+
+  - tipo: codigo
+    numero: 5
+    titulo: Foco y saltar al contenido
+    lenguaje: html
+    archivo: index.html
+    zoom: 2
+    resultado_html: |
+      <div class="p-4 d-flex flex-column gap-3 align-items-start">
+        <a class="btn-solid theme-inverse focus-ring" href="#contenido" style="outline: 3px solid var(--bs-primary-base); outline-offset: 3px">Saltar al contenido</a>
+        <div class="fg-3">…menú con 20 enlaces…</div>
+        <div class="fg-3">…contenido…</div>
+      </div>
+    voz:
+      - El anillo de foco dice ¿dónde estoy? a quien usa el teclado. Nunca escribas outline none. Si no te gusta, cámbialo, no lo borres.
+      - {texto: "Y el primer elemento de la página: un enlace para saltar al contenido. Con visually hidden focusable, está oculto, y aparece al llegar con el tabulador.", escribe: "<a class=\"visually-hidden-focusable btn-solid theme-inverse\" href=\"#contenido\">\n  Saltar al contenido\n</a>\n"}
+      - {texto: "Así, quien usa el teclado no tiene que recorrer todo el menú en cada página.", escribe: "<nav>…menú con 20 enlaces…</nav>\n<main id=\"contenido\">…</main>\n"}
+      - Aquí lo vemos como cuando recibe el foco. Y el orden de tabulación es el orden del HTML. No uses tabindex positivos.
+
+  - tipo: puntos
+    numero: 6
+    titulo: Diálogos, imágenes y formularios
+    puntos:
+      - "Diálogo: foco dentro y de vuelta al cerrar"
+      - "alt que describe; alt=\"\" si es decoración"
+      - "visually-hidden: texto solo para lectores"
+      - "Cada campo con su <label for>"
+      - "Grupos: fieldset + legend"
+    voz:
+      - {texto: "En un diálogo, el foco entra al abrir, no se escapa mientras está abierto, y vuelve al botón al cerrar. Con dialog, Bootstrap lo hace por ti.", muestra: 1}
+      - {texto: "Las imágenes, con un alt que describa lo que aporta. Si es pura decoración, alt vacío, para que el lector la ignore.", muestra: 2}
+      - {texto: "Visually hidden esconde un texto a la vista, pero no al lector. Ideal para dar contexto, como tres mensajes sin leer.", muestra: 3}
+      - {texto: "Cada campo con su label. Un placeholder no es una etiqueta: desaparece al escribir.", muestra: 4}
+      - {texto: "Y los grupos de opciones, con fieldset y legend, que dice a qué pregunta responden.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: ARIA y preferencias del usuario
+    puntos:
+      - "La primera regla de ARIA: no uses ARIA"
+      - "aria-label, aria-current, aria-expanded…"
+      - "prefers-reduced-motion"
+      - "prefers-color-scheme y forced-colors"
+    voz:
+      - {texto: "ARIA es potente, y peligroso. La primera regla de ARIA es: no uses ARIA, si hay una etiqueta HTML que ya lo hace. Un mal ARIA es peor que ninguno.", muestra: 1}
+      - {texto: "Los que sí vas a usar: aria label, aria current, aria expanded, aria describedby. Y muchos ya los pone Bootstrap por ti.", muestra: 2}
+      - {texto: "Respeta las preferencias. Con prefers reduced motion, menos movimiento.", muestra: 3}
+      - {texto: "Prefers color scheme, para el modo oscuro. Y forced colors, para el modo de alto contraste de Windows.", muestra: 4}
+
+  - tipo: puntos
+    numero: 8
+    titulo: Cómo probar la accesibilidad
+    puntos:
+      - "⌨️ La prueba del teclado: 5 minutos"
+      - "🔊 Con un lector de pantalla"
+      - "🤖 Lighthouse y las DevTools"
+      - "Lo automático encuentra un tercio"
+    voz:
+      - {texto: "La prueba más rentable: suelta el ratón cinco minutos. ¿Llegas a todo con el tabulador? ¿Ves siempre el foco? ¿Puedes salir de todo con Escape?", muestra: 1}
+      - {texto: "Después, con un lector de pantalla. NVDA en Windows, o VoiceOver en Mac y en el móvil.", muestra: 2}
+      - {texto: "Y las herramientas automáticas, como Lighthouse, en las DevTools del navegador.", muestra: 3}
+      - {texto: "Pero ojo: lo automático encuentra solo una parte de los fallos. No sabe si un alt describe de verdad la foto.", muestra: 4}
+
+  - tipo: puntos
+    numero: 9
+    titulo: Rendimiento
+    puntos:
+      - "CDN con integrity, o npm importando solo lo que uses"
+      - "Imágenes: WebP/AVIF, width/height, loading=\"lazy\""
+      - "Fuentes: pocas, woff2 y font-display: swap"
+      - "Scripts con defer o type=\"module\""
+    voz:
+      - {texto: "El rendimiento también es accesibilidad. Si usas el CDN, mantén integrity. Con npm, importa solo los componentes que uses.", muestra: 1}
+      - {texto: "Las imágenes son la mitad del peso de una web típica. Formatos modernos, ancho y alto para que la página no salte, y carga perezosa debajo del pliegue.", muestra: 2}
+      - {texto: "Las fuentes, pocas, en woff dos, y con font display swap, para que el texto se vea ya.", muestra: 3}
+      - {texto: "Y los scripts, con defer, o type module, para que no bloqueen la página.", muestra: 4}
+
+  - tipo: puntos
+    numero: 10
+    titulo: Buenas prácticas y SEO
+    puntos:
+      - "No te pelees con el framework"
+      - "Utilidades sí, pero con cabeza"
+      - "Comentarios: el porqué, no el qué"
+      - "Guarda tu trabajo con git"
+      - "<title>, meta description, lang y un buen <h1>"
+    voz:
+      - {texto: "No te pelees con el framework. Usa sus variables y sus componentes, antes de reescribirlos.", muestra: 1}
+      - {texto: "Utilidades sí, pero con cabeza. Si un elemento lleva veinte clases y se repite en diez sitios, merece una clase propia.", muestra: 2}
+      - {texto: "Los comentarios explican el porqué, no el qué. El qué ya lo dice el código.", muestra: 3}
+      - {texto: "Y guarda tu trabajo con git, para poder volver atrás.", muestra: 4}
+      - {texto: "Para que te encuentren: un title único, una meta description, el lang del html, y un buen h1.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - "Rescata la web de «Yoga Sol»"
+      - Al menos 12 fallos de accesibilidad
+      - 0 fallos en el auditor
+      - Revisa a mano lo que no ve el auditor
+      - Prueba final, solo con el teclado
+    voz:
+      - {texto: "Tu reto: rescatar la web de Yoga Sol.", muestra: 1}
+      - {texto: "Está llena de fallos de accesibilidad, al menos doce.", muestra: 2}
+      - {texto: "Edítala en la lección, hasta dejar el auditor a cero.", muestra: 3}
+      - {texto: "Y después revisa a mano lo que el auditor no ve. ¿Hay regiones? ¿Los alt describen de verdad? ¿El menú son enlaces?", muestra: 4}
+      - {texto: "Prueba final: recórrela solo con el teclado.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Crea una web completa con Bootstrap"
+    voz:
+      - Eso es todo. En la próxima lección crearemos una web completa con Bootstrap. ¡Hasta pronto!

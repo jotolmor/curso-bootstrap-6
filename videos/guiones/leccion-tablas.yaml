@@ -1,0 +1,170 @@
+# Guion del vídeo de la lección «Tablas de todo tipo»
+leccion: leccion-tablas.html
+titulo: Tablas de todo tipo
+etiqueta: Lección 23 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Semántica, alineación, colores, responsive, ordenar, filtrar, seleccionar y exportar
+    voz:
+      - Hola. Una tabla es como el tablero de hundir la flota. Cada dato se localiza cruzando una fila y una columna. Be cuatro significa algo, porque existen la be y el cuatro.
+      - Si tus datos funcionan así, usa una tabla. En esta lección, todo lo que hace falta en un proyecto real.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Cuándo usar una tabla
+    puntos:
+      - "Cada dato = fila × columna"
+      - "El lector de pantalla entiende la cuadrícula"
+      - "La prueba: ¿ordenarías o sumarías una columna?"
+    voz:
+      - {texto: "Una tabla, cuando cada dato se entiende cruzando una fila y una columna. Para maquetar, no.", muestra: 1}
+      - {texto: "La etiqueta no es solo un dibujo. El lector de pantalla entiende la cuadrícula, y anuncia a qué columna pertenece cada valor. Un montón de divs no lo hace.", muestra: 2}
+      - {texto: "La prueba rápida: ¿tendría sentido ordenar por cualquiera de las columnas, o sumar una de ellas? Si la respuesta es sí, es una tabla.", muestra: 3}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Semántica y alineación
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "Caption es el título. Va justo después de table, y es el nombre de la tabla para el lector de pantalla. Con caption top se pinta arriba.", escribe: "<table class=\"table caption-top\">\n  <caption>Ventas del trimestre</caption>\n"}
+      - {texto: "En la cabecera, th con scope col: encabeza una columna. Los números, alineados a la derecha.", escribe: "  <thead>\n    <tr><th scope=\"col\">Producto</th>\n        <th scope=\"col\" class=\"text-end\">Unidades</th></tr>\n  </thead>\n"}
+      - {texto: "En el cuerpo, la primera celda es la cabecera de su fila, con scope row. Y font tabular nums hace que todas las cifras midan lo mismo, para que las unidades queden debajo de las unidades.", escribe: "  <tbody class=\"font-tabular-nums\">\n    <tr><th scope=\"row\">Taza</th><td class=\"text-end\">1.250</td></tr>\n    <tr><th scope=\"row\">Tetera</th><td class=\"text-end\">87</td></tr>\n  </tbody>\n"}
+      - {texto: "Y el total, en tfoot. Table group divider pone una línea más marcada.", escribe: "  <tfoot class=\"table-group-divider fw-bold\">\n    <tr><th scope=\"row\">Total</th><td class=\"text-end\">1.337</td></tr>\n  </tfoot>\n</table>\n"}
+      - "Error típico: usar un td con strong como cabecera. Se ve igual, pero no significa nada."
+
+  - tipo: puntos
+    numero: 3
+    titulo: Variantes y colores
+    puntos:
+      - "table-striped, table-hover, table-sm… en la <table>"
+      - "Texto a la izquierda, números a la derecha"
+      - "align-middle con avatares o botones"
+      - "Colores con theme-*: no hay table-success"
+      - "El color nunca es la única pista"
+    voz:
+      - {texto: "Las variantes de siempre, en la propia tabla: con rayas, con hover, con bordes, o compacta.", muestra: 1}
+      - {texto: "La alineación es lo que más distingue una tabla profesional: texto a la izquierda, números a la derecha.", muestra: 2}
+      - {texto: "Y en vertical, align middle, cuando hay avatares o botones.", muestra: 3}
+      - {texto: "En la versión 6 no hay table success ni table danger. Se usa theme, igual que en los botones, en la tabla, la fila o la celda. Y funciona en modo claro y oscuro.", muestra: 4}
+      - {texto: "Pero el color nunca es la única pista. Escribe el estado con palabras. Y si todo destaca, nada destaca.", muestra: 5}
+
+  - tipo: puntos
+    numero: 4
+    titulo: Responsive con scroll y columnas fijas
+    puntos:
+      - "table-responsive en un div que la envuelve"
+      - "tabindex=\"0\" + role=\"region\" + nombre"
+      - "Esconder columnas secundarias en móvil"
+      - "Cabecera y primera columna fijas con sticky"
+      - "La caja necesita max-height y scroll propio"
+    voz:
+      - {texto: "Una tabla no se puede estrechar sin fin. Table responsive crea una ventana que se desliza, para que no se mueva la página entera. Va en un div que la envuelve.", muestra: 1}
+      - {texto: "Y el detalle que casi todos olvidan: quien usa teclado también tiene que poder desplazarla. Tabindex cero, role region, y un nombre.", muestra: 2}
+      - {texto: "Otra estrategia: esconder las columnas secundarias en pantallas pequeñas, la cabecera y sus celdas.", muestra: 3}
+      - {texto: "En una tabla grande, al bajar olvidas qué era cada columna. Position sticky fija la cabecera, y la primera columna.", muestra: 4}
+      - {texto: "Si sticky no funciona, mira dos cosas: que la caja tenga una altura máxima con scroll propio, y que las celdas fijas tengan fondo opaco.", muestra: 5}
+
+  - tipo: codigo
+    numero: 5
+    titulo: Filas que se vuelven tarjetas
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    envoltorio: '<div class="p-4" style="width: 24rem">{}</div>'
+    voz:
+      - Cuando cada fila es una cosa, un pedido o una persona, en el móvil se lee mejor como una ficha.
+      - {texto: "El envoltorio table responsive es obligatorio. Es la caja que se mide.", escribe: "<div class=\"table-responsive\">\n  <table class=\"table\">\n"}
+      - {texto: "La cabecera, normal.", escribe: "    <thead><tr><th scope=\"col\">Pedido</th><th scope=\"col\">Cliente</th>\n               <th scope=\"col\">Total</th></tr></thead>\n"}
+      - {texto: "En el cuerpo, todas las celdas son td, con data cell, que será su etiqueta. En una caja estrecha, la tabla no cabe.", escribe: "    <tbody>\n      <tr><td data-cell=\"Pedido\">#3051</td>\n          <td data-cell=\"Cliente\">Lucía Peña</td>\n          <td data-cell=\"Total\">64,90 €</td></tr>\n      <tr><td data-cell=\"Pedido\">#3052</td>\n          <td data-cell=\"Cliente\">Omar Haddad</td>\n          <td data-cell=\"Total\">18,00 €</td></tr>\n    </tbody>\n  </table>\n</div>\n"}
+      - {texto: "Ahora añadimos sm table stacked. Por debajo de sm, cada fila se apila como una ficha, con sus etiquetas. Y mide el ancho de su caja, no el de la pantalla.", cambia: {de: "<table class=\"table\">", a: "<table class=\"table sm:table-stacked\">"}}
+      - Si la cabecera tenía botones de ordenar, en el móvil quedan ocultos. Ofrece un selector de ordenar por.
+
+  - tipo: puntos
+    numero: 6
+    titulo: Celdas ricas, números y fechas
+    puntos:
+      - "Una columna, una sola cosa"
+      - "«Editar a Nora», no veinte «Editar»"
+      - "Menú cortado: data-bs-strategy=\"fixed\""
+      - "Intl.NumberFormat y Intl.DateTimeFormat"
+      - "El dato en un atributo; el texto, formateado"
+    voz:
+      - {texto: "Dentro de una celda cabe cualquier componente: avatares, insignias, barras de progreso, menús. La regla de oro: cada columna cuenta una sola cosa.", muestra: 1}
+      - {texto: "Veinte botones de editar suenan idénticos en un lector de pantalla. Pon el nombre de la fila en el aria label: editar a Nora.", muestra: 2}
+      - {texto: "Una caja con scroll recorta los menús desplegables. Con strategy fixed, el menú se coloca respecto a la ventana y se libra del recorte.", muestra: 3}
+      - {texto: "Y no escribas a mano el símbolo del euro. El navegador ya sabe cómo se escriben números y fechas en cada país, gracias a Intl.", muestra: 4}
+      - {texto: "El truco profesional: el dato en un atributo, en formato máquina, y el texto que se ve, formateado.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: Ordenar, filtrar y paginar
+    puntos:
+      - "Un botón dentro del <th>"
+      - "aria-sort solo en la columna ordenada"
+      - "Números con Number(); textos con localeCompare"
+      - "Filtrar → cortar la página → pintar"
+      - "Al cambiar un filtro, vuelve a la página 1"
+    voz:
+      - {texto: "Para ordenar, dentro del th va un botón. Un th clicable no se puede usar con el teclado.", muestra: 1}
+      - {texto: "La columna ordenada lleva aria sort, ascending o descending. Solo ella.", muestra: 2}
+      - {texto: "El error clásico: ordenar números como texto. Cien queda antes que nueve. Usa Number para los números, y locale compare para los textos, que coloca bien las tildes y la eñe.", muestra: 3}
+      - {texto: "Buscar, filtrar y paginar son el mismo proceso en cadena. Todas las filas, filtrar, cortar la página, y pintar.", muestra: 4}
+      - {texto: "Al cambiar un filtro, vuelve a la página uno. Y anuncia el número de resultados con role status.", muestra: 5}
+
+  - tipo: puntos
+    numero: 8
+    titulo: Seleccionar, expandir, editar y exportar
+    puntos:
+      - "Marcar todo: vacía, marcada o indeterminada"
+      - "Borrar en lote: confirmar o deshacer"
+      - "Filas expandibles con aria-expanded y hidden"
+      - "Edición en línea: Enter guarda, Esc cancela"
+      - "CSV en el navegador, con punto y coma"
+    voz:
+      - {texto: "La casilla de marcar todo tiene tres estados: vacía, marcada, o indeterminada, cuando solo hay algunas. Ese tercer estado solo se activa con JavaScript.", muestra: 1}
+      - {texto: "Una acción destructiva en lote necesita red: pide confirmación, o permite deshacer.", muestra: 2}
+      - {texto: "Para no meter doce columnas, deja el detalle plegado en una segunda fila. El botón anuncia su estado con aria expanded.", muestra: 3}
+      - {texto: "Editar sin salir de la tabla: Enter guarda, Escape cancela, y el foco vuelve al botón. Y nunca metas lo que escribe el usuario con innerHTML.", muestra: 4}
+      - {texto: "Y exportar a CSV, sin servidor. En España, con punto y coma, porque la coma ya es el decimal.", muestra: 5}
+
+  - tipo: puntos
+    numero: 9
+    titulo: Estados, comparativas y horarios
+    puntos:
+      - "Cargando, vacío y error: ¿qué pasa y qué puedo hacer?"
+      - "Comparativa: columnas = planes, filas = características"
+      - "Horario: hora × día, con rowspan"
+      - "Nada de role=\"grid\" «por accesibilidad»"
+    voz:
+      - {texto: "Una tabla no siempre tiene datos. Diseña los momentos de cargando, vacío y error. Cada uno responde a dos preguntas: qué pasa, y qué puedo hacer.", muestra: 1}
+      - {texto: "En una comparativa de planes, las columnas son los productos, y las filas, las características. Destaca un solo plan.", muestra: 2}
+      - {texto: "Y el horario semanal, la tabla en cruz perfecta. Las clases largas usan rowspan, y la fila siguiente tiene una celda menos. Es el despiste número uno.", muestra: 3}
+      - {texto: "Y un consejo: no añadas role grid para que sea más accesible. Promete navegación con flechas que tendrías que programar tú.", muestra: 4}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - El panel de pedidos de tu tienda, con 12 pedidos
+      - Caption, scope, Intl y orden con aria-sort
+      - Filtro, búsqueda y páginas de 5
+      - Marcar todo, CSV y total en el tfoot
+      - Tarjetas a 375 px y modo oscuro
+    voz:
+      - {texto: "Tu reto: el panel de pedidos de tu tienda, con al menos doce pedidos.", muestra: 1}
+      - {texto: "Con caption, scope, fechas e importes con Intl, y orden por fecha e importe.", muestra: 2}
+      - {texto: "Que se filtre por estado, se busque por cliente, y se pagine de cinco en cinco.", muestra: 3}
+      - {texto: "Que permita marcar todo y exportar lo seleccionado, con el total de lo filtrado en el pie.", muestra: 4}
+      - {texto: "Y que en el móvil se convierta en tarjetas. La pista: una única función pintar, que filtre, ordene, corte y muestre.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Galerías de imágenes"
+    voz:
+      - Eso es todo. En la próxima lección veremos galerías de imágenes. ¡Hasta pronto!

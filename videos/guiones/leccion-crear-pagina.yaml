@@ -1,0 +1,251 @@
+# Guion del vídeo de la lección «Crea una web completa con Bootstrap»
+leccion: leccion-crear-pagina.html
+titulo: Crea una web completa con Bootstrap
+etiqueta: Lección 45 · Experto
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Plan, boceto, esqueleto, marca, cabecera, hero, servicios, galería, preguntas, contacto, pie, SEO, rendimiento y publicar
+    voz:
+      - Hola. Hasta ahora has fabricado ladrillos. Botones, rejillas, tarjetas, formularios. Hoy levantamos la casa entera.
+      - Vamos a construir, paso a paso, la web de La Espiga, una panadería inventada. Del papel en blanco a publicarla.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Planificar y bocetar
+    puntos:
+      - "¿Para quién es y qué quieres que haga?"
+      - "Textos reales, nada de «Lorem ipsum»"
+      - "Boceto: cajas, no colores"
+      - "Primero el móvil, después el escritorio"
+      - "Cada fila partida será un row con columnas"
+    voz:
+      - {texto: "Nadie construye una casa eligiendo las cortinas. Antes de escribir código, contesta en un papel: para quién es la web, y qué quieres que haga el visitante. Llamar, encargar, venir a la tienda.", muestra: 1}
+      - {texto: "Y escribe los textos de verdad desde el principio. Un título de tres líneas no se comporta como uno de tres palabras.", muestra: 2}
+      - {texto: "Después, un boceto. Rectángulos en un papel. Borrar un dibujo cuesta segundos. Rehacer el HTML, una tarde.", muestra: 3}
+      - {texto: "Dibuja primero la columna del móvil. Te obliga a ordenar por importancia. Ensanchar después es fácil.", muestra: 4}
+      - {texto: "Y fíjate: cada fila partida del boceto de escritorio será un row con columnas. El boceto ya es casi el código.", muestra: 5}
+
+  - tipo: puntos
+    numero: 2
+    titulo: De la carpeta vacía
+    puntos:
+      - "index.html · css/estilos.css · js/main.js · img/"
+      - "Un archivo, un motivo para cambiar"
+      - "Minúsculas, sin espacios ni tildes"
+    voz:
+      - {texto: "Crea una carpeta y ábrela en tu editor. Dentro, el index, una carpeta css con tus estilos, otra js con tu código, y otra para las imágenes.", muestra: 1}
+      - {texto: "¿Por qué separar? Cada archivo tiene un solo motivo para cambiar, el navegador guarda en caché el CSS y el JS, y al pasar a WordPress o Joomla se copian casi sin tocar.", muestra: 2}
+      - {texto: "Y los nombres, en minúsculas, sin espacios ni tildes. Tu Windows perdona una mayúscula de más. La mayoría de servidores, no.", muestra: 3}
+
+  - tipo: codigo
+    numero: 3
+    titulo: El esqueleto HTML
+    lenguaje: html
+    archivo: index.html
+    zoom: 1.3
+    voz:
+      - Empezamos por el esqueleto. Lo que toda página necesita, antes de una sola clase.
+      - {texto: "El doctype, y el html con lang es. Así los lectores de pantalla pronuncian bien, y el traductor sabe qué idioma es.", escribe: "<!doctype html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"utf-8\">\n"}
+      - {texto: "La línea del viewport. Sin ella, el móvil finge ser un monitor y todo se ve diminuto.", escribe: "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"}
+      - {texto: "El título y la descripción, lo que verá el buscador. Y después, el CSS de Bootstrap, y el tuyo detrás.", escribe: "  <title>La Espiga · Panadería de barrio</title>\n  <meta name=\"description\" content=\"Pan de masa madre…\">\n  <link rel=\"stylesheet\" href=\"bootstrap.min.css\">\n  <link rel=\"stylesheet\" href=\"css/estilos.css\">\n</head>\n"}
+      - {texto: "El cuerpo, con significado. Header, main con su id, y footer. Ayudan a la accesibilidad, al buscador, y a ti dentro de seis meses.", escribe: "<body>\n  <header>…</header>\n  <main id=\"contenido\">…</main>\n  <footer>…</footer>\n"}
+      - {texto: "Y los scripts al final. El bundle de Bootstrap seis es un módulo, así que lleva type module. Sin eso, el menú no abre. Tu main js, con defer.", escribe: "  <script type=\"module\" src=\"bootstrap.bundle.min.js\"></script>\n  <script defer src=\"js/main.js\"></script>\n</body>\n</html>\n"}
+
+  - tipo: codigo
+    numero: 4
+    titulo: Tu marca, el color primario
+    lenguaje: css
+    archivo: css/estilos.css
+    zoom: 1.6
+    aplicar_css: true
+    resultado_html: |
+      <div class="p-4 d-flex flex-wrap align-items-center gap-3">
+        <button type="button" class="btn-solid theme-primary">Hacer un encargo</button>
+        <button type="button" class="btn-outline theme-primary">Ver el pan</button>
+        <span class="badge badge-subtle theme-primary">Horneado hoy</span>
+      </div>
+    voz:
+      - Si no tocas nada, tu web parecerá otra web de Bootstrap. Ahora mismo, primary es azul.
+      - {texto: "En Bootstrap seis basta con redefinir tres variables en root. Todo lo que lleve theme primary las lee.", escribe: ":root {\n  --bs-primary-bg: oklch(45% 0.11 50);\n"}
+      - {texto: "El color del texto, con light dark, para que también funcione en modo oscuro.", escribe: "  --bs-primary-fg: light-dark(oklch(45% 0.11 50), oklch(80% 0.1 70));\n"}
+      - {texto: "Y el fondo suave, para etiquetas y avisos.", escribe: "  --bs-primary-bg-subtle: light-dark(oklch(95% 0.03 75), oklch(28% 0.05 55));\n}\n"}
+      - Un marrón oscuro, al cuarenta y cinco por ciento de luminosidad, para que el texto blanco se lea bien. Comprueba siempre tu color con un medidor de contraste.
+
+  - tipo: codigo
+    numero: 5
+    titulo: Cabecera con navbar adaptable
+    lenguaje: html
+    archivo: index.html
+    zoom: 1.2
+    voz:
+      - La cabecera. En Bootstrap seis, el menú del móvil es un cajón hecho con un dialog nativo.
+      - {texto: "Una navbar que se expande a partir de lg. Y dentro, el nombre de la panadería.", escribe: "<nav class=\"navbar lg:navbar-expand border-bottom\" aria-label=\"Principal\">\n  <div class=\"container gap-2\">\n    <a class=\"navbar-brand fw-bold\" href=\"#\">🥖 La Espiga</a>\n"}
+      - {texto: "El cajón. Un dialog con clase drawer, su título y su botón de cerrar.", escribe: "    <dialog class=\"drawer drawer-end\" id=\"menu\" aria-label=\"Menú\">\n      <div class=\"drawer-header\">\n        <h2 class=\"drawer-title fs-lg\">Menú</h2>\n        <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"drawer\" aria-label=\"Cerrar\"></button>\n      </div>\n"}
+      - {texto: "Y los enlaces, escritos una sola vez. En el móvil viven dentro del cajón. En pantallas anchas, lg navbar expand los convierte en un menú en línea.", escribe: "      <div class=\"drawer-body\">\n        <ul class=\"nav navbar-nav ms-auto\">\n          <li class=\"nav-item\"><a class=\"nav-link\" href=\"#servicios\">Servicios</a></li>\n          <li class=\"nav-item\"><a class=\"nav-link\" href=\"#galeria\">Galería</a></li>\n          <li class=\"nav-item\"><a class=\"nav-link\" href=\"#contacto\">Contacto</a></li>\n        </ul>\n      </div>\n    </dialog>\n"}
+      - {texto: "Por último, la hamburguesa, que abre el cajón. Con aria label, porque solo tiene un icono.", escribe: "    <button class=\"btn-icon navbar-toggler ms-auto\" type=\"button\"\n      data-bs-toggle=\"drawer\" data-bs-target=\"#menu\" aria-label=\"Abrir menú\">\n      <span class=\"navbar-toggler-icon\" aria-hidden=\"true\"></span>\n    </button>\n  </div>\n</nav>\n"}
+      - Para que se quede pegada arriba, envuélvela en un header con sticky top y un fondo propio.
+
+  - tipo: codigo
+    numero: 6
+    titulo: "El hero: los primeros cinco segundos"
+    lenguaje: html
+    archivo: index.html
+    zoom: 1.2
+    ancho: 1024
+    aplicar_css: false
+    resultado_html: |
+      <div class="p-5" style="--bs-primary-bg: oklch(45% 0.11 50); --bs-primary-fg: oklch(45% 0.11 50); --bs-primary-bg-subtle: oklch(95% 0.03 75)">
+        <div class="row g-5 align-items-center">
+          <div class="md:col-6">
+            <p class="badge badge-subtle theme-primary mb-3">Horneado cada mañana</p>
+            <p class="fs-4xl fw-bold lh-1 mb-3">Pan de verdad, sin prisas</p>
+            <p class="fs-lg fg-2">Masa madre propia y 24 horas de reposo.</p>
+            <div class="d-flex flex-wrap gap-3">
+              <a class="btn-solid theme-inverse" href="#">Hacer un encargo</a>
+              <a class="btn-outline theme-secondary" href="#">Qué hacemos</a>
+            </div>
+          </div>
+          <div class="md:col-6">
+            <div class="ratio-4x3 rounded-7 shadow-lg" style="background: linear-gradient(135deg, oklch(80% 0.1 75), oklch(45% 0.11 50))"></div>
+          </div>
+        </div>
+      </div>
+    voz:
+      - El hero tiene que contestar de un vistazo tres preguntas. Qué es, por qué me interesa, y qué hago ahora.
+      - {texto: "Una fila de dos columnas, centradas en vertical. Desde md, se ponen en paralelo.", escribe: "<section class=\"py-10\">\n  <div class=\"container\">\n    <div class=\"row g-5 align-items-center\">\n      <div class=\"md:col-6\">\n"}
+      - {texto: "Una etiqueta pequeña, y el título. En tu web es el h1, el único de la página.", escribe: "        <p class=\"badge badge-subtle theme-primary mb-3\">Horneado cada mañana</p>\n        <h1 class=\"fs-4xl fw-bold lh-1 mb-3\">Pan de verdad, sin prisas</h1>\n        <p class=\"fs-lg fg-2\">Masa madre propia y 24 horas de reposo.</p>\n"}
+      - {texto: "Un botón protagonista, y el segundo, más discreto, con outline.", escribe: "        <div class=\"d-flex flex-wrap gap-3\">\n          <a class=\"btn-solid theme-inverse\" href=\"#contacto\">Hacer un encargo</a>\n          <a class=\"btn-outline theme-secondary\" href=\"#servicios\">Qué hacemos</a>\n        </div>\n      </div>\n"}
+      - {texto: "Y la foto. Esta nunca lleva loading lazy. Es lo primero que se ve, así que le damos prioridad alta.", escribe: "      <div class=\"md:col-6\">\n        <img class=\"img-fluid rounded-7 shadow-lg\" src=\"img/hero.webp\"\n             width=\"800\" height=\"600\" fetchpriority=\"high\"\n             alt=\"Hogazas recién horneadas\">\n      </div>\n"}
+
+  - tipo: codigo
+    numero: 7
+    titulo: Servicios en tarjetas
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    ancho: 768
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - Tres cosas del mismo nivel piden tres cajas iguales.
+      - {texto: "Una fila con separación, y una columna md col cuatro. En fila desde setecientos sesenta y ocho píxeles, en columna por debajo.", escribe: "<div class=\"row g-4\">\n  <div class=\"md:col-4\">\n"}
+      - {texto: "Dentro, una tarjeta con h cien, que iguala las alturas aunque un texto sea más largo. El emoji es decoración, así que lleva aria hidden.", escribe: "    <article class=\"card h-100\"><div class=\"card-body\">\n      <p class=\"fs-4xl mb-2\" aria-hidden=\"true\">🍞</p>\n      <h3 class=\"fs-xl fw-bold\">Pan</h3>\n      <p class=\"fg-2 mb-0\">Trigo, centeno y espelta.</p>\n    </div></article>\n  </div>\n"}
+      - {texto: "Copiamos para la bollería…", escribe: "  <div class=\"md:col-4\">\n    <article class=\"card h-100\"><div class=\"card-body\">\n      <p class=\"fs-4xl mb-2\" aria-hidden=\"true\">🥐</p>\n      <h3 class=\"fs-xl fw-bold\">Bollería</h3>\n      <p class=\"fg-2 mb-0\">Cruasanes y ensaimadas, hechos a mano cada mañana.</p>\n    </div></article>\n  </div>\n"}
+      - {texto: "…y para las tartas. Fíjate: las tres miden lo mismo.", escribe: "  <div class=\"md:col-4\">\n    <article class=\"card h-100\"><div class=\"card-body\">\n      <p class=\"fs-4xl mb-2\" aria-hidden=\"true\">🎂</p>\n      <h3 class=\"fs-xl fw-bold\">Tartas</h3>\n      <p class=\"fg-2 mb-0\">Por encargo.</p>\n    </div></article>\n  </div>\n</div>\n"}
+      - En Bootstrap seis no existen card title ni card text. Se usan etiquetas normales con utilidades.
+
+  - tipo: codigo
+    numero: 8
+    titulo: Galería y preguntas frecuentes
+    lenguaje: html
+    archivo: index.html
+    zoom: 1.2
+    ancho: 1024
+    resultado_html: |
+      <div class="p-5 d-flex flex-column gap-5">
+        <div class="row g-3">
+          <div class="col-4"><div class="ratio-4x3 rounded-5 bg-subtle-warning"></div></div>
+          <div class="col-4"><div class="ratio-4x3 rounded-5 bg-subtle-danger"></div></div>
+          <div class="col-4"><div class="ratio-4x3 rounded-5 bg-subtle-success"></div></div>
+        </div>
+        <div class="accordion">
+          <details class="accordion-item" name="faqVideo" open>
+            <summary class="accordion-header">¿Hacéis pan sin gluten?</summary>
+            <div class="accordion-body">No: no podemos garantizar que no haya contaminación.</div>
+          </details>
+          <details class="accordion-item" name="faqVideo">
+            <summary class="accordion-header">¿Cómo encargo una tarta?</summary>
+            <div class="accordion-body">Con el formulario o por teléfono, 48 horas antes.</div>
+          </details>
+        </div>
+      </div>
+    voz:
+      - La galería. Las fotos de un negocio nunca miden lo mismo.
+      - {texto: "Ratio cuatro por tres y object fit cover recortan todas al mismo formato, sin deformarlas. Width y height reservan el hueco, y la página no salta. Loading lazy retrasa las que aún no se ven.", escribe: "<div class=\"row g-3\">\n  <div class=\"col-6 md:col-4\">\n    <img class=\"w-100 ratio-4x3 object-fit-cover rounded-5\" src=\"img/pan1.webp\"\n         width=\"600\" height=\"450\" loading=\"lazy\" alt=\"Hogaza de trigo\">\n  </div>\n  …\n</div>\n"}
+      - {texto: "Y las preguntas frecuentes, sin JavaScript. Cada pregunta bien contestada es una llamada que no tienes que atender.", escribe: "\n<div class=\"accordion\">\n  <details class=\"accordion-item\" name=\"faq\" open>\n    <summary class=\"accordion-header\">¿Hacéis pan sin gluten?</summary>\n    <div class=\"accordion-body\">No: no podemos garantizar…</div>\n  </details>\n  …\n</div>\n"}
+      - El acordeón de Bootstrap seis es un details nativo. Al compartir el mismo name, abrir uno cierra los demás.
+
+  - tipo: puntos
+    numero: 9
+    titulo: Contacto, pie y JavaScript
+    puntos:
+      - "<address> con tel: y mailto:"
+      - "form-field + data-bs-validate + novalidate"
+      - "Una web estática no envía correos"
+      - "Pie: flex-column md:flex-row"
+      - "main.js solo hace lo que Bootstrap no hace"
+    voz:
+      - {texto: "El contacto. Los datos dentro de un address, con enlaces tel y mailto, para llamar o escribir con un toque.", muestra: 1}
+      - {texto: "El formulario usa form field y data bs validate con novalidate. Bootstrap pinta los errores en tu idioma al intentar enviar.", muestra: 2}
+      - {texto: "Y seamos honestos. Una página estática no puede enviar correos sola. Para uno real necesitas un servidor, un servicio de formularios, o un plugin.", muestra: 3}
+      - {texto: "El pie repite lo útil. En el móvil se apila, y desde md se reparte en fila.", muestra: 4}
+      - {texto: "Y tu main js solo hace lo que Bootstrap no hace por ti. Con el signo de interrogación y punto, si existe, el mismo archivo funciona en páginas sin formulario.", muestra: 5}
+
+  - tipo: puntos
+    numero: 10
+    titulo: Adaptar y revisar
+    puntos:
+      - "F12 y modo dispositivo: 360, 768, 1024, 1440"
+      - "¿Scroll horizontal? Un ancho fijo"
+      - "Recorre la página solo con Tab"
+      - "scroll-padding-top para la cabecera fija"
+    voz:
+      - {texto: "Abre las herramientas del navegador, y el modo de dispositivo. Prueba a trescientos sesenta, setecientos sesenta y ocho, mil veinticuatro y mil cuatrocientos cuarenta píxeles.", muestra: 1}
+      - {texto: "¿Aparece una barra de scroll horizontal? Busca un ancho fijo, o un row sin container.", muestra: 2}
+      - {texto: "Recorre la página solo con el tabulador. ¿Ves dónde estás? ¿Funciona saltar al contenido?", muestra: 3}
+      - {texto: "Y la cabecera fija tapa los títulos al saltar a un ancla. Se arregla con una línea de CSS, scroll padding top.", muestra: 4}
+
+  - tipo: puntos
+    numero: 11
+    titulo: SEO y rendimiento
+    puntos:
+      - "Un solo h1, después h2 y h3, sin saltos"
+      - "Escribe lo que la gente busca"
+      - "Perfil de empresa en Google"
+      - "Imágenes: tamaño real, WebP o AVIF"
+      - "Mide con Lighthouse antes y después"
+    voz:
+      - {texto: "El buscador es un lector con prisa. Dale las cosas claras. Un solo h1, después h2 por sección, y h3 dentro.", muestra: 1}
+      - {texto: "Escribe lo que la gente busca. Panadería en tu barrio gana a donde nacen los sueños.", muestra: 2}
+      - {texto: "Para un negocio local, date de alta en el perfil de empresa de Google.", muestra: 3}
+      - {texto: "Y que no se vayan antes de verla. Las imágenes son casi siempre lo que más pesa. Redúcelas al tamaño en que se ven, en WebP o AVIF.", muestra: 4}
+      - {texto: "Mide con Lighthouse, en las herramientas del navegador, antes y después de cada cambio.", muestra: 5}
+
+  - tipo: puntos
+    numero: 12
+    titulo: Publicar
+    puntos:
+      - "Hosting: un ordenador siempre encendido"
+      - "Dominio: tu nombre propio"
+      - "Textos, fotos con licencia, enlaces, aviso legal"
+      - "HTTPS activo"
+    voz:
+      - {texto: "Publicar es copiar tu carpeta a un ordenador que está siempre encendido. Eso es el hosting.", muestra: 1}
+      - {texto: "Y si quieres, ponerle un nombre propio. Eso es el dominio.", muestra: 2}
+      - {texto: "Antes de subir, repasa. Textos y datos reales, fotos propias o con licencia, enlaces probados, aviso legal y privacidad.", muestra: 3}
+      - {texto: "Y el candado, HTTPS, activo.", muestra: 4}
+
+  - tipo: puntos
+    titulo: 🎯 Reto final
+    puntos:
+      - "La web de otro negocio, desde cero"
+      - "Las cuatro preguntas y el boceto"
+      - "Las secciones de La Espiga, más una de precios"
+      - "Tu color, con contraste comprobado"
+      - "Teclado, consola limpia y Lighthouse"
+      - "Publícala y observa a alguien usarla"
+    voz:
+      - {texto: "Tu reto final. Construye desde cero la web de otro negocio. Un taller de bicis, una peluquería, una academia.", muestra: 1}
+      - {texto: "Empieza por la hoja con las cuatro preguntas, y el boceto en móvil y escritorio.", muestra: 2}
+      - {texto: "Monta las mismas secciones que La Espiga, más una de precios.", muestra: 3}
+      - {texto: "Con tu propio color primario, y el contraste comprobado.", muestra: 4}
+      - {texto: "Que se pueda usar con el teclado, sin errores en la consola, y revisada con Lighthouse.", muestra: 5}
+      - {texto: "Y publícala. Mándale el enlace a alguien, y obsérvale usarla sin ayudarle. Aprenderás más que en cualquier lección.", muestra: 6}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Convierte tu web en un tema de WordPress"
+    voz:
+      - Ya sabes levantar una web completa. En la próxima lección, esta misma web se convierte en un tema de WordPress. Hasta pronto.

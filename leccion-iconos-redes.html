@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link href="assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet" integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ" crossorigin="anonymous">
+  <link href="assets/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
   <link href="assets/curso.css" rel="stylesheet">
 
   <style data-efecto="caja-icono">
@@ -245,6 +245,7 @@
 <pre class="bloque"><code>npm install bootstrap-icons
 // y en tu JavaScript (con Vite, Parcel, webpack…)
 import 'bootstrap-icons/font/bootstrap-icons.css'</code></pre>
+          <p>Y si prefieres tenerlo <strong>en local</strong> (es lo que hace este curso, en <code>assets/bootstrap-icons/</code>), copia <code>bootstrap-icons.min.css</code> <strong>junto con su carpeta <code>fonts/</code></strong>: el CSS busca los dibujos en <code>fonts/bootstrap-icons.woff2</code>, relativo a sí mismo. Si copias solo el CSS, en lugar de iconos verás cuadraditos vacíos.</p>
           <p>Cada icono necesita <strong>dos clases</strong>: <code>bi</code> (la base) y <code>bi-nombre</code> (el dibujo). Los nombres se buscan en la web del proyecto. Muchos tienen versión rellena con <code>-fill</code>:</p>
           <div class="demo resultado" data-abierto>
             <div class="d-flex flex-wrap gap-5 fs-3xl">

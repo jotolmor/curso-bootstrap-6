@@ -1,0 +1,171 @@
+# Guion del vídeo de la lección «Popovers»
+leccion: leccion-popovers.html
+titulo: Popovers
+etiqueta: Lección 34 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Cuándo usarlos, inicializar, contenido, posiciones, disparadores, plantillas, saneador, recetas, API nativa y accesibilidad
+    voz:
+      - Hola. Estás rellenando un formulario y ves una interrogación junto a CVV. La pulsas, aparece un cartelito al lado, lo lees, y sigues donde estabas.
+      - Eso es un popover. Como un post it pegado a un botón. No te saca de la página, ni la oscurece.
+
+  - tipo: puntos
+    numero: 1
+    titulo: ¿Popover, tooltip, menú o modal?
+    puntos:
+      - "¿Solo nombra algo? Tooltip"
+      - "¿Explica algo? Popover"
+      - "¿Una lista de acciones? Menú"
+      - "¿Si te equivocas lo lamentas? Modal"
+    voz:
+      - Los cuatro son cosas que aparecen, y elegir mal es el error más común. Hazte dos preguntas. ¿Qué hay dentro? ¿Y puede el usuario seguir con la página?
+      - {texto: "Si solo nombra algo, como el nombre de un icono, un tooltip.", muestra: 1}
+      - {texto: "Si explica algo, un popover.", muestra: 2}
+      - {texto: "Si es una lista de acciones, un menú, que trae las flechas del teclado gratis.", muestra: 3}
+      - {texto: "Y si, al equivocarte, lo lamentas, como borrar un álbum de doscientas cuarenta fotos, un modal.", muestra: 4}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Inicializar, título y contenido
+    lenguaje: html
+    archivo: index.html
+    zoom: 1.8
+    resultado_html: |
+      <div class="p-4 d-flex align-items-center gap-3">
+        <button type="button" class="btn-solid theme-primary">CVV</button>
+        <div class="popover popover-instant show" role="tooltip" style="position: static; opacity: 1">
+          <div class="popover-header">¿Qué es el CVV?</div>
+          <div class="popover-body">Los 3 números de la parte de atrás de tu tarjeta.</div>
+        </div>
+      </div>
+    voz:
+      - {texto: "Un botón con data bs toggle igual a popover. El título, en data bs title, y el texto, en data bs content.", escribe: "<button type=\"button\" class=\"btn-solid theme-primary\"\n        data-bs-toggle=\"popover\"\n        data-bs-title=\"¿Qué es el CVV?\"\n        data-bs-content=\"Los 3 números de la parte de atrás de tu tarjeta.\">\n  CVV\n</button>\n"}
+      - Tú no escribes la caja. Bootstrap fabrica popover header y popover body al abrir, y los borra al cerrar. Un hueco vacío desaparece.
+      - {texto: "Necesita JavaScript, porque alguien tiene que calcular dónde cabe la caja. El patrón de siempre.", escribe: "\n<script>\n  document.querySelectorAll('[data-bs-toggle=\"popover\"]')\n    .forEach(el => bootstrap.Popover.getOrCreateInstance(el))\n</script>\n"}
+      - Las opciones pueden ir como atributos o como objeto en JavaScript. Si coinciden, gana JavaScript. Y por defecto, el texto se escribe tal cual. Para interpretar HTML hay que pedirlo, con data bs html.
+
+  - tipo: puntos
+    numero: 3
+    titulo: Posiciones y disparadores
+    puntos:
+      - "top, right (por defecto), bottom, left"
+      - "En móvil, piensa en top o bottom"
+      - "trigger: click, hover, focus, manual"
+      - "focus cierra al pulsar fuera"
+      - "<button disabled>: popover en un envoltorio"
+    voz:
+      - {texto: "Data bs placement admite top, right, que es el de por defecto, bottom y left. Es una preferencia: si no cabe, prueba otras.", muestra: 1}
+      - {texto: "Y en un móvil de trescientos setenta y cinco píxeles casi nunca cabe nada a los lados. Diseña pensando en arriba o abajo.", muestra: 2}
+      - {texto: "Trigger decide qué gesto lo abre. Click, hover, focus o manual, y se pueden combinar.", muestra: 3}
+      - {texto: "Ojo, con click, pulsar en otro sitio no lo cierra. La solución sin código es focus, sobre un enlace con tabindex cero y role button, porque Safari no da el foco a los botones.", muestra: 4}
+      - {texto: "Y un botón deshabilitado no recibe ratón ni foco. Pon el popover en un envoltorio.", muestra: 5}
+
+  - tipo: codigo
+    numero: 4
+    titulo: Contenido rico desde un template
+    lenguaje: html
+    archivo: index.html
+    zoom: 1.6
+    voz:
+      - {texto: "Escribir HTML dentro de un atributo es un infierno de comillas. La etiqueta template lo soluciona: su contenido no se pinta. Es un molde.", escribe: "<template id=\"molde-ayuda\">\n  <div>\n    <p class=\"mb-2\">Lo encontrarás en el reverso.</p>\n    <img src=\"tarjeta.svg\" alt=\"\" width=\"160\">\n  </div>\n</template>\n"}
+      - {texto: "Y en JavaScript, content es una función que devuelve una copia del molde cada vez que se abre.", escribe: "\n<script>\n  const molde = document.querySelector('#molde-ayuda')\n  new bootstrap.Popover(boton, {\n    html: true,\n    content: () => molde.content.firstElementChild.cloneNode(true)\n  })\n</script>\n"}
+      - Dos trampas. Envuelve el molde en un único elemento raíz. Y devuelve siempre un clon. Si entregas un elemento de tu página, Bootstrap lo mueve al popover, y desaparece de su sitio.
+
+  - tipo: puntos
+    numero: 5
+    titulo: El saneador y los controles dentro
+    puntos:
+      - "html: true + cadena → pasa por allowList"
+      - "Un elemento del DOM entra sin filtrar"
+      - "Datos de usuarios: textContent"
+      - "Con controles: role=\"dialog\" y foco dentro"
+      - "Un campo y dos botones, bien; más, un modal"
+    voz:
+      - {texto: "Imagina que alguien se registra con un nombre que es código. Si lo interpretas como HTML, se ejecuta en el navegador de otros. Por eso, una cadena con html true pasa por una lista de invitados.", muestra: 1}
+      - {texto: "Pero, muy importante, el saneador solo revisa cadenas. Un elemento del DOM, como el clon del template, entra sin filtrar.", muestra: 2}
+      - {texto: "Así que, con datos de usuarios, siempre text content.", muestra: 3}
+      - {texto: "Se pueden meter botones y campos. Pero entonces, role dialog con nombre, y el foco dentro al abrir, y de vuelta al botón al cerrar.", muestra: 4}
+      - {texto: "Al cerrar, lo escrito se pierde, y no atrapa el foco. Un campo y dos botones, bien. Más que eso, un modal.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: Recetas de páginas reales
+    puntos:
+      - "Tarjeta de perfil al pasar (con un margen de gracia)"
+      - "Confirmar un borrado junto a la papelera"
+      - "Ayuda en formularios: lo imprescindible, visible"
+      - "Recorrido guiado: que lo inicie el usuario"
+      - "Contenido cargado después: setContent()"
+    voz:
+      - {texto: "La tarjeta de perfil que sale al pasar sobre un nombre. Hay unos píxeles de aire entre el nombre y la ficha, así que hace falta un pequeño margen de gracia antes de cerrar. Y en táctil, que se abra también con un toque.", muestra: 1}
+      - {texto: "Para quitar un archivo de una lista, un modal es matar moscas a cañonazos. Un popover pregunta justo al lado de la papelera. Con cancelar primero, para que el foco caiga en la opción segura.", muestra: 2}
+      - {texto: "Ayuda en un formulario: el formato, siempre visible. Solo la explicación va en el popover. Y nunca los errores.", muestra: 3}
+      - {texto: "El recorrido guiado es una fila de popovers manuales. Que lo inicie el usuario, que diga cuántos pasos quedan, y que se pueda saltar.", muestra: 4}
+      - {texto: "Y si los datos están en el servidor, abre con un indicador de carga y cambia el contenido con set content. Con cuidado, porque vuelve a disparar shown.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: Estilos, animación y API
+    puntos:
+      - "customClass y variables --bs-popover-*"
+      - "theme-* del botón no pinta la caja"
+      - "Fundido solo sin prefers-reduced-motion"
+      - "show, hide, toggle, setContent, dispose"
+      - "dispose() antes de quitar el botón"
+    voz:
+      - {texto: "La caja cuelga del body. Para darle estilo, tu clase con custom class, y las variables bs popover.", muestra: 1}
+      - {texto: "Las clases theme del botón no pintan la caja. Y un data bs theme dark en una sección no le llega: usa container.", muestra: 2}
+      - {texto: "De serie, solo un fundido corto, y únicamente si el sistema no pide reducir movimiento.", muestra: 3}
+      - {texto: "La API: show, hide, toggle, set content, y dispose. Los eventos se disparan en el botón, y show y hide se pueden cancelar.", muestra: 4}
+      - {texto: "Y si quitas un botón con el popover abierto, la caja se queda huérfana. Llama antes a dispose.", muestra: 5}
+
+  - tipo: codigo
+    numero: 8
+    titulo: La API nativa del navegador
+    lenguaje: html
+    archivo: index.html
+    zoom: 1.8
+    voz:
+      - "Los navegadores actuales traen su propio popover, sin una línea de JavaScript. Ojo: el atributo popover y el componente de Bootstrap son cosas distintas."
+      - {texto: "Un botón con popover target, que apunta al id.", escribe: "<button popovertarget=\"info\" class=\"btn-outline theme-secondary\">\n  Más información\n</button>\n"}
+      - {texto: "Y el elemento con el atributo popover. Se cierra solo al pulsar fuera, o con Escape.", escribe: "\n<div id=\"info\" popover>\n  <div class=\"p-3\">Envío gratis desde 30 €.</div>\n</div>\n"}
+      - No le pongas d flex, card, ni la clase popover de Bootstrap. Cambian su display, o lo dejan transparente. La maquetación, en un div de dentro.
+
+  - tipo: puntos
+    numero: 9
+    titulo: Accesibilidad
+    puntos:
+      - "Disparador enfocable y con nombre"
+      - "Solo texto: aria-describedby y Esc, de serie"
+      - "Nada imprescindible escondido"
+      - "Textos cortos: una caja no es un artículo"
+      - "La prueba de los 30 segundos"
+    voz:
+      - {texto: "El disparador, un botón. Y si es solo un icono, o una interrogación, con aria label.", muestra: 1}
+      - {texto: "Con solo texto, la configuración por defecto sirve. Bootstrap enlaza botón y caja, y la cierra con Escape.", muestra: 2}
+      - {texto: "Nada imprescindible escondido. Precios, errores o requisitos, visibles.", muestra: 3}
+      - {texto: "Y textos cortos. Una caja de doscientos ochenta píxeles no es un artículo.", muestra: 4}
+      - {texto: "La prueba: suelta el ratón. ¿Llegas con tabulador, abres con intro, usas lo de dentro, cierras con Escape, y sigues donde estabas?", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - El panel de un equipo de tres personas
+      - Ficha de perfil desde un solo <template>
+      - "«Quitar» con confirmación y deshacer"
+      - "Un «?» que se cierra al pulsar fuera"
+      - Recorrido de dos pasos, solo la primera vez
+    voz:
+      - {texto: "Tu reto: el panel de un equipo, con una lista de tres personas.", muestra: 1}
+      - {texto: "Una ficha de perfil al pasar o tocar cada nombre, salida de un solo template, rellenado con text content.", muestra: 2}
+      - {texto: "Un botón de quitar, con confirmación en popover, y opción de deshacer.", muestra: 3}
+      - {texto: "Una interrogación junto a la columna rol, que se cierre al pulsar fuera.", muestra: 4}
+      - {texto: "Y un recorrido de dos pasos que solo se ofrezca la primera visita. Compruébalo con teclado, en el móvil, y en modo oscuro.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Spinners"
+    voz:
+      - Eso es todo. En la próxima lección veremos los spinners. ¡Hasta pronto!

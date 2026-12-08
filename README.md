@@ -46,6 +46,7 @@ y abre <http://localhost:5510>.
 ├── proyecto-final.html   Proyecto final: landing page completa
 ├── MANUAL.md             Manual con la teoría de cada módulo
 ├── assets/               CSS y JS compartidos del campus (modo oscuro, código automático)
+│   └── bootstrap/        Bootstrap 6.0.0-alpha.2 (CSS y JS), servido desde el propio curso
 └── proyectos/
     ├── web-base/         La web de ejemplo que se construye en el curso
     ├── wordpress-tema/   La misma web convertida en tema de WordPress (+ .zip)
@@ -66,6 +67,6 @@ El curso es gratis y lo seguiré actualizando a medida que Bootstrap 6 avance. P
 - **Textos del curso** (lecciones, explicaciones y `MANUAL.md`): [CC BY-NC-SA 4.0](LICENSE). Puedes compartirlos y adaptarlos citando al autor, sin uso comercial y con la misma licencia.
 - **Código de los ejemplos** (fragmentos de las lecciones, `assets/` y `proyectos/`): [MIT](LICENSE-CODE). Úsalo en tus proyectos, también comerciales.
 
-Bootstrap es un proyecto independiente con su propia licencia (MIT); este curso no está afiliado al equipo de Bootstrap.
+Bootstrap es un proyecto independiente con su propia licencia (MIT, copia en `assets/bootstrap/LICENSE`); este curso no está afiliado al equipo de Bootstrap. Las páginas lo cargan desde `assets/bootstrap/` y no desde un CDN, para que las visitas no se conecten a servidores de terceros; los ejemplos para copiar siguen usando el CDN, que es lo más cómodo para empezar.
 
 © 2026 Jorge · [@jotolmor](https://github.com/jotolmor)

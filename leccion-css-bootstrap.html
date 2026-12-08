@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous" id="cssBootstrap">
+  <link href="assets/bootstrap/css/bootstrap.min.css" rel="stylesheet" id="cssBootstrap">
   <link href="assets/curso.css" rel="stylesheet">
 
   <style>
@@ -135,7 +135,7 @@
           <h2 class="fs-3xl fw-bold">3. Tres formas de enlazarlo</h2>
           <p>Da igual de dónde venga el archivo: al final siempre es <strong>una hoja de estilos</strong> que el navegador descarga. Lo que cambia es <em>dónde vive</em>.</p>
 
-          <h3 class="fs-xl fw-bold mt-6">A) Desde un CDN (lo que usa este curso)</h3>
+          <h3 class="fs-xl fw-bold mt-6">A) Desde un CDN</h3>
 <pre class="bloque"><code>&lt;head&gt;
   &lt;meta charset="utf-8"&gt;
   &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
@@ -147,7 +147,8 @@
 &lt;/head&gt;</code></pre>
           <p>Fíjate en la URL: <code>npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css</code>. jsDelivr sirve <strong>exactamente</strong> los archivos del paquete de npm, con la misma estructura de carpetas. Cambiando <code>bootstrap.min.css</code> por <code>bootstrap-grid.min.css</code> obtienes otro sabor.</p>
 
-          <h3 class="fs-xl fw-bold mt-8">B) En local (tus propios archivos)</h3>
+          <h3 class="fs-xl fw-bold mt-8">B) En local (lo que usa este curso)</h3>
+          <p>Este curso sirve Bootstrap desde su propia carpeta <code>assets/bootstrap/</code>: así las visitas no se conectan a ningún servidor de fuera. Mira el código fuente de esta página y lo verás.</p>
           <p>Copias <code>bootstrap.min.css</code> (y si quieres su <code>.map</code>) a una carpeta de tu proyecto:</p>
 <pre class="bloque"><code>mi-web/
 ├── index.html
@@ -265,7 +266,7 @@ for (const regla of hoja.cssRules) {
   if (regla instanceof CSSLayerStatementRule) console.log('Orden:', regla.nameList)
 }</code></pre>
           <div class="nota mt-4">
-            <p>🛠️ Leer <code>cssRules</code> de un archivo de otro dominio solo está permitido si se cargó con <code>crossorigin="anonymous"</code> y el servidor lo autoriza (jsDelivr lo hace). Por eso el atributo no solo sirve para <code>integrity</code>. Si lo quitas, el navegador aplica el CSS igual, pero no deja que tu JavaScript lo lea.</p>
+            <p>🛠️ Leer <code>cssRules</code> de un archivo de otro dominio solo está permitido si se cargó con <code>crossorigin="anonymous"</code> y el servidor lo autoriza (jsDelivr lo hace). Por eso el atributo no solo sirve para <code>integrity</code>. Si lo quitas, el navegador aplica el CSS igual, pero no deja que tu JavaScript lo lea. Este curso sirve Bootstrap desde su propia carpeta, así que aquí no hay ninguna restricción.</p>
           </div>
         </section>
 
@@ -537,7 +538,7 @@ p { margin-top: 0; margin-bottom: var(--bs-paragraph-margin-bottom); }</code></p
   </main>
 
   <script src="assets/curso.js"></script>
-  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module" src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script>
     const $ = id => document.getElementById(id)
 

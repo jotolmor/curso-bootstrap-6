@@ -1,0 +1,188 @@
+# Guion del vídeo de la lección «Tarjetas de todo tipo»
+leccion: leccion-tarjetas.html
+titulo: Tarjetas de todo tipo
+etiqueta: Lección 22 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Anatomía, imágenes, rejillas iguales, producto, precios, clic entero, efectos y skeleton
+    voz:
+      - Hola. Piensa en un archivador de fichas. Cada ficha habla de una sola cosa, todas tienen una estructura parecida, y puedes ordenarlas o apartar las que no te interesan.
+      - Eso es una tarjeta. En esta lección vamos a diseñar tarjetas reales, y a entender por qué se rompen.
+
+  - tipo: puntos
+    numero: 1
+    titulo: ¿Cuándo no usar tarjetas?
+    puntos:
+      - "Datos para comparar columna a columna: una tabla"
+      - "Texto seguido: un párrafo"
+      - "Si todo está enmarcado, nada destaca"
+    voz:
+      - {texto: "Antes de empezar, cuándo no. Si los datos se van a comparar columna a columna, como los precios de cuarenta productos, una tabla es mejor.", muestra: 1}
+      - {texto: "Si es texto seguido, un párrafo.", muestra: 2}
+      - {texto: "Y si todo está enmarcado, nada destaca.", muestra: 3}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Anatomía de la card en v6
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    envoltorio: '<div class="p-4" style="max-width: 22rem">{}</div>'
+    voz:
+      - {texto: "Una card son pisos apilados. Card es un flex en columna, con borde y esquinas redondeadas, pero sin relleno.", escribe: "<article class=\"card\">\n"}
+      - {texto: "El relleno lo pone cada piso. La cabecera.", escribe: "  <div class=\"card-header\">Novedad</div>\n"}
+      - {texto: "El cuerpo. El título es un encabezado normal, con utilidades, y el texto, un párrafo.", escribe: "  <div class=\"card-body\">\n    <h3 class=\"fs-xl fw-bold\">Título</h3>\n    <p>Una ficha que habla de una sola cosa.</p>\n  </div>\n"}
+      - {texto: "Y el pie.", escribe: "  <div class=\"card-footer\">Hace 2 días</div>\n</article>\n"}
+      - En la versión 6 no existen card title ni card text. Si copias código de la versión 5, no darán error. Simplemente, no harán nada.
+      - {texto: "Y para cambiar el relleno o la curva, cambia las variables en la card, y todas las piezas se enteran.", cambia: {de: "<article class=\"card\">", a: "<article class=\"card\" style=\"--bs-card-spacer-x: 2rem;\n                             --bs-card-border-radius: 1.5rem\">"}}
+
+  - tipo: puntos
+    numero: 3
+    titulo: Imágenes y proporciones
+    puntos:
+      - "card-img-top y card-img-bottom"
+      - "Fotos desiguales: ratio-4x3 + object-fit-cover"
+      - "En v6 no hay envoltorio .ratio: va en la <img>"
+      - "card-img-overlay: siempre con un velo oscuro"
+    voz:
+      - {texto: "Card img top y card img bottom ponen la foto a todo el ancho, y redondean solo las esquinas que tocan el borde.", muestra: 1}
+      - {texto: "En la vida real, cada foto llega con un tamaño. La solución: ratio fija la forma de la caja, y object fit cover la rellena recortando, sin deformar.", muestra: 2}
+      - {texto: "En la versión 6 no existe el envoltorio ratio. Las clases van sobre la propia imagen. Y reserva el hueco antes de que llegue la foto, así la página no salta.", muestra: 3}
+      - {texto: "Para texto sobre una foto, card img overlay. Pero no controlas los colores de la foto, así que siempre va un velo oscuro entre la foto y el texto.", muestra: 4}
+
+  - tipo: codigo
+    numero: 4
+    titulo: Rejillas de la misma altura
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "La receta de siempre. Una columna en el móvil, dos desde sm, y tres desde lg.", escribe: "<div class=\"row row-cols-1 sm:row-cols-2 lg:row-cols-3 g-4\">\n"}
+      - {texto: "Cada card, con h 100, para que llene su columna. Y el botón, con mt auto, que lo empuja al fondo.", escribe: "  <div class=\"col\">\n    <article class=\"card h-100\"><div class=\"card-body\">\n      <h3 class=\"fs-xl fw-bold\">Corta</h3>\n      <p>Poco texto.</p>\n      <a class=\"btn-solid theme-inverse mt-auto\" href=\"#\">Ver</a>\n    </div></article>\n  </div>\n"}
+      - {texto: "Aunque una tenga mucho más texto, todas miden lo mismo, y los botones quedan alineados.", escribe: "  <div class=\"col\">\n    <article class=\"card h-100\"><div class=\"card-body\">\n      <h3 class=\"fs-xl fw-bold\">Larga</h3>\n      <p>Bastante más texto para obligar a esta columna a crecer\n         y arrastrar a las demás con ella.</p>\n      <a class=\"btn-solid theme-inverse mt-auto\" href=\"#\">Ver</a>\n    </div></article>\n  </div>\n  <div class=\"col\">\n    <article class=\"card h-100\"><div class=\"card-body\">\n      <h3 class=\"fs-xl fw-bold\">Media</h3>\n      <p>Un poco de texto.</p>\n      <a class=\"btn-solid theme-inverse mt-auto\" href=\"#\">Ver</a>\n    </div></article>\n  </div>\n</div>\n"}
+      - Nivel experto. Con subgrid, las tarjetas de una fila comparten también las filas internas. Así, aunque un título ocupe dos líneas, los textos no quedan escalonados.
+
+  - tipo: puntos
+    numero: 5
+    titulo: Rejillas que se adaptan solas
+    puntos:
+      - "auto-fill: tú dices el ancho mínimo"
+      - "minmax(min(100%, 12rem), 1fr)"
+      - "Horizontal ↔ vertical con container queries"
+      - "Masonry con columns: se lee por columnas"
+      - "card-group: partes de lo mismo"
+    voz:
+      - {texto: "Con row cols decides cuántas columnas hay. Con auto fill decides el ancho mínimo de la tarjeta, y el navegador calcula cuántas caben.", muestra: 1}
+      - {texto: "El min, cien por cien o doce rem, evita que en pantallas muy estrechas la columna sea más ancha que la página.", muestra: 2}
+      - {texto: "Una tarjeta horizontal debe preguntar por el ancho de su hueco, no de la pantalla. Con una container query, se vuelve vertical cuando no cabe.", muestra: 3}
+      - {texto: "Masonry, estilo Pinterest, con columns de CSS. Pero ojo: se lee de arriba abajo por columnas. Para noticias por fecha, no sirve.", muestra: 4}
+      - {texto: "Y card group pega las tarjetas en un bloque. Comunica que son partes de lo mismo.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: Producto, precios y más
+    puntos:
+      - "Producto: foto, nombre, valoración, precio y acción"
+      - "Precio rebajado con texto oculto"
+      - "Plan recomendado: etiqueta, borde y botón sólido"
+      - "Blog con <time datetime>; testimonio con <figure>"
+      - "KPI: qué es, cuánto vale y si va bien"
+    voz:
+      - {texto: "Una tarjeta de producto sigue un orden de importancia: foto, nombre, valoración, precio, y una acción principal.", muestra: 1}
+      - {texto: "El precio rebajado necesita un texto oculto, porque un lector de pantalla no suele anunciar el tachado.", muestra: 2}
+      - {texto: "En los planes de precios, el recomendado se distingue con tres señales: etiqueta con texto, borde, y botón sólido. No solo con color.", muestra: 3}
+      - {texto: "En un blog, la fecha va en un time con datetime. Y un testimonio es un figure con su blockquote y su figcaption.", muestra: 4}
+      - {texto: "Y una estadística responde a tres preguntas: qué es, cuánto vale, y si va bien. La tendencia, con flecha y texto, además del color.", muestra: 5}
+
+  - tipo: codigo
+    numero: 7
+    titulo: Tarjeta clicable entera
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    envoltorio: '<div class="p-4" style="max-width: 24rem">{}</div>'
+    voz:
+      - Toda la tarjeta clicable. Si la envuelves en un enlace, el lector de pantalla lee un párrafo entero. Hay una forma mejor.
+      - {texto: "Una card normal.", escribe: "<article class=\"card\">\n  <div class=\"ratio-16x9 bg-subtle-success card-img-top\"></div>\n  <div class=\"card-body\">\n"}
+      - {texto: "El enlace va en el título, con stretched link, que estira su zona de clic sobre toda la card. El lector anuncia solo: enlace, guía de senderismo.", escribe: "    <h3 class=\"fs-xl fw-bold\">\n      <a class=\"stretched-link\" href=\"#\">Guía de senderismo</a>\n    </h3>\n    <p>Pulsa en cualquier punto de la tarjeta.</p>\n"}
+      - {texto: "Y las acciones secundarias, por encima de esa capa, con position relative y z 2.", escribe: "    <button class=\"btn-outline theme-secondary btn-icon position-relative z-2\"\n            aria-label=\"Guardar\"><i class=\"bi bi-heart\"></i></button>\n  </div>\n</article>\n"}
+      - Nada de leer más repetido diez veces. El texto del enlace es el título.
+
+  - tipo: codigo
+    numero: 8
+    titulo: Efecto al pasar el ratón
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.6
+    aplicar_css: true
+    resultado_html: |
+      <div class="d-flex gap-5 p-6">
+        <article class="card elevar" style="width: 13rem"><div class="card-body"><h3 class="fs-lg fw-bold">Me elevo</h3><p>Sombra y un poco de altura.</p></div></article>
+        <article class="card" style="width: 13rem"><div class="card-body"><h3 class="fs-lg fw-bold">Yo no</h3><p>Una card normal.</p></div></article>
+      </div>
+    animar: {selector: ".elevar", variable: "--h", de: 0, a: 1, desde_frase: 3, hasta_frase: 3}
+    voz:
+      - "Un efecto al pasar el ratón dice: esto se puede pulsar. Bootstrap no trae clases de hover, así que son unas líneas propias."
+      - {texto: "La tarjeta sube un poco, y gana sombra, según una variable de cero a uno.", escribe: ".elevar {\n  translate: 0 calc(var(--h, 0) * -6px);\n  box-shadow: 0 calc(var(--h, 0) * 16px) calc(var(--h, 0) * 32px)\n              rgb(0 0 0 / .18);\n}\n"}
+      - {texto: "Que responda al ratón, y también al teclado, con focus within.", escribe: ".elevar:hover,\n.elevar:focus-within { --h: 1; }\n"}
+      - Así.
+      - Y el movimiento, dentro de prefers reduced motion no preference. Nada importante puede depender solo del hover, porque en el móvil no existe.
+
+  - tipo: puntos
+    numero: 9
+    titulo: Volteo, cristal, skeleton y detalles
+    puntos:
+      - "Volteo con botón, e inert en la cara oculta"
+      - "card-translucent: cristal esmerilado"
+      - "Borde degradado: padding-box + border-box"
+      - "Skeleton con la misma forma y aria-busy"
+      - "<details> para lo secundario, sin JavaScript"
+    voz:
+      - {texto: "Una tarjeta que se voltea, con un botón, no con hover. Y con inert en la cara oculta, para que no reciba el foco.", muestra: 1}
+      - {texto: "El efecto cristal ya viene en Bootstrap: card translucent. Solo se nota si detrás hay algo con color.", muestra: 2}
+      - {texto: "Un borde degradado: borde transparente y dos fondos, uno hasta el relleno, y otro hasta el borde. Respeta las esquinas redondeadas.", muestra: 3}
+      - {texto: "Mientras carga, un esqueleto con la misma forma, para que nada salte. La zona, con aria busy, y un aviso cuando termina.", muestra: 4}
+      - {texto: "Y para lo secundario, como los ingredientes o las condiciones, un details. Funciona con teclado, sin una línea de JavaScript.", muestra: 5}
+
+  - tipo: puntos
+    numero: 10
+    titulo: Filtrar, ordenar y accesibilidad
+    puntos:
+      - "Datos en atributos data-* de cada columna"
+      - "Filtrar: d-none en la columna, no en la card"
+      - "Ordenar: mover nodos con append, no con order"
+      - "Contador de resultados con role=\"status\""
+      - "Un solo enlace por tarjeta, foco visible"
+    voz:
+      - {texto: "Para filtrar y ordenar, los datos viajan en atributos data de cada columna.", muestra: 1}
+      - {texto: "Filtrar es poner d none a la columna. Si ocultas solo la card, queda el hueco.", muestra: 2}
+      - {texto: "Ordenar es mover los nodos con append. No uses order de CSS: el orden de lectura no coincidiría con el visual.", muestra: 3}
+      - {texto: "Y el número de resultados, en una región role status, para que se anuncie.", muestra: 4}
+      - {texto: "En accesibilidad, un solo enlace principal por tarjeta, con un texto que se entienda solo, y el foco siempre visible.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - El escaparate de una escuela de cocina
+      - 6 tarjetas, 1-2-3 columnas, todas iguales de altas
+      - Foto 4:3, nivel, duración, precio y botón al fondo
+      - Card clicable entera, con favorito
+      - Filtro, orden, contador y skeleton
+    voz:
+      - {texto: "Tu reto: el escaparate de una escuela de cocina, con seis tarjetas de curso.", muestra: 1}
+      - {texto: "Una columna en el móvil, dos en sm y tres en lg, todas igual de altas.", muestra: 2}
+      - {texto: "Foto cuatro tercios recortada, etiqueta de nivel, duración, precio, y el botón al fondo.", muestra: 3}
+      - {texto: "Toda la card clicable, con un botón de favorito que siga funcionando.", muestra: 4}
+      - {texto: "Y un filtro por nivel, orden por precio, contador anunciado, y un esqueleto al cargar. Pruébala en el móvil, en modo oscuro y con el teclado.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Tablas de todo tipo"
+    voz:
+      - Eso es todo. En la próxima lección veremos tablas de todo tipo. ¡Hasta pronto!

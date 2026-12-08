@@ -1,0 +1,216 @@
+# Guion del vídeo de la lección «Flexbox a fondo»
+leccion: leccion-flexbox.html
+titulo: Flexbox a fondo
+etiqueta: Lección 2 · Básico → Intermedio
+estilos_leccion: true
+
+escenas:
+  - tipo: portada
+    subtitulo: Colocar y alinear cosas en fila o en columna, sin sufrir
+    voz:
+      - Hola. En esta lección vamos a dominar flexbox, la herramienta para colocar cosas en fila o en columna y alinearlas.
+      - Con ella vas a montar menús, barras, tarjetas, y por fin, centrar cualquier cosa.
+
+  - tipo: codigo
+    numero: 1
+    titulo: Un padre que organiza a sus hijos
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    voz:
+      - Flexbox funciona siempre con dos niveles. El contenedor, el padre, que manda. Y sus hijos directos, que se colocan según sus reglas.
+      - {texto: "Sin flexbox, los div se apilan uno debajo de otro.", escribe: "<div class=\"flex-demo\">\n  <div class=\"caja\">Uno</div>\n  <div class=\"caja\">Dos</div>\n  <div class=\"caja\">Tres</div>\n</div>\n"}
+      - {texto: "Pero si al padre le añadimos d flex, se ponen en fila.", cambia: {de: "flex-demo\"", a: "flex-demo d-flex\""}}
+      - Ojo, flexbox solo afecta a los hijos directos. Si quieres organizar lo que hay dentro de un hijo, ese hijo necesita su propio d flex.
+
+  - tipo: puntos
+    numero: 2
+    titulo: Los dos ejes
+    puntos:
+      - "Eje principal → justify-content"
+      - "Eje cruzado → align-items"
+      - "Con flex-column, los ejes giran"
+    voz:
+      - Todo flexbox se entiende con dos flechas. Es lo más importante de la lección.
+      - {texto: "El eje principal es la dirección en la que se colocan los hijos. En una fila, es horizontal, y se controla con justify content.", muestra: 1}
+      - {texto: "El eje cruzado es el perpendicular. En una fila, es vertical, y se controla con align items.", muestra: 2}
+      - {texto: "Y la trampa que confunde a todo el mundo: si cambias a columna, los ejes giran. Justify content pasa a mover en vertical, y align items en horizontal.", muestra: 3}
+
+  - tipo: codigo
+    numero: 3
+    titulo: Dirección
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    voz:
+      - {texto: "Por defecto, la dirección es flex row: en fila.", escribe: "<div class=\"flex-demo d-flex flex-row\">\n  <div class=\"caja\">1</div>\n  <div class=\"caja\">2</div>\n  <div class=\"caja\">3</div>\n</div>\n"}
+      - {texto: "Con flex row reverse, en fila pero al revés, y pegados a la derecha.", cambia: {de: "flex-row", a: "flex-row-reverse"}}
+      - {texto: "Con flex column, en columna.", cambia: {de: "flex-row-reverse", a: "flex-column"}}
+      - Fíjate en que en columna los hijos se estiran a todo el ancho. Es por align items stretch, el valor por defecto.
+
+  - tipo: codigo
+    numero: 4
+    titulo: justify-content
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    voz:
+      - Justify content decide qué hacer con el espacio que sobra en el eje principal.
+      - {texto: "Por defecto, start: todo al principio.", escribe: "<div class=\"flex-demo d-flex justify-content-start\">\n  <div class=\"caja\">A</div>\n  <div class=\"caja\">B</div>\n  <div class=\"caja\">C</div>\n</div>\n"}
+      - {texto: "Center, todo al centro.", cambia: {de: "justify-content-start", a: "justify-content-center"}}
+      - {texto: "End, todo al final.", cambia: {de: "justify-content-center", a: "justify-content-end"}}
+      - {texto: "Between deja los extremos pegados a los bordes, y el espacio entre medias.", cambia: {de: "justify-content-end", a: "justify-content-between"}}
+      - {texto: "Around da a cada uno el mismo colchón a cada lado.", cambia: {de: "justify-content-between", a: "justify-content-around"}}
+      - {texto: "Y evenly hace que todos los huecos sean exactamente iguales.", cambia: {de: "justify-content-around", a: "justify-content-evenly"}}
+      - El más usado en la vida real es between. Logo a la izquierda y menú a la derecha, o precio a un lado y botón al otro.
+
+  - tipo: codigo
+    numero: 5
+    titulo: align-items
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    voz:
+      - Align items alinea en el eje cruzado. Para notarlo, el contenedor tiene que ser más alto que los hijos.
+      - {texto: "Por defecto es stretch: los hijos se estiran.", escribe: "<div class=\"flex-demo alto d-flex align-items-stretch gap-2\">\n  <div class=\"caja\">A</div>\n  <div class=\"caja grande\">B</div>\n  <div class=\"caja\">C</div>\n</div>\n"}
+      - {texto: "Start los sube arriba.", cambia: {de: "align-items-stretch", a: "align-items-start"}}
+      - {texto: "Center los centra en vertical.", cambia: {de: "align-items-start", a: "align-items-center"}}
+      - {texto: "Y end los baja abajo.", cambia: {de: "align-items-center", a: "align-items-end"}}
+      - También existe baseline, que alinea la línea base del texto. Perfecto para un precio grande junto a un barra mes pequeño.
+
+  - tipo: codigo
+    numero: 6
+    titulo: Centrar algo 🎯
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    voz:
+      - Durante años, centrar en vertical fue una pesadilla. Con flexbox, son tres clases.
+      - {texto: "D flex, justify content center para un eje, y align items center para el otro.", escribe: "<div class=\"flex-demo alto d-flex justify-content-center align-items-center\">\n  <div class=\"caja\">¡Centrado perfecto!</div>\n</div>\n"}
+      - Y listo. Centrado en horizontal y en vertical.
+
+  - tipo: codigo
+    numero: 7
+    titulo: gap y flex-wrap
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    voz:
+      - {texto: "Gap pone espacio solo entre los hijos, sin que sobre nada al final. Usa la misma escala que el espaciado.", escribe: "<div class=\"flex-demo d-flex gap-1\">\n  <div class=\"caja\">A</div>\n  <div class=\"caja\">B</div>\n  <div class=\"caja\">C</div>\n</div>\n"}
+      - {texto: "Gap 1 es un hueco pequeño, y gap 8, uno grande.", cambia: {de: "gap-1", a: "gap-8"}}
+      - Por defecto, flexbox mete todo en una sola línea, aunque no quepa. Con flex wrap, los hijos que no caben bajan a la línea siguiente.
+      - {texto: "Es ideal para listas de etiquetas o filtros, cuando no sabes cuántos habrá.", escribe: "<div class=\"flex-demo d-flex flex-wrap gap-2 mt-4\">\n  <div class=\"caja\">Etiqueta 1</div>\n  <div class=\"caja\">Etiqueta 2</div>\n  <div class=\"caja\">Etiqueta 3</div>\n  <div class=\"caja\">Etiqueta 4</div>\n  <div class=\"caja\">Etiqueta 5</div>\n  <div class=\"caja\">Etiqueta 6</div>\n</div>\n"}
+
+  - tipo: codigo
+    numero: 9
+    titulo: Crecer y encoger
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    voz:
+      - Hasta ahora mandaba el padre. Estas clases van en los hijos, y deciden quién se queda con el espacio sobrante.
+      - {texto: "Sin nada, cada hijo mide lo que su contenido.", escribe: "<div class=\"flex-demo d-flex gap-2\">\n  <div class=\"caja\">Corto</div>\n  <div class=\"caja\">Medio</div>\n  <div class=\"caja\">Corto</div>\n</div>\n"}
+      - {texto: "Con flex grow 1 en el del medio, se queda con todo el espacio que sobra.", cambia: {de: "caja\">Medio", a: "caja flex-grow-1\">Medio"}}
+      - {texto: "Un ejemplo real: un buscador. El campo crece, y el botón se queda con su tamaño.", escribe: "<div class=\"d-flex gap-2 mt-5\">\n  <input class=\"form-control flex-grow-1\" placeholder=\"Buscar…\">\n  <button class=\"btn-solid theme-primary\">Buscar</button>\n</div>\n"}
+      - Y si algo no debe encogerse, como un avatar o un icono, ponle flex shrink 0.
+
+  - tipo: codigo
+    numero: 10
+    titulo: El truco de los márgenes auto 🪄
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    voz:
+      - Dentro de un flex, un margen auto se come todo el espacio libre de ese lado. Así empujas un elemento sin tocar a los demás.
+      - {texto: "Por ejemplo, un menú con logo, enlaces y un botón de entrar.", escribe: "<div class=\"d-flex align-items-center gap-3 p-3 bg-2 rounded-5\">\n  <strong>Logo</strong>\n  <span>Inicio</span>\n  <span>Blog</span>\n  <button class=\"btn-solid theme-primary btn-sm\">Entrar</button>\n</div>\n"}
+      - {texto: "Con ms auto en el botón, lo empujamos hasta la derecha.", cambia: {de: "theme-primary btn-sm", a: "theme-primary btn-sm ms-auto"}}
+      - Y con mt auto, en una tarjeta, el botón se queda siempre abajo, aunque los textos tengan distinta longitud.
+
+  - tipo: puntos
+    numero: 11
+    titulo: Excepciones y orden
+    puntos:
+      - "align-self-*: un hijo se alinea distinto"
+      - "order-*: cambia el orden visual"
+      - "⚠️ El teclado sigue el orden del HTML"
+    voz:
+      - {texto: "Align items lo pone el padre para todos. Si un hijo quiere alinearse distinto, usa align self.", muestra: 1}
+      - {texto: "Order reordena los hijos sin tocar el HTML: order first, order last, o del cero al cinco.", muestra: 2}
+      - {texto: "Pero úsalo con cuidado. Los lectores de pantalla y la tecla tabulador siguen el orden del HTML, no el visual.", muestra: 3}
+
+  - tipo: codigo
+    numero: 13
+    titulo: Flexbox responsive
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    voz:
+      - Todas estas clases aceptan prefijo de pantalla. El patrón estrella es en columna en el móvil, y en fila desde tablet.
+      - {texto: "Flex column para el móvil, y md dos puntos flex row a partir de tablet.", escribe: "<div class=\"flex-demo d-flex flex-column md:flex-row gap-2\">\n  <div class=\"caja\">Foto</div>\n  <div class=\"caja flex-grow-1\">Texto (crece)</div>\n  <div class=\"caja\">Botón</div>\n</div>\n"}
+      - Aquí lo ves en una pantalla grande, así que sale en fila. En un móvil se pondría en columna.
+
+  - tipo: codigo
+    numero: 14
+    titulo: Atajos hstack y vstack
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    voz:
+      - Para la mayoría de los casos, una pila con separación, Bootstrap tiene dos atajos.
+      - {texto: "Hstack pone los hijos en fila.", escribe: "<div class=\"flex-demo hstack gap-3\">\n  <div class=\"caja\">hstack</div>\n  <div class=\"caja\">gap-3</div>\n  <div class=\"caja ms-auto\">ms-auto →</div>\n</div>\n"}
+      - {texto: "Y vstack los pone en columna.", escribe: "<div class=\"flex-demo vstack gap-2 mt-4\">\n  <div class=\"caja\">vstack</div>\n  <div class=\"caja\">gap-2</div>\n</div>\n"}
+      - Un detalle de la versión 6. Hstack ya no centra en vertical. Si lo quieres centrado, añade align items center.
+
+  - tipo: codigo
+    titulo: "Receta: una barra de navegación"
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.2
+    voz:
+      - Así se usa flexbox en una web de verdad.
+      - {texto: "Una barra con el logo a la izquierda,", escribe: "<nav class=\"d-flex align-items-center gap-4 p-4 bg-1 rounded-5 border\">\n  <strong>🚀 MiApp</strong>\n"}
+      - {texto: "los enlaces en una fila con hueco,", escribe: "  <div class=\"hstack gap-3\">\n    <a href=\"#\">Producto</a>\n    <a href=\"#\">Precios</a>\n    <a href=\"#\">Blog</a>\n  </div>\n"}
+      - {texto: "y los botones empujados a la derecha con ms auto.", escribe: "  <div class=\"hstack gap-2 ms-auto\">\n    <button class=\"btn-text theme-secondary\">Entrar</button>\n    <button class=\"btn-solid theme-primary\">Registro</button>\n  </div>\n</nav>\n"}
+
+  - tipo: puntos
+    titulo: ¿Flexbox o Grid?
+    puntos:
+      - "📏 Flexbox → una dimensión: menús, barras, botones"
+      - "🔲 Grid → dos dimensiones: la página, galerías"
+      - "💡 Lo normal es combinarlos"
+    voz:
+      - {texto: "Flexbox es para una dimensión: cosas en una fila o en una columna. El contenido decide el tamaño.", muestra: 1}
+      - {texto: "El grid es para dos dimensiones, filas y columnas a la vez. El diseño decide el tamaño.", muestra: 2}
+      - {texto: "Lo normal es combinarlos: grid para la página, y flexbox dentro de cada pieza.", muestra: 3}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Una tarjeta de canción de un reproductor de música
+      - Portada a la izquierda, que no se aplaste
+      - Título y artista en el centro, ocupando el sitio que sobra
+      - Duración y botón ▶ a la derecha, centrados
+      - En columna en el móvil, en fila desde tablet
+    voz:
+      - {texto: "Tu reto: maqueta solo con utilidades flex una tarjeta de canción de un reproductor de música.", muestra: 1}
+      - {texto: "A la izquierda, la portada, que no se aplaste.", muestra: 2}
+      - {texto: "En el centro, el título y el artista, ocupando el espacio sobrante.", muestra: 3}
+      - {texto: "A la derecha, la duración y un botón de reproducir, centrados en vertical.", muestra: 4}
+      - {texto: "Y en el móvil, todo en columna. Desde tablet, en fila.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Grid"
+    voz:
+      - Eso es todo por hoy. En la próxima lección veremos el grid de Bootstrap. ¡Hasta pronto!

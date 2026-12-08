@@ -1,0 +1,141 @@
+# Guion del vídeo de la lección «Pestañas»
+leccion: leccion-pestanas.html
+titulo: Pestañas
+etiqueta: Lección 28 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Cuándo usarlas, anatomía, estilos, móvil, eventos, carga perezosa, URL, asistentes y accesibilidad
+    voz:
+      - Hola. Piensa en un archivador de carpetas. Todas están en el mismo cajón, ves sus etiquetas a la vez, pero solo abres una.
+      - Eso son las pestañas. Varios contenidos del mismo nivel que comparten un hueco, y el usuario elige cuál mirar.
+
+  - tipo: puntos
+    numero: 1
+    titulo: ¿Pestañas, navegación o acordeón?
+    puntos:
+      - "¿Cambio de página? Navegación"
+      - "¿Varias cosas abiertas? Acordeón"
+      - "El aspecto de pestañas no las convierte en pestañas"
+      - "❌ Para comparar, leerlo todo o seguir un orden"
+      - "Lo imprescindible, como el precio, fuera"
+    voz:
+      - {texto: "Hazte tres preguntas. ¿Cambio de página? Entonces es navegación: enlaces, con aria current.", muestra: 1}
+      - {texto: "¿Puede haber varias cosas abiertas a la vez? Entonces, un acordeón.", muestra: 2}
+      - {texto: "Y ojo: el aspecto de pestañas no convierte algo en pestañas.", muestra: 3}
+      - {texto: "No las uses si hay que comparar dos contenidos, si todo el mundo necesita leerlo todo, o si hay un orden obligatorio. Eso último es un asistente.", muestra: 4}
+      - {texto: "Y lo imprescindible, como el precio, nunca dentro de una pestaña.", muestra: 5}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Anatomía, quién habla con quién
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.8
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - Hay dos bloques separados, y un cable entre ellos.
+      - {texto: "La lista, con nav y role tablist. Cada pestaña es un botón con role tab. Y el cable es data bs target, que apunta al id de su panel.", escribe: "<div class=\"nav nav-tabs\" role=\"tablist\" aria-label=\"Ajustes\">\n  <button class=\"nav-link active\" data-bs-toggle=\"tab\" data-bs-target=\"#perfil\"\n          type=\"button\" role=\"tab\" aria-selected=\"true\">Perfil</button>\n  <button class=\"nav-link\" data-bs-toggle=\"tab\" data-bs-target=\"#pagos\"\n          type=\"button\" role=\"tab\" aria-selected=\"false\">Pagos</button>\n</div>\n"}
+      - {texto: "Y el contenedor de paneles, tab content, con un tab pane por botón. El activo lleva show y active.", escribe: "<div class=\"tab-content border border-top-0 p-4\">\n  <div class=\"tab-pane show active\" id=\"perfil\" role=\"tabpanel\">Panel del perfil.</div>\n  <div class=\"tab-pane\" id=\"pagos\" role=\"tabpanel\">Panel de pagos.</div>\n</div>\n"}
+      - {texto: "Al pulsar Pagos, Bootstrap mueve active al botón,", cambia: {de: "  <button class=\"nav-link active\" data-bs-toggle=\"tab\" data-bs-target=\"#perfil\"\n          type=\"button\" role=\"tab\" aria-selected=\"true\">Perfil</button>\n  <button class=\"nav-link\" data-bs-toggle=\"tab\" data-bs-target=\"#pagos\"\n          type=\"button\" role=\"tab\" aria-selected=\"false\">Pagos</button>", a: "  <button class=\"nav-link\" data-bs-toggle=\"tab\" data-bs-target=\"#perfil\"\n          type=\"button\" role=\"tab\" aria-selected=\"false\">Perfil</button>\n  <button class=\"nav-link active\" data-bs-toggle=\"tab\" data-bs-target=\"#pagos\"\n          type=\"button\" role=\"tab\" aria-selected=\"true\">Pagos</button>"}}
+      - {texto: "y show y active a su panel.", cambia: {de: "  <div class=\"tab-pane show active\" id=\"perfil\" role=\"tabpanel\">Panel del perfil.</div>\n  <div class=\"tab-pane\" id=\"pagos\"", a: "  <div class=\"tab-pane\" id=\"perfil\" role=\"tabpanel\">Panel del perfil.</div>\n  <div class=\"tab-pane show active\" id=\"pagos\""}}
+      - El error número uno, la pestaña se marca pero no cambia nada. Casi siempre es un id repetido, un target sin almohadilla, o paneles que no cuelgan directamente de tab content.
+
+  - tipo: codigo
+    numero: 3
+    titulo: El mismo mecanismo, otro estilo
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "El plugin solo mira los atributos y la clase active. El aspecto lo decides tú. Nav tabs dibuja carpetas pegadas al panel.", escribe: "<div class=\"nav nav-tabs\" role=\"tablist\">\n  <button class=\"nav-link active\" role=\"tab\">Descripción</button>\n  <button class=\"nav-link\" role=\"tab\">Medidas</button>\n  <button class=\"nav-link\" role=\"tab\">Opiniones</button>\n</div>\n"}
+      - {texto: "Nav underline es el más ligero, perfecto en páginas con mucho contenido.", cambia: {de: "nav nav-tabs", a: "nav nav-underline"}}
+      - {texto: "Nav pills es un control compacto con fondo. Y nav fill reparte el ancho entre todas.", cambia: {de: "nav nav-underline", a: "nav nav-pills nav-fill"}}
+      - Hay más. Con iconos y contadores, dentro de una card, verticales para ajustes, o un control segmentado, como el de las apps. Elige según el contexto, no según el capricho.
+
+  - tipo: puntos
+    numero: 4
+    titulo: Indicador y pestañas en el móvil
+    puntos:
+      - "Indicador deslizante: escucha show.bs.tab"
+      - "A) Una línea con scroll horizontal"
+      - "B) «Más…» con NavOverflow"
+      - "C) Un <select> en móvil"
+      - "D) Convertirlas en acordeón"
+    voz:
+      - {texto: "Una raya que viaja de una pestaña a otra cuenta de dónde vienes y adónde vas. Escucha el evento show, así se mueve también con el teclado.", muestra: 1}
+      - {texto: "En el móvil, si no caben, saltan a una segunda fila y parece una botonera rota. Cuatro salidas. La más sencilla: una sola línea con scroll, y que la última asome a medias.", muestra: 2}
+      - {texto: "Un menú de más, con NavOverflow, que manda lo que sobra a un menú.", muestra: 3}
+      - {texto: "Un select en el móvil, ideal con muchas opciones: el teléfono abre su selector nativo.", muestra: 4}
+      - {texto: "O convertirlas en acordeón por debajo de setecientos sesenta y ocho píxeles, con títulos que se leen enteros.", muestra: 5}
+
+  - tipo: puntos
+    numero: 5
+    titulo: API, eventos y carga perezosa
+    puntos:
+      - "Tab: show(), dispose(), getOrCreateInstance"
+      - "La instancia va sobre el botón"
+      - "show → hide → hidden → shown"
+      - "Gráficos y mapas: dibújalos en shown.bs.tab"
+      - "Carga perezosa: solo lo que se mira"
+    voz:
+      - {texto: "El plugin es pequeñísimo. Show, dispose, y los estáticos. No hay hide: una pestaña se oculta porque se muestra otra.", muestra: 1}
+      - {texto: "La instancia se crea sobre el botón, no sobre la lista ni el panel.", muestra: 2}
+      - {texto: "Cada cambio dispara cuatro eventos, que salen del botón y suben por el documento.", muestra: 3}
+      - {texto: "Si dentro de un panel hay un gráfico o un mapa que mide su tamaño, dibújalo en shown. Antes, el panel estaba oculto y medía cero.", muestra: 4}
+      - {texto: "Y con carga perezosa, el contenido pesado se trae la primera vez que se pulsa. Pero no el texto que quieres que encuentren los buscadores.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: URL, asistentes y pestañas dinámicas
+    puntos:
+      - "data-bs-hash en el panel: #envios abre la pestaña"
+      - "replaceState y localStorage para recordar"
+      - "Asistente: stepper + show.bs.tab cancelable"
+      - "Pestañas que se crean y se cierran con Supr"
+      - "Mensual / anual: eso son radios"
+    voz:
+      - {texto: "Sin ayuda, las pestañas tienen amnesia. Con data bs hash en el panel, si la URL termina en su id, se abre sola.", muestra: 1}
+      - {texto: "Para escribir la URL al cambiar, replace state, así el botón atrás no recorre pestaña por pestaña. Y local storage para recordar la última.", muestra: 2}
+      - {texto: "Un asistente usa el mismo motor, con un orden. Como show se puede cancelar, no dejamos avanzar con campos vacíos.", muestra: 3}
+      - {texto: "Pestañas que se crean y se cierran, como en el navegador. La X va al lado del botón, y con el teclado se cierra con Suprimir.", muestra: 4}
+      - {texto: "Y mensual o anual no son pestañas. Son las mismas tarjetas con otros números: eso es elegir un valor, y para eso están los radios.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: Accesibilidad y teclado
+    puntos:
+      - "«Medidas, pestaña, 2 de 3, seleccionada»"
+      - "Flechas para moverse; se activa al llegar"
+      - "<button type=\"button\">, nunca un <div>"
+      - "La activa, por algo más que el color"
+    voz:
+      - {texto: "Un lector de pantalla no ve carpetitas. Oye roles. Con el marcado completo, anuncia: medidas, pestaña, dos de tres, seleccionada.", muestra: 1}
+      - {texto: "Con las flechas te mueves entre pestañas, y se abren al llegar. Tab salta al panel.", muestra: 2}
+      - {texto: "Siempre botones, nunca un div.", muestra: 3}
+      - {texto: "Y la activa se distingue por algo más que el color: un borde, una raya, o negrita.", muestra: 4}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - La ficha de un viaje a las Azores
+      - Itinerario · Incluye · Opiniones · Mapa
+      - Precio y «Reservar» siempre visibles
+      - "Mapa perezoso, #opiniones y última pestaña recordada"
+      - En móvil, la barra se desliza
+    voz:
+      - {texto: "Tu reto: la ficha de un viaje organizado a las Azores.", muestra: 1}
+      - {texto: "Con pestañas de itinerario, incluye, opiniones, y mapa, con iconos, y un contador de opiniones.", muestra: 2}
+      - {texto: "El precio y el botón de reservar, siempre visibles, fuera de las pestañas.", muestra: 3}
+      - {texto: "El mapa, con carga perezosa. Que se pueda enlazar a las opiniones, y que se recuerde la última pestaña vista.", muestra: 4}
+      - {texto: "Y en el móvil, que la barra se deslice. Compruébalo todo con teclado, y en modo oscuro.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Alertas y avisos"
+    voz:
+      - Eso es todo. En la próxima lección veremos alertas y avisos. ¡Hasta pronto!

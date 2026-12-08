@@ -1,0 +1,141 @@
+# Guion del vídeo de la lección «Paginación»
+leccion: leccion-paginacion.html
+titulo: Paginación
+etiqueta: Lección 32 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Cuándo paginar, anatomía, estados, estilos, elipsis, datos, URL, móvil, cursor, SEO y CMS
+    voz:
+      - Hola. Imagina un libro de seiscientas páginas impreso en un solo rollo de papel. ¿Cómo le dirías a un amigo dónde está tu frase favorita?
+      - Paginar es cortar el rollo y numerar los trozos. Y una idea clave antes de empezar. Bootstrap solo pinta los botones. Qué datos se ven al pulsar el tres lo decide tu servidor, tu CMS, o tu JavaScript.
+
+  - tipo: puntos
+    numero: 1
+    titulo: ¿Paginar, «cargar más» o scroll infinito?
+    puntos:
+      - "Peso, orientación y regreso"
+      - "¿Busca algo concreto o está curioseando?"
+      - "Ante la duda, pagina"
+      - "❌ Scroll infinito en una tienda"
+    voz:
+      - {texto: "Paginar resuelve tres problemas. Peso: enviar veinte productos es más rápido que dos mil. Orientación: sabes cuánto hay y cuánto falta. Y regreso: estaba en la página cuatro se puede guardar y compartir.", muestra: 1}
+      - {texto: "Antes de dibujar un solo número, pregúntate qué está haciendo la persona. ¿Busca algo concreto, o está curioseando?", muestra: 2}
+      - {texto: "Regla práctica: ante la duda, pagina.", muestra: 3}
+      - {texto: "Error típico: scroll infinito en una tienda. La clienta entra en un producto, pulsa atrás, y aparece arriba del todo, sin lo que había cargado. Suele ser el momento en que se va.", muestra: 4}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Anatomía en Bootstrap 6
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2.2
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "Cuatro capas. Un nav con aria label, que dice esto es navegación, la de los resultados. Y un ul pagination, que pone los elementos en fila.", escribe: "<nav aria-label=\"Páginas de resultados\">\n  <ul class=\"pagination\">\n"}
+      - {texto: "Cada elemento, un li page item, con un enlace page link. Lo que se ve y se pulsa.", escribe: "    <li class=\"page-item\"><a class=\"page-link\" href=\"?page=1\">1</a></li>\n    <li class=\"page-item\"><a class=\"page-link\" href=\"?page=2\">2</a></li>\n    <li class=\"page-item\"><a class=\"page-link\" href=\"?page=3\">3</a></li>\n    <li class=\"page-item\"><a class=\"page-link\" href=\"?page=2\">Siguiente</a></li>\n  </ul>\n</nav>\n"}
+      - Fíjate en el href con interrogación page igual a dos. Un enlace con destino real funciona sin JavaScript, se abre en otra pestaña, y lo siguen los buscadores.
+      - {texto: "La página actual, con active en el li, y aria current page en el enlace. La clase es pintura, el atributo es para el lector de pantalla.", cambia: {de: "<li class=\"page-item\"><a class=\"page-link\" href=\"?page=1\">1</a>", a: "<li class=\"page-item active\"><a class=\"page-link\" href=\"?page=1\" aria-current=\"page\">1</a>"}}
+      - {texto: "Y anterior, apagado en la primera. Con disabled, y un span, no un enlace. Un enlace apagado se sigue pulsando con el teclado.", cambia: {de: "  <ul class=\"pagination\">\n", a: "  <ul class=\"pagination\">\n    <li class=\"page-item disabled\"><span class=\"page-link\">Anterior</span></li>\n"}}
+
+  - tipo: codigo
+    numero: 3
+    titulo: Tamaños, alineación y colores
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2.4
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "Partimos de una paginación sencilla.", escribe: "<ul class=\"pagination\">\n  <li class=\"page-item active\"><a class=\"page-link\" href=\"?page=1\" aria-current=\"page\">1</a></li>\n  <li class=\"page-item\"><a class=\"page-link\" href=\"?page=2\">2</a></li>\n  <li class=\"page-item\"><a class=\"page-link\" href=\"?page=3\">3</a></li>\n</ul>\n"}
+      - {texto: "Hay tres tamaños: pagination sm, el normal, y pagination lg. Comparten medidas con los botones.", cambia: {de: "class=\"pagination\"", a: "class=\"pagination pagination-lg\""}}
+      - {texto: "La alineación la pones tú. Como el ul es flex, justify content center.", cambia: {de: "pagination pagination-lg\"", a: "pagination pagination-lg justify-content-center\""}}
+      - {texto: "Y el color, con un tema en el ul. Theme success cambia el texto, el hover, el activo, y el anillo de foco.", cambia: {de: "justify-content-center\"", a: "justify-content-center theme-success\""}}
+      - Ojo, pagination no salta de línea por sí sola. Con diez números en un móvil, la página entera se desborda. Añade flex wrap, y mejor aún, muestra menos números.
+
+  - tipo: puntos
+    numero: 4
+    titulo: Estilos, flechas y tarjetas
+    puntos:
+      - "Separada, píldora o mínima: unas líneas de CSS"
+      - "¿<a> o <button>? ¿Hay URL?"
+      - "Solo iconos: aria-hidden + visually-hidden"
+      - "Artículos: tarjetas de anterior y siguiente"
+      - "«Más antiguos / Más recientes»"
+    voz:
+      - {texto: "Para cambiar la forma, separada, en píldora, o mínima, necesitas unas pocas líneas de CSS, o las variables bs pagination.", muestra: 1}
+      - {texto: "¿Enlace o botón? Si cambiar de página lleva a una dirección, enlace. Si solo repinta un trocito, sin URL, botón.", muestra: 2}
+      - {texto: "Si usas solo flechas, el enlace se queda sin nombre. Icono con aria hidden, y texto con visually hidden.", muestra: 3}
+      - {texto: "En artículos o lecciones de un curso no hacen falta números. Lo útil es saber a dónde vas: dos tarjetas con el título del anterior y del siguiente.", muestra: 4}
+      - {texto: "Y en un blog, anterior puede significar más antiguo, o el anterior de la lista. Escribe más antiguos, y más recientes, y nadie dudará.", muestra: 5}
+
+  - tipo: puntos
+    numero: 5
+    titulo: La elipsis y la matemática
+    puntos:
+      - "Primera, última, actual y sus vecinas"
+      - "El número de huecos no cambia al navegar"
+      - "Nunca «…» para esconder un solo número"
+      - "inicio = (p − 1) × n"
+      - "«Mostrando 21–30 de 117» en un role=\"status\""
+    voz:
+      - {texto: "Con ochenta páginas no puedes pintar ochenta botones. Se enseña la primera, la última, la actual, y sus vecinas. Lo que se salta, con puntos suspensivos.", muestra: 1}
+      - {texto: "Dos reglas de un buen algoritmo. El número de huecos no cambia al navegar, así el botón siguiente no se mueve mientras lo pulsas.", muestra: 2}
+      - {texto: "Y nunca puntos suspensivos para esconder un solo número. Si ocupa lo mismo, enseña el número.", muestra: 3}
+      - {texto: "Para paginar un array, la cuenta cabe en tres líneas. El inicio es la página menos uno, por los elementos por página. Menos uno, porque las personas cuentan desde uno, y los arrays desde cero.", muestra: 4}
+      - {texto: "Página tres de doce dice poco. Mostrando veintiuno a treinta de ciento diecisiete lo dice todo. Dentro de un role status, para que se anuncie.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: La página en la URL y en el móvil
+    puntos:
+      - "La URL es la fuente de la verdad: ?page="
+      - "Desconfía: abc, -4 o 9999"
+      - "pushState al pulsar; popstate al volver"
+      - "Móvil: «Anterior · 3 de 20 · Siguiente»"
+      - "Botones cómodos: unos 44 px"
+    voz:
+      - {texto: "Si la página solo vive en una variable, al recargar vuelves a la uno, y el botón atrás te echa de la web. La solución: la URL es la fuente de la verdad.", muestra: 1}
+      - {texto: "Al cargar, lee page, y desconfía. Puede ser abc, menos cuatro, o nueve mil.", muestra: 2}
+      - {texto: "Al pulsar, push state, que añade una entrada al historial sin recargar. Y al pulsar atrás, el evento pop state: vuelve a leer la URL y repinta.", muestra: 3}
+      - {texto: "En el móvil caben siete u ocho botones justos. Lo más sencillo: esconder los números, y dejar anterior, tres de veinte, siguiente.", muestra: 4}
+      - {texto: "Y para el pulgar, mejor botones de unos cuarenta y cuatro píxeles. Pagination lg en el móvil.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: Puntos, cursor, SEO y CMS
+    puntos:
+      - "Puntos: solo de 3 a 6 pantallas"
+      - "Cursor: «dame 5 después del 96»"
+      - "SEO: una URL y un <a href> por página"
+      - "Cada página, canónica de sí misma"
+      - "WordPress: paginate_links() · Joomla: override"
+    voz:
+      - {texto: "Los puntos sirven para pocas pantallas del mismo nivel, como un recorrido de bienvenida. Con treinta son ilegibles.", muestra: 1}
+      - {texto: "La paginación por cursor dice: dame cinco después del noventa y seis. Si alguien publica algo, no ves repetidos. El precio: no puedes saltar a la página treinta y siete.", muestra: 2}
+      - {texto: "El buscador no pulsa botones, sigue enlaces. Cada página con su URL, y enlaces reales.", muestra: 3}
+      - {texto: "Cada página es canónica de sí misma. No apuntes la dos, la tres y la cuatro a la uno. Y una página que no existe responde cuatrocientos cuatro.", muestra: 4}
+      - {texto: "En WordPress, paginate links genera los enlaces, y solo tienes que ponerle las clases de Bootstrap. En Joomla, con un override.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - El buscador de tu videoteca
+      - "12 por página, con selector 12 / 24 / 48"
+      - "«Mostrando X–Y de Z» y elipsis"
+      - Buscador por título que vuelve a la página 1
+      - "?page= y ?q= en la URL"
+    voz:
+      - {texto: "Tu reto: un array de al menos sesenta películas, con un listado paginado.", muestra: 1}
+      - {texto: "Tarjetas en rejilla, doce por página, con un selector de doce, veinticuatro, o cuarenta y ocho.", muestra: 2}
+      - {texto: "Mostrando equis a i griega de zeta películas, en un role status. Y paginación con elipsis, con anterior y siguiente apagados en los extremos.", muestra: 3}
+      - {texto: "Un buscador por título que vuelva a la página uno.", muestra: 4}
+      - {texto: "Y la página y la búsqueda en la URL. Recargar, y el botón atrás, deben funcionar.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Tooltips"
+    voz:
+      - Eso es todo. En la próxima lección veremos los tooltips. ¡Hasta pronto!

@@ -1,0 +1,144 @@
+# Guion del vídeo de la lección «Hero profesional»
+leccion: leccion-hero.html
+titulo: Hero profesional
+etiqueta: Lección 14 · Intermedio
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Anatomía, textos que venden, jerarquía, tipos, móvil y accesibilidad
+    voz:
+      - Hola. El hero es el bloque grande que ves nada más abrir una página. El titular, un texto corto, uno o dos botones, y casi siempre una imagen.
+      - Es el escaparate de tu web. En unos segundos, la gente decide si entra o sigue de largo.
+
+  - tipo: puntos
+    numero: 1
+    titulo: La regla de los 5 segundos
+    puntos:
+      - "¿Qué ofreces? En palabras normales"
+      - "¿Para quién es y qué gana?"
+      - "¿Cuál es el siguiente paso? Un botón claro"
+      - "No hay un único «pliegue»: cambia con cada pantalla"
+    voz:
+      - {texto: "En unos cinco segundos, la persona solo lee el titular, quizá el subtítulo, y mira la imagen. En ese tiempo tiene que entender qué ofreces, en palabras normales, sin jerga.", muestra: 1}
+      - {texto: "Para quién es, y qué gana. El beneficio, no la característica.", muestra: 2}
+      - {texto: "Y cuál es el siguiente paso, con un botón claro: probar, reservar, comprar.", muestra: 3}
+      - {texto: "Y todo eso, en lo que se ve sin hacer scroll. Que no está en un sitio fijo: en un móvil es mucho menos que en un monitor.", muestra: 4}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Anatomía de un hero que convierte
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.2
+    ancho: 1024
+    voz:
+      - Vamos a montarlo pieza a pieza. No hay nada mágico. Una fila de dos columnas, tipografía, y botones.
+      - {texto: "Una sección con mucho aire, un contenedor, y una fila con las columnas centradas en vertical.", escribe: "<section class=\"py-12\">\n  <div class=\"container\">\n    <div class=\"row g-8 align-items-center\">\n      <div class=\"lg:col-6\">\n"}
+      - {texto: "Encima del titular, una etiqueta pequeña que da contexto en dos palabras.", escribe: "        <span class=\"badge badge-subtle theme-success rounded-pill mb-4\">🌱 Nuevo: plan para equipos</span>\n"}
+      - {texto: "El titular, la promesa principal. Es el h1, el único de la página, y lo más grande de la pantalla.", escribe: "        <h1 class=\"fs-5xl fw-bold lh-1 text-balance mb-5\">Organiza tu semana en 10 minutos</h1>\n"}
+      - {texto: "El subtítulo, más pequeño y más suave, explica el cómo.", escribe: "        <p class=\"fs-lg fg-2 mb-8\">Tareas, calendario y notas en un solo sitio.</p>\n"}
+      - {texto: "Un solo botón protagonista, y otro discreto para quien aún no está listo.", escribe: "        <div class=\"d-flex flex-wrap gap-3\">\n          <a href=\"#\" class=\"btn-solid theme-inverse btn-lg\">Empieza gratis</a>\n          <a href=\"#\" class=\"btn-text theme-secondary btn-lg\">▶ Ver demo</a>\n        </div>\n"}
+      - {texto: "La prueba social responde a la duda: ¿y esto es fiable?", escribe: "        <p class=\"fs-sm fg-2 mt-6\">★★★★★ 4,9/5 · +12.000 personas</p>\n      </div>\n"}
+      - {texto: "Y en la otra columna, el visual. Una captura real de tu producto convence más que una ilustración genérica.", escribe: "      <div class=\"lg:col-6\">\n        <div class=\"ratio-4x3 rounded-7 shadow-xl bg-subtle-primary\"></div>\n      </div>\n    </div>\n  </div>\n</section>\n"}
+
+  - tipo: puntos
+    numero: 3
+    titulo: Textos que venden
+    puntos:
+      - "Resultado + tiempo: «Tu web lista en un fin de semana»"
+      - "Problema → solución: «¿Harto de perseguir facturas?»"
+      - "X sin Y: «Pan de masa madre sin madrugar»"
+      - "Titular: 4 a 10 palabras · Botón: verbo + beneficio"
+      - "Microtexto: «Sin tarjeta · Cancela cuando quieras»"
+    voz:
+      - {texto: "En un hero, las palabras pesan más que los colores. Tres fórmulas de titular que funcionan. Un resultado y cuánto tarda.", muestra: 1}
+      - {texto: "Nombrar el problema, y ofrecer la salida.", muestra: 2}
+      - {texto: "O el beneficio, sin el inconveniente de siempre.", muestra: 3}
+      - {texto: "El titular, de cuatro a diez palabras. El botón, con un verbo y un beneficio, como empieza gratis. Nunca enviar, ni haz clic aquí.", muestra: 4}
+      - {texto: "Y debajo del botón, un microtexto que responda a la duda: sin tarjeta, cancela cuando quieras.", muestra: 5}
+
+  - tipo: puntos
+    numero: 4
+    titulo: Jerarquía visual
+    puntos:
+      - "Tamaño, peso, color, espacio, posición y contraste"
+      - "Titular estrecho: text-balance"
+      - "Párrafo de 45 a 75 caracteres por línea"
+      - "Un solo botón relleno"
+      - "Lectura en F y en Z"
+    voz:
+      - {texto: "Jerarquía visual es ordenar la importancia con el diseño. Lo más importante, más grande, más contrastado, y con más aire alrededor.", muestra: 1}
+      - {texto: "Un titular estrecho se lee de un vistazo. Text balance reparte sus palabras en líneas parecidas.", muestra: 2}
+      - {texto: "El párrafo, con unos sesenta caracteres por línea, se lee sin perder el hilo.", muestra: 3}
+      - {texto: "Si dos botones rellenos compiten, la persona duda. Y quien duda, no pulsa.", muestra: 4}
+      - {texto: "Y el ojo empieza arriba a la izquierda, y termina abajo. Ahí, el botón.", muestra: 5}
+
+  - tipo: puntos
+    numero: 5
+    titulo: Ocho tipos de hero
+    puntos:
+      - "Centrado clásico · Dos columnas (split)"
+      - "Foto de fondo con velo · Vídeo de fondo"
+      - "Degradado mesh animado"
+      - "Producto con captura enmarcada"
+      - "Con formulario · Minimalista, solo tipografía"
+    voz:
+      - {texto: "No hay un hero mejor. Cada tipo encaja con un negocio. El centrado clásico, para mensajes cortos y potentes. El de dos columnas, para casi todo.", muestra: 1}
+      - {texto: "La foto de fondo con un velo, para restaurantes, viajes, o lugares. Y el vídeo de fondo, para enseñar ambiente.", muestra: 2}
+      - {texto: "El degradado mesh, para eventos y marcas tecnológicas.", muestra: 3}
+      - {texto: "Con la captura enmarcada, para apps.", muestra: 4}
+      - {texto: "Con un formulario, para captar emails. Y el minimalista, solo con tipografía, para portfolios. Los ocho están en la lección, listos para copiar.", muestra: 5}
+
+  - tipo: codigo
+    numero: 6
+    titulo: Foto de fondo con velo
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    ancho: 1024
+    voz:
+      - {texto: "Un hero con foto de fondo. La sección es relativa, mide toda la pantalla, y centra su contenido.", escribe: "<section class=\"position-relative min-dvh-100 d-flex align-items-end overflow-hidden\" data-bs-theme=\"dark\">\n"}
+      - {texto: "La foto ocupa todo, con object fit cover, para no deformarse. Aquí, un degradado hace de foto.", escribe: "  <div class=\"position-absolute top-0 start-0 w-100 h-100\"\n       style=\"background: linear-gradient(135deg, var(--bs-orange-400), var(--bs-blue-700))\"></div>\n"}
+      - {texto: "Encima, un velo degradado, oscuro abajo, para que el texto blanco se lea sobre cualquier foto.", escribe: "  <div class=\"position-absolute top-0 start-0 w-100 h-100\"\n       style=\"background: linear-gradient(to top, rgb(0 0 0 / .75), transparent 70%)\"></div>\n"}
+      - {texto: "Y el texto, por encima de todo.", escribe: "  <div class=\"container position-relative py-10 fg-body\">\n    <h1 class=\"fs-5xl fw-bold lh-1 text-balance\">Cenas con vistas al mar</h1>\n    <a href=\"#\" class=\"btn-solid theme-inverse btn-lg mt-5\">Reserva tu mesa</a>\n  </div>\n</section>\n"}
+      - Usa min dvh 100, y no vh 100. En el móvil, dvh tiene en cuenta la barra del navegador, que aparece y desaparece.
+
+  - tipo: puntos
+    numero: 7
+    titulo: Móvil, rendimiento y accesibilidad
+    puntos:
+      - "📱 Diseña primero el móvil: el titular, arriba"
+      - "⚡ Imagen con fetchpriority=\"high\", width, height y srcset"
+      - "Nunca loading=\"lazy\" en la imagen del hero"
+      - "♿ Un solo h1 y contraste de 4,5:1, con velo si hay foto"
+      - "Animación de entrada sutil, y con reduced-motion"
+    voz:
+      - {texto: "En el móvil, el hero manda. Diseña primero para él, y deja el titular arriba.", muestra: 1}
+      - {texto: "La imagen del hero suele ser lo más pesado de la página. Ponle fetch priority high, su ancho y su alto, y varios tamaños con srcset.", muestra: 2}
+      - {texto: "Y nunca carga diferida en la imagen del hero. Retrasa justo lo que la gente ve primero.", muestra: 3}
+      - {texto: "Un solo h1, y contraste suficiente. Ojo: el botón azul por defecto no llega a cuatro coma cinco. Usa theme inverse para la acción principal.", muestra: 4}
+      - {texto: "Y si animas la entrada, que sea sutil, y respetando a quien no quiere movimiento.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - El hero de un negocio real o inventado
+      - Tres titulares, uno con cada fórmula
+      - El tipo de hero que mejor encaje
+      - Un solo h1 y un CTA con verbo + beneficio
+      - Imagen optimizada y contraste de 4,5:1
+    voz:
+      - {texto: "Tu reto: el hero de un negocio, real o inventado. Una peluquería, una academia, un taller de bicis.", muestra: 1}
+      - {texto: "Escribe tres titulares, uno con cada fórmula, y quédate con el mejor.", muestra: 2}
+      - {texto: "Elige el tipo de hero que mejor encaje, y explica por qué.", muestra: 3}
+      - {texto: "Un solo h1, y un botón protagonista con verbo y beneficio.", muestra: 4}
+      - {texto: "Y la imagen optimizada, con buen contraste en todo.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Carrusel de imágenes"
+    voz:
+      - Eso es todo. En la próxima lección veremos el carrusel de imágenes. ¡Hasta pronto!

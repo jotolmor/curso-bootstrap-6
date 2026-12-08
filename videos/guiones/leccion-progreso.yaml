@@ -1,0 +1,171 @@
+# Guion del vídeo de la lección «Barras de progreso e indicadores de carga»
+leccion: leccion-progreso.html
+titulo: Barras de progreso e indicadores de carga
+etiqueta: Lección 30 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Barras, ARIA, rayas, nativos, animación, circulares, stepper, spinners, skeletons y movimiento reducido
+    voz:
+      - Hola. Imagina un ascensor sin el indicador de planta. Pulsas, las puertas se cierran, y nada. ¿Se mueve? ¿Se ha roto? Vuelves a pulsar.
+      - En una web pasa lo mismo. Si algo tarda y la pantalla no dice nada, la gente hace clic otra vez. Hoy aprendemos a decir me has oído, cuánto falta, y ha terminado bien.
+
+  - tipo: puntos
+    numero: 1
+    titulo: ¿Qué indicador según la espera?
+    puntos:
+      - "Menos de 0,3 s: nada"
+      - "De 0,3 a 2 s: spinner en el botón o la zona"
+      - "De 2 a 10 s: skeleton o barra"
+      - "Más de 10 s: barra con %, texto y cancelar"
+      - "Si puedes medirlo, muéstralo; si no, no lo inventes"
+    voz:
+      - {texto: "Una guía orientativa. Menos de tres décimas de segundo, no pongas nada. Un spinner que parpadea molesta más que ayuda.", muestra: 1}
+      - {texto: "De tres décimas a dos segundos, un spinner en el botón, o en la zona afectada.", muestra: 2}
+      - {texto: "De dos a diez segundos, un skeleton si es contenido, o una barra.", muestra: 3}
+      - {texto: "Y más de diez segundos, barra con porcentaje, texto de lo que ocurre, y botón de cancelar.", muestra: 4}
+      - {texto: "Determinado es cuando sabes cuánto llevas, tres de ocho archivos. Indeterminado, cuando no sabes cuánto queda. La regla de oro: si puedes medirlo, muéstralo. Si no, no te lo inventes.", muestra: 5}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Anatomía y marcado ARIA
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - "Son dos cajas, como un termómetro: el tubo y el líquido."
+      - {texto: "El carril, progress, lleva la semántica: role progressbar, un nombre, y los números. Aquí, tres de un máximo de ocho, y una frase mejor que el porcentaje.", escribe: "<p id=\"rotulo\">Subiendo fotos</p>\n<div class=\"progress\" role=\"progressbar\" aria-labelledby=\"rotulo\"\n     aria-valuenow=\"3\" aria-valuemin=\"0\" aria-valuemax=\"8\"\n     aria-valuetext=\"3 de 8 fotos\">\n"}
+      - {texto: "Y la barra, progress bar, con su ancho. Tres entre ocho, treinta y siete y medio por ciento.", escribe: "  <div class=\"progress-bar\" style=\"width: 37.5%\"></div>\n</div>\n"}
+      - {texto: "Ojo: el ARIA es para los oídos y el width para los ojos. Si cambias uno, cambia el otro.", cambia: {de: "aria-valuenow=\"3\" aria-valuemin=\"0\" aria-valuemax=\"8\"\n     aria-valuetext=\"3 de 8 fotos\">\n  <div class=\"progress-bar\" style=\"width: 37.5%\">", a: "aria-valuenow=\"6\" aria-valuemin=\"0\" aria-valuemax=\"8\"\n     aria-valuetext=\"6 de 8 fotos\">\n  <div class=\"progress-bar\" style=\"width: 75%\">"}}
+      - Una barra indeterminada no lleva aria value now. Así el lector de pantalla entiende que no hay porcentaje. Y nunca una barra al cien por cien rayada para decir cargando. Un cien por cien dice ya está.
+
+  - tipo: codigo
+    numero: 3
+    titulo: Colores, alturas y rayas
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    envoltorio: '<div class="p-4 d-flex flex-column gap-4">{}</div>'
+    voz:
+      - {texto: "El color va en la barra, con theme. Esta, en verde.", escribe: "<div class=\"progress\" role=\"progressbar\" aria-label=\"Fina\" aria-valuenow=\"30\" aria-valuemin=\"0\" aria-valuemax=\"100\">\n  <div class=\"progress-bar theme-success\" style=\"width: 30%\"></div>\n</div>\n"}
+      - {texto: "La altura va en el carril, con la variable bs progress height. Mejor que height, porque las rayas se calculan a partir de ella.", cambia: {de: "aria-valuemax=\"100\">\n  <div class=\"progress-bar theme-success\"", a: "aria-valuemax=\"100\"\n     style=\"--bs-progress-height: .35rem\">\n  <div class=\"progress-bar theme-success\""}}
+      - {texto: "Otra más gruesa, con el número dentro. Para el contraste, theme inverse.", escribe: "<div class=\"progress\" role=\"progressbar\" aria-label=\"Gruesa\" aria-valuenow=\"80\" aria-valuemin=\"0\" aria-valuemax=\"100\"\n     style=\"--bs-progress-height: 2rem\">\n  <div class=\"progress-bar theme-inverse fw-bold\" style=\"width: 80%\">80 %</div>\n</div>\n"}
+      - {texto: "Y rayas, con progress bar striped. Con animated se mueven. Úsalo solo mientras algo está pasando.", escribe: "<div class=\"progress\" role=\"progressbar\" aria-label=\"Rayada\" aria-valuenow=\"45\" aria-valuemin=\"0\" aria-valuemax=\"100\">\n  <div class=\"progress-bar progress-bar-striped progress-bar-animated theme-info\" style=\"width: 45%\"></div>\n</div>\n"}
+      - Si el valor es muy pequeño, el texto de dentro se recorta. La solución es poner la etiqueta fuera. Y para repartir un total en partes, progress stacked, con el ancho en cada progress.
+
+  - tipo: puntos
+    numero: 4
+    titulo: Nativos y animación con JavaScript
+    puntos:
+      - "<progress>: avance; sin value, indeterminado"
+      - "<meter>: una medida en un rango"
+      - "Muchas veces por segundo: transform: scaleX()"
+      - "requestAnimationFrame y el tiempo transcurrido"
+      - "Subidas: «Procesando…» después del 100 %"
+    voz:
+      - {texto: "HTML ya trae dos elementos con la semántica incluida. Progress, para el avance de una tarea. Sin value, es indeterminado.", muestra: 1}
+      - {texto: "Y meter, para una medida dentro de un rango, como el disco o una nota. Con low, high y optimum, el navegador elige el color.", muestra: 2}
+      - {texto: "Bootstrap ya transiciona el ancho. Pero si lo actualizas muchas veces por segundo, mejor transform scale X, que no obliga a recalcular la maquetación.", muestra: 3}
+      - {texto: "Con request animation frame, y calculando con el tiempo transcurrido, no sumando de uno en uno. Así dura lo mismo en cualquier pantalla.", muestra: 4}
+      - {texto: "En una subida, que el envío llegue al cien por cien no significa que el servidor haya terminado. Muestra procesando, hasta que responda.", muestra: 5}
+
+  - tipo: puntos
+    numero: 5
+    titulo: Lectura, circulares y contadores
+    puntos:
+      - "Barra de lectura: scroll / (alto total − alto visible)"
+      - "Es decorativa: aria-hidden=\"true\""
+      - "Circular: conic-gradient o SVG con pathLength"
+      - "Contador animado con Intl.NumberFormat"
+      - "El HTML ya trae el número final"
+    voz:
+      - {texto: "La barra de lectura, bajo el menú. La cuenta es el scroll recorrido, entre la altura total menos la visible, porque la última pantalla ya la estás viendo.", muestra: 1}
+      - {texto: "Es decorativa, repite lo que dice la barra de scroll, así que lleva aria hidden.", muestra: 2}
+      - {texto: "Bootstrap no tiene progreso circular. Con conic gradient es cortísimo. Con SVG tienes más control, y el truco es path length igual a cien.", muestra: 3}
+      - {texto: "Los números que suben llaman la atención sobre una cifra. Con una curva que frena al final, y formateados con Intl Number Format.", muestra: 4}
+      - {texto: "Y el HTML ya trae el número final. Si el JavaScript falla, se ve el dato correcto, no un cero.", muestra: 5}
+
+  - tipo: codigo
+    numero: 6
+    titulo: Stepper, progreso por pasos
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.2
+    envoltorio: '<div class="p-3"><div class="contains-inline">{}</div></div>'
+    voz:
+      - {texto: "Cuando el avance son etapas con nombre, un porcentaje dice poco. Usa una lista ordenada, ol, con stepper, y un stepper item por paso. Los números salen solos.", escribe: "<ol class=\"stepper w-100\" aria-label=\"Proceso de compra\">\n  <li class=\"stepper-item active\">Carrito</li>\n  <li class=\"stepper-item active\" aria-current=\"step\">Envío</li>\n  <li class=\"stepper-item\">Pago</li>\n  <li class=\"stepper-item\">Listo</li>\n</ol>\n"}
+      - Con active marcas los pasos hechos y el actual. Y el actual, con aria current step.
+      - {texto: "Por defecto es vertical. Con sm dos puntos stepper horizontal, se pone en fila cuando su contenedor mide al menos quinientos setenta y seis píxeles. Por eso el padre lleva contains inline.", cambia: {de: "class=\"stepper w-100\"", a: "class=\"stepper sm:stepper-horizontal w-100\""}}
+      - El texto paso dos de cuatro ayuda a quien no ve los círculos de colores.
+
+  - tipo: puntos
+    numero: 7
+    titulo: Habilidades, contraseña y cuenta atrás
+    puntos:
+      - "«HTML 80 %» no significa nada: niveles y <meter>"
+      - "Meta superada: barra al 100 %, texto real"
+      - "Strength: data-bs-strength (¡nuevo en v6!)"
+      - "Es orientación, no seguridad"
+      - "Cuenta atrás: calcula con la hora de fin"
+    voz:
+      - {texto: "Las barras de habilidades son muy populares en portafolios. Pero HTML ochenta por ciento no significa nada. ¿Ochenta por ciento de qué? Mejor niveles con nombre, y meter.", muestra: 1}
+      - {texto: "En una meta de recaudación sí hay progreso real. Si se supera, la barra se queda en cien, pero el texto cuenta la verdad.", muestra: 2}
+      - {texto: "Bootstrap seis trae el componente Strength, para la fortaleza de una contraseña. Se activa con data bs strength.", muestra: 3}
+      - {texto: "Pero es una orientación visual, no seguridad. La validación de verdad se hace en el servidor.", muestra: 4}
+      - {texto: "Y en una cuenta atrás, no restes uno en cada set interval. Los navegadores frenan los temporizadores en pestañas ocultas. Calcula con la hora de fin.", muestra: 5}
+
+  - tipo: codigo
+    numero: 8
+    titulo: Spinners y skeletons
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.8
+    envoltorio: '<div class="p-4 d-flex flex-column gap-4">{}</div>'
+    voz:
+      - {texto: "El spinner dice trabajando, sin prometer cuánto. Spinner border es un anillo, y spinner grow, un latido. Miden un e m y usan el color del texto.", escribe: "<div role=\"status\">\n  <span class=\"spinner-border spinner-sm\" aria-hidden=\"true\"></span>\n  Buscando vuelos…\n</div>\n"}
+      - {texto: "Así que se agranda con fs, y se colorea con fg. Si no lleva texto visible, uno oculto, visually hidden.", escribe: "<div role=\"status\">\n  <span class=\"spinner-border fs-4xl fg-primary\" aria-hidden=\"true\"></span>\n  <span class=\"visually-hidden\">Cargando…</span>\n</div>\n"}
+      - {texto: "Un skeleton es el boceto a lápiz de lo que va a aparecer. Placeholder crea el bloque, y la animación, placeholder glow, va en el padre.", escribe: "<div class=\"placeholder-glow\" aria-hidden=\"true\">\n  <span class=\"placeholder w-100 mb-3\" style=\"height: 6rem\"></span>\n  <span class=\"placeholder w-75\"></span>\n</div>\n"}
+      - Los bloques grises van con aria hidden, porque no dicen nada. Y no uses skeletons para guardar o enviar. Ahí, el mejor sitio para el progreso es el botón que se acaba de pulsar.
+
+  - tipo: puntos
+    numero: 9
+    titulo: Movimiento reducido y accesibilidad
+    puntos:
+      - "Reducir movimiento no es quitar información"
+      - "Lo que animes tú es tu responsabilidad"
+      - "Todo progressbar tiene nombre"
+      - "role=\"status\" al empezar, al terminar y si falla"
+      - "aria-busy=\"true\" en la zona que carga"
+    voz:
+      - {texto: "Hay personas a las que las animaciones les marean. Lo piden con prefers reduced motion. Pero reducir movimiento no es quitar información: la barra sigue avanzando, sin deslizarse.", muestra: 1}
+      - {texto: "Bootstrap ya apaga las transiciones y las rayas, y frena los spinners. Lo que animes tú es tu responsabilidad.", muestra: 2}
+      - {texto: "Todo progressbar tiene un nombre, con aria label o aria labelledby.", muestra: 3}
+      - {texto: "Los cambios importantes se anuncian en una región role status. Al empezar, al terminar, o si falla. No cada uno por ciento.", muestra: 4}
+      - {texto: "Y la zona que carga lleva aria busy, y se pone a false al terminar.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Un asistente de «Publicar anuncio»
+      - "Stepper de 3 pasos, vertical en móvil"
+      - Subida simulada con barra, % y cancelar
+      - Skeleton con aria-busy en la vista previa
+      - "«Publicar» con spinner y sin doble clic"
+    voz:
+      - {texto: "Tu reto: un asistente para publicar un anuncio.", muestra: 1}
+      - {texto: "Un stepper de tres pasos, datos, fotos, y publicar, que sea vertical en el móvil.", muestra: 2}
+      - {texto: "En fotos, una subida simulada con barra, porcentaje, botón de cancelar, y mensaje en role status.", muestra: 3}
+      - {texto: "Mientras carga la vista previa, un skeleton con aria busy.", muestra: 4}
+      - {texto: "Y el botón de publicar muestra un spinner y no admite doble clic. Pruébalo con teclado, en modo oscuro, y con movimiento reducido.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Migas de pan (breadcrumbs)"
+    voz:
+      - Eso es todo. En la próxima lección veremos las migas de pan. ¡Hasta pronto!

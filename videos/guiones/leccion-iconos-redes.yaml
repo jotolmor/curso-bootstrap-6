@@ -1,0 +1,219 @@
+# Guion del vídeo de la lección «Iconos y redes sociales»
+leccion: leccion-iconos-redes.html
+titulo: Iconos y redes sociales
+etiqueta: Lección 18 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Bootstrap Icons, SVG, accesibilidad, colores de marca y botones de compartir
+    voz:
+      - Hola. Piensa en las señales de un aeropuerto. El dibujo de un avión o de una maleta te orienta antes de leer nada. Eso hace un buen icono.
+      - Pero también hay señales que nadie entiende. En esta lección aprenderás a poner iconos, y a saber cuándo necesitan texto al lado.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Fuente, SVG o sprite
+    puntos:
+      - "Bootstrap 6 no trae iconos: usamos Bootstrap Icons"
+      - "Fuente: cómodo, pero descargas todo el juego"
+      - "SVG en línea: solo pesa lo que usas"
+      - "Sprite: lo dibujas una vez y lo repites"
+    voz:
+      - {texto: "Bootstrap 6 no incluye iconos. Usaremos Bootstrap Icons, un proyecto aparte del mismo equipo, gratuito, con unos dos mil dibujos.", muestra: 1}
+      - {texto: "Un icono puede llegar de tres maneras. Como fuente: una tipografía con dibujos en lugar de letras. Es cómodo, pero descargas todos los iconos aunque uses tres.", muestra: 2}
+      - {texto: "Como SVG en línea: pegas el dibujo dentro del HTML. Solo pesa lo que usas, y no depende de que cargue nada.", muestra: 3}
+      - {texto: "Y como sprite: defines cada dibujo una vez, y lo repites donde quieras. Lo veremos más adelante.", muestra: 4}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Instalar y usar
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2.4
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "Con CDN basta una línea en el head, junto a la de Bootstrap. Fija la versión, para que tu web no cambie sola un día.", escribe: "<link rel=\"stylesheet\"\n  href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css\">\n\n"}
+      - {texto: "Cada icono necesita dos clases. B i, la base, y b i guion, el nombre del dibujo.", escribe: "<i class=\"bi bi-heart\"></i>\n"}
+      - {texto: "Muchos tienen una versión rellena, terminada en fill.", escribe: "<i class=\"bi bi-heart-fill\"></i>\n"}
+      - {texto: "Y hay de todo: buscar, persona, ajustes, carrito, papelera.", escribe: "<i class=\"bi bi-search\"></i>\n<i class=\"bi bi-person\"></i>\n<i class=\"bi bi-gear\"></i>\n<i class=\"bi bi-cart3\"></i>\n<i class=\"bi bi-trash3\"></i>\n"}
+      - Error típico. Escribir solo b i guion heart, o equivocarte en el nombre. No sale ningún error. Simplemente, no se ve nada.
+
+  - tipo: codigo
+    numero: 3
+    titulo: Tamaño y color
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "Como la fuente de iconos es texto, se agranda con font size. Bootstrap 6 ya trae las clases f s.", escribe: "<i class=\"bi bi-star-fill fs-lg\"></i>\n<i class=\"bi bi-star-fill fs-2xl\"></i>\n<i class=\"bi bi-star-fill fs-4xl\"></i>\n\n"}
+      - {texto: "Y el color lo hereda del texto. En CSS se llama current color: píntate del mismo color que la letra que me rodea.", escribe: "<p class=\"fg-danger fs-xl\">\n  <i class=\"bi bi-exclamation-triangle-fill\"></i>\n  El párrafo manda: icono y texto van rojos.\n</p>\n"}
+      - Por eso un icono dentro de un botón o de una alerta combina solo. También en modo oscuro.
+      - Un consejo. Si no le pones tamaño, crecerá en proporción al texto que lo rodea.
+
+  - tipo: codigo
+    numero: 4
+    titulo: Alineación y botones
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="p-4 d-grid gap-4">{}</div>'
+    voz:
+      - {texto: "Junto a una línea de texto, el icono ya se apoya bien. Cuando es más grande que la letra, usa flexbox para centrarlo.", escribe: "<div class=\"d-flex align-items-center gap-3\">\n  <i class=\"bi bi-rocket-takeoff fs-3xl fg-primary\"></i>\n  Icono grande centrado con el texto.\n</div>\n\n"}
+      - {texto: "Para enlaces existe icon link. Con icon link hover, la flecha avanza al pasar el ratón.", escribe: "<a class=\"icon-link icon-link-hover\" href=\"#\">\n  Ver todos los cursos <i class=\"bi bi-arrow-right\"></i>\n</a>\n\n"}
+      - {texto: "En los botones, icono más texto, con un poco de separación.", escribe: "<div class=\"d-flex gap-2\">\n  <button class=\"btn-solid theme-primary gap-2\">\n    <i class=\"bi bi-download\"></i> Descargar</button>\n"}
+      - {texto: "Y para un botón cuadrado de solo icono, btn icon.", escribe: "  <button class=\"btn-outline theme-secondary btn-icon\" aria-label=\"Editar\">\n    <i class=\"bi bi-pencil\"></i></button>\n</div>\n"}
+      - Una convención útil. El icono antes del texto describe la acción. Después del texto, indica dirección.
+
+  - tipo: codigo
+    numero: 5
+    titulo: Iconos en campos
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="p-4 d-grid gap-4" style="max-width: 30rem">{}</div>'
+    voz:
+      - {texto: "Dos formas. Input group pega una pestaña al lado del campo.", escribe: "<div class=\"input-group\">\n  <span class=\"input-group-text\"><i class=\"bi bi-at\"></i></span>\n  <input class=\"form-control\" placeholder=\"usuario\" aria-label=\"Usuario\">\n</div>\n\n"}
+      - {texto: "Y form adorn, nuevo en la versión 6, mete el icono dentro del borde. El contenedor parece el campo, y el input real es fantasma: form ghost.", escribe: "<label class=\"form-control form-adorn\">\n  <span class=\"form-adorn-icon\"><i class=\"bi bi-search\"></i></span>\n  <input type=\"search\" class=\"form-ghost\"\n         placeholder=\"Buscar…\" aria-label=\"Buscar\">\n</label>\n"}
+      - Ojo. La lupa o el sobre no sustituyen a la etiqueta. El placeholder desaparece en cuanto escribes.
+
+  - tipo: codigo
+    numero: 6
+    titulo: Cajas de iconos
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 2.4
+    aplicar_css: true
+    resultado_html: |
+      <div class="d-flex flex-wrap gap-4 p-6">
+        <span class="caja-icono theme-primary"><i class="bi bi-cloud-upload"></i></span>
+        <span class="caja-icono theme-accent"><i class="bi bi-palette"></i></span>
+        <span class="caja-icono theme-success"><i class="bi bi-graph-up-arrow"></i></span>
+        <span class="caja-icono theme-warning"><i class="bi bi-lightbulb"></i></span>
+        <span class="caja-icono theme-danger rounded-circle"><i class="bi bi-heart-pulse"></i></span>
+      </div>
+    voz:
+      - Ese cuadrito de color suave con un icono dentro, que ves en todas las landing pages, no es un componente. Son unas líneas de CSS.
+      - {texto: "Un cuadrado, con el icono en el centro.", escribe: ".caja-icono {\n  display: inline-grid;\n  place-items: center;\n  width: 3rem;\n  height: 3rem;\n  font-size: 1.4rem;\n  border-radius: .75rem;\n"}
+      - {texto: "El truco: usar las variables del tema. Así la misma clase cambia de color con theme, y funciona en modo oscuro.", escribe: "  color: var(--bs-theme-fg);\n  background: var(--bs-theme-bg-subtle);\n}\n"}
+
+  - tipo: codigo
+    numero: 7
+    titulo: Tu propio SVG y el sprite
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="p-4 fs-3xl fg-primary">{}</div>'
+    voz:
+      - ¿Y el logo de tu cliente, o un dibujo que no está en la librería? Usa SVG. Y si lo repites, un sprite. Es como un sello. Lo fabricas una vez, y lo estampas donde quieras.
+      - {texto: "Se fabrica con symbol y un id. El view box es el papel cuadriculado: sin él, el icono no escala. Y stroke current color, para heredar el color.", escribe: "<svg hidden>\n  <symbol id=\"i-flecha\" viewBox=\"0 0 24 24\" fill=\"none\"\n          stroke=\"currentColor\" stroke-width=\"2\">\n    <path d=\"M5 12h14M13 6l6 6-6 6\"/>\n  </symbol>\n</svg>\n\n"}
+      - {texto: "Y se estampa con use. Con un ancho y alto de una e m, mide lo mismo que la letra.", escribe: "<svg width=\"1em\" height=\"1em\"><use href=\"#i-flecha\"/></svg>\n<svg width=\"1em\" height=\"1em\"><use href=\"#i-flecha\"/></svg>\n"}
+      - Ojo con los SVG exportados de un programa de diseño. Suelen traer el color negro escrito a fuego, y en modo oscuro desaparecen. Cámbialo por current color.
+
+  - tipo: puntos
+    numero: 8
+    titulo: Animaciones y accesibilidad
+    puntos:
+      - "Anima solo si cuenta algo, y con prefers-reduced-motion"
+      - "Decorativo: aria-hidden=\"true\""
+      - "Botón de solo icono: aria-label en el botón"
+      - "Solo información: texto visually-hidden"
+      - "Zona pulsable: mínimo 24 × 24 px"
+    voz:
+      - {texto: "Una animación debe contar algo: estoy cargando, tienes un aviso. Y va dentro de prefers reduced motion, porque a algunas personas el movimiento les marea.", muestra: 1}
+      - {texto: "Para la accesibilidad, pregúntate: si borro el icono, ¿se pierde información? Si no, porque hay texto al lado, es decorativo. Escóndelo con aria hidden.", muestra: 2}
+      - {texto: "Si es un botón de solo icono, el nombre va en el botón, con aria label.", muestra: 3}
+      - {texto: "Y si es pura información, icono oculto, y un texto visually hidden.", muestra: 4}
+      - {texto: "Además, un icono de dieciséis píxeles es imposible de acertar con el pulgar. Agranda la zona pulsable, al menos a veinticuatro por veinticuatro.", muestra: 5}
+
+  - tipo: codigo
+    numero: 9
+    titulo: Una fila de redes sociales
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2.4
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "El clásico del pie de página. Es una lista de enlaces, así el lector de pantalla anuncia lista de tres elementos.", escribe: "<ul class=\"list-unstyled d-flex gap-2\">\n"}
+      - {texto: "Cada enlace, de solo icono, con su nombre accesible.", escribe: "  <li><a class=\"btn-solid theme-inverse btn-icon\" href=\"#\"\n         aria-label=\"Instagram\"><i class=\"bi bi-instagram\" aria-hidden=\"true\"></i></a></li>\n"}
+      - {texto: "Y así con cada red.", escribe: "  <li><a class=\"btn-solid theme-inverse btn-icon\" href=\"#\"\n         aria-label=\"YouTube\"><i class=\"bi bi-youtube\" aria-hidden=\"true\"></i></a></li>\n  <li><a class=\"btn-solid theme-inverse btn-icon\" href=\"#\"\n         aria-label=\"GitHub\"><i class=\"bi bi-github\" aria-hidden=\"true\"></i></a></li>\n</ul>\n"}
+      - Si un enlace abre otra pestaña, añade rel noopener noreferrer. Así la página nueva no puede manipular la tuya.
+
+  - tipo: codigo
+    numero: 10
+    titulo: Colores de marca
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 2.0
+    aplicar_css: true
+    resultado_html: |
+      <div class="d-flex flex-wrap gap-3 p-6">
+        <a class="btn-solid btn-marca m-whatsapp gap-2" href="#"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+        <a class="btn-solid btn-marca m-facebook gap-2" href="#"><i class="bi bi-facebook"></i> Facebook</a>
+        <a class="btn-solid btn-marca m-linkedin gap-2" href="#"><i class="bi bi-linkedin"></i> LinkedIn</a>
+        <a class="btn-solid btn-marca m-telegram gap-2" href="#"><i class="bi bi-telegram"></i> Telegram</a>
+      </div>
+    voz:
+      - Bootstrap no trae el azul de Facebook. Pero btn solid pinta con dos variables, el fondo y el texto. Si las cambias en una clase propia, conservas el hover, el foco y los tamaños.
+      - {texto: "Una clase btn marca, que lee dos variables nuestras.", escribe: ".btn-marca {\n  --bs-theme-bg: var(--marca);\n  --bs-theme-contrast: var(--tinta, #fff);\n}\n\n"}
+      - {texto: "Y una clase por red. Fíjate: WhatsApp y Telegram llevan letra oscura.", escribe: ".m-whatsapp { --marca: #25d366; --tinta: #111; }\n.m-facebook { --marca: #0866ff; }\n.m-linkedin { --marca: #0a66c2; }\n.m-telegram { --marca: #26a5e4; --tinta: #111; }\n"}
+      - Porque el contraste no entiende de marcas. Blanco sobre el verde de WhatsApp da menos de dos a uno, y el texto necesita cuatro y medio.
+      - Y respeta las guías de cada marca. No deformes su logo ni lo recolorees a tu gusto.
+
+  - tipo: puntos
+    numero: 11
+    titulo: Botones de compartir
+    puntos:
+      - "Seguir ≠ compartir"
+      - "Cada red admite una URL con parámetros"
+      - "encodeURIComponent() para codificar"
+      - "Web Share API: el menú del propio móvil"
+      - "Plan B: copiar el enlace"
+    voz:
+      - {texto: "No confundas seguir, que es un enlace a tu perfil, con compartir, que abre la red con tu página ya escrita.", muestra: 1}
+      - {texto: "Para compartir no hace falta instalar nada. Cada red admite una dirección con parámetros, como wa punto me, barra, interrogación, text igual a.", muestra: 2}
+      - {texto: "Los valores van codificados, y en JavaScript eso lo hace encode U R I component.", muestra: 3}
+      - {texto: "La Web Share API abre el menú de compartir del propio dispositivo, con las apps que tenga la persona.", muestra: 4}
+      - {texto: "No está en todos los navegadores, así que lleva un plan B: un botón de copiar enlace.", muestra: 5}
+
+  - tipo: puntos
+    numero: 12
+    titulo: Privacidad y vista previa
+    puntos:
+      - "Los widgets oficiales cargan scripts de otra empresa"
+      - "Un enlace normal no envía nada hasta el clic"
+      - "Open Graph: og:title, og:description, og:image, og:url"
+      - "Direcciones absolutas y públicas, 1200 × 630 px"
+    voz:
+      - {texto: "Los botones oficiales, con script, cargan código de otra empresa en tu página. Pueden rastrear a tus visitantes aunque no hagan clic, pesan, y en Europa suelen exigir consentimiento.", muestra: 1}
+      - {texto: "Nuestros enlaces normales no envían nada a la red social hasta que la persona pulsa.", muestra: 2}
+      - {texto: "¿Y esa tarjeta con foto que aparece al pegar un enlace en un chat? La red lee unas etiquetas meta de tu head: Open Graph.", muestra: 3}
+      - {texto: "La imagen y la dirección deben ser absolutas y públicas. La medida más habitual, mil doscientos por seiscientos treinta.", muestra: 4}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Tu página «mis enlaces»
+      - Foto redonda, nombre y una frase
+      - Botones grandes con icono y colores de marca
+      - Un icono propio en un sprite
+      - Compartir con plan B y Open Graph completo
+    voz:
+      - {texto: "Tu reto: crea tu propia página de mis enlaces, como las que se ponen en la biografía de una red social.", muestra: 1}
+      - {texto: "Con una foto redonda, tu nombre y una frase.", muestra: 2}
+      - {texto: "Cuatro botones grandes con icono y texto, en colores de marca que pasen el contraste.", muestra: 3}
+      - {texto: "Uno de los iconos, dibujado por ti en un sprite.", muestra: 4}
+      - {texto: "Y un botón de compartir, con plan B de copiar enlace, y las etiquetas Open Graph completas. Recórrela con el teclado y en modo oscuro.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Menús de todo tipo"
+    voz:
+      - Eso es todo. En la próxima lección veremos menús de todo tipo. ¡Hasta pronto!

@@ -1,0 +1,237 @@
+# Guion del vídeo de la lección «Grid»
+leccion: leccion-grid.html
+titulo: El grid de Bootstrap
+etiqueta: Lección 3 · Básico → Intermedio
+estilos_leccion: true
+
+escenas:
+  - tipo: portada
+    subtitulo: Repartir la página en columnas que se reorganizan solas
+    voz:
+      - Hola. En la lección de flexbox aprendiste a colocar cosas en una línea. Ahora toca el plano de la casa.
+      - Vamos a ver cómo repartir la página en columnas que se reorganizan solas según el tamaño de la pantalla. Es la parte de Bootstrap que más vas a usar.
+
+  - tipo: puntos
+    numero: 1
+    titulo: ¿Por qué 12 columnas?
+    puntos:
+      - "12 ÷ 2 → col-6 (mitades)"
+      - "12 ÷ 3 → col-4 (tercios)"
+      - "12 ÷ 4 → col-3 (cuartos)"
+      - "12 ÷ 6 → col-2 (sextos)"
+      - "Regla de oro: en una fila, los números suman 12"
+    voz:
+      - Imagina una hoja de papel cuadriculado dividida en doce franjas. No dices «este bloque mide trescientos píxeles», sino «este bloque ocupa cuatro franjas de doce».
+      - {texto: "Doce es un número muy repartible. Entre dos salen mitades.", muestra: 1}
+      - {texto: "Entre tres, tercios.", muestra: 2}
+      - {texto: "Entre cuatro, cuartos.", muestra: 3}
+      - {texto: "Y entre seis, sextos. Todo sin decimales.", muestra: 4}
+      - {texto: "La regla de oro: dentro de una fila, los números de columna deberían sumar doce.", muestra: 5}
+
+  - tipo: codigo
+    numero: 2
+    titulo: container › row › col
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    voz:
+      - El grid es como una estantería. El container es el mueble, cada row es una balda, y cada col es una caja dentro de la balda.
+      - {texto: "Primero el mueble, que limita el ancho y lo centra.", escribe: "<div class=\"container\">\n"}
+      - {texto: "Dentro, una balda: la row.", escribe: "  <div class=\"row g-3\">\n"}
+      - {texto: "Y dentro de la balda, las cajas. Esta ocupa ocho franjas, y esta otra cuatro.", escribe: "    <div class=\"col-8\"><div class=\"p-4 bg-subtle-primary rounded-3\">col-8</div></div>\n    <div class=\"col-4\"><div class=\"p-4 bg-subtle-accent rounded-3\">col-4</div></div>\n  </div>\n</div>\n"}
+      - El contenido va siempre dentro de las columnas. Y las columnas, siempre como hijas directas de una fila.
+
+  - tipo: puntos
+    numero: 3
+    titulo: Contenedores
+    puntos:
+      - "container → ancho máximo que crece a saltos"
+      - "container-fluid → siempre el 100 %"
+      - "lg:container → 100 % hasta portátil, luego a saltos"
+    voz:
+      - En un monitor grande, una línea de texto de dos metros es ilegible. El contenedor pone un tope y centra el contenido.
+      - {texto: "Container es lo normal: en el móvil ocupa todo, y luego tiene un ancho máximo que va subiendo en cada escalón.", muestra: 1}
+      - {texto: "Container fluid ocupa siempre el cien por cien. Ideal para paneles o mapas.", muestra: 2}
+      - {texto: "Y con prefijo, como lg dos puntos container, ocupa todo hasta el portátil, y desde ahí se comporta como container.", muestra: 3}
+      - Si vienes de Bootstrap 5, container md ya no existe. Ahora el prefijo va delante.
+
+  - tipo: puntos
+    numero: 4
+    titulo: Breakpoints
+    puntos:
+      - "sin prefijo → desde 0 px"
+      - "sm: 576 · md: 768 · lg: 1024"
+      - "xl: 1280 · 2xl: 1536"
+      - "Un prefijo significa «a partir de»"
+    voz:
+      - Un breakpoint es un ancho de ventana a partir del cual el diseño puede cambiar. Bootstrap 6 tiene seis tramos.
+      - {texto: "Sin prefijo, desde cero píxeles: el móvil.", muestra: 1}
+      - {texto: "Small, medium y large, para móvil grande, tablet y portátil.", muestra: 2}
+      - {texto: "Y extra large y dos extra large para monitores.", muestra: 3}
+      - {texto: "Y lo más importante: un prefijo significa a partir de ese ancho, hacia arriba. Nunca hacia abajo. Por eso se llama mobile first.", muestra: 4}
+
+  - tipo: codigo
+    numero: 5
+    titulo: Tipos de columna
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    envoltorio: '<div class="vstack gap-3">{}</div>'
+    voz:
+      - {texto: "Con col, sin número, no haces cuentas: se reparten a partes iguales, sean dos, tres o cinco.", escribe: "<div class=\"row g-2\">\n  <div class=\"col\"><div class=\"p-3 bg-subtle-primary rounded-3\">col</div></div>\n  <div class=\"col\"><div class=\"p-3 bg-subtle-primary rounded-3\">col</div></div>\n  <div class=\"col\"><div class=\"p-3 bg-subtle-primary rounded-3\">col</div></div>\n</div>\n"}
+      - {texto: "Con un número, dices cuántas franjas ocupa.", escribe: "<div class=\"row g-2\">\n  <div class=\"col-3\"><div class=\"p-3 bg-subtle-accent rounded-3\">col-3</div></div>\n  <div class=\"col-9\"><div class=\"p-3 bg-subtle-accent rounded-3\">col-9</div></div>\n</div>\n"}
+      - {texto: "Col auto mide lo que su contenido, y una col a su lado se queda con todo lo que sobra.", escribe: "<div class=\"row g-2\">\n  <div class=\"col-auto\"><div class=\"p-3 bg-subtle-success rounded-3\">col-auto</div></div>\n  <div class=\"col\"><div class=\"p-3 bg-subtle-success rounded-3\">col (el resto)</div></div>\n</div>\n"}
+      - {texto: "¿Y si me paso de doce? Nueve más cuatro son trece: la que no cabe baja entera a la línea siguiente.", escribe: "<div class=\"row g-2\">\n  <div class=\"col-9\"><div class=\"p-3 bg-subtle-warning rounded-3\">col-9</div></div>\n  <div class=\"col-4\"><div class=\"p-3 bg-subtle-warning rounded-3\">col-4 (baja)</div></div>\n</div>\n"}
+      - No es un error. Es justo lo que hace funcionar el responsive.
+
+  - tipo: codigo
+    numero: 6
+    titulo: Columnas responsive
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    ancho: 375
+    zoom: 1.2
+    voz:
+      - Aquí está la magia. Combinas varias clases en el mismo elemento, una por tamaño de pantalla. El resultado simula ahora la pantalla de un móvil.
+      - {texto: "Cuatro columnas con sm dos puntos col 6 y lg dos puntos col 3.", escribe: "<div class=\"row g-3\">\n  <div class=\"sm:col-6 lg:col-3\"><div class=\"p-4 bg-subtle-primary rounded-3\">1</div></div>\n  <div class=\"sm:col-6 lg:col-3\"><div class=\"p-4 bg-subtle-primary rounded-3\">2</div></div>\n  <div class=\"sm:col-6 lg:col-3\"><div class=\"p-4 bg-subtle-primary rounded-3\">3</div></div>\n  <div class=\"sm:col-6 lg:col-3\"><div class=\"p-4 bg-subtle-primary rounded-3\">4</div></div>\n</div>\n"}
+      - En el móvil no se cumple ningún prefijo, así que cada una ocupa todo el ancho.
+      - {texto: "En una tablet, manda sm col 6: dos por fila.", ancho: 768}
+      - {texto: "Y en un portátil, manda lg col 3: cuatro por fila.", ancho: 1024}
+      - No hace falta escribir col 12 para el móvil. Los hijos de una fila ya miden el cien por cien.
+
+  - tipo: codigo
+    numero: 7
+    titulo: Contenido y barra lateral
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    ancho: 375
+    zoom: 1.2
+    voz:
+      - Un layout típico. En el móvil, uno debajo del otro. Desde portátil, ocho y cuatro.
+      - {texto: "El contenido principal con lg col 8, y la barra lateral con lg col 4.", escribe: "<div class=\"row g-3\">\n  <div class=\"lg:col-8\"><div class=\"p-5 bg-subtle-primary rounded-3\">📰 Contenido principal</div></div>\n  <div class=\"lg:col-4\"><div class=\"p-5 bg-subtle-accent rounded-3\">📌 Barra lateral</div></div>\n</div>\n"}
+      - {texto: "En el móvil, apilados.", ancho: 375}
+      - {texto: "Y en un portátil, uno al lado del otro.", ancho: 1024}
+      - El método para cualquier layout. Dibuja primero el móvil, decide en qué ancho caben cosas al lado, y escribe solo esas excepciones.
+
+  - tipo: codigo
+    numero: 8
+    titulo: row-cols
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    ancho: 375
+    zoom: 1.2
+    voz:
+      - Cuando todos los hijos miden lo mismo, como una lista de tarjetas, es un rollo poner clases en cada uno. Con row cols lo dices una vez, en la fila.
+      - {texto: "Una por fila en el móvil, dos desde tablet y tres desde portátil.", escribe: "<div class=\"row row-cols-1 md:row-cols-2 lg:row-cols-3 g-3\">\n  <div><div class=\"p-4 bg-subtle-info rounded-3\">Tarjeta 1</div></div>\n  <div><div class=\"p-4 bg-subtle-info rounded-3\">Tarjeta 2</div></div>\n  <div><div class=\"p-4 bg-subtle-info rounded-3\">Tarjeta 3</div></div>\n  <div><div class=\"p-4 bg-subtle-info rounded-3\">Tarjeta 4</div></div>\n  <div><div class=\"p-4 bg-subtle-info rounded-3\">Tarjeta 5</div></div>\n  <div><div class=\"p-4 bg-subtle-info rounded-3\">Tarjeta 6</div></div>\n</div>\n"}
+      - {texto: "En tablet, dos por fila.", ancho: 768}
+      - {texto: "Y en portátil, tres.", ancho: 1024}
+      - Fíjate en que los hijos no llevan ninguna clase. Si añades una séptima tarjeta, se coloca sola.
+
+  - tipo: codigo
+    numero: 9
+    titulo: Offsets y márgenes auto
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    envoltorio: '<div class="vstack gap-3">{}</div>'
+    voz:
+      - {texto: "Offset añade a la izquierda un margen de varias franjas. Col 4 con offset 4 queda centrada.", escribe: "<div class=\"row\">\n  <div class=\"col-4 offset-4\"><div class=\"p-3 bg-subtle-primary rounded-3\">col-4 offset-4</div></div>\n</div>\n"}
+      - El truco para centrar es restar el ancho a doce, y dividir entre dos.
+      - {texto: "Y como la fila es un flex, los márgenes auto también funcionan. Ms auto empuja una columna a la derecha.", escribe: "<div class=\"row\">\n  <div class=\"col-3\"><div class=\"p-3 bg-subtle-accent rounded-3\">col-3</div></div>\n  <div class=\"col-3 ms-auto\"><div class=\"p-3 bg-subtle-accent rounded-3\">ms-auto →</div></div>\n</div>\n"}
+
+  - tipo: codigo
+    numero: 10
+    titulo: Alinear columnas
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    voz:
+      - Otra vez flexbox al rescate. En una fila, el eje principal es horizontal.
+      - {texto: "Cuando las columnas no suman doce, justify content decide dónde va el espacio que sobra.", escribe: "<div class=\"row g-2 justify-content-start\">\n  <div class=\"col-4\"><div class=\"p-3 bg-subtle-primary rounded-3\">col-4</div></div>\n  <div class=\"col-4\"><div class=\"p-3 bg-subtle-primary rounded-3\">col-4</div></div>\n</div>\n"}
+      - {texto: "Al centro.", cambia: {de: "justify-content-start", a: "justify-content-center"}}
+      - {texto: "O con el espacio entre medias.", cambia: {de: "justify-content-center", a: "justify-content-between"}}
+      - Y para la alineación vertical, align items en la fila, o align self en una sola columna.
+
+  - tipo: codigo
+    numero: 11
+    titulo: Cambiar el orden
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    ancho: 375
+    zoom: 1.2
+    voz:
+      - Con order cambias el orden visual sin tocar el HTML. Su gran utilidad es el responsive.
+      - {texto: "Aquí el buscador lleva order first: en el móvil sale arriba. Y md order last: desde tablet vuelve a la derecha.", escribe: "<div class=\"row g-3\">\n  <div class=\"md:col-8\"><div class=\"p-4 bg-subtle-primary rounded-3\">📰 Artículo</div></div>\n  <div class=\"md:col-4 order-first md:order-last\"><div class=\"p-4 bg-subtle-warning rounded-3\">🔎 Buscador</div></div>\n</div>\n"}
+      - {texto: "En tablet, el buscador vuelve a su sitio.", ancho: 768}
+      - Recuerda que el teclado y los lectores de pantalla siguen el orden del HTML. Úsalo solo para ajustes visuales pequeños.
+
+  - tipo: codigo
+    numero: 12
+    titulo: Gutters
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    ancho: 375
+    zoom: 1.2
+    voz:
+      - El gutter es el hueco que separa las columnas. Gx es el horizontal, gy el vertical, y g los dos a la vez.
+      - {texto: "Y aquí está el despiste número uno. El hueco vertical, por defecto, es cero.", escribe: "<div class=\"row\">\n  <div class=\"md:col-6\"><div class=\"p-4 bg-subtle-accent rounded-3\">Uno</div></div>\n  <div class=\"md:col-6\"><div class=\"p-4 bg-subtle-accent rounded-3\">Dos</div></div>\n</div>\n"}
+      - En el móvil, cuando las columnas se apilan, quedan pegadas.
+      - {texto: "Por eso casi siempre verás g 4, o similar, en las filas.", cambia: {de: "class=\"row\"", a: "class=\"row g-4\""}}
+      - Una novedad de la versión 6. El hueco es un gap de verdad, así que se acabaron las barras de desplazamiento misteriosas de antes.
+
+  - tipo: codigo
+    numero: 13
+    titulo: Anidar grids
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.2
+    voz:
+      - Dentro de cualquier columna puedes abrir otra fila. La nueva fila vuelve a tener doce franjas, pero repartidas en el ancho de esa columna.
+      - {texto: "Una columna madre de ocho, y otra de cuatro.", escribe: "<div class=\"row g-3\">\n  <div class=\"col-8\">\n    <div class=\"p-3 bg-subtle-primary rounded-3\">col-8\n"}
+      - {texto: "Y dentro de la de ocho, una fila con dos columnas de seis.", escribe: "      <div class=\"row g-2 mt-1\">\n        <div class=\"col-6\"><div class=\"p-3 bg-body rounded-3\">col-6</div></div>\n        <div class=\"col-6\"><div class=\"p-3 bg-body rounded-3\">col-6</div></div>\n      </div>\n    </div>\n  </div>\n  <div class=\"col-4\"><div class=\"p-3 bg-subtle-accent rounded-3\">col-4</div></div>\n</div>\n"}
+      - No necesitas otro container. Solo la fila y sus columnas.
+
+  - tipo: codigo
+    numero: 14
+    titulo: El otro grid, con CSS Grid
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    voz:
+      - Además de row y col, Bootstrap 6 trae una rejilla hecha con CSS Grid de verdad, la clase grid.
+      - {texto: "Los hijos dicen cuántas columnas abarcan con g col.", escribe: "<div class=\"grid\">\n  <div class=\"g-col-4 p-3 bg-subtle-primary rounded-3\">g-col-4</div>\n  <div class=\"g-col-8 p-3 bg-subtle-primary rounded-3\">g-col-8</div>\n"}
+      - {texto: "Y con g start, en qué columna empiezan.", escribe: "  <div class=\"g-col-6 g-start-4 p-3 bg-subtle-accent rounded-3\">g-col-6 g-start-4</div>\n</div>\n"}
+      - Su gran sorpresa es que sus clases responsive miran el ancho de la propia rejilla, no el de la ventana. El mismo bloque se adapta al hueco donde lo metas.
+      - Para el esqueleto de la página, usa row y col. La clase grid brilla en componentes reutilizables.
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Una página de producto
+      - "Móvil: todo apilado"
+      - "Tablet: foto y datos lado a lado"
+      - "Portátil: añade una barra lateral"
+      - Que las columnas no queden pegadas en el móvil
+    voz:
+      - {texto: "Tu reto: maqueta una página de producto solo con el grid.", muestra: 1}
+      - {texto: "En el móvil, todo apilado.", muestra: 2}
+      - {texto: "En tablet, la foto y los datos uno al lado del otro.", muestra: 3}
+      - {texto: "En portátil, añade una barra lateral.", muestra: 4}
+      - {texto: "Y no olvides el hueco vertical, para que nada quede pegado en el móvil.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Utilidades"
+    voz:
+      - Eso es todo. En la próxima lección veremos las utilidades de Bootstrap. ¡Hasta pronto!

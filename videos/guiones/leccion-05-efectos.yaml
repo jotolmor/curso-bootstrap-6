@@ -1,0 +1,170 @@
+# Guion del vídeo de la lección «Efectos y animaciones»
+leccion: leccion-05-efectos.html
+titulo: Efectos y animaciones
+etiqueta: Lección 13 · Intermedio
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Sombras, hover, transform, transition, keyframes y scroll
+    voz:
+      - Hola. Un buen efecto no es decoración. Le dice al usuario qué se puede pulsar, qué ha cambiado, y dónde mirar.
+      - En esta lección veremos lo que trae Bootstrap 6, y lo que añades tú con unas pocas líneas de CSS.
+
+  - tipo: codigo
+    numero: 1
+    titulo: Sombras de Bootstrap
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="d-flex flex-wrap gap-5 p-4">{}</div>'
+    voz:
+      - Una sombra da profundidad. Hace que un elemento parezca flotar sobre la página.
+      - {texto: "Hay varios tamaños: shadow small, shadow, shadow large y extra large.", escribe: "<div class=\"shadow-sm p-5 rounded-5\">sm</div>\n<div class=\"shadow p-5 rounded-5\">normal</div>\n<div class=\"shadow-lg p-5 rounded-5\">lg</div>\n"}
+      - {texto: "Y la novedad de la versión 6: sombras de color. Una clase dice el tamaño, y otra el color.", escribe: "<button class=\"btn-solid theme-primary shadow-xl shadow-primary\">Brillo</button>\n"}
+      - {texto: "La intensidad va de shadow opacity diez a cien.", escribe: "<div class=\"shadow-xl shadow-accent shadow-opacity-30 p-5 rounded-5\">accent 30</div>\n"}
+      - {texto: "En modo oscuro, las sombras grises casi no se ven. Las de color, sí.", tema: dark}
+
+  - tipo: puntos
+    numero: 2
+    titulo: "Tu CSS siempre gana 🏆"
+    puntos:
+      - "Bootstrap 6 vive dentro de capas (@layer)"
+      - "Tu CSS sin capa gana siempre"
+      - "Sin !important ni selectores larguísimos"
+      - "⚠️ Pero también gana a las utilidades"
+      - "Solución: tu CSS en @layer custom"
+    voz:
+      - {texto: "Bootstrap 6 mete todos sus estilos dentro de capas CSS.", muestra: 1}
+      - {texto: "Y la regla de oro de las capas: el CSS que escribes fuera de una capa le gana siempre al de dentro, da igual el orden o la especificidad.", muestra: 2}
+      - {texto: "Así puedes cambiar un componente sin important, ni selectores larguísimos.", muestra: 3}
+      - {texto: "La trampa: también gana cuando no quieres. Si tu clase pone un color, la utilidad fg primary ya no puede cambiarlo.", muestra: 4}
+      - {texto: "La solución es meter tu CSS en la capa custom. Así las utilidades de Bootstrap vuelven a poder retocarlo.", muestra: 5}
+
+  - tipo: codigo
+    numero: 3
+    titulo: Los 3 ingredientes de un efecto
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.4
+    aplicar_css: true
+    resultado_html: |
+      <div class="d-flex flex-wrap gap-5 p-5">
+        <div class="tarjeta">Normal</div>
+        <div class="tarjeta elevada">Al pasar el ratón</div>
+      </div>
+    voz:
+      - Casi todos los efectos tienen tres ingredientes. Qué cambia, cómo cambia, y cuándo cambia.
+      - {texto: "Qué cambia: transform, que mueve, escala o gira. Cómo cambia: transition, con su duración y su aceleración.", escribe: ".tarjeta {\n  padding: 2rem; border-radius: 1rem;\n  background: var(--bs-bg-1);\n  transition: transform .25s ease, box-shadow .25s ease;\n}\n"}
+      - {texto: "Y cuándo: al pasar el ratón, con hover. La tarjeta sube, y gana sombra, como si la levantaras de la mesa.", escribe: ".tarjeta:hover {\n  transform: translateY(-6px);\n  box-shadow: var(--bs-box-shadow-lg);\n}\n"}
+      - {texto: "Aquí a la derecha ves cómo queda durante el hover.", escribe: "\n/* (para el vídeo: la de la derecha, en estado hover) */\n.elevada { transform: translateY(-6px); box-shadow: var(--bs-box-shadow-lg); }\n"}
+      - El error típico es poner la transition dentro del hover. Al quitar el ratón, la transition desaparece, y vuelve de golpe. Va siempre en el estado normal.
+
+  - tipo: puntos
+    numero: 4
+    titulo: Biblioteca de efectos hover
+    puntos:
+      - "🔼 Elevar: translateY + sombra"
+      - "🔍 Zoom en imagen: scale + overflow: hidden"
+      - "🎴 Inclinar en 3D: perspective + rotateX/Y"
+      - "✨ Destello: un ::after que cruza"
+      - "➖ Subrayado que crece: scaleX + transform-origin"
+      - "🃏 Tarjeta que se voltea: backface-visibility"
+    voz:
+      - {texto: "En la lección tienes una biblioteca de efectos para copiar. Elevar, que ya has visto.", muestra: 1}
+      - {texto: "Zoom en la imagen. La imagen crece, y el contenedor, con overflow hidden, corta lo que se sale.", muestra: 2}
+      - {texto: "Inclinar en 3D, con perspective y rotate.", muestra: 3}
+      - {texto: "Un destello que cruza, hecho con after, un elemento fantasma que CSS crea sin tocar el HTML.", muestra: 4}
+      - {texto: "Un subrayado que crece desde la izquierda.", muestra: 5}
+      - {texto: "Y una tarjeta que se voltea, con sus dos caras.", muestra: 6}
+
+  - tipo: codigo
+    numero: 5
+    titulo: Animaciones con @keyframes
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.3
+    aplicar_css: true
+    resultado_html: |
+      <div class="d-flex gap-4 p-5">
+        <div class="cascada" style="--i: 0"></div>
+        <div class="cascada" style="--i: 1"></div>
+        <div class="cascada" style="--i: 2"></div>
+        <div class="cascada" style="--i: 3"></div>
+      </div>
+      <style>
+        /* En el vídeo las animaciones van fotograma a fotograma: se simula la cascada con --t */
+        .cascada { --p: clamp(0, (var(--t, 100) - var(--i) * 15) / 40, 1);
+                   opacity: var(--p); transform: translateY(calc((1 - var(--p)) * 2rem)) !important; }
+      </style>
+    animar: {selector: ".cascada", variable: "--t", de: 0, a: 100, desde_frase: 3, hasta_frase: 4}
+    voz:
+      - Transition va de A a B cuando algo cambia. Para animaciones que van solas, en bucle o al cargar, se usa keyframes.
+      - {texto: "Defines los fotogramas clave. Desde abajo y transparente, hasta su sitio.", escribe: "@keyframes aparecer {\n  from { opacity: 0; transform: translateY(2rem); }\n  to   { opacity: 1; transform: none; }\n}\n\n"}
+      - {texto: "Y la aplicas, con un retraso que crece en cada elemento. Es el efecto cascada.", escribe: ".cascada {\n  width: 6rem; height: 6rem; border-radius: 1rem;\n  background: var(--bs-violet-500);\n  animation: aparecer .6s ease both;\n  animation-delay: calc(var(--i) * .15s);\n}\n"}
+      - Los elementos aparecen uno detrás de otro.
+      - Es el truco de las webs que parecen caras.
+
+  - tipo: puntos
+    numero: 6
+    titulo: Fondos y scroll
+    puntos:
+      - "🌊 Degradado animado en bucle"
+      - "🧊 Cristal: backdrop-filter sobre algo colorido"
+      - "🫧 Burbujas difuminadas con blur()"
+      - "🤯 Aparecer al hacer scroll: animation-timeline: view()"
+      - "Barra de progreso de lectura: scroll()"
+    voz:
+      - {texto: "Para fondos espectaculares: un degradado tres veces más grande que la caja, que se desplaza en bucle.", muestra: 1}
+      - {texto: "El cristal, con backdrop filter. Solo luce si detrás hay algo colorido.", muestra: 2}
+      - {texto: "Burbujas de color difuminadas, que flotan.", muestra: 3}
+      - {texto: "Y lo más sorprendente: aparecer al hacer scroll, sin JavaScript. Con animation timeline view, la animación avanza con el scroll, no con el tiempo.", muestra: 4}
+      - {texto: "Y con scroll, una barra de progreso de lectura arriba de la página.", muestra: 5}
+
+  - tipo: codigo
+    numero: 7
+    titulo: Respeta a quien no quiere movimiento ♿
+    lenguaje: css
+    archivo: estilos.css
+    voz:
+      - Algunas personas sufren mareos o migrañas con las animaciones, y lo indican en su sistema.
+      - {texto: "Pon esto siempre al final de tu CSS.", escribe: "@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {\n    animation-duration: .01ms !important;\n    animation-iteration-count: 1 !important;\n    transition-duration: .01ms !important;\n    scroll-behavior: auto !important;\n  }\n}\n"}
+      - Es de los pocos casos donde important está justificado, porque queremos que gane siempre.
+
+  - tipo: puntos
+    numero: 8
+    titulo: Las reglas de buen gusto
+    puntos:
+      - "Rápido: entre 150 y 400 ms"
+      - "Anima transform y opacity (van fluidos)"
+      - "Un solo protagonista por pantalla"
+      - "Con propósito: informar, no distraer"
+      - "⭐ cubic-bezier(.22, 1, .36, 1)"
+    voz:
+      - {texto: "Para terminar, reglas de buen gusto. Rápido. Entre ciento cincuenta y cuatrocientos milisegundos.", muestra: 1}
+      - {texto: "Anima transform y opacity. Son las propiedades que van fluidas.", muestra: 2}
+      - {texto: "Un solo protagonista por pantalla. Si todo se mueve, nada destaca.", muestra: 3}
+      - {texto: "Cada efecto, con un propósito: informar, no distraer.", muestra: 4}
+      - {texto: "Y un easing que queda bien casi siempre: arranca rápido y frena muy suave.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Una tarjeta de producto con vida
+      - Sombra suave que se eleva al pasar el ratón
+      - Imagen con zoom
+      - Botón con sombra de color y efecto de presión
+      - Aparece al hacer scroll, y respeta reduced-motion
+    voz:
+      - {texto: "Tu reto: una tarjeta de producto con vida.", muestra: 1}
+      - {texto: "Con una sombra suave, que se eleve al pasar el ratón.", muestra: 2}
+      - {texto: "Con zoom en la imagen.", muestra: 3}
+      - {texto: "Un botón de comprar con sombra de color, y efecto de presión al pulsarlo.", muestra: 4}
+      - {texto: "Que aparezca al hacer scroll. Y, al final, el bloque de reduced motion.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Hero profesional"
+    voz:
+      - Eso es todo. En la próxima lección veremos cómo hacer un hero, la gran portada de una web. ¡Hasta pronto!

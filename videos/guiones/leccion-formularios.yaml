@@ -1,0 +1,247 @@
+# Guion del vídeo de la lección «Formularios»
+leccion: leccion-formularios.html
+titulo: Formularios
+etiqueta: Lección 6 · Intermedio
+estilos_leccion: true
+
+escenas:
+  - tipo: portada
+    subtitulo: Campos, opciones, adornos, etiquetas flotantes y validación
+    voz:
+      - Hola. Un formulario es una conversación entre tu web y una persona. Tú preguntas, ella responde, tú le das pistas, y si algo no encaja, se lo explicas con amabilidad.
+      - El registro, el login, el carrito, el contacto. Casi todo lo importante de una web pasa por un formulario. Vamos a hacerlos bien.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Las cuatro piezas de un campo
+    puntos:
+      - "Etiqueta: la pregunta (form-label)"
+      - "Control: donde se responde (form-control)"
+      - "Ayuda: una pista antes de equivocarse (form-text)"
+      - "Error: qué está mal y cómo arreglarlo (invalid-feedback)"
+    voz:
+      - {texto: "Todo campo bien hecho tiene hasta cuatro piezas. La etiqueta, que es la pregunta, y siempre se ve.", muestra: 1}
+      - {texto: "El control, donde la persona responde.", muestra: 2}
+      - {texto: "La ayuda, una pista opcional antes de equivocarse.", muestra: 3}
+      - {texto: "Y el error, que dice qué está mal y cómo arreglarlo. Está oculto hasta que hace falta.", muestra: 4}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Un campo completo con form-field
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div style="max-width: 26rem">{}</div>'
+    voz:
+      - Vamos a escribir un campo de email completo.
+      - {texto: "El envoltorio es form-field, nuevo en la versión 6. Es una rejilla que apila las piezas con la separación justa. Se acabó poner margen a todo.", escribe: "<div class=\"form-field\">\n"}
+      - {texto: "La etiqueta, con for, apuntando al id del campo. Así, al hacer clic en ella, el cursor salta al campo, y el lector de pantalla sabe cómo se llama.", escribe: "  <label for=\"email\" class=\"form-label\">Email</label>\n"}
+      - {texto: "El control, con su type, su id, y su name. Sin name, el dato no viaja al servidor, aunque esté relleno.", escribe: "  <input type=\"email\" class=\"form-control\" id=\"email\" name=\"email\"\n         aria-describedby=\"emailAyuda\" required>\n"}
+      - {texto: "Aria describedby conecta el campo con su ayuda, para que el lector de pantalla también la lea.", escribe: "  <small class=\"form-text\" id=\"emailAyuda\">Te enviaremos aquí la confirmación.</small>\n</div>\n"}
+      - {texto: "Y si el campo trae un error del servidor, se marca con is invalid, y aparece el mensaje.", cambia: {de: "class=\"form-control\"", a: "class=\"form-control is-invalid\""}}
+      - {texto: "El mensaje va en invalid feedback, después del control.", escribe: "<!-- dentro del form-field: -->\n<div class=\"invalid-feedback d-block\">Al email le falta el dominio.</div>\n"}
+
+  - tipo: puntos
+    numero: 3
+    titulo: El type correcto lo cambia todo
+    puntos:
+      - "📱 El teclado adecuado en el móvil"
+      - "✅ Validación sin JavaScript"
+      - "♿ Autorrelleno y accesibilidad"
+      - "⚠️ number solo para cantidades"
+      - "Código postal: type=text + inputmode=numeric"
+    voz:
+      - {texto: "En el ordenador todos los campos se parecen, pero el type desbloquea tres superpoderes. Primero, el teclado adecuado en el móvil. Email muestra la arroba, y tel, un teclado numérico grande.", muestra: 1}
+      - {texto: "Segundo, validación gratis. Un campo de email ya rechaza un correo sin dominio.", muestra: 2}
+      - {texto: "Y tercero, el autorrelleno y la accesibilidad. El gestor de contraseñas sabe dónde rellenar.", muestra: 3}
+      - {texto: "Cuidado con type number. Úsalo solo para cantidades con las que harías cuentas.", muestra: 4}
+      - {texto: "Un código postal perdería el cero inicial. Para eso, type text con inputmode numeric. Teclado numérico, pero el valor sigue siendo texto.", muestra: 5}
+
+  - tipo: codigo
+    numero: 4
+    titulo: Tipos, tamaños y select
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="vstack gap-4" style="max-width: 26rem">{}</div>'
+    voz:
+      - {texto: "Un campo de teléfono, con autocomplete para que el navegador lo rellene solo.", escribe: "<input type=\"tel\" class=\"form-control\" autocomplete=\"tel\" placeholder=\"Teléfono\">\n"}
+      - {texto: "El código postal, como texto con teclado numérico.", escribe: "<input type=\"text\" class=\"form-control\" inputmode=\"numeric\" placeholder=\"Código postal\">\n"}
+      - {texto: "El tamaño se cambia con form control large o small.", escribe: "<input type=\"search\" class=\"form-control form-control-lg\" placeholder=\"Buscar…\">\n"}
+      - {texto: "Y en la versión 6, un select lleva la misma clase que un input. Form select ya no existe.", escribe: "<select class=\"form-control\">\n  <option value=\"\" disabled selected>Elige un país…</option>\n  <option>España</option>\n  <option>México</option>\n</select>\n"}
+      - La primera opción vacía y desactivada es el truco para que un select obligatorio funcione. Si nadie elige, el navegador protesta.
+
+  - tipo: puntos
+    numero: 5
+    titulo: Checkbox, radio y switch
+    puntos:
+      - "☑️ Checkbox: sí o no, independientes"
+      - "🔘 Radio: exactamente uno de varios"
+      - "🎚️ Switch: efecto inmediato"
+      - "Adiós form-check: la clase va en el input"
+    voz:
+      - {texto: "Los tres son opciones, pero cada uno significa algo distinto. El checkbox es un sí o no independiente. Puedes marcar varios, o ninguno.", muestra: 1}
+      - {texto: "El radio elige exactamente uno de varios. Todos comparten el mismo name.", muestra: 2}
+      - {texto: "Y el switch enciende o apaga algo al momento, como el interruptor de la luz.", muestra: 3}
+      - {texto: "En la versión 6 cambia el marcado. Ya no existe form check. La clase va directamente en el input.", muestra: 4}
+
+  - tipo: codigo
+    numero: 6
+    titulo: Opciones dentro de form-field
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="vstack gap-3">{}</div>'
+    voz:
+      - {texto: "Un checkbox es un input con la clase check. Al meterlo en un form field, se pone solo en dos columnas.", escribe: "<div class=\"form-field\">\n  <input type=\"checkbox\" id=\"news\" class=\"check\" checked>\n  <label for=\"news\">Quiero la newsletter</label>\n</div>\n"}
+      - {texto: "Los radios, con la clase radio y el mismo name.", escribe: "<div class=\"form-field\">\n  <input type=\"radio\" id=\"est\" class=\"radio\" name=\"envio\" checked>\n  <label for=\"est\">Envío estándar</label>\n</div>\n<div class=\"form-field\">\n  <input type=\"radio\" id=\"exp\" class=\"radio\" name=\"envio\">\n  <label for=\"exp\">Envío exprés</label>\n</div>\n"}
+      - {texto: "Y el switch: el input va dentro de un div con la clase switch, y lleva role switch para que el lector de pantalla diga interruptor.", escribe: "<div class=\"form-field\">\n  <div class=\"switch theme-success\">\n    <input type=\"checkbox\" id=\"avisos\" role=\"switch\" switch checked>\n  </div>\n  <label for=\"avisos\">Avisos en el móvil</label>\n</div>\n"}
+      - El color se pone con cualquier tema, igual que en el resto de componentes.
+
+  - tipo: codigo
+    numero: 7
+    titulo: Agrupar con fieldset y tarjetas
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div style="max-width: 28rem">{}</div>'
+    voz:
+      - Unos radios sueltos tienen un problema. Cada uno tiene su etiqueta, pero, ¿cuál es la pregunta?
+      - {texto: "Se agrupan con un fieldset y una legend. El lector de pantalla dirá: elige tu plan, grupo.", escribe: "<fieldset class=\"form-group\">\n  <legend class=\"form-label\">Elige tu plan</legend>\n"}
+      - {texto: "Y con form field card, toda la tarjeta es clicable, y se resalta la elegida. Sin una línea de JavaScript.", escribe: "  <div class=\"form-field form-field-card\">\n    <input type=\"radio\" id=\"basico\" class=\"radio\" name=\"plan\" checked>\n    <div class=\"form-field-content\">\n      <label for=\"basico\">Básico</label>\n      <small class=\"form-text\">9 € al mes · Para una persona.</small>\n    </div>\n  </div>\n"}
+      - {texto: "Añadimos el segundo plan.", escribe: "  <div class=\"form-field form-field-card\">\n    <input type=\"radio\" id=\"pro\" class=\"radio\" name=\"plan\">\n    <div class=\"form-field-content\">\n      <label for=\"pro\">Pro</label>\n      <small class=\"form-text\">29 € al mes · Para equipos.</small>\n    </div>\n  </div>\n</fieldset>\n"}
+
+  - tipo: codigo
+    numero: 8
+    titulo: Input group y form-adorn
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="vstack gap-4" style="max-width: 26rem">{}</div>'
+    voz:
+      - Hay dos formas de añadir piezas a un campo.
+      - {texto: "Input group pega cajas a los lados. Un prefijo, una unidad, o un botón.", escribe: "<div class=\"input-group\">\n  <span class=\"input-group-text\">@</span>\n  <input type=\"text\" class=\"form-control\" placeholder=\"usuario\">\n</div>\n"}
+      - {texto: "Por ejemplo, un cupón con su botón de aplicar.", escribe: "<div class=\"input-group\">\n  <input type=\"text\" class=\"form-control\" placeholder=\"Cupón\">\n  <button class=\"btn-solid theme-primary input-group-btn\">Aplicar</button>\n</div>\n"}
+      - {texto: "Form adorn, nuevo en la versión 6, mete el adorno dentro del campo. El envoltorio dibuja el borde, y el input es un fantasma, form ghost, transparente y sin borde.", escribe: "<label class=\"form-control form-adorn form-adorn-end\">\n  <span class=\"form-adorn-text\" aria-hidden=\"true\">€</span>\n  <input type=\"text\" class=\"form-ghost\" inputmode=\"decimal\" placeholder=\"0,00\">\n</label>\n"}
+      - El envoltorio es un label, así que hagas clic donde hagas clic, el foco va al input. Y el adorno lleva aria hidden, porque es decoración.
+
+  - tipo: codigo
+    numero: 9
+    titulo: Etiquetas flotantes
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="vstack gap-4" style="max-width: 24rem">{}</div>'
+    voz:
+      - Las etiquetas flotantes empiezan dentro del campo, y al escribir suben, encogiéndose. Todo con CSS.
+      - {texto: "Ojo a las dos reglas. En la versión 6 la etiqueta va antes del input. Y el input necesita un placeholder, aunque no se vea.", escribe: "<div class=\"form-floating\">\n  <label for=\"fEmail\">Email</label>\n  <input type=\"email\" class=\"form-control\" id=\"fEmail\" placeholder=\"tu@email.com\">\n</div>\n"}
+      - {texto: "Con form floating always, la etiqueta se queda siempre arriba y el placeholder se ve. Útil para enseñar un formato.", escribe: "<div class=\"form-floating form-floating-always\">\n  <label for=\"fTel\">Teléfono</label>\n  <input type=\"tel\" class=\"form-control\" id=\"fTel\" placeholder=\"600 123 456\">\n</div>\n"}
+      - Quedan bonitas, pero la etiqueta encogida es pequeña. En formularios largos, la etiqueta clásica de arriba suele ser más clara.
+
+  - tipo: puntos
+    numero: 10
+    titulo: Componentes JavaScript nuevos
+    puntos:
+      - "Range: deslizador con burbuja y marcas"
+      - "OtpInput: código de verificación"
+      - "Strength: fuerza de la contraseña"
+      - "Combobox: un select con buscador"
+      - "Datepicker: calendario, rangos y dos meses"
+    voz:
+      - {texto: "La versión 6 trae cinco componentes nuevos con JavaScript, y todos se activan solos con un atributo. Range es el deslizador, con burbuja de valor y marcas.", muestra: 1}
+      - {texto: "OtpInput pinta las casillas de un código de verificación. Por dentro hay un solo input, así que pegar el código y el autorrelleno del SMS funcionan.", muestra: 2}
+      - {texto: "Strength mide la fuerza de una contraseña mientras escribes.", muestra: 3}
+      - {texto: "Combobox es un select con superpoderes: buscador, selección múltiple con chips, y teclado completo.", muestra: 4}
+      - {texto: "Y Datepicker, un calendario en español, que permite elegir rangos y ver dos meses a la vez. Los verás funcionando en la página de la lección.", muestra: 5}
+
+  - tipo: codigo
+    numero: 11
+    titulo: Maquetar con el grid
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    ancho: 1024
+    voz:
+      - Bootstrap no tiene un sistema de formularios aparte. Usas el mismo grid que ya conoces.
+      - {texto: "El form es la fila, con un hueco entre campos.", escribe: "<form class=\"row g-4\">\n"}
+      - {texto: "Cada form field es una columna. En móvil ocupa todo el ancho, y desde md se reparten.", escribe: "  <div class=\"form-field col-12 md:col-6\">\n    <label class=\"form-label\">Nombre</label>\n    <input class=\"form-control\">\n  </div>\n  <div class=\"form-field col-12 md:col-6\">\n    <label class=\"form-label\">Apellidos</label>\n    <input class=\"form-control\">\n  </div>\n"}
+      - {texto: "Agrupa en la misma fila los campos que van juntos, como la ciudad y el código postal.", escribe: "  <div class=\"form-field col-12 md:col-8\">\n    <label class=\"form-label\">Ciudad</label>\n    <input class=\"form-control\">\n  </div>\n  <div class=\"form-field col-12 md:col-4\">\n    <label class=\"form-label\">C.P.</label>\n    <input class=\"form-control\" inputmode=\"numeric\">\n  </div>\n</form>\n"}
+      - {texto: "Y en el móvil, todo se apila en una columna, que es lo más fácil de rellenar.", ancho: 375}
+      - Regla práctica. Una columna por defecto, y varias solo para campos que van juntos de forma natural.
+
+  - tipo: puntos
+    numero: 12
+    titulo: disabled y readonly
+    puntos:
+      - "disabled: ni se edita, ni recibe el foco, ni se envía"
+      - "readonly: no se edita, pero se puede copiar y sí se envía"
+      - "form-control-plaintext: dato de solo lectura sin caja"
+      - "<fieldset disabled> desactiva un bloque entero"
+    voz:
+      - {texto: "Disabled y readonly parecen lo mismo, pero no lo son. Un campo disabled no se edita, no recibe el foco, y no se envía con el formulario.", muestra: 1}
+      - {texto: "Uno readonly tampoco se edita, pero se puede seleccionar y copiar, y sí se envía.", muestra: 2}
+      - {texto: "Con form control plaintext, el dato de solo lectura pierde la caja, pero queda alineado con los demás campos.", muestra: 3}
+      - {texto: "Y un fieldset disabled desactiva todo lo que tiene dentro de una vez.", muestra: 4}
+
+  - tipo: puntos
+    numero: 13
+    titulo: Validación
+    puntos:
+      - "🔒 Ayuda al usuario, no protege tu web"
+      - "Las reglas son atributos: required, minlength, pattern…"
+      - "novalidate + data-bs-validate en el form"
+      - "Solo se pinta en rojo tras tocar el campo"
+      - "Errores del servidor: is-invalid / is-valid"
+      - "Reglas propias: setCustomValidity()"
+    voz:
+      - {texto: "Validar es comprobar que los datos tienen sentido antes de enviarlos. Pero la regla de oro: la validación del navegador ayuda al usuario, no protege tu web. El servidor tiene que volver a comprobarlo todo, siempre.", muestra: 1}
+      - {texto: "Las reglas básicas son atributos HTML. Required, minlength, min y max, o pattern.", muestra: 2}
+      - {texto: "Para usar los estilos de Bootstrap, pon novalidate y data bs validate en el form. Se apagan los globitos del navegador, y aparecen tus mensajes.", muestra: 3}
+      - {texto: "Y lo mejor: un campo solo se pinta en rojo cuando el usuario ya lo ha tocado. Nada de formularios en rojo nada más abrirlos.", muestra: 4}
+      - {texto: "Los errores que solo sabe el servidor, como un email ya registrado, se marcan con is invalid.", muestra: 5}
+      - {texto: "Y las reglas propias, como que dos contraseñas coincidan, se hacen con set custom validity. Acuérdate de limpiarla con un texto vacío.", muestra: 6}
+
+  - tipo: codigo
+    numero: 14
+    titulo: Un formulario validado
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    envoltorio: '<div style="max-width: 28rem">{}</div>'
+    voz:
+      - {texto: "Montemos un login validado. El form, con novalidate y data bs validate.", escribe: "<form class=\"vstack gap-4\" data-bs-validate novalidate>\n"}
+      - {texto: "El email, obligatorio, con su mensaje de error.", escribe: "  <div class=\"form-field\">\n    <label for=\"lEmail\" class=\"form-label\">Email</label>\n    <input type=\"email\" class=\"form-control\" id=\"lEmail\"\n           autocomplete=\"email\" required>\n    <div class=\"invalid-feedback\">Escribe tu email, por ejemplo ana@correo.es</div>\n  </div>\n"}
+      - {texto: "La contraseña, con un mínimo de ocho caracteres, y autocomplete current password, para el gestor de contraseñas.", escribe: "  <div class=\"form-field\">\n    <label for=\"lClave\" class=\"form-label\">Contraseña</label>\n    <input type=\"password\" class=\"form-control\" id=\"lClave\"\n           autocomplete=\"current-password\" minlength=\"8\" required>\n    <div class=\"invalid-feedback\">Mínimo 8 caracteres.</div>\n  </div>\n"}
+      - {texto: "Un recordarme, y el botón de enviar.", escribe: "  <div class=\"form-field\">\n    <input type=\"checkbox\" id=\"lRec\" class=\"check\">\n    <label for=\"lRec\">Recordarme</label>\n  </div>\n  <button class=\"btn-solid theme-primary\">Entrar</button>\n</form>\n"}
+      - Y un buen mensaje de error dice qué pasa y cómo arreglarlo. Nunca campo inválido, sino al email le falta la arroba.
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Un formulario de reserva en un restaurante
+      - Nombre, email y teléfono con su type y autocomplete
+      - Fecha con Datepicker, sin fechas pasadas
+      - Comensales de 1 a 12 y turno con tarjetas
+      - Alergias con un Combobox múltiple
+      - Validación con mensajes útiles
+    voz:
+      - {texto: "Tu reto: el formulario de reserva de un restaurante.", muestra: 1}
+      - {texto: "Nombre, email y teléfono, cada uno con su type y su autocomplete.", muestra: 2}
+      - {texto: "La fecha, con el Datepicker en español, sin permitir fechas pasadas.", muestra: 3}
+      - {texto: "Los comensales, de uno a doce, y el turno de comida o cena con tarjetas.", muestra: 4}
+      - {texto: "Las alergias, con un Combobox múltiple.", muestra: 5}
+      - {texto: "Y validación de verdad, con mensajes que ayuden.", muestra: 6}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Navegación"
+    voz:
+      - Eso es todo. En la próxima lección veremos la navegación. ¡Hasta pronto!

@@ -1,0 +1,34 @@
+# Cómo debe leer la voz sintética ciertas palabras.
+# Solo afecta al audio: los subtítulos conservan el texto original.
+# Se aplica a palabras completas, sin distinguir mayúsculas.
+Bootstrap: Bútstrap
+CSS: ce ese ese
+HTML: hache te eme ele
+JavaScript: yavascript
+oklch: o ka ele ce hache
+theme: zim
+themes: zims
+primary: práimari
+accent: ácsent
+secondary: sécondari
+inverse: ínvers
+success: sacsés
+danger: déinyer
+warning: uórnin
+info: ínfo
+dark: dark
+light: láit
+body: bódi
+fg: efe ge
+bg: be ge
+bs: be ese
+subtle: sátel
+contrast: cóntrast
+border: bórder
+opacity: opásiti
+gradient: gréidient
+data: deita
+root: rut
+pink: pink
+local storage: lócal estórach
+html: hache te eme ele

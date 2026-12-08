@@ -1,0 +1,139 @@
+# Guion del vídeo de la lección «Carrusel de imágenes»
+leccion: leccion-carrusel.html
+titulo: Carrusel de imágenes
+etiqueta: Lección 15 · Intermedio
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Cuándo usarlo, cómo funciona en v6, opciones, varias a la vez y accesibilidad
+    voz:
+      - Hola. Piensa en el expositor giratorio de postales de una tienda de recuerdos. En poco espacio caben muchas, pero solo ves unas pocas, y lo giras para descubrir el resto.
+      - Eso es un carrusel. En esta lección verás cuándo usarlo, cuándo no, y cómo se hace en Bootstrap 6.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Cuándo sí, y cuándo no
+    puntos:
+      - "✅ Galería de un producto, fotos de un piso, un portfolio"
+      - "✅ Testimonios o tarjetas relacionadas"
+      - "❌ El hero de la portada con cinco mensajes"
+      - "❌ Información importante escondida"
+      - "Casi nadie pasa de la primera diapositiva"
+    voz:
+      - {texto: "Un carrusel funciona cuando la persona quiere ver más cosas del mismo tipo. La galería de un producto, las fotos de un piso, o un portfolio.", muestra: 1}
+      - {texto: "También para testimonios, o tarjetas de también te puede gustar.", muestra: 2}
+      - {texto: "Y no funciona en el hero de la portada, con cinco mensajes distintos. Es el uso más habitual, y el peor.", muestra: 3}
+      - {texto: "Ni para información importante, como precios o avisos. Si es importante, que esté a la vista.", muestra: 4}
+      - {texto: "Los estudios lo dicen: casi nadie pasa de la primera diapositiva.", muestra: 5}
+
+  - tipo: puntos
+    numero: 2
+    titulo: Cómo funciona en v6
+    puntos:
+      - "Una fila con scroll horizontal de verdad"
+      - "scroll-snap: encaja en cada diapositiva"
+      - "Se desliza con el dedo, la rueda o el teclado"
+      - "El JS solo marca la activa y mueve los botones"
+      - "⚠️ El marcado de v5 ya no sirve"
+    voz:
+      - {texto: "El gran cambio. En la versión 5, el carrusel era una ilusión hecha con JavaScript. En la 6, es una fila con scroll horizontal de verdad, como en una app de móvil.", muestra: 1}
+      - {texto: "Con scroll snap, al soltar, encaja en la diapositiva más cercana, como los imanes de una puerta.", muestra: 2}
+      - {texto: "Así se desliza con el dedo, con la rueda, o con el teclado, incluso antes de que cargue el JavaScript.", muestra: 3}
+      - {texto: "El JavaScript solo vigila cuál se ve, le pone active, y hace funcionar los botones.", muestra: 4}
+      - {texto: "Por eso, si ves carousel control prev, o data bs ride, es un tutorial antiguo. Ya no existen.", muestra: 5}
+
+  - tipo: codigo
+    numero: 3
+    titulo: El marcado mínimo
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.2
+    envoltorio: '<div style="max-width: 36rem">{}</div>'
+    voz:
+      - {texto: "Tres piezas. El contenedor carousel, con un id único.", escribe: "<div id=\"galeria\" class=\"carousel\" role=\"region\"\n     aria-roledescription=\"carrusel\" aria-label=\"Fotos del viaje\">\n"}
+      - {texto: "La ventana, carousel inner.", escribe: "  <div class=\"carousel-inner rounded-5\">\n"}
+      - {texto: "Y las diapositivas. Active marca por cuál empieza. La imagen, con w 100, porque en la versión 6 no se encogen solas. Aquí, colores en lugar de fotos.", escribe: "    <div class=\"carousel-item active\">\n      <div class=\"ratio-16x9 bg-subtle-primary\"></div>\n    </div>\n    <div class=\"carousel-item\">\n      <div class=\"ratio-16x9 bg-subtle-success\"></div>\n    </div>\n  </div>\n"}
+      - {texto: "Los controles son botones normales, conectados con data bs target y data bs slide. Y con un texto oculto, para que el lector de pantalla sepa qué hacen.", escribe: "  <div class=\"d-flex justify-content-between mt-3\">\n    <button class=\"btn-outline theme-secondary\" data-bs-target=\"#galeria\" data-bs-slide=\"prev\">\n      ‹ <span class=\"visually-hidden\">Anterior</span></button>\n    <button class=\"btn-outline theme-secondary\" data-bs-target=\"#galeria\" data-bs-slide=\"next\">\n      › <span class=\"visually-hidden\">Siguiente</span></button>\n  </div>\n</div>\n"}
+      - La clase carousel caption tampoco existe. El pie de foto es HTML normal, con un figure y su figcaption.
+
+  - tipo: puntos
+    numero: 4
+    titulo: Opciones
+    puntos:
+      - "data-bs-ends: loop · wrap · stop"
+      - "data-bs-autoplay y data-bs-interval"
+      - "carousel-fade: fundido"
+      - "carousel-overlay: controles encima de la foto"
+      - "Las opciones se leen al crear la instancia"
+    voz:
+      - {texto: "La opción ends decide qué pasa al llegar al final. Loop sigue como una cinta sin fin. Wrap rebobina. Y stop se para, y desactiva la flecha. Es el más honesto para una galería.", muestra: 1}
+      - {texto: "Autoplay lo arranca solo, con el intervalo que quieras.", muestra: 2}
+      - {texto: "Carousel fade cambia el deslizamiento por un fundido.", muestra: 3}
+      - {texto: "Y carousel overlay pone las flechas y los puntos encima de la foto.", muestra: 4}
+      - {texto: "Recuerda que las opciones se leen una sola vez, al crear el carrusel.", muestra: 5}
+
+  - tipo: codigo
+    numero: 5
+    titulo: Varias visibles a la vez
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.2
+    voz:
+      - Todo lo visual se controla con variables CSS, sin JavaScript.
+      - {texto: "Carousel items dice cuántas diapositivas enteras se ven. Y gap, la separación.", escribe: "<div class=\"carousel\" style=\"--bs-carousel-items: 2;\n     --bs-carousel-items-gap: 1rem;\">\n  <div class=\"carousel-inner\">\n    <div class=\"carousel-item active\"><div class=\"ratio-4x3 rounded-5 bg-subtle-primary\"></div></div>\n    <div class=\"carousel-item\"><div class=\"ratio-4x3 rounded-5 bg-subtle-success\"></div></div>\n    <div class=\"carousel-item\"><div class=\"ratio-4x3 rounded-5 bg-subtle-warning\"></div></div>\n    <div class=\"carousel-item\"><div class=\"ratio-4x3 rounded-5 bg-subtle-danger\"></div></div>\n  </div>\n</div>\n"}
+      - {texto: "Y peek hace que asomen las vecinas. Ese trocito cortado dice: aquí hay más, desliza.", cambia: {de: "--bs-carousel-items-gap: 1rem;", a: "--bs-carousel-items-gap: 1rem;\n     --bs-carousel-items-peek: 3rem;"}}
+      - Como son variables, puedes cambiarlas por tamaño de pantalla con tu CSS. Dos en el móvil, cuatro en el escritorio.
+
+  - tipo: puntos
+    numero: 6
+    titulo: Autoplay accesible
+    puntos:
+      - "Siempre con botón de pausa (WCAG 2.2.2)"
+      - "Se pausa al pasar el ratón o enfocar"
+      - "Si el usuario toca algo, se detiene"
+      - "Movimiento reducido: saltos sin animación"
+      - "aria-roledescription y aria-label en cada diapositiva"
+    voz:
+      - {texto: "Un carrusel que se mueve solo es molesto para mucha gente. La norma exige poder pausarlo. Así que siempre con botón de pausa.", muestra: 1}
+      - {texto: "Bootstrap lo pausa al pasar el ratón, o al enfocarlo con el teclado.", muestra: 2}
+      - {texto: "Y en cuanto el usuario toca un control, se detiene para siempre. Ha tomado el control.", muestra: 3}
+      - {texto: "Con movimiento reducido, los cambios son saltos, sin animación.", muestra: 4}
+      - {texto: "Y cada diapositiva, con su rol y su etiqueta, como uno de cinco.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: Rendimiento
+    puntos:
+      - "loading=\"lazy\" en todas menos la primera"
+      - "srcset + sizes: el tamaño justo"
+      - "width y height siempre: nada de saltos"
+      - "WebP o AVIF, y peso contenido"
+    voz:
+      - {texto: "Un carrusel puede hundir tu web, con muchas fotos grandes. Carga diferida en todas menos la primera.", muestra: 1}
+      - {texto: "Srcset y sizes, para que cada pantalla descargue el tamaño justo.", muestra: 2}
+      - {texto: "El ancho y el alto, siempre, para que la página no salte al cargar.", muestra: 3}
+      - {texto: "Y formatos modernos, como WebP o AVIF.", muestra: 4}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - La ficha de un producto
+      - Galería 1:1 con cinco fotos, ends stop y contador
+      - Miniaturas que se marcan al cambiar
+      - Lightbox a pantalla completa
+      - Carrusel «También te puede gustar»
+    voz:
+      - {texto: "Tu reto: la ficha de un producto que te guste.", muestra: 1}
+      - {texto: "Con una galería cuadrada de cinco fotos, que se pare al final, y un contador de uno de cinco.", muestra: 2}
+      - {texto: "Con miniaturas que se marcan al cambiar de foto.", muestra: 3}
+      - {texto: "Un lightbox, a pantalla completa, que responda a las flechas y a Escape.", muestra: 4}
+      - {texto: "Y debajo, un carrusel de también te puede gustar, con más tarjetas cuanto más grande sea la pantalla.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Sliders de imágenes"
+    voz:
+      - Eso es todo. En la próxima lección veremos los sliders de imágenes. ¡Hasta pronto!

@@ -1,0 +1,144 @@
+# Guion del vídeo de la lección «Scrollspy»
+leccion: leccion-scrollspy.html
+titulo: Scrollspy
+etiqueta: Lección 40 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Qué resuelve, requisitos, la franja de lectura, índices, cabecera fija, scroll suave, eventos, contenido dinámico y accesibilidad
+    voz:
+      - Hola. En una página larga es fácil perderse. ¿Por dónde voy? ¿Cuánto queda?
+      - Scrollspy, el espía del scroll, es como el punto usted está aquí de un mapa del metro. Mira qué sección tienes delante, y marca su enlace en el índice.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Qué hace (y qué no)
+    puntos:
+      - "Solo pone y quita active, y avisa con un evento"
+      - "No crea el índice ni mueve la página"
+      - "✅ Documentación, artículos, one-page, cartas"
+      - "❌ Enlaces a otras páginas: aria-current=\"page\""
+      - "❌ Mostrar y ocultar paneles: pestañas"
+    voz:
+      - {texto: "Scrollspy solo pone y quita la clase active, y avisa con un evento.", muestra: 1}
+      - {texto: "No crea el índice, no mueve la página, y no dibuja nada. Todo lo demás es HTML, CSS, y tu JavaScript.", muestra: 2}
+      - {texto: "Úsalo en documentación, artículos largos, páginas de una sola pantalla, o la carta de un restaurante.", muestra: 3}
+      - {texto: "No lo uses si cada enlace lleva a otra página. Eso es una navbar normal, con aria current page.", muestra: 4}
+      - {texto: "Ni para mostrar y ocultar paneles. Eso son pestañas.", muestra: 5}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Los requisitos para que funcione
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.8
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "Un índice con enlaces almohadilla algo, dentro de un elemento con id.", escribe: "<nav id=\"indice\" class=\"nav nav-pills\">\n  <a class=\"nav-link active\" href=\"#sembrar\">🌱 Sembrar</a>\n  <a class=\"nav-link\" href=\"#regar\">💧 Regar</a>\n  <a class=\"nav-link\" href=\"#cosechar\">🍅 Cosechar</a>\n</nav>\n"}
+      - {texto: "El elemento espiado, con data bs spy igual a scroll, y data bs target apuntando al índice. Algo que desplazar: la página, o una caja con altura limitada y overflow auto.", escribe: "\n<div data-bs-spy=\"scroll\" data-bs-target=\"#indice\"\n     class=\"overflow-y-auto\" style=\"height: 12rem\" tabindex=\"0\">\n"}
+      - {texto: "Y los destinos dentro, con un id que coincida exactamente. En la sección entera, no solo en el título.", escribe: "  <section id=\"sembrar\">…</section>\n  <section id=\"regar\">…</section>\n  <section id=\"cosechar\">…</section>\n</div>\n"}
+      - {texto: "Al bajar hasta regar, Scrollspy mueve la clase active a su enlace.", cambia: {de: "<a class=\"nav-link active\" href=\"#sembrar\">🌱 Sembrar</a>\n  <a class=\"nav-link\" href=\"#regar\">", a: "<a class=\"nav-link\" href=\"#sembrar\">🌱 Sembrar</a>\n  <a class=\"nav-link active\" href=\"#regar\">"}}
+      - Un enlace que no cumple las condiciones se ignora en silencio, sin error en la consola. Y los destinos tienen que verse al iniciar. Nada de d none, ni pestañas ocultas.
+
+  - tipo: puntos
+    numero: 3
+    titulo: La franja de lectura
+    puntos:
+      - "IntersectionObserver, no cálculos en cada píxel"
+      - "Una franja arriba: 12 % del alto (topMargin)"
+      - "Al final del scroll, gana la última"
+      - "Si no, la última que toca la franja"
+      - "Si ninguna, se queda la anterior"
+    voz:
+      - {texto: "Bootstrap seis no calcula posiciones en cada píxel. Usa intersection observer, como un portero que solo te llama cuando alguien cruza la puerta.", muestra: 1}
+      - {texto: "La zona vigilada es una franja en la parte de arriba del contenedor. Por defecto, el doce por ciento de su alto. Es la opción top margin.", muestra: 2}
+      - {texto: "Las reglas, en orden. Si has llegado al final del scroll, gana la última sección, aunque sea muy corta.", muestra: 3}
+      - {texto: "Si no, gana la última que toca la franja.", muestra: 4}
+      - {texto: "Y si ninguna la toca, se queda la anterior.", muestra: 5}
+
+  - tipo: puntos
+    numero: 4
+    titulo: Índices anidados y cabecera fija
+    puntos:
+      - "nav dentro de nav: se ilumina capítulo y apartado"
+      - "También con list-group"
+      - "Cabecera sticky-top: el título queda tapado"
+      - "scroll-margin-top en las secciones"
+      - "alto cabecera ≤ scroll-margin-top < topMargin"
+    voz:
+      - {texto: "Con un nav dentro de otro, cuando se activa un apartado, Bootstrap activa también su capítulo.", muestra: 1}
+      - {texto: "Y funciona igual con un list group.", muestra: 2}
+      - {texto: "Con una cabecera sticky top, al pulsar un enlace, la sección queda justo debajo de la cabecera, que la tapa.", muestra: 3}
+      - {texto: "Se arregla en CSS con scroll margin top. Cuando saltes a mí, deja este hueco arriba.", muestra: 4}
+      - {texto: "Y la regla de oro: el alto de la cabecera, menor o igual que el scroll margin, y este, menor que la franja. Si no, se marcaría la sección anterior.", muestra: 5}
+
+  - tipo: puntos
+    numero: 5
+    titulo: Scroll suave y el evento
+    puntos:
+      - "scroll-behavior: smooth, solo sin reducir movimiento"
+      - "data-bs-smooth-scroll ignora scroll-margin-top"
+      - "activate.bs.scrollspy, en el elemento espiado"
+      - "event.relatedTarget: el enlace activado"
+      - "Burbujea: filtra por event.target"
+    voz:
+      - {texto: "Un deslizamiento suave muestra a dónde has ido. Pero a algunas personas el movimiento les marea. Scroll behavior smooth, dentro de prefers reduced motion no preference.", muestra: 1}
+      - {texto: "Y ojo: data bs smooth scroll no respeta el scroll margin. Con cabecera fija, quítalo y usa el CSS.", muestra: 2}
+      - {texto: "Scrollspy tiene un único evento: activate. Salta en el elemento espiado, no en el índice, cada vez que cambia la sección activa.", muestra: 3}
+      - {texto: "El enlace recién activado viene en event punto related target.", muestra: 4}
+      - {texto: "Y el evento burbujea. Si hay varias cajas espiadas, filtra por event punto target.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: Contenido dinámico e índice automático
+    puntos:
+      - "Hace una foto al iniciarse"
+      - "Contenido nuevo u oculto: refresh()"
+      - "dispose() no borra el active"
+      - "Índice generado desde los h2"
+      - "createElement y textContent"
+    voz:
+      - {texto: "Scrollspy hace una foto de enlaces y secciones al iniciarse.", muestra: 1}
+      - {texto: "Si después añades capítulos, o muestras algo oculto en una pestaña o un diálogo, pídele otra foto con refresh.", muestra: 2}
+      - {texto: "Dispose desconecta los observadores, pero no borra la clase active que ya estuviera puesta.", muestra: 3}
+      - {texto: "Escribir el índice a mano es pedir que se desincronice. Mejor generarlo: recorres los h2, les das un id, y creas los enlaces.", muestra: 4}
+      - {texto: "Con create element y text content. Si pegas el título con inner HTML y viene de un usuario, se ejecutaría su código.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: Recetas y accesibilidad
+    puntos:
+      - "Índice lateral en escritorio, drawer en móvil"
+      - "Barra de progreso de lectura"
+      - "aria-current=\"location\" en el activo"
+      - "El activo, distinguible sin color"
+      - "Caja con scroll: tabindex=\"0\" y nombre"
+    voz:
+      - {texto: "Un patrón muy común: el índice como columna lateral en escritorio, y dentro de un drawer en el móvil.", muestra: 1}
+      - {texto: "Y una barra de progreso de lectura, que acompaña al índice.", muestra: 2}
+      - {texto: "Para el lector de pantalla, aria current location en el enlace activo, actualizado con el evento.", muestra: 3}
+      - {texto: "Que el activo se distinga sin depender del color: una raya, o negrita.", muestra: 4}
+      - {texto: "Y una caja con su propio scroll necesita tabindex cero para moverla con el teclado, y un nombre.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - La guía de tu ciudad, con 5 barrios
+      - Navbar sticky-top, ningún título tapado
+      - Índice lateral y drawer en móvil
+      - Generado desde los h2 con textContent
+      - aria-current y barra de lectura
+    voz:
+      - {texto: "Tu reto: la guía de tu ciudad, con cinco barrios.", muestra: 1}
+      - {texto: "Una navbar sticky top, y ningún título tapado al saltar.", muestra: 2}
+      - {texto: "Índice lateral en escritorio, y drawer en el móvil.", muestra: 3}
+      - {texto: "El índice, generado desde los h2, con text content.", muestra: 4}
+      - {texto: "Aria current location, un activo que se distinga sin color, y una barra de progreso de lectura.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Combobox"
+    voz:
+      - Eso es todo. En la próxima lección veremos el combobox. ¡Hasta pronto!

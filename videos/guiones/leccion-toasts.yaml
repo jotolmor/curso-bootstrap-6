@@ -1,0 +1,138 @@
+# Guion del vídeo de la lección «Notificaciones toast»
+leccion: leccion-toasts.html
+titulo: Notificaciones toast
+etiqueta: Lección 36 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Cuándo usarlos, anatomía, JavaScript, posiciones, apilado, tiempo, colores, Deshacer, estados, notificar() y accesibilidad
+    voz:
+      - Hola. Imagina a un buen camarero. Deja el café en la mesa, dice aquí tiene en voz baja, y se va. No te interrumpe la conversación.
+      - Eso es un toast. Un aviso breve, en una esquina, que confirma algo y desaparece solo.
+
+  - tipo: puntos
+    numero: 1
+    titulo: ¿Toast, alerta, modal o popover?
+    puntos:
+      - "¿Qué pasa si la persona no lo ve?"
+      - "Toast: confirmar algo que acaba de pasar"
+      - "El popover lo pides tú; el toast, el sistema"
+      - "❌ Errores de formulario en un toast"
+    voz:
+      - {texto: "Los cuatro enseñan un mensaje. Antes de elegir, pregúntate: ¿qué pasa si la persona no lo ve?", muestra: 1}
+      - {texto: "Si no pasa nada grave, porque solo confirma algo que acaba de ocurrir, como guardado o enviado, es un toast.", muestra: 2}
+      - {texto: "La diferencia con el popover: el popover aparece porque tú lo pides. El toast aparece porque el sistema tiene algo que contarte, y puede salir mientras miras a otro lado.", muestra: 3}
+      - {texto: "El error típico: un toast para decir que el email no es válido. Cuando la persona llega al campo, el mensaje ya se ha ido. Los errores van junto al campo.", muestra: 4}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Anatomía de un toast de una línea
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - Con cabecera ya lo viste en Alertas y avisos. Para un mensaje de una línea, la cabecera sobra. Todo en el cuerpo, con flexbox.
+      - {texto: "Una caja toast, con role status. La clase show solo para verlo aquí: un toast nace oculto.", escribe: "<div class=\"toast show\" role=\"status\" aria-atomic=\"true\">\n"}
+      - {texto: "El cuerpo, toast body, en fila. Un icono, el mensaje, y la equis empujada a la derecha.", escribe: "  <div class=\"toast-body d-flex align-items-center gap-2\">\n    <i class=\"bi bi-check-circle-fill\" aria-hidden=\"true\"></i>\n    <span>Cambios guardados</span>\n    <button type=\"button\" class=\"btn-close ms-auto\"\n            data-bs-dismiss=\"toast\" aria-label=\"Cerrar\"></button>\n  </div>\n</div>\n"}
+      - {texto: "Sin cabecera, el cuerpo no se tiñe solo. Usa la pareja bg subtle y fg emphasis, con buen contraste en claro y en oscuro.", cambia: {de: "class=\"toast show\"", a: "class=\"toast show bg-subtle-success fg-emphasis-success\""}}
+      - El icono no es un adorno. Quien no distingue bien los colores necesita la forma, y la palabra.
+
+  - tipo: codigo
+    numero: 3
+    titulo: Mostrarlo con JavaScript
+    lenguaje: html
+    archivo: index.html
+    zoom: 1.8
+    voz:
+      - "No existe data bs toggle igual a toast. Tiene sentido: un toast es la respuesta a algo que ha ocurrido, no a un clic."
+      - {texto: "Primero, un contenedor, toast container. Position fixed para que siga a la ventana, y abajo a la derecha.", escribe: "<div class=\"toast-container position-fixed bottom-0 end-0 p-3\">\n  <div id=\"toastHola\" class=\"toast\" role=\"status\" aria-atomic=\"true\">\n    <div class=\"toast-body\">¡Hola!</div>\n  </div>\n</div>\n"}
+      - {texto: "Y con JavaScript, como módulo, la instancia y show.", escribe: "\n<script type=\"module\">\n  import { Toast } from './bootstrap.bundle.min.js'\n  const el = document.querySelector('#toastHola')\n  Toast.getOrCreateInstance(el).show()\n</script>\n"}
+      - Dos errores típicos. Olvidar type module, y escribir bootstrap punto Toast, como en la versión cinco. Aquí no hay variable global bootstrap.
+
+  - tipo: puntos
+    numero: 4
+    titulo: Posiciones, apilado y tiempo
+    puntos:
+      - "Arriba o abajo a la derecha; nunca en el centro"
+      - "Un modal abierto tapa los toasts"
+      - "Bootstrap no pone límite: deja como mucho 3"
+      - "Con el ratón encima o el foco dentro, no se va"
+      - "5 s mínimo, +1 s por cada 10 caracteres"
+    voz:
+      - {texto: "Arriba o abajo a la derecha es donde el sistema enseña sus avisos. El centro tapa justo lo que se estaba mirando.", muestra: 1}
+      - {texto: "Un diálogo modal abierto vive en la capa superior del navegador, y tapa los toasts, tengan el z index que tengan. Si el aviso es sobre el diálogo, ponlo dentro.", muestra: 2}
+      - {texto: "Varios toasts se apilan solos. Pero Bootstrap no pone límite. Deja como mucho tres, y retira los más antiguos con hide.", muestra: 3}
+      - {texto: "El reloj se detiene con el ratón encima o el foco dentro. Y al salir, empieza de cero.", muestra: 4}
+      - {texto: "Una regla práctica: cinco segundos como mínimo, más uno por cada diez caracteres a partir de cuarenta. Y autohide false si es un error, o tiene un botón importante.", muestra: 5}
+
+  - tipo: puntos
+    numero: 5
+    titulo: Deshacer, barra de tiempo y estados
+    puntos:
+      - "Aplaza el borrado hasta hidden.bs.toast"
+      - "Cada aviso guarda su propia fila"
+      - "Barra de tiempo con tu propio reloj y «Pausar»"
+      - "Un solo toast: cargando → ✔ o ✖"
+      - "Comprueba el.isConnected antes de actualizar"
+    voz:
+      - {texto: "Para deshacer, aplaza el borrado. Ocultas la fila al momento, y solo avisas al servidor cuando el toast se oculta, en el evento hidden.", muestra: 1}
+      - {texto: "Y cada aviso guarda su propia fila. Si usas un único toast para todo, al archivar dos seguidos, pierdes el primero.", muestra: 2}
+      - {texto: "Una barra que se vacía responde a cuánto me queda. Bootstrap no la trae, así que llevas tú el reloj. Con un botón de pausar, porque en el móvil no hay ratón encima.", muestra: 3}
+      - {texto: "Para tareas que tardan, un solo toast cuenta toda la historia. Girando mientras trabaja, y después éxito o error.", muestra: 4}
+      - {texto: "Pero la persona puede cerrarlo mientras tanto. Antes de actualizarlo, comprueba is connected. Si ya no está, lanza un aviso nuevo.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: Tu función notificar()
+    puntos:
+      - "Un solo sitio para crear todos los toasts"
+      - "Errores: no se cierran solos"
+      - "Máximo 3 y se borran al ocultarse"
+      - "🚫 Nunca innerHTML con el mensaje"
+      - "Formularios: error junto al campo, no toast"
+    voz:
+      - {texto: "En un proyecto no querrás copiar el HTML del toast veinte veces. Escribe una función, notificar, y llámala desde donde haga falta.", muestra: 1}
+      - {texto: "Que decida cosas sensatas por ti. Los errores no se cierran solos, y los avisos con botón duran más.", muestra: 2}
+      - {texto: "Que limite a tres, y que borre cada toast al ocultarse.", muestra: 3}
+      - {texto: "Y la regla de seguridad. Nunca inner HTML con el mensaje. Si contiene texto de alguien, el navegador podría ejecutar su código. Text content.", muestra: 4}
+      - {texto: "Tras enviar un formulario: los datos mal escritos, junto al campo. Si falla el servidor, un aviso que no se va, con reintentar, sin borrar lo escrito.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: Animación y accesibilidad
+    puntos:
+      - "Solo se anima sin prefers-reduced-motion"
+      - "La región viva debe existir antes"
+      - "WCAG 2.2.1: el tiempo se debe poder ajustar"
+      - "No muevas el foco a un toast"
+      - "Una sola región por mensaje"
+    voz:
+      - {texto: "De serie, un fundido muy corto, y solo si el sistema no pide reducir movimiento. Tu CSS debe hacer lo mismo.", muestra: 1}
+      - {texto: "Para el lector de pantalla, una región viva. Pero tiene que existir antes de que cambie su contenido. Si insertas de golpe un elemento nuevo con role status y el texto, muchos lectores no dicen nada.", muestra: 2}
+      - {texto: "Las pautas WCAG dicen que si pones un límite de tiempo, se debe poder desactivar o ampliar. Lo que se va solo debe ser prescindible.", muestra: 3}
+      - {texto: "No muevas el foco a un toast: cortarías a alguien en mitad de lo que escribe. Y ofrece deshacer también por otra vía.", muestra: 4}
+      - {texto: "Y no pongas role status en el contenedor, en cada toast, y en una región oculta. Se leería tres veces.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - El gestor de archivos
+      - "Subir: spinner → éxito, o error con «Reintentar»"
+      - "Borrar: «Deshacer» y barra de 8 s"
+      - Máximo 3, abajo a la derecha
+      - "<b>hola</b>.txt debe verse tal cual"
+    voz:
+      - {texto: "Tu reto: una lista de archivos con sus avisos.", muestra: 1}
+      - {texto: "Subir archivo, con un toast con spinner que a los dos segundos pasa a éxito, o a error con reintentar.", muestra: 2}
+      - {texto: "Borrar, con deshacer y una barra de ocho segundos. El borrado definitivo, al ocultarse.", muestra: 3}
+      - {texto: "Máximo tres toasts, abajo a la derecha, sin tapar el botón de subir en el móvil.", muestra: 4}
+      - {texto: "Y los nombres de archivo, siempre con text content. Pruébalo con uno llamado b hola b punto t x t.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Listas"
+    voz:
+      - Eso es todo. En la próxima lección veremos las listas. ¡Hasta pronto!

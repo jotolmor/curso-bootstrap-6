@@ -1,0 +1,196 @@
+# Guion del vídeo de la lección «Colores, temas y modo oscuro»
+# Cada escena tiene una lista "voz": cada elemento es una frase que se narra.
+# Un elemento puede ser texto suelto o un diccionario con:
+#   texto:   lo que se dice (y sale en los subtítulos)
+#   escribe: código que se teclea mientras se dice esa frase
+#   muestra: cuántos puntos de la lista se ven desde esa frase
+#   tema:    light / dark para el panel de resultado
+leccion: leccion-03-colores-y-temas.html
+titulo: Colores, temas y modo oscuro
+etiqueta: Lección 9 · Intermedio
+estilos_leccion: true
+
+escenas:
+  - tipo: portada
+    subtitulo: Paleta, temas semánticos, modo oscuro y tu propio color de marca
+    voz:
+      - Hola. En esta lección vamos a trabajar con el color en Bootstrap 6.
+      - Veremos la paleta, los temas, el modo oscuro, y al final crearemos un tema con tu propio color de marca.
+
+  - tipo: puntos
+    titulo: Lo que vas a aprender
+    puntos:
+      - La paleta completa de 16 tonos
+      - Los 8 temas semánticos
+      - Las utilidades de color para textos, fondos y bordes
+      - Superficies neutras que se adaptan solas
+      - El modo oscuro, en toda la página o en un trozo
+      - Cambiar colores con variables CSS y crear tu tema
+    voz:
+      - {texto: "Empezamos por la paleta completa de colores.", muestra: 1}
+      - {texto: "Después, los ocho temas, que son colores con significado.", muestra: 2}
+      - {texto: "Las clases para colorear textos, fondos y bordes.", muestra: 3}
+      - {texto: "Las superficies neutras para paneles y tarjetas.", muestra: 4}
+      - {texto: "El modo oscuro.", muestra: 5}
+      - {texto: "Y por último, cómo cambiar los colores con variables y crear un tema propio.", muestra: 6}
+
+  - tipo: codigo
+    numero: 1
+    titulo: La paleta completa
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.15
+    resultado_html: |
+      <div class="escala" id="escala"></div>
+    resultado_js: |
+      const tonos = ['blue','indigo','violet','purple','pink','red','orange','amber','yellow','lime','green','teal','cyan','brown','gray','pewter']
+      const pasos = ['025','050','100','200','300','400','500','600','700','800','900','950','975']
+      const escala = raiz.querySelector('#escala')
+      escala.insertAdjacentHTML('beforeend', '<span></span>' + pasos.map(p => `<span class="paso">${p}</span>`).join(''))
+      tonos.forEach(t => escala.insertAdjacentHTML('beforeend', `<span class="nombre">${t}</span>` + pasos.map(p => `<span class="muestra" style="background: var(--bs-${t}-${p})"></span>`).join('')))
+    voz:
+      - Bootstrap 6 trae dieciséis tonos, y cada uno se convierte en una escala de trece pasos.
+      - Van desde el cero veinticinco, casi blanco, hasta el novecientos setenta y cinco, casi negro.
+      - {texto: "Todos existen como variables CSS, así que puedes usarlos directamente en tu hoja de estilos.", escribe: ".titulo {\n  color: var(--bs-violet-600);\n}\n"}
+      - {texto: "Por ejemplo, un fondo ámbar muy claro con el paso cien.", escribe: ".aviso {\n  background: var(--bs-amber-100);\n}\n"}
+      - Como están basados en oklch, los pasos iguales de tonos distintos tienen la misma luminosidad percibida. Por eso combinan tan bien entre sí.
+
+  - tipo: codigo
+    numero: 2
+    titulo: Los 8 temas semánticos
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    envoltorio: '<div class="d-grid gap-3" style="grid-template-columns: 1fr 1fr">{}</div>'
+    voz:
+      - Un tema es un color con significado. Se aplica con las clases theme, y cada componente sabe qué hacer con él.
+      - {texto: "Primary es la acción principal, y accent sirve para destacar.", escribe: "<div class=\"p-4 rounded-5 bg-primary fg-contrast-primary\">primary</div>\n<div class=\"p-4 rounded-5 bg-accent fg-contrast-accent\">accent</div>\n"}
+      - {texto: "Secondary es neutro, e inverse da el máximo contraste.", escribe: "<div class=\"p-4 rounded-5 bg-secondary fg-contrast-secondary\">secondary</div>\n<div class=\"p-4 rounded-5 bg-inverse fg-contrast-inverse\">inverse</div>\n"}
+      - {texto: "Y los cuatro de estado: success para lo que va bien, danger para errores, warning para avisos e info para información.", escribe: "<div class=\"p-4 rounded-5 bg-success fg-contrast-success\">success</div>\n<div class=\"p-4 rounded-5 bg-danger fg-contrast-danger\">danger</div>\n<div class=\"p-4 rounded-5 bg-warning fg-contrast-warning\">warning</div>\n<div class=\"p-4 rounded-5 bg-info fg-contrast-info\">info</div>\n"}
+      - Fíjate en la clase fg contrast. Pone siempre un texto legible encima del color de fondo.
+
+  - tipo: codigo
+    numero: 3
+    titulo: Utilidades de color
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    envoltorio: '<div class="vstack gap-3">{}</div>'
+    voz:
+      - Cada tema genera una familia de clases. Lo vemos con danger, pero funciona igual con cualquier otro.
+      - {texto: "fg danger colorea el texto.", escribe: "<p class=\"fg-danger fw-semibold mb-0\">Texto de color</p>\n"}
+      - {texto: "bg danger pone un fondo sólido, y fg contrast danger lo hace legible.", escribe: "<div class=\"p-4 rounded-5 bg-danger fg-contrast-danger\">Fondo sólido</div>\n"}
+      - {texto: "bg subtle danger es un fondo suave, ideal para avisos.", escribe: "<div class=\"p-4 rounded-5 bg-subtle-danger fg-danger\">Fondo suave</div>\n"}
+      - {texto: "Y con border y border danger añades un borde del mismo color.", escribe: "<div class=\"p-4 rounded-5 border border-danger\">Con borde</div>\n"}
+      - Cambia la palabra danger por success, warning o info, y tendrás la misma familia en otro color.
+
+  - tipo: codigo
+    numero: 4
+    titulo: Superficies y textos neutros
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    voz:
+      - Para los fondos de la interfaz, como paneles, tarjetas o barras, usa la escala neutra.
+      - {texto: "Va de bg body, el fondo de la página, a bg cuatro, el más marcado.", escribe: "<div class=\"d-flex gap-2 mb-4\">\n  <div class=\"p-4 rounded-5 bg-body border\">body</div>\n  <div class=\"p-4 rounded-5 bg-1\">1</div>\n  <div class=\"p-4 rounded-5 bg-2\">2</div>\n  <div class=\"p-4 rounded-5 bg-3\">3</div>\n  <div class=\"p-4 rounded-5 bg-4\">4</div>\n</div>\n"}
+      - {texto: "Con los textos pasa lo mismo: fg uno es el más importante y fg cuatro casi desaparece.", escribe: "<p class=\"fg-1 mb-1\">Lo más importante</p>\n<p class=\"fg-2 mb-1\">Texto secundario</p>\n<p class=\"fg-3 mb-1\">Texto de apoyo</p>\n<p class=\"fg-4 mb-0\">Desactivado</p>\n"}
+      - {texto: "Lo mejor es que se adaptan solas al modo oscuro. Mira.", tema: dark}
+      - El mismo código, sin tocar nada, ahora se ve en oscuro.
+
+  - tipo: codigo
+    numero: 5
+    titulo: Opacidad y degradados
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    envoltorio: '<div class="vstack gap-4">{}</div>'
+    voz:
+      - Con bg opacity bajas la intensidad de un fondo, de diez en diez.
+      - {texto: "Aquí tienes el color accent al cien, al sesenta y al veinte por ciento.", escribe: "<div class=\"d-flex gap-2\">\n  <div class=\"p-4 rounded-5 bg-accent fg-contrast-accent\">100</div>\n  <div class=\"p-4 rounded-5 bg-accent bg-opacity-60 fg-contrast-accent\">60</div>\n  <div class=\"p-4 rounded-5 bg-accent bg-opacity-20\">20</div>\n</div>\n"}
+      - {texto: "La clase bg gradient añade un degradado sutil sobre cualquier fondo.", escribe: "<div class=\"p-5 rounded-5 bg-primary bg-gradient fg-contrast-primary\">bg-gradient</div>\n"}
+      - {texto: "Y puedes crear tus propios degradados con las variables de la paleta, para que siempre vayan a juego.", escribe: "<div class=\"degradado-atardecer rounded-7 p-6 fw-bold\" style=\"color:#fff\">Atardecer</div>\n"}
+
+  - tipo: codigo
+    numero: 6
+    titulo: Modo oscuro
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.2
+    envoltorio: '<div class="row g-4">{}</div>'
+    voz:
+      - El atributo data bs theme funciona en cualquier elemento, y se puede anidar.
+      - {texto: "Esta tarjeta será siempre clara, aunque la página esté en oscuro.", escribe: "<div class=\"col-6\">\n  <div data-bs-theme=\"light\" class=\"card\">\n    <div class=\"card-body\">Siempre claro\n      <button class=\"btn-solid theme-primary\">Botón</button>\n    </div>\n  </div>\n</div>\n"}
+      - {texto: "Y esta otra, siempre oscura.", escribe: "<div class=\"col-6\">\n  <div data-bs-theme=\"dark\" class=\"card\">\n    <div class=\"card-body\">Siempre oscuro\n      <button class=\"btn-solid theme-primary\">Botón</button>\n    </div>\n  </div>\n</div>\n"}
+      - {texto: "Esta caja usa la función light dark en su CSS, así que cambia sola con el modo.", escribe: "<div class=\"col-12\">\n  <div class=\"caja-adaptable rounded-7 p-5\">Me adapto sola</div>\n</div>\n"}
+      - {texto: "Si ponemos la página en oscuro, las dos tarjetas se quedan como estaban, y la caja se adapta.", tema: dark}
+      - Para cambiar el modo de toda la página basta con cambiar ese atributo en la etiqueta html, y guardarlo en local storage para recordarlo.
+
+  - tipo: codigo
+    numero: 7
+    titulo: Cambiar colores con variables CSS
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.4
+    resultado_html: |
+      <p class="fw-semibold">Así se ven los componentes con el tema primary:</p>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn-solid theme-primary">Solid</button>
+        <button class="btn-outline theme-primary">Outline</button>
+        <button class="btn-subtle theme-primary">Subtle</button>
+        <span class="badge theme-primary align-self-center">Badge</span>
+      </div>
+    aplicar_css: true
+    voz:
+      - En Bootstrap 6 todo son variables que empiezan por bs. Puedes cambiarlas en un trozo de la página o en toda ella.
+      - Ahora mismo, primary es azul.
+      - {texto: "Si en el selector root cambiamos las variables de primary por los tonos pink de la paleta…", escribe: ":root {\n  --bs-primary-base: var(--bs-pink-500);\n  --bs-primary-bg: var(--bs-pink-500);\n  --bs-primary-fg: var(--bs-pink-600);\n  --bs-primary-bg-subtle: var(--bs-pink-100);\n  --bs-primary-border: var(--bs-pink-300);\n}\n"}
+      - …todos los componentes que usan primary pasan a ser rosas, en toda la web.
+
+  - tipo: codigo
+    numero: 8
+    titulo: Crea tu propio tema
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.2
+    resultado_html: |
+      <div class="theme-marca" id="zonaMarca">
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <button class="btn-solid theme-marca">Solid</button>
+          <button class="btn-outline theme-marca">Outline</button>
+          <button class="btn-subtle theme-marca">Subtle</button>
+          <span class="badge theme-marca align-self-center">Badge</span>
+        </div>
+        <div class="alert theme-marca"><p>Una alerta con tu color de marca.</p></div>
+        <div class="p-5 rounded-7" style="background: var(--bs-theme-bg); color: var(--bs-theme-contrast)">Tarjeta sólida</div>
+      </div>
+    animar: {selector: "#zonaMarca", variable: "--h", de: 30, a: 300, desde_frase: 3, hasta_frase: 4}
+    voz:
+      - Y lo más divertido. Puedes crear un tema que no existe en Bootstrap.
+      - {texto: "Basta con definir las variables bs theme en una clase propia, por ejemplo theme marca.", escribe: ".theme-marca {\n  --bs-theme-base: oklch(65% 0.19 var(--h));\n  --bs-theme-bg: oklch(62% 0.19 var(--h));\n  --bs-theme-fg: oklch(50% 0.19 var(--h));\n  --bs-theme-border: oklch(80% 0.1 var(--h));\n  --bs-theme-contrast: white;\n}\n"}
+      - Todas usan el mismo tono, guardado en la variable h.
+      - Si cambiamos ese único número, cambian a la vez los botones, la etiqueta, la alerta y la tarjeta.
+      - En la lección tienes unos deslizadores para elegir tu color y copiar el CSS listo para usar.
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Elige tu color de marca y copia su CSS
+      - Cambia theme-primary por theme-marca
+      - Añade un botón de modo oscuro que lo recuerde
+      - Crea un degradado de fondo para la cabecera
+    voz:
+      - {texto: "Y ahora te toca a ti. Elige tu color de marca con los deslizadores y copia el CSS.", muestra: 1}
+      - {texto: "Sustituye theme primary por theme marca en tu página.", muestra: 2}
+      - {texto: "Añade un botón de modo oscuro que recuerde la elección.", muestra: 3}
+      - {texto: "Y crea un degradado para la cabecera usando solo variables de la paleta.", muestra: 4}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Cambiar y combinar colores"
+    voz:
+      - Eso es todo por ahora. En la próxima lección veremos cómo cambiar y combinar colores. ¡Hasta pronto!

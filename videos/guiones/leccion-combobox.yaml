@@ -1,0 +1,142 @@
+# Guion del vídeo de la lección «Combobox»
+leccion: leccion-combobox.html
+titulo: Combobox
+etiqueta: Lección 41 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Anatomía, opciones, búsqueda, selección múltiple, grupos, contenido rico, formularios, validación, datos dinámicos y accesibilidad
+    voz:
+      - Hola. Imagina una carta de restaurante con doscientos platos. Un select es el camarero que te los lee uno a uno.
+      - Un combobox es el camarero al que le dices algo con queso, y te enseña solo esos. Es nuevo en Bootstrap seis, y estamos en una versión alfa, así que puede cambiar.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Qué es y cuándo usarlo
+    puntos:
+      - "Un control + un .menu flotante"
+      - "Bootstrap filtra, mueve el resaltado y guarda"
+      - "El <select> no busca por trozos ni se estila"
+      - "Si un select nativo basta, usa el select"
+    voz:
+      - {texto: "Técnicamente es la unión de dos piezas que ya conoces. Un control, un campo de texto o un botón, y un menú flotante con opciones.", muestra: 1}
+      - {texto: "El JavaScript de Bootstrap las conecta. Filtra, mueve el resaltado con el teclado, y guarda lo elegido.", muestra: 2}
+      - {texto: "¿Por qué existe? Porque el select nativo no se puede buscar escribiendo trozos de palabra, casi no se puede estilar, y su modo múltiple es incomodísimo.", muestra: 3}
+      - {texto: "Pero la regla de oro: si un select nativo basta, usa el select nativo.", muestra: 4}
+
+  - tipo: codigo
+    numero: 2
+    titulo: "Anatomía: control + menú hermano"
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.9
+    envoltorio: '<style>.demo-combo .menu { position: static !important; display: flex !important; opacity: 1 !important; transform: none !important; margin-top: .25rem; }</style><div class="demo-combo p-4" style="max-width: 20rem">{}</div>'
+    voz:
+      - {texto: "La variante editable. Un envoltorio con combobox y data bs toggle igual a combobox. Dentro, el campo, con combobox input.", escribe: "<label class=\"form-label\" for=\"idioma\">Idioma</label>\n<div class=\"combobox\" data-bs-toggle=\"combobox\" data-bs-name=\"idioma\">\n  <input class=\"form-control combobox-input\" id=\"idioma\"\n         placeholder=\"Escribe o elige…\">\n</div>\n"}
+      - {texto: "Y justo después, como hermano, el menú. Cada opción es un botón menu item, con su valor en data bs value.", escribe: "<div class=\"menu\" aria-label=\"Idiomas\">\n  <button class=\"menu-item\" type=\"button\" data-bs-value=\"es\">Español</button>\n  <button class=\"menu-item\" type=\"button\" data-bs-value=\"en\">Inglés</button>\n  <button class=\"menu-item\" type=\"button\" data-bs-value=\"fr\">Francés</button>\n</div>\n"}
+      - Aquí lo vemos abierto. En la página, se abre al escribir o al pulsar.
+      - "Tres errores que lo rompen todo. Meter el menú dentro del envoltorio. En la variante de botón, olvidar combobox value. Y olvidar el menú."
+      - No hace falta JavaScript propio. Al cargar, Bootstrap busca todos los data bs toggle combobox, y los activa.
+
+  - tipo: puntos
+    numero: 3
+    titulo: Búsqueda y selección múltiple
+    puntos:
+      - "Busca en cualquier parte, sin mayúsculas"
+      - "data-bs-search-normalize: «mexico» = «México»"
+      - "Botón + .combobox-search-input + «sin resultados»"
+      - "Múltiple: .combobox-control + .form-ghost + chips"
+      - "allow-custom y separator=\",\""
+    voz:
+      - {texto: "El filtro busca el texto escrito en cualquier parte de la opción, no solo al principio, sin distinguir mayúsculas.", muestra: 1}
+      - {texto: "Y en español, un detalle clave. Sin data bs search normalize, quien escriba méxico sin tilde no lo encontrará.", muestra: 2}
+      - {texto: "En la variante de botón, el buscador va dentro del menú, con un mensaje de sin resultados al final.", muestra: 3}
+      - {texto: "Para elegir varias, el envoltorio es combobox control, y el input es form ghost. Cada elección aparece como un chip con su equis.", muestra: 4}
+      - {texto: "Con allow custom, el usuario inventa valores. Y con separator coma, pegar rojo, verde, azul crea tres.", muestra: 5}
+
+  - tipo: puntos
+    numero: 4
+    titulo: Grupos y contenido rico
+    puntos:
+      - ".menu-header y .menu-divider; role=\"group\""
+      - "Opciones con disabled"
+      - "Icono, título y descripción en cada opción"
+      - "En el control se copia el primer <span>"
+      - "Nada interactivo dentro de una opción"
+    voz:
+      - {texto: "Se agrupa con un título, menu header, y una línea, menu divider. Cada grupo en un div con role group.", muestra: 1}
+      - {texto: "Para desactivar una opción, disabled. Por ejemplo, una agotada.", muestra: 2}
+      - {texto: "Cada opción es un botón, así que caben un icono, un título y una descripción. Lo que un option clásico no puede.", muestra: 3}
+      - {texto: "En el control aparece el texto del primer span dentro de menu item content.", muestra: 4}
+      - {texto: "Y no metas enlaces, botones, ni campos dentro de una opción.", muestra: 5}
+
+  - tipo: puntos
+    numero: 5
+    titulo: El valor y la validación
+    puntos:
+      - "data-bs-name crea un <input type=\"hidden\">"
+      - "Sin name en el input visible"
+      - "required NO sirve en un combobox"
+      - "Pregunta a getValues() y pon is-invalid tú"
+      - "El servidor siempre comprueba"
+    voz:
+      - {texto: "El navegador no sabe qué es un combobox. Para enviar el dato, data bs name crea un input oculto. En múltiple, uno por valor.", muestra: 1}
+      - {texto: "No pongas name en el input visible: enviarías el texto a medio escribir, no el valor.", muestra: 2}
+      - {texto: "Y la trampa más grande. Required no sirve. En el editable solo comprueba que haya texto, aunque sea a s d f.", muestra: 3}
+      - {texto: "La solución: preguntar a get values, y poner is invalid tú.", muestra: 4}
+      - {texto: "Y el servidor debe comprobar siempre que el valor está en la lista permitida.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: Datos dinámicos y dependientes
+    puntos:
+      - "Escuchar input con debounce"
+      - "Descartar respuestas antiguas"
+      - "Crear opciones con textContent + update()"
+      - "País → ciudad con change.bs.combobox"
+      - "Sin clear(): no robes el foco"
+    voz:
+      - {texto: "Con ocho mil municipios no los escribes en el HTML. Pides al servidor los que coinciden. Escuchas el input, y esperas un momento, para no pedir en cada tecla.", muestra: 1}
+      - {texto: "Descartas las respuestas antiguas, porque pueden llegar desordenadas.", muestra: 2}
+      - {texto: "Creas las opciones con text content, nunca inner HTML, y llamas a update.", muestra: 3}
+      - {texto: "Para selects dependientes, la ciudad empieza deshabilitada. Al cambiar el país, con el evento change, reemplazas las ciudades.", muestra: 4}
+      - {texto: "Y no uses clear: en selección simple lleva el foco a ese control, y el usuario salta de país a ciudad sin querer.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: Tamaños, temas, posiciones y accesibilidad
+    puntos:
+      - "form-control-sm / -lg; en múltiple, variables"
+      - "theme-* en el control y en el .menu"
+      - "data-bs-placement y máximo de 300 px"
+      - "Flechas, Intro, Escape: de serie"
+      - "Prueba con teclado y a 375 px"
+    voz:
+      - {texto: "Los tamaños, con form control sm y lg. En el múltiple, cambiando sus variables.", muestra: 1}
+      - {texto: "Un theme en el control tiñe los chips. Para las opciones, ponlo en el menú, porque son hermanos.", muestra: 2}
+      - {texto: "La posición, con data bs placement. Y la lista mide como máximo trescientos píxeles, y se desplaza.", muestra: 3}
+      - {texto: "El teclado viene de serie. Flechas para moverse, intro para elegir, Escape para cerrar.", muestra: 4}
+      - {texto: "Y pruébalo siempre solo con teclado, y en un móvil de trescientos setenta y cinco píxeles.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Formulario de reserva de viaje
+      - Destino con buscador sin acentos, por continente
+      - Hotel que depende del destino
+      - Actividades múltiples, máximo 3
+      - Validación, FormData y «Restablecer»
+    voz:
+      - {texto: "Tu reto: un formulario de reserva de viaje.", muestra: 1}
+      - {texto: "Un destino, con combobox de botón, buscador sin acentos, agrupado por continente, con icono y descripción, y una opción agotada.", muestra: 2}
+      - {texto: "Un hotel que dependa del destino, y empiece deshabilitado.", muestra: 3}
+      - {texto: "Actividades: múltiple con chips, máximo tres.", muestra: 4}
+      - {texto: "Al enviar, valida los tres, y muestra el resultado. Y un botón de restablecer. Pruébalo con teclado, y en el móvil.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Datepicker"
+    voz:
+      - Eso es todo. En la próxima lección veremos el datepicker. ¡Hasta pronto!

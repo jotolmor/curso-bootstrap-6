@@ -1,0 +1,151 @@
+# Guion del vídeo de la lección «Personalización avanzada»
+leccion: leccion-personalizacion.html
+titulo: Personalización avanzada
+etiqueta: Lección 43 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Los 3 niveles, capas @layer, variables globales, derivadas, tokens por componente, variantes, temas, modos de color y Sass
+    voz:
+      - Hola. Imagina que te compras un coche. Hay tres formas de hacerlo tuyo. Los ajustes del salpicadero, los accesorios, o pedirlo de fábrica.
+      - Con Bootstrap pasa igual. Hoy aprendemos a hacerlo tuyo, sin escribir important por todas partes.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Los 3 niveles de personalización
+    puntos:
+      - "1. Variables CSS (--bs-*): el salpicadero"
+      - "2. Tu CSS con @layer: los accesorios"
+      - "3. Sass con npm: pedirlo de fábrica"
+      - "❌ !important por todas partes"
+      - "Empieza siempre por el nivel 1"
+    voz:
+      - {texto: "Nivel uno: las variables CSS. Como los ajustes del salpicadero: al momento, sin herramientas, funcionan con el CDN, y se pueden cambiar por zonas.", muestra: 1}
+      - {texto: "Nivel dos: tu propio CSS, bien colocado con capas. Como unas llantas nuevas: piezas propias que encajan con las que ya hay.", muestra: 2}
+      - {texto: "Nivel tres: Sass. Pedirlo de fábrica. Compilas tu propio Bootstrap, cambias las utilidades, y quitas lo que sobra. Pero necesitas npm.", muestra: 3}
+      - {texto: "El error del principiante es ir directo a lo bruto: important por todas partes para ganarle a Bootstrap. Funciona un rato, hasta que nadie sabe por qué un botón es de un color.", muestra: 4}
+      - {texto: "La regla de oro: empieza siempre por el nivel uno, y baja solo cuando no te deje hacer algo.", muestra: 5}
+
+  - tipo: puntos
+    numero: 2
+    titulo: Las capas @layer
+    puntos:
+      - "Primero la capa; luego la especificidad"
+      - "… components, custom, helpers, utilities"
+      - "Gana la capa más alta"
+      - "El CSS sin capa gana a todas"
+      - "custom: entre componentes y utilidades"
+    voz:
+      - {texto: "Antes de las capas, la pelea se decidía por especificidad. Con layer, primero se mira en qué capa está cada regla. Es como los pisos de un edificio.", muestra: 1}
+      - {texto: "La primera línea del CSS de Bootstrap seis declara el orden. De más débil a más fuerte. Componentes, custom, helpers, y arriba, las utilidades.", muestra: 2}
+      - {texto: "Primera regla: gana la capa más alta, sin importar la especificidad. Por eso las utilidades ya no necesitan important.", muestra: 3}
+      - {texto: "Segunda: el CSS sin capa gana a todas las capas. Tu CSS normal le gana a Bootstrap, y también a sus utilidades. Ahí está la trampa.", muestra: 4}
+      - {texto: "Y tercera: la capa custom está entre los componentes y las utilidades. Si metes ahí tu CSS, ganas a los componentes, pero las utilidades siguen ganándote. Justo lo que quieres.", muestra: 5}
+
+  - tipo: codigo
+    numero: 3
+    titulo: Capas en acción
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 2.2
+    aplicar_css: true
+    resultado_html: |
+      <div class="p-5">
+        <div class="experimento bg-primary p-1 rounded-5 fg-contrast-primary">bg-primary p-1</div>
+      </div>
+    voz:
+      - El elemento lleva dos utilidades de Bootstrap. Bg primary, fondo azul, y p uno, relleno mínimo.
+      - {texto: "Mi CSS intenta ponerle fondo naranja y mucho relleno. Sin capa, gano yo. Las utilidades del HTML ya no sirven.", escribe: ".experimento {\n  background: orange;\n  padding: 3rem;\n}\n"}
+      - {texto: "Ahora lo meto en la capa custom. Y ganan las utilidades: vuelve el azul, y el relleno mínimo.", cambia: {de: ".experimento {\n  background: orange;\n  padding: 3rem;\n}\n", a: "@layer custom {\n  .experimento {\n    background: orange;\n    padding: 3rem;\n  }\n}\n"}}
+      - Este es el comportamiento que quieres para tus componentes. Un estilo por defecto, que se puede retocar con utilidades en el HTML.
+      - Y un id no te salva. Dentro de una capa más baja, ni con un id le ganas a una utilidad. Adiós a la guerra de selectores.
+
+  - tipo: puntos
+    numero: 4
+    titulo: Variables globales y la trampa de las derivadas
+    puntos:
+      - "--bs-radius-*, --bs-spacer-*, --bs-body-font-family…"
+      - "Se heredan: un contenedor cambia su zona"
+      - "Las utilidades no escuchan a las variables"
+      - "Las derivadas se «congelan» en :root"
+      - "En un contenedor, repite las derivadas"
+    voz:
+      - {texto: "Bootstrap define cientos de variables globales. Radios, espaciados, fuentes, sombras.", muestra: 1}
+      - {texto: "Se heredan como el color del texto. Redefínelas en un contenedor, y cambia solo ese trozo. En root, toda la web.", muestra: 2}
+      - {texto: "Ojo: las utilidades no escuchan a las variables. P cinco es un valor fijo. Cambiar el espaciado afecta a los componentes, no a las utilidades.", muestra: 3}
+      - {texto: "Y la trampa de las derivadas. Una variable que usa var se calcula donde se declara. El color de los enlaces se calcula en root, con el primary de root.", muestra: 4}
+      - {texto: "Así que si cambias el primary en un contenedor, los botones cambian, pero el enlace sigue azul. Repite las derivadas en ese mismo contenedor.", muestra: 5}
+
+  - tipo: codigo
+    numero: 5
+    titulo: Tokens y variantes propias
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 2.2
+    aplicar_css: true
+    resultado_html: |
+      <div class="p-5 d-flex flex-wrap gap-3 align-items-center">
+        <button type="button" class="btn btn-neon">Neón</button>
+        <button type="button" class="btn btn-neon theme-danger">Peligro</button>
+        <button type="button" class="btn btn-neon rounded-0">rounded-0</button>
+      </div>
+    voz:
+      - Cada componente declara sus propias variables, sus tokens, y después las usa. Una variante solo da valores nuevos a esos tokens.
+      - {texto: "En la capa custom. Mis variables, sin el prefijo bs, para no chocar nunca con las de Bootstrap. Y si hay un tema, uso su color.", escribe: "@layer custom {\n  .btn-neon {\n    --neon: var(--bs-theme-base, #39ff14);\n"}
+      - {texto: "Luego, solo tokens del botón: fondo, texto, borde y radio.", escribe: "    --bs-btn-bg: #0b0f19;\n    --bs-btn-color: var(--neon);\n    --bs-btn-border-color: var(--neon);\n    --bs-btn-border-radius: 2rem;\n"}
+      - {texto: "Y como mucho, un par de propiedades extra, como la sombra que brilla.", escribe: "    box-shadow: 0 0 .75rem var(--neon);\n  }\n}\n"}
+      - Fíjate. Theme danger funciona gratis. Y rounded cero le gana a la variante, porque las utilidades están más arriba. El hover, el foco y los tamaños siguen siendo los de Bootstrap.
+
+  - tipo: puntos
+    numero: 6
+    titulo: Temas y modos de color propios
+    puntos:
+      - "Paleta con color-mix() desde UN color"
+      - "Los 9 roles en @layer helpers"
+      - "Utilidades a juego en @layer utilities"
+      - "[data-bs-theme=\"sepia\"] con light-dark()"
+      - "Siempre color-scheme, y sin capa"
+    voz:
+      - {texto: "Un tema completo, como lo haría Bootstrap. Primero la paleta: una escala de tonos desde un solo color, con color mix.", muestra: 1}
+      - {texto: "Luego los nueve roles que entiende cualquier componente, en la capa helpers, para poder anidar temas.", muestra: 2}
+      - {texto: "Y sus utilidades, bg marca y fg marca, en la capa utilities.", muestra: 3}
+      - {texto: "Un modo de color propio es lo mismo que el oscuro. Un data bs theme sepia, que redefine las variables con light dark, día y noche.", muestra: 4}
+      - {texto: "Pon siempre color scheme, repite las derivadas, y déjalo sin capa, para competir con el root de Bootstrap.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: "Nivel 3: Sass con npm"
+    puntos:
+      - "npm install bootstrap"
+      - "Nunca edites node_modules"
+      - "@use … with (…), adiós a @import"
+      - "Los nombres en Sass van sin --bs-"
+      - "Mapas que se fusionan: añadir y quitar"
+    voz:
+      - {texto: "Sass entra en juego para cambiar las utilidades, generar clases nuevas, o quitar lo que no usas. Necesitas Node, y npm install bootstrap.", muestra: 1}
+      - {texto: "Nunca edites node modules. Al actualizar, tus cambios desaparecen. Todo se configura desde fuera, en tu estilos punto scss.", muestra: 2}
+      - {texto: "Bootstrap seis usa el sistema moderno de módulos: use, con with. Lo de declarar una variable y luego import ya no funciona.", muestra: 3}
+      - {texto: "Ojo: en Sass, los tokens no llevan el prefijo bs. Lo añade después un plugin de PostCSS.", muestra: 4}
+      - {texto: "Y casi toda la configuración son mapas que se fusionan con los de Bootstrap. Añades un color, cambias otro, o quitas componentes enteros.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - "El kit de marca de «Verdulería Lechuga Feliz» 🥬"
+      - Fuente, radios y primary verde lechuga
+      - Tema .theme-tomate con sus utilidades
+      - .btn-hoja y .card-caja en @layer custom
+      - Modo de color «huerta» con light-dark()
+    voz:
+      - {texto: "Tu reto: el kit de marca de una verdulería. Con Bootstrap, pero que no parezca Bootstrap.", muestra: 1}
+      - {texto: "Globales sin capa: una fuente redondeada, radios más grandes, y el primary en verde lechuga.", muestra: 2}
+      - {texto: "Un tema tomate, con sus nueve roles, y sus utilidades.", muestra: 3}
+      - {texto: "Dos variantes en la capa custom: un botón con forma de hoja, y una tarjeta que parezca una caja de fruta.", muestra: 4}
+      - {texto: "Y un modo de color huerta: fondo crema de día, y verde muy oscuro de noche.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Accesibilidad, rendimiento y buenas prácticas"
+    voz:
+      - Eso es todo. En la próxima lección veremos accesibilidad, rendimiento, y buenas prácticas. ¡Hasta pronto!

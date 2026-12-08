@@ -1,0 +1,208 @@
+# Guion del vídeo de la lección «Navegación y contenido»
+leccion: leccion-navegacion-contenido.html
+titulo: Navegación y contenido
+etiqueta: Lección 7 · Intermedio
+estilos_leccion: true
+
+escenas:
+  - tipo: portada
+    subtitulo: Navbar, pestañas, migas, paginación, tablas, imágenes y texto
+    voz:
+      - Hola. Imagina un centro comercial. Necesitas carteles para que la gente no se pierda, y escaparates para enseñar lo que vendes.
+      - Una web es igual. En esta lección veremos los carteles, que es la navegación, y los escaparates, que es el contenido.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Anatomía de la navbar
+    puntos:
+      - "nav.navbar: la barra entera"
+      - ".container: alinea con la página"
+      - ".navbar-brand: el logo o el nombre"
+      - ".navbar-nav + .nav-link: la lista de enlaces"
+      - ".navbar-toggler: el botón ☰ del móvil"
+    voz:
+      - {texto: "La navbar parece una sola cosa, pero es un mueble con cajones. La barra entera es un nav con la clase navbar. Usa la etiqueta nav, no un div, para que el lector de pantalla pueda saltar a ella.", muestra: 1}
+      - {texto: "Dentro, un container, para que el contenido de la barra quede alineado con el de la página.", muestra: 2}
+      - {texto: "Navbar brand es el logo o el nombre de la web.", muestra: 3}
+      - {texto: "Navbar nav es la lista de enlaces, cada uno con nav link.", muestra: 4}
+      - {texto: "Y navbar toggler es el botón de la hamburguesa, que solo aparece en pantallas pequeñas.", muestra: 5}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Una navbar responsive
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    ancho: 900
+    voz:
+      - {texto: "Empezamos con la barra. Md navbar expand significa: a partir de md, expándete.", escribe: "<nav class=\"navbar md:navbar-expand bg-1\">\n  <div class=\"container-fluid\">\n"}
+      - {texto: "La marca,", escribe: "    <a class=\"navbar-brand fw-bold\" href=\"#\">☕ Cafetería</a>\n"}
+      - {texto: "y el botón de la hamburguesa, con su aria label, que abre un drawer.", escribe: "    <button class=\"btn-icon navbar-toggler\" data-bs-toggle=\"drawer\"\n            data-bs-target=\"#menu\" aria-label=\"Abrir menú\">\n      <span class=\"navbar-toggler-icon\"></span>\n    </button>\n"}
+      - {texto: "El drawer es un dialog nativo. En pantallas anchas, Bootstrap lo coloca en la barra, y en el móvil sale como panel lateral. El mismo HTML sirve para las dos versiones.", escribe: "    <dialog class=\"drawer drawer-end\" id=\"menu\">\n      <div class=\"drawer-body\">\n"}
+      - {texto: "Dentro, la lista de enlaces. El de la página actual lleva active y aria current page, que le dice al lector de pantalla: estás aquí.", escribe: "        <ul class=\"nav navbar-nav me-auto\">\n          <li class=\"nav-item\"><a class=\"nav-link active\" aria-current=\"page\" href=\"#\">Inicio</a></li>\n          <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">Carta</a></li>\n          <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">Reservas</a></li>\n        </ul>\n"}
+      - {texto: "Y un botón de acción. Me auto en la lista lo empuja a la derecha.", escribe: "        <a class=\"btn-solid theme-primary btn-sm\" href=\"#\">Pedir ya</a>\n      </div>\n    </dialog>\n  </div>\n</nav>\n"}
+      - {texto: "Ahora, en un móvil. Los enlaces se esconden, y aparece la hamburguesa.", ancho: 375}
+      - Novedad de la versión 6. La navbar mira su propio ancho, no el de la pantalla. Usa container queries.
+
+  - tipo: codigo
+    numero: 3
+    titulo: Colores de la navbar
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="vstack gap-4">{}</div>'
+    voz:
+      - La navbar no tiene clases de color propias. Usas las que ya conoces.
+      - {texto: "Un fondo claro,", escribe: "<nav class=\"navbar navbar-expand bg-1 border rounded-3\">\n  <div class=\"container-fluid\">\n    <a class=\"navbar-brand\" href=\"#\">Claro</a>\n    <ul class=\"nav navbar-nav\"><li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">Blog</a></li></ul>\n  </div>\n</nav>\n"}
+      - {texto: "o un fondo de marca. Pero si el fondo es oscuro, añade data bs theme dark. Así los enlaces salen en blanco.", escribe: "<nav class=\"navbar navbar-expand bg-primary rounded-3\" data-bs-theme=\"dark\">\n  <div class=\"container-fluid\">\n    <a class=\"navbar-brand\" href=\"#\">De marca</a>\n    <ul class=\"nav navbar-nav\"><li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">Blog</a></li></ul>\n  </div>\n</nav>\n"}
+      - El fondo y el tema van siempre juntos. Si los separas, tendrás enlaces grises sobre azul, casi ilegibles.
+
+  - tipo: puntos
+    numero: 4
+    titulo: Fija o pegajosa
+    puntos:
+      - "(ninguna): se va con el scroll"
+      - "sticky-top: se pega al llegar arriba"
+      - "fixed-top: clavada, no ocupa hueco"
+      - "navbar-translucent: efecto cristal"
+    voz:
+      - {texto: "¿La barra se queda a la vista al bajar? Sin ninguna clase, se va con el scroll.", muestra: 1}
+      - {texto: "Con sticky top se desplaza normal hasta tocar el borde de arriba, y ahí se pega. Es la opción recomendada casi siempre.", muestra: 2}
+      - {texto: "Fixed top la clava desde el principio, pero deja de ocupar sitio, y tapa el principio del contenido.", muestra: 3}
+      - {texto: "Y navbar translucent hace el fondo semitransparente, con un efecto de cristal esmerilado.", muestra: 4}
+
+  - tipo: codigo
+    numero: 5
+    titulo: "Nav: tabs, pills y underline"
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="vstack gap-5">{}</div>'
+    voz:
+      - La clase nav es la base. Una lista de enlaces en fila. Encima, le pones disfraces.
+      - {texto: "Nav tabs, pestañas.", escribe: "<ul class=\"nav nav-tabs\">\n  <li class=\"nav-item\"><a class=\"nav-link active\" href=\"#\">Perfil</a></li>\n  <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">Ajustes</a></li>\n</ul>\n"}
+      - {texto: "Nav pills, que en la versión 6 son un interruptor segmentado, como los de iOS.", escribe: "<ul class=\"nav nav-pills\">\n  <li class=\"nav-item\"><a class=\"nav-link active\" href=\"#\">Todo</a></li>\n  <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">Fotos</a></li>\n  <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">Vídeos</a></li>\n</ul>\n"}
+      - {texto: "Y nav underline, con una línea debajo.", escribe: "<ul class=\"nav nav-underline\">\n  <li class=\"nav-item\"><a class=\"nav-link active\" href=\"#\">Hoy</a></li>\n  <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">Semana</a></li>\n</ul>\n"}
+      - Ojo. Si cada pestaña lleva a otra página, es navegación normal. Las pestañas de verdad, que cambian un panel, las hace el plugin Tab.
+
+  - tipo: puntos
+    numero: 6
+    titulo: Más navegación con JavaScript
+    puntos:
+      - "NavOverflow: el menú «Más ⋯» automático"
+      - "Tab: pestañas que cambian un panel"
+      - "Roles ARIA: tablist, tab, tabpanel"
+      - "ScrollSpy: el índice que te sigue"
+    voz:
+      - {texto: "Tres componentes de navegación usan JavaScript. NavOverflow mete en un menú más los enlaces que no caben, como hacen YouTube o GitHub.", muestra: 1}
+      - {texto: "Tab cambia paneles sin recargar la página, como en la ficha de un producto: descripción, opiniones, envío.", muestra: 2}
+      - {texto: "Y para que un lector de pantalla sepa que son pestañas, llevan sus roles: tablist, tab, y tabpanel. Con el teclado, las flechas cambian de pestaña.", muestra: 3}
+      - {texto: "Y ScrollSpy resalta en el índice la sección que estás leyendo. Los verás funcionando en la página de la lección.", muestra: 4}
+
+  - tipo: codigo
+    numero: 7
+    titulo: Migas de pan, paginación y stepper
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="vstack gap-6">{}</div>'
+    voz:
+      - {texto: "Las migas de pan enseñan el camino desde la portada. Es una lista ordenada, porque el orden importa. Y en la versión 6, el separador es un elemento propio.", escribe: "<nav aria-label=\"Migas de pan\">\n  <ol class=\"breadcrumb\">\n    <li class=\"breadcrumb-item\"><a class=\"breadcrumb-link\" href=\"#\">Inicio</a></li>\n    <li class=\"breadcrumb-divider\" aria-hidden=\"true\"></li>\n    <li class=\"breadcrumb-item\" aria-current=\"page\"><a class=\"breadcrumb-link active\" href=\"#\">Zapatillas</a></li>\n  </ol>\n</nav>\n"}
+      - {texto: "La paginación. En la página uno, Anterior está desactivado, y es un span, para que no se pueda pulsar.", escribe: "<ul class=\"pagination\">\n  <li class=\"page-item disabled\"><span class=\"page-link\">Anterior</span></li>\n  <li class=\"page-item active\"><a class=\"page-link\" href=\"#\" aria-current=\"page\">1</a></li>\n  <li class=\"page-item\"><a class=\"page-link\" href=\"#\">2</a></li>\n  <li class=\"page-item\"><a class=\"page-link\" href=\"#\">Siguiente</a></li>\n</ul>\n"}
+      - {texto: "Y el stepper, nuevo en la versión 6, enseña en qué paso de un proceso estás. Reduce la ansiedad, porque sabes cuánto te falta.", escribe: "<ol class=\"stepper stepper-horizontal\">\n  <li class=\"stepper-item active\">Carrito</li>\n  <li class=\"stepper-item active\" aria-current=\"step\">Envío</li>\n  <li class=\"stepper-item\">Pago</li>\n</ol>\n"}
+
+  - tipo: puntos
+    numero: 8
+    titulo: "Parte B: Reboot"
+    puntos:
+      - "Iguala los estilos de todos los navegadores"
+      - "box-sizing: border-box en todo"
+      - "Márgenes solo hacia abajo"
+      - "Formularios con la fuente de la página"
+    voz:
+      - {texto: "Pasamos al contenido. Cada navegador trae sus propios estilos por defecto. Reboot hace borrón y cuenta nueva, para que tu web se vea igual en todos.", muestra: 1}
+      - {texto: "Con border box, un ancho de trescientos píxeles mide trescientos, incluyendo el relleno y el borde.", muestra: 2}
+      - {texto: "Los títulos y párrafos solo tienen margen hacia abajo. Es más predecible.", muestra: 3}
+      - {texto: "Y los formularios usan la fuente de la página. No tienes que hacer nada: se aplica solo.", muestra: 4}
+
+  - tipo: codigo
+    numero: 9
+    titulo: Tablas
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    voz:
+      - Una tabla sin estilo se ve apretada y sin líneas. Con la clase table, ya está.
+      - {texto: "Caption es el título de la tabla.", escribe: "<table class=\"table table-hover align-middle\">\n  <caption>Últimos pedidos</caption>\n"}
+      - {texto: "Thead es la cabecera. Cada th con scope col, para que el lector de pantalla sepa a qué columna pertenece cada dato.", escribe: "  <thead>\n    <tr><th scope=\"col\">Pedido</th><th scope=\"col\">Cliente</th><th scope=\"col\">Estado</th></tr>\n  </thead>\n"}
+      - {texto: "Y tbody, con los datos. Un estado con badge de color, pero también con texto. El color no puede ser la única pista.", escribe: "  <tbody>\n    <tr><td>#2001</td><td>Ana</td><td><span class=\"badge theme-success\">Entregado</span></td></tr>\n    <tr><td>#2002</td><td>Luis</td><td><span class=\"badge theme-warning\">En reparto</span></td></tr>\n  </tbody>\n</table>\n"}
+      - {texto: "Las variantes se suman. Table striped, por ejemplo, pone filas en cebra.", cambia: {de: "table table-hover", a: "table table-striped table-hover"}}
+      - {texto: "Y para colorear, en la versión 6 se usan los temas. Theme primary en la tabla, en una fila, o en una celda.", cambia: {de: "table-striped table-hover", a: "table-striped table-hover theme-primary"}}
+      - Y recuerda. Las tablas son para datos con filas y columnas. Para maquetar, usa el grid.
+
+  - tipo: puntos
+    numero: 10
+    titulo: Tablas en el móvil
+    puntos:
+      - "table-responsive: scroll solo en la tabla"
+      - "md:table-stacked: filas apiladas"
+      - "table-card: cada fila, una tarjeta"
+    voz:
+      - {texto: "Las tablas anchas son el gran enemigo del móvil. Primera salida: table responsive, que pone un scroll horizontal solo en la tabla.", muestra: 1}
+      - {texto: "Segunda, table stacked, que apila las celdas de cada fila en pantallas estrechas.", muestra: 2}
+      - {texto: "Y table card, que convierte cada fila en una tarjeta. Pruébalas en el laboratorio de tablas de la lección.", muestra: 3}
+
+  - tipo: puntos
+    numero: 11
+    titulo: Imágenes, ratio y object-fit
+    puntos:
+      - "img-fluid: nunca más ancha que su caja"
+      - "figure + figcaption: imagen con pie"
+      - "ratio-16x9, ratio-1x1…: proporción fija"
+      - "object-fit-cover: rellena sin deformar"
+      - "alt: describe la imagen (o vacío si es decorativa)"
+    voz:
+      - {texto: "Con img fluid, una imagen nunca es más ancha que su caja.", muestra: 1}
+      - {texto: "Figure y figcaption ponen una imagen con su pie de foto.", muestra: 2}
+      - {texto: "Las clases ratio fijan la proporción de la caja: dieciséis novenos, cuadrada, cuatro tercios.", muestra: 3}
+      - {texto: "Y object fit cover hace que la imagen rellene esa caja, recortando sin deformar.", muestra: 4}
+      - {texto: "Y nunca olvides el alt. Describe la imagen, o déjalo vacío si es solo decoración.", muestra: 5}
+
+  - tipo: codigo
+    numero: 12
+    titulo: Listas, citas y texto
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="vstack gap-5" style="max-width: 32rem">{}</div>'
+    voz:
+      - {texto: "Muchas cosas son listas aunque no lo parezcan, como los enlaces del pie. List inline las pone en fila.", escribe: "<ul class=\"list-inline\">\n  <li class=\"list-inline-item\">Aviso legal</li>\n  <li class=\"list-inline-item\">Privacidad</li>\n  <li class=\"list-inline-item\">Cookies</li>\n</ul>\n"}
+      - {texto: "Una cita va en blockquote, y el autor fuera de ella, en el figcaption.", escribe: "<figure class=\"blockquote\">\n  <blockquote><p>La simplicidad es la máxima sofisticación.</p></blockquote>\n  <figcaption class=\"blockquote-footer\">Leonardo da Vinci</figcaption>\n</figure>\n"}
+      - {texto: "Y etiquetas con significado. Mark resalta, del tacha un precio antiguo, y kbd marca una tecla.", escribe: "<p>Busca <mark>Bootstrap</mark>. Antes <del>39,90 €</del>, ahora 29,90 €.\n  Copia con <kbd>Ctrl</kbd> + <kbd>C</kbd>.</p>\n"}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - El panel de una biblioteca de barrio
+      - Navbar sticky con menú, buscador y drawer
+      - Migas de pan y pestañas con sus roles ARIA
+      - Tablas de préstamos con estados y avatares
+      - Paginación debajo
+    voz:
+      - {texto: "Tu reto: el panel de administración de una biblioteca de barrio.", muestra: 1}
+      - {texto: "Una navbar pegajosa, con un menú de catálogo, un buscador, y un drawer en el móvil.", muestra: 2}
+      - {texto: "Unas migas de pan, y pestañas de préstamos activos, devueltos y retrasados, con todos sus roles.", muestra: 3}
+      - {texto: "En cada pestaña, una tabla con el libro, el socio con su avatar, y el estado con color y texto.", muestra: 4}
+      - {texto: "Y la paginación debajo.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Componentes interactivos con JS"
+    voz:
+      - Eso es todo. En la próxima lección veremos los componentes interactivos con JavaScript. ¡Hasta pronto!

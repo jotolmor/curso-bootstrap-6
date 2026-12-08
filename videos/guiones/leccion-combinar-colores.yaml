@@ -1,0 +1,209 @@
+# Guion del vídeo de la lección «Cambiar y combinar colores»
+leccion: leccion-combinar-colores.html
+titulo: Cambiar y combinar colores
+etiqueta: Lección 10 · Intermedio
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Dónde cambiar el color, oklch, color-mix, armonías y contraste
+    voz:
+      - Hola. Pintar una casa no es solo elegir colores bonitos. Tienes que saber qué pintas, una puerta, una habitación o toda la fachada, y que los colores convivan.
+      - En esta lección verás dónde se cambia el color en Bootstrap 6, y cómo elegir colores que combinen.
+
+  - tipo: puntos
+    numero: 1
+    titulo: El mapa del color
+    puntos:
+      - "① La paleta: --bs-blue-500"
+      - "② Los roles del tema: --bs-primary-bg"
+      - "③ La clase theme-primary copia los roles"
+      - "④ Los roles genéricos: --bs-theme-bg"
+      - "⑤ El componente los lee"
+    voz:
+      - {texto: "Ningún componente usa azul directamente. El color viaja por cinco etapas. Primero, la paleta, con sus tonos numerados.", muestra: 1}
+      - {texto: "Luego, los roles de cada tema. Primary bg, por ejemplo, apunta al azul quinientos.", muestra: 2}
+      - {texto: "La clase theme primary copia esos roles,", muestra: 3}
+      - {texto: "en unas variables genéricas, que se llaman bs theme.", muestra: 4}
+      - {texto: "Y el componente lee las genéricas. Cuanto más arriba cambies algo, más cosas cambian a la vez. Cuanto más abajo, más quirúrgico es el cambio.", muestra: 5}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Cambiar un solo elemento
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="d-flex flex-wrap gap-3">{}</div>'
+    voz:
+      - {texto: "Para cambiar un solo botón, sobrescribe las variables genéricas en el propio elemento.", escribe: "<button class=\"btn-solid theme-primary\">Normal</button>\n\n<button class=\"btn-solid theme-primary\"\n  style=\"--bs-theme-bg: var(--bs-teal-700);\n         --bs-theme-contrast: white\">\n  Solo este\n</button>\n"}
+      - Funciona porque un estilo en línea gana a cualquier capa de Bootstrap. Y el color al pasar el ratón no hace falta definirlo. Bootstrap lo calcula solo, un poco más oscuro.
+
+  - tipo: codigo
+    numero: 3
+    titulo: Cambiar una zona entera
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.4
+    aplicar_css: true
+    resultado_html: |
+      <div class="zona-premium vstack gap-3">
+        <div class="d-flex gap-2"><button class="btn-solid theme-primary">Comprar</button><button class="btn-outline theme-primary">Más info</button></div>
+        <div class="alert theme-primary"><p>Una alerta primary dentro de la zona.</p></div>
+        <p>Y un <a href="#">enlace de la zona</a>.</p>
+      </div>
+    voz:
+      - Si quieres que en una sección todo lo que es primary cambie, redefine los roles del tema en el contenedor.
+      - {texto: "La zona premium redefine primary con los tonos violeta de la paleta.", escribe: ".zona-premium {\n  --bs-primary-base: var(--bs-violet-500);\n  --bs-primary-bg: var(--bs-violet-500);\n  --bs-primary-fg: var(--bs-violet-600);\n  --bs-primary-bg-subtle: var(--bs-violet-100);\n  --bs-primary-border: var(--bs-violet-300);\n"}
+      - {texto: "Y ojo al enlace. Su color se calculó en root, así que hay que repetirlo en la zona.", escribe: "  --bs-link-color: var(--bs-violet-600);\n}\n"}
+      - Para toda la web, lo mismo, pero en root. Y en tu propio archivo, enlazado después de Bootstrap.
+
+  - tipo: codigo
+    numero: 4
+    titulo: Tu propio tema
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.2
+    aplicar_css: true
+    resultado_html: |
+      <div class="vstack gap-4">
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn-solid theme-marca">Solid</button>
+          <button class="btn-outline theme-marca">Outline</button>
+          <button class="btn-subtle theme-marca">Subtle</button>
+          <span class="badge theme-marca align-self-center">Badge</span>
+        </div>
+        <div class="alert theme-marca"><p>🧱 Alerta con tu tema terracota.</p></div>
+      </div>
+    voz:
+      - Un tema no es más que una clase que rellena los nueve roles genéricos. Vamos a crear theme marca.
+      - {texto: "Guardo el tono en una variable. Treinta y ocho es un terracota.", escribe: ".theme-marca {\n  --marca-h: 38;\n"}
+      - {texto: "El color sólido, igual en claro y en oscuro, porque es la identidad de la marca.", escribe: "  --bs-theme-base: oklch(55% 0.15 var(--marca-h));\n  --bs-theme-bg: oklch(55% 0.15 var(--marca-h));\n  --bs-theme-contrast: white;\n"}
+      - {texto: "Y los roles que dependen del fondo, con light dark: un valor para claro y otro para oscuro.", escribe: "  --bs-theme-fg: light-dark(oklch(50% 0.15 var(--marca-h)),\n                            oklch(78% 0.11 var(--marca-h)));\n  --bs-theme-bg-subtle: light-dark(oklch(96% 0.025 var(--marca-h)),\n                                  oklch(26% 0.05 var(--marca-h)));\n  --bs-theme-border: light-dark(oklch(82% 0.08 var(--marca-h)),\n                               oklch(48% 0.11 var(--marca-h)));\n}\n"}
+      - {texto: "En modo oscuro, el texto de color sube de luz, y los fondos suaves bajan. Todo resuelto.", tema: dark}
+      - Todos los componentes que entienden theme primary entienden ahora theme marca.
+
+  - tipo: puntos
+    numero: 5
+    titulo: Errores típicos
+    puntos:
+      - "Cambiar solo -bg: bg va con contrast, bg-subtle con fg"
+      - "Cambiar la escala en una zona: la zona hereda el resultado"
+      - "Meter el :root en una capa: pierde contra Bootstrap"
+      - "Colores fijos: usa light-dark() o un token"
+    voz:
+      - {texto: "Cuatro errores típicos. Uno: cambiar solo el fondo. Piensa en parejas. El fondo va con su contraste, y el fondo suave, con el texto de color.", muestra: 1}
+      - {texto: "Dos: cambiar la escala de la paleta dentro de una zona. No funciona, porque los roles ya se calcularon en root. En una zona, cambia los roles.", muestra: 2}
+      - {texto: "Tres: meter tu root dentro de una capa. Perdería contra Bootstrap. Los tokens van sin capa.", muestra: 3}
+      - {texto: "Y cuatro: colores fijos, que se ven genial en claro y desaparecen en oscuro. Usa light dark, o un token de Bootstrap.", muestra: 4}
+
+  - tipo: codigo
+    numero: 6
+    titulo: "oklch: L, C y H"
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.3
+    aplicar_css: true
+    resultado_html: |
+      <div id="muestrasH" class="vstack gap-3">
+        <div class="d-flex gap-2"><div class="muestra-hsl"></div><div class="muestra-hsl" style="--d: 60"></div><div class="muestra-hsl" style="--d: 120"></div><div class="muestra-hsl" style="--d: 180"></div></div>
+        <div class="d-flex gap-2"><div class="muestra"></div><div class="muestra" style="--d: 60"></div><div class="muestra" style="--d: 120"></div><div class="muestra" style="--d: 180"></div></div>
+      </div>
+    animar: {selector: "#muestrasH", variable: "--h", de: 20, a: 380, desde_frase: 4, hasta_frase: 5}
+    voz:
+      - Bootstrap 6 escribe sus colores en oklch. Tiene tres números.
+      - {texto: "L es la luz, de cero, negro, a cien, blanco. C es la intensidad del color. Y H es el tono, un ángulo en el círculo de color.", escribe: ".muestra {\n  width: 5rem; height: 5rem; border-radius: 1rem;\n  background: oklch(70% 0.14 calc(var(--h) + var(--d, 0)));\n}\n"}
+      - {texto: "Arriba pongo los mismos tonos en hsl, al cincuenta por ciento de luz.", escribe: ".muestra-hsl {\n  width: 5rem; height: 5rem; border-radius: 1rem;\n  background: hsl(calc(var(--h) + var(--d, 0)) 100% 50%);\n}\n#muestrasH { --h: 20; }\n"}
+      - En hsl, el amarillo brilla muchísimo más que el azul, aunque los dos digan cincuenta por ciento.
+      - Si giramos el tono, en oklch todos mantienen la misma luz. Por eso combinan mejor, y puedes predecir el contraste.
+      - Y para aclarar u oscurecer, solo tocas la L. El tono no se va.
+
+  - tipo: codigo
+    numero: 7
+    titulo: color-mix()
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.4
+    aplicar_css: true
+    resultado_html: |
+      <div class="d-flex flex-wrap gap-3">
+        <div class="caja tinte">Tinte</div>
+        <div class="caja sombra">Sombra</div>
+        <div class="caja transparencia">Transparencia</div>
+      </div>
+    voz:
+      - Color mix mezcla dos colores como si fueran pinturas. Es la herramienta con la que Bootstrap genera toda su paleta.
+      - {texto: "Partimos de un azul.", escribe: ".caja { --c: var(--bs-blue-500); padding: 1.5rem; border-radius: 1rem; }\n"}
+      - {texto: "Mezclado con blanco, sale un tinte, una versión clara.", escribe: ".tinte  { background: color-mix(in oklch, var(--c) 30%, white); }\n"}
+      - {texto: "Con negro, una sombra, una versión oscura.", escribe: ".sombra { background: color-mix(in oklch, var(--c) 60%, black); color: white; }\n"}
+      - {texto: "Y con transparent, una transparencia, como rgba, pero con cualquier variable.", escribe: ".transparencia { background: color-mix(in oklch, var(--c) 25%, transparent); }\n"}
+      - Mezcla siempre en oklch. En el espacio antiguo, los tonos intermedios salen grisáceos y sucios.
+
+  - tipo: puntos
+    numero: 8
+    titulo: Las 6 armonías
+    puntos:
+      - "Monocromática: un tono, varias luces"
+      - "Análoga: vecinos (±30°)"
+      - "Complementaria: el opuesto (+180°), en dosis pequeñas"
+      - "Complementaria dividida: +150° y +210°"
+      - "Tríada: +120° y +240°"
+      - "Tétrada: cuatro tonos, mejor en suave"
+    voz:
+      - {texto: "Las reglas para combinar colores son formas geométricas sobre el círculo. La monocromática usa un solo tono con varias luces. Es la más segura.", muestra: 1}
+      - {texto: "La análoga usa tonos vecinos. Da una sensación tranquila y natural.", muestra: 2}
+      - {texto: "La complementaria usa el opuesto, para que algo salte a la vista, como el botón de compra. Pero en dosis pequeñas.", muestra: 3}
+      - {texto: "La complementaria dividida tiene el contraste de la anterior, con menos tensión. Casi nunca sale mal.", muestra: 4}
+      - {texto: "La tríada es alegre, para marcas lúdicas. Un color manda, y los otros dos van suaves.", muestra: 5}
+      - {texto: "Y la tétrada sirve cuando necesitas muchas categorías, como etiquetas o gráficos. Casi siempre en versión suave.", muestra: 6}
+
+  - tipo: puntos
+    numero: 9
+    titulo: La regla 60-30-10
+    puntos:
+      - "60 % neutros: la pared"
+      - "30 % color de marca: los muebles"
+      - "10 % acento: el cojín llamativo"
+      - "Neutros con un toque del tono de la marca"
+    voz:
+      - {texto: "Elegir colores es la mitad. La otra mitad es cuánto usas de cada uno. El sesenta por ciento, neutros: el fondo, las tarjetas, el texto. Es la pared.", muestra: 1}
+      - {texto: "El treinta por ciento, tu color de marca: la cabecera, los iconos, los enlaces. Son los muebles.", muestra: 2}
+      - {texto: "Y el diez por ciento, el acento: el botón principal o una oferta. Es el cojín llamativo. Si todo tiene color, nada destaca.", muestra: 3}
+      - {texto: "Truco: si tu marca es cálida, dale a los grises un pelín de su tono, con muy poco croma.", muestra: 4}
+
+  - tipo: puntos
+    numero: 10
+    titulo: Contraste, daltonismo y modo oscuro
+    puntos:
+      - "Texto normal: 4,5:1 · grande e iconos: 3:1"
+      - "Los colores semánticos son un idioma"
+      - "Nunca solo color: añade icono y texto"
+      - "Modo oscuro: nada de negro puro ni blanco puro"
+      - "En oscuro, más arriba = más luz"
+    voz:
+      - {texto: "Un color precioso que no se lee no sirve. El texto normal necesita un contraste de cuatro coma cinco a uno, y el grande, de tres a uno.", muestra: 1}
+      - {texto: "Success, danger o warning no son decoración, son un idioma. Si tu marca es roja, diferencia el rojo de peligro.", muestra: 2}
+      - {texto: "Una de cada doce personas confunde colores. El color nunca puede ser la única pista: añade un icono y un texto.", muestra: 3}
+      - {texto: "Y el modo oscuro no es invertir colores. Nada de negro puro, ni texto blanco puro.", muestra: 4}
+      - {texto: "En oscuro no se ven las sombras, así que lo que está más arriba es más claro.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Inventa una marca y su sistema de color
+      - Color base y armonía, justificados
+      - :root con primary y accent, y un .theme-marca
+      - Una landing que respete el 60-30-10
+      - Contraste 4,5:1 en claro y en oscuro
+    voz:
+      - {texto: "Tu reto: inventa una marca, como una heladería o un gimnasio, y crea su sistema de color.", muestra: 1}
+      - {texto: "Elige un color base y una armonía en el laboratorio, y explica por qué en un comentario.", muestra: 2}
+      - {texto: "Crea tu archivo de marca, con primary y accent en root, y un theme marca para un tercer color.", muestra: 3}
+      - {texto: "Maqueta una landing que respete la regla sesenta, treinta, diez.", muestra: 4}
+      - {texto: "Y comprueba que todo se lee bien, en claro y en oscuro.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Degradados"
+    voz:
+      - Eso es todo. En la próxima lección veremos los degradados. ¡Hasta pronto!

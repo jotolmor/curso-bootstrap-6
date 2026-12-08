@@ -1,0 +1,142 @@
+# Guion del vídeo de la lección «Listas»
+leccion: leccion-listas.html
+titulo: Listas
+etiqueta: Lección 37 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: ul, ol y dl, utilidades, list group, estados, filas clicables, colores, contenido rico, pestañas, buscador, tareas y accesibilidad
+    voz:
+      - Hola. Abre cualquier app. Los chats, los ajustes del móvil, el carrito, las notificaciones. Casi todo son listas.
+      - Piensa en la carta de un restaurante. Cada plato es una línea con la misma estructura. Como todas se parecen, tu ojo las recorre sin esfuerzo, y compara.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Primero el significado
+    puntos:
+      - "<ul>: el orden no importa"
+      - "<ol>: el orden importa (start, reversed)"
+      - "<dl>: término y descripción"
+      - "Un lector anuncia «lista, 3 elementos»"
+      - "Hijos directos de ul y ol: siempre li"
+    voz:
+      - {texto: "Antes de pensar en clases, pregúntate qué tipo de lista es. Ul, cuando el orden no importa, como la lista de la compra.", muestra: 1}
+      - {texto: "Ol, cuando el orden importa, como los pasos de una receta. Y trae atributos útiles, como start o reversed.", muestra: 2}
+      - {texto: "Y dl, para parejas de término y descripción, como la ficha de un producto.", muestra: 3}
+      - {texto: "¿Por qué no usar div para todo? Porque un lector de pantalla anuncia lista, tres elementos, y permite saltar entre ellos. Con div, eso desaparece.", muestra: 4}
+      - {texto: "Y el error típico: un div directamente dentro de un ul. Los hijos directos son siempre li. Las cajas, dentro del li.", muestra: 5}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Sin estilo y en línea
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2.2
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - Muchas veces algo es una lista pero no quieres que lo parezca. Un menú, los enlaces del pie. La solución no es cambiar de etiqueta, sino quitar el aspecto.
+      - {texto: "Una lista normal, con sus viñetas.", escribe: "<ul>\n  <li>Aviso legal</li>\n  <li>Privacidad</li>\n  <li>Cookies</li>\n</ul>\n"}
+      - {texto: "List unstyled quita las viñetas y la sangría. Solo a esta lista, no a las sublistas.", cambia: {de: "<ul>", a: "<ul class=\"list-unstyled\">"}}
+      - {texto: "Y para ponerlos en la misma línea, list inline en la lista, y list inline item en cada li.", cambia: {de: "<ul class=\"list-unstyled\">\n  <li>Aviso legal</li>\n  <li>Privacidad</li>\n  <li>Cookies</li>", a: "<ul class=\"list-inline\">\n  <li class=\"list-inline-item\">Aviso legal</li>\n  <li class=\"list-inline-item\">Privacidad</li>\n  <li class=\"list-inline-item\">Cookies</li>"}}
+      - Si quieres más control, como separación exacta o columna en el móvil, usa flexbox sobre la propia lista.
+
+  - tipo: codigo
+    numero: 3
+    titulo: El list group y sus estados
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2
+    envoltorio: '<div class="p-4" style="max-width: 22rem">{}</div>'
+    voz:
+      - {texto: "El list group convierte una lista en un bloque con borde, filas separadas y esquinas redondeadas. El aspecto de una pantalla de ajustes. Dos clases: list group y list group item.", escribe: "<ul class=\"list-group\">\n  <li class=\"list-group-item\">📥 Recibidos</li>\n  <li class=\"list-group-item\">📤 Enviados</li>\n  <li class=\"list-group-item\">📝 Borradores</li>\n  <li class=\"list-group-item\">🗑️ Papelera</li>\n</ul>\n"}
+      - {texto: "Active responde a ¿dónde estoy? Con aria current, porque la clase es solo pintura.", cambia: {de: "<li class=\"list-group-item\">📥 Recibidos", a: "<li class=\"list-group-item active\" aria-current=\"true\">📥 Recibidos"}}
+      - {texto: "Y disabled, a ¿qué no puedo usar ahora?", cambia: {de: "<li class=\"list-group-item\">🗑️ Papelera", a: "<li class=\"list-group-item disabled\" aria-disabled=\"true\">🗑️ Papelera"}}
+      - "Úsalo cuando cada fila es una cosa con la que puedes hacer algo. En el texto de un artículo, una lista normal. Para comparar columnas de datos, una tabla."
+
+  - tipo: puntos
+    numero: 4
+    titulo: Filas clicables, flush y numeradas
+    puntos:
+      - "Si se pulsa: <a> o <button> + list-group-item-action"
+      - "Te lleva a otro sitio: enlace; hace algo: botón"
+      - "list-group-flush: dentro de una tarjeta"
+      - "list-group-numbered en un <ol>"
+      - "Horizontal responsive: ¡container queries!"
+    voz:
+      - {texto: "Si la fila se puede pulsar, nada de un onclick en un li. No recibe foco, ni responde a intro. Usa un enlace o un botón, con list group item action, y el contenedor pasa a ser un div.", muestra: 1}
+      - {texto: "La regla: si te lleva a otro sitio, enlace. Si hace algo aquí, botón.", muestra: 2}
+      - {texto: "List group flush quita el borde exterior. Sirve para meter la lista dentro de algo que ya tiene borde, como una tarjeta.", muestra: 3}
+      - {texto: "List group numbered, en un ol, dibuja los números con un contador.", muestra: 4}
+      - {texto: "Y ojo, en la versión seis, md dos puntos list group horizontal no mira la pantalla. Es una container query: mira el ancho de un antepasado con contains inline.", muestra: 5}
+
+  - tipo: puntos
+    numero: 5
+    titulo: Colores y contenido rico
+    puntos:
+      - "theme-* en una fila o en toda la lista"
+      - "El color nunca es la única pista"
+      - "Avatar · título y texto · badge y acciones"
+      - "min-w-0 para que text-truncate funcione"
+      - "stretched-link: toda la fila clicable"
+    voz:
+      - {texto: "No hay una clase de color propia del list group. Se usa theme, en una fila, o en la lista entera.", muestra: 1}
+      - {texto: "Y el color nunca debe ser la única pista. Cada aviso, con su icono, y la palabra error, o aviso.", muestra: 2}
+      - {texto: "Un list group item es una caja normal. El esquema de casi todas las apps tiene tres zonas: un avatar, el título con el texto, y a la derecha un badge o las acciones.", muestra: 3}
+      - {texto: "El truco: min w cero. Un hijo flex no quiere medir menos que su contenido, así que text truncate no recorta. Min w cero le da permiso para encoger.", muestra: 4}
+      - {texto: "Y para que toda la fila sea clicable, con un botón aparte, stretched link en el enlace, y el botón elevado por encima.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: Checks, descripciones y pestañas
+    puntos:
+      - "La fila entera es el <label>"
+      - "Radios: mismo name, dentro de fieldset y legend"
+      - "<dl> en dos columnas con el grid"
+      - "List group + Tab: data-bs-toggle=\"tab\""
+      - "Sin escribir JavaScript"
+    voz:
+      - {texto: "Para elegir opciones, que la fila entera sea el label. Se puede pulsar en cualquier punto, y en el móvil se agradece muchísimo.", muestra: 1}
+      - {texto: "Los radios de un grupo comparten el mismo name. Y fieldset con legend dice a qué pregunta responden.", muestra: 2}
+      - {texto: "Una lista de descripción, en dos columnas con el grid. O cada pareja en un div con list group item, para tener separadores.", muestra: 3}
+      - {texto: "Y la lista a la izquierda, el contenido a la derecha. Es el plugin Tab, el de las pestañas, que también reconoce un list group.", muestra: 4}
+      - {texto: "Data bs toggle tab, data bs target, y paneles dentro de tab content. Sin escribir JavaScript.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: Buscar, tareas y reordenar
+    puntos:
+      - "Buscador: ocultar con hidden y sin tildes"
+      - "Tareas: <template> + textContent"
+      - "Reordenar: primero los botones, luego arrastrar"
+      - "Listas largas: max-height + overflow-auto"
+      - "Línea de tiempo: un <ol> y dos pseudoelementos"
+    voz:
+      - {texto: "Un buscador en una lista corta: al escribir, comparas cada fila, y ocultas las que no coinciden con hidden. Y quita las tildes antes de comparar, para que málaga con o sin tilde coincidan.", muestra: 1}
+      - {texto: "Para añadir tareas, un template con la fila vacía, y el texto del usuario con text content. Nunca inner HTML.", muestra: 2}
+      - {texto: "Arrastrar es imposible para quien usa teclado. Las pautas piden una alternativa: primero, botones de subir y bajar.", muestra: 3}
+      - {texto: "Para que una lista larga no se coma la página, una altura máxima, y overflow auto. Con encabezados sticky.", muestra: 4}
+      - {texto: "Y Bootstrap no trae una línea de tiempo, pero es solo un ol con un punto y una línea, con before y after.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Tu gestor de tareas en una tarjeta
+      - Botones para subir y bajar
+      - Buscador sin tildes y «sin resultados»
+      - localStorage y textContent
+      - Línea de tiempo con las 3 últimas hechas
+    voz:
+      - {texto: "Tu reto: un gestor de tareas, dentro de una tarjeta, con list group flush.", muestra: 1}
+      - {texto: "Con botones para subir y bajar cada tarea.", muestra: 2}
+      - {texto: "Un buscador que ignore las tildes, con un mensaje cuando no haya resultados.", muestra: 3}
+      - {texto: "Guarda las tareas en local storage, y píntalas al cargar, siempre con text content.", muestra: 4}
+      - {texto: "Y debajo, una línea de tiempo con las tres últimas tareas completadas.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Badges"
+    voz:
+      - Eso es todo. En la próxima lección veremos los badges. ¡Hasta pronto!

@@ -1,0 +1,232 @@
+# Guion del vídeo de la lección «Utilidades»
+leccion: leccion-utilidades.html
+titulo: Utilidades
+etiqueta: Lección 4 · Básico → Intermedio
+estilos_leccion: true
+
+escenas:
+  - tipo: portada
+    subtitulo: Clases pequeñas que hacen una sola cosa, y se combinan
+    voz:
+      - Hola. En esta lección vamos a conocer las utilidades, las piezas pequeñas con las que maquetarás casi todo.
+      - Espaciado, tamaños, bordes, esquinas, posición, visibilidad… todo sin escribir CSS propio.
+
+  - tipo: codigo
+    numero: 1
+    titulo: ¿Qué es una utilidad?
+    lenguaje: css
+    archivo: bootstrap.css
+    voz:
+      - Una utilidad es una clase que hace una sola cosa, y casi siempre cambia una sola propiedad. Esto es, literalmente, lo que hay dentro de Bootstrap.
+      - {texto: "Mt 5 pone un margen arriba de un rem.", escribe: ".mt-5          { margin-block-start: 1rem; }\n"}
+      - {texto: "Rounded circle redondea en círculo.", escribe: ".rounded-circle { border-radius: 50%; }\n"}
+      - {texto: "D none oculta, y w 100 ocupa todo el ancho.", escribe: ".d-none        { display: none; }\n.w-100         { width: 100%; }\n"}
+      - Es como usar piezas de lego estándar en vez de muebles a medida. Cada pieza hace una sola cosa, pero combinándolas construyes casi cualquier cosa.
+
+  - tipo: puntos
+    titulo: ¿Por qué es tan cómodo?
+    puntos:
+      - No inventas nombres de clases
+      - No saltas de archivo
+      - Todo sale de la misma escala
+      - Cambiar un elemento no rompe otros
+      - "Clase propia: solo si repites mucho, o algo no existe"
+    voz:
+      - {texto: "No tienes que inventar nombres, que es de lo más difícil en programación.", muestra: 1}
+      - {texto: "Ves el aspecto de un elemento leyendo su HTML, sin saltar de archivo.", muestra: 2}
+      - {texto: "Todos los espacios salen de la misma escala, así que la web respira igual en todas partes.", muestra: 3}
+      - {texto: "Y cambiar p 5 por p 8 en un elemento no afecta a ningún otro.", muestra: 4}
+      - {texto: "Las utilidades no son una religión. Crea una clase propia cuando repites la misma ristra de clases en muchos sitios, o cuando necesitas algo que no existe, como una animación.", muestra: 5}
+
+  - tipo: puntos
+    numero: 2
+    titulo: Cómo se lee un nombre
+    puntos:
+      - "md: → prefijo (opcional)"
+      - "p → propiedad (padding)"
+      - "t → lado (top)"
+      - "5 → valor (paso 5 = 1 rem)"
+      - "s = start · e = end · x = horizontal · y = vertical"
+    voz:
+      - Los nombres parecen jeroglíficos, pero siguen siempre el mismo patrón. Por ejemplo, md dos puntos pt 5.
+      - {texto: "Primero, el prefijo de pantalla, que es opcional.", muestra: 1}
+      - {texto: "Luego la propiedad: p de padding.", muestra: 2}
+      - {texto: "El lado: t de top, arriba.", muestra: 3}
+      - {texto: "Y el valor: el paso cinco de la escala, un rem. Se lee: desde tablet, padding arriba de un rem.", muestra: 4}
+      - {texto: "Los lados son start y end, en vez de izquierda y derecha, para que la misma clase funcione en idiomas que se escriben de derecha a izquierda.", muestra: 5}
+
+  - tipo: codigo
+    numero: 3
+    titulo: Por qué las utilidades ganan siempre
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="d-flex flex-wrap gap-3 align-items-center">{}</div>'
+    voz:
+      - Bootstrap 6 ordena todo su CSS en capas. Gana la capa que va más tarde en la lista, y la última es la de utilidades.
+      - {texto: "Un botón trae su propio redondeo y su propio relleno.", escribe: "<button class=\"btn-solid theme-primary\">Botón normal</button>\n"}
+      - {texto: "Pero rounded pill y px 8 mandan sobre ellos.", escribe: "<button class=\"btn-solid theme-primary rounded-pill px-8\">Píldora</button>\n"}
+      - {texto: "O al revés: esquinas rectas y una sombra grande.", escribe: "<button class=\"btn-solid theme-primary rounded-0 shadow-lg\">Recto</button>\n"}
+      - Y una trampa. Tu CSS escrito sin capa gana a todo. Si una utilidad no hace caso, mete tu CSS en arroba layer custom.
+
+  - tipo: codigo
+    numero: 4
+    titulo: Margin y padding
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="vstack gap-4">{}</div>'
+    voz:
+      - Padding es el relleno por dentro. Se ve de color, porque el fondo lo cubre. Margin es el espacio por fuera, y siempre es transparente.
+      - {texto: "Con p 5, el fondo se extiende alrededor del contenido.", escribe: "<div class=\"border rounded-3\">\n  <div class=\"p-5 bg-subtle-primary\">p-5: relleno dentro</div>\n</div>\n"}
+      - {texto: "Con m 5, la caja se separa de su padre.", escribe: "<div class=\"border rounded-3\">\n  <div class=\"m-5 bg-subtle-accent\">m-5: margen fuera</div>\n</div>\n"}
+      - {texto: "Y añadiendo un lado, solo afecta a ese lado. Px 8 es relleno a izquierda y derecha.", escribe: "<div class=\"d-flex gap-2\">\n  <div class=\"pt-8 bg-subtle-success\">pt-8</div>\n  <div class=\"px-8 bg-subtle-success\">px-8</div>\n</div>\n"}
+
+  - tipo: puntos
+    titulo: La escala del 0 al 12
+    puntos:
+      - "1 → 0,25 rem · 3 → 0,5 rem"
+      - "5 → 1 rem (el paso estándar)"
+      - "8 → 1,75 rem · 12 → 3 rem"
+      - "auto → se come el espacio libre"
+      - "⚠️ En Bootstrap 5, 1 rem era p-3"
+    voz:
+      - Los números no son píxeles, son pasos de una escala. Sirve igual para margin, padding y gap.
+      - {texto: "Paso uno, un cuarto de rem. Paso tres, medio rem.", muestra: 1}
+      - {texto: "Paso cinco, un rem. Es el paso estándar.", muestra: 2}
+      - {texto: "Y sube hasta el doce, tres rem.", muestra: 3}
+      - {texto: "En los márgenes también existe auto, que se come todo el espacio libre. Mx auto centra un bloque, siempre que tenga un ancho menor que su padre.", muestra: 4}
+      - {texto: "Ojo si vienes de Bootstrap 5. Allí la escala iba del cero al cinco, y un rem era p 3.", muestra: 5}
+
+  - tipo: codigo
+    numero: 5
+    titulo: Separar hijos
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="vstack gap-5">{}</div>'
+    voz:
+      - Muchas veces no quieres espaciar un elemento, sino separar a todos los hijos de un contenedor.
+      - {texto: "Si el padre es flex o grid, usa gap: hueco solo entre los hijos.", escribe: "<div class=\"hstack gap-3\">\n  <span class=\"badge theme-primary\">HTML</span>\n  <span class=\"badge theme-primary\">CSS</span>\n  <span class=\"badge theme-primary\">Bootstrap</span>\n</div>\n"}
+      - {texto: "Divide y dibuja una línea entre cada fila.", escribe: "<div class=\"divide-y border rounded-5\">\n  <div class=\"p-3\">📥 Bandeja de entrada</div>\n  <div class=\"p-3\">⭐ Destacados</div>\n  <div class=\"p-3\">🗑️ Papelera</div>\n</div>\n"}
+      - {texto: "Y vr dibuja un separador vertical suelto.", escribe: "<div class=\"hstack gap-3\">\n  <span>Inicio</span>\n  <div class=\"vr\"></div>\n  <span>Blog</span>\n</div>\n"}
+      - Sin flex, usa space y, que pone un margen debajo de cada hijo menos del último.
+
+  - tipo: puntos
+    numero: 6
+    titulo: Anchos y altos
+    puntos:
+      - "w-25 · w-50 · w-75 · w-100 → porcentaje"
+      - "⚠️ w-5 mide 5 rem, pero p-5 mide 1 rem"
+      - "h-50 necesita un padre con altura"
+      - "min-vh-100 · min-dvh-100 → toda la pantalla"
+    voz:
+      - {texto: "W y h cambian el ancho y el alto. W 50 es la mitad del padre.", muestra: 1}
+      - {texto: "Y aquí hay trampa: w 5 mide cinco rem, pero p 5 mide un rem. Son escalas distintas.", muestra: 2}
+      - {texto: "Las alturas en porcentaje necesitan un padre con altura. Si no, el navegador las ignora.", muestra: 3}
+      - {texto: "Y vh y dvh miden respecto a la ventana. Min dvh 100 es ideal para una portada que llena la pantalla del móvil.", muestra: 4}
+
+  - tipo: codigo
+    numero: 7
+    titulo: Bordes y esquinas
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="d-flex flex-wrap gap-3">{}</div>'
+    voz:
+      - "Un borde tiene tres ingredientes: dónde, cuánto y de qué color."
+      - {texto: "Border crea el borde. Border 3 le da grosor, y border primary color.", escribe: "<div class=\"p-4 border border-3 border-primary\">Borde</div>\n"}
+      - El error típico es poner solo border primary y no ver nada. El color solo cambia un borde que ya existe.
+      - {texto: "Las esquinas se redondean con rounded, del cero al nueve.", escribe: "<div class=\"p-4 border rounded-7\">rounded-7</div>\n"}
+      - {texto: "Rounded pill da forma de píldora, y rounded circle, un círculo.", escribe: "<div class=\"p-4 border rounded-pill\">pill</div>\n<div class=\"p-5 border rounded-circle\">○</div>\n"}
+      - {texto: "Y puedes redondear solo un lado, como solo arriba.", escribe: "<div class=\"p-4 bg-subtle-accent rounded-9 rounded-bottom-0\">solo arriba</div>\n"}
+
+  - tipo: codigo
+    numero: 9
+    titulo: Display y responsive
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    ancho: 375
+    zoom: 1.3
+    voz:
+      - Display decide cómo se comporta una caja, o si directamente no existe. Y todas las d aceptan prefijo de pantalla.
+      - {texto: "Este aviso se ve solo en el móvil: d block, y md d none.", escribe: "<p class=\"d-block md:d-none p-3 bg-subtle-primary rounded-3\">📱 Solo en móvil</p>\n"}
+      - {texto: "Y este, solo desde tablet.", escribe: "<p class=\"d-none md:d-block p-3 bg-subtle-accent rounded-3\">💻 Desde tablet</p>\n"}
+      - {texto: "Si cambiamos a una tablet, se cambian.", ancho: 768}
+      - Ocultar en algo no existe como tal. Lo que haces es encender y apagar por tramos.
+
+  - tipo: puntos
+    numero: 10
+    titulo: Tres formas de esconder
+    puntos:
+      - "invisible → no se ve, pero ocupa su hueco"
+      - "d-none → no se ve ni ocupa sitio"
+      - "visually-hidden → no se ve, pero el lector de pantalla lo lee"
+    voz:
+      - {texto: "Invisible: no se ve, pero sigue ocupando su hueco.", muestra: 1}
+      - {texto: "D none: no se ve, y no ocupa sitio, como si no existiera.", muestra: 2}
+      - {texto: "Y visually hidden: no se ve, pero el lector de pantalla sí lo lee. Es el gran aliado de la accesibilidad, por ejemplo para explicar un icono.", muestra: 3}
+
+  - tipo: codigo
+    numero: 11
+    titulo: Posición
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    voz:
+      - Con position sacas una caja de su sitio y la clavas en un punto exacto. La pareja inseparable es un padre con position relative, y un hijo con position absolute.
+      - {texto: "Por ejemplo, un avatar…", escribe: "<div class=\"position-relative d-inline-block\">\n  <div class=\"bg-primary rounded-circle\" style=\"width:4rem;height:4rem\"></div>\n"}
+      - {texto: "…con una insignia en la esquina. Top 0 y start 100 la llevan a la esquina, y translate middle la centra justo encima.", escribe: "  <span class=\"position-absolute top-0 start-100 translate-middle badge theme-danger rounded-pill\">3</span>\n</div>\n"}
+      - Para cosas que se quedan pegadas al hacer scroll, tienes sticky top. Y z index decide qué queda encima cuando dos cosas se solapan.
+
+  - tipo: codigo
+    numero: 12
+    titulo: Overflow y texto cortado
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="vstack gap-4">{}</div>'
+    voz:
+      - {texto: "Text truncate corta un texto largo con puntos suspensivos, en una sola línea.", escribe: "<p class=\"text-truncate border rounded-3 p-3 mb-0\" style=\"max-width: 18rem\">Un título larguísimo que no cabe en esta caja</p>\n"}
+      - {texto: "Y overflow hidden recorta lo que se sale. Por ejemplo, una imagen en una caja redondeada.", escribe: "<div class=\"rounded-7 overflow-hidden border\" style=\"max-width: 18rem\">\n  <div class=\"p-8 bg-primary\"></div>\n  <div class=\"p-3\">La imagen respeta las esquinas</div>\n</div>\n"}
+
+  - tipo: puntos
+    titulo: 🚦 Cuándo no abusar
+    puntos:
+      - Empieza con utilidades
+      - Si algo se repite mucho, conviértelo en componente
+      - Las utilidades de tamaño no son responsive
+      - "Mete tu CSS en @layer custom"
+    voz:
+      - {texto: "Empieza siempre con utilidades.", muestra: 1}
+      - {texto: "Cuando una misma combinación se repite muchas veces, conviértela en una clase o en un componente.", muestra: 2}
+      - {texto: "Para anchos que cambian según la pantalla, usa el grid. Las utilidades de tamaño no tienen versión responsive.", muestra: 3}
+      - {texto: "Y tu propio CSS, mételo en la capa custom, para que las utilidades puedan corregirlo.", muestra: 4}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Una tarjeta de perfil solo con utilidades
+      - Avatar redondo con un punto de estado
+      - Nombre cortado si es muy largo
+      - Estadísticas separadas con líneas
+      - Más aire en escritorio que en el móvil
+    voz:
+      - {texto: "Tu reto: maqueta una tarjeta de perfil solo con utilidades.", muestra: 1}
+      - {texto: "Con un avatar redondo y un punto de estado en la esquina.", muestra: 2}
+      - {texto: "El nombre se corta con puntos suspensivos si es muy largo.", muestra: 3}
+      - {texto: "Debajo, unas estadísticas separadas con líneas.", muestra: 4}
+      - {texto: "Y con más aire en escritorio que en el móvil.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Componentes esenciales"
+    voz:
+      - Eso es todo. En la próxima lección veremos los componentes esenciales. ¡Hasta pronto!

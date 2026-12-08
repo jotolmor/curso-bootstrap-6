@@ -1,0 +1,173 @@
+# Guion del vídeo de la lección «Degradados y degradados en movimiento»
+leccion: leccion-degradados.html
+titulo: Degradados y degradados en movimiento
+etiqueta: Lección 11 · Intermedio
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Lineales, radiales, cónicos, patrones, texto, bordes y animación
+    voz:
+      - Hola. Un degradado es una imagen que dibuja el navegador a partir de unas pocas instrucciones. No pesa nada, y se adapta a cualquier tamaño.
+      - Piensa en un pintor con un aerógrafo. No le das un cuadro terminado, le das instrucciones. Empieza en violeta, a la mitad rosa, y al final naranja.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Lo que trae Bootstrap 6
+    puntos:
+      - ".bg-gradient: un velo blanco suave encima del fondo"
+      - "Lee la variable --bs-gradient"
+      - "No hay clases de ángulos, radiales ni cónicos"
+      - "Todo lo demás: CSS propio"
+    voz:
+      - {texto: "Bootstrap 6 trae muy poco. La clase bg gradient pone un velo blanco suave encima del color de fondo.", muestra: 1}
+      - {texto: "Ese velo sale de la variable bs gradient. Si la redefines, cambia el velo.", muestra: 2}
+      - {texto: "Pero no hay clases de ángulos, ni de degradados radiales o cónicos, ni animaciones.", muestra: 3}
+      - {texto: "Así que en esta lección escribimos nuestro propio CSS.", muestra: 4}
+
+  - tipo: codigo
+    numero: 2
+    titulo: linear-gradient
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.4
+    aplicar_css: true
+    resultado_html: |
+      <div class="vstack gap-3">
+        <div class="caja uno"></div>
+        <div class="caja dos"></div>
+        <div class="caja tres"></div>
+      </div>
+    animar: {selector: ".tres", variable: "--a", de: 0, a: 360, desde_frase: 5, hasta_frase: 6}
+    voz:
+      - {texto: "La receta: la dirección y, después, la lista de colores.", escribe: ".caja { height: 6rem; border-radius: 1rem; }\n\n.uno {\n  background: linear-gradient(to right, var(--bs-violet-500), var(--bs-orange-400));\n}\n"}
+      - {texto: "La dirección se puede dar con palabras, como to right, hacia la derecha. Ojo, sin el to, no funciona."}
+      - {texto: "O con ángulos. Cero grados apunta hacia arriba, y se gira como las agujas del reloj. Noventa es hacia la derecha.", escribe: ".dos {\n  background: linear-gradient(135deg, var(--bs-teal-400), var(--bs-blue-600));\n}\n"}
+      - {texto: "Y el ángulo puede venir de una variable.", escribe: ".tres {\n  --a: 0;\n  background: linear-gradient(calc(var(--a) * 1deg),\n              var(--bs-pink-500), var(--bs-amber-300));\n}\n"}
+      - Si la cambiamos,
+      - el degradado gira. Esa es la base de las animaciones que verás al final.
+
+  - tipo: codigo
+    numero: 3
+    titulo: Paradas y rayas
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.4
+    aplicar_css: true
+    resultado_html: |
+      <div class="vstack gap-3">
+        <div class="caja reparto"></div>
+        <div class="caja franjas"></div>
+        <div class="caja rayas"></div>
+      </div>
+    voz:
+      - {texto: "Cada color es una parada. Sin posición, se reparten a partes iguales. Con posición, mandas tú: aquí el rosa ocupa solo una franja estrecha.", escribe: ".caja { height: 6rem; border-radius: 1rem; }\n\n.reparto {\n  background: linear-gradient(to right,\n    var(--bs-violet-500) 20%, var(--bs-pink-400) 45% 55%, var(--bs-amber-300) 80%);\n}\n"}
+      - {texto: "Si dos paradas están en la misma posición, el color cambia de golpe. Es una parada dura, y el degradado se convierte en bandas.", escribe: ".franjas {\n  background: linear-gradient(to right,\n    var(--bs-red-500) 0 33%, var(--bs-amber-300) 0 66%, var(--bs-blue-500) 0);\n}\n"}
+      - {texto: "Y con repeating linear gradient, el tramo se repite como un azulejo. Así se hacen las rayas.", escribe: ".rayas {\n  background: repeating-linear-gradient(45deg,\n    var(--bs-amber-300) 0 12px, var(--bs-gray-900) 0 24px);\n}\n"}
+
+  - tipo: codigo
+    numero: 4
+    titulo: radial y conic
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.4
+    aplicar_css: true
+    resultado_html: |
+      <div class="d-flex flex-wrap gap-4">
+        <div class="bola esfera"></div>
+        <div class="bola tarta" role="img" aria-label="Tarta: 40 %, 35 % y 25 %"></div>
+        <div class="bola rueda"></div>
+      </div>
+    voz:
+      - {texto: "El radial sale del centro hacia fuera, como las ondas al tirar una piedra al agua. Con la luz arriba a la izquierda, parece una esfera.", escribe: ".bola { width: 9rem; height: 9rem; border-radius: 50%; }\n\n.esfera {\n  background: radial-gradient(circle at 30% 30%,\n    var(--bs-blue-200), var(--bs-blue-600) 60%, var(--bs-blue-900));\n}\n"}
+      - {texto: "El cónico va alrededor de un punto, como la aguja de un reloj. Con paradas duras, es un gráfico de tarta. Ponle role img y un aria label con los datos.", escribe: ".tarta {\n  background: conic-gradient(var(--bs-teal-500) 0 40%,\n    var(--bs-amber-400) 0 75%, var(--bs-pink-500) 0);\n}\n"}
+      - {texto: "Y en oklch, dando la vuelta larga, sale una rueda de color.", escribe: ".rueda {\n  background: conic-gradient(in oklch longer hue,\n    oklch(70% 0.2 0), oklch(70% 0.2 0));\n}\n"}
+
+  - tipo: codigo
+    numero: 5
+    titulo: "Espacios de color: adiós a la zona gris"
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.4
+    aplicar_css: true
+    resultado_html: |
+      <div class="vstack gap-3">
+        <div class="caja srgb"></div>
+        <div class="caja oklab"></div>
+        <div class="caja oklch"></div>
+      </div>
+    voz:
+      - ¿Has hecho alguna vez un degradado de azul a amarillo, y en medio te ha salido un gris sucio? Es culpa del espacio de color.
+      - {texto: "En srgb, el clásico, el camino pasa por el centro, y sale gris.", escribe: ".caja { height: 5rem; border-radius: 1rem; }\n\n.srgb  { background: linear-gradient(to right in srgb, blue, yellow); }\n"}
+      - {texto: "En oklab, el brillo cambia de forma uniforme.", escribe: ".oklab { background: linear-gradient(to right in oklab, blue, yellow); }\n"}
+      - {texto: "Y en oklch, da la vuelta por el borde de la rueda, con colores vivos todo el camino.", escribe: ".oklch { background: linear-gradient(to right in oklch, blue, yellow); }\n"}
+      - Se escribe justo después de la dirección. Y en navegadores antiguos, pon antes un degradado normal de respaldo.
+
+  - tipo: codigo
+    numero: 6
+    titulo: Capas, mesh y cristal
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.2
+    aplicar_css: true
+    resultado_html: |
+      <div class="mesh">
+        <div class="cristal">El texto va sobre el cristal, no sobre el degradado.</div>
+      </div>
+    voz:
+      - {texto: "Background acepta varias capas, separadas por comas. La primera es la de arriba. Cada capa es una mancha de color que se desvanece hacia transparente.", escribe: ".mesh {\n  padding: 3rem; border-radius: 1.5rem;\n  background:\n    radial-gradient(at 20% 20%, var(--bs-pink-500) 0, transparent 55%),\n    radial-gradient(at 80% 30%, var(--bs-violet-500) 0, transparent 55%),\n    radial-gradient(at 50% 90%, var(--bs-cyan-400) 0, transparent 55%),\n    var(--bs-indigo-950);\n}\n"}
+      - {texto: "La última, un color liso, da la base. Donde se solapan, los colores se mezclan. Eso es un mesh."}
+      - {texto: "Y encima, un cristal con backdrop filter. El texto va sobre el cristal, para que el contraste sea estable.", escribe: ".cristal {\n  padding: 2rem; border-radius: 1rem; color: white;\n  background: rgb(255 255 255 / .12);\n  backdrop-filter: blur(16px) saturate(1.5);\n  border: 1px solid rgb(255 255 255 / .25);\n}\n"}
+
+  - tipo: codigo
+    numero: 7
+    titulo: Texto y bordes degradados
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.3
+    aplicar_css: true
+    resultado_html: |
+      <div class="vstack gap-5 align-items-start">
+        <h2 class="titular">Aprende degradados</h2>
+        <div class="borde">Tarjeta con borde degradado</div>
+      </div>
+    voz:
+      - {texto: "El texto no admite un degradado en color. El truco: el degradado va de fondo, se recorta con la forma de las letras, y el texto se vuelve transparente.", escribe: ".titular {\n  font-size: 3.5rem; font-weight: 800;\n  color: var(--bs-violet-600);   /* respaldo */\n  background: linear-gradient(90deg, var(--bs-violet-600), var(--bs-pink-500));\n  background-clip: text;\n  color: transparent;\n}\n"}
+      - {texto: "Para un borde degradado, dos fondos. El de dentro, liso, recortado al relleno. El de fuera, el degradado, que solo asoma por el borde transparente.", escribe: ".borde {\n  padding: 2rem; border-radius: 1rem;\n  border: 3px solid transparent;\n  background:\n    linear-gradient(var(--bs-bg-body), var(--bs-bg-body)) padding-box,\n    linear-gradient(135deg, var(--bs-teal-400), var(--bs-violet-500)) border-box;\n}\n"}
+
+  - tipo: puntos
+    numero: 8
+    titulo: Degradados en movimiento
+    puntos:
+      - "background-size grande + background-position"
+      - "filter: hue-rotate() para girar el tono"
+      - "@property: animar ángulos y paradas"
+      - "Bordes que giran, blobs, brillos, skeletons"
+      - "♿ Siempre con prefers-reduced-motion y botón de pausa"
+    voz:
+      - {texto: "Para mover un degradado hay varios trucos. El clásico: hacerlo más grande que la caja, y desplazarlo con background position.", muestra: 1}
+      - {texto: "Otro: girar todos los tonos con el filtro hue rotate.", muestra: 2}
+      - {texto: "Y el más potente: arroba property. Registra una variable con su tipo, y así el navegador puede animar un ángulo o la posición de una parada.", muestra: 3}
+      - {texto: "Con eso se hacen bordes que giran, manchas que flotan, brillos que pasan por un botón, o los esqueletos de carga.", muestra: 4}
+      - {texto: "Pero siempre dentro de prefers reduced motion, y con un botón de pausa. A mucha gente, el movimiento le marea. Los verás todos en la lección.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - La tarjeta «Plan Pro» definitiva
+      - Fondo mesh con grano, claro y oscuro
+      - Tarjeta de cristal con borde cónico que gira
+      - Precio con texto degradado en oklch
+      - Animaciones con prefers-reduced-motion y pausa
+    voz:
+      - {texto: "Tu reto: la tarjeta Plan Pro definitiva.", muestra: 1}
+      - {texto: "Un fondo mesh con grano, distinto en claro y en oscuro.", muestra: 2}
+      - {texto: "La tarjeta, de cristal, con un borde cónico que gire.", muestra: 3}
+      - {texto: "El precio, con texto degradado en oklch, y su color de respaldo.", muestra: 4}
+      - {texto: "Y todas las animaciones, respetando a quien no quiere movimiento.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Tipografía"
+    voz:
+      - Eso es todo. En la próxima lección veremos la tipografía. ¡Hasta pronto!

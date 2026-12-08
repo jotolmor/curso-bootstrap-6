@@ -1,0 +1,182 @@
+# Guion del vídeo de la lección «Botones de todo tipo»
+leccion: leccion-botones.html
+titulo: Botones de todo tipo
+etiqueta: Lección 25 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Botón o enlace, type, variables, variantes, iconos, estados, carga, grupos, efectos y accesibilidad
+    voz:
+      - Hola. Piensa en el botón de un ascensor. Sin leer instrucciones sabes que se puede pulsar, qué va a pasar, y cuando lo pulsas, se enciende para decirte, te he oído.
+      - Un buen botón web cumple ese mismo contrato. En esta lección, todo lo que separa un botón que se ve de un botón que funciona.
+
+  - tipo: codigo
+    numero: 1
+    titulo: ¿Botón o enlace?
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.8
+    envoltorio: '<div class="p-4 d-flex flex-wrap gap-3 align-items-start">{}</div>'
+    voz:
+      - Las clases de Bootstrap solo cambian el aspecto. El comportamiento lo pone la etiqueta. La pregunta es, ¿me lleva a un sitio, o hace algo aquí?
+      - {texto: "Si te lleva a otra página, es un enlace, aunque parezca un botón. Se puede abrir en otra pestaña.", escribe: "<a class=\"btn-solid theme-inverse\" href=\"/precios\">Ver precios</a>\n\n"}
+      - {texto: "Si hace algo aquí, es un botón. Y escribe siempre el type. Dentro de un formulario, si no lo dices, es submit, y envía.", escribe: "<button type=\"button\" class=\"btn-outline theme-secondary\">\n  Mostrar detalles\n</button>\n"}
+      - Los dos errores clásicos. Un div con onclick, que no recibe el foco ni responde al teclado. Y un enlace con almohadilla para una acción, que salta arriba de la página.
+
+  - tipo: codigo
+    numero: 2
+    titulo: Variantes, temas y tamaños
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    envoltorio: '<div class="p-4 d-flex flex-wrap gap-3 align-items-center">{}</div>'
+    voz:
+      - {texto: "La variante dice cuánto grita el botón. Sólido, contorno, suave o solo texto.", escribe: "<button type=\"button\" class=\"btn-solid theme-primary\">Sólido</button>\n<button type=\"button\" class=\"btn-outline theme-primary\">Contorno</button>\n<button type=\"button\" class=\"btn-subtle theme-primary\">Suave</button>\n<button type=\"button\" class=\"btn-text theme-primary\">Texto</button>\n\n"}
+      - {texto: "Y el tema dice de qué habla. Danger, solo para lo que destruye. Success, para confirmar.", escribe: "<button type=\"button\" class=\"btn-solid theme-danger\">Eliminar</button>\n<button type=\"button\" class=\"btn-solid theme-success\">Confirmar</button>\n\n"}
+      - {texto: "Hay cuatro tamaños, con la misma altura mínima que los campos de formulario. Y la forma, con utilidades: una píldora, con rounded pill.", escribe: "<button type=\"button\" class=\"btn-outline theme-secondary btn-sm\">Pequeño</button>\n<button type=\"button\" class=\"btn-outline theme-secondary btn-lg rounded-pill px-6\">\n  Píldora grande</button>\n"}
+      - Nunca dependas solo del color. El texto debe decirlo también. Y elige una forma, y mantenla en todo el sitio.
+
+  - tipo: codigo
+    numero: 3
+    titulo: Tu botón de marca con variables
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.6
+    aplicar_css: true
+    resultado_html: |
+      <div class="d-flex gap-3 p-6">
+        <button type="button" class="btn-solid boton-marca">Reservar mesa</button>
+        <button type="button" class="btn-solid boton-marca btn-lg">Grande también</button>
+      </div>
+    voz:
+      - Por dentro, cada valor del botón es una variable. Para crear tu botón de marca, no pelees con hover e important.
+      - {texto: "Redefine las variables en una clase propia. El fondo y el color.", escribe: ".boton-marca {\n  --bs-btn-bg: oklch(48% 0.19 300);\n  --bs-btn-color: white;\n  --bs-btn-border-color: transparent;\n"}
+      - {texto: "El hover y el estado pulsado.", escribe: "  --bs-btn-hover-bg: oklch(42% 0.19 300);\n  --bs-btn-hover-color: white;\n  --bs-btn-active-bg: oklch(36% 0.17 300);\n  --bs-btn-active-color: white;\n}\n"}
+      - Y la aplicas sobre btn solid. Tu clase gana sin important, porque Bootstrap vive dentro de una capa, y tu CSS sin capa tiene prioridad.
+
+  - tipo: puntos
+    numero: 4
+    titulo: Iconos y anchos
+    puntos:
+      - "El icono que describe va delante; la dirección, detrás"
+      - "Solo icono: btn-icon + aria-label"
+      - "Solo los iconos universales van sin texto"
+      - "En móvil: d-grid sm:d-flex"
+    voz:
+      - {texto: "El botón ya tiene separación, así que los iconos no necesitan márgenes. El que describe la acción va delante. El que indica dirección, detrás.", muestra: 1}
+      - {texto: "Para un botón de solo icono, btn icon lo hace cuadrado. Y como no hay texto, el nombre lo pones tú, con aria label.", muestra: 2}
+      - {texto: "Solo los iconos universales, cerrar, buscar, menú, se entienden sin texto. Para todo lo demás, icono más palabra.", muestra: 3}
+      - {texto: "En el móvil, un botón ancho es más fácil de acertar con el pulgar. El truco: el contenedor es d grid en el móvil, y d flex desde sm.", muestra: 4}
+
+  - tipo: puntos
+    numero: 5
+    titulo: Estados, toggle y carga
+    puntos:
+      - ":focus-visible: nunca outline: none sin otro indicador"
+      - "disabled no explica por qué está apagado"
+      - "Toggle: data-bs-toggle=\"button\" + aria-pressed"
+      - "Cargando: spinner, ignora clics y no cambia de tamaño"
+    voz:
+      - {texto: "Focus visible dibuja un anillo cuando usas el teclado. Nunca escribas outline none sin poner otro indicador. Es como apagar el cursor a quien usa teclado.", muestra: 1}
+      - {texto: "Un botón disabled no se puede enfocar, y no explica por qué está apagado. En un formulario, suele ser mejor dejarlo activo y, al pulsarlo, señalar qué falta.", muestra: 2}
+      - {texto: "Un botón que se queda encendido, con data bs toggle button. Alterna active y aria pressed. Y el texto no cambia: silenciar, pulsado.", muestra: 3}
+      - {texto: "Si una acción tarda y el botón no reacciona, la gente vuelve a pulsar, y paga dos veces. El estado de carga muestra que trabaja, ignora más clics, y no cambia de tamaño.", muestra: 4}
+
+  - tipo: codigo
+    numero: 6
+    titulo: Control segmentado
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.8
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - Mensual o anual no son dos acciones. Es elegir un valor. Y para eso ya existen los radios.
+      - {texto: "Un fieldset, con su leyenda, y un grupo de botones.", escribe: "<fieldset>\n  <legend class=\"fs-sm fw-semibold\">Facturación</legend>\n  <div class=\"btn-group\">\n"}
+      - {texto: "Con btn check, la etiqueta toma aspecto de botón, y el radio queda escondido dentro, pero vivo. Se envía con el formulario, y se mueve con las flechas, sin JavaScript.", escribe: "    <label class=\"btn-outline theme-primary btn-check\">\n      <input type=\"radio\" name=\"plan\" value=\"mensual\" checked> Mensual</label>\n    <label class=\"btn-outline theme-primary btn-check\">\n      <input type=\"radio\" name=\"plan\" value=\"anual\"> Anual</label>\n  </div>\n</fieldset>\n"}
+      - Si es un dato de formulario, btn check. Si es un interruptor de la interfaz que actúa al momento, como silenciar, el toggle.
+
+  - tipo: puntos
+    numero: 7
+    titulo: Grupos, dividido, FAB y jerarquía
+    puntos:
+      - "Toolbar: una colección de grupos"
+      - "Botón dividido: menu-toggle-split con aria-label"
+      - "FAB: uno solo por pantalla"
+      - "Un solo botón primario por bloque"
+      - "Verbos: «Pagar 39,90 €», no «Aceptar»"
+    voz:
+      - {texto: "Un grupo son acciones hermanas. Una barra de herramientas, una colección de grupos.", muestra: 1}
+      - {texto: "El botón dividido: la acción más frecuente a un clic, y sus primas en la flechita. La flecha necesita su propio aria label.", muestra: 2}
+      - {texto: "El botón flotante, el círculo de la esquina de muchas apps. Uno solo por pantalla, y deja espacio al final para que no tape nada.", muestra: 3}
+      - {texto: "Y la jerarquía es de escenario de teatro: un solo foco de luz. Un botón primario por bloque. El secundario, más discreto. Lo terciario, solo texto.", muestra: 4}
+      - {texto: "Escribe verbos. Crear mi cuenta, pagar treinta y nueve noventa. La prueba: si alguien lee solo el botón, ¿sabe qué pasará?", muestra: 5}
+
+  - tipo: codigo
+    numero: 8
+    titulo: "Estilo creativo: tecla 3D"
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 2
+    aplicar_css: true
+    resultado_html: |
+      <div class="p-8"><button type="button" class="btn-solid theme-primary btn-lg tecla">¡Púlsame!</button></div>
+    animar: {selector: ".tecla", variable: "--p", de: 0, a: 1, desde_frase: 3, hasta_frase: 3}
+    voz:
+      - Los estilos creativos son la guindilla. Un toque en la llamada principal, no en los veinte botones de un panel.
+      - {texto: "Una sombra sólida, sin desenfoque, simula el canto de la tecla. Su altura depende de una variable: seis píxeles en reposo.", escribe: ".tecla {\n  box-shadow: 0 calc((1 - var(--p, 0)) * 6px) 0 var(--bs-blue-800);\n  translate: 0 calc(var(--p, 0) * 6px);\n}\n"}
+      - {texto: "Al pulsar, el botón baja justo esos seis píxeles, y la sombra desaparece.", escribe: ".tecla:active { --p: 1; }\n"}
+      - Parece que se hunde.
+      - Hay más en la lección. Degradados que se deslizan, un brillo que cruza, un borde animado, la onda al pulsar. Y cada efecto que se mueve respeta a quien pide reducir el movimiento.
+
+  - tipo: puntos
+    numero: 9
+    titulo: Acciones peligrosas y copiar
+    puntos:
+      - "El «¿Seguro?» se acepta sin leer"
+      - "Mejor: hazlo ya y ofrece «Deshacer»"
+      - "O mantener pulsado 1,5 segundos"
+      - "Copiar: confirma siempre, con try/catch"
+    voz:
+      - {texto: "Borrar de un toque es jugar a la ruleta. Y el clásico ¿seguro? se acepta sin leer.", muestra: 1}
+      - {texto: "La alternativa preferida: hazlo ya, y ofrece deshacer. No interrumpe a quien quería borrar, y salva a quien se equivocó.", muestra: 2}
+      - {texto: "Otra: mantener pulsado un segundo y medio. Pero es difícil para quien tiene temblor. Si dudas, deshacer.", muestra: 3}
+      - {texto: "Y un botón de copiar al portapapeles. Copiar es invisible, así que confirma siempre. Y nunca digas copiado si no lo está.", muestra: 4}
+
+  - tipo: puntos
+    numero: 10
+    titulo: Accesibilidad
+    puntos:
+      - "Blanco sobre theme-primary: 3,56:1, no llega"
+      - "Usa theme-inverse, u oscurece el primario"
+      - "Zona táctil: 24 × 24 px mínimo, 44 recomendado"
+      - "«Borrar vacaciones.jpg», no diez «Borrar»"
+    voz:
+      - {texto: "El contraste. Ojo: el texto blanco sobre btn solid theme primary da tres coma cinco a uno, y se pide cuatro y medio.", muestra: 1}
+      - {texto: "Dos soluciones: usar theme inverse en la llamada principal, u oscurecer el primario para toda la web.", muestra: 2}
+      - {texto: "Un dedo no es un puntero. Al menos veinticuatro por veinticuatro píxeles, y mejor cuarenta y cuatro para lo principal.", muestra: 3}
+      - {texto: "Y si hay varios botones iguales, que se distingan. Borrar vacaciones punto jpg.", muestra: 4}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - La barra de compra de una tienda
+      - Tallas con un control segmentado
+      - Cantidad con dos botones de solo icono
+      - «Añadir a la cesta» con carga y un corazón toggle
+      - «Compartir» que copie el enlace
+    voz:
+      - {texto: "Tu reto: la zona de compra de un producto.", muestra: 1}
+      - {texto: "La talla, con un control segmentado de radios, con una talla agotada desactivada.", muestra: 2}
+      - {texto: "Un selector de cantidad, con dos botones de solo icono bien etiquetados.", muestra: 3}
+      - {texto: "Añadir a la cesta, con estado de carga sin saltos, y un corazón conmutable al lado.", muestra: 4}
+      - {texto: "Y un botón de compartir que copie el enlace y lo confirme. En el móvil, a todo el ancho, y todo usable solo con teclado.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Ventanas modales"
+    voz:
+      - Eso es todo. En la próxima lección veremos las ventanas modales. ¡Hasta pronto!

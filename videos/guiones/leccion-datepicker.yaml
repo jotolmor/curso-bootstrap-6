@@ -1,0 +1,140 @@
+# Guion del vídeo de la lección «Datepicker»
+leccion: leccion-datepicker.html
+titulo: Datepicker
+etiqueta: Lección 42 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Cuándo usarlo, cómo funciona, español, formato, límites, días bloqueados, rangos, temas, formularios, zonas horarias y reservas
+    voz:
+      - Hola. Piensa en el calendario de pared de una casa rural. Ves de un vistazo qué días caen en fin de semana, cuáles están tachados, y desde cuándo hasta cuándo te quedas.
+      - Eso es un datepicker. Es nuevo en Bootstrap seis, y por dentro usa la librería Vanilla Calendar Pro, ya incluida en el bundle.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Qué es y cuándo usarlo
+    puntos:
+      - "El navegador ya trae <input type=\"date\">"
+      - "Datepicker: rangos, días bloqueados, varios meses"
+      - "Empieza por type=\"date\""
+      - "Cambia solo si puedes nombrar lo que te falta"
+    voz:
+      - {texto: "Antes de usarlo, recuerda que el navegador ya trae uno: input type date. Accesible, y con el calendario nativo del móvil.", muestra: 1}
+      - {texto: "El Datepicker sirve cuando necesitas más: un rango de fechas, días bloqueados, varios meses a la vista, o el mismo aspecto en todos los navegadores.", muestra: 2}
+      - {texto: "La regla del profe: empieza por type date.", muestra: 3}
+      - {texto: "Y cambia al Datepicker solo cuando puedas nombrar la función que te falta.", muestra: 4}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Tu primer datepicker
+    lenguaje: html
+    archivo: index.html
+    zoom: 1.8
+    voz:
+      - {texto: "Un atributo basta: data bs toggle igual a datepicker. Ojo, el input es type text. Con type date tendrías dos calendarios peleándose.", escribe: "<label class=\"form-label\" for=\"cita\">Fecha de la cita</label>\n<input type=\"text\" class=\"form-control\" id=\"cita\"\n       data-bs-toggle=\"datepicker\"\n       autocomplete=\"off\">\n"}
+      - Y autocomplete off, para que la lista de autocompletado del navegador no tape el calendario.
+      - {texto: "Siempre en español. Locale no mira el lang de tu página: usa el idioma del navegador de cada visitante.", cambia: {de: "       data-bs-toggle=\"datepicker\"\n", a: "       data-bs-toggle=\"datepicker\"\n       data-bs-locale=\"es-ES\"\n"}}
+      - {texto: "Y nadie puede reservar para ayer. Date min, con la palabra mágica today.", cambia: {de: "       data-bs-locale=\"es-ES\"\n", a: "       data-bs-locale=\"es-ES\"\n       data-bs-date-min=\"today\"\n"}}
+      - El lunes ya es el primer día de la semana, perfecto para España. Y con un botón en vez de un input, en el móvil no salta el teclado.
+
+  - tipo: puntos
+    numero: 3
+    titulo: Cómo funciona por dentro
+    puntos:
+      - "Se crea cuando hace falta (foco o clic)"
+      - "El popup va al final del <body>"
+      - "data-bs-date-min = dateMin; JS tiene prioridad"
+      - "getOrCreateInstance ignora opciones si ya existe"
+      - "En línea: data-bs-inline=\"true\""
+    voz:
+      - {texto: "Saber esto te ahorra horas. El calendario no existe hasta que el input recibe el foco, o el botón un clic.", muestra: 1}
+      - {texto: "El popup se añade al final del body, no junto a tu input. Por eso un overflow hidden no lo recorta, y tu CSS de la caja no le llega.", muestra: 2}
+      - {texto: "Las opciones se leen de los atributos, o del objeto de JavaScript, que tiene prioridad.", muestra: 3}
+      - {texto: "Y get or create instance ignora las opciones si el calendario ya existe. Créalo con tus opciones al cargar.", muestra: 4}
+      - {texto: "Cuando la fecha es lo principal de la pantalla, como pedir cita, no la escondas. Un div con data bs inline: el calendario siempre visible.", muestra: 5}
+
+  - tipo: puntos
+    numero: 4
+    titulo: Formato, fecha inicial y límites
+    puntos:
+      - "Lo que ve la persona ≠ ISO 2027-06-05"
+      - "dateFormat solo cambia lo que se ve"
+      - "Al escribir a mano: idéntico al formato"
+      - "data-bs-selected-dates='[\"2027-09-15\"]'"
+      - "Sin dateMin, el mínimo es 1970"
+    voz:
+      - {texto: "Hay dos fechas que no conviene mezclar. La que ve la persona, como tú quieras. Y la que usa el programa, siempre ISO: año, mes, día.", muestra: 1}
+      - {texto: "Date format solo cambia la primera.", muestra: 2}
+      - {texto: "La gran trampa: lo que se escribe a mano debe ser idéntico al formato. Con meses en letras, mejor readonly, o un botón.", muestra: 3}
+      - {texto: "La fecha inicial, en data bs selected dates. Una lista JSON, con comillas simples por fuera y dobles por dentro.", muestra: 4}
+      - {texto: "Y sin date min, el mínimo es el uno de enero de mil novecientos setenta. Para una fecha de nacimiento, pon mil novecientos.", muestra: 5}
+
+  - tipo: puntos
+    numero: 5
+    titulo: Bloqueos, rangos y varios meses
+    puntos:
+      - "Días bloqueados: vcpOptions, solo por JS"
+      - "Bloquear es comodidad, no seguridad"
+      - "single, multiple, multiple-ranged"
+      - "Rango: getSelectedDates() da los extremos"
+      - "display-months-count=\"2\""
+    voz:
+      - {texto: "Vacaciones, domingos, días completos. Bootstrap no tiene una opción propia: se la pides a la librería con vcp options, y solo por JavaScript.", muestra: 1}
+      - {texto: "Bloquear en el calendario es comodidad, no seguridad. El servidor tiene que comprobarlo otra vez.", muestra: 2}
+      - {texto: "Selection mode tiene tres valores. Single, una fecha. Multiple, días sueltos. Y multiple ranged, de, hasta, para hoteles y vacaciones.", muestra: 3}
+      - {texto: "En un rango, get selected dates devuelve solo los dos extremos. Y en un input editable, teclear un rango no funciona: usa un botón o un calendario en línea.", muestra: 4}
+      - {texto: "Y con dos meses a la vista, evitas ir y volver cuando una estancia cruza de un mes a otro. En el móvil, se queda en uno.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: Temas, formularios y zonas horarias
+    puntos:
+      - "Hereda data-bs-theme y theme-*"
+      - "Variables --bs-datepicker-*"
+      - "Con name: envía ISO en un campo oculto"
+      - "readonly + required no valida"
+      - "Guarda el texto ISO; Date solo para calcular"
+    voz:
+      - {texto: "El calendario hereda el modo oscuro y los colores theme, aunque viva en el body.", muestra: 1}
+      - {texto: "Y todo sale de variables bs datepicker. Muy recomendable: el número blanco sobre el azul por defecto no llega al contraste mínimo.", muestra: 2}
+      - {texto: "Algo muy listo: si el input tiene name, se lo quita, y añade un campo oculto que envía la fecha en ISO, aunque la persona vea otra cosa.", muestra: 3}
+      - {texto: "Ojo: readonly con required no valida nada. El navegador se salta los campos de solo lectura.", muestra: 4}
+      - {texto: "Y las zonas horarias. Una fecha de calendario no tiene hora. Un Date de JavaScript sí. Guarda el texto ISO tal cual, y convierte a Date solo para calcular.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: "Reservas, eventos y accesibilidad"
+    puntos:
+      - "Noches, no días: del 10 al 14 hay 4"
+      - "Date.UTC para recorrer fechas"
+      - "change.bs.datepicker; escribir no lo dispara"
+      - "Traduce las etiquetas del lector"
+      - "Pruébalo con teclado y a 375 px"
+    voz:
+      - {texto: "El caso estrella: una reserva. Contamos noches, no días. Del diez al catorce hay cuatro noches.", muestra: 1}
+      - {texto: "Para recorrer las fechas, Date UTC, que no sufre los cambios de hora. Y el precio definitivo lo calcula el servidor.", muestra: 2}
+      - {texto: "El evento change avisa del cambio. Pero escribir a mano, o set selected dates, no lo disparan. Escucha también input.", muestra: 3}
+      - {texto: "Los textos que oye un lector de pantalla siguen en inglés. Tradúcelos con las etiquetas.", muestra: 4}
+      - {texto: "Y pruébalo siempre solo con teclado, y en un móvil.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Alquiler de bicicletas
+      - Rango en español, de hoy a 90 días
+      - Días de taller bloqueados, sin saltárselos
+      - "Días y precio: 15 €/día, −10 % desde 3"
+      - Formulario con las dos fechas y error
+    voz:
+      - {texto: "Tu reto: el alquiler de bicicletas.", muestra: 1}
+      - {texto: "Un botón que abra un rango en español, desde hoy, y como mucho hasta dentro de noventa días.", muestra: 2}
+      - {texto: "Un par de días de taller bloqueados, sin que el rango pueda saltárselos.", muestra: 3}
+      - {texto: "Muestra los días de alquiler, y el precio. Quince euros al día, con un diez por ciento de descuento a partir de tres.", muestra: 4}
+      - {texto: "Y un formulario que envíe las dos fechas, con un error si no hay rango. Con las etiquetas traducidas, y probado con teclado.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Personalización avanzada"
+    voz:
+      - Eso es todo. En la próxima lección veremos la personalización avanzada. ¡Hasta pronto!

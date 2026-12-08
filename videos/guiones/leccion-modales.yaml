@@ -1,0 +1,160 @@
+# Guion del vídeo de la lección «Ventanas modales»
+leccion: leccion-modales.html
+titulo: Ventanas modales
+etiqueta: Lección 26 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Cuándo usarlas, anatomía, abrir y cerrar, tamaños, confirmaciones, formularios y sin trampas
+    voz:
+      - Hola. Estás leyendo, y alguien te toca el hombro. Perdona, ¿seguro que quieres tirar esto a la basura?
+      - Eso es una ventana modal. Una caja que se pone delante de todo, y bloquea el resto hasta que respondes. En Bootstrap 6, el antiguo Modal se llama Dialog, y se monta sobre la etiqueta nativa dialog.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Cuándo usar un modal
+    puntos:
+      - "Modal = crea un modo: solo puedes usar la ventana"
+      - "¿Tiene que resolver esto ahora, antes de seguir?"
+      - "Interrumpir tiene un precio"
+      - "⚠️ Confirmarlo todo: se pulsa «Sí» sin leer"
+    voz:
+      - {texto: "Modal no significa ventana flotante. Significa que crea un modo. Mientras está abierta, solo puedes interactuar con ella.", muestra: 1}
+      - {texto: "Antes de crear uno, pregúntate: ¿tiene que resolver esto ahora, antes de seguir?", muestra: 2}
+      - {texto: "Porque interrumpir tiene un precio. Se pierde el hilo, y en el móvil, uno se siente atrapado.", muestra: 3}
+      - {texto: "Y el error típico: confirmarlo todo. Si cada acción pide seguro, la gente pulsa sí sin leer, también el día que importa. Para lo reversible, mejor deshacer.", muestra: 4}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Anatomía, una caja y tres zonas
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    envoltorio: '<style>.demo-dialogo dialog { position: static !important; display: flex !important; margin: 1rem auto !important; opacity: 1 !important; visibility: visible !important; transform: none !important; }</style><div class="demo-dialogo p-4 rounded-5" style="background: #0008; min-height: 6rem">{}</div>'
+    voz:
+      - {texto: "El contenedor es un dialog, con la clase dialog. El navegador pone gratis el fondo oscuro, la capa superior, y el bloqueo del resto de la página.", escribe: "<dialog class=\"dialog\" id=\"borrar\" aria-labelledby=\"borrarT\">\n"}
+      - {texto: "La cabecera, con un título que diga de qué va. Borrar proyecto, no aviso, ni atención.", escribe: "  <div class=\"dialog-header\">\n    <h2 class=\"dialog-title fs-xl\" id=\"borrarT\">Borrar proyecto</h2>\n    <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"dialog\"\n            aria-label=\"Cerrar\"></button>\n  </div>\n"}
+      - {texto: "El cuerpo, la parte que crece.", escribe: "  <div class=\"dialog-body\"><p>No se puede deshacer.</p></div>\n"}
+      - {texto: "Y el pie. Primero la salida segura, y al final la acción principal. Con verbos: aceptar y cancelar obligan a releer la pregunta.", escribe: "  <div class=\"dialog-footer\">\n    <button type=\"button\" class=\"btn-subtle theme-secondary\"\n            data-bs-dismiss=\"dialog\">Cancelar</button>\n    <button type=\"button\" class=\"btn-solid theme-danger\">Borrar</button>\n  </div>\n</dialog>\n"}
+      - Se abre con un botón con data bs toggle dialog, y data bs target con su id. Y data bs dismiss dialog lo cierra desde dentro.
+
+  - tipo: puntos
+    numero: 3
+    titulo: Abrir y cerrar
+    puntos:
+      - "Atributos: data-bs-toggle y data-bs-dismiss"
+      - "<form method=\"dialog\">: cierra y guarda returnValue"
+      - "JavaScript: Dialog.getOrCreateInstance(...).show()"
+      - "🚫 No uses showModal() a pelo"
+    voz:
+      - {texto: "Tres caminos. Con atributos, sin escribir JavaScript. Es lo que usarás casi siempre.", muestra: 1}
+      - {texto: "Con un formulario con method dialog, HTML puro. Al pulsar uno de sus botones, el navegador cierra el diálogo y guarda el valor del botón. Ideal para preguntas.", muestra: 2}
+      - {texto: "O con JavaScript, usando la instancia de Bootstrap.", muestra: 3}
+      - {texto: "No llames a showModal directamente sobre un dialog de Bootstrap. Se abre, pero te saltas los eventos, el bloqueo del scroll y las opciones.", muestra: 4}
+
+  - tipo: puntos
+    numero: 4
+    titulo: Tamaños, posiciones y scroll
+    puntos:
+      - "dialog-sm, normal, dialog-lg, dialog-xl, dialog-2xl"
+      - "md-down:dialog-fullscreen: pantalla completa en móvil"
+      - "Posición con márgenes: mt-auto mb-3"
+      - "dialog-scrollable: cabecera y pie fijos"
+    voz:
+      - {texto: "El tamaño es una clase: pequeño, normal de quinientos píxeles, grande, o extra grande. Son anchos que se adaptan a pantallas estrechas.", muestra: 1}
+      - {texto: "Pantalla completa, lo más útil solo en pantallas pequeñas: md down dialog fullscreen. Y ahí, una X o un botón visible son obligatorios.", muestra: 2}
+      - {texto: "Nace centrado, porque tiene margen automático. Para moverlo, deja en auto el lado contrario: abajo, mt auto y mb tres.", muestra: 3}
+      - {texto: "Con contenido largo, dialog scrollable deja fijos la cabecera y el pie, y solo se desplaza el cuerpo.", muestra: 4}
+
+  - tipo: puntos
+    numero: 5
+    titulo: Fondo estático, no modales y animaciones
+    puntos:
+      - "backdrop: static y keyboard: false"
+      - "🚫 Un modal sin salida es una trampa"
+      - "data-bs-modal=\"false\": acompaña sin bloquear"
+      - "dialog-slide-up, dialog-slide-down, dialog-instant"
+    voz:
+      - {texto: "Por defecto, un modal se cierra con sus botones, con un clic en el fondo, y con Escape. Backdrop static y keyboard false desactivan los dos últimos.", muestra: 1}
+      - {texto: "Pero si los bloqueas, deja al menos un botón de salida. Un modal sin salida es una trampa.", muestra: 2}
+      - {texto: "Con data bs modal false, el diálogo acompaña sin bloquear: sin fondo, y sin encerrar el foco. Para una calculadora, un chat, o una ayuda.", muestra: 3}
+      - {texto: "Y la animación de entrada: fundido, deslizar hacia arriba o hacia abajo, o ninguna. Bootstrap solo anima si el sistema no pide reducir el movimiento.", muestra: 4}
+
+  - tipo: codigo
+    numero: 6
+    titulo: Borrado peligroso
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    envoltorio: '<style>.demo-dialogo dialog { position: static !important; display: flex !important; margin: 1rem auto !important; opacity: 1 !important; visibility: visible !important; transform: none !important; }</style><div class="demo-dialogo p-4 rounded-5" style="background: #0008; min-height: 6rem">{}</div>'
+    voz:
+      - {texto: "Para confirmaciones y alertas, role alert dialog, y aria describedby. El lector de pantalla lee el título y la explicación al abrir.", escribe: "<dialog class=\"dialog\" role=\"alertdialog\"\n        aria-labelledby=\"bT\" aria-describedby=\"bD\">\n  <div class=\"dialog-header\">\n    <h2 class=\"dialog-title fs-xl\" id=\"bT\">Borrar «mi-web»</h2>\n  </div>\n"}
+      - {texto: "Si el daño es grande e irreversible, añade fricción a propósito. Escribir el nombre.", escribe: "  <div class=\"dialog-body vstack gap-3\">\n    <p id=\"bD\">Se borrarán 32 archivos. No se puede deshacer.</p>\n    <label class=\"form-label\" for=\"nombre\">Escribe mi-web para confirmar</label>\n    <input class=\"form-control\" id=\"nombre\" autofocus>\n  </div>\n"}
+      - {texto: "El foco empieza en el campo, y el botón rojo, desactivado hasta que el nombre coincide.", escribe: "  <div class=\"dialog-footer\">\n    <button type=\"button\" class=\"btn-subtle theme-secondary\">Cancelar</button>\n    <button type=\"button\" class=\"btn-solid theme-danger\" disabled>Borrar</button>\n  </div>\n</dialog>\n"}
+      - El color por sí solo no informa. Acompáñalo de un texto claro.
+
+  - tipo: puntos
+    numero: 7
+    titulo: Formularios, vídeo y pasos
+    puntos:
+      - "Formulario sencillo: renombrar, invitar"
+      - "Login en modal, pero también con su página"
+      - "Vídeo: páralo en hide.bs.dialog"
+      - "Asistente: di cuántos pasos hay"
+    voz:
+      - {texto: "Un formulario corto dentro de un diálogo, para tareas como renombrar una carpeta, o invitar a alguien.", muestra: 1}
+      - {texto: "Un login en modal es útil para no perder el sitio. Pero ten también una página de login, que los gestores de contraseñas manejan mejor.", muestra: 2}
+      - {texto: "El fallo clásico: cierras el modal, y el vídeo sigue sonando. Cerrar solo oculta. Páralo tú en el evento hide.", muestra: 3}
+      - {texto: "Y un asistente por pasos en un solo diálogo, mostrando y ocultando bloques. Di siempre cuántos pasos hay. Con más de tres o cuatro, mejor una página.", muestra: 4}
+
+  - tipo: puntos
+    numero: 8
+    titulo: Cookies y newsletter, sin trampas
+    puntos:
+      - "Patrón oscuro: te empuja a lo que no quieres"
+      - "Cookies: «Rechazar» y «Aceptar» al mismo nivel"
+      - "Newsletter: nunca al entrar, y sin insistir"
+      - "«No, gracias» sin culpabilizar"
+    voz:
+      - {texto: "Son los modales que más se usan para manipular. Un patrón oscuro es un diseño que te empuja a hacer lo que no quieres. No los construyas.", muestra: 1}
+      - {texto: "En el aviso de cookies, rechazar y aceptar al mismo nivel, mismo tamaño y mismo estilo. Y las casillas opcionales, desmarcadas.", muestra: 2}
+      - {texto: "La newsletter, nunca al entrar, no modal, y si la cierran, no insistir.", muestra: 3}
+      - {texto: "Con un no, gracias, sin culpabilizar. Nada de no, prefiero no enterarme de nada.", muestra: 4}
+
+  - tipo: puntos
+    numero: 9
+    titulo: Bottom sheet, relleno dinámico y apilados
+    puntos:
+      - "Bottom sheet: drawer drawer-bottom drawer-sheet"
+      - "Un modal, rellenado con event.relatedTarget"
+      - "Datos de usuarios: textContent, no innerHTML"
+      - "Relevo o apilado; más de dos niveles, un laberinto"
+    voz:
+      - {texto: "En el móvil, una hoja que sube desde abajo, donde llega el pulgar. Es un drawer, con drawer bottom y drawer sheet.", muestra: 1}
+      - {texto: "No crees un modal por producto. Crea uno, y rellénalo al abrirse, leyendo qué botón se pulsó.", muestra: 2}
+      - {texto: "Y si los datos vienen de usuarios, textContent. Con innerHTML se podría colar código.", muestra: 3}
+      - {texto: "Un modal desde otro: en relevo, o apilado para una pregunta breve, como descartar cambios. Más de dos niveles es un laberinto.", muestra: 4}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Un gestor de fotos
+      - Bottom sheet con «Ver», «Renombrar» y «Borrar»
+      - Un único modal de vista que se rellena
+      - Renombrar, y «¿Descartar cambios?» si se cierra a medias
+      - Borrar con confirmación y «Deshacer»
+    voz:
+      - {texto: "Tu reto: un gestor de fotos. Una rejilla de cuatro fotos, con un botón de opciones en cada una.", muestra: 1}
+      - {texto: "Las opciones, en una hoja que sube desde abajo: ver, renombrar y borrar.", muestra: 2}
+      - {texto: "Un único modal de vista, que se rellena según la foto.", muestra: 3}
+      - {texto: "Renombrar con un formulario, y una pregunta de descartar cambios si se cierra a medias.", muestra: 4}
+      - {texto: "Y borrar con confirmación, y un aviso con deshacer. Compruébalo en el móvil, en modo oscuro, y solo con teclado.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Acordeones y desplegables"
+    voz:
+      - Eso es todo. En la próxima lección veremos acordeones y desplegables. ¡Hasta pronto!

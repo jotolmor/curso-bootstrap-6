@@ -1,0 +1,139 @@
+# Guion del vídeo de la lección «Spinners»
+leccion: leccion-spinners.html
+titulo: Spinners
+etiqueta: Lección 35 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Cuándo usarlos, tipos, accesibilidad, color, tamaño, botones ocupados, velos, estados de carga, esqueletos y movimiento reducido
+    voz:
+      - Hola. Pides un café, y el camarero no te contesta. ¿Te ha oído? ¿Vuelves a pedirlo? Si en cambio te dice un momento, esperas tranquilo.
+      - Un spinner es ese un momento. Un dibujo que se mueve para contar que la petición se ha recibido. Y en Bootstrap es solo CSS.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Cuándo usarlo (y cuándo no)
+    puntos:
+      - "¿Sé cuánto falta? ¿Sé qué forma tendrá?"
+      - "Menos de 0,3 s: nada"
+      - "Hasta unos 4 s: spinner junto a lo que carga"
+      - "Más de 4 s: con texto; más de 10, progreso real"
+      - "❌ Pantalla completa para un trocito"
+    voz:
+      - {texto: "Hazte dos preguntas. ¿Sé cuánto falta? Entonces, una barra de progreso. ¿Sé qué forma tendrá lo que llega? Entonces, un esqueleto. Si no sabes ninguna de las dos, un spinner.", muestra: 1}
+      - {texto: "Según la duración, menos de tres décimas, nada. Un destello molesta más que ayuda.", muestra: 2}
+      - {texto: "Hasta unos cuatro segundos, un spinner pegado a lo que se está cargando.", muestra: 3}
+      - {texto: "Más de cuatro, con un texto que vaya contando qué pasa. Y más de diez, progreso real, o un botón de cancelar.", muestra: 4}
+      - {texto: "Y el error típico: un spinner a pantalla completa para cargar un trocito de la página. El spinner va donde está el hueco.", muestra: 5}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Los tipos y la accesibilidad
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2.6
+    envoltorio: '<div class="p-4 d-flex flex-column gap-4">{}</div>'
+    voz:
+      - {texto: "Spinner border, un anillo al que le falta un trozo, y que gira. Para un lector de pantalla es un div vacío, así que necesita role status, y un texto oculto, con visually hidden.", escribe: "<div role=\"status\">\n  <span class=\"spinner-border\" aria-hidden=\"true\"></span>\n  <span class=\"visually-hidden\">Cargando…</span>\n</div>\n"}
+      - {texto: "Si el texto está a la vista, mejor. Y el dibujo, con aria hidden. Spinner sm lo hace más pequeño.", escribe: "<div role=\"status\">\n  <span class=\"spinner-border spinner-sm\" aria-hidden=\"true\"></span>\n  Buscando vuelos…\n</div>\n"}
+      - {texto: "Y spinner rotate no dibuja nada: hace girar lo que quieras, por ejemplo un icono. Con d inline block, o se queda tieso.", escribe: "<i class=\"bi bi-arrow-repeat spinner-rotate d-inline-block\" aria-hidden=\"true\"></i>\n"}
+      - "También existe spinner grow, un punto que late. Si vienes de la versión cinco: spinner border sm ya no existe. Ahora es spinner sm, para los dos."
+      - Y un detalle. Muchos lectores solo anuncian cambios en una región que ya existía. Ten la región role status vacía desde el principio, y escribe dentro después.
+
+  - tipo: codigo
+    numero: 3
+    titulo: Color, tamaño y alineación
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2.6
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "El spinner se pinta con el color del texto, y mide un e m. Partimos de uno normal.", escribe: "<span class=\"spinner-border\" aria-hidden=\"true\"></span>\n"}
+      - {texto: "Así que se colorea con fg. Fg primary.", cambia: {de: "spinner-border\"", a: "spinner-border fg-primary\""}}
+      - {texto: "Y crece con la letra: fs cuatro x l.", cambia: {de: "fg-primary\"", a: "fg-primary fs-4xl\""}}
+      - Ojo, theme danger en el spinner no hace nada. Theme solo define variables, y el spinner no las lee.
+      - {texto: "Para centrarlo en una caja, d flex, align items center y justify content center. Con una altura mínima parecida al contenido final, para que la página no pegue un brinco.", cambia: {de: "<span class=\"spinner-border fg-primary fs-4xl\" aria-hidden=\"true\"></span>\n", a: "<div class=\"d-flex align-items-center justify-content-center\"\n     style=\"min-height: 10rem\">\n  <span class=\"spinner-border fg-primary fs-4xl\" aria-hidden=\"true\"></span>\n</div>\n"}}
+
+  - tipo: codigo
+    numero: 4
+    titulo: Botón con estado «ocupado»
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2.6
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "El mejor sitio para el spinner es donde la persona está mirando: el botón que acaba de pulsar.", escribe: "<button type=\"button\" class=\"btn-solid theme-primary\" style=\"min-width: 10rem\">\n  Guardar\n</button>\n"}
+      - {texto: "Los botones ya son flex con separación. Basta con meterlo dentro, y hereda el color.", cambia: {de: "  Guardar\n", a: "  <span class=\"spinner-border spinner-sm\" aria-hidden=\"true\"></span>\n  Guardando…\n"}}
+      - {texto: "Y en vez de disabled, aria disabled, comprobándolo en JavaScript. Un botón disabled pierde el foco del teclado.", cambia: {de: "style=\"min-width: 10rem\"", a: "style=\"min-width: 10rem\"\n        aria-disabled=\"true\""}}
+      - Dos descuidos clásicos. Olvidar el finally, y si algo falla, el botón gira para siempre. Y no reservar un ancho mínimo, con lo que el botón se encoge y se estira al cambiar el texto.
+
+  - tipo: puntos
+    numero: 5
+    titulo: Velos y los cuatro estados
+    puntos:
+      - "Velo sobre una tarjeta: position-absolute + inert"
+      - "Página completa: <dialog> con showModal()"
+      - "Un velo sin salida es una cárcel"
+      - "Cargando, con datos, vacío y error"
+      - "fetch no falla con un 404: mira res.ok"
+    voz:
+      - {texto: "Cuando refrescas algo que ya se ve, no lo borres. Ponle encima un velo semitransparente con el spinner. El padre, position relative, y el velo, absolute. E inert en el contenido, para que no se pueda enfocar lo de debajo.", muestra: 1}
+      - {texto: "Un velo de página completa, solo cuando de verdad no se puede tocar nada, como al confirmar un pago. Lo más seguro, un dialog con show modal.", muestra: 2}
+      - {texto: "Pero un velo sin salida es una cárcel. Pon siempre un tiempo límite, y si se puede, un botón de cancelar.", muestra: 3}
+      - {texto: "Una petición al servidor no tiene dos finales. Diseña cuatro estados: cargando, con datos, vacío, y error, con botón de reintentar.", muestra: 4}
+      - {texto: "Y una sorpresa: fetch no falla con un cuatrocientos cuatro, ni con un quinientos. Tienes que mirar res punto ok.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: Parpadeo, esqueletos y spinners propios
+    puntos:
+      - "Retardo: no lo muestres antes de 300 ms"
+      - "Tiempo mínimo: déjalo unos 500 ms"
+      - "Esqueleto para leer; spinner para hacer"
+      - "Propios: em, currentcolor y movimiento reducido"
+      - "Anima solo transform y opacity"
+    voz:
+      - {texto: "Si la respuesta tarda ochenta milisegundos y enseñas el spinner al instante, aparece y desaparece como un fogonazo. Primera regla: un retardo. No lo muestres hasta unos trescientos milisegundos.", muestra: 1}
+      - {texto: "Segunda: un tiempo mínimo. Si ya lo has mostrado, déjalo al menos medio segundo.", muestra: 2}
+      - {texto: "Los esqueletos, con placeholder, dibujan el boceto de lo que va a llegar. Esqueleto para leer contenido. Spinner para hacer algo, como guardar o enviar.", muestra: 3}
+      - {texto: "Si tu marca pide otro spinner, son pocas líneas. Medidas en e m, color current color, y una alternativa para movimiento reducido.", muestra: 4}
+      - {texto: "Y anima solo transform y opacity. Animar el ancho obliga a recalcular la página, justo cuando está ocupada cargando.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: Velocidad y movimiento reducido
+    puntos:
+      - "--bs-spinner-animation-speed"
+      - "Con movimiento reducido, más lento (1,5 s)"
+      - "Tu velocidad, dentro de no-preference"
+      - "spinner-rotate no cambia: decide tú"
+    voz:
+      - {texto: "La velocidad se cambia con la variable bs spinner animation speed, lo que dura una vuelta.", muestra: 1}
+      - {texto: "Con prefers reduced motion, Bootstrap no para el spinner, porque quieto parecería colgado. Lo ralentiza a un segundo y medio.", muestra: 2}
+      - {texto: "Si escribes tu velocidad en un style, pisas esa ralentización. Ponla dentro de la consulta contraria, no preference.", muestra: 3}
+      - {texto: "Y spinner rotate no cambia solo. Ahí decides tú.", muestra: 4}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - El panel del tiempo, con un fetch falso
+      - Primera carga con esqueleto
+      - "«Actualizar» con spinner, sin doble clic y velo"
+      - Nada de spinner si tarda menos de 300 ms
+      - "Una de cada tres falla: «Reintentar»"
+    voz:
+      - {texto: "Tu reto: una tarjeta que consulte el tiempo de una ciudad, con un fetch falso.", muestra: 1}
+      - {texto: "La primera carga muestra un esqueleto, con la misma forma que el resultado.", muestra: 2}
+      - {texto: "El botón actualizar muestra un spinner, no admite doble clic, y la tarjeta se cubre con un velo.", muestra: 3}
+      - {texto: "Si responde en menos de trescientos milisegundos, no se ve ningún spinner.", muestra: 4}
+      - {texto: "Y una de cada tres veces falla, con un mensaje claro y un botón de reintentar. Compruébalo con teclado, en modo oscuro, y con movimiento reducido.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Notificaciones toast"
+    voz:
+      - Eso es todo. En la próxima lección veremos las notificaciones toast. ¡Hasta pronto!

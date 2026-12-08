@@ -1,0 +1,181 @@
+# Guion del vídeo de la lección «Convierte tu web en una plantilla de Joomla»
+leccion: leccion-joomla.html
+titulo: Convierte tu web en una plantilla de Joomla
+etiqueta: Lección 47 · Experto
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Joomla en local, posiciones y módulos, templateDetails.xml, Web Asset Manager, Bootstrap 5 contra 6, index.php, overrides, escapar e instalar
+    voz:
+      - Hola. En la lección anterior, la panadería se convirtió en un tema de WordPress. Hoy, la misma web se convierte en una plantilla de Joomla.
+      - Aprender los dos te enseña la idea de fondo, que sirve en cualquier gestor de contenidos. Separar el contenido, del diseño.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Un mueble con cajones
+    puntos:
+      - "Plantilla: el mueble (tu HTML)"
+      - "Posiciones: las etiquetas de los cajones"
+      - "Módulos: lo que metes en cada cajón"
+      - "Componente: el plato principal de la página"
+      - "Menú: decide la URL y qué se muestra"
+    voz:
+      - {texto: "Una plantilla de Joomla es como un mueble con cajones etiquetados. Tú construyes el mueble. Es tu HTML.", muestra: 1}
+      - {texto: "Y pones las etiquetas. Son las posiciones. Huecos con nombre, como menu, servicios o footer.", muestra: 2}
+      - {texto: "Quien administra la web decide qué mete en cada cajón. Eso son los módulos. Sin tocar tu código.", muestra: 3}
+      - {texto: "Cada página tiene además un componente, el plato principal. Un artículo, o un formulario de acceso. Los módulos son la guarnición.", muestra: 4}
+      - {texto: "Y el menú es más importante de lo que parece. Además de los enlaces, decide la dirección y qué componente se muestra.", muestra: 5}
+
+  - tipo: puntos
+    numero: 2
+    titulo: Un Joomla en tu ordenador
+    puntos:
+      - "PHP 8.3 o superior y MySQL o MariaDB"
+      - "XAMPP o Laragon: Apache y MySQL"
+      - "Descomprime Joomla en htdocs/espiga"
+      - "localhost/espiga/administrator"
+    voz:
+      - {texto: "Igual que con WordPress, PHP necesita un servidor y una base de datos. Joomla seis pide PHP ocho tres como mínimo.", muestra: 1}
+      - {texto: "Instala XAMPP, Laragon o similar, y arranca Apache y MySQL.", muestra: 2}
+      - {texto: "Descarga Joomla, descomprímelo en htdocs, en una carpeta espiga, visítala, y sigue el instalador.", muestra: 3}
+      - {texto: "El panel de administración está en barra administrator. Y si lo quieres en español, instala el idioma desde System, Install, Languages.", muestra: 4}
+
+  - tipo: puntos
+    numero: 3
+    titulo: Trocear el HTML
+    puntos:
+      - "index.php: la página entera, con huecos"
+      - "partials/: el contenido de ejemplo"
+      - "html/: tus overrides"
+      - "media/: CSS, JS e imágenes, aparte"
+      - "main.js se copia sin tocar"
+    voz:
+      - {texto: "Los comentarios cabecera, contenido y pie de la web base dicen por dónde cortar. Aquí casi todo va a un solo index php, con huecos.", muestra: 1}
+      - {texto: "Las secciones de la portada, como ejemplo, en una carpeta partials.", muestra: 2}
+      - {texto: "Tus versiones del HTML de Joomla, los overrides, en la carpeta html.", muestra: 3}
+      - {texto: "Y ojo con media. Al instalar, Joomla separa lo público, el CSS, el JS y las imágenes, del código que se ejecuta.", muestra: 4}
+      - {texto: "Tu main js se copia sin cambiar ni una línea, mientras el HTML conserve los mismos id.", muestra: 5}
+
+  - tipo: codigo
+    numero: 4
+    titulo: "templateDetails.xml: el carné de identidad"
+    lenguaje: xml
+    archivo: templateDetails.xml
+    zoom: 1.3
+    voz:
+      - Sin este archivo, Joomla no sabe qué le estás instalando.
+      - {texto: "Es una plantilla, para la parte pública del sitio. Method upgrade permite reinstalar encima.", escribe: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<extension type=\"template\" client=\"site\" method=\"upgrade\">\n"}
+      - {texto: "El nombre interno. De él salen las carpetas, y el prefijo de los textos.", escribe: "  <name>mitemabootstrap</name>\n  <version>1.0.0</version>\n\n"}
+      - {texto: "Qué archivos se copian. Lo que no declares, no se instala.", escribe: "  <files>\n    <filename>index.php</filename>\n    <filename>joomla.asset.json</filename>\n    <folder>html</folder>\n    <folder>partials</folder>\n  </files>\n"}
+      - {texto: "Y lo público, a la carpeta media.", escribe: "  <media destination=\"templates/site/mitemabootstrap\" folder=\"media\">\n    <folder>css</folder>\n    <folder>js</folder>\n  </media>\n\n"}
+      - {texto: "Las posiciones. Los cajones que aparecerán en el desplegable de cada módulo.", escribe: "  <positions>\n    <position>menu</position>\n    <position>hero</position>\n    <position>servicios</position>\n    <position>sidebar</position>\n    <position>footer</position>\n  </positions>\n"}
+      - {texto: "Y en config, los campos de opciones, como el logo o el título del hero. Joomla dibuja el formulario por ti.", escribe: "  <config>…</config>\n</extension>\n"}
+
+  - tipo: codigo
+    numero: 5
+    titulo: El Web Asset Manager
+    lenguaje: json
+    archivo: joomla.asset.json
+    zoom: 1.3
+    voz:
+      - En Joomla tampoco escribes link ni script a mano. Declaras recursos con nombre y dependencias. Es la lista de ingredientes de una receta. Dices qué necesitas, no cuándo ir a la nevera.
+      - {texto: "El CSS de Bootstrap seis, con un nombre con prefijo propio.", escribe: "{\n  \"name\": \"mitemabootstrap\",\n  \"assets\": [\n    {\n      \"name\": \"template.mitemabootstrap.bootstrap6\",\n      \"type\": \"style\",\n      \"uri\": \"https://cdn.jsdelivr.net/…/bootstrap.min.css\"\n    },\n"}
+      - {texto: "Tus estilos, que dependen de Bootstrap.", escribe: "    {\n      \"name\": \"template.mitemabootstrap.estilos\",\n      \"type\": \"style\",\n      \"uri\": \"estilos.css\",\n      \"dependencies\": [\"template.mitemabootstrap.bootstrap6\"]\n    },\n"}
+      - {texto: "Y el JavaScript, con type module en los atributos. Obligatorio, como siempre en Bootstrap seis.", escribe: "    {\n      \"name\": \"template.mitemabootstrap.bootstrap6\",\n      \"type\": \"script\",\n      \"uri\": \"https://cdn.jsdelivr.net/…/bootstrap.bundle.min.js\",\n      \"attributes\": { \"type\": \"module\" }\n    }\n  ]\n}\n"}
+      - Un preset los agrupa todos, y en el PHP se piden con una sola línea, use preset.
+
+  - tipo: puntos
+    numero: 6
+    titulo: "El elefante en la sala: Bootstrap 5"
+    puntos:
+      - "Joomla ya trae su propio Bootstrap 5"
+      - "Nunca pidas recursos bootstrap.*"
+      - "Prefijo propio en tus recursos"
+      - "Overrides y un pequeño puente CSS"
+      - "En un proyecto real: quizá el 5 de Joomla"
+    voz:
+      - {texto: "Joomla trae su propia copia de Bootstrap cinco. La usan el panel, la plantilla Cassiopeia, y muchas extensiones. Son como dos directores en la misma orquesta.", muestra: 1}
+      - {texto: "Los dos JavaScript escuchan los mismos atributos data bs, y pueden pelearse. Así que la plantilla nunca pide los recursos bootstrap del núcleo.", muestra: 2}
+      - {texto: "Un recurso llamado bootstrap a secas sustituiría al del núcleo en todas partes. Por eso el prefijo propio.", muestra: 3}
+      - {texto: "Y el núcleo escribe el HTML pensado para la versión cinco. Lo arreglamos con overrides donde importa, y un pequeño puente de CSS.", muestra: 4}
+      - {texto: "En un proyecto real, lo más tranquilo suele ser usar el Bootstrap cinco que ya trae Joomla. Aquí usamos el seis porque es el del curso.", muestra: 5}
+
+  - tipo: codigo
+    numero: 7
+    titulo: "index.php: el esqueleto"
+    lenguaje: php-template
+    archivo: index.php
+    zoom: 1.3
+    voz:
+      - Index php es tu index html con huecos. Las etiquetas jdoc include son instrucciones para Joomla.
+      - {texto: "La primera línea útil. Impide que alguien ejecute el PHP entrando directamente por su dirección.", escribe: "<?php\ndefined('_JEXEC') or die;\n\n"}
+      - {texto: "Pedimos los recursos del preset, de una vez.", escribe: "$this->getWebAssetManager()->usePreset('template.mitemabootstrap');\n?>\n"}
+      - {texto: "En el head, los huecos para las metas, los estilos y los scripts.", escribe: "<!DOCTYPE html>\n<html lang=\"<?php echo $this->language; ?>\">\n<head>\n  <jdoc:include type=\"metas\" />\n  <jdoc:include type=\"styles\" />\n  <jdoc:include type=\"scripts\" />\n</head>\n"}
+      - {texto: "La navbar de siempre, con la posición menu dentro.", escribe: "<body>\n  <nav class=\"navbar lg:navbar-expand\">\n    …\n    <jdoc:include type=\"modules\" name=\"menu\" style=\"none\" />\n  </nav>\n"}
+      - {texto: "Los avisos, y el componente, el contenido principal.", escribe: "  <main id=\"contenido\" class=\"container\">\n    <jdoc:include type=\"message\" />\n    <jdoc:include type=\"component\" />\n  </main>\n"}
+      - {texto: "Y la barra lateral, solo si tiene algún módulo. Count modules lo comprueba.", escribe: "  <?php if ($this->countModules('sidebar', true)) : ?>\n    <aside><jdoc:include type=\"modules\" name=\"sidebar\" style=\"html5\" /></aside>\n  <?php endif; ?>\n</body>\n</html>\n"}
+
+  - tipo: puntos
+    numero: 8
+    titulo: Parámetros, idiomas y overrides
+    puntos:
+      - "Parámetros: textos sueltos, como el título del hero"
+      - "Posiciones: bloques que el usuario compone"
+      - "Text::_('TPL_MITEMABOOTSTRAP_MENU')"
+      - "Override: tu copia en html/"
+      - "Revisa los overrides al actualizar"
+    voz:
+      - {texto: "Hay dos formas de hacer editable una zona. Los parámetros de la plantilla, para textos cortos que solo hay uno, como el logo o el título del hero.", muestra: 1}
+      - {texto: "Y las posiciones, para los bloques que el usuario compone a su gusto. Si hay módulo, manda el módulo. Si no, se pinta el ejemplo.", muestra: 2}
+      - {texto: "En lugar de escribir menú en el PHP, escribes una clave, y Joomla busca el texto en el idioma del visitante.", muestra: 3}
+      - {texto: "Un override es tu copia del HTML de una extensión, guardada en la carpeta html. Joomla usa la tuya, y así el menú sale con nav link, como espera Bootstrap seis.", muestra: 4}
+      - {texto: "Pero un override es una foto del original. Al actualizar Joomla, revisa los avisos. Puede haber arreglos de seguridad que tu copia no tiene.", muestra: 5}
+
+  - tipo: codigo
+    numero: 9
+    titulo: Escapar lo que imprimes
+    lenguaje: php-template
+    archivo: index.php
+    zoom: 1.6
+    voz:
+      - Si un texto contiene un script, y lo imprimes tal cual, el navegador lo ejecuta. Escapar convierte los símbolos en texto inofensivo.
+      - {texto: "Así, mal. El parámetro sale tal cual.", escribe: "// Mal\n<h1><?php echo $this->params->get('heroTitle'); ?></h1>\n\n"}
+      - {texto: "Así, bien. Html special chars, con comillas y UTF ocho.", escribe: "// Bien (en la plantilla)\n<h1><?php echo htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8'); ?></h1>\n\n"}
+      - {texto: "Y dentro de la vista de un componente, el atajo escape.", escribe: "// Bien (en un componente)\n<h1><?php echo $this->escape($item->title); ?></h1>\n"}
+      - La excepción, el texto de un artículo, que es HTML a propósito. Ahí protege el filtro de texto de Joomla, no tu plantilla.
+
+  - tipo: puntos
+    numero: 10
+    titulo: Empaquetar, instalar y rellenar
+    puntos:
+      - "ZIP con templateDetails.xml en la raíz"
+      - "System → Install → Extensions"
+      - "Site Template Styles: la estrella"
+      - "Menú y módulos en sus posiciones"
+      - "Debug System solo en local"
+    voz:
+      - {texto: "Entra en la carpeta de la plantilla, selecciona todo su contenido, y comprímelo en un zip. Template details xml debe quedar en la raíz.", muestra: 1}
+      - {texto: "En el panel, System, Install, Extensions. Y subes el zip.", muestra: 2}
+      - {texto: "En Site Template Styles, márcala como predeterminada con la estrella, y rellena sus pestañas de marca y portada.", muestra: 3}
+      - {texto: "Después, crea el menú principal, y coloca cada módulo en su posición. El menú en menu, el pie en footer.", muestra: 4}
+      - {texto: "¿Algo falla? En la configuración global, solo en local, activa Debug System, y el informe de errores al máximo.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - "Instálala con depuración, sin errores"
+      - "Las cinco secciones, como módulos"
+      - "Un parámetro de Instagram, escapado y traducido"
+      - "Override del blog con cards"
+    voz:
+      - {texto: "Tu reto. Instala la plantilla en local con la depuración activada, y deja la portada, un artículo, el acceso y una página 404 sin errores.", muestra: 1}
+      - {texto: "Sustituye las cinco secciones de ejemplo por módulos, y desactiva el contenido de ejemplo.", muestra: 2}
+      - {texto: "Añade un parámetro con la dirección de Instagram. Muéstralo en el pie, bien escapado, y tradúcelo a los dos idiomas.", muestra: 3}
+      - {texto: "Y crea un override del blog de categoría que muestre cada artículo en una card.", muestra: 4}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Proyecto final"
+    voz:
+      - Ya sabes llevar una web de Bootstrap a WordPress y a Joomla. Solo queda una cosa. El proyecto final. Hasta pronto.

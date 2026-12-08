@@ -1,0 +1,213 @@
+# Guion del vídeo de la lección «Convierte tu web en un tema de WordPress»
+leccion: leccion-wordpress.html
+titulo: Convierte tu web en un tema de WordPress
+etiqueta: Lección 46 · Experto
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Tema clásico, WordPress en local, jerarquía de plantillas, functions.php, encolar Bootstrap, menús, el loop, Personalizador, escapar e instalar
+    voz:
+      - Hola. Tu web de la panadería funciona. Pero para cambiar el horario, hay que editar HTML. Y la dueña de la panadería no va a hacerlo.
+      - Hoy la convertimos en un tema de WordPress. Ella cambiará los textos desde un panel, y tu diseño con Bootstrap seguirá intacto.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Qué es un tema
+    puntos:
+      - "Contenido: base de datos, editable en el panel"
+      - "Tema: cómo se ve, en archivos PHP"
+      - "El guion y la escenografía"
+      - "PHP: HTML con huecos que WordPress rellena"
+    voz:
+      - {texto: "WordPress separa dos cosas. El contenido, los textos, las fotos, los menús, guardado en una base de datos y editable desde el panel.", muestra: 1}
+      - {texto: "Y el tema, que decide cómo se ve todo eso.", muestra: 2}
+      - {texto: "Piensa en una obra de teatro. El contenido es el guion, y el tema es la escenografía. Puedes cambiar los decorados sin reescribir los diálogos.", muestra: 3}
+      - {texto: "Un tema son archivos PHP. HTML con huecos que WordPress rellena.", muestra: 4}
+
+  - tipo: puntos
+    numero: 2
+    titulo: Un WordPress en tu ordenador
+    puntos:
+      - "PHP necesita servidor y base de datos"
+      - "LocalWP: lo más fácil"
+      - "XAMPP: Apache, PHP y MySQL"
+      - "wp-env: con Docker"
+      - "El tema va en wp-content/themes/"
+    voz:
+      - {texto: "PHP no funciona abriendo el archivo con doble clic. Necesita un servidor, y una base de datos. Montarlos en tu ordenador te deja romper cosas sin que nadie lo vea.", muestra: 1}
+      - {texto: "La forma más fácil, LocalWP. Creas un sitio nuevo, eliges usuario y contraseña, y listo.", muestra: 2}
+      - {texto: "La clásica, XAMPP. Creas una base de datos vacía, descomprimes WordPress, y sigues el asistente.", muestra: 3}
+      - {texto: "Y si ya usas Docker, wp env lo levanta con un solo comando.", muestra: 4}
+      - {texto: "En todos los casos, tu tema vive en la carpeta wp content, themes.", muestra: 5}
+
+  - tipo: puntos
+    numero: 3
+    titulo: La jerarquía de plantillas
+    puntos:
+      - "WordPress busca el archivo más específico"
+      - "single-receta.php → single.php → index.php"
+      - "Mínimo: style.css + index.php"
+      - "Trocea el HTML: header.php, footer.php, partes"
+    voz:
+      - {texto: "Cuando alguien pide una dirección, WordPress se pregunta qué es esto, y busca el archivo más específico que exista.", muestra: 1}
+      - {texto: "Si no está, prueba uno más general, hasta llegar a index php. Como en un bar. Si no queda tu marca, te ponen otra, pero nunca te quedas sin bebida.", muestra: 2}
+      - {texto: "Para que WordPress reconozca un tema, bastan dos archivos. Style css con su cabecera, e index php.", muestra: 3}
+      - {texto: "Y aquí rinden los comentarios de la web base. La cabecera va a header php, el pie a footer php, y cada sección de la portada a su propio archivo.", muestra: 4}
+
+  - tipo: codigo
+    numero: 4
+    titulo: "style.css: el carné de identidad"
+    lenguaje: css
+    archivo: style.css
+    zoom: 1.5
+    voz:
+      - WordPress lee el comentario del principio de style css para listar tu tema en el panel.
+      - {texto: "Solo el nombre es imprescindible.", escribe: "/*\nTheme Name: Mi Tema Bootstrap\n"}
+      - {texto: "Una descripción, la versión, y el autor.", escribe: "Description: Tema clásico de la panadería La Espiga.\nVersion: 1.0.0\nAuthor: Curso Bootstrap 6\n"}
+      - {texto: "Las versiones mínimas de WordPress y de PHP. Seis cinco, por la carga de módulos de JavaScript.", escribe: "Requires at least: 6.5\nRequires PHP: 7.4\n"}
+      - {texto: "La licencia, obligatoria si quieres publicarlo en el directorio oficial.", escribe: "License: GNU General Public License v2.0 or later\n"}
+      - {texto: "Y el text domain. Debe coincidir con el nombre de la carpeta, y con el de las funciones de traducción.", escribe: "Text Domain: mi-tema-bootstrap\n*/\n"}
+
+  - tipo: codigo
+    numero: 5
+    titulo: "functions.php: el cuadro eléctrico"
+    lenguaje: php
+    archivo: functions.php
+    zoom: 1.3
+    voz:
+      - Functions php se carga en cada visita. Es donde enciendes las capacidades del tema.
+      - {texto: "Una función con prefijo, mtb. Si un plugin tiene otra función llamada setup, la web se cae. El prefijo evita el choque.", escribe: "<?php\nfunction mtb_setup() {\n"}
+      - {texto: "Le pedimos a WordPress que escriba el title, que permita imagen destacada, y un logo personalizado.", escribe: "  add_theme_support( 'title-tag' );\n  add_theme_support( 'post-thumbnails' );\n  add_theme_support( 'custom-logo' );\n\n"}
+      - {texto: "Y registramos dos ubicaciones de menú, la principal y la del pie.", escribe: "  register_nav_menus( array(\n    'principal' => __( 'Menú principal', 'mi-tema-bootstrap' ),\n    'pie'       => __( 'Menú del pie', 'mi-tema-bootstrap' ),\n  ) );\n}\n"}
+      - {texto: "Y no se llama a la función a pelo. Se engancha a un hook. Cuando prepares el tema, ejecuta mi función.", escribe: "add_action( 'after_setup_theme', 'mtb_setup' );\n"}
+
+  - tipo: codigo
+    numero: 6
+    titulo: Cargar CSS y JavaScript
+    lenguaje: php
+    archivo: functions.php
+    zoom: 1.3
+    voz:
+      - En un tema no se escriben link ni script a mano. Se encolan. Así WordPress respeta el orden, no duplica nada, y los plugins pueden intervenir.
+      - {texto: "El CSS de Bootstrap, y tus estilos, que dependen de Bootstrap. Por eso van después.", escribe: "function mtb_assets() {\n  wp_enqueue_style( 'mtb-bootstrap', MTB_BS_CSS, array(), null );\n  wp_enqueue_style( 'mtb-estilos',\n    get_theme_file_uri( 'assets/css/estilos.css' ),\n    array( 'mtb-bootstrap' ), MTB_VERSION );\n\n"}
+      - {texto: "Y el JavaScript, con cuidado. wp enqueue script generaría un script clásico, y el bundle de Bootstrap seis fallaría. Con script module, sale con type module.", escribe: "  wp_enqueue_script_module( 'mtb-bootstrap', MTB_BS_JS, array(), null );\n  wp_enqueue_script_module( 'mtb-main',\n    get_theme_file_uri( 'assets/js/main.js' ), array(), MTB_VERSION );\n}\n"}
+      - {texto: "Todo, enganchado a wp enqueue scripts.", escribe: "add_action( 'wp_enqueue_scripts', 'mtb_assets' );\n"}
+
+  - tipo: codigo
+    numero: 7
+    titulo: header.php y footer.php
+    lenguaje: php-template
+    archivo: header.php
+    zoom: 1.3
+    voz:
+      - Header php abre el documento y el main. Footer php lo cierra. Las demás plantillas los piden con get header y get footer.
+      - {texto: "Language attributes pone el idioma según los ajustes del sitio.", escribe: "<!doctype html>\n<html <?php language_attributes(); ?>>\n<head>\n  <meta charset=\"<?php bloginfo( 'charset' ); ?>\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"}
+      - {texto: "Wp head es obligatorio. Por ahí entran tus estilos, el title, y los plugins.", escribe: "  <?php wp_head(); ?>\n</head>\n"}
+      - {texto: "Body class añade clases como home o single, muy útiles en CSS. Y wp body open, un hueco para plugins.", escribe: "<body <?php body_class(); ?>>\n<?php wp_body_open(); ?>\n"}
+      - {texto: "Y la navbar de siempre. Solo cambia el nombre, que ahora sale de los ajustes del sitio.", escribe: "<header class=\"sticky-top border-bottom\">\n  <nav class=\"navbar lg:navbar-expand\">\n    <div class=\"container gap-2\">\n      <a class=\"navbar-brand fw-bold\" href=\"<?php echo esc_url( home_url( '/' ) ); ?>\">\n        <?php bloginfo( 'name' ); ?>\n      </a>\n      …\n</header>\n<main id=\"contenido\">\n"}
+      - En footer php, al final, wp footer. Ahí entran los scripts y la barra de administración. Sin él, Bootstrap no carga.
+
+  - tipo: puntos
+    numero: 8
+    titulo: Menús con las clases de Bootstrap
+    puntos:
+      - "wp_nav_menu() pinta ul > li > a"
+      - "Bootstrap necesita nav-item y nav-link"
+      - "Dos filtros, o un Walker para submenús"
+      - "Apariencia → Menús → «Menú principal»"
+    voz:
+      - {texto: "Wp nav menu pinta el menú que el usuario crea en el panel. Una lista, con sus elementos y enlaces.", muestra: 1}
+      - {texto: "Pero con las clases de WordPress. Y Bootstrap necesita nav item y nav link.", muestra: 2}
+      - {texto: "Para un menú de un nivel, bastan dos filtros que añaden esas clases. Si tienes submenús, un Walker reescribe todo el HTML.", muestra: 3}
+      - {texto: "Para activarlo, en el panel, Apariencia, Menús. Creas el menú, añades los enlaces, y marcas la ubicación menú principal.", muestra: 4}
+
+  - tipo: codigo
+    numero: 9
+    titulo: "Contenido dinámico: the loop"
+    lenguaje: php
+    archivo: index.php
+    zoom: 1.5
+    voz:
+      - El loop es el bucle que recorre lo que WordPress ha encontrado para esa dirección. Diez entradas en el blog, o una sola en una página.
+      - {texto: "Primero, ¿hay algo?", escribe: "<?php\nif ( have_posts() ) {\n"}
+      - {texto: "Mientras quede, the post prepara el siguiente. Es imprescindible. Sin él, el bucle no termina nunca.", escribe: "  while ( have_posts() ) {\n    the_post();\n"}
+      - {texto: "Y cada entrada se pinta con una parte de plantilla. Así el blog, los archivos y la búsqueda comparten la misma tarjeta.", escribe: "    get_template_part( 'template-parts/content', 'resumen' );\n  }\n  mtb_paginacion();\n"}
+      - {texto: "Si no hay nada, un mensaje amable, nunca un callejón sin salida.", escribe: "} else {\n  get_template_part( 'template-parts/content', 'none' );\n}\n"}
+      - Dentro del bucle tienes the title, the content, the permalink. Las que empiezan por the imprimen. Las que empiezan por get devuelven el valor.
+
+  - tipo: puntos
+    numero: 10
+    titulo: La portada y el Personalizador
+    puntos:
+      - "front-page.php ensambla las secciones"
+      - "Servicios y preguntas: páginas hijas"
+      - "Hero, teléfono, galería: Personalizador"
+      - "Sección, ajuste y control"
+    voz:
+      - {texto: "Front page php manda en la portada. Solo ensambla las secciones, una detrás de otra.", muestra: 1}
+      - {texto: "Los servicios y las preguntas frecuentes salen de páginas hijas, algo que cualquier usuario sabe crear. El título y el extracto llenan cada tarjeta.", muestra: 2}
+      - {texto: "Y los datos sueltos, el título del hero, el teléfono, las fotos de la galería, van al Personalizador.", muestra: 3}
+      - {texto: "Que funciona con tres piezas. La sección, que es la carpeta. El ajuste, el dato guardado. Y el control, la casilla que ves.", muestra: 4}
+
+  - tipo: codigo
+    numero: 11
+    titulo: Escapar al mostrar
+    lenguaje: php
+    archivo: inc/customizer.php
+    zoom: 1.3
+    voz:
+      - Escapar es neutralizar lo que se imprime, para que un dato no se convierta en código. La regla. Limpiar al guardar, escapar al mostrar.
+      - {texto: "Una sección del Personalizador para los datos de contacto.", escribe: "$wp_customize->add_section( 'mtb_contacto',\n  array( 'title' => __( 'Datos de contacto', 'mi-tema-bootstrap' ) ) );\n\n"}
+      - {texto: "El ajuste del teléfono, con su valor por defecto, y su función de limpieza al guardar.", escribe: "$wp_customize->add_setting( 'contacto_telefono', array(\n  'default'           => '900 000 000',\n  'sanitize_callback' => 'sanitize_text_field',\n) );\n"}
+      - {texto: "El control, la casilla de texto que ve la dueña de la panadería.", escribe: "$wp_customize->add_control( 'contacto_telefono', array(\n  'label'   => __( 'Teléfono', 'mi-tema-bootstrap' ),\n  'section' => 'mtb_contacto',\n) );\n\n"}
+      - {texto: "Y en la plantilla, escapar al mostrar. Esc html para texto, esc url para direcciones, esc attr para atributos.", escribe: "// En la plantilla\necho esc_html( get_theme_mod( 'contacto_telefono' ) );\n"}
+
+  - tipo: puntos
+    numero: 12
+    titulo: Bootstrap y el editor de bloques
+    puntos:
+      - "Bootstrap 6 vive en @layer"
+      - "El CSS sin capa de WordPress gana"
+      - "Imágenes por ID: srcset gratis"
+      - "Traduce con __() y _e()"
+    voz:
+      - {texto: "Conviven dos sistemas de estilos. Bootstrap seis guarda los suyos en capas.", muestra: 1}
+      - {texto: "Y cualquier CSS sin capa le gana, aunque sea menos específico. Los estilos de WordPress van sin capa. Si algo se ve raro, empieza por ahí.", muestra: 2}
+      - {texto: "Las imágenes, pídelas por su ID. WordPress te da gratis los tamaños, el srcset y el texto alternativo.", muestra: 3}
+      - {texto: "Y los textos fijos, envueltos en las funciones de traducción. Doble guion bajo devuelve, y guion bajo e imprime.", muestra: 4}
+
+  - tipo: puntos
+    numero: 13
+    titulo: Comprimir, instalar y configurar
+    puntos:
+      - "ZIP con la carpeta del tema dentro"
+      - "Apariencia → Temas → Subir tema"
+      - "Menús y Personalizar"
+      - "WP_DEBUG en local para ver errores"
+      - "Nunca edites un tema ajeno: tema hijo"
+    voz:
+      - {texto: "Comprime la carpeta del tema en un zip. Dentro debe estar esa carpeta, con style css directamente en ella.", muestra: 1}
+      - {texto: "En el panel, Apariencia, Temas, Añadir, Subir tema. Instala, y activa.", muestra: 2}
+      - {texto: "Después, crea el menú principal, y en Personalizar, el logo, el hero, la galería y el contacto.", muestra: 3}
+      - {texto: "¿Pantalla blanca? Activa WP debug en wp config, solo en local, y WordPress te dirá qué pasa.", muestra: 4}
+      - {texto: "Y nunca edites un tema de otro. Una actualización borra tus cambios. Para eso existen los temas hijo.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - "Instala el tema con WP_DEBUG, sin avisos"
+      - "Tres servicios, tres preguntas y un menú"
+      - "Un campo de Instagram, bien escapado"
+      - "page-aviso-legal.php"
+    voz:
+      - {texto: "Tu reto. Instala el tema en local, con WP debug activado, y deja el registro sin un solo aviso.", muestra: 1}
+      - {texto: "Crea tres servicios y tres preguntas desde el panel, y un menú propio.", muestra: 2}
+      - {texto: "Añade al Personalizador un campo para la dirección de Instagram, y muéstrala en el pie, bien escapada.", muestra: 3}
+      - {texto: "Y crea page aviso legal php, y comprueba que WordPress la elige.", muestra: 4}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Convierte tu web en una plantilla de Joomla"
+    voz:
+      - Tu web ya es un tema de WordPress. En la próxima lección, la misma web se convierte en una plantilla de Joomla. Hasta pronto.

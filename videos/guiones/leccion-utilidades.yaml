@@ -138,7 +138,7 @@ escenas:
     zoom: 1.4
     envoltorio: '<div class="d-flex flex-wrap gap-3">{}</div>'
     voz:
-      - Un borde tiene tres ingredientes: dónde, cuánto y de qué color.
+      - "Un borde tiene tres ingredientes: dónde, cuánto y de qué color."
       - {texto: "Border crea el borde. Border 3 le da grosor, y border primary color.", escribe: "<div class=\"p-4 border border-3 border-primary\">Borde</div>\n"}
       - El error típico es poner solo border primary y no ver nada. El color solo cambia un borde que ya existe.
       - {texto: "Las esquinas se redondean con rounded, del cero al nueve.", escribe: "<div class=\"p-4 border rounded-7\">rounded-7</div>\n"}

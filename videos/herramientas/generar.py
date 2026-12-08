@@ -23,6 +23,8 @@ CACHE = AQUI.parent / '.cache'
 
 # Ritmo
 PAUSA_FRASE = 0.35      # silencio entre frases
+CPS_LECTURA = 12.5      # vídeo sin voz: caracteres por segundo al leer en voz alta
+PAUSA_MUDO = 1.2        # y deja más respiro entre frases
 INICIO_ESCENA = 0.6     # silencio al empezar cada escena
 FIN_ESCENA = 0.9        # silencio al terminar cada escena
 CPS_MIN, CPS_MAX = 14, 38   # caracteres por segundo al teclear
@@ -173,10 +175,23 @@ def leer_pcm_raw(ruta):
     return array.array('h', out)
 
 
-def lectura(guion, ruta):
-    """Escribe el guion de lectura para grabar la voz."""
-    out = [f"# Guion de lectura · {guion.get('etiqueta', '')} · {guion['titulo']}", '',
-           'Cómo grabar:', '',
+def mmss(s):
+    return f'{int(s // 60)}:{int(s % 60):02}'
+
+
+def lectura(guion, ruta, escenas=None):
+    """Escribe el guion de lectura para grabar la voz (con los tiempos del vídeo mudo si se pasan escenas)."""
+    out = [f"# Guion de lectura · {guion.get('etiqueta', '')} · {guion['titulo']}", '']
+    if escenas:
+        out += ['Cómo grabar encima del vídeo sin voz (por ejemplo, en Canva):', '',
+                '- Cada frase lleva el minuto y segundo en que aparece en el vídeo: **[0:12]**. Empieza a leerla en ese momento.',
+                '- Hay margen: el vídeo está pensado para leer con calma. Si acabas antes, no pasa nada.',
+                '- Cuando el código se escribe en pantalla, la frase lo acompaña: léela mientras se escribe.',
+                f"- Duración total del vídeo: {mmss(escenas[-1]['fin'])}.", '',
+                'Si prefieres grabar sin mirar el vídeo, también vale: graba todas las frases seguidas, con unos 2 segundos de silencio entre una y otra, y te monto el vídeo a tu ritmo.', '']
+        tiempos = iter([f['ini'] for e in escenas for f in e['frases']])
+    else:
+        out += ['Cómo grabar:', '',
            '- Lee las frases en orden, con calma.',
            '- **Deja unos 2 segundos de silencio entre frase y frase** (y no hagas pausas tan largas dentro de una frase).',
            '- Si te equivocas, para, deja la pausa y repite la frase entera; luego borra el trozo malo antes de entregar el audio.',
@@ -190,7 +205,7 @@ def lectura(guion, ruta):
         for item in e.get('voz', []):
             n += 1
             texto = item if isinstance(item, str) else item['texto']
-            out.append(f'{n}. {texto}')
+            out.append(f'{n}. **[{mmss(next(tiempos))}]** {texto}' if escenas else f'{n}. {texto}')
         out.append('')
     out.append(f'_Total: {n} frases._')
     ruta.write_text('\n'.join(out) + '\n', encoding='utf-8')
@@ -203,7 +218,13 @@ def estilos_de_leccion(ruta):
     return '\n'.join(re.findall(r'<style[^>]*>(.*?)</style>', head, flags=re.S))
 
 
-def construir_linea_de_tiempo(guion, pron, grabadas=None):
+def duracion_lectura(texto):
+    """Tiempo que tarda una persona en leer la frase en voz alta, con calma."""
+    t = texto.strip()
+    return max(1.5, len(t) / CPS_LECTURA + 0.3 * len(re.findall(r'[,;:]', t)) + 0.5 * len(re.findall(r'[.?!…](?=\s)', t)))
+
+
+def construir_linea_de_tiempo(guion, pron, grabadas=None, mudo=False, pausa=PAUSA_FRASE):
     escenas, audio, sr = [], array.array('h'), (SR_GRABACION if grabadas else None)
     cola = list(grabadas) if grabadas else None
     t = 0.0
@@ -222,8 +243,12 @@ def construir_linea_de_tiempo(guion, pron, grabadas=None):
         silencio(INICIO_ESCENA); t += INICIO_ESCENA
         for item in voz:
             f = {'texto': item} if isinstance(item, str) else dict(item)
-            muestras = cola.pop(0) if cola is not None else sintetizar(f['texto'], pron)[0]
-            dur = len(muestras) / sr
+            if mudo:
+                dur = duracion_lectura(f['texto'])
+                muestras = array.array('h', [0]) * int(round(dur * sr))
+            else:
+                muestras = cola.pop(0) if cola is not None else sintetizar(f['texto'], pron)[0]
+                dur = len(muestras) / sr
             f['ini'], f['fin'] = t, t + dur
             fin = t + dur
             if f.get('escribe') or f.get('cambia'):
@@ -235,8 +260,8 @@ def construir_linea_de_tiempo(guion, pron, grabadas=None):
                 fin = max(fin, f['finEscritura'] + 0.3)
             audio.extend(muestras)
             silencio(fin - (t + dur))
-            silencio(PAUSA_FRASE)
-            t = fin + PAUSA_FRASE
+            silencio(pausa)
+            t = fin + pausa
             frases.append(f)
         silencio(FIN_ESCENA); t += FIN_ESCENA
         e['fin'] = t
@@ -270,6 +295,7 @@ def main():
     ap.add_argument('--fotos', default=None, help='solo capturas: "fin" de cada escena o lista de segundos "12,40.5"')
     ap.add_argument('--voz', default=None, help='tu grabación: un archivo con toda la lección o una carpeta con un audio por frase')
     ap.add_argument('--lectura', action='store_true', help='solo escribe el guion de lectura (.md) para grabar la voz')
+    ap.add_argument('--mudo', action='store_true', help='vídeo sin voz, a ritmo pausado, + guion de lectura con tiempos (para grabar encima, p. ej. en Canva)')
     a = ap.parse_args()
 
     ruta_guion = Path(a.guion)
@@ -287,13 +313,23 @@ def main():
         print(f'Guion de lectura: {salida / (nombre + "-lectura.md")} ({n} frases)')
         return
 
+    for e in guion['escenas']:
+        for it in e.get('voz', []):
+            if not isinstance(it, str) and 'texto' not in it:
+                sys.exit(f'Frase sin texto en «{e.get("titulo")}»: {it} (¿faltan comillas por un «:»?)')
+
     print('1/4 Voz…', flush=True)
     grabadas = None
     if a.voz:
         n = sum(len(e.get('voz', [])) for e in guion['escenas'])
         grabadas = frases_grabadas(a.voz, n, [duracion_hablada(*sintetizar(it if isinstance(it, str) else it['texto'], pron)) for e in guion['escenas'] for it in e.get('voz', [])])
         print(f'   {n} frases de tu grabación', flush=True)
-    escenas, audio, sr, duracion = construir_linea_de_tiempo(guion, pron, grabadas)
+    if a.mudo:
+        escenas, audio, sr, duracion = construir_linea_de_tiempo(guion, pron, None, mudo=True, pausa=PAUSA_MUDO)
+        nombre += '-sin-voz'
+        lectura(guion, salida / f'{ruta_guion.stem}-lectura.md', escenas)
+    else:
+        escenas, audio, sr, duracion = construir_linea_de_tiempo(guion, pron, grabadas)
     if a.hasta:
         duracion = min(duracion, a.hasta)
     with wave.open(str(trabajo / 'voz.wav'), 'w') as w:
@@ -350,14 +386,15 @@ def main():
     subprocess.run([
         'ffmpeg', '-y', '-loglevel', 'error',
         '-f', 'concat', '-safe', '0', '-i', str(trabajo / 'lista.txt'),
-        '-i', str(trabajo / 'voz.wav'),
+        *([] if a.mudo else ['-i', str(trabajo / 'voz.wav')]),
         '-vf', f'fps={a.fps},format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
-        '-af', 'highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000',
-        '-c:a', 'aac', '-b:a', '160k', '-t', f'{duracion:.3f}',
+        *(['-an'] if a.mudo else ['-af', 'highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000',
+                                   '-c:a', 'aac', '-b:a', '160k']),
+        '-t', f'{duracion:.3f}',
         '-movflags', '+faststart', str(mp4)], check=True)
 
     print('4/4 Subtítulos…', flush=True)
-    srt(escenas, salida / f'{nombre}.srt')
+    srt(escenas, salida / f'{ruta_guion.stem}.srt')
     print(f'Hecho: {mp4} ({duracion / 60:.1f} min)')
 
 

@@ -1,0 +1,189 @@
+# Guion del vídeo de la lección «Formularios profesionales de todo tipo»
+leccion: leccion-formularios-pro.html
+titulo: Formularios profesionales de todo tipo
+etiqueta: Lección 21 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: UX, validación en español, estados de envío, login, registro, pagos, reservas, pasos y RGPD
+    voz:
+      - Hola. Ya sabes hacer campos. Ahora toca saber hacer formularios. Un login, un registro, un pago, una reserva.
+      - Cada uno tiene sus trucos. En esta lección veremos los que separan un formulario que funciona de uno que la gente termina con gusto.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Las reglas de la casa
+    puntos:
+      - "Pide lo mínimo, en una columna"
+      - "Etiqueta visible siempre; marca lo opcional"
+      - "Botón con verbo: «Crear cuenta», no «Enviar»"
+      - "No borres lo escrito si algo falla"
+      - "Deja pegar y autorrellenar"
+    voz:
+      - {texto: "Cada campo es una pequeña molestia. La persona quiere otra cosa, y tú estás en medio. Pide lo mínimo, y en una sola columna: el ojo baja en línea recta.", muestra: 1}
+      - {texto: "La etiqueta, siempre visible. Y marca lo opcional: suele haber menos campos opcionales que obligatorios.", muestra: 2}
+      - {texto: "El botón, con un verbo. Crear cuenta dice qué va a pasar. Enviar, no.", muestra: 3}
+      - {texto: "Si algo falla, los datos siguen ahí. Perderlos es la forma más rápida de perder a la persona.", muestra: 4}
+      - {texto: "Y deja pegar. Prohibir pegar la contraseña empuja a usar contraseñas peores. Un truco: si una pregunta te daría vergüenza hacerla en persona, sobra.", muestra: 5}
+
+  - tipo: puntos
+    numero: 2
+    titulo: Validación en vivo, en español
+    puntos:
+      - "Constraint Validation API + is-invalid"
+      - "Premia pronto, castiga tarde"
+      - "Al escribir por primera vez: silencio"
+      - "Al salir del campo: se comprueba"
+      - "Si ya estaba en rojo: se revisa con cada tecla"
+    voz:
+      - {texto: "En un proyecto serio quieres un mensaje distinto para cada error, siempre en español. Para eso, la API de validación del navegador, y pintamos nosotros con is invalid.", muestra: 1}
+      - {texto: "Y lo importante es el cuándo. La receta que menos molesta se llama premia pronto, castiga tarde.", muestra: 2}
+      - {texto: "Mientras escribes por primera vez, silencio.", muestra: 3}
+      - {texto: "Al salir del campo, o al enviar, se comprueba.", muestra: 4}
+      - {texto: "Y si ya estaba en rojo, se vuelve a comprobar con cada tecla, para que el error desaparezca en cuanto lo arregles. Y recuerda: el servidor siempre valida otra vez.", muestra: 5}
+
+  - tipo: codigo
+    numero: 3
+    titulo: Estados de envío
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - Pulsar un botón y que no pase nada es como llamar a un timbre sin oírlo. Vuelves a llamar, y tienes dos pedidos.
+      - {texto: "En reposo, el botón dice lo que hará.", escribe: "<button class=\"btn-solid theme-inverse\">\n  Crear cuenta\n</button>\n"}
+      - {texto: "Mientras se envía, se desactiva, para evitar el doble envío, con un spinner y el texto enviando.", cambia: {de: "<button class=\"btn-solid theme-inverse\">\n  Crear cuenta\n", a: "<button class=\"btn-solid theme-inverse gap-2\" disabled>\n  <span class=\"spinner-border spinner-sm\"></span>\n  Enviando…\n"}}
+      - {texto: "Y al terminar, el resultado se anuncia en una región role status, que debe existir vacía desde el principio.", escribe: "\n<div role=\"status\">\n  <p class=\"alert theme-success\">✅ ¡Cuenta creada!</p>\n</div>\n"}
+      - Si falla, un mensaje claro de error, el botón activo otra vez, y los datos intactos.
+
+  - tipo: codigo
+    numero: 4
+    titulo: "Login: la puerta de entrada"
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="p-4" style="max-width: 26rem">{}</div>'
+    voz:
+      - Un login es el formulario que más veces rellena la misma persona. El objetivo es que el gestor de contraseñas haga todo el trabajo.
+      - {texto: "Siempre con method post. Con get, la contraseña acabaría escrita en la barra de direcciones.", escribe: "<form class=\"vstack gap-4\" method=\"post\">\n"}
+      - {texto: "El email, con autocomplete username.", escribe: "  <div class=\"form-field\">\n    <label class=\"form-label\" for=\"email\">Email</label>\n    <input type=\"email\" class=\"form-control\" id=\"email\"\n           autocomplete=\"username\" required>\n  </div>\n"}
+      - {texto: "La contraseña, con current password. Y un botón para mostrarla, porque escribir a ciegas en un móvil es una lotería.", escribe: "  <div class=\"form-field\">\n    <label class=\"form-label\" for=\"clave\">Contraseña</label>\n    <div class=\"form-control form-adorn\">\n      <input type=\"password\" class=\"form-ghost\" id=\"clave\"\n             autocomplete=\"current-password\" required>\n      <button type=\"button\" class=\"btn-icon\" aria-label=\"Mostrar contraseña\"\n              aria-pressed=\"false\"><i class=\"bi bi-eye\"></i></button>\n    </div>\n  </div>\n"}
+      - {texto: "Y un botón con verbo.", escribe: "  <button class=\"btn-solid theme-inverse\">Entrar</button>\n</form>\n"}
+      - Si falla, un error genérico. El email o la contraseña no son correctos. Si dices ese email no existe, regalas a un atacante la lista de tus clientes.
+
+  - tipo: puntos
+    numero: 5
+    titulo: Registro y recuperar contraseña
+    puntos:
+      - "autocomplete=\"new-password\""
+      - "Medidor de fortaleza: anima; minlength obliga"
+      - "Condiciones obligatorias, publicidad opcional"
+      - "Respuesta neutra al pedir el código"
+      - "OtpInput: pegar y autorrellenar desde el SMS"
+    voz:
+      - {texto: "En el registro, el enemigo es el abandono. Nombre, email y contraseña. Con new password, el navegador propone una contraseña segura.", muestra: 1}
+      - {texto: "El medidor de fortaleza, Strength, anima a mejorar, pero lo que de verdad obliga es minlength. Longitud antes que símbolos raros.", muestra: 2}
+      - {texto: "Y dos casillas distintas: las condiciones, obligatorias, y la publicidad, opcional y sin marcar.", muestra: 3}
+      - {texto: "Para recuperar la contraseña, un viaje de tres paradas. Y una respuesta neutra: si existe una cuenta con ese email, te hemos enviado un código.", muestra: 4}
+      - {texto: "El código, con OtpInput, que deja pegarlo y autorrellenarlo desde el SMS. En el servidor, caduca en unos minutos y tiene intentos limitados.", muestra: 5}
+
+  - tipo: codigo
+    numero: 6
+    titulo: Contacto y anti-spam
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="p-4" style="max-width: 26rem">{}</div>'
+    voz:
+      - Un formulario de contacto abierto al público atrae robots como una farola a las polillas. Antes de torturar a tus visitantes con un captcha, prueba el tarro de miel.
+      - {texto: "Los campos normales, para las personas.", escribe: "<form class=\"vstack gap-4\" method=\"post\">\n  <div class=\"form-field\">\n    <label class=\"form-label\" for=\"msg\">Mensaje</label>\n    <textarea class=\"form-control\" id=\"msg\" required></textarea>\n  </div>\n"}
+      - {texto: "Y un campo que una persona no ve, pero que un robot torpe rellena. Fuera de la pantalla, sin tabulador, y oculto al lector de pantalla.", escribe: "  <div style=\"position: absolute; left: -9999px\" aria-hidden=\"true\">\n    <label for=\"web\">No rellenes esto</label>\n    <input id=\"web\" name=\"web\" tabindex=\"-1\" autocomplete=\"off\">\n  </div>\n"}
+      - {texto: "Si llega relleno, es spam.", escribe: "  <button class=\"btn-solid theme-inverse\">Enviar consulta</button>\n</form>\n"}
+      - Al robot respóndele que todo bien. Si le dices que le has pillado, aprende. La comprobación de verdad está en el servidor, con un límite de envíos por minuto.
+
+  - tipo: puntos
+    numero: 7
+    titulo: Newsletter, búsqueda y pago
+    puntos:
+      - "Newsletter: email + botón y doble confirmación"
+      - "Búsqueda: role=\"search\", resultados al instante"
+      - "Contador en aria-live y botón de reset"
+      - "Tarjetas: los campos los pone la pasarela"
+      - "Nunca type=\"number\" para tarjetas"
+    voz:
+      - {texto: "La newsletter, el formulario más corto posible: email y botón. Con doble confirmación, para que nadie apunte a otro sin permiso.", muestra: 1}
+      - {texto: "Una búsqueda con filtros, con role search, y resultados que cambian al instante si filtrar es barato.", muestra: 2}
+      - {texto: "El contador de resultados, en aria live polite. Y siempre un botón para limpiar, y un mensaje útil cuando no hay nada.", muestra: 3}
+      - {texto: "Y el pago. En una web real, los campos de tarjeta no son tuyos. Los pone la pasarela de pago, y el número nunca pasa por tu servidor.", muestra: 4}
+      - {texto: "Un detalle: nunca uses type number para tarjetas o códigos. Se come los ceros iniciales, y la rueda del ratón cambia el valor.", muestra: 5}
+
+  - tipo: puntos
+    numero: 8
+    titulo: Reserva, selector y estrellas
+    puntos:
+      - "Datepicker con dateMin: sin fechas pasadas"
+      - "Pocas horas: radios con aspecto de botón"
+      - "Combobox: required no sirve, valida tú"
+      - "Estrellas = radios disfrazados"
+    voz:
+      - {texto: "Una reserva: cuándo, a qué hora y cuántos. Datepicker con fecha mínima hoy, y reglas del negocio, como los lunes cerramos.", muestra: 1}
+      - {texto: "Las horas son pocas, así que radios con aspecto de botón. Se ven todas de un vistazo.", muestra: 2}
+      - {texto: "Con un Combobox hay una trampa. El valor viaja en un campo oculto que el navegador no valida. Tienes que comprobarlo tú.", muestra: 3}
+      - {texto: "Y las estrellas de valoración son radios disfrazados. Con radios tienes gratis el teclado, el lector de pantalla y un único valor.", muestra: 4}
+
+  - tipo: puntos
+    numero: 9
+    titulo: Archivos, pasos y dialog
+    puntos:
+      - "La zona de arrastrar es el <label> del input file"
+      - "enctype=\"multipart/form-data\""
+      - "Pasos: un <form>, un <fieldset> por paso"
+      - "Valida solo el paso visible; «Atrás» nunca valida"
+      - "Dialog: tareas cortas, 4 o 5 campos como mucho"
+    voz:
+      - {texto: "Para subir archivos, debajo de la zona bonita sigue habiendo un input file. La zona es su etiqueta. Arrastrar es un extra, nunca la única forma.", muestra: 1}
+      - {texto: "Y el formulario necesita enctype multipart. Sin él, solo viaja el nombre del archivo.", muestra: 2}
+      - {texto: "Doce campos de golpe asustan. Tres pantallas de cuatro, no tanto. Un solo form, con un fieldset por paso, y un stepper arriba.", muestra: 3}
+      - {texto: "Valida solo el paso visible antes de avanzar. Y el botón atrás nunca valida.", muestra: 4}
+      - {texto: "Para tareas cortas, como invitar a alguien, un formulario dentro de un dialog. Con más de cuatro o cinco campos, mejor una página propia.", muestra: 5}
+
+  - tipo: puntos
+    numero: 10
+    titulo: Accesibilidad y RGPD
+    puntos:
+      - "label for; grupos con fieldset + legend"
+      - "aria-describedby para ayuda y error"
+      - "Al enviar con errores: foco al primer error"
+      - "Casilla sin marcar: una finalidad, una casilla"
+      - "Información breve a la vista y enlace a la política"
+    voz:
+      - {texto: "Cada control, con su etiqueta. Y los grupos, con fieldset y legend.", muestra: 1}
+      - {texto: "La ayuda y el error se leen con el campo, gracias a aria describedby. Y el error no solo en color: con texto y aria invalid.", muestra: 2}
+      - {texto: "Al enviar con errores, el foco va al primer campo erróneo. La prueba más barata: guarda el ratón en un cajón y rellena tu formulario.", muestra: 3}
+      - {texto: "Y el RGPD. Una casilla premarcada no es consentimiento. Una finalidad, una casilla: responder la consulta y mandar publicidad son cosas distintas.", muestra: 4}
+      - {texto: "Con información breve a la vista: quién, para qué, y qué derechos. Esto es orientación técnica, no asesoramiento legal.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Inscripción a un taller, en tres pasos
+      - "Paso 1: nombre y email con su autocomplete"
+      - "Paso 2: fecha, turno y ciudad obligatoria"
+      - "Paso 3: resumen, privacidad y honeypot"
+      - Mensajes en español y estados de envío
+    voz:
+      - {texto: "Tu reto: el formulario de inscripción a un taller, en tres pasos.", muestra: 1}
+      - {texto: "En el primero, nombre y email, con el autocomplete correcto.", muestra: 2}
+      - {texto: "En el segundo, una fecha sin días pasados, el turno con botones de opción, y la ciudad con un Combobox obligatorio.", muestra: 3}
+      - {texto: "En el tercero, un resumen, la privacidad obligatoria, la publicidad opcional, y un tarro de miel.", muestra: 4}
+      - {texto: "Con mensajes en español, foco al primer error, y los estados de cargando, éxito y error. Pruébalo en el móvil, en modo oscuro y solo con el teclado.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Tarjetas de todo tipo"
+    voz:
+      - Eso es todo. En la próxima lección veremos tarjetas de todo tipo. ¡Hasta pronto!

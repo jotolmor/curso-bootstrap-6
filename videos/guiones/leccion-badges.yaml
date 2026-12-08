@@ -1,0 +1,136 @@
+# Guion del vídeo de la lección «Badges»
+leccion: leccion-badges.html
+titulo: Badges
+etiqueta: Lección 38 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Variantes y temas, tamaños, formas, iconos, contadores, puntos, estados, cintas, chips, enlaces y accesibilidad
+    voz:
+      - Hola. Piensa en las pegatinas de un supermercado. Oferta, nuevo, menos veinte por ciento. No son el producto, pero te hacen mirarlo.
+      - Eso es un badge. Un texto muy corto, pegado a otra cosa, que añade un dato. Un estado, una categoría, o una cantidad.
+
+  - tipo: codigo
+    numero: 1
+    titulo: Variantes y temas
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2.4
+    envoltorio: '<div class="p-4 fs-lg">{}</div>'
+    voz:
+      - {texto: "Técnicamente es un span con la clase badge. Un elemento en línea, que se cuela en un párrafo sin romper nada. El color, con theme.", escribe: "<p>Mensajes <span class=\"badge theme-danger\">4</span></p>\n"}
+      - "En Bootstrap seis eliges por un lado el estilo, cuánto grita, y por otro el tema, qué color. Sólido es solo badge y theme."
+      - {texto: "Suave, con badge subtle. Fondo clarito y texto de color. El más cómodo para listas y tablas.", escribe: "<p>Pedido #1042 <span class=\"badge badge-subtle theme-success\">Entregado</span></p>\n"}
+      - {texto: "Y con borde, badge outline.", escribe: "<p>Curso <span class=\"badge badge-outline theme-primary\">Nuevo</span></p>\n"}
+      - "Si vienes de la versión cinco, text bg primary ya no existe. Ahora es badge theme primary. Y no llenes la pantalla de badges: uno o dos por elemento."
+
+  - tipo: codigo
+    numero: 2
+    titulo: Tamaños, formas e iconos
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2.2
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "El badge mide tres cuartos de la letra que lo rodea. No hay clases de tamaño: pon el badge dentro de un título, y crece con él.", escribe: "<h2>Panel de control <span class=\"badge badge-subtle theme-accent\">Beta</span></h2>\n"}
+      - {texto: "Rounded pill lo convierte en píldora, la forma típica de los contadores. Con un dígito queda casi circular, y con noventa y nueve más se estira.", escribe: "<span class=\"badge theme-danger rounded-pill\">99+</span>\n"}
+      - {texto: "Y como ya trae separación, metes un icono y el texto, y quedan alineados. El icono, con aria hidden. Y badge lg le da más aire.", escribe: "<span class=\"badge badge-lg badge-subtle theme-success\">\n  <i class=\"bi bi-check-circle-fill\" aria-hidden=\"true\"></i> Pagado\n</span>\n"}
+      - El icono ayuda a quien no distingue bien los colores. Y no existe badge sm.
+
+  - tipo: puntos
+    numero: 3
+    titulo: El tema se hereda
+    puntos:
+      - "El badge lee --bs-theme-*, que se heredan"
+      - "En un botón sólido, casi invisible"
+      - "Dentro de algo coloreado: su propio theme-*"
+      - "Títulos, botones y nav-link: se colocan solos"
+    voz:
+      - {texto: "El badge lee las variables del tema, y esas variables las heredan los hijos. Si el padre tiene un tema y el badge no pone el suyo, coge el del padre.", muestra: 1}
+      - {texto: "Dentro de un botón sólido, eso lo vuelve casi invisible. El mismo color sobre el mismo color.", muestra: 2}
+      - {texto: "La solución: dentro de algo coloreado, dale al badge su propio theme.", muestra: 3}
+      - {texto: "En títulos, botones y enlaces de navegación se colocan solos, porque son flex con separación.", muestra: 4}
+
+  - tipo: codigo
+    numero: 4
+    titulo: Contadores sobre iconos
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2.6
+    envoltorio: '<div class="p-5">{}</div>'
+    voz:
+      - {texto: "La campanita con un número encima. El nombre accesible, en el aria label del botón. Y position relative: es la referencia.", escribe: "<button type=\"button\" class=\"btn-icon btn-outline theme-secondary position-relative\"\n        aria-label=\"Notificaciones: 5 sin leer\">\n  <i class=\"bi bi-bell\" aria-hidden=\"true\"></i>\n"}
+      - {texto: "El badge, position absolute, para que no empuje a nadie. Top cero y start cien, a la esquina superior derecha. Y translate middle, para centrarlo en esa esquina.", escribe: "  <span class=\"badge theme-danger rounded-pill position-absolute top-0 start-100 translate-middle\"\n        aria-hidden=\"true\">5</span>\n</button>\n"}
+      - El numerito visual se oculta a los lectores, para que no lo repitan. Y ojo, si un contenedor tiene overflow hidden, lo recorta.
+      - Para decir solo que hay algo, un punto. Pero un badge vacío desaparece, por la regla empty. Mete dentro un texto con visually hidden, y resuelves los dos problemas.
+
+  - tipo: puntos
+    numero: 5
+    titulo: Estados, cintas y chips
+    puntos:
+      - "Cada estado, siempre el mismo color e icono"
+      - "Tablas largas: badge-subtle"
+      - "Cintas: un badge en la esquina de una foto"
+      - "chip: etiquetas que se quitan o filtran"
+      - "Filtro: active + aria-pressed"
+    voz:
+      - {texto: "En los estados de un pedido el badge brilla. La clave es la coherencia: cada estado, siempre el mismo color y el mismo icono en toda la web.", muestra: 1}
+      - {texto: "En tablas largas, badge subtle. Veinte badges sólidos apilados parecen un semáforo averiado.", muestra: 2}
+      - {texto: "Una cinta es un badge en la esquina de una tarjeta o foto. Con texto corto: una cinta diagonal con un texto largo se corta.", muestra: 3}
+      - {texto: "Para etiquetas interactivas, Bootstrap seis trae otro componente: chip. Más alto, fácil de tocar, con estado activo y hueco para el botón de quitar.", muestra: 4}
+      - {texto: "Un chip que filtra es un botón. Active lo pinta, y aria pressed cuenta al lector que está pulsado.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: Enlaces, contadores, pulso y variables
+    puntos:
+      - "Categoría que lleva a otra página: <a class=\"badge\">"
+      - "0 no se muestra; más de 99, «99+»"
+      - "Sin espacios dentro del badge vacío"
+      - "Pulso: solo sin reducir movimiento, y uno"
+      - "Cambia variables, no propiedades"
+    voz:
+      - {texto: "Si el badge lleva a otra página, como una categoría de un blog, usa un enlace con la clase badge. Ganas foco con el teclado. Pero es pequeño: badge lg y separación, o un chip.", muestra: 1}
+      - {texto: "Un contador real tiene tres reglas. Si es cero, no se muestra. Si pasa de noventa y nueve, noventa y nueve más. Y el lector recibe la cifra real.", muestra: 2}
+      - {texto: "Error típico: el badge vacío con saltos de línea dentro. Un espacio cuenta como contenido, y verás una pastillita vacía.", muestra: 3}
+      - {texto: "Un punto que late indica algo en directo. Solo si no se pide reducir movimiento, y uno por pantalla.", muestra: 4}
+      - {texto: "Y para personalizar, cambia las variables bs badge. Pero con un theme, manda la variable del tema.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: Contraste y accesibilidad
+    puntos:
+      - "Color + icono + texto"
+      - "Comprueba el contraste en claro y en oscuro"
+      - "Números sueltos: contexto con visually-hidden"
+      - "Iconos decorativos: aria-hidden"
+    voz:
+      - {texto: "El color nunca va solo. Color, icono y texto.", muestra: 1}
+      - {texto: "Comprueba el contraste en modo claro y en modo oscuro. Sobre todo en los suaves y con borde.", muestra: 2}
+      - {texto: "Un tres suelto no dice nada a un lector de pantalla. Dale contexto con visually hidden: tres mensajes sin leer.", muestra: 3}
+      - {texto: "Y los iconos que solo decoran, con aria hidden.", muestra: 4}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - El panel de una tienda
+      - Campana y carrito con contador (99+, oculto a 0)
+      - Chips para filtrar pedidos, con aria-pressed
+      - Tabla de pedidos con badges suaves
+      - Tarjeta de producto con cinta «Oferta»
+    voz:
+      - {texto: "Tu reto: el panel de una tienda.", muestra: 1}
+      - {texto: "Una barra con campana y carrito, cada uno con su contador. Noventa y nueve más, y oculto a cero.", muestra: 2}
+      - {texto: "Chips para filtrar pedidos por estado, con aria pressed.", muestra: 3}
+      - {texto: "Una tabla de pedidos con badges suaves que combinen color, icono y texto.", muestra: 4}
+      - {texto: "Y una tarjeta de producto con una cinta de oferta. Revisa el contraste, y recórrelo todo con el teclado.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Offcanvas (Drawer)"
+    voz:
+      - Eso es todo. En la próxima lección veremos el offcanvas, el panel lateral. ¡Hasta pronto!

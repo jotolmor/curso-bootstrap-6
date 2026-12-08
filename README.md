@@ -1,6 +1,6 @@
 # Aprender Bootstrap 6 de cero a experto
 
-Un curso **gratuito y en español** para aprender Bootstrap 6 tocando código: 45 lecciones prácticas, ejemplos con su código listo para copiar, laboratorios interactivos y un proyecto final. Sin registro, sin instalar nada: abres una página en el navegador y empiezas.
+Un curso **gratuito y en español** para aprender Bootstrap 6 tocando código: 49 lecciones prácticas, ejemplos con su código listo para copiar, laboratorios interactivos y un proyecto final. Sin registro, sin instalar nada: abres una página en el navegador y empiezas.
 
 > **Versión:** Bootstrap **6.0.0-alpha.2**, cargado por CDN. Es una *alpha*: perfecta para aprender lo que viene, pero para un proyecto que tengas que entregar ya, Bootstrap 5.3 sigue siendo la versión estable.
 
@@ -42,7 +42,7 @@ y abre <http://localhost:5510>.
 ```
 ├── index.html            Portada del curso (el "campus"), con todas las lecciones
 ├── acerca.html           Acerca del curso y cómo colaborar
-├── leccion-*.html        Las 45 lecciones
+├── leccion-*.html        Las 49 lecciones
 ├── proyecto-final.html   Proyecto final: landing page completa
 ├── MANUAL.md             Manual con la teoría de cada módulo
 ├── assets/               CSS y JS compartidos del campus (modo oscuro, código automático)

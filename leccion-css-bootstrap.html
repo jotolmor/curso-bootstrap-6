@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 43 · El CSS de Bootstrap a fondo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous" id="cssBootstrap">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN de esta lección (no es Bootstrap):
+       .rayos      = los contadores del "rayos X" del CSS
+       .caja-medida = las dos cajas del experimento de box-sizing
+       .muestra    = el cuadradito de color del buscador de variables
+       ========================================================== */
+    .rayos { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+    .rayos > div { border: 1px solid var(--bs-border-color); border-radius: .75rem; padding: .75rem 1rem; }
+    .rayos strong { display: block; font-size: 1.6rem; font-family: "Space Grotesk", system-ui, sans-serif; }
+    .rayos span { font-size: .8rem; color: var(--bs-fg-2); }
+    .barra-capa { height: .6rem; border-radius: 1rem; background: var(--bs-primary-base); min-width: .25rem; }
+    .caja-medida {
+      width: 12rem; padding: 1.5rem; border: 6px solid var(--bs-primary-base);
+      background: var(--bs-primary-bg-subtle); font-size: .85rem;
+    }
+    .muestra {
+      display: inline-block; width: 1.1rem; height: 1.1rem; border-radius: .3rem;
+      border: 1px solid var(--bs-border-color); vertical-align: middle;
+    }
+    .lista-variables { max-height: 22rem; overflow: auto; }
+    .lista-variables td { font-size: .8rem; vertical-align: middle; }
+    .lista-variables td:nth-child(2) { word-break: break-all; }
+    .codigo-lab { min-height: 6rem; white-space: pre-wrap; word-break: break-all; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-danger mb-4">Lección 43 · Avanzado</span>
+      <h1 class="fs-5xl fw-bold lh-1">El CSS de Bootstrap a fondo 🎨</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Abrimos <code>bootstrap.min.css</code> por dentro: qué archivos trae, cómo enlazarlos bien (CDN, en local o con npm), qué hay dentro línea a línea y los errores que hacen que una página salga “desnuda”.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. La idea</a>
+          <a href="#archivos">2. Los archivos de <code>dist/css</code></a>
+          <a href="#enlazar">3. Tres formas de enlazarlo</a>
+          <a href="#rutas">4. Rutas que no fallan</a>
+          <a href="#sri">5. <code>integrity</code> por dentro</a>
+          <a href="#anatomia">6. Anatomía del archivo</a>
+          <a href="#rayos">🩻 Rayos X en vivo</a>
+          <a href="#variables">7. Las variables</a>
+          <a href="#reboot">8. Reboot</a>
+          <a href="#parciales">9. Solo una parte</a>
+          <a href="#dos-puntos">10. Clases con dos puntos</a>
+          <a href="#mapas">11. Minificado y source maps</a>
+          <a href="#rendimiento">12. Rendimiento</a>
+          <a href="#errores">13. Errores típicos</a>
+          <a href="#laboratorio">🧪 Laboratorio</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>En la <a href="leccion-01-primeros-pasos.html#instalar">lección 1</a> pegaste una etiqueta <code>&lt;link&gt;</code> y Bootstrap “apareció”. Aquí abrimos esa caja. Las capas <code>@layer</code> y Sass los verás a fondo en la <a href="leccion-personalizacion.html">lección 45 (Personalización)</a>; esta lección es sobre <strong>el archivo en sí</strong>. Todos los datos (tamaños, huellas, número de reglas) están medidos sobre <strong>Bootstrap 6.0.0-alpha.2</strong>; en otra versión cambiarán un poco.</p>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. La idea: un armario lleno de ropa</h2>
+          <p>Bootstrap son <strong>dos archivos</strong> con trabajos muy distintos:</p>
+          <ul>
+            <li><strong>El CSS</strong> (<code>bootstrap.min.css</code>) es un <strong>armario</strong> enorme con miles de prendas ya planchadas: botones, tarjetas, rejilla, colores, márgenes… Tú solo eliges qué ponerte escribiendo clases en el HTML.</li>
+            <li><strong>El JavaScript</strong> (<code>bootstrap.bundle.min.js</code>) es la persona que abre y cierra puertas: diálogos, menús, pestañas. Lo verás en la <a href="leccion-js-bootstrap.html">lección 44</a>.</li>
+          </ul>
+          <p>El CSS <strong>no hace nada por sí solo</strong>: no cambia tu página hasta que usas sus clases (salvo una parte pequeña llamada <a href="#reboot">Reboot</a>, que arregla las etiquetas sueltas). Por eso una página con Bootstrap y sin clases se parece mucho a una sin Bootstrap.</p>
+          <p>Y un dato que sorprende: <strong>casi todo lo que hace Bootstrap 6 funciona solo con el CSS</strong>. La rejilla, las utilidades, los colores, el modo oscuro, los botones, las tarjetas, las tablas, los formularios… Solo los componentes que “se mueven” necesitan JavaScript.</p>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="archivos">
+          <h2 class="fs-3xl fw-bold">2. Los archivos de la carpeta <code>dist/css</code></h2>
+          <p>Si descargas Bootstrap (o miras dentro de <code>node_modules/bootstrap</code>), en <code>dist/css/</code> encontrarás <strong>16 archivos</strong>. Parecen muchos, pero son solo <strong>4 “sabores”</strong>, cada uno en 3 formatos:</p>
+          <div class="demo" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead><tr><th>Sabor</th><th>Qué trae</th><th><code>.min.css</code></th><th>Comprimido (gzip)</th></tr></thead>
+                <tbody>
+                  <tr><td><code>bootstrap</code></td><td><strong>Todo</strong>: variables, Reboot, rejilla, contenido, formularios, componentes, helpers y utilidades</td><td>≈ 409 KB</td><td>≈ 54 KB</td></tr>
+                  <tr><td><code>bootstrap-grid</code></td><td>Solo contenedores, filas, columnas y las utilidades de flex/espaciado/display</td><td>≈ 97 KB</td><td>≈ 12 KB</td></tr>
+                  <tr><td><code>bootstrap-reboot</code></td><td>Variables + Reboot (la “puesta a cero” de las etiquetas)</td><td>≈ 35 KB</td><td>≈ 6 KB</td></tr>
+                  <tr><td><code>bootstrap-utilities</code></td><td>Variables + helpers + todas las utilidades (<code>p-4</code>, <code>d-flex</code>, <code>bg-primary</code>…)</td><td>≈ 143 KB</td><td>≈ 20 KB</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="mt-5">Y los 3 formatos de cada sabor:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Archivo</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><code>bootstrap.css</code></td><td>Legible, con sangrías y comentarios (≈ 532 KB). Ábrelo en tu editor para <strong>aprender</strong> y buscar cómo está hecha una clase.</td></tr>
+                <tr><td><code>bootstrap.min.css</code></td><td><strong>Minificado</strong>: sin espacios ni saltos de línea. Mismo CSS, menos peso. Es el que se enlaza en las webs.</td></tr>
+                <tr><td><code>bootstrap.min.css.map</code></td><td>El <strong>mapa de código fuente</strong>: no lo enlazas tú, lo usan las DevTools para decirte en qué archivo Sass está cada regla (<a href="#mapas">sección 11</a>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>🧠 <strong>Regla del profe:</strong> en el 95 % de los proyectos usarás <code>bootstrap.min.css</code> y nada más. Los sabores parciales son para casos concretos (<a href="#parciales">sección 9</a>) y el <code>.css</code> sin minificar es para leerlo, no para publicarlo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="enlazar">
+          <h2 class="fs-3xl fw-bold">3. Tres formas de enlazarlo</h2>
+          <p>Da igual de dónde venga el archivo: al final siempre es <strong>una hoja de estilos</strong> que el navegador descarga. Lo que cambia es <em>dónde vive</em>.</p>
+
+          <h3 class="fs-xl fw-bold mt-6">A) Desde un CDN (lo que usa este curso)</h3>
+<pre class="bloque"><code>&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ"
+        crossorigin="anonymous"&gt;
+  &lt;link href="css/mi-web.css" rel="stylesheet"&gt;   &lt;!-- tu CSS, siempre DESPUÉS --&gt;
+&lt;/head&gt;</code></pre>
+          <p>Fíjate en la URL: <code>npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css</code>. jsDelivr sirve <strong>exactamente</strong> los archivos del paquete de npm, con la misma estructura de carpetas. Cambiando <code>bootstrap.min.css</code> por <code>bootstrap-grid.min.css</code> obtienes otro sabor.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">B) En local (tus propios archivos)</h3>
+          <p>Copias <code>bootstrap.min.css</code> (y si quieres su <code>.map</code>) a una carpeta de tu proyecto:</p>
+<pre class="bloque"><code>mi-web/
+├── index.html
+├── css/
+│   ├── bootstrap.min.css
+│   ├── bootstrap.min.css.map     ← opcional, para las DevTools
+│   └── mi-web.css
+└── js/
+    └── bootstrap.bundle.min.js</code></pre>
+<pre class="bloque"><code>&lt;link href="css/bootstrap.min.css" rel="stylesheet"&gt;
+&lt;link href="css/mi-web.css" rel="stylesheet"&gt;</code></pre>
+          <p>Aquí <strong>no</strong> pones <code>integrity</code> ni <code>crossorigin</code>: el archivo está en tu servidor y nadie de fuera puede cambiarlo. Y una buena noticia: el CSS en local funciona <strong>incluso abriendo el HTML con doble clic</strong> (<code>file://</code>). El JavaScript no siempre tiene tanta suerte; lo verás en la lección 44.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">C) Con npm y Vite (proyectos profesionales)</h3>
+<pre class="bloque"><code>npm install bootstrap@6.0.0-alpha.2</code></pre>
+<pre class="bloque"><code>// src/main.js
+import 'bootstrap/dist/css/bootstrap.min.css'   // Vite lo convierte en un &lt;link&gt;
+import './mi-web.css'                           // el tuyo, después</code></pre>
+          <p>Vite junta el CSS, lo minifica y le pone un nombre con huella (<code>index-3f2a1c.css</code>) para que el navegador nunca use una copia vieja. Si además quieres cambiar Bootstrap <em>de raíz</em> (quitar componentes, cambiar colores en origen), en vez del CSS compilado importas el Sass: eso es la <a href="leccion-personalizacion.html#sass">lección 45</a>.</p>
+
+          <div class="table-responsive mt-5">
+            <table class="table">
+              <thead><tr><th></th><th>CDN</th><th>Local</th><th>npm + Vite</th></tr></thead>
+              <tbody>
+                <tr><td>Montarlo</td><td>Copiar y pegar</td><td>Copiar un archivo</td><td>Node + configuración</td></tr>
+                <tr><td>Sin internet</td><td>❌</td><td>✅</td><td>✅</td></tr>
+                <tr><td>Depende de un tercero</td><td>Sí (jsDelivr)</td><td>No</td><td>No</td></tr>
+                <tr><td>Necesita <code>integrity</code></td><td>Recomendado</td><td>No</td><td>No</td></tr>
+                <tr><td>Privacidad (RGPD)</td><td>El CDN ve la IP de tus visitas</td><td>✅ Nada sale de tu servidor</td><td>✅</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>🇪🇺 <strong>¿Por qué tantas webs europeas sirven Bootstrap en local?</strong> Porque cada visita a una página que usa un CDN hace que el navegador se conecte a un servidor de otra empresa, que recibe la IP del visitante. No es ilegal por sí mismo, pero muchas webs prefieren evitarlo y no tener que explicarlo en su política de privacidad.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="rutas">
+          <h2 class="fs-3xl fw-bold">4. Rutas que no fallan</h2>
+          <p>Con el CDN la dirección es absoluta y funciona desde cualquier página. En local, la ruta es <strong>relativa a la página HTML</strong> que la escribe. Es el error nº 1 al pasar a local:</p>
+<pre class="bloque"><code>mi-web/
+├── index.html            → href="css/bootstrap.min.css"      ✅
+├── css/bootstrap.min.css
+└── blog/
+    └── entrada.html      → href="css/bootstrap.min.css"      ❌ busca blog/css/…
+                          → href="../css/bootstrap.min.css"   ✅ sube un nivel
+                          → href="/css/bootstrap.min.css"     ✅ desde la raíz del dominio*</code></pre>
+          <p>* La ruta que empieza por <code>/</code> parte de la raíz del <strong>dominio</strong>. Funciona en <code>miweb.com</code>, pero no en GitHub Pages si tu web está en <code>usuario.github.io/mi-web/</code> (la raíz sería <code>usuario.github.io/</code>), ni con doble clic (<code>file://</code>). Si dudas, usa rutas relativas con <code>../</code>.</p>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Mayúsculas:</strong> en Windows <code>CSS/Bootstrap.min.css</code> y <code>css/bootstrap.min.css</code> son lo mismo, pero en casi todos los servidores (Linux) <strong>no</strong>. “En mi ordenador funciona y en el servidor no” suele ser esto. Escribe siempre carpetas y archivos en minúsculas.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="sri">
+          <h2 class="fs-3xl fw-bold">5. <code>integrity</code> por dentro: la huella del archivo</h2>
+          <p>El atributo <code>integrity="sha384-…"</code> es la <strong>huella dactilar</strong> del archivo: un resumen de 48 bytes (escrito en base64) calculado con el algoritmo SHA-384. Si cambia <em>un solo carácter</em> del archivo, la huella sale completamente distinta, y el navegador se niega a usarlo.</p>
+          <p>Puedes calcularla tú mismo. Así se han comprobado las de este curso:</p>
+<pre class="bloque"><code># Linux, macOS o Git Bash en Windows
+openssl dgst -sha384 -binary bootstrap.min.css | openssl base64 -A
+# → MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ
+
+# PowerShell en Windows
+$h = Get-FileHash bootstrap.min.css -Algorithm SHA384
+[Convert]::ToBase64String([byte[]] -split ($h.Hash -replace '..', '0x$&amp; '))</code></pre>
+          <p>Delante le pones <code>sha384-</code> y ya tienes el valor del atributo. Para los otros sabores de la alpha.2, estas son las huellas (las usa también el <a href="#laboratorio">laboratorio</a>):</p>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead><tr><th>Archivo</th><th><code>integrity</code></th></tr></thead>
+              <tbody id="tablaHuellas"></tbody>
+            </table>
+          </div>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Si editas el archivo, rompes la huella.</strong> ¿Has cambiado algo dentro de tu copia local de <code>bootstrap.min.css</code> y le has dejado el <code>integrity</code>? El navegador lo bloqueará y en la consola verás <em>“Failed to find a valid digest in the 'integrity' attribute”</em>. Nunca edites Bootstrap: tus cambios van en <strong>tu</strong> CSS, cargado después.</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="anatomia">
+          <h2 class="fs-3xl fw-bold">6. Anatomía del archivo, de arriba abajo</h2>
+          <p>Abre <code>bootstrap.css</code> (el legible) en VS Code y baja con calma. Siempre encontrarás este orden:</p>
+          <div class="demo" data-sin-codigo>
+            <ol class="mb-0 vstack gap-3">
+              <li><strong>La cabecera</strong> (<code>/*! Bootstrap v6.0.0-alpha.2 … Licensed under MIT */</code>). El <code>!</code> le dice al minificador “este comentario no lo borres”: así la licencia viaja siempre con el archivo.</li>
+              <li><strong>Las variables globales</strong>, en un gran <code>:root, :host { --bs-… }</code>. Primero las paletas (<code>--bs-blue-025</code> … <code>--bs-blue-975</code>, y así con cada color), luego los temas (<code>--bs-primary-base</code>, <code>--bs-primary-bg-subtle</code>…), tipografía, espaciados, radios, sombras…</li>
+              <li><strong>La línea de las capas</strong>: <code>@layer colors, config, root, reboot, layout, content, forms, components, custom, helpers, utilities;</code>. No pinta nada, solo fija el orden de la pila. (Curiosidad: en el <code>.min.css</code> el minificador la reescribe en trozos, <code>@layer colors,config,root;</code> al principio y <code>@layer custom;</code> en su sitio, pero el orden final es exactamente el mismo.)</li>
+              <li><strong>El modo oscuro</strong>: un bloque <code>@media (prefers-color-scheme: dark)</code> y los bloques <code>[data-bs-theme=dark]</code> y <code>[data-bs-theme=light]</code>, que cambian el valor de las variables de color. Por eso el modo oscuro “funciona solo”: los componentes usan variables, y aquí se les cambia el valor.</li>
+              <li><strong>Las reglas de verdad</strong>, cada una dentro de su capa: <code>@layer reboot { … }</code>, <code>@layer layout { … }</code> (rejilla), <code>@layer content</code>, <code>@layer forms</code>, <code>@layer components</code>, <code>@layer helpers</code> y por último <code>@layer utilities</code>.</li>
+              <li><strong>El comentario del mapa</strong>, en la última línea del <code>.min.css</code>: <code>/*# sourceMappingURL=bootstrap.min.css.map */</code>.</li>
+            </ol>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>🔎 <strong>Fíjate en el punto 2:</strong> las variables globales están <strong>fuera de cualquier capa</strong>. Esto tiene una consecuencia práctica que ya viste en la lección de personalización: si cambias una variable en <code>:root</code>, hazlo en tu CSS <strong>sin capa</strong> y cargado <strong>después</strong> de Bootstrap. Con el mismo selector, gana el que llega último. Es lo que hace <code>assets/curso.css</code> de este curso para cambiar la fuente: <code>:root { --bs-body-font-family: "Inter", … }</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ RAYOS X ============ -->
+        <section id="rayos">
+          <h2 class="fs-3xl fw-bold">🩻 Rayos X en vivo: el CSS de esta misma página</h2>
+          <p>El navegador no solo descarga el CSS: lo convierte en objetos que JavaScript puede recorrer (el <strong>CSSOM</strong>). Pulsa el botón y esta página contará, en tu navegador y ahora mismo, qué hay dentro del <code>bootstrap.min.css</code> que tiene cargado.</p>
+          <div class="demo resultado" data-sin-codigo>
+            <button class="btn-solid theme-primary mb-5" type="button" id="analizar">🩻 Analizar bootstrap.min.css</button>
+            <div class="rayos mb-5" id="rayosTotales" hidden></div>
+            <div id="rayosCapas" hidden>
+              <p class="fw-semibold mb-3">Reglas de estilo por capa</p>
+              <div class="vstack gap-2" id="rayosBarras"></div>
+            </div>
+            <p class="fs-sm fg-2 mt-4 mb-0" id="rayosNota"></p>
+          </div>
+<pre class="bloque mt-4"><code>// El corazón del análisis (simplificado)
+const hoja = [...document.styleSheets].find(h =&gt; h.href?.includes('bootstrap'))
+for (const regla of hoja.cssRules) {
+  if (regla instanceof CSSLayerBlockRule) console.log('Capa:', regla.name, regla.cssRules.length)
+  if (regla instanceof CSSLayerStatementRule) console.log('Orden:', regla.nameList)
+}</code></pre>
+          <div class="nota mt-4">
+            <p>🛠️ Leer <code>cssRules</code> de un archivo de otro dominio solo está permitido si se cargó con <code>crossorigin="anonymous"</code> y el servidor lo autoriza (jsDelivr lo hace). Por eso el atributo no solo sirve para <code>integrity</code>. Si lo quitas, el navegador aplica el CSS igual, pero no deja que tu JavaScript lo lea.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="variables">
+          <h2 class="fs-3xl fw-bold">7. Las variables: el panel de control</h2>
+          <p>Bootstrap 6 declara <strong>más de mil variables CSS</strong> distintas (1.119 en la alpha.2, contando las de los componentes). Las de <code>:root</code> son el panel de control de toda la página. Se agrupan en familias que se reconocen por el nombre:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Familia</th><th>Ejemplos</th><th>Para qué</th></tr></thead>
+              <tbody>
+                <tr><td>Paletas</td><td><code>--bs-blue-500</code>, <code>--bs-pink-200</code></td><td>Los colores “en bruto”, del 025 (casi blanco) al 975 (casi negro)</td></tr>
+                <tr><td>Temas</td><td><code>--bs-primary-base</code>, <code>--bs-danger-bg-subtle</code></td><td>Los colores con significado, que usan <code>theme-*</code>, <code>bg-*</code>, <code>fg-*</code></td></tr>
+                <tr><td>Superficies</td><td><code>--bs-bg-body</code>, <code>--bs-fg-body</code>, <code>--bs-border-color</code></td><td>Fondo, texto y bordes generales (cambian en modo oscuro)</td></tr>
+                <tr><td>Tipografía</td><td><code>--bs-body-font-family</code>, <code>--bs-font-size-xl</code></td><td>Fuentes y escala de tamaños</td></tr>
+                <tr><td>Espacio y forma</td><td><code>--bs-spacer</code>, <code>--bs-radius-5</code></td><td>Márgenes base y redondeos</td></tr>
+                <tr><td>De componente</td><td><code>--bs-btn-padding-x</code>, <code>--bs-card-bg</code></td><td>Viven en la clase del componente, no en <code>:root</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-5">Busca cualquier variable global. La lista se lee <strong>en vivo</strong> del CSS cargado, y el cuadradito pinta su valor si es un color:</p>
+          <div class="demo resultado" data-sin-codigo>
+            <div class="form-field mb-4">
+              <label class="form-label" for="buscaVar">Buscar variable (por ejemplo <code>primary</code>, <code>radius</code>, <code>font-size</code>)</label>
+              <input class="form-control" id="buscaVar" type="search" placeholder="Escribe parte del nombre…" autocomplete="off">
+            </div>
+            <p class="fs-sm fg-2 mb-2" id="cuentaVar">Escribe algo para buscar.</p>
+            <div class="lista-variables border rounded-5">
+              <table class="table table-sm mb-0"><tbody id="resultadoVar"></tbody></table>
+            </div>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>💡 <strong>Truco de DevTools:</strong> inspecciona el elemento <code>&lt;html&gt;</code> y en el panel <em>Estilos</em> verás todas estas variables en la regla <code>:root, :host</code>. Puedes hacer clic en un valor, cambiarlo y ver la página entera cambiar al instante. Es la forma más rápida de probar una paleta antes de escribirla en tu CSS.</p>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="reboot">
+          <h2 class="fs-3xl fw-bold">8. Reboot: la puesta a cero</h2>
+          <p>Cada navegador trae sus propios estilos por defecto (márgenes del <code>body</code>, tamaños de títulos, fuente con remates…). Reboot es la primera capa de Bootstrap y los <strong>iguala</strong>. Estas son algunas de sus reglas reales (están en <code>@layer reboot</code>):</p>
+<pre class="bloque"><code>*, *::before, *::after { box-sizing: border-box; }   /* el ancho incluye relleno y borde */
+
+body {
+  margin: 0;
+  font-family: var(--bs-body-font-family);
+  color: var(--bs-fg-body);
+  background-color: var(--bs-bg-body);
+}
+
+h1, h2, h3, h4, h5, h6 { margin-top: 0; margin-bottom: var(--bs-heading-margin-bottom); }
+p { margin-top: 0; margin-bottom: var(--bs-paragraph-margin-bottom); }</code></pre>
+          <p>La más importante es la primera. Mira las dos cajas: las dos tienen <code>width: 12rem</code>, el mismo relleno y el mismo borde. La de arriba usa el modelo antiguo (<code>content-box</code>); la de abajo, el de Bootstrap (<code>border-box</code>):</p>
+          <div class="demo resultado" data-sin-codigo>
+            <div class="vstack gap-4">
+              <div>
+                <div class="caja-medida" style="box-sizing: content-box" id="cajaContent">content-box</div>
+                <p class="fs-sm fg-2 mt-2 mb-0">Ancho real medido: <strong id="medidaContent">…</strong></p>
+              </div>
+              <div>
+                <div class="caja-medida" id="cajaBorder">border-box (Reboot)</div>
+                <p class="fs-sm fg-2 mt-2 mb-0">Ancho real medido: <strong id="medidaBorder">…</strong></p>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5">Con <code>border-box</code>, “12rem” significa 12rem <strong>de verdad</strong>, pongas el relleno que pongas. Sin esa regla, la rejilla de 12 columnas no cuadraría nunca.</p>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ <strong>Por eso “mi CSS de antes se ve distinto con Bootstrap”:</strong> si tu web antigua contaba con los márgenes del navegador (por ejemplo, el espacio encima de cada <code>&lt;h2&gt;</code>), Reboot los ha quitado. No es un fallo: ahora el espacio lo decides tú con utilidades como <code>mt-8</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="parciales">
+          <h2 class="fs-3xl fw-bold">9. Cargar solo una parte</h2>
+          <p>Los sabores parciales existen para cuando <strong>no quieres todo Bootstrap</strong>. Por ejemplo, un tema de WordPress que ya tiene su diseño y solo necesita una rejilla, o una página que ya usa otro framework para los componentes.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th></th><th><code>-grid</code></th><th><code>-reboot</code></th><th><code>-utilities</code></th></tr></thead>
+              <tbody>
+                <tr><td>Contenedores, filas, columnas</td><td>✅</td><td>❌</td><td>❌</td></tr>
+                <tr><td>Utilidades</td><td>Solo flex, espaciado y display</td><td>❌</td><td>✅ Todas</td></tr>
+                <tr><td>Variables globales</td><td>Solo 11 (las del grid)</td><td>✅</td><td>✅</td></tr>
+                <tr><td>Colores y modo oscuro</td><td>❌</td><td>✅</td><td>✅</td></tr>
+                <tr><td>Reboot</td><td>❌</td><td>✅</td><td>❌</td></tr>
+                <tr><td>Botones, tarjetas, formularios…</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              </tbody>
+            </table>
+          </div>
+<pre class="bloque mt-4"><code>&lt;!-- Solo la rejilla, para un tema que ya tiene su propio diseño --&gt;
+&lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap-grid.min.css"
+      rel="stylesheet"
+      integrity="sha384-A3AriXRY392RQthldxyvb3as3WO9Rj3GdMwjirY0m76+LwFcTq/G1nk3uK8QUwhF"
+      crossorigin="anonymous"&gt;</code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Trampa:</strong> con solo <code>bootstrap-grid</code>, clases como <code>bg-primary</code>, <code>fg-2</code> o <code>rounded-5</code> <strong>no existen</strong>, y no da ningún error: simplemente no pasa nada. Y nunca cargues <code>bootstrap.min.css</code> <em>y además</em> un sabor parcial: el completo ya lo incluye todo y estarías descargando reglas repetidas.</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="dos-puntos">
+          <h2 class="fs-3xl fw-bold">10. Clases con dos puntos: cómo se escriben en tu CSS</h2>
+          <p>En el HTML escribes <code>class="md:col-6"</code> sin problema. Pero en CSS los dos puntos significan “pseudoclase” (<code>:hover</code>), así que dentro del archivo de Bootstrap esas clases van <strong>escapadas</strong> con una barra invertida. Búscalo en <code>bootstrap.css</code>:</p>
+<pre class="bloque"><code>.md\:col-6 { … }            /* la clase md:col-6 */
+.lg\:d-none { … }           /* la clase lg:d-none */
+.\32 xl\:container { … }    /* la clase 2xl:container: un nombre no puede empezar por un número,
+                               así que el "2" se escribe con su código (\32 y un espacio) */</code></pre>
+          <p>Si alguna vez tienes que escribir CSS o JavaScript que apunte a esas clases, el navegador te lo resuelve con <code>CSS.escape()</code>. Pruébalo:</p>
+          <div class="demo resultado" data-sin-codigo>
+            <div class="form-field mb-4">
+              <label class="form-label" for="claseEscapar">Nombre de clase tal como lo escribes en el HTML</label>
+              <input class="form-control font-monospace" id="claseEscapar" value="2xl:d-none" autocomplete="off">
+            </div>
+            <p class="mb-2">En tu CSS: <code id="escapadoCss"></code></p>
+            <p class="mb-2">En JavaScript: <code id="escapadoJs"></code></p>
+            <p class="mb-0 fs-sm fg-2">Elementos de esta página con esa clase: <strong id="escapadoCuenta">0</strong></p>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 En la práctica casi nunca te hace falta: es mejor ponerle a tu elemento <strong>una clase tuya</strong> (<code>.lateral</code>) y apuntar a esa, en vez de apuntar a <code>.md\:col-6</code>, que mañana puedes cambiar por <code>lg:col-4</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="mapas">
+          <h2 class="fs-3xl fw-bold">11. Minificado y source maps</h2>
+          <p>El <code>.min.css</code> es ilegible a propósito: todo el archivo va en unas pocas líneas larguísimas. Entonces, ¿cómo sabes en las DevTools de dónde sale una regla? Con el <strong>mapa de código fuente</strong> (<em>source map</em>).</p>
+          <ol>
+            <li>La última línea del <code>.min.css</code> dice <code>/*# sourceMappingURL=bootstrap.min.css.map */</code>.</li>
+            <li>Al abrir las DevTools, el navegador descarga ese <code>.map</code> (las visitas normales nunca lo descargan).</li>
+            <li>En el panel <em>Estilos</em>, en vez de “bootstrap.min.css:6”, verás el archivo Sass original, por ejemplo <code>_card.scss</code>. Clic, y lo abre en la pestaña <em>Fuentes</em>.</li>
+          </ol>
+          <div class="nota theme-info mt-5">
+            <p>💡 Si en local copias el <code>.min.css</code> sin su <code>.map</code>, las DevTools pueden avisar con <em>“DevTools failed to load source map”</em>. Es inofensivo: tu web funciona igual. Copia el <code>.map</code> al lado y el aviso desaparece.</p>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section id="rendimiento">
+          <h2 class="fs-3xl fw-bold">12. Rendimiento: que llegue rápido</h2>
+          <ul>
+            <li><strong>Siempre en el <code>&lt;head&gt;</code>.</strong> El navegador espera a tener el CSS antes de pintar. Es bueno: si lo pusieras al final del <code>&lt;body&gt;</code>, verías la página un instante sin estilos (el famoso “parpadeo”, o FOUC).</li>
+            <li><strong>Nunca con <code>@import</code></strong> dentro de otro CSS: obliga a descargar uno, leerlo y solo entonces descubrir el segundo. Dos <code>&lt;link&gt;</code> seguidos se descargan a la vez.</li>
+            <li><strong>Lo que viaja es la versión comprimida.</strong> Los 409 KB del archivo llegan como ≈ 54 KB, porque los servidores (y jsDelivr) lo envían con gzip o brotli. Compruébalo en la pestaña <em>Red</em> de las DevTools: columna “Transferido” frente a “Tamaño”.</li>
+            <li><strong>Caché:</strong> una URL con versión fija (<code>@6.0.0-alpha.2</code>) nunca cambia de contenido, así que el navegador la guarda mucho tiempo. En local, si actualizas Bootstrap, cambia el nombre o añade <code>?v=2</code> para que no use la copia vieja.</li>
+            <li><strong>Para webs muy cuidadas:</strong> Sass a la carta o PurgeCSS, en la <a href="leccion-personalizacion.html#optimizar">sección 14 de la lección 45</a>.</li>
+          </ul>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section id="errores">
+          <h2 class="fs-3xl fw-bold">13. Errores típicos (y cómo encontrarlos)</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Síntoma</th><th>Causa probable</th><th>Cómo lo compruebas</th></tr></thead>
+              <tbody>
+                <tr><td>La página sale “desnuda”, con letra de máquina de escribir</td><td>El CSS no se ha cargado: ruta mal escrita, mayúsculas, falta <code>rel="stylesheet"</code></td><td>DevTools → <em>Red</em> → recarga: <code>bootstrap.min.css</code> en rojo con 404</td></tr>
+                <tr><td>Igual, y en la consola: <em>“Failed to find a valid digest…”</em></td><td>El <code>integrity</code> no corresponde a ese archivo (copiado mal, otra versión o archivo editado)</td><td>Copia la pareja URL + huella juntas, o quita <code>integrity</code> si el archivo es tuyo</td></tr>
+                <tr><td><code>btn-primary</code> o <code>text-muted</code> no hacen nada</td><td>Son clases de <strong>Bootstrap 5</strong>. En v6 son <code>btn-solid theme-primary</code> y <code>fg-3</code></td><td>Busca la clase en <code>bootstrap.css</code>: si no está, no existe</td></tr>
+                <tr><td>He cambiado <code>--bs-…</code> en <code>:root</code> y no pasa nada</td><td>Tu CSS se carga <strong>antes</strong> que Bootstrap, o lo has metido en una capa</td><td>DevTools → <code>&lt;html&gt;</code> → tu regla aparece tachada</td></tr>
+                <tr><td>Unas cosas se ven de v5 y otras de v6</td><td>Hay <strong>dos</strong> Bootstrap cargados (un tema o un plugin trae el suyo)</td><td>Consola: <code>document.querySelectorAll('link[href*="bootstrap"]')</code></td></tr>
+                <tr><td>Mi regla pierde contra Bootstrap aunque es más específica</td><td>Está en una capa más baja… o es al revés: tu CSS sin capa está ganando a las utilidades</td><td>DevTools muestra la capa de cada regla. Repasa la <a href="leccion-personalizacion.html#capas">lección 45</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Laboratorio: tu etiqueta <code>&lt;link&gt;</code> perfecta</h2>
+          <p>Elige de dónde vas a cargar el CSS, qué sabor y desde qué página, y el laboratorio te escribe la etiqueta exacta, con su ruta y su huella.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-5">
+              <div class="md:col-6 lg:col-3">
+                <label class="form-label" for="labOrigen">Origen</label>
+                <select class="form-control" id="labOrigen">
+                  <option value="cdn">CDN (jsDelivr)</option>
+                  <option value="local">En local</option>
+                  <option value="npm">npm + Vite</option>
+                </select>
+              </div>
+              <div class="md:col-6 lg:col-3">
+                <label class="form-label" for="labSabor">Sabor</label>
+                <select class="form-control" id="labSabor">
+                  <option value="bootstrap">Completo</option>
+                  <option value="bootstrap-grid">Solo grid</option>
+                  <option value="bootstrap-reboot">Solo reboot</option>
+                  <option value="bootstrap-utilities">Solo utilidades</option>
+                </select>
+              </div>
+              <div class="md:col-6 lg:col-3">
+                <label class="form-label" for="labPagina">Página que lo enlaza</label>
+                <select class="form-control" id="labPagina">
+                  <option value="0">index.html (raíz)</option>
+                  <option value="1">blog/entrada.html</option>
+                  <option value="2">blog/2027/entrada.html</option>
+                </select>
+              </div>
+              <div class="md:col-6 lg:col-3 d-flex align-items-end">
+                <div class="form-field">
+                  <input type="checkbox" id="labMin" class="check" checked>
+                  <label for="labMin">Minificado (.min)</label>
+                </div>
+              </div>
+            </div>
+            <div class="codigo-bloque border rounded-5">
+              <div class="codigo-cabecera"><span>CÓDIGO</span><button type="button" class="btn-text theme-primary btn-sm" id="labCopiar">📋 Copiar</button></div>
+              <pre class="m-0 p-4"><code class="codigo-lab d-block" id="labCodigo"></code></pre>
+            </div>
+            <ul class="mt-4 mb-0 fs-sm" id="labAvisos"></ul>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta del CSS de Bootstrap</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <tbody>
+                <tr><td>El archivo que enlazas</td><td><code>dist/css/bootstrap.min.css</code></td></tr>
+                <tr><td>El que lees para aprender</td><td><code>dist/css/bootstrap.css</code></td></tr>
+                <tr><td>CDN con versión fija</td><td><code>cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/…</code></td></tr>
+                <tr><td>Con npm + Vite</td><td><code>import 'bootstrap/dist/css/bootstrap.min.css'</code></td></tr>
+                <tr><td>Orden en el <code>&lt;head&gt;</code></td><td>Bootstrap primero, tu CSS después</td></tr>
+                <tr><td><code>integrity</code> + <code>crossorigin</code></td><td>Solo con CDN; en local, fuera</td></tr>
+                <tr><td>Calcular una huella</td><td><code>openssl dgst -sha384 -binary f.css | openssl base64 -A</code></td></tr>
+                <tr><td>Variables globales</td><td>En <code>:root</code>, fuera de capas → cámbialas sin capa y después</td></tr>
+                <tr><td>Orden de capas</td><td><code>colors, config, root, reboot, layout, content, forms, components, custom, helpers, utilities</code></td></tr>
+                <tr><td>Clase con dos puntos en CSS</td><td><code>.md\:col-6</code> (o <code>CSS.escape('md:col-6')</code>)</td></tr>
+                <tr><td>Solo la rejilla</td><td><code>bootstrap-grid.min.css</code> (sin colores ni componentes)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="border rounded-7 p-4"><summary>1. Tu página <code>blog/entrada.html</code> enlaza <code>css/bootstrap.min.css</code> y sale sin estilos. ¿Por qué?</summary><p class="mt-3 mb-0">La ruta es relativa a la página: busca <code>blog/css/bootstrap.min.css</code>, que no existe. Debe ser <code>../css/bootstrap.min.css</code>.</p></details>
+            <details class="border rounded-7 p-4"><summary>2. Has descargado Bootstrap y le has cambiado un color dentro de <code>bootstrap.min.css</code>. Ahora no carga. ¿Qué ha pasado?</summary><p class="mt-3 mb-0">Le dejaste el <code>integrity</code>: la huella ya no coincide y el navegador lo bloquea. Pero el error de fondo es editar Bootstrap: el cambio va en tu CSS, cargado después.</p></details>
+            <details class="border rounded-7 p-4"><summary>3. ¿Qué diferencia hay entre <code>bootstrap.css</code> y <code>bootstrap.min.css</code>?</summary><p class="mt-3 mb-0">Ninguna en lo que hacen. El <code>.min</code> está minificado (sin espacios ni saltos), así que pesa menos. El otro es para leerlo.</p></details>
+            <details class="border rounded-7 p-4"><summary>4. Solo has cargado <code>bootstrap-grid.min.css</code> y <code>bg-primary</code> no pinta nada. ¿Es un fallo?</summary><p class="mt-3 mb-0">No: el sabor grid no trae colores (ni componentes). Necesitas el completo o, al menos, <code>bootstrap-utilities</code>.</p></details>
+            <details class="border rounded-7 p-4"><summary>5. ¿Por qué tu <code>:root { --bs-primary-base: … }</code> debe ir sin capa y después de Bootstrap?</summary><p class="mt-3 mb-0">Porque el <code>:root</code> de Bootstrap tampoco está en ninguna capa. Con el mismo selector y sin capas, gana la regla que llega última.</p></details>
+            <details class="border rounded-7 p-4"><summary>6. ¿Cómo apuntas en tu CSS a la clase <code>lg:d-none</code>?</summary><p class="mt-3 mb-0">Con <code>.lg\:d-none</code>. Mejor aún: ponle al elemento una clase tuya y apunta a esa.</p></details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: “Bootstrap en mi casa”</h2>
+              <ul>
+                <li>Crea una carpeta <code>mi-web</code> con <code>index.html</code>, <code>blog/entrada.html</code> y una carpeta <code>css/</code>.</li>
+                <li>Descarga <code>bootstrap.min.css</code> y su <code>.map</code> (en la web oficial, o guardándolos desde la URL del CDN) y enlázalos <strong>en local</strong> desde las dos páginas, con la ruta correcta en cada una.</li>
+                <li>Crea <code>css/mi-web.css</code> y cambia desde ahí la fuente y el color primario con variables de <code>:root</code>.</li>
+                <li>Abre las DevTools, inspecciona un botón y comprueba que el panel <em>Estilos</em> te lleva a <code>_buttons.scss</code> (señal de que el mapa funciona).</li>
+                <li>Calcula tú mismo la huella de tu <code>bootstrap.min.css</code> y comprueba que coincide con la de la <a href="#sri">tabla</a>.</li>
+              </ul>
+              <p class="mb-0">Pista: si la entrada del blog sale desnuda, mira la pestaña <em>Red</em> antes de tocar nada.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-datepicker.html" class="btn-outline theme-secondary">← Lección 42: Datepicker</a>
+            <a href="leccion-js-bootstrap.html" class="btn-solid theme-inverse">Lección 44: El JavaScript de Bootstrap a fondo →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    const $ = id => document.getElementById(id)
+
+    // Huellas SHA-384 de los archivos de la 6.0.0-alpha.2 (calculadas sobre el paquete de npm)
+    const HUELLAS = {
+      'bootstrap.css': 'sha384-Is5yDPM/henYGaHUlQfzp4D2bkx6W6D4F/t/6gGMM3t8I6uN2LH4GDL43ub7lKE4',
+      'bootstrap.min.css': 'sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ',
+      'bootstrap-grid.css': 'sha384-aOp+OAiH0ozDN+U6jOJK6qtbljlTlTyq9VxGXRkGEVy4qLQdAojh+ivuJGWmtQg2',
+      'bootstrap-grid.min.css': 'sha384-A3AriXRY392RQthldxyvb3as3WO9Rj3GdMwjirY0m76+LwFcTq/G1nk3uK8QUwhF',
+      'bootstrap-reboot.css': 'sha384-EDFXMSrfFoVXkWMGIYNxMBxktwFlmRRXRUZQo9oN5i8JZkJwFMQKRNmcL2Wwslze',
+      'bootstrap-reboot.min.css': 'sha384-YcBBBnpFwt6yZX5qMP6tqVUqD2VUVAKm5Lr5o7V0KO69O3kdrGVxr2K3VeTOP/Up',
+      'bootstrap-utilities.css': 'sha384-Htut4MO+JzOcewqRK9srpO7H1wU4p0guc0EeOMmk5jXQMC3CDNwDmjG5SeuQw+Sy',
+      'bootstrap-utilities.min.css': 'sha384-/NlAlm1lYNNlk3kUJ6irmEK9rScQDmRyY0E+4NtMDNrn7dP1zUQqJI8o24Vg5pPz'
+    }
+    $('tablaHuellas').innerHTML = Object.entries(HUELLAS)
+      .map(([f, h]) => `<tr><td><code>${f}</code></td><td><code class="fs-xs" style="word-break: break-all">${h}</code></td></tr>`)
+      .join('')
+
+    // ---- Rayos X: recorre el CSSOM de bootstrap.min.css ----
+    function hojaBootstrap () {
+      return [...document.styleSheets].find(h => h.href && h.href.includes('bootstrap') && h.href.endsWith('.css'))
+    }
+
+    function analizar (reglas, capa, datos) {
+      for (const r of reglas) {
+        if (typeof CSSLayerStatementRule !== 'undefined' && r instanceof CSSLayerStatementRule) {
+          for (const nombre of r.nameList) if (!datos.orden.includes(nombre)) datos.orden.push(nombre)
+        } else if (typeof CSSLayerBlockRule !== 'undefined' && r instanceof CSSLayerBlockRule) {
+          if (!datos.orden.includes(r.name)) datos.orden.push(r.name)
+          analizar(r.cssRules, r.name, datos)
+        } else if (r instanceof CSSStyleRule) {
+          const clave = capa || '(sin capa)'
+          datos.porCapa[clave] = (datos.porCapa[clave] || 0) + 1
+          datos.estilo++
+          for (const prop of r.style) if (prop.startsWith('--bs-')) datos.variables.add(prop)
+          if (r.cssRules?.length) analizar(r.cssRules, capa, datos)
+        } else if (r instanceof CSSMediaRule) {
+          datos.media++
+          analizar(r.cssRules, capa, datos)
+        } else if (typeof CSSContainerRule !== 'undefined' && r instanceof CSSContainerRule) {
+          datos.container++
+          analizar(r.cssRules, capa, datos)
+        } else if (r instanceof CSSKeyframesRule) {
+          datos.animaciones++
+        } else if (r.cssRules) {
+          analizar(r.cssRules, capa, datos)
+        }
+      }
+      return datos
+    }
+
+    $('analizar').addEventListener('click', () => {
+      const hoja = hojaBootstrap()
+      if (!hoja) { $('rayosNota').textContent = 'No encuentro ninguna hoja de Bootstrap cargada.'; return }
+      let reglas
+      try { reglas = hoja.cssRules } catch {
+        $('rayosNota').textContent = 'El navegador no deja leer esta hoja (falta crossorigin="anonymous" o el servidor no lo permite).'
+        return
+      }
+      const d = analizar(reglas, null, { porCapa: {}, estilo: 0, media: 0, container: 0, animaciones: 0, variables: new Set(), orden: [] })
+      const fmt = n => n.toLocaleString('es-ES')
+      $('rayosTotales').innerHTML = [
+        [fmt(d.estilo), 'reglas de estilo'],
+        [fmt(d.variables.size), 'variables --bs-* distintas'],
+        [fmt(d.media), 'bloques @media'],
+        [fmt(d.container), 'bloques @container'],
+        [fmt(d.animaciones), 'animaciones @keyframes'],
+        [d.orden.length, 'capas (en orden)']
+      ].map(([n, t]) => `<div><strong>${n}</strong><span>${t}</span></div>`).join('')
+      const orden = [...d.orden, '(sin capa)']
+      const capas = [...new Set([...orden, ...Object.keys(d.porCapa)])]
+      const max = Math.max(...Object.values(d.porCapa))
+      $('rayosBarras').innerHTML = capas.map(c => {
+        const n = d.porCapa[c] || 0
+        return `<div class="d-flex align-items-center gap-3"><code style="width: 7.5rem; flex: none">${c}</code>
+          <div class="flex-grow-1"><div class="barra-capa" style="width: ${n ? Math.max(1, n / max * 100) : 0}%"></div></div>
+          <span class="fs-sm fg-2" style="width: 4rem; text-align: right">${fmt(n)}</span></div>`
+      }).join('')
+      $('rayosTotales').hidden = false
+      $('rayosCapas').hidden = false
+      $('rayosNota').innerHTML = 'Las capas con 0 (<code>colors</code>, <code>config</code>, <code>root</code>, <code>custom</code>) están declaradas pero vacías: <code>custom</code> es el hueco reservado para ti. Las reglas “sin capa” son las variables de <code>:root</code> y el modo oscuro.'
+    })
+
+    // ---- Buscador de variables de :root ----
+    let variablesRoot = null
+    function leerVariablesRoot () {
+      if (variablesRoot) return variablesRoot
+      const nombres = new Set()
+      const hoja = hojaBootstrap()
+      try {
+        for (const r of hoja.cssRules) {
+          if (r instanceof CSSStyleRule && r.selectorText.startsWith(':root')) {
+            for (const prop of r.style) if (prop.startsWith('--bs-')) nombres.add(prop)
+          }
+        }
+      } catch {}
+      variablesRoot = [...nombres].sort()
+      return variablesRoot
+    }
+    $('buscaVar').addEventListener('input', event => {
+      const texto = event.target.value.trim().toLowerCase()
+      if (!texto) { $('cuentaVar').textContent = 'Escribe algo para buscar.'; $('resultadoVar').innerHTML = ''; return }
+      const todas = leerVariablesRoot()
+      const halladas = todas.filter(n => n.includes(texto))
+      const estilo = getComputedStyle(document.documentElement)
+      $('cuentaVar').textContent = `${halladas.length} de ${todas.length} variables globales` + (halladas.length > 80 ? ' (se muestran las 80 primeras)' : '')
+      $('resultadoVar').innerHTML = halladas.slice(0, 80).map(n => {
+        const valor = estilo.getPropertyValue(n).trim()
+        const celda = document.createElement('td')
+        celda.textContent = valor
+        return `<tr><td style="width: 2rem"><span class="muestra" style="background: var(${n})"></span></td>
+          <td><code>${n}</code></td><td class="fg-2">${celda.innerHTML}</td></tr>`
+      }).join('')
+    })
+
+    // ---- Reboot: medir las dos cajas ----
+    function medir () {
+      $('medidaContent').textContent = $('cajaContent').getBoundingClientRect().width.toFixed(0) + ' px'
+      $('medidaBorder').textContent = $('cajaBorder').getBoundingClientRect().width.toFixed(0) + ' px'
+    }
+    medir()
+    addEventListener('resize', medir)
+
+    // ---- CSS.escape ----
+    function escapar () {
+      const nombre = $('claseEscapar').value.trim()
+      if (!nombre) return
+      const sel = '.' + CSS.escape(nombre)
+      $('escapadoCss').textContent = sel + ' { … }'
+      $('escapadoJs').textContent = `document.querySelectorAll('${sel.replaceAll('\\', '\\\\')}')`
+      let n = 0
+      try { n = document.querySelectorAll(sel).length } catch {}
+      $('escapadoCuenta').textContent = n
+    }
+    $('claseEscapar').addEventListener('input', escapar)
+    escapar()
+
+    // ---- Laboratorio ----
+    function pintarLab () {
+      const origen = $('labOrigen').value
+      const sabor = $('labSabor').value
+      const nivel = Number($('labPagina').value)
+      const archivo = sabor + ($('labMin').checked ? '.min.css' : '.css')
+      const avisos = []
+      let codigo
+      if (origen === 'cdn') {
+        codigo = `<link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/${archivo}"\n      rel="stylesheet"\n      integrity="${HUELLAS[archivo]}"\n      crossorigin="anonymous">`
+        avisos.push('Con CDN la ruta es absoluta: la misma etiqueta sirve en todas las páginas, estén en la carpeta que estén.')
+      } else if (origen === 'local') {
+        const ruta = '../'.repeat(nivel) + 'css/' + archivo
+        codigo = `<link href="${ruta}" rel="stylesheet">`
+        avisos.push(nivel ? `La página está ${nivel === 1 ? 'un nivel' : 'dos niveles'} por debajo de la raíz: por eso la ruta empieza por ${'../'.repeat(nivel)}.` : 'La página está en la raíz, junto a la carpeta css/.')
+        avisos.push('Sin integrity ni crossorigin: el archivo es tuyo.')
+      } else {
+        codigo = `// src/main.js (cargado por index.html con <script type="module" src="/src/main.js">)\nimport 'bootstrap/dist/css/${archivo}'\nimport './mi-web.css'`
+        avisos.push('Con Vite da igual en qué carpeta esté la página: la ruta sale del paquete instalado (node_modules/bootstrap).')
+      }
+      if (!$('labMin').checked) avisos.push('Sin minificar pesa bastante más: úsalo para leerlo, no para publicarlo.')
+      if (sabor === 'bootstrap-grid') avisos.push('El sabor grid no trae colores, Reboot ni componentes.')
+      if (sabor === 'bootstrap-reboot') avisos.push('Reboot solo iguala las etiquetas y define las variables: no trae ninguna clase de diseño.')
+      if (sabor === 'bootstrap-utilities') avisos.push('Utilidades sí, pero sin rejilla (row/col) ni componentes (btn, card…).')
+      $('labCodigo').textContent = codigo
+      $('labAvisos').innerHTML = avisos.map(a => `<li>${a.replace(/(\.\.\/|css\/|integrity|crossorigin|node_modules\/bootstrap|row\/col|btn, card…)/g, '<code>$1</code>')}</li>`).join('')
+    }
+    ;['labOrigen', 'labSabor', 'labPagina', 'labMin'].forEach(id => $(id).addEventListener('change', pintarLab))
+    pintarLab()
+
+    $('labCopiar').addEventListener('click', async event => {
+      const b = event.currentTarget
+      try {
+        await navigator.clipboard.writeText($('labCodigo').textContent)
+        b.textContent = '✅ ¡Copiado!'
+      } catch {
+        b.textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { b.textContent = '📋 Copiar' }, 1800)
+    })
+  </script>
+</body>
+</html>

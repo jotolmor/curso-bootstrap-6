@@ -16,8 +16,8 @@
 // pie ni las secciones marcadas con [data-donar-seccion] (que
 // llevan el atributo hidden). Los <a data-donar> toman este enlace.
 const DONACIONES = {
-  url: '',
-  texto: 'Invítame a un café'
+  url: 'https://github.com/sponsors/jotolmor',
+  texto: 'Apoya el curso en GitHub Sponsors'
 }
 
 // ---- 1. Modo oscuro -------------------------------------
@@ -124,7 +124,7 @@ if (DONACIONES.url) {
     </div>`
   const enlace = pie.querySelector('.pie-donar')
   enlace.href = DONACIONES.url
-  enlace.textContent = '☕ ' + DONACIONES.texto
+  enlace.textContent = '💜 ' + DONACIONES.texto
   const main = document.querySelector('main')
   if (main && main.parentElement === document.body) main.after(pie)
   else document.body.append(pie)

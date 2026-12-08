@@ -1,0 +1,130 @@
+# Guion del vídeo de la lección «Tipografía»
+leccion: leccion-04-tipografia.html
+titulo: Tipografía
+etiqueta: Lección 12 · Intermedio
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Tamaños, pesos, utilidades de texto, Google Fonts y .prose
+    voz:
+      - Hola. La mayor parte de una web es texto. Si el texto se lee bien, la web se entiende. Y si tiene buena tipografía, además transmite personalidad.
+      - En esta lección veremos los tamaños, los pesos, las utilidades de texto, cómo usar Google Fonts, y la clase prose para artículos largos.
+
+  - tipo: codigo
+    numero: 1
+    titulo: La escala de tamaños
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    envoltorio: '<div class="vstack gap-2">{}</div>'
+    voz:
+      - {texto: "Bootstrap 6 usa tallas de ropa. Extra small, small, medium.", escribe: "<p class=\"fs-xs mb-0\">fs-xs · La letra pequeña</p>\n<p class=\"fs-sm mb-0\">fs-sm · Notas</p>\n<p class=\"fs-md mb-0\">fs-md · El texto normal</p>\n"}
+      - {texto: "Y de large hacia arriba, los tamaños son fluidos. Crecen cuanto más ancha es la pantalla, gracias a clamp.", escribe: "<p class=\"fs-xl mb-0\">fs-xl · Subtítulo</p>\n<p class=\"fs-3xl mb-0\">fs-3xl · Título</p>\n<p class=\"fs-6xl fw-bold lh-1 mb-0\">fs-6xl</p>\n"}
+      - ¿Echas de menos display uno y lead de la versión 5? Ahora se componen. Un titular gigante es fs 6xl, fw bold y lh 1.
+      - Y una entradilla, fs large y fw light.
+
+  - tipo: codigo
+    numero: 2
+    titulo: Pesos y estilos
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="vstack gap-1 fs-xl">{}</div>'
+    voz:
+      - {texto: "Los pesos van del ligero, trescientos,", escribe: "<p class=\"fw-light mb-0\">fw-light · Ligero y elegante</p>\n<p class=\"fw-normal mb-0\">fw-normal · El de siempre</p>\n"}
+      - {texto: "al negrita, setecientos.", escribe: "<p class=\"fw-medium mb-0\">fw-medium · Un pelín más</p>\n<p class=\"fw-semibold mb-0\">fw-semibold · Subtítulos</p>\n<p class=\"fw-bold mb-0\">fw-bold · Titulares</p>\n"}
+      - {texto: "Y la cursiva, con fst italic.", escribe: "<p class=\"fst-italic mb-0\">fst-italic · Cursiva</p>\n"}
+      - Ojo. Un peso solo se ve si la fuente lo tiene cargado. En Google Fonts, pide los pesos que vayas a usar.
+
+  - tipo: codigo
+    numero: 3
+    titulo: Utilidades de texto
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="vstack gap-3" style="max-width: 30rem">{}</div>'
+    voz:
+      - {texto: "Alinear: text start, center o end. Y con prefijo, centrado en móvil y a la izquierda desde md.", escribe: "<p class=\"text-center md:text-start mb-0\">Centrado en móvil</p>\n"}
+      - {texto: "Mayúsculas con text uppercase, y tachado con text decoration line through.", escribe: "<p class=\"text-uppercase fw-semibold mb-0\">Nuevo</p>\n<p class=\"mb-0\">Antes <span class=\"text-decoration-line-through\">49 €</span>, ahora 39 €</p>\n"}
+      - {texto: "Text truncate corta un texto larguísimo con puntos suspensivos.", escribe: "<p class=\"text-truncate mb-0\">Un título larguísimo que no cabe en una sola línea de la tarjeta</p>\n"}
+      - {texto: "Y text balance reparte las líneas de un titular para que queden equilibradas.", escribe: "<h2 class=\"text-balance fs-3xl fw-bold\">Aprende a maquetar webs bonitas y rápidas con Bootstrap 6</h2>\n"}
+      - Para párrafos largos, lh large da más aire entre líneas. Y limita el ancho a unos setenta caracteres por línea.
+
+  - tipo: codigo
+    numero: 4
+    titulo: Google Fonts en 3 pasos
+    lenguaje: html
+    archivo: index.html
+    voz:
+      - {texto: "Uno. En fonts punto google punto com, elige la fuente y los pesos, y copia el link.", escribe: "<!-- 1 y 2: en el <head> -->\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500..700&display=swap\" rel=\"stylesheet\">\n\n"}
+      - {texto: "Dos. Pégalo en el head. Display swap enseña una fuente del sistema mientras carga la tuya. Nada de páginas en blanco."}
+      - {texto: "Tres. Dile a Bootstrap que la use, cambiando bs body font family.", escribe: "<style>\n  :root { --bs-body-font-family: 'Inter', system-ui, sans-serif; }\n  h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }\n</style>\n"}
+      - La regla de oro, como mucho dos fuentes. Una con personalidad para los títulos, y otra muy legible para el texto.
+
+  - tipo: puntos
+    numero: 5
+    titulo: Parejas tipográficas que funcionan
+    puntos:
+      - "Playfair Display + Inter: revistas, restaurantes, moda"
+      - "Space Grotesk + Inter: apps y productos digitales"
+      - "Bebas Neue + Roboto: gimnasios, eventos, música"
+      - "Fraunces + Work Sans: panaderías, cafeterías"
+    voz:
+      - {texto: "Algunas parejas que funcionan. Playfair Display con Inter, elegante, para revistas, restaurantes y moda.", muestra: 1}
+      - {texto: "Space Grotesk con Inter, para apps y productos digitales. Es la de este vídeo.", muestra: 2}
+      - {texto: "Bebas Neue con Roboto, con mucha fuerza, para gimnasios, eventos y música.", muestra: 3}
+      - {texto: "Y Fraunces con Work Sans, cálida, para panaderías y cafeterías. En la lección tienes un probador para verlas con tu propio texto.", muestra: 4}
+
+  - tipo: codigo
+    numero: 6
+    titulo: Efectos de texto
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.3
+    aplicar_css: true
+    resultado_html: |
+      <div class="vstack gap-5">
+        <p class="contorno">CONTORNO</p>
+        <p class="rotulador fs-xl">Un texto con <mark>subrayado de rotulador</mark> para destacar.</p>
+      </div>
+    voz:
+      - Bootstrap te da la estructura, y los efectos los añades con unas líneas de CSS.
+      - {texto: "Un texto de contorno: sin relleno, solo con el trazo.", escribe: ".contorno {\n  font: 800 4rem 'Space Grotesk', sans-serif;\n  color: transparent;\n  -webkit-text-stroke: 2px var(--bs-violet-600);\n}\n"}
+      - {texto: "Y un subrayado tipo rotulador, con un degradado que solo pinta la mitad de abajo.", escribe: ".rotulador mark {\n  background: linear-gradient(transparent 55%, var(--bs-amber-300) 0);\n  padding: 0 .2em;\n}\n"}
+      - En la lección tienes más, como el neón, la sombra en 3D, o el texto que se escribe como una máquina.
+
+  - tipo: codigo
+    numero: 7
+    titulo: Artículos con .prose
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.7
+    voz:
+      - {texto: "Para un blog o una documentación, envuelve el contenido en prose, nuevo en la versión 6.", escribe: "<article class=\"prose\">\n"}
+      - {texto: "Escribes HTML normal: un título, un párrafo,", escribe: "  <h2>Cómo preparar el café perfecto</h2>\n  <p>El secreto está en tres cosas: buen grano, molienda fresca y agua a la temperatura correcta.</p>\n"}
+      - {texto: "una lista y una cita.", escribe: "  <ul>\n    <li>Usa 60 g de café por litro de agua.</li>\n    <li>Agua entre 90 y 96 °C.</li>\n  </ul>\n  <blockquote>“El café es el lenguaje común de la humanidad.”</blockquote>\n</article>\n"}
+      - Y todo queda con sus márgenes y un ritmo tipográfico cuidado, sin poner ni una clase más.
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Elige una pareja tipográfica en Google Fonts
+      - Configúrala con --bs-body-font-family
+      - Un hero con titular fs-6xl con degradado
+      - Un pequeño artículo dentro de .prose
+    voz:
+      - {texto: "Tu reto. Elige una pareja tipográfica en Google Fonts que encaje con tu proyecto.", muestra: 1}
+      - {texto: "Configúrala con bs body font family, y una regla para los títulos.", muestra: 2}
+      - {texto: "Crea un hero con un titular gigante con texto degradado, y una entradilla ligera.", muestra: 3}
+      - {texto: "Y escribe un pequeño artículo dentro de prose.", muestra: 4}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Efectos y animaciones"
+    voz:
+      - Eso es todo. En la próxima lección veremos los efectos y las animaciones. ¡Hasta pronto!

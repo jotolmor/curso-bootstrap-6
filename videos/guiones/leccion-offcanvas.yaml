@@ -1,0 +1,154 @@
+# Guion del vídeo de la lección «Offcanvas (Drawer)»
+leccion: leccion-offcanvas.html
+titulo: Offcanvas (Drawer)
+etiqueta: Lección 39 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: El nuevo Drawer, anatomía, abrir y cerrar, posiciones, tamaños, fondo, responsive, recetas, estilos y accesibilidad
+    voz:
+      - Hola. Piensa en un cajón de escritorio. Lo que guardas dentro no ocupa sitio en la mesa, pero lo tienes a un tirón de distancia.
+      - Eso es un offcanvas. Un panel escondido fuera de la pantalla, que se desliza desde un borde. Un menú, un carrito, unos filtros.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Ya no se llama offcanvas
+    puntos:
+      - "Bootstrap 6: Drawer, sobre <dialog>"
+      - "Las clases offcanvas-* ya no existen"
+      - "Capa superior: nada de peleas con z-index"
+      - "Modal: el resto de la página queda inerte"
+      - "El fondo es ::backdrop"
+    voz:
+      - {texto: "Cambio importante. En Bootstrap cinco se llamaba offcanvas. En Bootstrap seis se llama Drawer, cajón, y está construido sobre la etiqueta nativa dialog.", muestra: 1}
+      - {texto: "Las clases offcanvas ya no existen. Si copias un ejemplo antiguo, no funcionará.", muestra: 2}
+      - {texto: "¿Y por qué importa que sea un dialog? Porque el navegador regala cosas. Se dibuja en la capa superior, sin peleas con el z index.", muestra: 3}
+      - {texto: "Cuando es modal, el resto de la página queda inerte: ni clics, ni tabulador.", muestra: 4}
+      - {texto: "Y el fondo oscurecido es un pseudo elemento propio, backdrop. Sin divs extra.", muestra: 5}
+
+  - tipo: puntos
+    numero: 2
+    titulo: ¿Drawer, modal, acordeón o menú?
+    puntos:
+      - "¿Qué hará el usuario y cuánto contexto necesita?"
+      - "Drawer: consultar sin perder lo de detrás"
+      - "Modal: decidir antes de seguir"
+      - "Lo que se necesita siempre, no lo escondas"
+    voz:
+      - {texto: "Los cuatro esconden cosas. La pregunta correcta es: ¿qué va a hacer el usuario con lo escondido, y cuánto contexto necesita ver?", muestra: 1}
+      - {texto: "Un drawer, para consultar algo sin perder lo que había detrás. Como la cesta mientras miras un producto.", muestra: 2}
+      - {texto: "Un modal, cuando hay que decidir antes de seguir.", muestra: 3}
+      - {texto: "Y la regla del profe: si el contenido es tan importante que se necesita siempre, no lo escondas. Lo oculto se usa menos.", muestra: 4}
+
+  - tipo: codigo
+    numero: 3
+    titulo: Anatomía del drawer
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<style>.demo-cajon dialog { position: static !important; display: flex !important; margin: 0 0 0 auto !important; opacity: 1 !important; visibility: visible !important; transform: none !important; translate: none !important; height: 26rem !important; }</style><div class="demo-cajon p-3 rounded-5" style="background: #0008">{}</div>'
+    voz:
+      - {texto: "Un dialog, con drawer y la posición, drawer end. Y aria labelledby, que apunta al título.", escribe: "<dialog class=\"drawer drawer-end\" id=\"carrito\" aria-labelledby=\"carritoTitulo\">\n"}
+      - {texto: "Tres pisos. La cabecera, drawer header, con el título y el botón de cerrar, que se va solo al extremo.", escribe: "  <div class=\"drawer-header\">\n    <h2 class=\"drawer-title fs-lg\" id=\"carritoTitulo\">Tu carrito</h2>\n    <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"drawer\" aria-label=\"Cerrar\"></button>\n  </div>\n"}
+      - {texto: "El cuerpo, drawer body, que ocupa lo que sobra. Es el único que hace scroll.", escribe: "  <div class=\"drawer-body\">\n    <p>Zapatillas trail · 89 €</p>\n    <p>Mochila 20 L · 45 €</p>\n  </div>\n"}
+      - {texto: "Y el pie, drawer footer, nuevo respecto a la versión cinco. Botones siempre a la vista.", escribe: "  <div class=\"drawer-footer\">\n    <button type=\"button\" class=\"btn-solid theme-primary\">Pagar 134 €</button>\n  </div>\n</dialog>\n"}
+      - "Errores típicos: usar un div en vez de un dialog, porque el JavaScript lo ignora sin avisar. Olvidar la clase de posición. O escribir open en el HTML para probar."
+
+  - tipo: codigo
+    numero: 4
+    titulo: Abrir y cerrar
+    lenguaje: html
+    archivo: index.html
+    zoom: 1.8
+    voz:
+      - {texto: "Con atributos, lo normal. En el botón, data bs toggle igual a drawer, y data bs target con el id.", escribe: "<button type=\"button\" class=\"btn-solid theme-primary\"\n        data-bs-toggle=\"drawer\" data-bs-target=\"#carrito\">\n  Ver carrito\n</button>\n"}
+      - "Y para cerrar, data bs dismiss igual a drawer, en cualquier botón de dentro."
+      - {texto: "Si la decisión la toma tu código, por ejemplo, abrir el carrito al añadir un producto, con JavaScript.", escribe: "\n<script type=\"module\">\n  import { Drawer } from './bootstrap.bundle.min.js'\n  const drawer = Drawer.getOrCreateInstance('#carrito')\n  drawer.show()\n</script>\n"}
+      - No uses show modal o close del dialog a pelo. Se saltan los eventos, la animación de salida, y el bloqueo del scroll. Usa show y hide del drawer.
+
+  - tipo: puntos
+    numero: 5
+    titulo: Posiciones, tamaños y fondo
+    puntos:
+      - "drawer-start, -end, -top, -bottom (obligatoria)"
+      - "drawer-sheet: la hoja inferior de las apps"
+      - "Tamaño: --bs-drawer-width y --bs-drawer-height"
+      - "backdrop y scroll: velo y página de detrás"
+      - "static y keyboard=false: siempre con salida"
+    voz:
+      - {texto: "La posición es obligatoria. Start, para menús. End, para el carrito o los detalles. Top y bottom. Y con el dedo, se cierra deslizando sobre la cabecera.", muestra: 1}
+      - {texto: "Drawer sheet convierte el panel inferior en una hoja, como las de las apps. Siempre con drawer bottom.", muestra: 2}
+      - {texto: "No hay drawer sm ni lg. El tamaño lo mandan dos variables: el ancho, cuatrocientos píxeles por defecto, y la altura.", muestra: 3}
+      - {texto: "Backdrop dice si hay un velo detrás. Y scroll, si la página de detrás puede seguir moviéndose.", muestra: 4}
+      - {texto: "Con backdrop static, el clic fuera no cierra. Con keyboard false, Escape tampoco. Si desactivas las dos, un botón de salida visible. Un panel sin salida es una trampa.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: Responsive y recetas
+    puntos:
+      - "lg:drawer: panel en móvil, columna en escritorio"
+      - "No pongas drawer y además lg:drawer"
+      - "Menú móvil: cerrar y navegar a la sección"
+      - "Carrito: lista con scroll y total en el pie"
+      - "Filtros abajo, con contador y «Limpiar»"
+    voz:
+      - {texto: "Un solo HTML para dos diseños. Cambia drawer por lg dos puntos drawer. En móvil es un panel. Desde mil veinticuatro píxeles, un bloque más de la página.", muestra: 1}
+      - {texto: "No pongas las dos clases, solo la prefijada. Y oculta el botón disparador en escritorio, con lg d none.", muestra: 2}
+      - {texto: "En un menú móvil, al tocar un enlace a una sección, el menú debe cerrarse y llevarte allí. Ojo: data bs dismiss cancelaría el enlace, así que se hace con un poco de JavaScript.", muestra: 3}
+      - {texto: "El carrito es el ejemplo perfecto. La lista en el cuerpo, con scroll, y el total con el botón en el pie, siempre a la vista.", muestra: 4}
+      - {texto: "Y los filtros, en un panel inferior, a mano del pulgar. Enseña cuántos hay puestos, y ofrece limpiar.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: Formularios, paneles encadenados y estilos
+    puntos:
+      - "Formulario: autofocus y enviar en el pie con form=\"…\""
+      - "Avisa si se van a perder cambios"
+      - "Encadenar: uno sustituye a otro"
+      - "Apilar: un Dialog encima; dos niveles, máximo"
+      - "data-bs-theme=\"dark\", drawer-translucent, variables"
+    voz:
+      - {texto: "Un formulario en un drawer es ideal para crear sin salir de un listado. Autofocus en el primer campo, y el botón de enviar en el pie, unido con el atributo form.", muestra: 1}
+      - {texto: "No cierres hasta que los datos sean válidos, y avisa si se van a perder cambios.", muestra: 2}
+      - {texto: "Si abres un drawer con otro abierto, el nuevo sustituye al anterior. Así se hace un flujo de pasos, de la cesta al envío.", muestra: 3}
+      - {texto: "Para una confirmación breve, un Dialog encima. Dos niveles ya son muchos.", muestra: 4}
+      - {texto: "Y para el estilo: data bs theme dark, drawer translucent para el efecto cristal, o las variables bs drawer.", muestra: 5}
+
+  - tipo: puntos
+    numero: 8
+    titulo: Animación y accesibilidad
+    puntos:
+      - "El deslizamiento dice de dónde sale"
+      - "Con movimiento reducido, sin deslizar"
+      - "aria-labelledby al título"
+      - "El foco entra y vuelve al botón al cerrar"
+      - "Siempre una salida visible"
+    voz:
+      - {texto: "La animación no es adorno. El deslizamiento le dice al usuario de dónde ha salido el panel, y a dónde volverá.", muestra: 1}
+      - {texto: "Y con movimiento reducido, Bootstrap lo quita. Respétalo también en tus animaciones.", muestra: 2}
+      - {texto: "El dialog, con aria labelledby apuntando al título.", muestra: 3}
+      - {texto: "Al abrir, el foco entra en el panel. Al cerrar, vuelve al botón que lo abrió.", muestra: 4}
+      - {texto: "Y siempre una salida visible: la equis, en la cabecera.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - La tienda de plantas 🪴
+      - Menú en drawer-start que cierra y navega
+      - Filtros en hoja inferior… y con lg:drawer
+      - Carrito con total y «Vaciar» con confirmación
+      - "«Pagar» encadena un drawer con formulario"
+    voz:
+      - {texto: "Tu reto: la tienda de plantas.", muestra: 1}
+      - {texto: "Una barra con menú en drawer start, que al tocar una sección se cierre y te lleve a ella.", muestra: 2}
+      - {texto: "Filtros que sean una hoja inferior en el móvil. Y como segundo intento, una columna con lg drawer.", muestra: 3}
+      - {texto: "Un carrito en drawer end, con contador, total en el pie, y un botón de vaciar que pida confirmación en un Dialog encima.", muestra: 4}
+      - {texto: "Y el botón de pagar encadena un segundo drawer, con un formulario validado. Compruébalo en el móvil, en modo oscuro, y con teclado.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Scrollspy"
+    voz:
+      - Eso es todo. En la próxima lección veremos el scrollspy. ¡Hasta pronto!

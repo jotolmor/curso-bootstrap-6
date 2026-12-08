@@ -1,0 +1,191 @@
+# Guion del vídeo de la lección «Alertas y avisos»
+leccion: leccion-alertas.html
+titulo: Alertas y avisos
+etiqueta: Lección 29 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Elegir el aviso, alertas, toasts, banners, errores de formulario, notificaciones y accesibilidad
+    voz:
+      - Hola. Imagina un camarero que, cuando le pides algo, se da la vuelta sin decir nada. ¿Te ha oído? ¿Lo está preparando?
+      - Una web que no avisa es ese camarero. Pero uno que grita cada cosa por un megáfono tampoco sirve. Hoy aprendemos a elegir el volumen adecuado.
+
+  - tipo: puntos
+    numero: 1
+    titulo: ¿Qué aviso uso?
+    puntos:
+      - "Mensaje en línea: algo de un campo"
+      - "Alerta: algo de esta página"
+      - "Toast: confirmar lo que acabas de hacer"
+      - "Banner: afecta a todo el sitio"
+      - "Modal: hay que decidir antes de seguir"
+      - "Cuanto más grave, más persistente"
+    voz:
+      - Antes de escribir una clase, tres preguntas. ¿Tiene que actuar la persona? ¿Es sobre una cosa concreta, o sobre todo el sitio? ¿Pasa algo grave si no lo lee?
+      - {texto: "Si es de un campo, como falta la arroba, un mensaje en línea, junto al campo.", muestra: 1}
+      - {texto: "Si es de esta sección o página, como tu pago falló, una alerta. No se va sola.", muestra: 2}
+      - {texto: "Para confirmar algo que acabas de hacer, como guardado, un toast.", muestra: 3}
+      - {texto: "Si afecta a todo el sitio, como un mantenimiento, un banner.", muestra: 4}
+      - {texto: "Y si hay que decidir antes de seguir, como borrar la cuenta, un modal.", muestra: 5}
+      - {texto: "Los errores típicos: un modal para decir guardado, o un toast de cinco segundos para decir que no se ha podido cobrar. La regla de oro: cuanto más grave, más persistente.", muestra: 6}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Anatomía de una alerta
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.8
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "En la versión seis, alert es un contenedor flex, con relleno, borde y esquinas redondeadas. Pero no tiene color propio.", escribe: "<div class=\"alert theme-success\">\n  <p><strong>success</strong>: ha salido bien.</p>\n</div>\n"}
+      - {texto: "El color lo pone la clase theme. Cambias success por warning,", cambia: {de: "theme-success\">\n  <p><strong>success</strong>: ha salido bien.", a: "theme-warning\">\n  <p><strong>warning</strong>: ojo, puede ir mal."}}
+      - {texto: "o por danger, y el fondo, el texto y el borde cambian a juego. Por eso funciona sola en modo oscuro.", cambia: {de: "theme-warning\">\n  <p><strong>warning</strong>: ojo, puede ir mal.", a: "theme-danger\">\n  <p><strong>danger</strong>: ha fallado."}}
+      - "Ojo, no es la versión cinco: alert success ya no existe. Se escribe alert, espacio, theme success."
+      - Y como es flex, cada hijo directo es una columna. Si metes un título y un párrafo sueltos, salen uno al lado del otro. Envuélvelos en un div.
+
+  - tipo: codigo
+    numero: 3
+    titulo: Icono, título y botones
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - "Un buen aviso responde a tres cosas: qué ha pasado, por qué, y qué puedo hacer."
+      - {texto: "Primero, el icono. Con flex shrink cero, para que no se aplaste en el móvil, y aria hidden, porque es adorno.", escribe: "<div class=\"alert theme-danger\">\n  <i class=\"bi bi-x-octagon-fill flex-shrink-0\" aria-hidden=\"true\"></i>\n"}
+      - {texto: "Luego, un div con el contenido. El título con alert heading, que hereda el color. Y el texto, que tranquiliza: no se te ha cobrado nada.", escribe: "  <div>\n    <h3 class=\"alert-heading fs-lg\">Error: no hemos podido cobrar</h3>\n    <p>Tu banco ha rechazado la tarjeta. No se te ha cobrado nada.</p>\n"}
+      - {texto: "Y el siguiente paso, con botones.", escribe: "    <div class=\"d-flex gap-2 mt-3\">\n      <button type=\"button\" class=\"btn-solid theme-inverse btn-sm\">Probar otra tarjeta</button>\n      <button type=\"button\" class=\"btn-text theme-danger btn-sm\">Ver detalles</button>\n    </div>\n  </div>\n</div>\n"}
+      - Fíjate en que el título dice error con palabras. El color nunca es la única señal. Y nada de ha ocurrido un error, código cero equis ochenta. Di qué falló y qué puede hacer.
+
+  - tipo: codigo
+    numero: 4
+    titulo: Alertas que se pueden cerrar
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.8
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "Para que se pueda cerrar, basta un botón btn close con data bs dismiss igual a alert.", escribe: "<div class=\"alert theme-success align-items-center\">\n  <p>Cambios guardados.</p>\n  <button type=\"button\" class=\"btn-close ms-auto flex-shrink-0\"\n          data-bs-dismiss=\"alert\" aria-label=\"Cerrar aviso\"></button>\n</div>\n"}
+      - El botón no tiene texto, así que necesita aria label. Y ms auto lo empuja a la derecha.
+      - Al pulsarlo, Bootstrap añade la clase hiding, espera al fundido, y borra la alerta del HTML. No la oculta, la elimina.
+      - {texto: "Si no quieres fundido, añade alert instant.", cambia: {de: "alert theme-success", a: "alert alert-instant theme-success"}}
+      - No dejes cerrar un error que aún no se ha resuelto. Y al recargar, la alerta vuelve. Si debe quedarse cerrada, tienes que guardarlo tú.
+
+  - tipo: puntos
+    numero: 5
+    titulo: La API y crear alertas con JavaScript
+    puntos:
+      - "close() y dos eventos; no hay show()"
+      - "close.bs.alert se puede cancelar"
+      - "closed.bs.alert: escúchalo en la alerta"
+      - "textContent, nunca innerHTML con datos"
+      - "data-bs-dismiss sirve en elementos nuevos"
+    voz:
+      - {texto: "Alert es un componente muy pequeño. Un método, close, y dos eventos. No tiene show: para mostrar una alerta, la creas, o le quitas d none.", muestra: 1}
+      - {texto: "El evento close llega antes de cerrar, y se puede cancelar.", muestra: 2}
+      - {texto: "Y closed llega cuando la alerta ya no está en la página, así que no sube hasta document. Escúchalo en la propia alerta. Y si el foco estaba en la equis, llévalo a un sitio lógico.", muestra: 3}
+      - {texto: "Para crear avisos desde JavaScript, construye los elementos y pon el texto con text content. Con inner HTML, un nombre de archivo malicioso podría ejecutar código. Es un ataque XSS.", muestra: 4}
+      - {texto: "Y no hace falta inicializar nada: data bs dismiss se escucha en todo el documento.", muestra: 5}
+
+  - tipo: codigo
+    numero: 6
+    titulo: Anatomía de un toast
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.8
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "Un toast nace oculto y se enseña con show. Aquí le ponemos la clase show para verlo. Role status, para que el lector de pantalla lo lea sin interrumpir.", escribe: "<div class=\"toast show\" role=\"status\" aria-atomic=\"true\">\n"}
+      - {texto: "Una cabecera opcional, toast header, con icono, nombre, hora y botón de cerrar.", escribe: "  <div class=\"toast-header\">\n    <i class=\"bi bi-chat-dots-fill me-2\" aria-hidden=\"true\"></i>\n    <strong class=\"me-auto\">Marta</strong>\n    <small>hace 1 min</small>\n    <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"toast\" aria-label=\"Cerrar\"></button>\n  </div>\n"}
+      - {texto: "Y el cuerpo, toast body.", escribe: "  <div class=\"toast-body\">¿Quedamos a las 6?</div>\n</div>\n"}
+      - Por defecto se cierra solo a los cinco segundos. Con data bs autohide igual a false, se queda. Y con el ratón encima, o el foco dentro, no se cierra.
+
+  - tipo: puntos
+    numero: 7
+    titulo: Toasts apilados y «Deshacer»
+    puntos:
+      - "toast-container position-fixed p-3 bottom-0 end-0"
+      - "hide() solo oculta: bórralos en hidden.bs.toast"
+      - "Un modal abierto tapa tus toasts"
+      - "Reversible: hazlo y ofrece «Deshacer»"
+      - "Irreversible: confirma antes"
+    voz:
+      - {texto: "Para apilar varios, toast container. En una web real le añades position fixed, un poco de relleno, y lo colocas, por ejemplo, abajo a la derecha.", muestra: 1}
+      - {texto: "Hide solo oculta. Si creas toasts, bórralos tú en el evento hidden.", muestra: 2}
+      - {texto: "Y si hay un diálogo modal abierto, está en la capa superior del navegador, y tapa tus toasts, tengan el z index que tengan.", muestra: 3}
+      - {texto: "La gente pulsa sí en los seguro que quieres sin leerlos. Para acciones reversibles, hazlo al momento y ofrece deshacer.", muestra: 4}
+      - {texto: "Si no se puede recuperar, como borrar la cuenta, entonces sí, un diálogo de confirmación. Y deshacer nunca debería ser la única forma de recuperar algo importante: añade una papelera.", muestra: 5}
+
+  - tipo: puntos
+    numero: 8
+    titulo: Banner, cookies y «sin conexión»
+    puntos:
+      - "Banner: alerta a todo lo ancho, antes del menú"
+      - "Recuérdalo con localStorage y una fecha"
+      - "Cookies: aceptar y rechazar, igual de fáciles"
+      - "Eventos online y offline en window"
+      - "navigator.onLine no garantiza nada"
+    voz:
+      - {texto: "Un banner superior es una alerta a todo lo ancho, sin esquinas ni bordes, antes de la barra de navegación. Para avisos de todo el sitio.", muestra: 1}
+      - {texto: "Si se puede cerrar, recuerda la decisión con local storage. Con una fecha en la clave, así el siguiente aviso sí se verá.", muestra: 2}
+      - {texto: "El aviso de cookies no es un modal: se puede seguir leyendo. Aceptar y rechazar, igual de fáciles. Y la parte legal depende de tu país.", muestra: 3}
+      - {texto: "Para el aviso de sin conexión, el navegador lanza los eventos offline y online en window.", muestra: 4}
+      - {texto: "Pero on line verdadero solo significa que hay red, no que tu servidor responda. Trata también el fallo de cada petición.", muestra: 5}
+
+  - tipo: puntos
+    numero: 9
+    titulo: Formularios, notificaciones y callouts
+    puntos:
+      - "Error junto al campo + resumen arriba"
+      - "No borres lo escrito ni uses solo rojo"
+      - "Campana con contador y lista"
+      - "«Nuevo» escrito y estado vacío"
+      - "Callout: destacar sin alarmar"
+    voz:
+      - {texto: "En los formularios, el error va junto al campo, con invalid feedback. Y si es largo, un resumen arriba con enlaces a cada fallo.", muestra: 1}
+      - {texto: "No borres lo que la persona escribió, no uses solo un borde rojo, y no muestres errores antes de que haya podido escribir.", muestra: 2}
+      - {texto: "Los toasts se van. Si el mensaje importa, guárdalo en un historial: una campana con contador que abre un panel con la lista.", muestra: 3}
+      - {texto: "Con nuevo escrito, no solo un puntito de color, fecha relativa, y un estado vacío: estás al día.", muestra: 4}
+      - {texto: "Y un callout es una nota dentro de un texto, un consejo. No reacciona a nada, así que no lleva role alert. Uno o dos por pantalla: si todo está destacado, nada lo está.", muestra: 5}
+
+  - tipo: puntos
+    numero: 10
+    titulo: Animación, autocierre y accesibilidad
+    puntos:
+      - "Entradas cortas, dentro de prefers-reduced-motion"
+      - "Autocierre: barra de tiempo y pausa"
+      - "role=\"status\" espera; role=\"alert\" interrumpe"
+      - "La región viva debe existir antes"
+      - "No muevas el foco a un toast"
+    voz:
+      - {texto: "Una animación ayuda a notar que algo ha aparecido. Corta, de dos a cinco décimas, y dentro de prefers reduced motion, porque a algunas personas les marea.", muestra: 1}
+      - {texto: "Si algo desaparece solo, que se vea cuánto queda y que se pueda pausar. Y autocierra solo confirmaciones que no pasa nada por perder.", muestra: 2}
+      - {texto: "Para el lector de pantalla, role status espera a que termine de leer. Role alert le interrumpe. Cinco alertas a la vez son cinco gritos.", muestra: 3}
+      - {texto: "La región viva debe existir antes de meterle el mensaje.", muestra: 4}
+      - {texto: "Y no muevas el foco a un toast, interrumpe. Sí al resumen de errores, después de enviar.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Una app de notas con sus avisos
+      - Error junto al campo y resumen arriba
+      - Toast «Nota guardada» y «Deshacer»
+      - Aviso de sin conexión y campana
+      - "<b>hola</b> debe verse tal cual"
+    voz:
+      - {texto: "Tu reto: los avisos de una app de notas.", muestra: 1}
+      - {texto: "Un formulario para añadir nota, con el error junto al campo, y un resumen arriba.", muestra: 2}
+      - {texto: "Un toast de nota guardada, con máximo tres apilados. Borrar con deshacer, y vaciar todo con un diálogo de confirmación.", muestra: 3}
+      - {texto: "Un aviso de sin conexión, y una campana con las últimas cinco notificaciones.", muestra: 4}
+      - {texto: "Y compruébalo con teclado, en el móvil, en modo oscuro, y escribiendo b hola b como nota. Debe verse tal cual.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Barras de progreso e indicadores de carga"
+    voz:
+      - Eso es todo. En la próxima lección veremos barras de progreso e indicadores de carga. ¡Hasta pronto!

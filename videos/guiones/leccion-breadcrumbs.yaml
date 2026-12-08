@@ -1,0 +1,156 @@
+# Guion del vídeo de la lección «Migas de pan (breadcrumbs)»
+leccion: leccion-breadcrumbs.html
+titulo: Migas de pan (breadcrumbs)
+etiqueta: Lección 31 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Cuándo usarlas, tipos, anatomía en v6, separadores, iconos, estilos, móvil, JavaScript, SEO, CMS y accesibilidad
+    voz:
+      - Hola. Imagina que entras en un centro comercial enorme por una puerta lateral. Lo primero que buscas es el cartel. Planta dos, deportes, calzado.
+      - En la web pasa lo mismo. Mucha gente llega desde Google directamente a la ficha de unas zapatillas. Las migas de pan le dicen dónde está, y cómo subir un nivel.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Para qué sirven y cuándo NO
+    puntos:
+      - "Orientación, atajo y contexto"
+      - "✅ Tres niveles o más"
+      - "✅ Se llega desde buscadores"
+      - "❌ Webs planas y procesos por pasos"
+      - "❌ Tapar una arquitectura confusa"
+    voz:
+      - {texto: "Resuelven tres problemas. Orientación: ¿dónde estoy? Atajo: subir uno o varios niveles de un clic. Y contexto: mecánico setenta y cinco no dice mucho, pero periféricos, teclados, mecánico, sí.", muestra: 1}
+      - {texto: "Ponlas cuando hay tres niveles o más. Tiendas, documentación, intranets.", muestra: 2}
+      - {texto: "Y cuando se llega a páginas profundas desde buscadores, o enlaces compartidos.", muestra: 3}
+      - {texto: "No las pongas en una web plana. Inicio, contacto, no aporta nada. Y un proceso por pasos, como el carrito, es un stepper.", muestra: 4}
+      - {texto: "Y no las uses para tapar una arquitectura confusa. Si no sabes cuál es el padre de una página, primero ordena el contenido.", muestra: 5}
+
+  - tipo: puntos
+    numero: 2
+    titulo: Los tres tipos de migas
+    puntos:
+      - "De ubicación: la jerarquía (por defecto)"
+      - "De atributos: chips que se pueden quitar"
+      - "De historial: solo «Volver a los resultados»"
+      - "history.back() a ciegas te saca de la web"
+    voz:
+      - {texto: "Las de ubicación muestran el sitio de la página en el árbol de la web. Son iguales para todo el mundo. Es el tipo que debes usar por defecto.", muestra: 1}
+      - {texto: "Las de atributos son típicas de tiendas: color, talla. No son una jerarquía, así que lo honesto es pintarlas como chips que se pueden quitar.", muestra: 2}
+      - {texto: "Las de historial reflejan por dónde has pasado. Pintarlas enteras duplica el botón atrás. Lo útil es un solo enlace: volver a los resultados.", muestra: 3}
+      - {texto: "Y ojo con history back a ciegas. Si la persona llegó desde Google, volver la saca de tu web. Pon siempre un enlace real al padre.", muestra: 4}
+
+  - tipo: codigo
+    numero: 3
+    titulo: Anatomía en Bootstrap 6
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2.5
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "Primero, un nav con aria label, para distinguirlo del menú principal. Dentro, una lista ordenada con la clase breadcrumb.", escribe: "<nav aria-label=\"Ruta de la página\">\n  <ol class=\"breadcrumb\">\n"}
+      - {texto: "Cada nivel es un breadcrumb item, con un enlace breadcrumb link.", escribe: "    <li class=\"breadcrumb-item\"><a class=\"breadcrumb-link\" href=\"#\">Inicio</a></li>\n"}
+      - {texto: "Y entre niveles, un li breadcrumb divider. Vacío, y Bootstrap dibuja un chevrón. Con aria hidden, para que no se lea.", escribe: "    <li class=\"breadcrumb-divider\" aria-hidden=\"true\"></li>\n    <li class=\"breadcrumb-item\"><a class=\"breadcrumb-link\" href=\"#\">Cursos</a></li>\n    <li class=\"breadcrumb-divider\" aria-hidden=\"true\"></li>\n"}
+      - {texto: "La página actual puede ser un span, porque un enlace a donde ya estás no lleva a ningún sitio. Con active, y aria current page.", escribe: "    <li class=\"breadcrumb-item\"><span class=\"breadcrumb-link active\" aria-current=\"page\">Bootstrap 6</span></li>\n  </ol>\n</nav>\n"}
+      - Si vienes de la versión cinco, ojo. En la seis, si no escribes el li divider, no hay separador. Y la clase active va en el enlace, no en el li.
+
+  - tipo: codigo
+    numero: 4
+    titulo: Separadores propios e iconos
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2.5
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "Este separador está vacío: sale el chevrón. Pero tiene que estar completamente vacío, sin un espacio ni un salto de línea.", escribe: "<ol class=\"breadcrumb\">\n  <li class=\"breadcrumb-item\"><a class=\"breadcrumb-link\" href=\"#\">Inicio</a></li>\n  <li class=\"breadcrumb-divider\" aria-hidden=\"true\"></li>\n  <li class=\"breadcrumb-item\"><span class=\"breadcrumb-link active\" aria-current=\"page\">Docs</span></li>\n</ol>\n"}
+      - {texto: "Si escribes algo dentro, se muestra eso. Una barra, por ejemplo.", cambia: {de: "aria-hidden=\"true\"></li>", a: "aria-hidden=\"true\">/</li>"}}
+      - {texto: "Para inicio, el icono más útil es la casita. Y como el enlace es flex, basta gap dos para separar.", cambia: {de: "<a class=\"breadcrumb-link\" href=\"#\">Inicio</a>", a: "<a class=\"breadcrumb-link gap-2\" href=\"#\">\n    <i class=\"bi bi-house-door-fill\" aria-hidden=\"true\"></i>\n    <span class=\"visually-hidden\">Inicio</span>\n  </a>"}}
+      - Un enlace que solo tiene un icono no tiene nombre. Por eso el texto inicio va oculto, con visually hidden. Y para cambiar todos los separadores sin tocar el HTML, redefine las variables bs breadcrumb.
+
+  - tipo: puntos
+    numero: 5
+    titulo: Cuatro estilos listos para usar
+    puntos:
+      - "Primero las variables --bs-breadcrumb-*"
+      - "Píldora: un fondo que agrupa la ruta"
+      - "Flechas con clip-path"
+      - "Pasos numerados ≠ stepper"
+      - "Sobre una foto: velo oscuro"
+    voz:
+      - {texto: "Bootstrap da unas migas discretas a propósito: son navegación secundaria. Si el diseño pide más, cambia primero las variables, y escribe CSS solo para lo que no cubren.", muestra: 1}
+      - {texto: "La píldora: un fondo agrupa la ruta y la separa del contenido.", muestra: 2}
+      - {texto: "Flechas: cada nivel se recorta con clip path. Queda bien en paneles de administración.", muestra: 3}
+      - {texto: "Pasos numerados, con un contador CSS, para la profundidad. Si es un proceso con orden obligatorio, usa el stepper.", muestra: 4}
+      - {texto: "Y sobre una foto, el problema es el contraste. Un velo oscuro, y colores claros. Sea cual sea el estilo, las migas no deben competir con el título.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: En el móvil, cinco niveles en 375 píxeles
+    puntos:
+      - "a) Deslizar en horizontal"
+      - "b) Truncar con «…» (min-width: 0 y un span)"
+      - "c) Plegar los intermedios en un menú"
+      - "d) Solo «volver» al padre; ruta completa desde sm:"
+      - "Nunca esconderlas del todo"
+    voz:
+      - {texto: "Por defecto saltan de línea. Con cinco niveles, ocupan media pantalla. Primera solución: una sola línea que se desliza, desplazada al final al cargar.", muestra: 1}
+      - {texto: "Segunda: truncar cada nombre con puntos suspensivos. Hace falta min width cero, y envolver el texto en un span.", muestra: 2}
+      - {texto: "Tercera: plegar los niveles intermedios en un menú, detrás de un botón de tres puntos.", muestra: 3}
+      - {texto: "Y la más limpia: en el móvil, un único enlace al nivel superior. Desde sm, la ruta completa.", muestra: 4}
+      - {texto: "Para una tienda, volver. Para documentación, plegar. Pero no las escondas del todo en el móvil: es donde más cuesta orientarse.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: Generarlas y explicárselas al buscador
+    puntos:
+      - "Desde la URL: rápido, si las URL son limpias"
+      - "Desde un árbol del sitio: más fiable"
+      - "textContent, nunca innerHTML"
+      - "JSON-LD BreadcrumbList, desde el mismo array"
+      - "Con servidor, genéralas allí"
+    voz:
+      - {texto: "Escribir migas a mano en doscientas páginas es una receta para que se desactualicen. Puedes generarlas partiendo la URL por las barras, si tus URL son limpias y reales.", muestra: 1}
+      - {texto: "Más fiable: un árbol del sitio, donde cada página sabe quién es su padre. Se sube desde la actual hasta la raíz.", muestra: 2}
+      - {texto: "Y con datos de la URL, text content, nunca inner HTML. Cualquiera puede fabricar un enlace con código dentro.", muestra: 3}
+      - {texto: "Para el buscador, los datos estructurados de schema punto org, en JSON LD. Si ya tienes el array de migas, el JSON sale solo. Y los nombres deben coincidir con lo que se ve.", muestra: 4}
+      - {texto: "Si tienes servidor, un CMS o un generador estático, genéralas allí. Llegan ya en el HTML, y no parpadean.", muestra: 5}
+
+  - tipo: puntos
+    numero: 8
+    titulo: WordPress, Joomla y accesibilidad
+    puntos:
+      - "WordPress: bloque, plugin de SEO o función propia"
+      - "Joomla: módulo Breadcrumbs + override"
+      - "nav con aria-label; aria-current en uno solo"
+      - "Separadores e iconos con aria-hidden"
+      - "Foco visible y contraste 4,5:1"
+    voz:
+      - {texto: "En WordPress tienes tres caminos. El bloque de migas, un plugin de SEO, o una función propia en tu tema.", muestra: 1}
+      - {texto: "Joomla lo trae de serie, con el módulo Breadcrumbs. La ruta sale de tus menús. Para el marcado de la versión seis, un override. Y conserva el JSON LD del original.", muestra: 2}
+      - {texto: "Accesibilidad. Un nav con aria label, y aria current page, solo en un elemento.", muestra: 3}
+      - {texto: "Los separadores y los iconos, con aria hidden. Si no, el lector dice lista de cinco, en vez de tres.", muestra: 4}
+      - {texto: "Recórrelas con tabulador: que se vea el foco. Y sobre fondos de color, mide el contraste.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Las migas de una biblioteca
+      - Casita con texto oculto y separador propio
+      - "En móvil, solo «volver»; desde sm:, todo"
+      - HTML y JSON-LD desde el mismo array
+      - Con teclado y en modo oscuro
+    voz:
+      - {texto: "Tu reto: la ficha de un libro, con la ruta inicio, catálogo, novela, ciencia ficción, y un título largo.", muestra: 1}
+      - {texto: "Con la casita y el texto oculto en el primer nivel, y un separador propio.", muestra: 2}
+      - {texto: "En el móvil, solo volver a ciencia ficción. Desde sm, la ruta completa.", muestra: 3}
+      - {texto: "Genera el HTML y el JSON LD desde el mismo array.", muestra: 4}
+      - {texto: "Y pasa la lista de comprobación con el teclado, y en modo oscuro.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Paginación"
+    voz:
+      - Eso es todo. En la próxima lección veremos la paginación. ¡Hasta pronto!

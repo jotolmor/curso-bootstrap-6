@@ -28,7 +28,7 @@
 
   /* Portada y cierre */
   .portada { justify-content: center; align-items: flex-start; }
-  .portada .chip { font-size: 30px; font-weight: 600; padding: 10px 24px; border-radius: 999px; background: rgba(139,92,246,.18); color: #c4b5fd; border: 1px solid rgba(139,92,246,.5); margin-bottom: 36px; }
+  .portada .rp-chip { font-size: 30px; font-weight: 600; padding: 10px 24px; border-radius: 999px; background: rgba(139,92,246,.18); color: #c4b5fd; border: 1px solid rgba(139,92,246,.5); margin-bottom: 36px; }
   .portada h1 { font-family: "Space Grotesk", sans-serif; font-size: 112px; line-height: 1.02; font-weight: 700; margin: 0 0 32px; max-width: 1500px; color: #fff; }
   .portada p { font-size: 40px; color: #b9bdd6; margin: 0; max-width: 1400px; font-weight: 300; }
   .portada .marca { position: absolute; top: 70px; left: 90px; font-size: 28px; font-weight: 700; color: #9aa0c3; letter-spacing: .02em; }
@@ -110,7 +110,7 @@ async function preparar (datos) {
     if (e.tipo === 'portada' || e.tipo === 'cierre') {
       el.classList.add('portada')
       el.innerHTML = `<div class="marca"><b>●</b> Curso Bootstrap 6</div>` +
-        (e.tipo === 'portada' ? `<div class="chip">${esc(datos.etiqueta)}</div>` : '') +
+        (e.tipo === 'portada' ? `<div class="rp-chip">${esc(datos.etiqueta)}</div>` : '') +
         `<h1>${esc(e.titulo || datos.titulo)}</h1>` + (e.subtitulo ? `<p>${esc(e.subtitulo)}</p>` : '')
     } else if (e.tipo === 'puntos') {
       el.innerHTML = `<h2 class="titulo-escena">${esc(e.titulo)}</h2><ul>${e.puntos.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`

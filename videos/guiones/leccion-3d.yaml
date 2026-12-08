@@ -1,0 +1,143 @@
+# Guion del vídeo de la lección «Efectos 3D con movimiento»
+leccion: leccion-3d.html
+titulo: Efectos 3D con movimiento
+etiqueta: Lección 17 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Ejes, perspectiva, preserve-3d, tilt, volteos, cubos y paralaje
+    voz:
+      - Hola. La pantalla es plana, pero el cerebro es un experto en ver profundidad. El 3D de CSS no crea objetos de verdad. Engaña al ojo.
+      - Piensa en un teatro de marionetas de papel. Cada div es una lámina de cartón, y tú decides dónde está el público, y cómo se colocan las láminas.
+
+  - tipo: puntos
+    numero: 1
+    titulo: El espacio 3D en CSS
+    puntos:
+      - "X hacia la derecha, Y hacia ABAJO, Z hacia ti"
+      - "rotateX, rotateY, rotateZ: girar sobre una varilla"
+      - "perspective: la distancia de la cámara"
+      - "transform-style: preserve-3d: el decorado no se aplasta"
+      - "backface-visibility y transform-origin"
+    voz:
+      - {texto: "Tres ejes. La X crece hacia la derecha. La Y, ojo, crece hacia abajo. Y la Z sale de la pantalla, hacia ti.", muestra: 1}
+      - {texto: "Girar alrededor de un eje es clavar una varilla en esa dirección, y girar la lámina sobre ella.", muestra: 2}
+      - {texto: "Perspective dice a cuántos píxeles están tus ojos. Cerca, el efecto es exagerado. Lejos, casi plano.", muestra: 3}
+      - {texto: "Preserve 3d hace que los hijos vivan en el mismo espacio que el padre, en vez de pegarse planos sobre él.", muestra: 4}
+      - {texto: "Backface visibility esconde la espalda de una lámina. Y transform origin cambia la bisagra sobre la que gira.", muestra: 5}
+
+  - tipo: codigo
+    numero: 2
+    titulo: La perspectiva
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.3
+    aplicar_css: true
+    resultado_html: |
+      <div class="d-flex gap-6 p-6">
+        <div class="escenario cerca"><div class="lamina">150px</div></div>
+        <div class="escenario lejos"><div class="lamina">2000px</div></div>
+      </div>
+    animar: {selector: ".lamina", variable: "--g", de: 0, a: 60, desde_frase: 3, hasta_frase: 4}
+    voz:
+      - {texto: "La propiedad perspective va en el padre. Es la cámara de todos sus hijos.", escribe: ".escenario.cerca { perspective: 150px; }\n.escenario.lejos { perspective: 2000px; }\n\n"}
+      - {texto: "Y la lámina gira sobre el eje Y, con una variable.", escribe: ".lamina {\n  width: 9rem; height: 9rem; border-radius: 1rem;\n  display: grid; place-items: center; color: white; font-weight: 700;\n  background: linear-gradient(135deg, var(--bs-violet-500), var(--bs-pink-500));\n  transform: rotateY(calc(var(--g, 0) * 1deg));\n}\n"}
+      - Al girarla,
+      - con la cámara cerca, el borde que se acerca se hace enorme. Con la cámara lejos, apenas se nota.
+      - Entre quinientos y mil píxeles suele parecer natural.
+
+  - tipo: codigo
+    numero: 3
+    titulo: Un cubo con preserve-3d
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.2
+    aplicar_css: true
+    resultado_html: |
+      <div class="camara">
+        <div class="cubo">
+          <div class="cara" style="--r: 0">1</div>
+          <div class="cara" style="--r: 90">2</div>
+          <div class="cara" style="--r: 180">3</div>
+          <div class="cara" style="--r: 270">4</div>
+        </div>
+      </div>
+    animar: {selector: ".cubo", variable: "--giro", de: 0, a: 360, desde_frase: 4, hasta_frase: 6}
+    voz:
+      - {texto: "La cámara, en el padre.", escribe: ".camara { perspective: 800px; padding: 4rem; display: grid; place-items: center; }\n\n"}
+      - {texto: "El cubo, con preserve 3d, para que sus caras vivan en tres dimensiones.", escribe: ".cubo {\n  position: relative; width: 10rem; height: 10rem;\n  transform-style: preserve-3d;\n  transform: rotateX(-20deg) rotateY(calc(var(--giro, 30) * 1deg));\n}\n"}
+      - {texto: "Cada cara gira primero, y luego sale hacia fuera la mitad del lado. El orden de las transformaciones importa: girar y caminar no es lo mismo que caminar y girar.", escribe: ".cara {\n  position: absolute; inset: 0;\n  display: grid; place-items: center;\n  font: 700 3rem 'Space Grotesk'; color: white;\n  background: oklch(60% 0.18 calc(var(--r) + 250));\n  transform: rotateY(calc(var(--r) * 1deg)) translateZ(5rem);\n}\n"}
+      - Ahora giramos el cubo entero,
+      - y las caras se mueven juntas,
+      - como una caja de verdad.
+      - Cuidado. Overflow hidden, opacity o filter obligan a aplanar. Si tu 3D no sale, busca esas propiedades.
+
+  - tipo: puntos
+    numero: 4
+    titulo: Tarjeta que sigue al ratón (tilt)
+    puntos:
+      - "JavaScript mide, CSS dibuja"
+      - "pointermove → variables --rx, --ry, --mx, --my"
+      - "Mide la zona quieta, no la tarjeta que gira"
+      - "requestAnimationFrame: una vez por fotograma"
+      - "Entre 8° y 15°: elegante, sin marear"
+    voz:
+      - {texto: "En la lección 13 la tarjeta se inclinaba siempre igual. Ahora va a mirar hacia el puntero. La idea: JavaScript mide, y CSS dibuja.", muestra: 1}
+      - {texto: "JavaScript escucha pointer move, calcula dónde está el puntero, y se lo pasa a CSS como variables: el giro, y la posición de un reflejo de luz.", muestra: 2}
+      - {texto: "Mide la zona de fuera, que está quieta. Si mides la tarjeta mientras gira, el efecto tiembla.", muestra: 3}
+      - {texto: "Escribe una sola vez por fotograma, con request animation frame.", muestra: 4}
+      - {texto: "Y no te pases. Entre ocho y quince grados es elegante. A treinta, marea.", muestra: 5}
+
+  - tipo: puntos
+    numero: 5
+    titulo: Más efectos 3D
+    puntos:
+      - "Capas a distinta profundidad (translateZ)"
+      - "Tarjeta que se voltea y libro que se abre"
+      - "Prisma, anillo y cover flow"
+      - "Paralaje con el scroll"
+      - "Vista isométrica"
+    voz:
+      - {texto: "En la lección hay muchos más. Capas a distinta profundidad dentro de una tarjeta.", muestra: 1}
+      - {texto: "Tarjetas que se voltean, y un libro que se abre.", muestra: 2}
+      - {texto: "Un prisma, un anillo de tarjetas, y el cover flow de las portadas de discos.", muestra: 3}
+      - {texto: "El paralaje, donde lo cercano se mueve más rápido que lo lejano al hacer scroll.", muestra: 4}
+      - {texto: "Y la vista isométrica, para ilustraciones y mapas.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: Fluido y accesible
+    puntos:
+      - "Anima solo transform y opacity"
+      - "will-change con moderación"
+      - "La cara oculta, con inert"
+      - "prefers-reduced-motion: sin tilt ni paralaje"
+      - "¿Modelos 3D reales? Three.js"
+    voz:
+      - {texto: "Para que vaya fluido, anima solo transform y opacity. La tarjeta gráfica las mueve sin recalcular la página.", muestra: 1}
+      - {texto: "Will change, solo donde haga falta. Cada capa ocupa memoria.", muestra: 2}
+      - {texto: "En una tarjeta que se voltea, la cara oculta lleva inert. Así el teclado no se mete en lo que no se ve.", muestra: 3}
+      - {texto: "Con movimiento reducido, nada de tilt ni paralaje, y volteos instantáneos.", muestra: 4}
+      - {texto: "Y si necesitas modelos 3D de verdad, como un zapato que gira con luces y reflejos, eso ya es Three.js.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Una entrada de concierto en 3D
+      - Se inclina siguiendo el ratón, con reflejo
+      - Tres capas a distinta profundidad
+      - Se voltea para ver la fecha y el recinto
+      - Sin movimiento si el sistema lo pide
+    voz:
+      - {texto: "Tu reto: una entrada de concierto en 3D.", muestra: 1}
+      - {texto: "Que se incline siguiendo el ratón, con un reflejo de luz, y en el móvil, con el dedo.", muestra: 2}
+      - {texto: "Con tres capas: la foto del grupo al fondo, el nombre en medio, y un sello VIP muy cerca.", muestra: 3}
+      - {texto: "Un botón la voltea, y en el reverso, la fecha, el recinto, y un código QR de mentira.", muestra: 4}
+      - {texto: "Y con movimiento reducido, sin inclinación, y con el volteo instantáneo.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Iconos y redes sociales"
+    voz:
+      - Eso es todo. En la próxima lección veremos los iconos y las redes sociales. ¡Hasta pronto!

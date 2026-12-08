@@ -349,6 +349,7 @@ def main():
         exe = os.environ.get('CHROMIUM') or ('/opt/pw-browsers/chromium' if os.path.exists('/opt/pw-browsers/chromium') else None)
         nav = p.chromium.launch(executable_path=exe, args=['--allow-file-access-from-files'])
         pag = nav.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1)
+        pag.on('pageerror', lambda err: print('   ⚠️ Error en el reproductor:', err, flush=True))
         pag.goto((AQUI / 'reproductor.html').as_uri())
         pag.evaluate('d => preparar(d)', datos)
         pag.evaluate('document.fonts.ready.then(() => true)')

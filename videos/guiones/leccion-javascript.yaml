@@ -1,0 +1,198 @@
+# Guion del vídeo de la lección «Componentes interactivos y JavaScript»
+leccion: leccion-javascript.html
+titulo: Componentes interactivos y JavaScript
+etiqueta: Lección 8 · Intermedio → Avanzado
+estilos_leccion: true
+
+escenas:
+  - tipo: portada
+    subtitulo: Cómo se carga, data-bs, instancias, opciones, eventos y componentes
+    voz:
+      - Hola. Hasta ahora casi todo era CSS. Pones una clase y el navegador pinta. Pero hay cosas que el CSS no puede hacer solo, como abrir una ventana al pulsar un botón, o cerrarla con Escape.
+      - En esta lección vamos a entender la maquinaria del JavaScript de Bootstrap.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Un teatro 🎭
+    puntos:
+      - "CSS: el decorado y el vestuario"
+      - "HTML: el guion, con los nombres (id)"
+      - "JavaScript de Bootstrap: el regidor"
+      - "Eventos: los avisos por el walkie"
+    voz:
+      - {texto: "Piensa en un teatro. El CSS es el decorado y el vestuario: cómo se ve todo.", muestra: 1}
+      - {texto: "El HTML es el guion: qué hay en escena, y con qué nombre.", muestra: 2}
+      - {texto: "El JavaScript de Bootstrap es el regidor. Espera entre bambalinas a que le den una señal, como: cuando pulsen este botón, abre ese telón.", muestra: 3}
+      - {texto: "Y los eventos son los avisos que grita por el walkie. Telón abriéndose. Telón abierto. Tú puedes escucharlos y reaccionar.", muestra: 4}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Cómo se carga
+    lenguaje: html
+    archivo: index.html
+    voz:
+      - {texto: "Bootstrap 6 distribuye su JavaScript como un módulo. Por eso la etiqueta script lleva type module. Va al final del body.", escribe: "<!-- Al final del <body> -->\n<script type=\"module\"\n  src=\"https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js\">\n</script>\n"}
+      - Ese único archivo hace dos cosas. Activa la API de datos, que escucha los clics en toda la página. Y exporta las clases de cada componente para usarlas desde tu código.
+      - Además, trae dentro Floating UI, que coloca los menús y los tooltips para que no se salgan de la pantalla.
+      - El error número uno es olvidar type module. Ningún componente funcionará, y en la consola verás un error de sintaxis.
+
+  - tipo: puntos
+    numero: 3
+    titulo: La API de datos
+    puntos:
+      - "data-bs-toggle: «soy el mando de un X»"
+      - "data-bs-target: «el que controlo es este»"
+      - "data-bs-dismiss: «ciérrame a mí»"
+      - "Un solo escuchador en document"
+      - "⚠️ El target es un selector: lleva #"
+    voz:
+      - {texto: "La API de datos son atributos que empiezan por data bs. Con ellos no escribes ni una línea de JavaScript. Data bs toggle dice: soy el mando de un componente.", muestra: 1}
+      - {texto: "Data bs target dice cuál: el que tiene este id.", muestra: 2}
+      - {texto: "Y data bs dismiss, dentro del componente, dice: ciérrame a mí.", muestra: 3}
+      - {texto: "Por dentro hay un único escuchador de clics en el documento. Así, los botones que añadas después también funcionan.", muestra: 4}
+      - {texto: "Y ojo: el target es un selector CSS. Sin la almohadilla, no encuentra nada.", muestra: 5}
+
+  - tipo: codigo
+    numero: 4
+    titulo: Un collapse sin escribir JS
+    lenguaje: html
+    archivo: index.html
+    voz:
+      - {texto: "Un ejemplo con Collapse, que muestra y oculta un bloque. El botón es el mando.", escribe: "<button class=\"btn-solid theme-primary\" type=\"button\"\n        data-bs-toggle=\"collapse\" data-bs-target=\"#detalles\"\n        aria-expanded=\"false\" aria-controls=\"detalles\">\n  Ver detalles\n</button>\n"}
+      - {texto: "Y el panel, con la clase collapse y el id al que apunta el botón.", escribe: "\n<div class=\"collapse\" id=\"detalles\">\n  <p>Envío gratis a partir de 50 €.</p>\n</div>\n"}
+      - Al hacer clic, Bootstrap busca el panel, lo abre con animación, y actualiza aria expanded para el lector de pantalla.
+
+  - tipo: codigo
+    numero: 5
+    titulo: La API de JavaScript
+    lenguaje: javascript
+    archivo: app.js
+    voz:
+      - A veces no basta con un botón. Quieres abrir algo cuando termine una petición al servidor, por ejemplo.
+      - {texto: "Para eso importas la clase del componente.", escribe: "import { Collapse } from '…/bootstrap.bundle.min.js'\n\n"}
+      - {texto: "Y obtienes su instancia, el objeto que lo controla, con get or create instance. Si ya existe, te la da. Si no, la crea.", escribe: "const panel = document.querySelector('#detalles')\nconst collapse = Collapse.getOrCreateInstance(panel)\n\n"}
+      - {texto: "Luego llamas a sus métodos: show, hide, o toggle.", escribe: "collapse.show()\ncollapse.hide()\ncollapse.toggle()\n\n"}
+      - {texto: "En la versión 6, show y hide devuelven promesas. Con await esperas a que termine la animación antes de hacer otra cosa.", escribe: "await Dialog.getOrCreateInstance('#miDialogo').hide()\nawait Toast.getOrCreateInstance('#aviso').show()\n"}
+      - Y recuerda. Para usar import, tu script también tiene que ser de tipo módulo.
+
+  - tipo: puntos
+    numero: 6
+    titulo: Opciones
+    puntos:
+      - "data-bs-config='{\"delay\": 8000}'"
+      - "data-bs-delay=\"8000\""
+      - "Toast.getOrCreateInstance(el, { delay: 8000 }) ← gana"
+      - "JS en camelCase · HTML en kebab-case"
+      - "Se leen al crear la instancia"
+    voz:
+      - {texto: "Cada componente tiene opciones, y se pueden poner en tres sitios. En un JSON, con data bs config.", muestra: 1}
+      - {texto: "En atributos sueltos, como data bs delay.", muestra: 2}
+      - {texto: "O en un objeto, desde JavaScript. Este gana siempre.", muestra: 3}
+      - {texto: "Los nombres cambian de forma. Auto close en JavaScript, es data bs auto guion close en HTML.", muestra: 4}
+      - {texto: "Y muy importante: las opciones se leen al crear la instancia. Si las cambias después, el componente no se entera.", muestra: 5}
+
+  - tipo: codigo
+    numero: 7
+    titulo: Eventos
+    lenguaje: javascript
+    archivo: app.js
+    voz:
+      - Cada componente avisa de lo que hace con eventos. El nombre siempre es acción, punto bs, punto componente.
+      - {texto: "Show se dispara justo antes de abrirse.", escribe: "const panel = document.querySelector('#detalles')\n\npanel.addEventListener('show.bs.collapse', () => console.log('Voy a abrirme…'))\n"}
+      - {texto: "Shown, cuando ya está abierto. Presente es voy a, y participio es ya está.", escribe: "panel.addEventListener('shown.bs.collapse', () => console.log('¡Abierto!'))\n"}
+      - {texto: "Y los eventos de antes se pueden cancelar con prevent default. Por ejemplo, para no dejar que se cierre.", escribe: "panel.addEventListener('hide.bs.collapse', event => {\n  if (hayCambiosSinGuardar) event.preventDefault()\n})\n"}
+      - Los eventos suben por el documento. Puedes escuchar todos los diálogos de la página con un solo escuchador.
+
+  - tipo: codigo
+    numero: 8
+    titulo: Dialog
+    lenguaje: html
+    archivo: index.html
+    voz:
+      - El diálogo, el antiguo modal, se construye sobre la etiqueta dialog nativa. El navegador ya sabe ponerlo encima de todo, oscurecer el fondo, y atrapar el foco.
+      - {texto: "El botón que lo abre.", escribe: "<button class=\"btn-solid theme-primary\" type=\"button\"\n        data-bs-toggle=\"dialog\" data-bs-target=\"#miDialogo\">Abrir</button>\n\n"}
+      - {texto: "El dialog, con aria labelledby apuntando a su título. Si no, el lector de pantalla diría diálogo, sin nombre.", escribe: "<dialog class=\"dialog\" id=\"miDialogo\" aria-labelledby=\"miTitulo\">\n"}
+      - {texto: "La cabecera, con el título y el botón de cerrar.", escribe: "  <div class=\"dialog-header\">\n    <h2 class=\"dialog-title\" id=\"miTitulo\">¿Borrar la foto?</h2>\n    <button class=\"btn-close\" data-bs-dismiss=\"dialog\" aria-label=\"Cerrar\"></button>\n  </div>\n"}
+      - {texto: "El cuerpo y el pie, con los botones de acción.", escribe: "  <div class=\"dialog-body\">No podrás recuperarla.</div>\n  <div class=\"dialog-footer\">\n    <button class=\"btn-text theme-secondary\" data-bs-dismiss=\"dialog\">Cancelar</button>\n    <button class=\"btn-solid theme-danger\">Borrar</button>\n  </div>\n</dialog>\n"}
+      - El tamaño se elige con dialog sm, dialog lg, o dialog fullscreen. Y con data bs backdrop static, un clic fuera no lo cierra.
+
+  - tipo: puntos
+    numero: 9
+    titulo: Drawer, Menu, Tooltip y Popover
+    puntos:
+      - "Drawer: panel que se desliza desde un borde"
+      - "lg:drawer: panel en móvil, columna en escritorio"
+      - "Menu: el antiguo dropdown, con teclado"
+      - "Tooltip: etiqueta al pasar el ratón o enfocar"
+      - "Popover: título y cuerpo, se abre con clic"
+    voz:
+      - {texto: "El drawer, el antiguo offcanvas, también es un dialog, pero pegado a un borde: start, end, top, o bottom.", muestra: 1}
+      - {texto: "Con un prefijo, como lg drawer, es un panel en el móvil, y una columna normal en el escritorio. Ideal para los filtros de una tienda.", muestra: 2}
+      - {texto: "El menú es el antiguo dropdown. Un botón con data bs toggle menu, y justo después, un div con la clase menu. Incluye navegación con las flechas.", muestra: 3}
+      - {texto: "El tooltip es una etiqueta pequeña que aparece al pasar el ratón o al enfocar con el teclado.", muestra: 4}
+      - {texto: "Y el popover es su hermano mayor, con título y cuerpo. Se abre con un clic.", muestra: 5}
+
+  - tipo: codigo
+    numero: 10
+    titulo: Toast desde JavaScript
+    lenguaje: javascript
+    archivo: app.js
+    voz:
+      - Un toast es un aviso breve que no interrumpe, como guardado, o mensaje enviado. Hay que llamar a show para que aparezca.
+      - {texto: "Un caso real. Al enviar un formulario dentro de un diálogo, evitamos que se recargue la página,", escribe: "form.addEventListener('submit', async event => {\n  event.preventDefault()\n"}
+      - {texto: "esperamos a que el diálogo se cierre,", escribe: "  await Dialog.getOrCreateInstance(dlg).hide()\n"}
+      - {texto: "y mostramos el aviso.", escribe: "  await Toast.getOrCreateInstance('#guardado').show()\n})\n\n"}
+      - {texto: "Y cuando el diálogo ya se ha cerrado, vaciamos el formulario para la próxima vez.", escribe: "dlg.addEventListener('hidden.bs.dialog', () => form.reset())\n"}
+
+  - tipo: puntos
+    numero: 11
+    titulo: Collapse, Alert, Button, Toggler y Carousel
+    puntos:
+      - "Collapse: data-bs-parent para un acordeón"
+      - "Alert: data-bs-dismiss=\"alert\" para cerrarla"
+      - "Button: alterna active y aria-pressed"
+      - "Toggler (nuevo): alterna una clase o un atributo"
+      - "Carousel: scroll nativo y autoplay con pausa"
+    voz:
+      - {texto: "Collapse, con data bs parent, hace un acordeón: al abrir un panel, se cierran los demás.", muestra: 1}
+      - {texto: "Una alerta se cierra con un botón con data bs dismiss alert.", muestra: 2}
+      - {texto: "Button convierte un botón en un interruptor, como Seguir o Me gusta, y actualiza aria pressed.", muestra: 3}
+      - {texto: "Toggler, nuevo en la versión 6, pone o quita una clase o un atributo al hacer clic. Sin escribir JavaScript.", muestra: 4}
+      - {texto: "Y el carrusel está reinventado. Usa scroll nativo, y si se mueve solo, necesita un botón de pausa.", muestra: 5}
+
+  - tipo: puntos
+    numero: 12
+    titulo: Buenas prácticas
+    puntos:
+      - "Disparadores: siempre <button type=\"button\">"
+      - "aria-labelledby en cada dialog"
+      - "aria-label en botones de solo icono"
+      - "getOrCreateInstance, no new"
+      - "🚫 Nunca innerHTML con texto del usuario"
+    voz:
+      - {texto: "Para terminar, buenas prácticas. Los disparadores, siempre botones. Un div clicable no se alcanza con el tabulador.", muestra: 1}
+      - {texto: "Cada diálogo, con aria labelledby.", muestra: 2}
+      - {texto: "Los botones de solo icono, incluida la equis de cerrar, con aria label.", muestra: 3}
+      - {texto: "Usa get or create instance en vez de new, para no crear el componente dos veces.", muestra: 4}
+      - {texto: "Y por seguridad, nunca metas texto escrito por un usuario con inner HTML. Usa text content.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Un gestor de tareas interactivo
+      - Diálogo con formulario para crear tareas
+      - Menú ⋯ en cada tarea
+      - Confirmar el borrado y avisar con un toast
+      - Drawer de filtros y modo compacto con Toggler
+    voz:
+      - {texto: "Tu reto: un gestor de tareas interactivo.", muestra: 1}
+      - {texto: "Un botón de nueva tarea que abre un diálogo con un formulario. Al guardar, ciérralo con await y añade la tarea a la lista.", muestra: 2}
+      - {texto: "Cada tarea, con un menú de tres puntos para editar, marcar como hecha, o borrar.", muestra: 3}
+      - {texto: "Borrar pide confirmación, y luego muestra un toast.", muestra: 4}
+      - {texto: "Y un drawer de filtros, y un botón Toggler para el modo compacto.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Colores y temas"
+    voz:
+      - Eso es todo. En la próxima lección veremos los colores y los temas. ¡Hasta pronto!

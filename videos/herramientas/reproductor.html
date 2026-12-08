@@ -272,8 +272,10 @@ function pintar (t) {
         const w = anchoEn(e, t), fr = $('iframe', pag)
         const W = pag.clientWidth, H = pag.clientHeight, k = W / w
         Object.assign(fr.style, { width: w + 'px', height: (H / k) + 'px', transform: `scale(${k})` })
-        // En anchos grandes el contenido se vería diminuto: se amplía sin cambiar el breakpoint
-        c.style.zoom = Math.max(1, (e.zoom || 1) / k)
+        // En anchos grandes el contenido se vería diminuto: se amplía, pero sin bajar del
+        // breakpoint en el que está w (las container queries, p. ej. la navbar, miden el ancho ampliado)
+        const corte = [1536, 1280, 1024, 768, 576].find(b => b <= w)
+        c.style.zoom = Math.min(Math.max(1, (e.zoom || 1) / k), corte ? w / corte : Infinity)
         const icono = w < 576 ? '📱' : w < 1024 ? '📟' : '💻'
         $('.url', nav).textContent = `${icono} ${w} px de ancho`
       }

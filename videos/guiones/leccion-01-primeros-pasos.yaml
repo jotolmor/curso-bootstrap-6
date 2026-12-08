@@ -1,0 +1,295 @@
+# Guion del vídeo de la lección «Primeros pasos con Bootstrap 6»
+leccion: leccion-01-primeros-pasos.html
+titulo: Primeros pasos con Bootstrap 6
+etiqueta: Lección 1 · Básico
+estilos_leccion: true
+
+escenas:
+  - tipo: portada
+    subtitulo: Qué es Bootstrap, cómo se instala y cómo piensa
+    voz:
+      - Hola, y te doy la bienvenida al curso de Bootstrap 6.
+      - Esta es la puerta de entrada. Antes de construir nada, vamos a entender qué es la herramienta, por qué existe y cómo piensa.
+      - Si entiendes bien esta lección, el resto del curso será como montar piezas que ya conoces.
+
+  - tipo: puntos
+    titulo: Lo que vas a aprender
+    puntos:
+      - Qué es un framework CSS y qué trae Bootstrap 6
+      - Cómo instalarlo y la plantilla base, línea a línea
+      - La «gramática» de las clases
+      - Mobile first y los puntos de corte
+      - Contenedores, grid, espaciado y flexbox
+      - Modo oscuro y tu primera página
+    voz:
+      - {texto: "Qué es un framework CSS, y qué trae la versión 6.", muestra: 1}
+      - {texto: "Cómo se instala, y la plantilla base explicada línea a línea.", muestra: 2}
+      - {texto: "La gramática de las clases, para que puedas adivinar clases que nunca has visto.", muestra: 3}
+      - {texto: "Qué significa mobile first, y cómo funcionan los puntos de corte.", muestra: 4}
+      - {texto: "Un adelanto de contenedores, grid, espaciado y flexbox.", muestra: 5}
+      - {texto: "Y al final, el modo oscuro y tu primera página completa.", muestra: 6}
+
+  - tipo: puntos
+    numero: 1
+    titulo: ¿Qué es un framework CSS?
+    puntos:
+      - "HTML: el contenido"
+      - "CSS: el aspecto"
+      - "JavaScript: el comportamiento"
+      - "Bootstrap: CSS y JS ya escritos, que usas con clases"
+    voz:
+      - {texto: "Una web se hace con tres lenguajes. HTML es el contenido: títulos, párrafos y botones.", muestra: 1}
+      - {texto: "CSS es el aspecto: colores, tamaños y posiciones.", muestra: 2}
+      - {texto: "Y JavaScript es el comportamiento, como abrir un menú o cerrar un aviso.", muestra: 3}
+      - {texto: "Un framework CSS es un CSS ya escrito por otros, que resuelve los problemas que todo el mundo tiene. En vez de escribir cientos de líneas, añades clases a tu HTML.", muestra: 4}
+      - Piensa en Bootstrap como una caja de piezas de lego. Ya vienen fabricadas, encajan entre sí, y tienen un idioma común, que son los nombres de las clases.
+
+  - tipo: codigo
+    titulo: Compruébalo con tus propios ojos
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    voz:
+      - Mira lo que hacen unas pocas clases. Empezamos con una caja con relleno, y sus elementos en columna.
+      - {texto: "Un título grande y en negrita, y una frase en un gris más suave.", escribe: "<div class=\"p-5 vstack gap-3\">\n  <h1 class=\"fs-3xl fw-bold mb-0\">Mi tienda</h1>\n  <p class=\"fg-2 mb-0\">Los mejores calcetines del barrio.</p>\n"}
+      - {texto: "Un campo de texto con la clase form control.", escribe: "  <input class=\"form-control\" placeholder=\"Tu email\">\n"}
+      - {texto: "Y dos botones: uno sólido para la acción principal, y otro con borde para la secundaria.", escribe: "  <div class=\"d-flex gap-2\">\n    <button class=\"btn-solid theme-primary\">Suscribirme</button>\n    <button class=\"btn-outline theme-secondary\">Más info</button>\n  </div>\n</div>\n"}
+      - Sin escribir ni una línea de CSS propio, ya tienes algo que parece una web de verdad.
+
+  - tipo: puntos
+    titulo: ¿Cuándo usarlo?
+    puntos:
+      - "✅ Resultados rápidos y consistentes"
+      - "✅ Trabajo en equipo, prototipos, paneles, landings"
+      - "🤔 Diseños muy artísticos que lo cambian todo"
+      - "💡 No sustituye a saber CSS: lo complementa"
+    voz:
+      - {texto: "Úsalo cuando quieras resultados rápidos y consistentes.", muestra: 1}
+      - {texto: "Cuando trabajes en equipo, porque todos hablan el mismo idioma de clases, o cuando hagas prototipos, paneles de administración o landings.", muestra: 2}
+      - {texto: "Piénsalo dos veces si tu diseño es tan único que vas a sobrescribir casi todo.", muestra: 3}
+      - {texto: "Y recuerda: Bootstrap no sustituye a saber CSS, lo complementa.", muestra: 4}
+
+  - tipo: puntos
+    numero: 2
+    titulo: Un poco de historia
+    puntos:
+      - "2011 · v1: nace en Twitter"
+      - "2012 · v2: llega el diseño adaptable"
+      - "2013 · v3: primero el móvil"
+      - "2018 · v4: flexbox y Sass"
+      - "2021 · v5: adiós a jQuery, modo oscuro"
+      - "2026 · v6: la gran modernización"
+    voz:
+      - {texto: "Bootstrap nació en 2011 dentro de Twitter, para que todos los equipos usaran los mismos botones y formularios. Y se regaló al mundo como código abierto.", muestra: 1}
+      - {texto: "En 2012 llegó el diseño adaptable: la web se reorganiza según el tamaño de pantalla.", muestra: 2}
+      - {texto: "En 2013, la versión 3 cambió de filosofía: primero el móvil.", muestra: 3}
+      - {texto: "La versión 4 pasó a flexbox y a Sass.", muestra: 4}
+      - {texto: "La 5 dijo adiós a jQuery, y trajo variables CSS y modo oscuro.", muestra: 5}
+      - {texto: "Y la 6, la que usamos en este curso, es la gran modernización.", muestra: 6}
+      - Cuidado con los tutoriales antiguos. Clases como col md 6, o btn primary, ya no existen en la versión 6. Si algo no hace nada, comprueba primero que la clase sea de la versión 6.
+
+  - tipo: puntos
+    numero: 3
+    titulo: Novedades de Bootstrap 6
+    puntos:
+      - "Prefijos responsive: md:col-6"
+      - "Colores en oklch y modo oscuro automático"
+      - "Capas @layer: las utilidades siempre ganan"
+      - "Temas theme-* para todos los componentes"
+      - "Elementos nativos: <dialog> y <details>"
+      - "JavaScript como módulo y componentes nuevos"
+    voz:
+      - {texto: "No te agobies, no necesitas entender todo esto hoy. Es un mapa de lo que irás descubriendo.", muestra: 0}
+      - {texto: "El tamaño de pantalla va delante y con dos puntos. md dos puntos col 6 se lee: en tablet, seis columnas.", muestra: 1}
+      - {texto: "Los colores se definen en oklch, y la web sigue sola el modo claro u oscuro de tu sistema.", muestra: 2}
+      - {texto: "Todo el CSS va ordenado en capas, y las utilidades siempre ganan a los componentes.", muestra: 3}
+      - {texto: "El color va aparte, con las clases theme, y sirve igual para botones, alertas o insignias.", muestra: 4}
+      - {texto: "Los diálogos y acordeones usan elementos nativos del navegador.", muestra: 5}
+      - {texto: "Y el JavaScript es un módulo, con componentes nuevos como el combobox o el selector de fechas.", muestra: 6}
+
+  - tipo: puntos
+    numero: 4
+    titulo: Tus herramientas
+    puntos:
+      - "📝 Visual Studio Code"
+      - "⚡ La extensión Live Server"
+      - "🌐 Un navegador moderno"
+      - "🩻 Las DevTools: F12 o clic derecho → Inspeccionar"
+    voz:
+      - {texto: "No necesitas instalar nada raro. Un editor de código, como Visual Studio Code, que es gratis.", muestra: 1}
+      - {texto: "La extensión Live Server, que recarga la página cada vez que guardas.", muestra: 2}
+      - {texto: "Un navegador moderno y actualizado.", muestra: 3}
+      - {texto: "Y las herramientas de desarrollo del navegador. Con efe doce, o clic derecho e inspeccionar, ves el HTML real, sus clases y qué CSS se le aplica.", muestra: 4}
+      - Cuando una clase no funciona, casi siempre la encontrarás ahí, tachada, porque otra regla más fuerte le ha ganado.
+
+  - tipo: codigo
+    numero: 6
+    titulo: Instalar Bootstrap con el CDN
+    lenguaje: html
+    archivo: index.html
+    voz:
+      - Instalar Bootstrap es conseguir que tu página cargue dos archivos, el CSS y el JavaScript. La forma más fácil es un CDN, una red de servidores que te los sirve sin descargar nada.
+      - {texto: "En el head va el CSS. La dirección lleva la versión exacta, para que tu web no cambie sola.", escribe: "<!-- En el <head> -->\n<link href=\"https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css\"\n      rel=\"stylesheet\"\n"}
+      - {texto: "Integrity es la huella del archivo. Si lo que llega no coincide, el navegador lo bloquea. Y crossorigin es necesario para que esa comprobación funcione.", escribe: "      integrity=\"sha384-MKn5NWVBEuQXJE7TSKSg…\"\n      crossorigin=\"anonymous\">\n"}
+      - {texto: "Y al final del body, el JavaScript, con type module, porque en la versión 6 es un módulo.", escribe: "\n<!-- Al final del <body> -->\n<script type=\"module\"\n        src=\"https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js\"\n        integrity=\"sha384-+PW0IDVG…\"\n        crossorigin=\"anonymous\"></script>\n"}
+      - Copia siempre la dirección y su huella juntas. Si cambias una sin la otra, el archivo se bloquea.
+      - También puedes instalarlo con npm, en proyectos profesionales, o descargar los archivos para trabajar sin internet.
+
+  - tipo: codigo
+    numero: 7
+    titulo: La plantilla base
+    lenguaje: html
+    archivo: index.html
+    voz:
+      - Todo proyecto con Bootstrap empieza con este esqueleto.
+      - {texto: "Doctype dice que es HTML moderno, y lang indica el idioma de la página.", escribe: "<!doctype html>\n<html lang=\"es\">\n  <head>\n"}
+      - {texto: "Charset utf 8 hace que las tildes y la eñe se vean bien.", escribe: "    <meta charset=\"utf-8\">\n"}
+      - {texto: "Y esta es la línea más importante para el móvil: la etiqueta viewport.", escribe: "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"}
+      - Sin ella, el móvil finge que su pantalla mide unos novecientos ochenta píxeles, y lo encoge todo. En el ordenador no lo notarás, por eso es un error tan traicionero.
+      - {texto: "Después, el título de la pestaña, y el CSS de Bootstrap.", escribe: "    <title>Mi web</title>\n    <link href=\"…/bootstrap.min.css\" rel=\"stylesheet\">\n  </head>\n"}
+      - {texto: "Dentro del body, tu contenido, normalmente dentro de un container.", escribe: "  <body>\n    <div class=\"container py-8\">\n      <h1>¡Hola, Bootstrap!</h1>\n      <button class=\"btn-solid theme-primary\">Mi primer botón</button>\n    </div>\n"}
+      - {texto: "Y al final, el JavaScript como módulo.", escribe: "    <script type=\"module\" src=\"…/bootstrap.bundle.min.js\"></script>\n  </body>\n</html>\n"}
+
+  - tipo: codigo
+    numero: 8
+    titulo: La gramática de las clases
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="d-flex flex-wrap gap-3 align-items-center">{}</div>'
+    voz:
+      - Bootstrap tiene cientos de clases, pero no hay que memorizarlas. Siguen unas reglas fijas, como un idioma.
+      - {texto: "Un componente se escribe así: componente y variante, como btn solid. Luego el tema de color, como theme primary.", escribe: "<button class=\"btn-solid theme-primary\">Sólido</button>\n"}
+      - {texto: "Cambia la variante y tienes un botón con borde.", escribe: "<button class=\"btn-outline theme-success\">Borde</button>\n"}
+      - {texto: "Y añade un modificador de tamaño, como btn large.", escribe: "<button class=\"btn-subtle theme-danger btn-lg\">Grande</button>\n"}
+      - {texto: "El tema es independiente del componente. Theme success es el verde de éxito en un botón o en una insignia.", escribe: "<span class=\"badge theme-success\">badge</span>\n"}
+
+  - tipo: puntos
+    titulo: Utilidades y prefijos
+    puntos:
+      - "p-5 → padding, paso 5"
+      - "mt-3 → margin-top, paso 3"
+      - "d-flex → display: flex"
+      - "fw-bold → font-weight: negrita"
+      - "md:col-6 → desde tablet, 6 columnas"
+    voz:
+      - {texto: "Las utilidades son abreviaturas de una propiedad CSS y su valor. p 5 es padding, paso cinco de la escala.", muestra: 1}
+      - {texto: "mt 3 es margen arriba, paso tres.", muestra: 2}
+      - {texto: "d flex es display flex.", muestra: 3}
+      - {texto: "fw bold es el grosor de letra en negrita.", muestra: 4}
+      - {texto: "Y casi cualquier utilidad acepta un prefijo de pantalla delante: md dos puntos col 6 se lee, desde tablet, seis columnas.", muestra: 5}
+      - Un truco. Si una lista de clases se puede leer en voz alta como una frase, está bien escrita.
+
+  - tipo: puntos
+    numero: 9
+    titulo: Mobile first
+    puntos:
+      - "sin prefijo → desde 0 px (móvil)"
+      - "sm: → 576 px"
+      - "md: → 768 px (tablet)"
+      - "lg: → 1024 px (portátil)"
+      - "xl: → 1280 px · 2xl: → 1536 px"
+    voz:
+      - Más de la mitad de las visitas llegan desde un móvil. Por eso Bootstrap está pensado primero para el móvil, y luego mejora la página cuando hay más sitio.
+      - {texto: "Una clase sin prefijo se aplica desde cero píxeles: en el móvil, y en todo lo demás.", muestra: 1}
+      - {texto: "Una clase con prefijo se aplica a partir de ese ancho, y hacia arriba. Small, desde quinientos setenta y seis.", muestra: 2}
+      - {texto: "Medium, desde setecientos sesenta y ocho, que piensas como tablet.", muestra: 3}
+      - {texto: "Large, desde mil veinticuatro, el portátil.", muestra: 4}
+      - {texto: "Y extra large y dos extra large, para escritorio y pantallas grandes.", muestra: 5}
+      - Es como vestirse por capas. Empiezas con la camiseta, el móvil, y vas añadiendo el jersey y el abrigo cuando hace falta.
+      - Ojo con el malentendido número uno. md dos puntos d none no es ocultar solo en tablet. Es ocultar desde tablet hacia arriba.
+
+  - tipo: codigo
+    numero: 10
+    titulo: Contenedores y grid
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    css_resultado: ""
+    voz:
+      - El contenedor pone un ancho máximo, centra el contenido y le da margen en los lados. Casi todo irá dentro de uno.
+      - Para colocar cosas en columnas, Bootstrap divide el ancho en doce partes, como una tableta de chocolate de doce onzas. Doce se divide entre dos, tres, cuatro y seis.
+      - {texto: "La receta tiene dos piezas: una row, la fila, y dentro las col. Con col a secas, se reparten a partes iguales.", escribe: "<div class=\"row g-3 mb-3\">\n  <div class=\"col\"><div class=\"p-3 bg-subtle-primary rounded-3\">col</div></div>\n  <div class=\"col\"><div class=\"p-3 bg-subtle-primary rounded-3\">col</div></div>\n  <div class=\"col\"><div class=\"p-3 bg-subtle-primary rounded-3\">col</div></div>\n</div>\n"}
+      - {texto: "Con col 8 y col 4, una ocupa ocho de doce, y la otra cuatro.", escribe: "<div class=\"row g-3\">\n  <div class=\"col-8\"><div class=\"p-3 bg-subtle-accent rounded-3\">col-8</div></div>\n  <div class=\"col-4\"><div class=\"p-3 bg-subtle-accent rounded-3\">col-4</div></div>\n</div>\n"}
+      - G 3 es el hueco entre columnas. El grid tiene su propia lección, con todos los detalles.
+
+  - tipo: codigo
+    numero: 12
+    titulo: Espaciado y flexbox
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    envoltorio: '<div class="vstack gap-4">{}</div>'
+    voz:
+      - Separar bien las cosas es la mitad de que una web se vea profesional. Padding es el relleno por dentro, y margin el espacio por fuera.
+      - {texto: "La fórmula es: m o p, el lado si hace falta, y un paso de la escala. p 1 es poquito relleno, p 5 bastante.", escribe: "<div class=\"d-flex gap-2 align-items-start\">\n  <div class=\"p-1 bg-subtle-info rounded-3\">p-1</div>\n  <div class=\"p-5 bg-subtle-info rounded-3\">p-5</div>\n</div>\n"}
+      - {texto: "Con flexbox colocas cosas en fila y las alineas. Por ejemplo, una barra con el logo a un lado y los enlaces al otro.", escribe: "<div class=\"d-flex justify-content-between align-items-center p-4 bg-2 rounded-5\">\n  <strong>Logo</strong>\n  <div class=\"hstack gap-3\">\n    <span>Inicio</span>\n    <button class=\"btn-solid theme-primary btn-sm\">Entrar</button>\n  </div>\n</div>\n"}
+      - D flex en el padre pone a los hijos en fila. Justify content between los separa, y align items center los centra en vertical. Flexbox también tiene su propia lección, justo la siguiente.
+
+  - tipo: codigo
+    numero: 15
+    titulo: Modo oscuro en una línea
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    voz:
+      - Bootstrap 6 sigue solo el tema de tu sistema. Y si quieres forzarlo, basta un atributo.
+      - {texto: "Data bs theme igual a dark hace que esta caja sea siempre oscura, aunque la página sea clara.", escribe: "<div data-bs-theme=\"dark\" class=\"bg-body fg-body p-5 rounded-5\">\n  <p>Esta caja siempre es oscura 🌙</p>\n  <button class=\"btn-solid theme-primary\">Aceptar</button>\n  <button class=\"btn-outline theme-secondary\">Cancelar</button>\n</div>\n"}
+      - Las clases bg body y fg body hacen que la caja pinte su propio fondo y color de texto. Y para toda la página, pones el mismo atributo en la etiqueta html.
+
+  - tipo: codigo
+    titulo: Tu primera página, paso a paso
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.0
+    voz:
+      - Juntémoslo todo en una página de presentación personal.
+      - {texto: "Un container con espacio vertical, y una cabecera en columna y centrada.", escribe: "<div class=\"container py-8\">\n  <header class=\"vstack gap-3 align-items-center text-center\">\n"}
+      - {texto: "Un título enorme y una frase en gris suave.", escribe: "    <h1 class=\"fs-5xl fw-bold mb-0\">Hola, soy Lucía 👋</h1>\n    <p class=\"fs-lg fg-2 mb-0\">Estoy aprendiendo diseño web con Bootstrap 6.</p>\n"}
+      - {texto: "Dos botones de acción: el principal sólido, y el secundario con borde.", escribe: "    <div class=\"d-flex flex-wrap gap-2\">\n      <a href=\"#\" class=\"btn-solid theme-primary\">Ver proyectos</a>\n      <a href=\"#\" class=\"btn-outline theme-secondary\">Contactar</a>\n    </div>\n  </header>\n"}
+      - {texto: "Y una rejilla de tarjetas para los proyectos.", escribe: "  <div class=\"row row-cols-3 g-3 mt-8\">\n    <div class=\"col\"><div class=\"card h-100\"><div class=\"card-body\"><strong>Mi blog</strong></div></div></div>\n    <div class=\"col\"><div class=\"card h-100\"><div class=\"card-body\"><strong>Tienda</strong></div></div></div>\n    <div class=\"col\"><div class=\"card h-100\"><div class=\"card-body\"><strong>Portfolio</strong></div></div></div>\n  </div>\n</div>\n"}
+      - Contenedor, grid, flexbox, espaciado, tipografía, botones y tarjetas, sin escribir ni una línea de CSS propio.
+
+  - tipo: puntos
+    titulo: 🐞 Errores típicos
+    puntos:
+      - Usar clases de versiones antiguas
+      - Olvidar la etiqueta viewport
+      - El JavaScript sin type="module"
+      - Copiar mal la huella integrity
+      - Columnas sin fila
+      - Escribir mal una clase
+    voz:
+      - {texto: "Si algo no funciona, repasa esta lista. Uno: clases de versiones antiguas, como col md 6 o text muted.", muestra: 1}
+      - {texto: "Dos: olvidar el viewport. En el ordenador todo bien, y en el móvil, diminuto.", muestra: 2}
+      - {texto: "Tres: el JavaScript sin type module. En la consola verás un error, y nada interactivo funciona.", muestra: 3}
+      - {texto: "Cuatro: cambiar la versión de la dirección sin cambiar su huella.", muestra: 4}
+      - {texto: "Cinco: una col que no está dentro de una row no hace nada.", muestra: 5}
+      - {texto: "Y seis: una clase mal escrita no da error. Simplemente, no hace nada. Revísala letra a letra con las herramientas de desarrollo.", muestra: 6}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Una página tipo «link in bio» sobre ti
+      - Foto redonda, nombre y frase, centrados
+      - 4 o 5 enlaces con aspecto de botón, a todo el ancho
+      - Estrecha y centrada desde tablet
+      - "Extra: modo oscuro, y pruébala en el móvil"
+    voz:
+      - {texto: "Tu reto: crea una página de enlaces sobre ti, escribiendo tú la plantilla base.", muestra: 1}
+      - {texto: "Con tu foto redonda, tu nombre y una frase, centrados.", muestra: 2}
+      - {texto: "Una columna de cuatro o cinco enlaces con aspecto de botón, a todo el ancho.", muestra: 3}
+      - {texto: "En el móvil ocupa todo el ancho, y desde tablet queda más estrecha y centrada.", muestra: 4}
+      - {texto: "Y como extra, ponla en modo oscuro y ábrela en tu móvil para comprobar el viewport.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Flexbox a fondo"
+    voz:
+      - Eso es todo por hoy. En la próxima lección veremos flexbox a fondo. ¡Nos vemos!

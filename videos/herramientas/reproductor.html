@@ -58,6 +58,8 @@
   .navegador.oscuro .barra .url { background: #14162a; color: #aaa; }
   .pagina { flex: 1; overflow: hidden; background: var(--bs-bg-body); color: var(--bs-fg-body, var(--bs-body-color)); font-family: "Inter", system-ui, sans-serif; }
   .pagina > .contenido { padding: 28px; transform-origin: 0 0; }
+  .pagina { position: relative; }
+  .pagina iframe.sim { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: var(--bs-bg-body); }
   .solo-resultado .editor { display: none; }
 
   /* Pie con progreso */
@@ -80,8 +82,23 @@ let D = null
 const $ = (s, r = document) => r.querySelector(s)
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-function preparar (datos) {
+function usaIframe (e) { return !!(e.ancho || e.frases.some(f => f.ancho)) }
+function anchoEn (e, t) {
+  let w = e.ancho || 1280
+  e.frases.forEach(f => { if (f.ancho && t >= f.ini) w = f.ancho })
+  return w
+}
+// Raíz del resultado: un div normal o, si la escena simula un ancho de pantalla
+// (ancho: 375…), el body de un iframe de ese ancho, para que funcionen md:, lg:…
+function raizRes (el, e) {
+  if (!usaIframe(e)) return { c: $('.contenido', el), doc: document, html: $('.pagina', el) }
+  const d = $('iframe', el).contentDocument
+  return { c: d.querySelector('.contenido'), doc: d, html: d.documentElement }
+}
+
+async function preparar (datos) {
   D = datos
+  const cargas = []
   if (datos.cssCurso) $('#cssCurso').href = datos.cssCurso
   $('#cssLeccion').textContent = datos.cssLeccion || ''
   $('#pieLeccion').textContent = `${datos.etiqueta} · ${datos.titulo}`
@@ -98,7 +115,7 @@ function preparar (datos) {
     } else if (e.tipo === 'puntos') {
       el.innerHTML = `<h2 class="titulo-escena">${esc(e.titulo)}</h2><ul>${e.puntos.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`
     } else if (e.tipo === 'codigo') {
-      const conCodigo = e.trozos.length > 0
+      const conCodigo = e.frases.some(f => f.escribe || f.cambia)
       el.innerHTML = `<h2 class="titulo-escena">${e.numero ? `<span class="num">${e.numero}.</span>` : ''}${esc(e.titulo)}</h2>
         <div class="trabajo ${conCodigo ? '' : 'solo-resultado'}">
           <div class="ventana editor"><div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="n">${esc(e.archivo || '')}</span></div>
@@ -107,7 +124,7 @@ function preparar (datos) {
             <div class="pagina" data-bs-theme="light"><div class="contenido"></div></div></div>`}
         </div>`
       // Tamaño de letra para que quepa todo el código final
-      const total = e.trozos.join('')
+      const total = tecleado(e, 1e9)
       const lineas = total.split('\n').length
       const ancho = Math.max(20, ...total.split('\n').map(l => l.length))
       const anchoEditor = e.sinResultado ? 1650 : 800
@@ -115,16 +132,36 @@ function preparar (datos) {
       $('code', el).style.fontSize = e._fs + 'px'
       $('code', el).style.lineHeight = 1.5
       if (!e.sinResultado) {
-        const c = $('.contenido', el)
-        c.style.zoom = e.zoom || 1.3
-        if (e.resultado_html) {
-          c.innerHTML = e.resultado_html
-          if (e.resultado_js) new Function('raiz', e.resultado_js)(c)
+        const iniciar = () => {
+          const { c } = raizRes(el, e)
+          if (usaIframe(e)) c.style.zoom = e.zoom || 1
+          if (e.resultado_html) {
+            c.innerHTML = e.resultado_html
+            if (e.resultado_js) new Function('raiz', e.resultado_js)(c)
+          }
+        }
+        if (usaIframe(e)) {
+          const pag = $('.pagina', el)
+          pag.innerHTML = '<iframe class="sim"></iframe>'
+          const fr = $('iframe', pag)
+          cargas.push(new Promise(ok => { fr.onload = () => { iniciar(); ok() } }))
+          fr.srcdoc = `<!doctype html><html data-bs-theme="light"><head><meta charset="utf-8">
+            <link rel="stylesheet" href="vendor/fonts.css"><link rel="stylesheet" href="vendor/bootstrap.min.css">
+            <link rel="stylesheet" href="vendor/icons/bootstrap-icons.min.css">
+            <style>${datos.cssLeccion || ''}</style><style class="aplicado"></style>
+            <style>body{margin:0;font-family:"Inter",system-ui,sans-serif} *,*::before,*::after{transition:none!important;animation:none!important}</style>
+            </head><body><div class="contenido" style="padding:24px"></div></body></html>`
+        } else {
+          $('.contenido', el).style.zoom = e.zoom || 1.3
+          iniciar()
         }
       }
     }
     cont.appendChild(el)
   })
+  await Promise.all(cargas)
+  if (document.fonts) await document.fonts.ready
+  return true
 }
 
 // ---------- Estado en el instante t ----------
@@ -138,20 +175,30 @@ function fraseEn (e, t) {
   e.frases.forEach((f, j) => { if (t >= f.ini) k = j })
   return k
 }
-// Caracteres tecleados de cada trozo en el instante t (los espacios cuentan 0)
-function tecleado (e, t) {
+// Código visible en el instante t. Cada frase puede:
+//   escribe: añadir código al final (se teclea poco a poco; los espacios no cuentan)
+//   cambia: {de, a} sustituir un texto ya escrito por otro (se borra y se teclea el nuevo)
+function parcial (txt, p) {
+  if (p >= 1) return txt
+  const visibles = txt.replace(/\s/g, '').length
+  let objetivo = Math.floor(p * visibles), n = 0, i = 0
+  while (i < txt.length && n < objetivo) { if (!/\s/.test(txt[i])) n++; i++ }
+  while (i < txt.length && /\s/.test(txt[i])) i++
+  return txt.slice(0, i)
+}
+function tecleado (e, t, paraResultado = false) {
   let codigo = ''
-  e.frases.forEach(f => {
-    if (!f.escribe) return
-    if (t >= f.finEscritura) { codigo += f.escribe; return }
-    if (t <= f.iniEscritura) return
-    const p = (t - f.iniEscritura) / (f.finEscritura - f.iniEscritura)
-    const visibles = f.escribe.replace(/\s/g, '').length
-    let objetivo = Math.floor(p * visibles), n = 0, i = 0
-    while (i < f.escribe.length && n < objetivo) { if (!/\s/.test(f.escribe[i])) n++; i++ }
-    while (i < f.escribe.length && /[ \t]/.test(f.escribe[i])) i++
-    codigo += f.escribe.slice(0, i)
-  })
+  for (const f of e.frases) {
+    if (!f.escribe && !f.cambia) continue
+    if (t <= f.iniEscritura) break
+    const p = t >= f.finEscritura ? 1 : (t - f.iniEscritura) / (f.finEscritura - f.iniEscritura)
+    if (f.escribe) codigo += parcial(f.escribe, p)
+    else if (!(paraResultado && p < 1)) {   // el resultado no cambia hasta terminar de teclear
+      const k = codigo.indexOf(f.cambia.de)
+      if (k >= 0) codigo = codigo.slice(0, k) + parcial(f.cambia.a, p) + codigo.slice(k + f.cambia.de.length)
+    }
+    if (p < 1) break
+  }
   return codigo
 }
 function temaEn (e, t) {
@@ -178,6 +225,8 @@ function entrada (e, t) { // 0 → 1 durante el primer medio segundo de la escen
   return Math.min(1, Math.max(0, (t - e.ini) / 0.5))
 }
 
+function conCodigoEn (e) { return e.frases.some(f => f.escribe || f.cambia) }
+
 function clave (t) {
   const i = escenaEn(t), e = D.escenas[i]
   const fx = Math.round(entrada(e, t) * 12)
@@ -186,7 +235,7 @@ function clave (t) {
   if (e.tipo === 'codigo') {
     const cod = tecleado(e, t)
     const parpadeo = Math.floor(t * 2) % 2
-    k += `|${cod.length}|${temaEn(e, t)}|${animacionEn(e, t)}|${parpadeo}`
+    k += `|${cod.length}|${temaEn(e, t)}|${animacionEn(e, t)}|${parpadeo}|${anchoEn(e, t)}`
   }
   return k
 }
@@ -208,25 +257,38 @@ function pintar (t) {
   }
   if (e.tipo === 'codigo') {
     const cod = tecleado(e, t)
-    const escribiendo = e.frases.some(f => f.escribe && t > f.iniEscritura && t < f.finEscritura)
+    const escribiendo = e.frases.some(f => (f.escribe || f.cambia) && t > f.iniEscritura && t < f.finEscritura)
     const verCursor = escribiendo || Math.floor(t * 2) % 2 === 0
     const lang = e.lenguaje === 'js' ? 'javascript' : (e.lenguaje === 'html' ? 'xml' : e.lenguaje)
     const html = cod ? hljs.highlight(cod, { language: lang }).value : ''
-    $('code', el).innerHTML = html + (e.trozos.length && verCursor ? '<span class="cursor"></span>' : '')
+    $('code', el).innerHTML = html + (conCodigoEn(e) && verCursor ? '<span class="cursor"></span>' : '')
     if (!e.sinResultado) {
-      const nav = $('.navegador', el), pag = $('.pagina', el), c = $('.contenido', el)
+      const nav = $('.navegador', el), pag = $('.pagina', el)
+      const { c, doc, html: raizTema } = raizRes(el, e)
       const tema = temaEn(e, t)
+      raizTema.dataset.bsTheme = tema
       pag.dataset.bsTheme = tema
+      if (usaIframe(e)) {
+        const w = anchoEn(e, t), fr = $('iframe', pag)
+        const W = pag.clientWidth, H = pag.clientHeight, k = W / w
+        Object.assign(fr.style, { width: w + 'px', height: (H / k) + 'px', transform: `scale(${k})` })
+        // En anchos grandes el contenido se vería diminuto: se amplía sin cambiar el breakpoint
+        c.style.zoom = Math.max(1, (e.zoom || 1) / k)
+        const icono = w < 576 ? '📱' : w < 1024 ? '📟' : '💻'
+        $('.url', nav).textContent = `${icono} ${w} px de ancho`
+      }
       nav.classList.toggle('oscuro', tema === 'dark')
       if (e.resultado === 'codigo') {
         // Solo se pinta hasta la última línea completa, para no ver etiquetas a medias
-        const completo = cod.slice(0, cod.lastIndexOf('\n') + 1)
+        const codR = tecleado(e, t, true)
+        const completo = codR.slice(0, codR.lastIndexOf('\n') + 1)
         const cuerpo = e.envoltorio ? e.envoltorio.replace('{}', completo) : completo
         if (c.dataset.html !== cuerpo) { c.innerHTML = cuerpo; c.dataset.html = cuerpo }
       }
       if (e.aplicar_css) {
         const css = cod.slice(0, cod.lastIndexOf('}') + 1)
-        $('#cssAplicado').textContent = css
+        if (doc === document) $('#cssAplicado').textContent = css
+        else doc.querySelector('.aplicado').textContent = css
       } else {
         $('#cssAplicado').textContent = ''
       }

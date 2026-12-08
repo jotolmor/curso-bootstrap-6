@@ -226,8 +226,8 @@ def construir_linea_de_tiempo(guion, pron, grabadas=None):
             dur = len(muestras) / sr
             f['ini'], f['fin'] = t, t + dur
             fin = t + dur
-            if f.get('escribe'):
-                n = len(re.sub(r'\s', '', f['escribe']))
+            if f.get('escribe') or f.get('cambia'):
+                n = len(re.sub(r'\s', '', f.get('escribe') or f['cambia']['a']))
                 ventana = max(dur * 0.85, 0.5)
                 cps = min(CPS_MAX, max(CPS_MIN, n / ventana))
                 f['iniEscritura'] = t + 0.25

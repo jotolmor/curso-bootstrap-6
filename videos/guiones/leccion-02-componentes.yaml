@@ -1,0 +1,249 @@
+# Guion del vídeo de la lección «Componentes esenciales»
+leccion: leccion-02-componentes.html
+titulo: Componentes esenciales
+etiqueta: Lección 5 · Básico → Intermedio
+estilos_leccion: true
+
+escenas:
+  - tipo: portada
+    subtitulo: Botones, badges, chips, avatares, alertas, cards y más
+    voz:
+      - Hola. Hasta ahora has usado utilidades, que son como ladrillos sueltos. Los componentes son las piezas ya montadas.
+      - En esta lección vas a conocer los componentes visuales que usarás en casi todas tus páginas.
+
+  - tipo: puntos
+    numero: 1
+    titulo: ¿Qué es un componente?
+    puntos:
+      - Una estructura HTML concreta
+      - Clases CSS en la capa components
+      - A veces, JavaScript
+      - "⚠️ Los nombres de Bootstrap 5 ya no sirven"
+    voz:
+      - {texto: "Un componente es la suma de tres cosas. Una estructura HTML concreta: si te la inventas, el CSS no encaja.", muestra: 1}
+      - {texto: "Unas clases CSS en la capa de componentes, que va antes que las utilidades. Por eso una utilidad siempre puede retocar un componente.", muestra: 2}
+      - {texto: "Y a veces, JavaScript, solo para los que abren, cierran o se colocan solos.", muestra: 3}
+      - {texto: "Ojo con copiar de tutoriales antiguos. Btn primary o alert danger ya no existen en la versión 6.", muestra: 4}
+
+  - tipo: codigo
+    numero: 2
+    titulo: "La fórmula: base + variante + tema + tamaño"
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="d-flex flex-wrap gap-3 align-items-center">{}</div>'
+    voz:
+      - En Bootstrap 5 cada combinación de forma y color era una clase distinta. En la 6, se separan.
+      - {texto: "Sin tema, btn solid no es azul. Sale gris neutro. En la versión 6 no hay color por defecto.", escribe: "<button class=\"btn-solid\">Sin tema</button>\n"}
+      - {texto: "Le añades un tema, y ya tiene color.", escribe: "<button class=\"btn-solid theme-primary\">Con tema</button>\n"}
+      - {texto: "Cambias la variante, y el tema sigue igual.", escribe: "<button class=\"btn-outline theme-primary\">Outline</button>\n"}
+      - {texto: "Y la misma pieza de tema vale para cualquier componente, como un badge.", escribe: "<span class=\"badge theme-danger\">Badge</span>\n<span class=\"badge badge-subtle theme-danger\">Subtle</span>\n"}
+      - Aprendes theme danger una vez, y te sirve para botones, badges, alertas, cards o barras de progreso.
+
+  - tipo: puntos
+    numero: 3
+    titulo: Cómo funciona theme
+    puntos:
+      - "theme-* solo rellena 9 variables CSS"
+      - "Cada componente lee las que necesita"
+      - "El tema se hereda: ponlo en un contenedor"
+      - "Cambia solo en modo oscuro"
+    voz:
+      - {texto: "El secreto es que theme primary no pinta nada por sí sola. Solo rellena nueve variables CSS con los tonos del color.", muestra: 1}
+      - {texto: "Y cada componente lee las que necesita. Un botón sólido usa el fondo y el contraste. Una alerta, el fondo suave y el borde.", muestra: 2}
+      - {texto: "Como las variables se heredan, puedes poner el tema en un contenedor, y todo lo de dentro lo usará.", muestra: 3}
+      - {texto: "Y los temas cambian solos en modo oscuro.", muestra: 4}
+
+  - tipo: codigo
+    numero: 4
+    titulo: Botones y jerarquía
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="d-flex flex-wrap gap-3 align-items-center">{}</div>'
+    voz:
+      - Bootstrap 6 tiene cuatro estilos de botón. Solid, outline, subtle y text.
+      - Piensa en los botones como los actores de una obra. Solo hay un protagonista por escena.
+      - {texto: "La acción principal, sólida.", escribe: "<button class=\"btn-solid theme-primary\">Guardar</button>\n"}
+      - {texto: "Las secundarias, con menos peso.", escribe: "<button class=\"btn-outline theme-secondary\">Vista previa</button>\n<button class=\"btn-text theme-secondary\">Cancelar</button>\n"}
+      - Si todo es sólido, nada destaca, y el usuario duda.
+      - {texto: "Y el color tiene significado. Danger es para acciones destructivas, como borrar.", escribe: "<button class=\"btn-subtle theme-danger\">Borrar</button>\n"}
+
+  - tipo: codigo
+    numero: 5
+    titulo: Tamaños y estados
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="d-flex flex-wrap gap-3 align-items-center">{}</div>'
+    voz:
+      - {texto: "Hay cuatro tamaños: btn xs, btn sm, normal y btn lg.", escribe: "<button class=\"btn-solid theme-accent btn-xs\">xs</button>\n<button class=\"btn-solid theme-accent btn-sm\">sm</button>\n<button class=\"btn-solid theme-accent\">normal</button>\n<button class=\"btn-solid theme-accent btn-lg\">lg</button>\n"}
+      - {texto: "Para desactivar un botón, el atributo disabled.", escribe: "<button class=\"btn-solid theme-primary\" disabled>Desactivado</button>\n"}
+      - {texto: "Y mientras algo carga, desactívalo y pon un spinner dentro. Así nadie hace doble clic.", escribe: "<button class=\"btn-solid theme-primary\" disabled>\n  <span class=\"spinner-border spinner-sm\" aria-hidden=\"true\"></span>\n  Guardando…\n</button>\n"}
+
+  - tipo: codigo
+    numero: 6
+    titulo: Botones con icono
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    envoltorio: '<div class="d-flex flex-wrap gap-3 align-items-center">{}</div>'
+    voz:
+      - {texto: "Los botones ya separan solos el icono del texto. Solo tienes que ponerlos uno detrás del otro.", escribe: "<button class=\"btn-solid theme-success\">✓ Aceptar</button>\n"}
+      - {texto: "Para un botón solo con icono, añade btn icon, y queda perfectamente cuadrado.", escribe: "<button class=\"btn-outline theme-secondary btn-icon\" aria-label=\"Buscar\">🔍</button>\n"}
+      - Y nunca olvides el aria label. Sin él, un lector de pantalla diría solo «botón», y nadie sabría qué hace.
+      - {texto: "Btn close es el botón de cerrar universal.", escribe: "<button class=\"btn-close\" aria-label=\"Cerrar\"></button>\n"}
+
+  - tipo: codigo
+    numero: 7
+    titulo: Grupos de botones
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.6
+    voz:
+      - {texto: "Btn group pega varios botones en una sola pieza. Úsalo cuando son opciones de una misma cosa.", escribe: "<div class=\"btn-group\">\n  <button class=\"btn-outline theme-secondary\">Día</button>\n  <button class=\"btn-outline theme-secondary active\">Semana</button>\n  <button class=\"btn-outline theme-secondary\">Mes</button>\n</div>\n"}
+      - Y si tienes varios grupos en una barra, como en un editor de texto, envuélvelos en btn toolbar.
+
+  - tipo: puntos
+    numero: 8
+    titulo: ¿<a> o <button>?
+    puntos:
+      - "<a> navega: «Ver producto», «Leer más»"
+      - "<button> hace algo: «Guardar», «Cerrar»"
+      - "En un formulario, type=\"button\" si no envía"
+    voz:
+      - Las clases de botón se pueden poner en un enlace o en un botón, y se ven igual. Pero no son lo mismo.
+      - {texto: "Un enlace navega: cambia de página. Se puede abrir en otra pestaña o guardar en favoritos.", muestra: 1}
+      - {texto: "Un botón ejecuta una acción en la página: guardar, abrir un diálogo, borrar.", muestra: 2}
+      - {texto: "Y una trampa: un botón dentro de un formulario envía el formulario. Ponle type button si no debe hacerlo.", muestra: 3}
+
+  - tipo: codigo
+    numero: 9
+    titulo: Badges y chips
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.5
+    envoltorio: '<div class="vstack gap-4">{}</div>'
+    voz:
+      - {texto: "Un badge es una etiqueta pequeña que añade contexto, como nuevo o agotado. Mide un poco menos que su texto, así que en un título crece solo.", escribe: "<h3 class=\"fs-2xl fw-bold\">Zapatillas Runner <span class=\"badge theme-success\">Nuevo</span></h3>\n"}
+      - {texto: "Y dentro de un botón, sirve de contador.", escribe: "<div><button class=\"btn-outline theme-primary\">Mensajes <span class=\"badge theme-primary\">4</span></button></div>\n"}
+      - {texto: "Un chip se parece, pero el usuario lo elige, lo pulsa o lo quita. Como los filtros de una tienda.", escribe: "<div class=\"d-flex gap-2\">\n  <button class=\"chip active\">Rebajas</button>\n  <button class=\"chip\">Talla M</button>\n  <button class=\"chip\">Azul</button>\n</div>\n"}
+      - La regla es fácil. Si solo se lee, badge. Si se pulsa o se quita, chip.
+
+  - tipo: codigo
+    numero: 11
+    titulo: Avatares e indicadores
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.8
+    envoltorio: '<div class="d-flex flex-wrap gap-5 align-items-center">{}</div>'
+    voz:
+      - {texto: "Un avatar representa a una persona con su foto, o si no hay foto, con sus iniciales.", escribe: "<span class=\"avatar avatar-lg theme-accent\">JS</span>\n"}
+      - {texto: "Avatar stack los superpone, como las caritas de quién está editando un documento.", escribe: "<div class=\"avatar-stack\">\n  <span class=\"avatar theme-primary\">AR</span>\n  <span class=\"avatar theme-success\">LM</span>\n  <span class=\"avatar theme-warning\">PG</span>\n</div>\n"}
+      - {texto: "Y los globitos de notificaciones son un badge colocado con utilidades de posición.", escribe: "<button class=\"btn-outline theme-secondary position-relative\">🔔\n  <span class=\"position-absolute top-0 start-100 translate-middle badge theme-danger rounded-pill\">3</span>\n</button>\n"}
+
+  - tipo: codigo
+    numero: 13
+    titulo: Alertas
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    envoltorio: '<div class="vstack gap-3">{}</div>'
+    voz:
+      - Una alerta es un mensaje que hay que leer. Guardado, revisa los campos, tu plan caduca.
+      - {texto: "Es una caja con fondo suave, borde y texto del color del tema.", escribe: "<div class=\"alert theme-success\" role=\"alert\"><p>✅ ¡Guardado! Tus cambios están a salvo.</p></div>\n"}
+      - {texto: "Como es un flex, puedes añadir un botón de cerrar empujado a la derecha con ms auto.", escribe: "<div class=\"alert theme-warning\" role=\"alert\">\n  <p>⚠️ Tu suscripción caduca en 3 días.</p>\n  <button class=\"btn-close ms-auto\" aria-label=\"Cerrar\"></button>\n</div>\n"}
+      - No abuses. Tres alertas seguidas, y el usuario ya no lee ninguna.
+
+  - tipo: codigo
+    numero: 14
+    titulo: Cards
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    voz:
+      - La card es el contenedor estrella. Agrupa información relacionada en una caja con borde.
+      - {texto: "La card es la caja. Ocupa todo el ancho, así que su tamaño lo decide el grid.", escribe: "<div class=\"card\" style=\"max-width: 22rem\">\n"}
+      - {texto: "Card header es la tapa de arriba.", escribe: "  <div class=\"card-header\">Destacado</div>\n"}
+      - {texto: "Y card body es la zona con relleno. Sus hijos se separan solos.", escribe: "  <div class=\"card-body\">\n    <h3 class=\"fs-xl fw-bold\">Ruta por los fiordos</h3>\n    <p class=\"fg-2\">Barco, senderismo y auroras boreales.</p>\n    <a href=\"#\" class=\"btn-solid theme-primary\">Reservar</a>\n  </div>\n</div>\n"}
+      - El error típico es meter el texto directamente en la card, sin card body. Queda pegado al borde.
+      - Y para una rejilla de cards, usa row cols, y h 100 en cada card, para que todas midan lo mismo de alto.
+
+  - tipo: codigo
+    numero: 16
+    titulo: Acordeón con details
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    voz:
+      - El acordeón de la versión 6 usa el elemento details del navegador. Funciona sin JavaScript.
+      - {texto: "Cada pregunta es un details, con su summary.", escribe: "<div class=\"accordion\">\n  <details class=\"accordion-item\" name=\"faq\" open>\n    <summary class=\"accordion-header\">¿Necesita jQuery?</summary>\n    <div class=\"accordion-body\">¡No! El JS son módulos modernos.</div>\n  </details>\n"}
+      - {texto: "Y si todos comparten el mismo name, al abrir uno se cierra el otro.", escribe: "  <details class=\"accordion-item\" name=\"faq\">\n    <summary class=\"accordion-header\">¿Funciona en móvil?</summary>\n    <div class=\"accordion-body\">Sí, es mobile first.</div>\n  </details>\n</div>\n"}
+
+  - tipo: codigo
+    numero: 17
+    titulo: Progreso, spinners y placeholders
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="vstack gap-5">{}</div>'
+    voz:
+      - {texto: "Una barra de progreso muestra cuánto falta. El ancho de la barra interior es el porcentaje.", escribe: "<div class=\"progress\" role=\"progressbar\" aria-label=\"Subida\" aria-valuenow=\"60\" aria-valuemin=\"0\" aria-valuemax=\"100\">\n  <div class=\"progress-bar\" style=\"width: 60%\">60 %</div>\n</div>\n"}
+      - {texto: "Un spinner dice, estoy cargando.", escribe: "<div class=\"spinner-border fg-primary\" role=\"status\"><span class=\"visually-hidden\">Cargando…</span></div>\n"}
+      - {texto: "Y los placeholders dibujan el esqueleto del contenido mientras llega.", escribe: "<p class=\"mb-0\">\n  <span class=\"placeholder col-6\"></span>\n  <span class=\"placeholder col-8\"></span>\n  <span class=\"placeholder col-4\"></span>\n</p>\n"}
+
+  - tipo: codigo
+    numero: 20
+    titulo: List group y stepper
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="vstack gap-6">{}</div>'
+    voz:
+      - {texto: "Un list group crea filas separadas por líneas. Perfecto para datos o enlaces.", escribe: "<ul class=\"list-group\">\n  <li class=\"list-group-item d-flex justify-content-between\">Zapatillas <strong>89,90 €</strong></li>\n  <li class=\"list-group-item d-flex justify-content-between\">Calcetines <strong>12,00 €</strong></li>\n</ul>\n"}
+      - {texto: "Y el stepper responde a la pregunta, ¿en qué paso estoy?", escribe: "<ol class=\"stepper stepper-horizontal w-100\">\n  <li class=\"stepper-item active\">Carrito</li>\n  <li class=\"stepper-item active\">Envío</li>\n  <li class=\"stepper-item\">Pago</li>\n</ol>\n"}
+
+  - tipo: codigo
+    titulo: "Receta: tarjeta de producto"
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.3
+    voz:
+      - Juntemos varios componentes en una tarjeta de producto.
+      - {texto: "Una card con un badge de oferta,", escribe: "<div class=\"card\" style=\"max-width: 20rem\">\n  <div class=\"card-body\">\n    <span class=\"badge theme-danger align-self-start\">-20 %</span>\n"}
+      - {texto: "el nombre y el precio,", escribe: "    <h3 class=\"fs-xl fw-bold\">Mochila urbana</h3>\n    <p class=\"fs-2xl fw-bold mb-0\">39,90 € <s class=\"fs-md fg-3\">49,90 €</s></p>\n"}
+      - {texto: "unos chips de colores, y el botón principal.", escribe: "    <div class=\"d-flex gap-2\">\n      <span class=\"chip active\">Negro</span>\n      <span class=\"chip\">Verde</span>\n    </div>\n    <button class=\"btn-solid theme-primary\">Añadir al carrito</button>\n  </div>\n</div>\n"}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Una página de planes de precios
+      - Tres cards con la misma altura
+      - El plan recomendado con un badge y otro tema
+      - Un solo botón protagonista
+      - Una alerta con una oferta que se pueda cerrar
+    voz:
+      - {texto: "Tu reto: una página de planes de precios.", muestra: 1}
+      - {texto: "Con tres cards en rejilla, que midan lo mismo de alto.", muestra: 2}
+      - {texto: "El plan recomendado, con un badge y un tema diferente.", muestra: 3}
+      - {texto: "Un solo botón protagonista, el del plan recomendado.", muestra: 4}
+      - {texto: "Y arriba, una alerta con una oferta, que se pueda cerrar.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Formularios"
+    voz:
+      - Eso es todo. En la próxima lección veremos los formularios. ¡Hasta pronto!

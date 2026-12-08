@@ -1,0 +1,192 @@
+# Guion del vídeo de la lección «Galerías de imágenes»
+leccion: leccion-galerias.html
+titulo: Galerías de imágenes
+etiqueta: Lección 24 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Recortes, rejillas, masonry, bento, efectos, lightbox, filtros y rendimiento
+    voz:
+      - Hola. Imagina que montas una exposición. No cuelgas los cuadros donde caigan. Decides el marco, la disposición en la pared, los rótulos, y qué pasa cuando alguien se acerca a mirar.
+      - Una galería web es lo mismo. En esta lección, todas sus piezas.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Una galería es una exposición
+    puntos:
+      - "Marco: la proporción y el recorte"
+      - "Pared: rejilla, masonry, mosaico o filas"
+      - "Rótulos: alt y pie de foto"
+      - "La mudanza: que lleguen rápido"
+    voz:
+      - {texto: "El marco: la proporción y el recorte de cada foto.", muestra: 1}
+      - {texto: "La pared: una rejilla, un masonry, un mosaico, o filas.", muestra: 2}
+      - {texto: "Los rótulos: el texto alternativo y el pie de foto.", muestra: 3}
+      - {texto: "Y la mudanza: que los cuadros lleguen rápido. Las imágenes suelen ser lo más pesado de una web. Una galería mal hecha gasta datos, da saltos mientras carga, y no se puede usar con teclado.", muestra: 4}
+
+  - tipo: puntos
+    numero: 2
+    titulo: Imágenes responsive y recortes
+    puntos:
+      - "img-fluid: nunca más ancha que su caja"
+      - "Para llenar la caja: w-100 h-auto"
+      - "ratio-* en la propia <img>"
+      - "object-fit-cover para ambiente; contain para productos"
+      - "object-position: qué parte se salva"
+    voz:
+      - {texto: "Una imagen mide lo que mide su archivo. Img fluid la limita al ancho de su caja, y ajusta la altura sola.", muestra: 1}
+      - {texto: "Pero no la agranda. Para llenar la caja, w 100 y h auto. Son una pareja inseparable: sin h auto, la foto sale estirada.", muestra: 2}
+      - {texto: "Para que la pared quede ordenada, todas con el mismo marco. En la versión 6, las clases ratio van en la propia imagen.", muestra: 3}
+      - {texto: "Y object fit decide cómo entra la foto en el marco. Cover recorta, para fotos de ambiente. Contain no pierde ni un borde, para productos y logotipos.", muestra: 4}
+      - {texto: "Cover recorta desde el centro. Si la cara está arriba, adiós cabeza. Object position elige el punto de interés.", muestra: 5}
+
+  - tipo: puntos
+    numero: 3
+    titulo: Texto alternativo, figure y figcaption
+    puntos:
+      - "alt: lo que dirías por teléfono"
+      - "Foto decorativa: alt=\"\""
+      - "❌ alt=\"imagen\" o alt=\"IMG_4032.jpg\""
+      - "<figure> + <figcaption>: el pie lo lee todo el mundo"
+    voz:
+      - {texto: "El alt es lo que oye quien usa un lector de pantalla, y lo que se ve si la foto no carga. Piensa: si le contaras esta página a alguien por teléfono, ¿qué dirías de la foto?", muestra: 1}
+      - {texto: "Si es pura decoración, alt vacío, y el lector la ignora.", muestra: 2}
+      - {texto: "Errores típicos: alt imagen, el nombre del archivo, o quitar el atributo.", muestra: 3}
+      - {texto: "Figure agrupa la imagen con su pie, figcaption. El alt sustituye a la imagen. El pie la acompaña: autor, lugar, fecha.", muestra: 4}
+
+  - tipo: codigo
+    numero: 4
+    titulo: Rejilla uniforme
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.4
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - La rejilla que vale para casi todo. Mismo marco para todas, y row cols para decidir cuántas caben. Ni una línea de CSS.
+      - {texto: "Dos columnas en el móvil, y tres desde md.", escribe: "<div class=\"row row-cols-2 md:row-cols-3 g-3\">\n"}
+      - {texto: "Y cada foto, con el mismo marco cuadrado, recortada con object fit cover. Aquí usamos colores en lugar de fotos.", escribe: "  <div class=\"col\"><div class=\"ratio-1x1 rounded-4 bg-subtle-primary\"></div></div>\n  <div class=\"col\"><div class=\"ratio-1x1 rounded-4 bg-subtle-success\"></div></div>\n  <div class=\"col\"><div class=\"ratio-1x1 rounded-4 bg-subtle-warning\"></div></div>\n  <div class=\"col\"><div class=\"ratio-1x1 rounded-4 bg-subtle-danger\"></div></div>\n  <div class=\"col\"><div class=\"ratio-1x1 rounded-4 bg-subtle-info\"></div></div>\n  <div class=\"col\"><div class=\"ratio-1x1 rounded-4 bg-subtle-accent\"></div></div>\n</div>\n"}
+      - En tu web, cada una sería una imagen con ratio 1 x 1, w 100, h auto, y object fit cover. Es la opción para catálogos, equipos o álbumes. El ojo compara fácil, porque todo está alineado.
+
+  - tipo: codigo
+    numero: 5
+    titulo: "auto-fill: que quepan las que quepan"
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.4
+    aplicar_css: true
+    resultado_html: |
+      <div class="galeria-auto p-4">
+        <div class="ratio-4x3 rounded-4 bg-subtle-primary"></div>
+        <div class="ratio-4x3 rounded-4 bg-subtle-success"></div>
+        <div class="ratio-4x3 rounded-4 bg-subtle-warning"></div>
+        <div class="ratio-4x3 rounded-4 bg-subtle-danger"></div>
+        <div class="ratio-4x3 rounded-4 bg-subtle-info"></div>
+      </div>
+    voz:
+      - Con row cols, tú decides el número de columnas. Con auto fill, solo dices el ancho mínimo de cada foto, y el navegador calcula cuántas entran. Como llenar una estantería.
+      - {texto: "Una rejilla de CSS, con su separación.", escribe: ".galeria-auto {\n  display: grid;\n  gap: 1rem;\n"}
+      - {texto: "Y columnas repetidas, tantas como quepan, de al menos once rem cada una.", escribe: "  grid-template-columns:\n    repeat(auto-fill, minmax(min(100%, 11rem), 1fr));\n}\n"}
+      - El min de cien por cien evita que la columna se salga en cajas estrechas. Y auto fit, en lugar de auto fill, estira las fotos que hay. Con una sola, la haría gigante.
+
+  - tipo: puntos
+    numero: 6
+    titulo: Masonry, sin recortar nada
+    puntos:
+      - "columns: las fotos conservan su proporción"
+      - "break-inside: avoid"
+      - "⚠️ Se lee de arriba abajo, por columnas"
+      - "display: grid-lanes, como mejora"
+    voz:
+      - {texto: "Masonry significa mampostería: piedras de distinta altura encajadas, como en Pinterest. La forma más compatible usa columnas de CSS, las de periódico.", muestra: 1}
+      - {texto: "Con break inside avoid, ninguna foto se parte entre dos columnas.", muestra: 2}
+      - {texto: "La letra pequeña: se lee de arriba abajo, no de izquierda a derecha. Si el orden importa, como noticias por fecha, no lo uses.", muestra: 3}
+      - {texto: "El CSS está incorporando un masonry nativo que respeta el orden. Úsalo como mejora, con las columnas de respaldo.", muestra: 4}
+
+  - tipo: codigo
+    numero: 7
+    titulo: Mosaico bento
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.3
+    aplicar_css: true
+    resultado_html: |
+      <div class="bento p-4">
+        <div class="rounded-4 bg-subtle-primary" style="grid-area: plato"></div>
+        <div class="rounded-4 bg-subtle-success" style="grid-area: sala"></div>
+        <div class="rounded-4 bg-subtle-warning" style="grid-area: cafe"></div>
+        <div class="rounded-4 bg-subtle-danger" style="grid-area: postre"></div>
+      </div>
+    voz:
+      - Un bento es la caja japonesa con compartimentos de distinto tamaño. Sirve cuando quieres jerarquía. Una foto protagonista, y varias secundarias.
+      - {texto: "Una rejilla de tres columnas, con filas de diez rem.", escribe: ".bento {\n  display: grid;\n  gap: 1rem;\n  grid-template-columns: 2fr 1fr 1fr;\n  grid-auto-rows: 10rem;\n"}
+      - {texto: "Y con grid template areas, dibujas el plano con palabras. Cada palabra repetida es una zona que ocupa varias casillas.", escribe: "  grid-template-areas:\n    \"plato sala   sala\"\n    \"plato cafe   postre\";\n}\n"}
+      - Cada zona tiene que formar un rectángulo, o el navegador ignora todo el plano. Y en el móvil, dibujas otro plano distinto.
+      - Si las fotos vienen de una base de datos, marca algunas como anchas o grandes con span, y deja que dense rellene los huecos.
+
+  - tipo: puntos
+    numero: 8
+    titulo: Justificada y efectos al pasar
+    puntos:
+      - "Justificada: filas de altura parecida, de borde a borde"
+      - "Cada foto, un ancho proporcional a su forma"
+      - "Efectos con :hover y :focus-visible"
+      - "@media (hover: none): en táctil, todo a la vista"
+      - "No escondas el pie con display: none"
+    voz:
+      - {texto: "La galería justificada, la de las apps de fotos. Cada fila tiene una altura parecida y llena el ancho de borde a borde.", muestra: 1}
+      - {texto: "El truco: cada foto reclama un ancho proporcional a su forma, y reparte el sobrante en la misma proporción.", muestra: 2}
+      - {texto: "Los efectos al pasar, como el zoom o un pie que sube, van siempre también con focus visible, para el teclado.", muestra: 3}
+      - {texto: "En pantallas táctiles no hay ratón. Con hover none, muestra la información sin esperar.", muestra: 4}
+      - {texto: "Y no escondas el pie con display none, porque desaparece también para el lector de pantalla. Muévelo o atenúalo.", muestra: 5}
+
+  - tipo: puntos
+    numero: 9
+    titulo: Lightbox, filtros y cargar más
+    puntos:
+      - "Lightbox con <dialog class=\"dialog\">"
+      - "Las miniaturas son enlaces a la foto grande"
+      - "Filtros: radios btn-check + hidden"
+      - "View Transitions para animar el cambio"
+      - "Mejor un botón «Cargar más» que scroll infinito"
+    voz:
+      - {texto: "El lightbox es la lupa de la exposición. Con el dialog nativo, se pone por encima de todo, atrapa el foco, y se cierra con Escape.", muestra: 1}
+      - {texto: "Las miniaturas son enlaces a la foto grande. Si el JavaScript falla, siguen funcionando. Y con botones de anterior y siguiente, porque deslizar es solo un atajo.", muestra: 2}
+      - {texto: "Los filtros son radios disfrazados. Solo puede haber uno activo, y las flechas del teclado funcionan solas.", muestra: 3}
+      - {texto: "Para animar el cambio, la View Transitions API. Y anuncia el resultado, dos fotos, en un role status.", muestra: 4}
+      - {texto: "Con quinientas fotos, se piden por tandas. Lo más sensato es un botón de cargar más, con IntersectionObserver para la carga automática.", muestra: 5}
+
+  - tipo: codigo
+    numero: 10
+    titulo: Rendimiento
+    lenguaje: html
+    archivo: index.html
+    zoom: 1.6
+    voz:
+      - {texto: "Width y height, las medidas reales del archivo. El navegador reserva el hueco antes de descargar nada, y la página no salta.", escribe: "<img src=\"playa-800.jpg\" alt=\"Barcas en la orilla al atardecer\"\n     width=\"800\" height=\"600\"\n"}
+      - {texto: "Srcset ofrece varias tallas, como una tienda de ropa. Sizes le adelanta cuánto va a ocupar. El navegador coge la suya.", escribe: "     srcset=\"playa-400.jpg 400w, playa-800.jpg 800w, playa-1600.jpg 1600w\"\n     sizes=\"(width >= 768px) 33vw, 50vw\"\n"}
+      - {texto: "Loading lazy, para no descargarla hasta que esté cerca de la pantalla.", escribe: "     loading=\"lazy\" class=\"w-100 h-auto ratio-4x3 object-fit-cover\">\n"}
+      - El error más común. Poner loading lazy a la imagen principal, la que se ve nada más entrar. A esa, al revés, fetchpriority high.
+      - Y no subas la foto de la cámara tal cual, de varios megas, para mostrarla a trescientos píxeles. Con picture, ofrece primero AVIF, luego WebP, y por último JPG.
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - El álbum de tu último viaje
+      - 12 fotos con auto-fill, figure, pie y buenos alt
+      - Tres categorías filtrables con contador
+      - Lightbox que recorra solo las visibles
+      - width, height, srcset, sizes y lazy
+    voz:
+      - {texto: "Tu reto: el álbum de tu último viaje.", muestra: 1}
+      - {texto: "Doce fotos en una rejilla auto fill, con figure, pie, y buenos textos alternativos.", muestra: 2}
+      - {texto: "Tres categorías filtrables, con un contador de resultados.", muestra: 3}
+      - {texto: "Un lightbox que recorra solo las fotos visibles según el filtro.", muestra: 4}
+      - {texto: "Y las medidas, srcset, sizes y carga diferida donde toque. Pruébalo sin ratón, en el móvil, y en modo oscuro.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Botones de todo tipo"
+    voz:
+      - Eso es todo. En la próxima lección veremos botones de todo tipo. ¡Hasta pronto!

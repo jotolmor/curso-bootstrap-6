@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lección 44 · El JavaScript de Bootstrap a fondo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN de esta lección (no es Bootstrap):
+       .consola  = las cajas donde se escribe lo que pasa
+       .zona-nueva = la caja donde aparecen los elementos creados con JS
+       ========================================================== */
+    .consola {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: .8rem; line-height: 1.6;
+      max-height: 22rem; overflow: auto;
+      padding: .75rem 1rem; margin: 0;
+      border-radius: .75rem; border: 1px solid var(--bs-border-color);
+      background: light-dark(oklch(98% 0.005 260), oklch(16% 0.01 260));
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .zona-nueva { min-height: 5rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-danger mb-4">Lección 44 · Avanzado</span>
+      <h1 class="fs-5xl fw-bold lh-1">El JavaScript de Bootstrap a fondo ⚙️</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Qué hay dentro de <code>bootstrap.bundle.min.js</code>, qué hace en cuanto se carga, cómo usarlo en local, sin bundle o con npm, cómo organizar tu propio código a su lado… y por qué a veces “no pasa nada” al pulsar un botón.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En esta lección</strong>
+          <a href="#idea">1. La idea</a>
+          <a href="#archivos">2. Los archivos de <code>dist/js</code></a>
+          <a href="#al-cargar">3. Qué hace al cargarse</a>
+          <a href="#modulos">4. Módulos ES en 5 minutos</a>
+          <a href="#local">5. En local: la trampa de <code>file://</code></a>
+          <a href="#sin-bundle">6. Sin bundle: import maps</a>
+          <a href="#npm">7. Con npm y Vite</a>
+          <a href="#tu-codigo">8. Tu JS junto al de Bootstrap</a>
+          <a href="#dos-copias">9. Dos copias: el error invisible</a>
+          <a href="#rendimiento">10. Rendimiento</a>
+          <a href="#consola">11. Leer la consola</a>
+          <a href="#laboratorio">🧪 Inspector del módulo</a>
+          <a href="#chuleta">📝 Chuleta</a>
+          <a href="#test">❓ Mini-test</a>
+          <a href="#reto">🎯 Reto</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>Cómo se <strong>usan</strong> los componentes (la API de datos, <code>getOrCreateInstance</code>, opciones y eventos) lo tienes en la <a href="leccion-javascript.html">lección 8</a>. Esta lección va de <strong>la maquinaria que los rodea</strong>: el archivo, cómo llega a la página y cómo convive con tu código. Todo está comprobado contra el código fuente de <strong>Bootstrap 6.0.0-alpha.2</strong>, y los dos ejemplos “interactivos” de esta página usan el Bootstrap real que tiene cargado.</p>
+        </div>
+
+        <!-- ============ 1 ============ -->
+        <section id="idea">
+          <h2 class="fs-3xl fw-bold">1. La idea: un conserje en la puerta</h2>
+          <p>Imagina un edificio de oficinas. Al llegar por la mañana, el <strong>conserje</strong> no visita cada despacho: se sienta en la entrada y <strong>escucha</strong>. Cuando alguien pide “abre la sala 3”, mira su lista y la abre. Si mañana construyen una sala 4, no hace falta contratar a otro conserje: escucha igual.</p>
+          <p>El JavaScript de Bootstrap funciona así. Al cargarse:</p>
+          <ul>
+            <li>se “sienta en la entrada” (<code>document</code>) a escuchar clics, teclas y foco;</li>
+            <li>no toca nada hasta que alguien pulsa un elemento con <code>data-bs-toggle</code>;</li>
+            <li>y entonces crea, la primera vez, el objeto que controla ese componente.</li>
+          </ul>
+          <p>Por eso tu página no “arranca” Bootstrap con ninguna función, y por eso los botones que añadas más tarde funcionan sin hacer nada. Lo vas a ver en vivo en la <a href="#al-cargar">sección 3</a>.</p>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section id="archivos">
+          <h2 class="fs-3xl fw-bold">2. Los archivos de la carpeta <code>dist/js</code></h2>
+          <p>Son 4 archivos (más sus <code>.map</code>), que salen de combinar dos preguntas: ¿con dependencias o sin ellas? ¿minificado o legible?</p>
+          <div class="demo" data-sin-codigo>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead><tr><th>Archivo</th><th>Qué lleva</th><th>Tamaño</th><th>gzip</th></tr></thead>
+                <tbody>
+                  <tr><td><code>bootstrap.bundle.min.js</code></td><td>Bootstrap + <strong>Floating UI</strong> + <strong>Vanilla Calendar Pro</strong>, minificado</td><td>≈ 262 KB</td><td>≈ 70 KB</td></tr>
+                  <tr><td><code>bootstrap.bundle.js</code></td><td>Lo mismo, legible</td><td>≈ 387 KB</td><td></td></tr>
+                  <tr><td><code>bootstrap.min.js</code></td><td>Solo Bootstrap. Las dependencias las pones tú</td><td>≈ 184 KB</td><td>≈ 46 KB</td></tr>
+                  <tr><td><code>bootstrap.js</code></td><td>Lo mismo, legible</td><td>≈ 273 KB</td><td></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="mt-5">Las dos dependencias son librerías de otros autores que Bootstrap usa por dentro:</p>
+          <ul>
+            <li><strong>Floating UI</strong> (<code>@floating-ui/dom</code>) calcula dónde colocar lo que “flota”: menús, tooltips, popovers, combobox y el calendario. Si no cabe abajo, lo pone arriba.</li>
+            <li><strong>Vanilla Calendar Pro</strong> (<code>vanilla-calendar-pro</code>) dibuja el calendario del <a href="leccion-datepicker.html">Datepicker</a>.</li>
+          </ul>
+          <p>Abre <code>bootstrap.js</code> (el legible) y mira la primera y la última línea. Lo dicen todo:</p>
+<pre class="bloque"><code>// Arriba: pide sus dos dependencias por su nombre de paquete
+import { arrow, autoUpdate, computePosition, flip, offset, shift, size } from "@floating-ui/dom";
+import { Calendar, months } from "vanilla-calendar-pro";
+…
+// Abajo: ofrece sus 19 componentes a quien los quiera importar
+export { Alert, Button, Carousel, Collapse, Combobox, Datepicker, Dialog, Drawer, Menu, NavOverflow,
+         OtpInput, Popover, Range, ScrollSpy, Strength, Tab, Toast, Toggler, Tooltip };</code></pre>
+          <p>En el <strong>bundle</strong>, esas dos líneas <code>import</code> de arriba no existen: el código de Floating UI y del calendario va copiado dentro. Por eso es el archivo “que funciona solo”.</p>
+          <div class="nota theme-success mt-5">
+            <p>🧠 <strong>Regla del profe:</strong> si cargas Bootstrap con una etiqueta <code>&lt;script&gt;</code>, usa <code>bootstrap.bundle.min.js</code>. El <code>bootstrap.min.js</code> sin dependencias es para cuando las gestiona otra herramienta (npm, un import map).</p>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section id="al-cargar">
+          <h2 class="fs-3xl fw-bold">3. Qué hace en cuanto se carga</h2>
+          <p>Leyendo el código fuente de la alpha.2, al ejecutarse el archivo pasan tres cosas, y ninguna necesita que escribas código:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Momento</th><th>Qué hace</th><th>Componentes</th></tr></thead>
+              <tbody>
+                <tr><td>Nada más cargarse</td><td>Pone escuchadores de clic, teclado y foco <strong>en <code>document</code></strong> (delegación)</td><td>Collapse, Dialog, Drawer, Menu, Tab, Button, Carousel, Combobox, Datepicker, Toggler, Popover, Tooltip</td></tr>
+                <tr><td>Al terminar de cargar la página (<code>load</code>)</td><td>Crea ya las instancias que tienen que funcionar sin que nadie pulse nada</td><td>Carruseles con <code>data-bs-autoplay="true"</code>, ScrollSpy con <code>data-bs-spy="scroll"</code>, la pestaña <code>.active</code>, drawers que ya están abiertos</td></tr>
+                <tr><td>La primera vez que pasas el ratón o el foco</td><td>Crea el tooltip o popover de ese elemento (“perezoso”)</td><td>Tooltip, Popover</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-5">La consecuencia: <strong>los elementos que añades después también funcionan</strong>. Compruébalo: estos botones crean HTML nuevo con <code>innerHTML</code>, y nadie llama a Bootstrap.</p>
+          <div class="demo resultado" data-sin-codigo>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              <button class="btn-solid theme-primary btn-sm" type="button" id="crearCollapse">➕ Crear un panel plegable</button>
+              <button class="btn-solid theme-accent btn-sm" type="button" id="crearTooltip">➕ Crear un botón con tooltip</button>
+              <button class="btn-outline theme-secondary btn-sm" type="button" id="vaciarZona">🧹 Vaciar</button>
+            </div>
+            <div class="zona-nueva vstack gap-3 p-4 rounded-5 bg-2" id="zonaNueva">
+              <p class="fs-sm fg-2 mb-0">Aquí aparecerán los elementos nuevos.</p>
+            </div>
+          </div>
+<pre class="bloque mt-4"><code>// Lo único que hace el botón: escribir HTML. Ni import, ni getOrCreateInstance.
+zona.insertAdjacentHTML('beforeend', `
+  &lt;button class="btn-outline theme-primary btn-sm" type="button"
+          data-bs-toggle="collapse" data-bs-target="#panel-${n}"
+          aria-expanded="false" aria-controls="panel-${n}"&gt;Abrir el panel ${n}&lt;/button&gt;
+  &lt;div class="collapse" id="panel-${n}"&gt;…&lt;/div&gt;`)</code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ <strong>Lo que sí necesita código:</strong> un carrusel con <code>data-bs-autoplay="true"</code> o un ScrollSpy que añades <em>después</em> de cargar la página ya no pasan por el “momento <code>load</code>”, así que no arrancan solos. Para esos, <code>Carousel.getOrCreateInstance(el)</code> justo después de insertarlos.</p>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section id="modulos">
+          <h2 class="fs-3xl fw-bold">4. Módulos ES en 5 minutos</h2>
+          <p>El JS de Bootstrap 6 es un <strong>módulo ES</strong> (termina con <code>export { … }</code>). Eso trae cinco reglas que conviene tener claras:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Regla</th><th>Qué significa en la práctica</th></tr></thead>
+              <tbody>
+                <tr><td>1. Necesita <code>type="module"</code></td><td>Tanto la etiqueta de Bootstrap como <strong>cualquier script tuyo</strong> que use <code>import</code>.</td></tr>
+                <tr><td>2. Se ejecuta diferido</td><td>Espera a que el HTML esté leído, como si llevara <code>defer</code>. No hace falta <code>DOMContentLoaded</code>.</td></tr>
+                <tr><td>3. Una vez por URL</td><td>Si dos scripts importan la <strong>misma URL</strong>, se descarga y ejecuta una sola vez y ambos reciben el mismo módulo.</td></tr>
+                <tr><td>4. Sin variables globales</td><td>No existe <code>window.bootstrap</code> (en v5 sí). Lo que quieras usar, lo importas.</td></tr>
+                <tr><td>5. Modo estricto y CORS</td><td>Los módulos de otro dominio se piden con CORS, y desde <code>file://</code> no se pueden cargar (<a href="#local">sección 5</a>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-5">Tres maneras de importar, de la más habitual a la menos:</p>
+<pre class="bloque"><code>&lt;script type="module"&gt;
+  const URL_BS = 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+  // a) Con nombre: solo lo que vas a usar (lo normal)
+  import { Toast, Dialog } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+  // b) Todo en un objeto, para explorar desde la consola
+  import * as bootstrap from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+  bootstrap.Toast === Toast   // true: es el mismo módulo
+
+  // c) Dinámico: solo cuando hace falta (devuelve una promesa)
+  boton.addEventListener('click', async () =&gt; {
+    const { Dialog } = await import(URL_BS)
+    Dialog.getOrCreateInstance('#ayuda').show()
+  })
+&lt;/script&gt;</code></pre>
+          <div class="nota theme-info mt-4">
+            <p>💡 Los <code>import</code> estáticos (a y b) tienen que escribir la URL tal cual, sin variables: el navegador los lee <em>antes</em> de ejecutar nada. El <code>import()</code> dinámico (c) sí acepta una variable.</p>
+          </div>
+          <div class="nota theme-warning mt-4">
+            <p>⚠️ <strong>¿Vienes de Bootstrap 5?</strong> El código del estilo <code>new bootstrap.Modal(el)</code> en un <code>&lt;script&gt;</code> normal da <em>“bootstrap is not defined”</em>. En v6 es <code>&lt;script type="module"&gt;</code> + <code>import { Dialog } from '…'</code> + <code>Dialog.getOrCreateInstance(el)</code>. Y por la misma razón, un <code>onclick="…"</code> en el HTML no ve las clases de Bootstrap: usa <code>addEventListener</code> dentro de tu módulo.</p>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section id="local">
+          <h2 class="fs-3xl fw-bold">5. En local: la trampa de <code>file://</code></h2>
+          <p>Copias <code>bootstrap.bundle.min.js</code> a tu carpeta <code>js/</code>, lo enlazas, abres el HTML con doble clic… y el CSS funciona, pero los menús y diálogos no. En la consola aparece esto (Chrome y Edge):</p>
+<pre class="bloque"><code>Access to script at 'file:///C:/mi-web/js/bootstrap.bundle.min.js' from origin 'null'
+has been blocked by CORS policy: Cross origin requests are only supported for protocol
+schemes: http, data, …, https.</code></pre>
+          <p>No es un fallo de Bootstrap ni de tu ruta: los navegadores <strong>no cargan módulos desde <code>file://</code></strong>. Con el CDN no pasaba porque el archivo venía de <code>https://</code>. La solución es servir la carpeta con un servidor local, aunque sea el más sencillo:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Herramienta</th><th>Cómo</th><th>Dirección</th></tr></thead>
+              <tbody>
+                <tr><td>VS Code + Live Server</td><td>Clic derecho en el HTML → <em>Open with Live Server</em> (lo viste en la <a href="leccion-01-primeros-pasos.html#herramientas">lección 1</a>)</td><td><code>http://127.0.0.1:5500</code></td></tr>
+                <tr><td>Python</td><td><code>python -m http.server</code> dentro de la carpeta</td><td><code>http://localhost:8000</code></td></tr>
+                <tr><td>Node</td><td><code>npx serve</code> dentro de la carpeta</td><td><code>http://localhost:3000</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+<pre class="bloque mt-4"><code>&lt;!-- index.html, abierto con un servidor local --&gt;
+&lt;link href="css/bootstrap.min.css" rel="stylesheet"&gt;
+…
+&lt;script type="module" src="js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="js/app.js"&gt;&lt;/script&gt;</code></pre>
+          <div class="nota theme-success mt-5">
+            <p>✅ En un hosting de verdad (GitHub Pages, tu servidor) no hay problema: todo va por <code>https://</code>. La trampa solo existe al abrir archivos con doble clic. Como en local el archivo es tuyo, no lleva <code>integrity</code> ni <code>crossorigin</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section id="sin-bundle">
+          <h2 class="fs-3xl fw-bold">6. Sin bundle: <code>bootstrap.min.js</code> con un import map</h2>
+          <p>¿Y si cargas <code>bootstrap.min.js</code> (el que no trae dependencias) con una etiqueta normal? Falla nada más empezar:</p>
+<pre class="bloque"><code>Uncaught TypeError: Failed to resolve module specifier "@floating-ui/dom".
+Relative references must start with either "/", "./", or "../".</code></pre>
+          <p>El archivo pide <code>"@floating-ui/dom"</code>, que es un <strong>nombre de paquete</strong>, no una dirección. Herramientas como Vite saben traducirlo; el navegador, no… salvo que se lo digas con un <strong>import map</strong> (un “listín” de nombres → direcciones) <em>antes</em> de cualquier módulo:</p>
+<pre class="bloque"><code>&lt;script type="importmap"&gt;
+{
+  "imports": {
+    "@floating-ui/dom": "https://cdn.jsdelivr.net/npm/@floating-ui/dom@1/+esm",
+    "vanilla-calendar-pro": "https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@3/+esm",
+    "bootstrap": "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.min.js"
+  }
+}
+&lt;/script&gt;
+&lt;script type="module"&gt;
+  import { Dialog } from 'bootstrap'     // ¡ya puedes escribirlo como en Vite!
+&lt;/script&gt;</code></pre>
+          <p>El <code>/+esm</code> del final es un servicio de jsDelivr que entrega cualquier paquete de npm convertido a módulo. Las versiones (<code>@1</code>, <code>@3</code>) son las que pide Bootstrap 6 en su <code>package.json</code>: <code>@floating-ui/dom ^1.8.0</code> y <code>vanilla-calendar-pro ^3.4.0</code>.</p>
+          <div class="nota theme-info mt-5">
+            <p>🤔 <strong>¿Merece la pena?</strong> Solo en casos concretos: si tu propio código también usa Floating UI (así no se descarga dos veces), o si quieres poder escribir <code>import … from 'bootstrap'</code> sin herramientas. Para el resto, el bundle es más sencillo y no tiene piezas que puedan fallar por separado. Fíjate también en que la entrada <code>"bootstrap"</code> del import map es un truco útil <em>incluso con el bundle</em>: pones la URL una vez y en todos tus scripts escribes solo <code>'bootstrap'</code>.</p>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section id="npm">
+          <h2 class="fs-3xl fw-bold">7. Con npm y Vite</h2>
+          <p>En un proyecto con Vite instalas Bootstrap <strong>y</strong> sus dependencias (en npm no hay “bundle”: cada cosa es un paquete):</p>
+<pre class="bloque"><code>npm install bootstrap@6.0.0-alpha.2 @floating-ui/dom vanilla-calendar-pro</code></pre>
+<pre class="bloque"><code>// src/main.js
+import 'bootstrap/dist/css/bootstrap.min.css'
+import { Dialog, Toast } from 'bootstrap'   // Vite encuentra el paquete en node_modules
+
+document.querySelector('#guardar').addEventListener('click', () =&gt; {
+  Toast.getOrCreateInstance('#aviso').show()
+})</code></pre>
+          <p>Al construir (<code>npm run build</code>), Vite <strong>descarta los componentes que no importas</strong> (<em>tree-shaking</em>). Pero hay un detalle que sale del <code>package.json</code> de Bootstrap: sus archivos están marcados con <code>"sideEffects"</code>, porque <strong>importar un componente ya activa su API de datos</strong> (pone su escuchador en <code>document</code>). Es decir:</p>
+<pre class="bloque"><code>import 'bootstrap/js/dist/collapse.js'          // activa data-bs-toggle="collapse", sin más
+import Collapse from 'bootstrap/js/dist/collapse.js'   // lo mismo, y además te da la clase</code></pre>
+          <p>Si solo importas <code>Dialog</code>, un botón con <code>data-bs-toggle="collapse"</code> <strong>no hará nada</strong>, porque el código de Collapse no ha entrado en tu web. Cuánto se ahorra y cómo afinarlo lo tienes en la <a href="leccion-personalizacion.html#optimizar">lección 45, sección 14</a>.</p>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section id="tu-codigo">
+          <h2 class="fs-3xl fw-bold">8. Tu JavaScript junto al de Bootstrap</h2>
+          <p>Cuando tu web tiene varias páginas, repetir la URL larguísima del CDN en cada <code>import</code> es pedir problemas: el día que cambies de versión, se te olvidará una. Dos soluciones limpias:</p>
+
+          <h3 class="fs-xl fw-bold mt-6">A) Un archivo puente</h3>
+<pre class="bloque"><code>// js/bootstrap.js  ← el ÚNICO sitio con la URL
+export * from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'</code></pre>
+<pre class="bloque"><code>// js/app.js
+import { Toast } from './bootstrap.js'
+
+document.querySelector('#guardar')?.addEventListener('click', () =&gt; {
+  Toast.getOrCreateInstance('#aviso').show()
+})</code></pre>
+<pre class="bloque"><code>&lt;!-- En cada página, al final del &lt;body&gt; --&gt;
+&lt;script type="module" src="js/app.js"&gt;&lt;/script&gt;</code></pre>
+          <p>Fíjate: <strong>ya no hace falta</strong> la etiqueta <code>&lt;script src="…bootstrap.bundle.min.js"&gt;</code>. Al importar <code>app.js</code> se importa <code>bootstrap.js</code>, que importa el bundle, y el bundle activa la API de datos. Para pasar a la versión siguiente, o a tu copia local, cambias <strong>una línea</strong>.</p>
+
+          <h3 class="fs-xl fw-bold mt-8">B) Un import map</h3>
+          <p>Lo de la <a href="#sin-bundle">sección 6</a>, pero apuntando al bundle: <code>"bootstrap": "…/bootstrap.bundle.min.js"</code>. Así en todos tus módulos escribes <code>import { Toast } from 'bootstrap'</code>, igual que en un proyecto con Vite. Si algún día te pasas a Vite, tu código no cambia.</p>
+
+          <div class="nota theme-success mt-5">
+            <p>🧠 <strong>Tres costumbres que evitan sustos:</strong></p>
+            <ul class="mb-0">
+              <li>Usa <code>?.</code> (<code>document.querySelector('#guardar')?.addEventListener</code>) si el mismo <code>app.js</code> se carga en páginas donde ese botón no existe.</li>
+              <li>Escucha los eventos de Bootstrap (<code>shown.bs.dialog</code>…) en vez de poner temporizadores para “esperar a la animación”.</li>
+              <li>Nunca edites el archivo de Bootstrap. Lo tuyo, en tus archivos.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section id="dos-copias">
+          <h2 class="fs-3xl fw-bold">9. Dos copias: el error invisible</h2>
+          <p>Recuerda la regla 3: un módulo se ejecuta <strong>una vez por URL</strong>. Si la URL cambia, aunque sea el mismo archivo, el navegador lo trata como otro módulo distinto. Ejemplos reales:</p>
+<pre class="bloque"><code>&lt;script type="module" src="js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;              &lt;!-- copia 1 (local) --&gt;
+…
+import { Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/…'   // copia 2 (CDN)
+import { Toast } from './bootstrap.bundle.min.js?v=2'                            // copia 3 (otra URL)</code></pre>
+          <p>Cada copia pone <strong>su propio</strong> escuchador en <code>document</code>. Al pulsar un botón de un panel plegable, la copia 1 lo abre… y la copia 2 lo cierra en el mismo instante. Resultado: <strong>no pasa nada</strong>, y la consola no muestra ningún error. Lo hemos probado con la alpha.2: con una copia el panel se abre; con dos, se queda cerrado.</p>
+          <p>Peor aún: cada copia guarda sus instancias por separado, así que <code>Toast.getInstance(el)</code> de una copia no ve las que creó la otra.</p>
+          <div class="nota theme-warning mt-5">
+            <p>🔎 <strong>Cómo detectarlo:</strong> DevTools → <em>Red</em> → filtra por “bootstrap” y recarga. Si ves dos archivos <code>.js</code> de Bootstrap, ahí está. Pasa mucho en WordPress y Joomla, donde el tema y un plugin cargan cada uno el suyo (lo verás en las lecciones <a href="leccion-wordpress.html">48</a> y <a href="leccion-joomla.html">49</a>).</p>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section id="rendimiento">
+          <h2 class="fs-3xl fw-bold">10. Rendimiento: que no estorbe</h2>
+          <ul>
+            <li><strong>No bloquea la página:</strong> al ser un módulo se descarga en paralelo y se ejecuta al final. Puedes ponerlo en el <code>&lt;head&gt;</code> o al final del <code>&lt;body&gt;</code>; el curso lo pone al final por costumbre.</li>
+            <li><strong>Si la página no tiene nada interactivo</strong> (solo grid, tarjetas, botones normales…), no cargues el JS. Son ≈ 70 KB menos.</li>
+            <li><strong>Para descargarlo cuanto antes</strong> sin ejecutarlo todavía: <code>&lt;link rel="modulepreload" href="…/bootstrap.bundle.min.js"&gt;</code> en el <code>&lt;head&gt;</code>. Útil si el <code>import</code> está escondido dentro de tu <code>app.js</code>.</li>
+            <li><strong>Para cargarlo solo si hace falta:</strong> <code>await import(URL)</code> dentro del clic (sección 4, forma c). Ojo: hasta ese clic, los <code>data-bs-toggle</code> de la página no funcionan.</li>
+          </ul>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section id="consola">
+          <h2 class="fs-3xl fw-bold">11. Leer la consola: los 7 mensajes que más verás</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Mensaje (resumido)</th><th>Qué pasa</th><th>Arreglo</th></tr></thead>
+              <tbody>
+                <tr><td><em>Unexpected token 'export'</em></td><td>Bootstrap cargado sin <code>type="module"</code></td><td>Añade <code>type="module"</code></td></tr>
+                <tr><td><em>Cannot use import statement outside a module</em></td><td>Tu script usa <code>import</code> sin <code>type="module"</code></td><td>Igual, en tu etiqueta</td></tr>
+                <tr><td><em>bootstrap is not defined</em></td><td>Código de v5 que busca <code>window.bootstrap</code></td><td>Importa la clase (sección 4)</td></tr>
+                <tr><td><em>Failed to resolve module specifier "@floating-ui/dom"</em></td><td><code>bootstrap.min.js</code> sin import map</td><td>Usa el bundle o un import map</td></tr>
+                <tr><td><em>…blocked by CORS policy… origin 'null'</em></td><td>Página abierta con doble clic (<code>file://</code>)</td><td>Servidor local (sección 5)</td></tr>
+                <tr><td><em>Failed to find a valid digest in the 'integrity' attribute</em></td><td>La huella no corresponde al archivo</td><td>Copia URL + huella juntas</td></tr>
+                <tr><td><em>TOAST: Option "delay" provided type "string" but expected type "number"</em></td><td>Opción con el tipo equivocado</td><td>Mira el tipo en el <a href="#laboratorio">inspector</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-4">Y el más traicionero no tiene mensaje: <strong>“no pasa nada”</strong>. Repasa en este orden: ¿hay errores en rojo? ¿el archivo aparece en <em>Red</em>? ¿hay dos copias? ¿el <code>data-bs-target</code> lleva <code>#</code>?</p>
+        </section>
+
+        <!-- ============ LABORATORIO ============ -->
+        <section id="laboratorio">
+          <h2 class="fs-3xl fw-bold">🧪 Inspector del módulo</h2>
+          <p>Este inspector hace <code>import * as bootstrap from '…bootstrap.bundle.min.js'</code> (la misma URL que la página, así que no descarga nada nuevo) y te enseña lo que trae <strong>de verdad</strong>. Cada componente guarda sus opciones por defecto en <code>Componente.Default</code> y el tipo que acepta cada una en <code>Componente.DefaultType</code>: es la mejor documentación que hay, porque es el propio código.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="row g-4 mb-4">
+              <div class="md:col-6">
+                <label class="form-label" for="insComponente">Componente</label>
+                <select class="form-control" id="insComponente" disabled><option>Cargando…</option></select>
+              </div>
+              <div class="md:col-6">
+                <p class="form-label mb-2">Datos de la clase</p>
+                <p class="mb-0 fs-sm" id="insDatos">…</p>
+              </div>
+            </div>
+            <div class="row g-4">
+              <div class="lg:col-6">
+                <p class="fw-semibold mb-2">Opciones y tipos</p>
+                <div class="table-responsive border rounded-5" style="max-height: 22rem">
+                  <table class="table table-sm mb-0"><thead><tr><th>Opción</th><th>Por defecto</th><th>Tipo</th></tr></thead><tbody id="insOpciones"></tbody></table>
+                </div>
+              </div>
+              <div class="lg:col-6">
+                <p class="fw-semibold mb-2">Así la usarías</p>
+                <pre class="consola" id="insCodigo"></pre>
+              </div>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>💡 Haz lo mismo tú en la consola de cualquier página con Bootstrap 6: <code>const bs = await import('https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js')</code> y después <code>bs.Toast.Default</code>. Si la página ya lo cargó con esa URL, no se vuelve a descargar.</p>
+          </div>
+        </section>
+
+        <!-- ============ CHULETA ============ -->
+        <section id="chuleta">
+          <h2 class="fs-3xl fw-bold">📝 Chuleta del JavaScript de Bootstrap</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <tbody>
+                <tr><td>El archivo que enlazas</td><td><code>dist/js/bootstrap.bundle.min.js</code>, con <code>type="module"</code></td></tr>
+                <tr><td>Qué trae el bundle</td><td>Bootstrap + Floating UI + Vanilla Calendar Pro</td></tr>
+                <tr><td>Usar una clase</td><td><code>&lt;script type="module"&gt; import { Toast } from '…misma URL…'</code></td></tr>
+                <tr><td>Todo de una vez</td><td><code>import * as bootstrap from '…'</code></td></tr>
+                <tr><td>Bajo demanda</td><td><code>const { Dialog } = await import(url)</code></td></tr>
+                <tr><td>En local</td><td>Servidor local siempre (Live Server, <code>python -m http.server</code>, <code>npx serve</code>)</td></tr>
+                <tr><td>Sin bundle</td><td><code>&lt;script type="importmap"&gt;</code> con <code>@floating-ui/dom</code> y <code>vanilla-calendar-pro</code></td></tr>
+                <tr><td>npm</td><td><code>npm i bootstrap@6.0.0-alpha.2 @floating-ui/dom vanilla-calendar-pro</code></td></tr>
+                <tr><td>La URL en un solo sitio</td><td><code>js/bootstrap.js</code> con <code>export * from '…'</code>, o un import map</td></tr>
+                <tr><td>Arranca solo al cargar</td><td>Carrusel con autoplay, ScrollSpy, pestaña activa, drawer abierto</td></tr>
+                <tr><td>Opciones de un componente</td><td><code>Componente.Default</code> y <code>Componente.DefaultType</code></td></tr>
+                <tr><td>Versión</td><td><code>Componente.VERSION</code> → <code>"6.0.0-alpha.2"</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ TEST ============ -->
+        <section id="test">
+          <h2 class="fs-3xl fw-bold">❓ Mini-test</h2>
+          <div class="vstack gap-3">
+            <details class="border rounded-7 p-4"><summary>1. Has descargado Bootstrap, abres tu página con doble clic y los menús no se abren. El CSS sí funciona. ¿Por qué?</summary><p class="mt-3 mb-0">Los navegadores no cargan módulos desde <code>file://</code>. Ábrela con un servidor local (Live Server, por ejemplo).</p></details>
+            <details class="border rounded-7 p-4"><summary>2. Añades con <code>innerHTML</code> un botón con <code>data-bs-toggle="collapse"</code>. ¿Tienes que inicializarlo?</summary><p class="mt-3 mb-0">No. Bootstrap escucha en <code>document</code> (delegación), así que los elementos nuevos funcionan solos. Solo necesitan código los que arrancan al cargar (un carrusel con autoplay, un ScrollSpy).</p></details>
+            <details class="border rounded-7 p-4"><summary>3. Un botón de plegar no hace nada y no hay errores. En <em>Red</em> ves Bootstrap cargado desde tu carpeta y desde jsDelivr. ¿Qué pasa?</summary><p class="mt-3 mb-0">Hay dos copias: una abre el panel y la otra lo cierra. Deja una sola URL en toda la web.</p></details>
+            <details class="border rounded-7 p-4"><summary>4. ¿Qué diferencia hay entre <code>bootstrap.min.js</code> y <code>bootstrap.bundle.min.js</code>?</summary><p class="mt-3 mb-0">El bundle lleva dentro Floating UI y Vanilla Calendar Pro. El otro las pide por su nombre de paquete, así que necesita npm o un import map.</p></details>
+            <details class="border rounded-7 p-4"><summary>5. Pegas un ejemplo de internet con <code>new bootstrap.Modal(el)</code> y falla. ¿Qué cambias?</summary><p class="mt-3 mb-0">Es código de v5. En v6: <code>&lt;script type="module"&gt;</code>, <code>import { Dialog } from '…'</code> y <code>Dialog.getOrCreateInstance(el).show()</code>.</p></details>
+            <details class="border rounded-7 p-4"><summary>6. ¿Cómo sabes qué opciones acepta el Toast y de qué tipo?</summary><p class="mt-3 mb-0">Con <code>Toast.Default</code> (valores por defecto) y <code>Toast.DefaultType</code> (tipos). Es lo que muestra el inspector.</p></details>
+          </div>
+        </section>
+
+        <!-- ============ RETO ============ -->
+        <section id="reto">
+          <div class="card bg-subtle-primary border-primary">
+            <div class="card-body">
+              <h2 class="fs-2xl fw-bold">🎯 Reto: “mi web sin CDN”</h2>
+              <ul>
+                <li>Parte del reto de la <a href="leccion-css-bootstrap.html#reto">lección 43</a> (o de una carpeta nueva) y copia <code>bootstrap.bundle.min.js</code> a <code>js/</code>.</li>
+                <li>Crea <code>js/bootstrap.js</code> como archivo puente y <code>js/app.js</code> con un botón “Guardar” que muestre un toast.</li>
+                <li>Añade un diálogo de ayuda que se cargue <strong>solo al pulsar</strong> su botón, con <code>import()</code>.</li>
+                <li>Abre la página con doble clic y anota el error de la consola. Después ábrela con un servidor local y comprueba que todo funciona.</li>
+                <li>Por último, provoca el error invisible: carga a la vez tu copia local y la del CDN, y comprueba que un panel plegable deja de abrirse. Luego déjalo bien.</li>
+              </ul>
+              <p class="mb-0">Pista: en <em>Red</em>, con el filtro “bootstrap”, debe aparecer un solo <code>.js</code> de Bootstrap.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-css-bootstrap.html" class="btn-outline theme-secondary">← Lección 43: El CSS de Bootstrap a fondo</a>
+            <a href="leccion-personalizacion.html" class="btn-solid theme-inverse">Lección 45: Personalización avanzada →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+    import * as bootstrap from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const $ = id => document.getElementById(id)
+
+    // ---- 3. Elementos creados después: nadie llama a Bootstrap ----
+    const zona = $('zonaNueva')
+    let n = 0
+    const limpiarAviso = () => zona.querySelector('p.fg-2')?.remove()
+
+    $('crearCollapse').addEventListener('click', () => {
+      limpiarAviso()
+      n++
+      zona.insertAdjacentHTML('beforeend', `
+        <div>
+          <button class="btn-outline theme-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#panel-${n}" aria-expanded="false" aria-controls="panel-${n}">Abrir el panel ${n}</button>
+          <div class="collapse" id="panel-${n}"><div class="p-3 mt-2 rounded-5 bg-subtle-primary">👋 Soy el panel ${n}, creado con innerHTML. Nadie me ha inicializado.</div></div>
+        </div>`)
+    })
+    $('crearTooltip').addEventListener('click', () => {
+      limpiarAviso()
+      n++
+      zona.insertAdjacentHTML('beforeend', `
+        <div><button class="btn-solid theme-accent btn-sm" type="button" data-bs-toggle="tooltip" data-bs-title="Tooltip ${n}: creado la primera vez que me apuntas">Pasa el ratón o el foco por aquí (${n})</button></div>`)
+    })
+    $('vaciarZona').addEventListener('click', () => {
+      // Antes de borrar, se "desenchufan" las instancias que existan
+      zona.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => bootstrap.Tooltip.getInstance(el)?.dispose())
+      zona.querySelectorAll('.collapse').forEach(el => bootstrap.Collapse.getInstance(el)?.dispose())
+      zona.innerHTML = '<p class="fs-sm fg-2 mb-0">Aquí aparecerán los elementos nuevos.</p>'
+    })
+
+    // ---- Inspector del módulo ----
+    const componentes = Object.entries(bootstrap)
+      .filter(([, valor]) => typeof valor === 'function')
+      .sort(([a], [b]) => a.localeCompare(b))
+
+    const select = $('insComponente')
+    select.innerHTML = componentes.map(([nombre]) => `<option value="${nombre}">${nombre}</option>`).join('')
+    select.value = 'Toast'
+    select.disabled = false
+
+    const texto = valor => {
+      if (typeof valor === 'function') return 'ƒ función'
+      if (valor instanceof Element) return '<elemento>'
+      const json = JSON.stringify(valor)
+      if (json === undefined) return String(valor)
+      return json.length > 60 ? json.slice(0, 57) + '…' : json
+    }
+    const escapar = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
+    const kebab = s => s.replace(/[A-Z]/g, m => '-' + m.toLowerCase())
+
+    function inspeccionar () {
+      const nombre = select.value
+      const Clase = bootstrap[nombre]
+      let defecto = {}
+      let tipos = {}
+      try { defecto = Clase.Default || {} } catch {}
+      try { tipos = Clase.DefaultType || {} } catch {}
+      let nombreInterno = '?'
+      try { nombreInterno = Clase.NAME } catch {}
+      let version = '?'
+      try { version = Clase.VERSION } catch {}
+
+      const opciones = Object.keys({ ...defecto, ...tipos })
+      $('insDatos').innerHTML = `<code>${nombre}.NAME</code> → <code>"${escapar(nombreInterno)}"</code><br>
+        <code>${nombre}.VERSION</code> → <code>"${escapar(version)}"</code><br>
+        Sus eventos terminan en <code>.bs.${escapar(nombreInterno)}</code><br>
+        ${opciones.length} opciones`
+      $('insOpciones').innerHTML = opciones.length
+        ? opciones.map(o => `<tr><td><code>${o}</code><br><span class="fs-xs fg-3">data-bs-${kebab(o)}</span></td>
+            <td><code>${o in defecto ? escapar(texto(defecto[o])) : '—'}</code></td>
+            <td class="fs-xs">${escapar(tipos[o] || '—').replaceAll('|', ' | ')}</td></tr>`).join('')
+        : '<tr><td colspan="3" class="fg-2">Este componente no tiene opciones.</td></tr>'
+
+      const ejemplo = opciones.find(o => typeof defecto[o] === 'number') || opciones.find(o => typeof defecto[o] === 'boolean')
+      let objeto = ''
+      if (ejemplo) {
+        const v = defecto[ejemplo]
+        objeto = `, {\n    ${ejemplo}: ${typeof v === 'boolean' ? !v : v * 2}   // por defecto: ${v}\n  }`
+      }
+      $('insCodigo').textContent =
+`<script type="module">
+  import { ${nombre} } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+  const el = document.querySelector('#mi-${nombreInterno}')
+  const instancia = ${nombre}.getOrCreateInstance(el${objeto})
+  // Sus eventos se llaman "acción.bs.${nombreInterno}": míralos en su lección
+<\/script>`
+    }
+    select.addEventListener('change', inspeccionar)
+    inspeccionar()
+  </script>
+</body>
+</html>

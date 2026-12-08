@@ -18,7 +18,7 @@
 | 4 | Colores, temas y modo oscuro | `leccion-03-colores-y-temas.html` (L9) |
 | 5 | Tipografía y fuentes personalizadas | `leccion-04-tipografia.html` (L12) |
 | 6 | Efectos: sombras, hover, transiciones, animaciones | `leccion-05-efectos.html` (L13) |
-| 7 | Personalización avanzada (variables, capas, Sass) | `leccion-personalizacion.html` (L43) |
+| 7 | Personalización avanzada (variables, capas, Sass) | `leccion-personalizacion.html` (L45) |
 | 8 | Proyecto final: landing page completa | `proyecto-final.html` |
 | 9 | Chuleta (cheat sheet) y retos | este manual |
 | 10 | Grid a fondo | `leccion-grid.html` (L3) |
@@ -26,7 +26,7 @@
 | 12 | Formularios a fondo | `leccion-formularios.html` (L6) |
 | 13 | Navegación y contenido | `leccion-navegacion-contenido.html` (L7) |
 | 14 | Componentes interactivos y JavaScript | `leccion-javascript.html` (L8) |
-| 15 | Accesibilidad, rendimiento y buenas prácticas | `leccion-accesibilidad.html` (L44) |
+| 15 | Accesibilidad, rendimiento y buenas prácticas | `leccion-accesibilidad.html` (L46) |
 | 16 | Hero profesional | `leccion-hero.html` (L14) |
 | 17 | Carrusel de imágenes | `leccion-carrusel.html` (L15) |
 | 18 | Sliders de imágenes | `leccion-sliders.html` (L16) |
@@ -44,9 +44,9 @@
 | 30 | Ventanas modales | `leccion-modales.html` (L26) |
 | 31 | Acordeones y desplegables | `leccion-acordeones.html` (L27) |
 | 32 | Pestañas | `leccion-pestanas.html` (L28) |
-| 33 | Crear una web completa | `leccion-crear-pagina.html` (L45) |
-| 34 | Convertir a WordPress | `leccion-wordpress.html` (L46) |
-| 35 | Convertir a Joomla | `leccion-joomla.html` (L47) |
+| 33 | Crear una web completa | `leccion-crear-pagina.html` (L47) |
+| 34 | Convertir a WordPress | `leccion-wordpress.html` (L48) |
+| 35 | Convertir a Joomla | `leccion-joomla.html` (L49) |
 | 36 | Alertas y avisos | `leccion-alertas.html` (L29) |
 | 37 | Barras de progreso | `leccion-progreso.html` (L30) |
 | 38 | Migas de pan (breadcrumbs) | `leccion-breadcrumbs.html` (L31) |
@@ -61,8 +61,10 @@
 | 47 | Scrollspy | `leccion-scrollspy.html` (L40) |
 | 48 | Combobox | `leccion-combobox.html` (L41) |
 | 49 | Datepicker | `leccion-datepicker.html` (L42) |
+| 50 | El CSS de Bootstrap a fondo | `leccion-css-bootstrap.html` (L43) |
+| 51 | El JavaScript de Bootstrap a fondo | `leccion-js-bootstrap.html` (L44) |
 
-> 🗺️ **Orden recomendado de estudio** (el mismo que el campus `index.html`): L1 → L2 Flexbox → L3 Grid → L4 Utilidades → L5 Componentes → L6 Formularios → L7 Navegación → L8 JavaScript → L9 Colores → L10 Combinar colores → L11 Degradados → L12 Tipografía → L13 Efectos → L14 Hero → L15 Carrusel → L16 Sliders → L17 3D → L18 Iconos y redes → L19 Menús → L20 Footers → L21 Formularios pro → L22 Tarjetas → L23 Tablas → L24 Galerías → L25 Botones → L26 Modales → L27 Acordeones → L28 Pestañas → L29 Alertas → L30 Progreso → L31 Migas de pan → L32 Paginación → L33 Tooltips → L34 Popovers → L35 Spinners → L36 Toasts → L37 Listas → L38 Badges → L39 Offcanvas → L40 Scrollspy → L41 Combobox → L42 Datepicker → L43 Personalización → L44 Accesibilidad → L45 Crear web → L46 WordPress → L47 Joomla → 🏆 Proyecto final. Los módulos 10–49 del manual amplían los temas con lección propia.
+> 🗺️ **Orden recomendado de estudio** (el mismo que el campus `index.html`): L1 → L2 Flexbox → L3 Grid → L4 Utilidades → L5 Componentes → L6 Formularios → L7 Navegación → L8 JavaScript → L9 Colores → L10 Combinar colores → L11 Degradados → L12 Tipografía → L13 Efectos → L14 Hero → L15 Carrusel → L16 Sliders → L17 3D → L18 Iconos y redes → L19 Menús → L20 Footers → L21 Formularios pro → L22 Tarjetas → L23 Tablas → L24 Galerías → L25 Botones → L26 Modales → L27 Acordeones → L28 Pestañas → L29 Alertas → L30 Progreso → L31 Migas de pan → L32 Paginación → L33 Tooltips → L34 Popovers → L35 Spinners → L36 Toasts → L37 Listas → L38 Badges → L39 Offcanvas → L40 Scrollspy → L41 Combobox → L42 Datepicker → L43 CSS de Bootstrap → L44 JavaScript de Bootstrap → L45 Personalización → L46 Accesibilidad → L47 Crear web → L48 WordPress → L49 Joomla → 🏆 Proyecto final. Los módulos 10–51 del manual amplían los temas con lección propia.
 
 Empieza abriendo **`index.html`**: es el campus del curso con enlaces a todo.
 
@@ -721,7 +723,7 @@ Una rejilla de tarjetas de producto que se elevan, con zoom en la imagen, botón
 
 Cuando quieres cambiar Bootstrap **de raíz** (y quitar lo que no usas), compilas tú el Sass.
 
-### 7.0 Los 3 niveles de personalización (ampliación, Lección 43)
+### 7.0 Los 3 niveles de personalización (ampliación, Lección 45)
 
 > 👉 Lección práctica: `leccion-personalizacion.html` (con el laboratorio “diseña tu Bootstrap”).
 
@@ -1210,7 +1212,7 @@ el.addEventListener('hide.bs.dialog', e => { if (sinGuardar) e.preventDefault() 
 
 ## Módulo 15 — Accesibilidad, rendimiento y buenas prácticas ♿
 
-> 👉 Lección práctica: `leccion-accesibilidad.html` (Lección 44, con comprobador de contraste, auditor y checklist).
+> 👉 Lección práctica: `leccion-accesibilidad.html` (Lección 46, con comprobador de contraste, auditor y checklist).
 
 Una web está terminada cuando la puede usar todo el mundo, carga rápido y se puede mantener.
 
@@ -1965,7 +1967,7 @@ Un panel cada vez en el mismo hueco. Si cambias de página, es navegación.
 
 ## Módulo 33 — Crear una web completa 🏗️
 
-> 👉 Lección práctica: `leccion-crear-pagina.html` (Lección 45). Web terminada: `proyectos/web-base/index.html`.
+> 👉 Lección práctica: `leccion-crear-pagina.html` (Lección 47). Web terminada: `proyectos/web-base/index.html`.
 
 1. **Planificar**: quién la visita y qué quieres que haga.
 2. **Boceto**, primero en móvil.
@@ -1988,7 +1990,7 @@ Una web estática no envía correos sola. Prueba a 360, 768, 1024 y 1440 px y co
 
 ## Módulo 34 — Convertir a WordPress 🔵
 
-> 👉 Lección práctica: `leccion-wordpress.html` (Lección 46). Tema: `proyectos/wordpress-tema/mi-tema-bootstrap/`.
+> 👉 Lección práctica: `leccion-wordpress.html` (Lección 48). Tema: `proyectos/wordpress-tema/mi-tema-bootstrap/`.
 
 | HTML | Tema |
 |---|---|
@@ -2010,7 +2012,7 @@ wp_enqueue_script_module( 'mtb-bootstrap', MTB_BS_JS, array(), null ); // type="
 
 ## Módulo 35 — Convertir a Joomla 🟠
 
-> 👉 Lección práctica: `leccion-joomla.html` (Lección 47). Plantilla: `proyectos/joomla-plantilla/`.
+> 👉 Lección práctica: `leccion-joomla.html` (Lección 49). Plantilla: `proyectos/joomla-plantilla/`.
 
 | Concepto | Qué es |
 |---|---|
@@ -2441,6 +2443,74 @@ Calendario nuevo de Bootstrap 6 (usa Vanilla Calendar Pro, incluido en el bundle
 - Al teclear, el formato debe ser exacto (`5/6/2027`, no `05/06/2027`); los rangos no se pueden teclear.
 - `setSelectedDates()` no valida, no cambia de mes ni lanza `change`.
 - No uses `toISOString()` para obtener la fecha local.
+
+---
+
+## Módulo 50 — El CSS de Bootstrap a fondo 🎨
+
+> 👉 Lección práctica: `leccion-css-bootstrap.html` (Lección 43, con rayos X del CSS en vivo, buscador de variables y generador de `<link>`)
+
+`dist/css/` trae 4 sabores × 3 formatos (`.css`, `.min.css`, `.min.css.map`):
+
+| Sabor | Qué trae | `.min` / gzip |
+|---|---|---|
+| `bootstrap` | Todo | ≈ 409 KB / 54 KB |
+| `bootstrap-grid` | Contenedores, filas, columnas y utilidades de flex/espaciado/display | ≈ 97 KB / 12 KB |
+| `bootstrap-reboot` | Variables + Reboot | ≈ 35 KB / 6 KB |
+| `bootstrap-utilities` | Variables + helpers + utilidades | ≈ 143 KB / 20 KB |
+
+```html
+<!-- CDN (con huella) -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet"
+      integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+<!-- Local (sin integrity): la ruta es relativa a la página -->
+<link href="css/bootstrap.min.css" rel="stylesheet">     <!-- desde index.html -->
+<link href="../css/bootstrap.min.css" rel="stylesheet">  <!-- desde blog/entrada.html -->
+```
+
+Con npm + Vite: `import 'bootstrap/dist/css/bootstrap.min.css'`. Huella propia: `openssl dgst -sha384 -binary f.css | openssl base64 -A`.
+
+### Dentro del archivo
+Cabecera con licencia → `:root { --bs-… }` (**fuera de capas**) → `@layer colors, config, root, reboot, layout, content, forms, components, custom, helpers, utilities;` → modo oscuro → reglas en sus capas → `/*# sourceMappingURL=… */`.
+
+### Trampas
+- Editar `bootstrap.min.css` rompe su `integrity` y lo bloquea: tus cambios, en tu CSS, cargado después.
+- Las variables de `:root` se cambian **sin capa** y **después** de Bootstrap.
+- `bootstrap-grid` no trae colores: `bg-primary` no hace nada.
+- Clases con `:` en tu CSS: `.md\:col-6` (o `CSS.escape('md:col-6')`); `2xl:` → `.\32 xl\:`.
+- `btn-primary`, `text-muted`… son de v5: en v6 no existen.
+
+---
+
+## Módulo 51 — El JavaScript de Bootstrap a fondo ⚙️
+
+> 👉 Lección práctica: `leccion-js-bootstrap.html` (Lección 44, con elementos creados al vuelo e inspector del módulo)
+
+| Archivo | Qué lleva |
+|---|---|
+| `bootstrap.bundle.min.js` | Bootstrap + Floating UI + Vanilla Calendar Pro (≈ 262 KB / 70 KB gzip) |
+| `bootstrap.min.js` | Solo Bootstrap; pide `@floating-ui/dom` y `vanilla-calendar-pro` por nombre (≈ 184 KB / 46 KB) |
+
+Al cargarse: escuchadores **delegados en `document`** (los elementos añadidos después funcionan solos); en `load` arranca carruseles con `data-bs-autoplay="true"`, ScrollSpy, la pestaña `.active` y drawers abiertos; tooltips y popovers se crean al primer hover/foco.
+
+```html
+<!-- Un solo sitio con la URL -->
+<script type="importmap">
+{ "imports": { "bootstrap": "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" } }
+</script>
+<script type="module">
+  import { Toast } from 'bootstrap'
+  const { Dialog } = await import('bootstrap')   // o bajo demanda
+</script>
+```
+
+Sin bundle, el import map también mapea `@floating-ui/dom` y `vanilla-calendar-pro` (por ejemplo a `https://cdn.jsdelivr.net/npm/@floating-ui/dom@1/+esm`). Con npm: `npm i bootstrap@6.0.0-alpha.2 @floating-ui/dom vanilla-calendar-pro`; importar un componente ya activa su API de datos.
+
+### Trampas
+- **`file://`**: los módulos no cargan con doble clic → servidor local (Live Server, `python -m http.server`, `npx serve`).
+- **Dos copias** (local + CDN, o la misma URL con `?v=2`): dos escuchadores, el panel se abre y se cierra a la vez y no hay error.
+- No existe `window.bootstrap` (v5): importa las clases. Un `onclick=""` no las ve.
+- `Componente.Default` y `Componente.DefaultType` dicen qué opciones acepta y de qué tipo.
 
 ---
 

@@ -60,14 +60,152 @@ def sintetizar(texto, pron):
     return muestras, sr
 
 
+SR_GRABACION = 48000
+
+
+def leer_pcm(ruta, filtro=None):
+    """Lee cualquier audio (wav, mp3, m4a…) como muestras int16 mono a 48 kHz."""
+    cmd = ['ffmpeg', '-loglevel', 'error', '-i', str(ruta)]
+    if filtro:
+        cmd += ['-af', filtro]
+    cmd += ['-ac', '1', '-ar', str(SR_GRABACION), '-f', 's16le', '-']
+    return array.array('h', subprocess.run(cmd, check=True, capture_output=True).stdout)
+
+
+# Quita el silencio del principio y del final de cada frase grabada
+RECORTE = ('silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,'
+           'areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse')
+
+
+def frases_grabadas(ruta, n, esperadas):
+    """Devuelve una lista con el audio de cada una de las n frases.
+
+    ruta puede ser:
+      - una carpeta con un archivo por frase (001.wav, 002.m4a…), en orden;
+      - un único archivo con toda la lección leída, dejando una pausa larga
+        (unos 2 segundos) entre frase y frase: se corta por los n-1 silencios más largos.
+    """
+    ruta = Path(ruta)
+    if ruta.is_dir():
+        archivos = sorted(f for f in ruta.iterdir() if f.suffix.lower() in ('.wav', '.mp3', '.m4a', '.ogg', '.flac', '.aac'))
+        if len(archivos) != n:
+            sys.exit(f'La carpeta {ruta} tiene {len(archivos)} audios y el guion tiene {n} frases.')
+        return [leer_pcm(f, RECORTE) for f in archivos]
+
+    r = subprocess.run(['ffmpeg', '-i', str(ruta), '-af', 'silencedetect=noise=-40dB:d=0.5', '-f', 'null', '-'],
+                       capture_output=True, text=True)
+    ini = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', r.stderr)]
+    fin = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', r.stderr)]
+    m = re.search(r'Duration: (\d+):(\d+):([\d.]+)', r.stderr)
+    total = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else 1e9
+    fin += [total] * (len(ini) - len(fin))
+    # sin contar el silencio del principio ni el del final de la grabación
+    silencios = [(a, b) for a, b in zip(ini, fin) if a > 0.3 and b < total - 0.3]
+    if len(silencios) < n - 1:
+        sys.exit(f'En la grabación solo hay {len(silencios) + 1} trozos separados por pausas y el guion tiene {n} frases. '
+                 'Deja una pausa de unos 2 segundos entre frase y frase.')
+    cortes = elegir_cortes(silencios, esperadas, total)
+    todo = leer_pcm(ruta)
+    limites = [0] + [int(c * SR_GRABACION) for c in cortes] + [len(todo)]
+    trozos = []
+    tmp = CACHE / 'trozo.raw'
+    CACHE.mkdir(parents=True, exist_ok=True)
+    for a, b in zip(limites, limites[1:]):
+        tmp.write_bytes(todo[a:b].tobytes())
+        trozos.append(leer_pcm_raw(tmp))
+    return trozos
+
+
+def duracion_hablada(muestras, sr, umbral=180):
+    """Segundos entre el primer y el último sonido (sin silencios de los extremos)."""
+    i = next((k for k, v in enumerate(muestras) if abs(v) > umbral), 0)
+    j = next((k for k in range(len(muestras) - 1, -1, -1) if abs(muestras[k]) > umbral), len(muestras))
+    return max(0.3, (j - i) / sr)
+
+
+def elegir_cortes(silencios, esperadas, total):
+    """Elige n-1 pausas donde cortar la grabación.
+
+    Combina dos pistas: las pausas largas (entre frases dejas ~2 s) y la duración
+    esperada de cada frase (la de la voz sintética, a escala). Así una pausa larga
+    dentro de una frase no descuadra el resto.
+    """
+    n = len(esperadas)
+    largas = sorted((b - a for a, b in silencios), reverse=True)[:n - 1]
+    hueco = sum(largas) / max(1, len(largas))          # pausa típica entre frases
+    escala = max(0.2, (total - hueco * (n - 1)) / sum(esperadas))
+    pos = [0.0] + [(a + b) / 2 for a, b in silencios] + [total]
+    dur = [0.0] + [b - a for a, b in silencios] + [0.0]
+    m = len(pos)
+    INF = float('inf')
+    # coste[k][j]: mejor coste con k frases terminadas y el último corte en pos[j]
+    coste = [[INF] * m for _ in range(n + 1)]
+    previo = [[-1] * m for _ in range(n + 1)]
+    coste[0][0] = 0.0
+    for k in range(1, n + 1):
+        e = esperadas[k - 1] * escala + hueco
+        for j in range(1, m):
+            if k < n and j == m - 1:
+                continue
+            if k == n and j != m - 1:
+                continue
+            mejor, de = INF, -1
+            for i in range(0, j):
+                c0 = coste[k - 1][i]
+                if c0 == INF:
+                    continue
+                largo = pos[j] - pos[i]
+                c = c0 + ((largo - e) / max(e, 1.0)) ** 2 - (0 if j == m - 1 else 1.5 * min(dur[j], hueco))
+                if c < mejor:
+                    mejor, de = c, i
+            coste[k][j], previo[k][j] = mejor, de
+    j, cortes = m - 1, []
+    for k in range(n, 0, -1):
+        j = previo[k][j]
+        if k > 1:
+            cortes.append(pos[j])
+    return sorted(cortes)
+
+
+def leer_pcm_raw(ruta):
+    out = subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR_GRABACION), '-ac', '1', '-i', str(ruta),
+                          '-af', RECORTE, '-f', 's16le', '-'], check=True, capture_output=True).stdout
+    return array.array('h', out)
+
+
+def lectura(guion, ruta):
+    """Escribe el guion de lectura para grabar la voz."""
+    out = [f"# Guion de lectura · {guion.get('etiqueta', '')} · {guion['titulo']}", '',
+           'Cómo grabar:', '',
+           '- Lee las frases en orden, con calma.',
+           '- **Deja unos 2 segundos de silencio entre frase y frase** (y no hagas pausas tan largas dentro de una frase).',
+           '- Si te equivocas, para, deja la pausa y repite la frase entera; luego borra el trozo malo antes de entregar el audio.',
+           '- Vale cualquier formato (m4a, mp3, wav). También puedes grabar un archivo por frase (001, 002…).', '']
+    n = 0
+    for e in guion['escenas']:
+        cab = e.get('titulo') or guion['titulo']
+        if e.get('numero'):
+            cab = f"{e['numero']}. {cab}"
+        out += [f'## {cab}', '']
+        for item in e.get('voz', []):
+            n += 1
+            texto = item if isinstance(item, str) else item['texto']
+            out.append(f'{n}. {texto}')
+        out.append('')
+    out.append(f'_Total: {n} frases._')
+    ruta.write_text('\n'.join(out) + '\n', encoding='utf-8')
+    return n
+
+
 def estilos_de_leccion(ruta):
     html = ruta.read_text(encoding='utf-8')
     head = html.split('</head>')[0]
     return '\n'.join(re.findall(r'<style[^>]*>(.*?)</style>', head, flags=re.S))
 
 
-def construir_linea_de_tiempo(guion, pron):
-    escenas, audio, sr = [], array.array('h'), None
+def construir_linea_de_tiempo(guion, pron, grabadas=None):
+    escenas, audio, sr = [], array.array('h'), (SR_GRABACION if grabadas else None)
+    cola = list(grabadas) if grabadas else None
     t = 0.0
 
     def silencio(seg):
@@ -84,7 +222,7 @@ def construir_linea_de_tiempo(guion, pron):
         silencio(INICIO_ESCENA); t += INICIO_ESCENA
         for item in voz:
             f = {'texto': item} if isinstance(item, str) else dict(item)
-            muestras, _ = sintetizar(f['texto'], pron)
+            muestras = cola.pop(0) if cola is not None else sintetizar(f['texto'], pron)[0]
             dur = len(muestras) / sr
             f['ini'], f['fin'] = t, t + dur
             fin = t + dur
@@ -130,6 +268,8 @@ def main():
     ap.add_argument('--fps', type=int, default=30)
     ap.add_argument('--hasta', type=float, default=None, help='renderizar solo los primeros N segundos (pruebas)')
     ap.add_argument('--fotos', default=None, help='solo capturas: "fin" de cada escena o lista de segundos "12,40.5"')
+    ap.add_argument('--voz', default=None, help='tu grabación: un archivo con toda la lección o una carpeta con un audio por frase')
+    ap.add_argument('--lectura', action='store_true', help='solo escribe el guion de lectura (.md) para grabar la voz')
     a = ap.parse_args()
 
     ruta_guion = Path(a.guion)
@@ -142,8 +282,18 @@ def main():
         shutil.rmtree(trabajo)
     (trabajo / 'f').mkdir(parents=True)
 
+    if a.lectura:
+        n = lectura(guion, salida / f'{nombre}-lectura.md')
+        print(f'Guion de lectura: {salida / (nombre + "-lectura.md")} ({n} frases)')
+        return
+
     print('1/4 Voz…', flush=True)
-    escenas, audio, sr, duracion = construir_linea_de_tiempo(guion, pron)
+    grabadas = None
+    if a.voz:
+        n = sum(len(e.get('voz', [])) for e in guion['escenas'])
+        grabadas = frases_grabadas(a.voz, n, [duracion_hablada(*sintetizar(it if isinstance(it, str) else it['texto'], pron)) for e in guion['escenas'] for it in e.get('voz', [])])
+        print(f'   {n} frases de tu grabación', flush=True)
+    escenas, audio, sr, duracion = construir_linea_de_tiempo(guion, pron, grabadas)
     if a.hasta:
         duracion = min(duracion, a.hasta)
     with wave.open(str(trabajo / 'voz.wav'), 'w') as w:

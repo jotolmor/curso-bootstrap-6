@@ -47,4 +47,21 @@ La duración de cada vídeo sale sola de la narración: lecciones cortas, vídeo
 
 ## Voz
 
-Piper, voz `es-mls_10246-low` (licencia CC BY 4.0). Funciona sin conexión y sin coste.
+La voz definitiva es una grabación propia:
+
+```bash
+# 1. Guion de lectura para grabar (frases numeradas)
+python3 videos/herramientas/generar.py videos/guiones/leccion-03-colores-y-temas.yaml --lectura
+
+# 2. Vídeo con la grabación: un archivo con toda la lección (pausa de ~2 s entre frases)…
+python3 videos/herramientas/generar.py videos/guiones/leccion-03-colores-y-temas.yaml --voz grabacion.m4a
+#    …o una carpeta con un audio por frase (001.m4a, 002.m4a…)
+python3 videos/herramientas/generar.py videos/guiones/leccion-03-colores-y-temas.yaml --voz carpeta/
+```
+
+Con un solo archivo, el programa corta por las pausas largas y usa la duración esperada de
+cada frase para no confundirse con una pausa dentro de una frase. Revisa el `.srt` si algo no cuadra.
+El ritmo del vídeo (cuándo aparece cada punto y cuándo se teclea el código) se ajusta solo a tu voz.
+
+Sin `--voz` se usa una voz sintética provisional (Piper, `es-mls_10246-low`, CC BY 4.0) para
+revisar el montaje.

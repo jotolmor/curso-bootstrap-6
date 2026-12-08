@@ -1,0 +1,162 @@
+# Guion del vídeo del «Proyecto final» (Café Aurora)
+leccion: proyecto-final.html
+titulo: "Proyecto final: Café Aurora"
+etiqueta: Fin del curso
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Una web completa con todo lo aprendido. Marca, hero animado, tarjetas, precios, opiniones, preguntas, reserva y modo oscuro
+    voz:
+      - Hola, y enhorabuena. Has llegado al final del curso.
+      - Para cerrar, vamos a recorrer la web de Café Aurora, una cafetería inventada. Es el proyecto final, y está hecha con todo lo que has aprendido. Vamos a desmontarla, pieza a pieza.
+
+  - tipo: puntos
+    numero: 1
+    titulo: El mapa de la web
+    puntos:
+      - "Navbar con drawer en el móvil"
+      - "Hero con fondo animado"
+      - "Nosotros, carta y club de suscripción"
+      - "Opiniones y preguntas frecuentes"
+      - "Llamada final, pie y diálogo de reserva"
+    voz:
+      - {texto: "Arriba, una navbar pegajosa. En el móvil, el menú se abre en un drawer.", muestra: 1}
+      - {texto: "Un hero oscuro, con un fondo que respira. Título, frase, dos botones, y tres datos que dan confianza.", muestra: 2}
+      - {texto: "Después, por qué nosotros, la carta con los favoritos de la casa, y los planes del club de suscripción.", muestra: 3}
+      - {texto: "Opiniones de clientes, y las preguntas frecuentes con un acordeón.", muestra: 4}
+      - {texto: "Y para cerrar, una última llamada a la acción, el pie, y un diálogo para reservar mesa.", muestra: 5}
+
+  - tipo: codigo
+    numero: 2
+    titulo: "Identidad: fuentes y color de marca"
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.5
+    aplicar_css: true
+    resultado_html: |
+      <div class="p-5 d-flex flex-column gap-4 align-items-start">
+        <p class="fs-3xl fw-bold mb-0">Café Aurora</p>
+        <div class="d-flex flex-wrap gap-3">
+          <button class="btn-solid theme-primary rounded-pill px-6">Reservar mesa</button>
+          <button class="btn-outline theme-primary rounded-pill px-6">Ver la carta</button>
+          <span class="badge theme-primary rounded-pill align-self-center">⭐ Popular</span>
+        </div>
+        <p class="fg-primary fw-semibold text-uppercase fs-sm mb-0">Por qué nosotros</p>
+      </div>
+    voz:
+      - Todo empieza por la identidad. Sin ella, sería otra web de Bootstrap más. Ahora mismo, primary es azul.
+      - {texto: "En root, primary pasa a ser un naranja tostado, el color del café. Primero, el tono base y el fondo.", escribe: ":root {\n  --bs-primary-base: oklch(62% 0.17 45);\n  --bs-primary-bg: oklch(60% 0.17 45);\n"}
+      - {texto: "El color del texto, con light dark, uno para cada modo.", escribe: "  --bs-primary-fg: light-dark(oklch(50% 0.16 45), oklch(78% 0.12 55));\n"}
+      - {texto: "El fondo suave, el borde, y el anillo de foco, del mismo tono.", escribe: "  --bs-primary-bg-subtle: light-dark(oklch(95% 0.03 60), oklch(26% 0.05 45));\n  --bs-primary-border: light-dark(oklch(82% 0.08 55), oklch(48% 0.12 45));\n  --bs-primary-focus-ring: oklch(62% 0.17 45 / .45);\n}\n"}
+      - Y los títulos, con una fuente con serifa, Fraunces. El texto, con Work Sans. Dos fuentes, nunca más.
+
+  - tipo: codigo
+    numero: 3
+    titulo: Un hero que respira
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.3
+    aplicar_css: true
+    resultado_html: |
+      <div class="hero p-8" style="--bs-primary-base: oklch(62% 0.17 45); --bs-primary-bg: oklch(60% 0.17 45); --bs-primary-fg: oklch(50% 0.16 45); --bs-primary-bg-subtle: oklch(95% 0.03 60); --bs-primary-border: oklch(82% 0.08 55)">
+        <span class="badge rounded-pill cristal mb-5 px-4 py-2" style="color:#fff">🌅 Abrimos a las 7:00</span>
+        <p class="fs-5xl fw-bold lh-1 mb-5">El café que te <span class="texto-degradado fst-italic">despierta</span> por dentro.</p>
+        <div class="d-flex flex-wrap gap-3">
+          <button class="btn-solid theme-primary btn-lg rounded-pill px-8">Reservar mesa</button>
+          <span class="btn btn-lg rounded-pill px-8 cristal" style="color:#fff">Ver la carta →</span>
+        </div>
+      </div>
+    voz:
+      - El hero. Un fondo oscuro, con manchas de luz cálida.
+      - {texto: "Tres degradados radiales, uno encima de otro, sobre el marrón del café.", escribe: ".hero {\n  background:\n    radial-gradient(circle at 20% 30%, oklch(70% 0.17 50 / .55), transparent 45%),\n    radial-gradient(circle at 80% 20%, oklch(75% 0.15 85 / .45), transparent 40%),\n    oklch(24% 0.04 50);\n  color: #fff;\n"}
+      - {texto: "El fondo, más grande que la caja, y una animación lenta que lo mueve. Parece que respira.", escribe: "  background-size: 160% 160%;\n  animation: respirar 14s ease-in-out infinite;\n}\n@keyframes respirar { 50% { background-position: 100% 100%; } }\n\n"}
+      - {texto: "El efecto cristal, para la etiqueta y el segundo botón. Fondo translúcido, y backdrop filter, que desenfoca lo de detrás.", escribe: ".cristal {\n  background: rgb(255 255 255 / .1);\n  backdrop-filter: blur(14px) saturate(160%);\n  border: 1px solid rgb(255 255 255 / .25);\n}\n\n"}
+      - {texto: "Y una palabra con texto degradado. El degradado se recorta con la forma de las letras.", escribe: ".texto-degradado {\n  background: linear-gradient(90deg, oklch(85% 0.12 80), oklch(72% 0.17 45));\n  background-clip: text;\n  color: transparent;\n}\n"}
+
+  - tipo: codigo
+    numero: 4
+    titulo: Planes de suscripción
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.2
+    ancho: 1024
+    envoltorio: '<style>.p-6.cafe{--bs-primary-base: oklch(62% 0.17 45); --bs-primary-bg: oklch(60% 0.17 45); --bs-primary-fg: oklch(50% 0.16 45); --bs-primary-bg-subtle: oklch(95% 0.03 60); --bs-primary-border: oklch(82% 0.08 55)}.elevar{transition:transform .25s ease,box-shadow .25s ease}.plan-destacado{transform:scale(1.04)}</style><div class="p-6 cafe">{}</div>'
+    voz:
+      - El club de suscripción. Tres planes, y uno destacado. Un clásico de cualquier web de precios.
+      - {texto: "Una fila de tres columnas desde lg, centradas en vertical.", escribe: "<div class=\"row row-cols-1 lg:row-cols-3 g-6 align-items-center\">\n"}
+      - {texto: "El primer plan. Una tarjeta, con el nombre, el precio en grande, y lo que incluye.", escribe: "  <div class=\"col\"><div class=\"card elevar\"><div class=\"card-body p-6\">\n    <h3 class=\"fs-xl fw-bold\">Curioso</h3>\n    <p class=\"fs-4xl fw-bold my-3\">9 €<span class=\"fs-md fw-normal fg-3\">/mes</span></p>\n    <ul class=\"list-unstyled vstack gap-2 mb-5\"><li>✅ 250 g al mes</li><li>✅ 1 origen</li></ul>\n    <button class=\"btn-outline theme-primary w-100 rounded-pill\">Elegir</button>\n  </div></div></div>\n"}
+      - {texto: "El plan destacado. Un poco más grande, con sombra de color, borde primary, una etiqueta de popular, y el botón sólido.", escribe: "  <div class=\"col\"><div class=\"card plan-destacado shadow-xl shadow-primary border-primary\"><div class=\"card-body p-6\">\n    <div class=\"d-flex justify-content-between align-items-center\">\n      <h3 class=\"fs-xl fw-bold mb-0\">Amante</h3><span class=\"badge theme-primary rounded-pill\">⭐ Popular</span>\n    </div>\n    <p class=\"fs-4xl fw-bold my-3\">16 €<span class=\"fs-md fw-normal fg-3\">/mes</span></p>\n    <ul class=\"list-unstyled vstack gap-2 mb-5\"><li>✅ 500 g al mes</li><li>✅ Envío gratis</li></ul>\n    <button class=\"btn-solid theme-primary w-100 rounded-pill\">Elegir</button>\n  </div></div></div>\n"}
+      - {texto: "Y el tercero, para los más cafeteros.", escribe: "  <div class=\"col\"><div class=\"card elevar\"><div class=\"card-body p-6\">\n    <h3 class=\"fs-xl fw-bold\">Barista</h3>\n    <p class=\"fs-4xl fw-bold my-3\">25 €<span class=\"fs-md fw-normal fg-3\">/mes</span></p>\n    <ul class=\"list-unstyled vstack gap-2 mb-5\"><li>✅ 1 kg al mes</li><li>✅ Envío gratis</li></ul>\n    <button class=\"btn-outline theme-primary w-100 rounded-pill\">Elegir</button>\n  </div></div></div>\n</div>\n"}
+      - El ojo va directo al del centro. Eso es diseño. Guiar la mirada hacia donde quieres que vaya.
+
+  - tipo: puntos
+    numero: 5
+    titulo: Efectos con medida
+    puntos:
+      - ".elevar: la tarjeta sube al pasar el ratón"
+      - ".zoom: la foto se acerca, sin salirse"
+      - ".al-scroll: aparece al hacer scroll, sin JavaScript"
+      - ".flotar: la foto del hero flota"
+      - "prefers-reduced-motion: todo quieto"
+    voz:
+      - {texto: "Los efectos, con medida. La tarjeta sube un poco al pasar el ratón, con una transición y una sombra.", muestra: 1}
+      - {texto: "Las fotos de la carta se acercan, y overflow hidden evita que se salgan de su caja.", muestra: 2}
+      - {texto: "Las secciones aparecen al hacer scroll, con animation timeline view. Sin una línea de JavaScript.", muestra: 3}
+      - {texto: "Y la foto del hero flota, despacio.", muestra: 4}
+      - {texto: "Pero si el visitante ha pedido menos movimiento en su sistema, prefers reduced motion lo para todo. Los efectos nunca pueden molestar.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: Componentes de Bootstrap 6
+    puntos:
+      - "Navbar + drawer: el menú, escrito una vez"
+      - "Acordeón con <details name>"
+      - "Diálogo de reserva con data-bs-toggle"
+      - "Modo oscuro que se recuerda"
+      - "El bundle, con type=\"module\""
+    voz:
+      - {texto: "Los componentes. La navbar, con md navbar expand, y el menú dentro de un drawer que en pantallas anchas se convierte en una fila de enlaces.", muestra: 1}
+      - {texto: "Las preguntas frecuentes, con details nativos que comparten name. Abrir una cierra las demás.", muestra: 2}
+      - {texto: "El botón de reservar abre un dialog, con data bs toggle dialog. Foco atrapado dentro, y escape para cerrar, gratis.", muestra: 3}
+      - {texto: "El modo oscuro cambia data bs theme en el html, y lo guarda en localStorage para la próxima visita. Y gracias a light dark, la marca también cambia de tono.", muestra: 4}
+      - {texto: "Y el bundle de Bootstrap, con type module, como siempre en la versión seis.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: Lo que no se ve
+    puntos:
+      - "Un solo <h1>, después h2 por sección"
+      - "alt en cada foto, aria-label en cada icono"
+      - "Contraste comprobado en los dos modos"
+      - "Navegable entera con el teclado"
+    voz:
+      - {texto: "Y lo que no se ve, pero importa. Un solo h1, el del hero, y un h2 por sección.", muestra: 1}
+      - {texto: "Cada foto con su texto alternativo, y cada botón de solo icono, con su aria label.", muestra: 2}
+      - {texto: "El naranja, comprobado con un medidor de contraste, en modo claro y en modo oscuro.", muestra: 3}
+      - {texto: "Y la web se puede recorrer entera con el teclado. Pruébalo. Tabulador, intro, y escape.", muestra: 4}
+
+  - tipo: puntos
+    titulo: 🎯 Tu proyecto final
+    puntos:
+      - "Elige un negocio, real o inventado"
+      - "Plan y boceto antes del código"
+      - "Tu marca: colores y dos fuentes"
+      - "Al menos 6 componentes de Bootstrap 6"
+      - "Accesible, rápida y con modo oscuro"
+      - "Publícala y enséñala"
+    voz:
+      - {texto: "Y ahora te toca a ti. Elige un negocio, real o inventado. Una librería, un gimnasio, tu propio portafolio.", muestra: 1}
+      - {texto: "Empieza por el plan y el boceto, como en la lección cuarenta y cinco.", muestra: 2}
+      - {texto: "Dale una identidad. Tus colores de marca, y dos fuentes.", muestra: 3}
+      - {texto: "Usa al menos seis componentes de Bootstrap seis. Navbar, tarjetas, acordeón, diálogo, lo que necesites.", muestra: 4}
+      - {texto: "Que sea accesible, rápida, y que funcione en modo oscuro. Pásale Lighthouse.", muestra: 5}
+      - {texto: "Y publícala. Es la mejor carta de presentación que puedes tener.", muestra: 6}
+
+  - tipo: cierre
+    titulo: ¡Enhorabuena!
+    subtitulo: Has terminado el Curso Bootstrap 6
+    voz:
+      - Has empezado sin saber qué era una clase de utilidad, y terminas construyendo webs completas, temas de WordPress, y plantillas de Joomla.
+      - Gracias por llegar hasta aquí. Ahora, a construir. Nos vemos en la web.

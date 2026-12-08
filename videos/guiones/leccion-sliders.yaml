@@ -1,0 +1,144 @@
+# Guion del vídeo de la lección «Sliders de imágenes»
+leccion: leccion-sliders.html
+titulo: Sliders de imágenes
+etiqueta: Lección 16 · Intermedio → Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: scroll-snap, flechas, arrastre, antes y después y marquesinas
+    voz:
+      - Hola. En la lección anterior usaste el carrusel de Bootstrap. En esta vas a construir sliders tú mismo, para entender cómo funcionan por dentro.
+      - La filosofía es sencilla. Primero CSS, y después, un poquito de JavaScript. El navegador ya sabe hacer scroll. Nosotros solo le ayudamos.
+
+  - tipo: puntos
+    numero: 1
+    titulo: ¿Carrusel o slider propio?
+    puntos:
+      - "Carrusel: el componente de Bootstrap, probado y accesible"
+      - "Slider propio: libertad total, más trabajo"
+      - "Úsalo para lo que el componente no hace"
+      - "Pregúntate: ¿esto se va a mirar de verdad?"
+    voz:
+      - {texto: "El carrusel es el componente de catálogo. Trae flechas, puntos, autoplay con pausa, y está probado con lectores de pantalla.", muestra: 1}
+      - {texto: "El slider propio lo construyes tú. Más trabajo, pero libertad total.", muestra: 2}
+      - {texto: "Úsalo para lo que el componente no hace: una marquesina, un antes y después, o una fila de tarjetas con un diseño concreto.", muestra: 3}
+      - {texto: "Y antes de poner un slider, pregúntate si de verdad alguien lo va a mirar.", muestra: 4}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Un slider solo con CSS
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.2
+    voz:
+      - {texto: "El slider más sencillo del mundo es una fila que hace scroll horizontal. Con Bootstrap: d flex, un hueco, y overflow x auto.", escribe: "<div class=\"d-flex gap-4 overflow-x-auto pista\" tabindex=\"0\"\n     role=\"region\" aria-label=\"Fotos del viaje\">\n"}
+      - {texto: "Cada diapositiva, sin encoger: mide el ochenta por ciento.", escribe: "  <div class=\"diapo ratio-4x3 rounded-5 bg-subtle-primary\"></div>\n  <div class=\"diapo ratio-4x3 rounded-5 bg-subtle-success\"></div>\n  <div class=\"diapo ratio-4x3 rounded-5 bg-subtle-warning\"></div>\n</div>\n\n"}
+      - {texto: "Y el imán: scroll snap type en el padre, y scroll snap align en los hijos.", escribe: "<style>\n  .pista { scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }\n  .diapo { flex: 0 0 80%; scroll-snap-align: start; }\n</style>\n"}
+      - Cero JavaScript, y ya funciona con el dedo, la rueda, el trackpad y el teclado. Por eso lleva tabindex cero.
+      - Con align center, la foto elegida queda centrada, y asoman las vecinas.
+
+  - tipo: puntos
+    numero: 3
+    titulo: Errores típicos con scroll-snap
+    puntos:
+      - "El type va en el padre, el align en los hijos"
+      - "Sin overflow-x-auto no hay nada que imantar"
+      - "Hijos que encogen: flex: 0 0 80%"
+      - "No escondas la barra si no hay flechas"
+      - "Imágenes siempre con width y height"
+    voz:
+      - {texto: "Errores típicos. Poner las propiedades al revés. El type va en el padre, y el align, en los hijos.", muestra: 1}
+      - {texto: "Olvidar que el contenedor tiene que hacer scroll.", muestra: 2}
+      - {texto: "Dejar que los hijos encojan. En flex, se encogen para caber, y entonces no hay scroll.", muestra: 3}
+      - {texto: "Esconder la barra de scroll sin poner flechas. Es la única pista de que hay más.", muestra: 4}
+      - {texto: "E imágenes sin ancho y alto, que hacen saltar la fila al cargar.", muestra: 5}
+
+  - tipo: codigo
+    numero: 4
+    titulo: Flechas con muy poco JavaScript
+    lenguaje: javascript
+    archivo: slider.js
+    voz:
+      - La idea clave. No movemos nada nosotros. Los botones solo le dicen al contenedor, haz scroll tanto, y el imán hace el resto.
+      - {texto: "Las flechas usan scroll by, con el ancho de una diapositiva.", escribe: "const pista = document.querySelector('.pista')\nconst paso = () => pista.querySelector('.diapo').offsetWidth + 16\n\nanterior.addEventListener('click', () => pista.scrollBy({ left: -paso() }))\nsiguiente.addEventListener('click', () => pista.scrollBy({ left: paso() }))\n\n"}
+      - {texto: "Los puntos, scroll to, a la posición de cada una.", escribe: "puntos.forEach((punto, i) =>\n  punto.addEventListener('click', () => pista.scrollTo({ left: i * paso() })))\n\n"}
+      - {texto: "Y al hacer scroll, marcamos el punto activo, como mucho una vez por fotograma.", escribe: "pista.addEventListener('scroll', () => requestAnimationFrame(() => {\n  const actual = Math.round(pista.scrollLeft / paso())\n  puntos.forEach((p, i) => p.setAttribute('aria-current', i === actual))\n}))\n"}
+      - Con scroll behavior smooth en el CSS, el salto se convierte en un deslizamiento suave. Y si movieras con transform, perderías el dedo, la inercia y el teclado.
+
+  - tipo: puntos
+    numero: 5
+    titulo: Arrastrar con el ratón
+    puntos:
+      - "pointerdown: solo si es un ratón"
+      - "pointermove: tras 5 px, quita el imán y mueve"
+      - "pointerup: devuelve el imán"
+      - "draggable=\"false\" en las imágenes"
+      - "Nunca bloquees el dedo"
+    voz:
+      - {texto: "En un ordenador sin trackpad, la gente intenta arrastrar la fila con el ratón. Al pulsar, comprobamos que sea un ratón. Si es un dedo, no hacemos nada: el navegador ya lo hace mejor.", muestra: 1}
+      - {texto: "Cuando se ha movido más de cinco píxeles, quitamos el imán y movemos el scroll.", muestra: 2}
+      - {texto: "Al soltar, devolvemos el imán, y encaja en la más cercana.", muestra: 3}
+      - {texto: "Las imágenes, con draggable false, para que el navegador no intente arrastrar la foto.", muestra: 4}
+      - {texto: "Y nunca interceptes el dedo. Rompes la inercia y el scroll de la página.", muestra: 5}
+
+  - tipo: codigo
+    numero: 6
+    titulo: Comparador antes / después
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 1.2
+    aplicar_css: true
+    resultado_html: |
+      <div class="comparador rounded-5">
+        <div class="foto despues"></div>
+        <div class="foto antes"></div>
+        <div class="linea"></div>
+      </div>
+    animar: {selector: ".comparador", variable: "--pos", de: 50, a: 85, desde_frase: 4, hasta_frase: 5}
+    voz:
+      - Perfecto para reformas o retoques. Dos fotos, una encima de otra, y la de arriba se recorta.
+      - {texto: "El comparador guarda la posición en una variable. Y las dos fotos ocupan el mismo sitio.", escribe: ".comparador { --pos: 50; position: relative; aspect-ratio: 16 / 9; overflow: hidden; }\n.foto { position: absolute; inset: 0; }\n.despues { background: linear-gradient(135deg, var(--bs-teal-300), var(--bs-blue-600)); }\n"}
+      - {texto: "La de antes se recorta por la derecha, con clip path. Así no se deforma.", escribe: ".antes {\n  background: linear-gradient(135deg, var(--bs-gray-300), var(--bs-gray-600));\n  clip-path: inset(0 calc(100% - var(--pos) * 1%) 0 0);\n}\n"}
+      - {texto: "Y la línea, en la misma posición.", escribe: ".linea {\n  position: absolute; top: 0; bottom: 0; width: 3px; background: white;\n  left: calc(var(--pos) * 1%);\n}\n"}
+      - Si movemos la variable,
+      - la línea y el recorte van siempre juntos.
+      - El truco accesible es que el control es un input range de verdad, invisible y estirado sobre la foto. Funciona con ratón, dedo, teclado y lector de pantalla, sin programar nada extra.
+
+  - tipo: puntos
+    numero: 7
+    titulo: Más sliders
+    puntos:
+      - "Marquesina infinita: los logos dos veces"
+      - "Pausa al pasar el ratón, y botón de pausa"
+      - "Fundido con Ken Burns para portadas"
+      - "Pila de cartas y sliders movidos por el scroll"
+      - "♿ role=\"region\" + aria-roledescription + aria-label"
+    voz:
+      - {texto: "La marquesina infinita de logos usa un truco de magia muy viejo. Pones los logos dos veces seguidas, y cuando la primera tanda sale, la copia ocupa su sitio. Nadie nota el salto.", muestra: 1}
+      - {texto: "Siempre con pausa al pasar el ratón, y un botón de pausa.", muestra: 2}
+      - {texto: "Para portadas, un fundido con efecto Ken Burns, ese zoom lento de los documentales.", muestra: 3}
+      - {texto: "Y en la lección tienes más: una pila de cartas, o sliders que avanzan con el scroll de la página.", muestra: 4}
+      - {texto: "Todos con su rol, su descripción y su etiqueta, para los lectores de pantalla.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - La web de una agencia de viajes, sin librerías
+      - Portada con tres destinos, fundido y pausa
+      - Fila de ofertas con flechas y arrastre
+      - Un antes y después de un hotel reformado
+      - Una marquesina de aerolíneas con pausa
+    voz:
+      - {texto: "Tu reto: la web de una agencia de viajes, sin librerías de sliders.", muestra: 1}
+      - {texto: "Una portada con tres destinos, fundido, y botón de pausa.", muestra: 2}
+      - {texto: "Una fila de ofertas, con flechas que se desactivan en los extremos, y arrastre con el ratón.", muestra: 3}
+      - {texto: "Un antes y después de un hotel reformado, que funcione con el teclado.", muestra: 4}
+      - {texto: "Y una marquesina de aerolíneas con su botón de pausa.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Efectos 3D con movimiento"
+    voz:
+      - Eso es todo. En la próxima lección veremos los efectos en 3D con movimiento. ¡Hasta pronto!

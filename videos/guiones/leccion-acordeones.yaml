@@ -1,0 +1,165 @@
+# Guion del vídeo de la lección «Acordeones y desplegables»
+leccion: leccion-acordeones.html
+titulo: Acordeones y desplegables
+etiqueta: Lección 27 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: details y summary, variantes, uno o varios abiertos, iconos, animación, anclas, FAQ y Collapse
+    voz:
+      - Hola. Piensa en un acordeón de verdad. Plegado ocupa poco, y solo se estira cuando hace falta.
+      - En la web, igual. Títulos a la vista, y detalles a demanda. En esta lección, cuándo conviene, cómo se monta en la versión 6, y sus primos.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Cuándo usar un acordeón
+    puntos:
+      - "Mucho contenido; cada persona necesita una parte"
+      - "Plegar tiene un precio: un clic y una duda"
+      - "El título es medio acordeón"
+      - "Acordeón y Collapse empujan; el Menu flota"
+    voz:
+      - {texto: "Un acordeón resuelve un problema concreto. Tienes mucho contenido, y cada persona solo necesita una parte.", muestra: 1}
+      - {texto: "Pero plegar tiene un precio. Cada sección cerrada es un clic más, y una duda: ¿estará ahí lo que busco?", muestra: 2}
+      - {texto: "Es como un archivador. Si las etiquetas de los cajones ponen varios uno y varios dos, no sirve. El título es medio acordeón.", muestra: 3}
+      - {texto: "Y no lo confundas. El acordeón y Collapse empujan el contenido hacia abajo. El menú flota por encima.", muestra: 4}
+
+  - tipo: codigo
+    numero: 2
+    titulo: Anatomía en v6
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - En la versión 6, el acordeón es HTML nativo. Bootstrap solo lo viste. Quien abre y cierra es el navegador.
+      - {texto: "El contenedor accordion define las variables.", escribe: "<div class=\"accordion\">\n"}
+      - {texto: "Cada sección es un details. Su primer hijo, el summary, es la barra que se pulsa. Con un icono que gira al abrir.", escribe: "  <details class=\"accordion-item\" name=\"faq\">\n    <summary class=\"accordion-header\">\n      ¿Cuánto tarda el envío?\n      <i class=\"bi bi-chevron-down accordion-icon\" aria-hidden=\"true\"></i>\n    </summary>\n"}
+      - {texto: "Y el contenido, en accordion body.", escribe: "    <div class=\"accordion-body\">De 24 a 48 horas laborables.</div>\n  </details>\n"}
+      - {texto: "Otra sección igual.", escribe: "  <details class=\"accordion-item\" name=\"faq\">\n    <summary class=\"accordion-header\">\n      ¿Puedo devolver un pedido?\n      <i class=\"bi bi-chevron-down accordion-icon\" aria-hidden=\"true\"></i>\n    </summary>\n    <div class=\"accordion-body\">Sí, tienes 30 días.</div>\n  </details>\n</div>\n"}
+      - {texto: "Con el atributo open, una sección empieza abierta.", cambia: {de: "<details class=\"accordion-item\" name=\"faq\">\n    <summary class=\"accordion-header\">\n      ¿Cuánto", a: "<details class=\"accordion-item\" name=\"faq\" open>\n    <summary class=\"accordion-header\">\n      ¿Cuánto"}}
+      - Error típico, herencia de la versión 5. Escribir accordion button, o data bs toggle collapse. Ya no existen. Y si olvidas el summary, el navegador inventa uno que pone, detalles.
+
+  - tipo: puntos
+    numero: 3
+    titulo: Variantes y uno o varios abiertos
+    puntos:
+      - "accordion-flush: sin bordes, dentro de una card"
+      - "accordion-gap: secciones como tarjetas"
+      - "accordion-sm: para barras laterales"
+      - "theme-*: la sección abierta toma el color"
+      - "Mismo name: como mucho uno abierto"
+    voz:
+      - {texto: "Accordion flush quita los bordes laterales, para meterlo dentro de una card o un drawer, sin caja dentro de caja.", muestra: 1}
+      - {texto: "Accordion gap separa las secciones como tarjetas.", muestra: 2}
+      - {texto: "Accordion sm reduce el relleno y la letra. Ideal en barras laterales.", muestra: 3}
+      - {texto: "Y con un tema, la sección abierta toma su color. El color señala: estás aquí.", muestra: 4}
+      - {texto: "¿Uno abierto, o varios? Lo decide el atributo name, como en los radios. Con el mismo name, como mucho uno abierto. Ojo: vale para toda la página. Dos acordeones con el mismo name se cierran entre sí.", muestra: 5}
+
+  - tipo: codigo
+    numero: 4
+    titulo: Iconos con una variable
+    lenguaje: css
+    archivo: estilos.css
+    zoom: 2
+    aplicar_css: true
+    resultado_html: |
+      <div class="accordion accordion-gap icono-equis p-4">
+        <details class="accordion-item" open>
+          <summary class="accordion-header">Abierta: el + gira y es una ×<i class="bi bi-plus-lg accordion-icon"></i></summary>
+          <div class="accordion-body">Mismo icono, otro giro.</div>
+        </details>
+        <details class="accordion-item">
+          <summary class="accordion-header">Cerrada: un +<i class="bi bi-plus-lg accordion-icon"></i></summary>
+          <div class="accordion-body">…</div>
+        </details>
+      </div>
+    voz:
+      - Lo que hace el icono al abrir lo dice una variable. Por defecto, girar ciento ochenta grados.
+      - {texto: "Cámbiala en tu clase, y tienes otro efecto. Un más, girado cuarenta y cinco grados, se convierte en una equis.", escribe: ".accordion.icono-equis {\n  --bs-accordion-btn-icon-transform: rotate(45deg);\n}\n"}
+      - Primero variables, porque aguantan mejor las actualizaciones. Usa selectores solo para lo que no tiene variable, como mover el icono a la izquierda con order.
+
+  - tipo: puntos
+    numero: 5
+    titulo: Animar, anidar y abrir todo
+    puntos:
+      - "::details-content + interpolate-size"
+      - "Sin soporte: funciona igual, sin animar"
+      - "Anidados: cada nivel con su propio name"
+      - "«Abrir todo»: d.open = true, y sin name"
+    voz:
+      - {texto: "Durante años no se podía animar de altura cero a auto. Bootstrap 6 lo consigue con dos novedades de CSS: details content, e interpolate size.", muestra: 1}
+      - {texto: "Donde el navegador no las conoce, el acordeón funciona igual, solo que sin animar. Una buena degradación.", muestra: 2}
+      - {texto: "Puedes meter un acordeón dentro de otro. Pero cada nivel con su propio name. Si no, al abrir el hijo se cierra el padre. Es el bug más desconcertante.", muestra: 3}
+      - {texto: "Y los botones de abrir todo y cerrar todo: basta recorrer los details, y cambiar open. En un grupo exclusivo no funciona: quita el name.", muestra: 4}
+
+  - tipo: puntos
+    numero: 6
+    titulo: Eventos, anclas y FAQ
+    puntos:
+      - "Evento nativo toggle (no hay *.bs.accordion)"
+      - "ayuda#devoluciones: abrirla con unas líneas"
+      - "Collapse: data-bs-hash, de serie"
+      - "FAQ con buscador que ignora tildes"
+      - "JSON-LD: válido, pero sin promesas de SEO"
+    voz:
+      - {texto: "El acordeón no usa JavaScript de Bootstrap. Para enterarte de lo que pasa, el evento nativo toggle, que salta al abrir y al cerrar.", muestra: 1}
+      - {texto: "Si mandas un enlace con almohadilla devoluciones, el navegador baja hasta la sección, pero no la abre. Hacen falta unas líneas.", muestra: 2}
+      - {texto: "Collapse lo trae de serie, con data bs hash.", muestra: 3}
+      - {texto: "Con más de ocho o diez preguntas, un buscador que filtre mientras escribes, y que encuentre envío aunque escribas sin tilde.", muestra: 4}
+      - {texto: "Y puedes describir tus preguntas con datos estructurados. Pero sé realista: Google ya no muestra esos desplegables en sus resultados.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: Collapse, el primo flexible
+    puntos:
+      - "Muestra y oculta cualquier bloque desde cualquier botón"
+      - "«Leer más / Leer menos» con aria-expanded y CSS"
+      - "Un botón, varios objetivos"
+      - "collapse-horizontal: anima el ancho"
+      - "Sin padding ni borde en el propio .collapse"
+    voz:
+      - {texto: "Collapse es el componente que muestra y oculta cualquier bloque, desde cualquier botón.", muestra: 1}
+      - {texto: "Un leer más, leer menos, donde el texto del botón cambia solo con CSS, según aria expanded.", muestra: 2}
+      - {texto: "Un botón con varios objetivos, porque data bs target es un selector.", muestra: 3}
+      - {texto: "Y collapse horizontal, que anima el ancho.", muestra: 4}
+      - {texto: "Un detalle: no pongas relleno ni borde en el propio elemento collapse, o la animación da un salto. Aplícalos a un hijo.", muestra: 5}
+
+  - tipo: puntos
+    numero: 8
+    titulo: Menú lateral, filtros y accesibilidad
+    puntos:
+      - "Menú lateral: accordion-flush + accordion-sm"
+      - "No pongas un enlace dentro del <summary>"
+      - "Filtros: Collapse en móvil, a la vista en escritorio"
+      - "Accesible de fábrica: no lo estropees"
+      - "Lo plegado se indexa y se imprime cerrado"
+    voz:
+      - {texto: "Una barra lateral con grupos plegables, sin JavaScript: un acordeón flush y pequeño, con enlaces. El grupo de la página actual, abierto.", muestra: 1}
+      - {texto: "No pongas un enlace dentro del summary. ¿El clic navega, o despliega?", muestra: 2}
+      - {texto: "Los filtros de una tienda: en el móvil, tras un botón con Collapse. En escritorio, siempre a la vista. Y cada grupo, un acordeón independiente.", muestra: 3}
+      - {texto: "Details viene accesible de fábrica. Se enfoca con Tab, se abre con Enter o Espacio, y el lector anuncia si está contraído o expandido.", muestra: 4}
+      - {texto: "Lo que está en el HTML desde el principio se puede indexar, aunque esté plegado. Pero se imprime cerrado: si tu FAQ se va a imprimir, ábrela antes.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - El centro de ayuda de una tienda
+      - 8 preguntas en dos categorías, cada una con su id
+      - Buscador que ignore tildes
+      - «Abrir todo» y «Cerrar todo»
+      - ayuda.html#devoluciones llega abierta
+    voz:
+      - {texto: "Tu reto: el centro de ayuda de una tienda inventada.", muestra: 1}
+      - {texto: "Ocho preguntas, en dos categorías, cada pregunta con su id.", muestra: 2}
+      - {texto: "Un buscador que ignore las tildes, y avise si no hay resultados.", muestra: 3}
+      - {texto: "Botones de abrir todo, y cerrar todo.", muestra: 4}
+      - {texto: "Y que el enlace a devoluciones llegue con esa respuesta abierta. Con un leer más dentro de una respuesta larga.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Pestañas"
+    voz:
+      - Eso es todo. En la próxima lección veremos las pestañas. ¡Hasta pronto!

@@ -1,0 +1,186 @@
+# Guion del vídeo de la lección «Footers profesionales»
+leccion: leccion-footer.html
+titulo: Footers profesionales
+etiqueta: Lección 20 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Semántica, footer pegado abajo, columnas, newsletter, pies oscuros, legal y accesibilidad
+    voz:
+      - Hola. Imagina un museo. En la entrada está el cartel grande, tu hero. Por el camino, las flechas, tu menú. Y junto a la salida, el mostrador de información, con horarios, la tienda, y el libro de reclamaciones.
+      - Eso es el footer. En esta lección aprenderás a construir uno profesional, paso a paso.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Para qué sirve
+    puntos:
+      - "Quiere el siguiente paso: contactar, suscribirse, comprar"
+      - "Se ha perdido: necesita un mapa del sitio en pequeño"
+      - "Busca un dato: teléfono, horario, privacidad"
+      - "Imprescindible: quién eres, contacto, legal y ©"
+      - "❌ 200 enlaces «para SEO» y widgets pesados"
+    voz:
+      - {texto: "Quien llega al final de tu página está en una de tres situaciones. Le ha interesado, y quiere el siguiente paso.", muestra: 1}
+      - {texto: "No ha encontrado lo que buscaba, y necesita otra vía, un mapa del sitio en pequeño.", muestra: 2}
+      - {texto: "O ha bajado a propósito, a por un dato concreto.", muestra: 3}
+      - {texto: "Lo imprescindible: quién eres, el contacto, los enlaces legales, y el copyright. Dan confianza.", muestra: 4}
+      - {texto: "Y lo que sobra: doscientos enlaces para el SEO, contadores de visitas y widgets pesados. Un truco: escribe las cinco preguntas que más te hacen tus visitantes. El footer debe contestarlas.", muestra: 5}
+
+  - tipo: puntos
+    numero: 2
+    titulo: Anatomía semántica
+    puntos:
+      - "<footer>: hijo directo del <body>, fuera de <main>"
+      - "<nav aria-label>: un nombre distinto para cada grupo"
+      - "<address>: el contacto de la web"
+      - "Listas <ul> con list-unstyled"
+    voz:
+      - {texto: "Las etiquetas semánticas son los rótulos de las habitaciones. El footer va como hijo directo del body, fuera de main. Así se anuncia como información del sitio.", muestra: 1}
+      - {texto: "Cada grupo de enlaces, en un nav con un nombre distinto, para que no suenen todos igual.", muestra: 2}
+      - {texto: "Address es para el contacto de la web, no para cualquier dirección que menciones en un texto.", muestra: 3}
+      - {texto: "Y los enlaces, en listas. El lector anuncia lista, cuatro elementos. List unstyled quita las viñetas.", muestra: 4}
+
+  - tipo: codigo
+    numero: 3
+    titulo: Footer pegado abajo
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 1.8
+    envoltorio: '<div class="m-4 border rounded-5 overflow-hidden" style="height: 19rem">{}</div>'
+    voz:
+      - El problema. Una página con poco texto, como un gracias por tu compra, deja el footer flotando a media pantalla, con un hueco feo debajo.
+      - {texto: "La solución es un flex vertical. El body mide al menos toda la ventana. Aquí, como es una caja, usamos h 100. En tu web, min v h 100.", escribe: "<div class=\"d-flex flex-column h-100\">\n  <header class=\"p-3 border-bottom fw-bold\">Mi web</header>\n"}
+      - {texto: "Main se come todo el espacio que sobra, con flex grow 1.", escribe: "  <main class=\"flex-grow-1 p-3\">¡Gracias por tu pedido!</main>\n"}
+      - {texto: "Y el footer queda abajo del todo.", escribe: "  <footer class=\"p-3 bg-1 border-top fs-sm\">© 2026 Mi web</footer>\n</div>\n"}
+      - No lo confundas con fixed bottom. Un footer fijo está siempre en pantalla y tapa contenido. Este solo se queda abajo cuando falta contenido.
+
+  - tipo: codigo
+    numero: 4
+    titulo: Un footer profesional, paso a paso
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    ancho: 1024
+    zoom: 1.2
+    voz:
+      - {texto: "El footer de Brújula, una agencia de viajes inventada. Un fondo suave y una línea arriba dicen: aquí acaba la página. Py 10 da respiro.", escribe: "<footer class=\"bg-1 border-top py-10\">\n  <div class=\"container\">\n    <div class=\"row g-6\">\n"}
+      - {texto: "La marca, a todo el ancho en el móvil, y la mitad desde md.", escribe: "      <div class=\"col-12 md:col-6\">\n        <p class=\"fs-xl fw-bold\"><i class=\"bi bi-compass\"></i> Brújula Viajes</p>\n        <p class=\"fg-2\">Escapadas pensadas a tu medida.</p>\n      </div>\n"}
+      - {texto: "Los grupos de enlaces, de dos en dos en el móvil. Título pequeño, en negrita y mayúsculas, y enlaces algo más suaves.", escribe: "      <nav class=\"col-6 md:col-3\" aria-label=\"Pie: destinos\">\n        <h3 class=\"fs-sm fw-bold text-uppercase\">Destinos</h3>\n        <ul class=\"list-unstyled vstack gap-2\">\n          <li><a href=\"#\" class=\"fg-2\">Costa</a></li>\n          <li><a href=\"#\" class=\"fg-2\">Montaña</a></li>\n        </ul>\n      </nav>\n      <nav class=\"col-6 md:col-3\" aria-label=\"Pie: la agencia\">\n        <h3 class=\"fs-sm fw-bold text-uppercase\">Agencia</h3>\n        <ul class=\"list-unstyled vstack gap-2\">\n          <li><a href=\"#\" class=\"fg-2\">Quiénes somos</a></li>\n          <li><a href=\"#\" class=\"fg-2\">Contacto</a></li>\n        </ul>\n      </nav>\n    </div>\n"}
+      - {texto: "Y la barra legal. En el móvil se apila, y desde md se reparte a los lados.", escribe: "    <div class=\"d-flex flex-column md:flex-row justify-content-between\n                border-top mt-8 pt-4 fs-sm\">\n      <span class=\"fg-2\">© 2026 Brújula Viajes</span>\n      <span class=\"d-flex gap-4\"><a href=\"#\" class=\"fg-2\">Aviso legal</a>\n        <a href=\"#\" class=\"fg-2\">Privacidad</a></span>\n    </div>\n  </div>\n</footer>\n"}
+      - {texto: "Ahora, en un móvil.", ancho: 375}
+      - Error típico. Cuatro columnas con col 3 sin prefijo. En un móvil, cada una mide menos de noventa píxeles, y las palabras se rompen. Empieza siempre por el móvil.
+
+  - tipo: puntos
+    numero: 5
+    titulo: Tipos de footer
+    puntos:
+      - "Mínimo: una línea, para apps y pasos de pago"
+      - "Centrado: portfolio o web personal"
+      - "Columnas de enlaces: 3 a 6 por grupo"
+      - "Fat footer: organizaciones grandes, en pisos"
+      - "CTA previo: en una <section> al final de <main>"
+    voz:
+      - {texto: "El mínimo, de una sola línea, para aplicaciones, paneles o pasos de pago. Si el usuario tiene que terminar algo, un footer enorme es una puerta de escape.", muestra: 1}
+      - {texto: "El centrado, para un portfolio o una web personal, con poco contenido.", muestra: 2}
+      - {texto: "Columnas de enlaces, para tiendas y webs con muchas secciones. Agrupa por lo que busca la persona, no por tu organigrama.", muestra: 3}
+      - {texto: "El fat footer, casi una página resumen, para universidades o ayuntamientos. Ordénalo en pisos separados por líneas.", muestra: 4}
+      - {texto: "Y una franja de llamada a la acción justo antes del pie. Ojo: es contenido de la página, así que va al final de main, no dentro del footer.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: Footer con newsletter
+    puntos:
+      - "Pide lo mínimo y di cada cuánto escribirás"
+      - "Consentimiento sin marcar de antemano"
+      - "data-bs-validate + novalidate en el <form>"
+      - "Siempre un <label>, no solo placeholder"
+      - "El servidor siempre vuelve a validar"
+    voz:
+      - {texto: "Pedir el email al final tiene sentido: quien llegó hasta aquí está interesado. Pero pide lo mínimo, y di cada cuánto escribirás.", muestra: 1}
+      - {texto: "Y exige un consentimiento, sin marcar de antemano.", muestra: 2}
+      - {texto: "La validación de la versión 6. Data bs validate activa los estilos de error, y novalidate apaga los globitos del navegador.", muestra: 3}
+      - {texto: "Con una etiqueta de verdad. El placeholder desaparece al escribir.", muestra: 4}
+      - {texto: "Y recuerda: validar en el navegador no basta. El servidor siempre tiene que volver a validar.", muestra: 5}
+
+  - tipo: codigo
+    numero: 7
+    titulo: Un footer oscuro
+    lenguaje: html
+    archivo: index.html
+    resultado: codigo
+    zoom: 2.1
+    envoltorio: '<div class="p-4">{}</div>'
+    voz:
+      - {texto: "Un pie oscuro marca claramente el final. Pon data bs theme dark en el footer, y todo lo de dentro usa la paleta oscura, aunque la página sea clara.", escribe: "<footer data-bs-theme=\"dark\"\n"}
+      - {texto: "Pero el atributo solo cambia las variables. El fondo hay que pintarlo, con bg body, y el color del texto, reasignarlo, con fg body.", escribe: "        class=\"bg-body fg-body rounded-6 p-6\">\n"}
+      - {texto: "Y dentro, todo se adapta solo: el texto suave, los bordes, los enlaces.", escribe: "  <p class=\"fs-xl fw-bold\">🎶 Festival Marea</p>\n  <p class=\"fg-2\">Música frente al mar. 12–14 de julio.</p>\n  <p class=\"border-top pt-3 fs-sm fg-2 mb-0\">© 2026 Festival Marea</p>\n</footer>\n"}
+      - Con un degradado, comprueba el contraste en el punto más claro, que es el peor caso. Y una ola de SVG encima queda muy bien. Es decoración, así que lleva aria hidden.
+
+  - tipo: puntos
+    numero: 8
+    titulo: Negocio local, acordeón y reveal
+    puntos:
+      - "Teléfono con tel: y horario en una tabla"
+      - "Mapa: imagen con enlace, o iframe con title y lazy"
+      - "Columnas que en móvil son <details>"
+      - "Reveal footer: el pie que se descubre"
+    voz:
+      - {texto: "Para un negocio físico, el teléfono con tel, para llamar de un toque en el móvil, y el horario en una tabla.", muestra: 1}
+      - {texto: "Un mapa incrustado puede instalar cookies y pesa. Muchas webs muestran una imagen con enlace a cómo llegar.", muestra: 2}
+      - {texto: "Cuatro columnas apiladas en un móvil son un scroll interminable. Haz que cada una sea un details, y en escritorio, ábrelos todos.", muestra: 3}
+      - {texto: "Y el reveal footer. El contenido sube y destapa el pie, como si levantaras un mantel. Solo CSS, con sticky en bottom cero.", muestra: 4}
+
+  - tipo: puntos
+    numero: 9
+    titulo: Legal, idioma, tema y volver arriba
+    puntos:
+      - "Aviso legal, privacidad y cookies"
+      - "«Configurar cookies» es un botón, no un enlace"
+      - "Año automático: «© 2019» delata una web abandonada"
+      - "Idiomas escritos en su idioma, sin banderas"
+      - "Volver arriba: un enlace a un ancla"
+    voz:
+      - {texto: "La zona legal. Aviso legal, política de privacidad y política de cookies. Revisa los textos con quien sepa de tu caso.", muestra: 1}
+      - {texto: "Configurar cookies es un botón, porque hace algo. Y retirar el consentimiento debe ser tan fácil como darlo.", muestra: 2}
+      - {texto: "Un copyright de hace años delata una web abandonada. Actualiza el año con una línea de JavaScript.", muestra: 3}
+      - {texto: "Cada idioma, escrito en su propio idioma. Y sin banderas: un idioma no es un país.", muestra: 4}
+      - {texto: "Y el botón de volver arriba, que en páginas largas ahorra mucho pulgar. Que sea un enlace a un ancla, y respeta a quien pide reducir el movimiento.", muestra: 5}
+
+  - tipo: puntos
+    numero: 10
+    titulo: Accesibilidad, contraste y SEO
+    puntos:
+      - "Contraste: nada de gris clarito sobre gris"
+      - "Títulos de columna como encabezados reales"
+      - "«Política de privacidad», no «aquí»"
+      - "Mismo orden y nombres en todas las páginas"
+      - "Nombre, dirección y teléfono idénticos en todas partes"
+    voz:
+      - {texto: "El pecado clásico del footer: que no moleste, y acabar en gris clarito sobre gris. Mínimo cuatro y medio a uno. Fg 2 es suave, pero se lee.", muestra: 1}
+      - {texto: "Los títulos de columna, como encabezados reales. El nivel lo decide la estructura, y el tamaño, la clase.", muestra: 2}
+      - {texto: "Textos de enlace que se entiendan solos: política de privacidad, no aquí.", muestra: 3}
+      - {texto: "El mismo orden y los mismos nombres en todas las páginas.", muestra: 4}
+      - {texto: "Y para el SEO local, nombre, dirección y teléfono idénticos a los de tu ficha en mapas y directorios.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - El footer de tu propio proyecto
+      - Pegado abajo en una página corta
+      - Marca + 3 grupos de enlaces, plegables en móvil
+      - Newsletter con consentimiento y validación
+      - Redes, barra legal y año automático
+    voz:
+      - {texto: "Tu reto: el footer de tu propio proyecto.", muestra: 1}
+      - {texto: "En una página con poco contenido, que se quede pegado abajo.", muestra: 2}
+      - {texto: "La marca, y tres grupos de enlaces, plegables en el móvil.", muestra: 3}
+      - {texto: "Una newsletter con consentimiento y validación, sin enviar a ningún sitio.", muestra: 4}
+      - {texto: "Y redes con nombre accesible, barra legal y año automático. Revísalo a trescientos setenta y cinco píxeles, en modo oscuro, y solo con el teclado.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Formularios profesionales de todo tipo"
+    voz:
+      - Eso es todo. En la próxima lección veremos formularios profesionales de todo tipo. ¡Hasta pronto!

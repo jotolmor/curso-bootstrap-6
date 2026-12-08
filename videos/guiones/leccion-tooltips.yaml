@@ -1,0 +1,150 @@
+# Guion del vídeo de la lección «Tooltips»
+leccion: leccion-tooltips.html
+titulo: Tooltips
+etiqueta: Lección 33 · Avanzado
+estilos_leccion: false
+
+escenas:
+  - tipo: portada
+    subtitulo: Cuándo usarlos, inicialización, posiciones, disparadores, opciones, HTML seguro, estilos, móvil, API y accesibilidad
+    voz:
+      - Hola. Piensa en las etiquetas de un museo que solo se iluminan cuando te acercas. Amplían lo que ya ves, sin llenar la sala de carteles.
+      - Eso es un tooltip. Una etiqueta flotante, breve y no interactiva, que aparece al señalar o enfocar un elemento.
+
+  - tipo: puntos
+    numero: 1
+    titulo: Qué es un tooltip y cuándo NO usarlo
+    puntos:
+      - "Si la página funciona igual sin él, está bien usado"
+      - "✅ El nombre de un botón de solo icono"
+      - "❌ Requisitos de una contraseña: texto visible"
+      - "❌ Errores: invalid-feedback"
+      - "❌ Enlaces o botones dentro: popover"
+    voz:
+      - {texto: "Resuelve el espacio: una barra con ocho iconos queda limpia. El precio es que la información está escondida. De ahí la regla de oro: si la página funciona igual sin el tooltip, está bien usado. Si alguien necesita leerlo para completar su tarea, ese texto debe estar visible.", muestra: 1}
+      - {texto: "El uso ideal: el nombre de un botón que solo tiene un icono.", muestra: 2}
+      - {texto: "Los requisitos de una contraseña, en cambio, van en texto visible.", muestra: 3}
+      - {texto: "Un mensaje de error, con invalid feedback.", muestra: 4}
+      - {texto: "Y si necesitas enlaces, botones, o mucho texto, eso es un popover, un menú, o un diálogo.", muestra: 5}
+
+  - tipo: codigo
+    numero: 2
+    titulo: El marcado y la inicialización
+    lenguaje: html
+    archivo: index.html
+    zoom: 2
+    resultado_html: |
+      <div class="p-4 pt-5 d-flex gap-3 align-items-end">
+        <button type="button" class="btn-icon btn-outline theme-secondary" aria-label="Copiar"><i class="bi bi-copy" aria-hidden="true"></i></button>
+        <div class="d-flex flex-column align-items-center gap-2">
+          <div class="tooltip tooltip-instant show" role="tooltip" style="position: static; opacity: .95"><div class="tooltip-inner">Imprimir</div></div>
+          <button type="button" class="btn-icon btn-outline theme-secondary" aria-label="Imprimir"><i class="bi bi-printer" aria-hidden="true"></i></button>
+        </div>
+        <button type="button" class="btn-icon btn-outline theme-secondary" aria-label="Descargar"><i class="bi bi-download" aria-hidden="true"></i></button>
+      </div>
+    voz:
+      - {texto: "Un botón de icono. Su nombre, con aria label. El icono, con aria hidden.", escribe: "<button type=\"button\" class=\"btn-icon btn-outline theme-secondary\"\n        aria-label=\"Imprimir\">\n  <i class=\"bi bi-printer\" aria-hidden=\"true\"></i>\n</button>\n"}
+      - {texto: "Y el tooltip, con data bs toggle igual a tooltip, y el texto en data bs title.", cambia: {de: "        aria-label=\"Imprimir\">", a: "        data-bs-toggle=\"tooltip\" data-bs-title=\"Imprimir\"\n        aria-label=\"Imprimir\">"}}
+      - {texto: "Si quieres opciones por JavaScript, créalos al cargar. Y ojo al orden: get or create instance ignora las opciones si la instancia ya existe.", escribe: "\n<script>\n  document.querySelectorAll('[data-bs-toggle=\"tooltip\"]')\n    .forEach(el => bootstrap.Tooltip.getOrCreateInstance(el))\n</script>\n"}
+      - En esta versión, además, se crean solos al primer hover o foco, leyendo solo los atributos. Y sin texto, no hay tooltip.
+
+  - tipo: puntos
+    numero: 3
+    titulo: Posiciones y disparadores
+    puntos:
+      - "data-bs-placement: top, bottom, start, end"
+      - "Se voltea solo si no cabe; nada de «auto»"
+      - "Responsive: \"top md:right\""
+      - "Por defecto, trigger: \"hover focus\""
+      - "❌ hover a secas deja fuera el teclado"
+    voz:
+      - {texto: "Data bs placement indica el lado preferido. Por defecto, arriba.", muestra: 1}
+      - {texto: "Preferido, porque el motor de posicionamiento le da la vuelta si no cabe. No copies placement auto de tutoriales de la versión cinco: aquí no existe.", muestra: 2}
+      - {texto: "Y la versión seis admite prefijos: top md dos puntos right significa arriba en el móvil, y a la derecha desde setecientos sesenta y ocho píxeles.", muestra: 3}
+      - {texto: "El disparador, por defecto, es hover y focus: ratón y teclado. Con click, se queda abierto. Con manual, solo lo abre tu código.", muestra: 4}
+      - {texto: "Y hover a secas deja fuera a quien usa el teclado. Casi nunca es buena idea.", muestra: 5}
+
+  - tipo: puntos
+    numero: 4
+    titulo: Opciones y HTML seguro
+    puntos:
+      - "customClass → data-bs-custom-class"
+      - "delay: que no salten al pasar de largo"
+      - "offset y container"
+      - "html: true pasa por un sanitizador"
+      - "🔒 Nunca sanitize: false con texto de usuarios"
+    voz:
+      - {texto: "Las opciones se pueden escribir como atributos. El camel case pasa a guiones: custom class es data bs custom class.", muestra: 1}
+      - {texto: "En una barra llena de iconos, cruzarla con el ratón enciende un tooltip tras otro. Un pequeño delay lo evita.", muestra: 2}
+      - {texto: "Offset es la separación. Y container, dónde se inserta el globo. Por defecto en el body, para que ningún overflow lo corte.", muestra: 3}
+      - {texto: "Con data bs html igual a true, las etiquetas se interpretan, pero antes pasan por un sanitizador, un portero con lista de invitados.", muestra: 4}
+      - {texto: "Nunca pongas sanitize false, ni metas texto escrito por un usuario. Y nada de enlaces: un tooltip es para leer, no para pulsar.", muestra: 5}
+
+  - tipo: puntos
+    numero: 5
+    titulo: Deshabilitados, dinámicos y estilos
+    puntos:
+      - "Botón deshabilitado: envuélvelo en un span con tabindex=\"0\""
+      - "…y escribe el motivo también debajo"
+      - "Elementos nuevos: selector en el contenedor"
+      - "Estilo propio con customClass y --bs-tooltip-*"
+      - "theme-danger solo no basta"
+    voz:
+      - {texto: "Un botón deshabilitado no nota el ratón ni recibe foco. Para explicar por qué no se puede, envuélvelo en un span con tabindex cero, y pon el tooltip en el span.", muestra: 1}
+      - {texto: "Y escribe el motivo también debajo, porque es información necesaria.", muestra: 2}
+      - {texto: "Para elementos que llegan después, delega. Una instancia en el contenedor, con la opción selector. Como un único portero en la puerta del edificio.", muestra: 3}
+      - {texto: "El tooltip se pinta con variables, bs tooltip bg, color, max width. Se cambian con una clase propia, mediante custom class.", muestra: 4}
+      - {texto: "Poner solo theme danger no basta: el tooltip no usa las variables del tema, hay que enchufarlas. Y el color no puede ser lo único que avise del peligro.", muestra: 5}
+
+  - tipo: puntos
+    numero: 6
+    titulo: Copiado, móvil y CSS puro
+    puntos:
+      - "setContent({ '.tooltip-inner': '¡Copiado!' })"
+      - "Cambiar data-bs-title después no hace nada"
+      - "Con el dedo no existe el hover"
+      - "En móvil, la etiqueta junto al icono"
+      - "Solo con CSS: ::after, con sus límites"
+    voz:
+      - {texto: "Set content cambia el texto de un tooltip, incluso abierto. Perfecto para copiar, que pasa a copiado.", muestra: 1}
+      - {texto: "Cambiar el atributo data bs title después de crear la instancia no hace nada.", muestra: 2}
+      - {texto: "Con el dedo no existe el hover. El tooltip puede aparecer a la vez que se ejecuta la acción. Nadie puede mirar sin tocar.", muestra: 3}
+      - {texto: "Así que en el móvil, si hay sitio, escribe la etiqueta junto al icono. Y para una ayuda que se toca a propósito, un popover.", muestra: 4}
+      - {texto: "Y se puede fabricar un tooltip solo con CSS, con after. Sirve para adornos sencillos, con el nombre accesible aparte.", muestra: 5}
+
+  - tipo: puntos
+    numero: 7
+    titulo: API, dispose() y accesibilidad
+    puntos:
+      - "show(), hide(), toggle(), enable(), disable()"
+      - "Globo fantasma: dispose() antes de borrar"
+      - "WCAG 1.4.13: descartable, persistente, señalable"
+      - "aria-describedby lo pone Bootstrap"
+      - "Nombre (aria-label) ≠ descripción"
+    voz:
+      - {texto: "La API: show, hide, toggle, enable, disable. Y los eventos se disparan en el disparador, no en el globo.", muestra: 1}
+      - {texto: "El fallo clásico es el globo fantasma: borras el botón con el tooltip abierto, y la etiqueta se queda flotando. Antes de quitar un elemento, dispose.", muestra: 2}
+      - {texto: "El criterio uno cuatro trece de WCAG pide que se pueda cerrar con Escape, que no se vaya al mover el ratón encima, y que dure mientras haga falta.", muestra: 3}
+      - {texto: "Mientras se ve, Bootstrap pone aria described by en el disparador, apuntando al globo.", muestra: 4}
+      - {texto: "Pero el nombre y la descripción no son lo mismo. El nombre de un botón de icono va en aria label. Y no quites el anillo de foco.", muestra: 5}
+
+  - tipo: puntos
+    titulo: 🎯 Reto de la lección
+    puntos:
+      - Una lista de archivos
+      - Nombre truncado, tooltip solo si se corta
+      - "Copiar enlace → «¡Copiado!», anunciado"
+      - Borrar con tooltip rojo y sin globos fantasma
+      - "«Añadir archivo» con selector"
+    voz:
+      - {texto: "Tu reto: una lista de archivos, con tres botones de icono por fila. Copiar enlace, descargar, y borrar.", muestra: 1}
+      - {texto: "El nombre, truncado, con tooltip solo si de verdad se corta.", muestra: 2}
+      - {texto: "Copiar enlace cambia a copiado, y lo anuncia a los lectores de pantalla.", muestra: 3}
+      - {texto: "Borrar usa tu tooltip temático rojo, y elimina la fila sin dejar globos fantasma.", muestra: 4}
+      - {texto: "Y un botón de añadir archivo. Las filas nuevas funcionan sin repetir la inicialización, con selector.", muestra: 5}
+
+  - tipo: cierre
+    titulo: ¡Hasta la próxima lección!
+    subtitulo: "Siguiente: Popovers"
+    voz:
+      - Eso es todo. En la próxima lección veremos los popovers. ¡Hasta pronto!

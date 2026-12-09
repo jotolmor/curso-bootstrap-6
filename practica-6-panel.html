@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
   <link href="assets/curso.css" rel="stylesheet">
 
   <style data-efecto="ajustes">
@@ -1608,9 +1608,9 @@ formAjustes.addEventListener('submit', async event =&gt; {
   </main>
 
   <script src="assets/curso.js"></script>
-  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module" src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script type="module">
-    import { Tooltip, Popover, Toast, Drawer } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+    import { Tooltip, Popover, Toast, Drawer } from './assets/bootstrap/js/bootstrap.bundle.min.js'
 
     const $ = id => document.getElementById(id)
     const esperar = ms => new Promise(listo => setTimeout(listo, ms))
@@ -1711,7 +1711,7 @@ formAjustes.addEventListener('submit', async event =&gt; {
   </script>
   <script type="module">
     // ---- Solo para esta página del curso (los pasos y el botón de copiar) ----
-    import { Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+    import { Toast } from './assets/bootstrap/js/bootstrap.bundle.min.js'
 
     const $ = id => document.getElementById(id)
     const esperar = ms => new Promise(listo => setTimeout(listo, ms))

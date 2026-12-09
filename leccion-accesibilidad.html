@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link href="assets/curso.css" rel="stylesheet">
 
   <style>
@@ -1106,7 +1106,7 @@
           <h3 class="fs-xl fw-bold mt-8">CDN o npm: cómo cargar Bootstrap</h3>
           <div class="table-responsive">
             <table class="table">
-              <thead><tr><th></th><th>CDN (lo que usa este curso)</th><th>npm + empaquetador (Vite…)</th></tr></thead>
+              <thead><tr><th></th><th>CDN</th><th>npm + empaquetador (Vite…)</th></tr></thead>
               <tbody>
                 <tr><td>Cómo</td><td>Un <code>&lt;link&gt;</code> y un <code>&lt;script&gt;</code> apuntando a jsDelivr</td><td><code>npm install bootstrap</code> e importar en tu código</td></tr>
                 <tr><td>Ventajas</td><td>Cero configuración, servidores rápidos repartidos por el mundo</td><td>Solo cargas lo que usas, personalizas con Sass, todo en tu servidor</td></tr>
@@ -1768,9 +1768,9 @@ git switch -c rediseno-cabecera       # rama para probar algo sin romper lo que 
   </main>
 
   <script src="assets/curso.js"></script>
-  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module" src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script type="module">
-    import { Tab } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+    import { Tab } from './assets/bootstrap/js/bootstrap.bundle.min.js'
 
     const $ = id => document.getElementById(id)
 

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link href="assets/curso.css" rel="stylesheet">
 
   <style>
@@ -334,7 +334,7 @@
           <h2 class="fs-3xl fw-bold">6. Formas de instalar Bootstrap</h2>
           <p>“Instalar” Bootstrap es simplemente conseguir que tu página cargue <strong>dos archivos</strong>: el CSS (<code>bootstrap.min.css</code>) y el JavaScript (<code>bootstrap.bundle.min.js</code>). Hay tres maneras:</p>
 
-          <h3 class="fs-xl fw-bold mt-6">A) CDN — la más fácil (la que usamos en el curso) ☁️</h3>
+          <h3 class="fs-xl fw-bold mt-6">A) CDN — la más fácil ☁️</h3>
           <p>Un <strong>CDN</strong> (<em>Content Delivery Network</em>) es una red de servidores repartidos por el mundo que te sirven el archivo desde el más cercano. No descargas nada: pegas dos etiquetas y listo.</p>
 <pre class="bloque"><code>&lt;!-- En el &lt;head&gt; --&gt;
 &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css"
@@ -367,7 +367,7 @@
 <pre class="bloque"><code>npm install bootstrap@6.0.0-alpha.2</code></pre>
           <p>Así Bootstrap queda dentro de tu proyecto y puedes <strong>personalizarlo con Sass</strong> (cambiar colores, quitar lo que no uses…). Lo verás con calma en la <a href="leccion-personalizacion.html"><strong>Lección 45: Personalización</strong></a>. Para aprender, el CDN es perfecto.</p>
 
-          <h3 class="fs-xl fw-bold mt-8">C) Descargar los archivos 💾</h3>
+          <h3 class="fs-xl fw-bold mt-8">C) Descargar los archivos 💾 (la que usa este curso)</h3>
           <p>Desde la web oficial (<a href="https://getbootstrap.com/" target="_blank" rel="noopener">getbootstrap.com</a> → <em>Download</em>) bajas un <code>.zip</code> con las carpetas <code>css/</code> y <code>js/</code>. Copias los archivos a tu proyecto y los enlazas con ruta local:</p>
 <pre class="bloque"><code>&lt;link href="css/bootstrap.min.css" rel="stylesheet"&gt;
 …
@@ -1120,13 +1120,15 @@
   </main>
 
   <script src="assets/curso.js"></script>
-  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module" src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script>
     // =========================================================
     // JS propio de esta lección (no es Bootstrap)
     // =========================================================
-    const CSS_BS = '<link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">'
-    const JS_BS = '<script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"><\/script>'
+    // Las vistas previas cargan el Bootstrap del propio curso (assets/bootstrap)
+    const BS = new URL('assets/bootstrap/', location.href).href
+    const CSS_BS = `<link href="${BS}css/bootstrap.min.css" rel="stylesheet">`
+    const JS_BS = `<script type="module" src="${BS}js/bootstrap.bundle.min.js"><\/script>`
 
     function temaActual () {
       return document.documentElement.dataset.bsTheme ||

@@ -64,7 +64,21 @@
 | 50 | El CSS de Bootstrap a fondo | `leccion-css-bootstrap.html` (L43) |
 | 51 | El JavaScript de Bootstrap a fondo | `leccion-js-bootstrap.html` (L44) |
 
-> 🗺️ **Orden recomendado de estudio** (el mismo que el campus `index.html`): L1 → L2 Flexbox → L3 Grid → L4 Utilidades → L5 Componentes → L6 Formularios → L7 Navegación → L8 JavaScript → L9 Colores → L10 Combinar colores → L11 Degradados → L12 Tipografía → L13 Efectos → L14 Hero → L15 Carrusel → L16 Sliders → L17 3D → L18 Iconos y redes → L19 Menús → L20 Footers → L21 Formularios pro → L22 Tarjetas → L23 Tablas → L24 Galerías → L25 Botones → L26 Modales → L27 Acordeones → L28 Pestañas → L29 Alertas → L30 Progreso → L31 Migas de pan → L32 Paginación → L33 Tooltips → L34 Popovers → L35 Spinners → L36 Toasts → L37 Listas → L38 Badges → L39 Offcanvas → L40 Scrollspy → L41 Combobox → L42 Datepicker → L43 CSS de Bootstrap → L44 JavaScript de Bootstrap → L45 Personalización → L46 Accesibilidad → L47 Crear web → L48 WordPress → L49 Joomla → 🏆 Proyecto final. Los módulos 10–51 del manual amplían los temas con lección propia.
+> 🗺️ **Orden recomendado de estudio** (el mismo que el campus `index.html`): L1 → L2 Flexbox → L3 Grid → L4 Utilidades → 🛠️ P1 → L5 Componentes → L6 Formularios → L7 Navegación → L8 JavaScript → 🛠️ P2 → L9 Colores → L10 Combinar colores → L11 Degradados → L12 Tipografía → L13 Efectos → 🛠️ P3 → L14 Hero → L15 Carrusel → L16 Sliders → L17 3D → L18 Iconos y redes → L19 Menús → L20 Footers → 🛠️ P4 → L21 Formularios pro → L22 Tarjetas → L23 Tablas → L24 Galerías → L25 Botones → L26 Modales → L27 Acordeones → L28 Pestañas → 🛠️ P5 → L29 Alertas → L30 Progreso → L31 Migas de pan → L32 Paginación → L33 Tooltips → L34 Popovers → L35 Spinners → L36 Toasts → L37 Listas → L38 Badges → L39 Offcanvas → L40 Scrollspy → L41 Combobox → L42 Datepicker → 🛠️ P6 → L43 CSS de Bootstrap → L44 JavaScript de Bootstrap → L45 Personalización → L46 Accesibilidad → 🛠️ P7 → L47 Crear web → L48 WordPress → L49 Joomla → 🏆 Proyecto final. Los módulos 10–51 del manual amplían los temas con lección propia.
+
+### 🛠️ Proyectos prácticos entre bloques
+
+Cada cierto número de lecciones hay un **proyecto práctico**: una página donde construyes algo real con lo que acabas de aprender, paso a paso, con pistas, código completo, ampliaciones y una rúbrica para autoevaluarte. Sirven para el alumno que estudia solo y para el profe que quiere una clase práctica.
+
+| Proyecto | Va tras | Qué construyes | Archivo |
+|---|---|---|---|
+| P1 | L4 Utilidades | Tu página de perfil responsive (solo layout y utilidades) | `practica-1-perfil.html` |
+| P2 | L8 JavaScript | La web de un club: navbar, tarjetas, formulario validado y componentes con JS | `practica-2-club.html` |
+| P3 | L13 Efectos | La carta de una heladería con identidad propia: color, modo oscuro, degradados, tipografía y efectos | `practica-3-identidad.html` |
+| P4 | L20 Footers | Landing de un festival: menú, hero, carrusel, 3D, redes y footer | `practica-4-festival.html` |
+| P5 | L28 Pestañas | Catálogo de tienda online: tarjetas, galería, diálogo, pestañas, tablas, FAQ y checkout | `practica-5-tienda.html` |
+| P6 | L42 Datepicker | Panel de administración: drawer, estadísticas, tabla paginada, filtros, ayudas y toasts | `practica-6-panel.html` |
+| P7 | L46 Accesibilidad | Tu mini sistema de diseño: tokens, capas, componente propio y auditoría de accesibilidad | `practica-7-sistema-diseno.html` |
 
 Empieza abriendo **`index.html`**: es el campus del curso con enlaces a todo.
 

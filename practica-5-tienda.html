@@ -1,0 +1,1881 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proyecto práctico 5 · Catálogo de una tienda online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="tienda">
+    /* Solo 4 detalles propios, dentro de @layer custom
+       para que las utilidades de Bootstrap sigan mandando */
+    @layer custom {
+      /* Zoom suave de la foto al pasar por la tarjeta */
+      .foto-zoom img { transition: transform .4s ease; }
+      .card:hover .foto-zoom img,
+      .card:focus-within .foto-zoom img { transform: scale(1.06); }
+
+      /* Corazón de favoritos: vacío o lleno según aria-pressed */
+      .btn-fav::after { content: "♡"; }
+      .btn-fav[aria-pressed="true"]::after { content: "♥"; color: oklch(65% 0.22 25); }
+
+      /* Miniatura elegida en la galería */
+      .miniatura { opacity: .65; }
+      .miniatura[aria-current="true"] { opacity: 1; outline: 3px solid var(--bs-primary-base); outline-offset: 2px; }
+
+      /* Pestañas que se deslizan si no caben (móvil) */
+      .tabs-scroll { flex-wrap: nowrap; overflow-x: auto; }
+      .tabs-scroll > * { flex-shrink: 0; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .foto-zoom img { transition: none; }
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar modo claro/oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-info mb-4">🛠️ Proyecto práctico 5 · Tras la Lección 28</span>
+      <h1 class="fs-5xl fw-bold lh-1">Catálogo de una tienda online 🪴</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Vamos a montar la tienda de plantas «Hoja y Raíz»: tarjetas de producto, una ficha en un diálogo con galería y pestañas, la cesta en una tabla, preguntas frecuentes y un formulario de pedido de los buenos. Todo lo del último bloque, junto y funcionando.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem" aria-label="Índice del proyecto">
+          <strong class="mb-2">En este proyecto</strong>
+          <a href="#construir">🎯 Qué vas a construir</a>
+          <a href="#repaso">🧰 Lo que vas a repasar</a>
+          <a href="#requisitos">📋 Requisitos</a>
+          <a href="#pasos">🪜 Paso a paso</a>
+          <a href="#paso-1" class="ps-4 fs-sm">1. Rejilla de tarjetas</a>
+          <a href="#paso-2" class="ps-4 fs-sm">2. Botones de todo tipo</a>
+          <a href="#paso-3" class="ps-4 fs-sm">3. Galería de fotos</a>
+          <a href="#paso-4" class="ps-4 fs-sm">4. Ficha en un diálogo con pestañas</a>
+          <a href="#paso-5" class="ps-4 fs-sm">5. Tabla de la cesta</a>
+          <a href="#paso-6" class="ps-4 fs-sm">6. Preguntas frecuentes</a>
+          <a href="#paso-7" class="ps-4 fs-sm">7. Formulario de pedido</a>
+          <a href="#paso-8" class="ps-4 fs-sm">8. El JS de la cesta</a>
+          <a href="#notas">💡 Notas del profe</a>
+          <a href="#codigo">📦 Código completo</a>
+          <a href="#ampliaciones">🚀 Ampliaciones</a>
+          <a href="#autoevaluacion">✅ Autoevaluación</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- ============ QUÉ VAS A CONSTRUIR ============ -->
+        <section id="construir">
+          <h2 class="fs-3xl fw-bold">🎯 Qué vas a construir</h2>
+          <p>Una tienda online <strong>de mentira pero con todo de verdad</strong>. Esto es lo que hace el resultado final:</p>
+          <ul>
+            <li>Un <strong>catálogo</strong> de 6 plantas en tarjetas que se reparten solas: 1 columna en el móvil, 2 en tablet y 3 en escritorio.</li>
+            <li>Cada tarjeta tiene <strong>botones de varios tipos</strong>: favorito (♡ que se rellena), «Ver ficha» y «Añadir».</li>
+            <li>«Ver ficha» abre un <strong>diálogo</strong> con una <strong>galería</strong> (foto grande + miniaturas), el tamaño de maceta, la cantidad y <strong>pestañas</strong> de Descripción, Cuidados y Opiniones.</li>
+            <li>La <strong>cesta</strong> es una tabla con totales que se recalculan, el <strong>acordeón</strong> resuelve dudas y el <strong>formulario de pedido</strong> valida en español.</li>
+          </ul>
+          <p>Pruébalo ahora mismo: abre una ficha, cambia de pestaña, añade un par de plantas, baja a la cesta e intenta confirmar el pedido con campos vacíos. 👇</p>
+          <div class="demo p-0" data-sin-codigo>
+      <!-- ============ CABECERA DE LA TIENDA ============ -->
+      <header class="border-bottom bg-1">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3 py-3">
+          <a class="fs-xl fw-bold text-decoration-none fg-1" href="#catalogo">🌿 Hoja y Raíz</a>
+          <a class="btn-outline theme-secondary" href="#cesta">🛒 Cesta <span class="badge theme-primary" id="contador">0</span><span class="visually-hidden"> productos</span></a>
+        </div>
+      </header>
+
+      <div class="container py-8 vstack gap-12">
+
+        <!-- ============ 1. CATÁLOGO: REJILLA DE TARJETAS ============ -->
+        <section id="catalogo" aria-labelledby="catalogoTitulo">
+          <p class="fs-3xl fw-bold" id="catalogoTitulo">Plantas de interior</p>
+          <p class="fg-2 mb-6">Cultivadas sin prisas y enviadas con maceta. Elige la tuya. 🪴</p>
+
+          <div class="row row-cols-1 sm:row-cols-2 lg:row-cols-3 g-5">
+            <div class="col">
+              <article class="card h-100 overflow-hidden">
+                <div class="position-relative foto-zoom overflow-hidden">
+                  <img src="https://picsum.photos/seed/hr-monstera-1/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Monstera deliciosa (foto de muestra)" loading="lazy">
+                  <span class="badge theme-success position-absolute top-0 start-0 m-3">Más vendida</span>
+                  <button type="button" class="btn-solid theme-inverse btn-icon rounded-circle btn-fav position-absolute top-0 end-0 m-2" data-bs-toggle="button" aria-pressed="false" aria-label="Favorito: Monstera deliciosa"></button>
+                </div>
+                <div class="card-body d-flex flex-column">
+                  <h2 class="fs-lg fw-bold mb-1">Monstera deliciosa</h2>
+                  <p class="fs-sm mb-2"><span class="fg-warning" aria-hidden="true">★★★★★</span> <span class="fg-3">4,8 de 5 (126)</span></p>
+                  <p class="fs-2xl fw-bold mb-4">24,90 €</p>
+                  <div class="d-flex gap-2 mt-auto">
+                    <button type="button" class="btn-outline theme-secondary flex-fill" data-bs-toggle="dialog" data-bs-target="#ficha" data-producto="monstera">Ver ficha</button>
+                    <button type="button" class="btn-solid theme-primary flex-fill" data-anadir="monstera">Añadir 🛒</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+            <div class="col">
+              <article class="card h-100 overflow-hidden">
+                <div class="position-relative foto-zoom overflow-hidden">
+                  <img src="https://picsum.photos/seed/hr-pilea-1/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Pilea peperomioides (foto de muestra)" loading="lazy">
+                  <span class="badge theme-info position-absolute top-0 start-0 m-3">Novedad</span>
+                  <button type="button" class="btn-solid theme-inverse btn-icon rounded-circle btn-fav position-absolute top-0 end-0 m-2" data-bs-toggle="button" aria-pressed="false" aria-label="Favorito: Pilea peperomioides"></button>
+                </div>
+                <div class="card-body d-flex flex-column">
+                  <h2 class="fs-lg fw-bold mb-1">Pilea peperomioides</h2>
+                  <p class="fs-sm mb-2"><span class="fg-warning" aria-hidden="true">★★★★☆</span> <span class="fg-3">4,5 de 5 (48)</span></p>
+                  <p class="fs-2xl fw-bold mb-4">12,50 €</p>
+                  <div class="d-flex gap-2 mt-auto">
+                    <button type="button" class="btn-outline theme-secondary flex-fill" data-bs-toggle="dialog" data-bs-target="#ficha" data-producto="pilea">Ver ficha</button>
+                    <button type="button" class="btn-solid theme-primary flex-fill" data-anadir="pilea">Añadir 🛒</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+            <div class="col">
+              <article class="card h-100 overflow-hidden">
+                <div class="position-relative foto-zoom overflow-hidden">
+                  <img src="https://picsum.photos/seed/hr-pothos-1/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Pothos dorado (foto de muestra)" loading="lazy">
+                  <span class="badge theme-danger position-absolute top-0 start-0 m-3">-23&nbsp;%</span>
+                  <button type="button" class="btn-solid theme-inverse btn-icon rounded-circle btn-fav position-absolute top-0 end-0 m-2" data-bs-toggle="button" aria-pressed="false" aria-label="Favorito: Pothos dorado"></button>
+                </div>
+                <div class="card-body d-flex flex-column">
+                  <h2 class="fs-lg fw-bold mb-1">Pothos dorado</h2>
+                  <p class="fs-sm mb-2"><span class="fg-warning" aria-hidden="true">★★★★★</span> <span class="fg-3">4,9 de 5 (210)</span></p>
+                  <p class="d-flex align-items-baseline gap-2 mb-4">
+                    <span class="fs-2xl fw-bold"><span class="visually-hidden">Precio actual: </span>9,90 €</span>
+                    <s class="fg-3"><span class="visually-hidden">Antes: </span>12,90 €</s>
+                  </p>
+                  <div class="d-flex gap-2 mt-auto">
+                    <button type="button" class="btn-outline theme-secondary flex-fill" data-bs-toggle="dialog" data-bs-target="#ficha" data-producto="pothos">Ver ficha</button>
+                    <button type="button" class="btn-solid theme-primary flex-fill" data-anadir="pothos">Añadir 🛒</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+            <div class="col">
+              <article class="card h-100 overflow-hidden">
+                <div class="position-relative foto-zoom overflow-hidden">
+                  <img src="https://picsum.photos/seed/hr-calathea-1/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Calathea orbifolia (foto de muestra)" loading="lazy">
+                  <button type="button" class="btn-solid theme-inverse btn-icon rounded-circle btn-fav position-absolute top-0 end-0 m-2" data-bs-toggle="button" aria-pressed="false" aria-label="Favorito: Calathea orbifolia"></button>
+                </div>
+                <div class="card-body d-flex flex-column">
+                  <h2 class="fs-lg fw-bold mb-1">Calathea orbifolia</h2>
+                  <p class="fs-sm mb-2"><span class="fg-warning" aria-hidden="true">★★★★☆</span> <span class="fg-3">4,1 de 5 (37)</span></p>
+                  <p class="fs-2xl fw-bold mb-4">29,00 €</p>
+                  <div class="d-flex gap-2 mt-auto">
+                    <button type="button" class="btn-outline theme-secondary flex-fill" data-bs-toggle="dialog" data-bs-target="#ficha" data-producto="calathea">Ver ficha</button>
+                    <button type="button" class="btn-solid theme-primary flex-fill" data-anadir="calathea">Añadir 🛒</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+            <div class="col">
+              <article class="card h-100 overflow-hidden">
+                <div class="position-relative foto-zoom overflow-hidden">
+                  <img src="https://picsum.photos/seed/hr-sansevieria-1/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Sansevieria (foto de muestra)" loading="lazy">
+                  <button type="button" class="btn-solid theme-inverse btn-icon rounded-circle btn-fav position-absolute top-0 end-0 m-2" data-bs-toggle="button" aria-pressed="false" aria-label="Favorito: Sansevieria"></button>
+                </div>
+                <div class="card-body d-flex flex-column">
+                  <h2 class="fs-lg fw-bold mb-1">Sansevieria</h2>
+                  <p class="fs-sm mb-2"><span class="fg-warning" aria-hidden="true">★★★★★</span> <span class="fg-3">4,7 de 5 (89)</span></p>
+                  <p class="fs-2xl fw-bold mb-4">15,90 €</p>
+                  <div class="d-flex gap-2 mt-auto">
+                    <button type="button" class="btn-outline theme-secondary flex-fill" data-bs-toggle="dialog" data-bs-target="#ficha" data-producto="sansevieria">Ver ficha</button>
+                    <button type="button" class="btn-solid theme-primary flex-fill" data-anadir="sansevieria">Añadir 🛒</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+            <div class="col">
+              <article class="card h-100 overflow-hidden">
+                <div class="position-relative foto-zoom overflow-hidden">
+                  <img src="https://picsum.photos/seed/hr-helecho-1/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Helecho de Boston (foto de muestra)" loading="lazy">
+                  <span class="badge theme-accent position-absolute top-0 start-0 m-3">Apta para mascotas</span>
+                  <button type="button" class="btn-solid theme-inverse btn-icon rounded-circle btn-fav position-absolute top-0 end-0 m-2" data-bs-toggle="button" aria-pressed="false" aria-label="Favorito: Helecho de Boston"></button>
+                </div>
+                <div class="card-body d-flex flex-column">
+                  <h2 class="fs-lg fw-bold mb-1">Helecho de Boston</h2>
+                  <p class="fs-sm mb-2"><span class="fg-warning" aria-hidden="true">★★★★☆</span> <span class="fg-3">4,3 de 5 (52)</span></p>
+                  <p class="fs-2xl fw-bold mb-4">14,00 €</p>
+                  <div class="d-flex gap-2 mt-auto">
+                    <button type="button" class="btn-outline theme-secondary flex-fill" data-bs-toggle="dialog" data-bs-target="#ficha" data-producto="helecho">Ver ficha</button>
+                    <button type="button" class="btn-solid theme-primary flex-fill" data-anadir="helecho">Añadir 🛒</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+          <p class="fs-sm fg-3 mt-4 mb-0" role="status" id="avisoCesta"></p>
+        </section>
+
+        <!-- ============ 2. LA CESTA: TABLA ============ -->
+        <section id="cesta" aria-labelledby="cestaTitulo">
+          <h2 class="fs-2xl fw-bold" id="cestaTitulo">🛒 Tu cesta</h2>
+          <div class="table-responsive position-relative" tabindex="0" role="region" aria-labelledby="cestaTitulo">
+            <table class="table align-middle caption-top">
+              <caption>Productos que has añadido. Envío gratis desde 40 €.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Producto</th>
+                  <th scope="col" class="text-end">Precio</th>
+                  <th scope="col" class="text-center">Cantidad</th>
+                  <th scope="col" class="text-end">Subtotal</th>
+                  <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody id="cestaFilas" class="font-tabular-nums">
+                <tr><td colspan="5" class="text-center fg-3 py-6">Tu cesta está vacía. ¡Elige una planta! 🌱</td></tr>
+              </tbody>
+              <tfoot class="table-group-divider font-tabular-nums">
+                <tr><th scope="row" colspan="3" class="text-end fw-normal">Productos</th><td class="text-end" data-total="productos">0,00 €</td><td></td></tr>
+                <tr><th scope="row" colspan="3" class="text-end fw-normal">Envío</th><td class="text-end" data-total="envio">—</td><td></td></tr>
+                <tr><th scope="row" colspan="3" class="text-end">Total</th><td class="text-end fw-bold" data-total="total">0,00 €</td><td></td></tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ 3. PREGUNTAS FRECUENTES: ACORDEÓN ============ -->
+        <section id="preguntas" aria-labelledby="preguntasTitulo">
+          <h2 class="fs-2xl fw-bold" id="preguntasTitulo">❓ Preguntas frecuentes</h2>
+          <div class="accordion">
+            <details class="accordion-item" name="faq" open>
+              <summary class="accordion-header">
+                ¿Cómo llegan las plantas?
+                <svg class="accordion-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+              </summary>
+              <div class="accordion-body">En una caja de cartón con la maceta sujeta y el sustrato tapado. Sin plásticos de un solo uso.</div>
+            </details>
+            <details class="accordion-item" name="faq">
+              <summary class="accordion-header">
+                ¿Cuánto tarda el envío y cuánto cuesta?
+                <svg class="accordion-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+              </summary>
+              <div class="accordion-body">El estándar tarda de 2 a 4 días laborables y cuesta 4,90 € (gratis desde 40 €). El exprés llega en 24 horas por 7,90 €.</div>
+            </details>
+            <details class="accordion-item" name="faq">
+              <summary class="accordion-header">
+                ¿Y si la planta llega dañada?
+                <svg class="accordion-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+              </summary>
+              <div class="accordion-body">Mándanos una foto en las primeras 48 horas y te enviamos otra sin coste. Así de fácil.</div>
+            </details>
+            <details class="accordion-item" name="faq">
+              <summary class="accordion-header">
+                ¿Son seguras para perros y gatos?
+                <svg class="accordion-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+              </summary>
+              <div class="accordion-body">No todas. Busca la etiqueta «Apta para mascotas» y mira la pestaña <strong>Cuidados</strong> de cada ficha.</div>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ 4. PEDIDO: FORMULARIO PROFESIONAL ============ -->
+        <section id="pedido" aria-labelledby="pedidoTitulo">
+          <h2 class="fs-2xl fw-bold" id="pedidoTitulo">📦 Finalizar pedido</h2>
+          <p class="fg-2">Los campos con <span aria-hidden="true">*</span><span class="visually-hidden">asterisco</span> son obligatorios.</p>
+
+          <form class="row g-8" id="formPedido" data-bs-validate novalidate>
+            <div class="lg:col-7 vstack gap-8">
+
+              <fieldset class="row g-4">
+                <legend class="fs-lg fw-bold">1. Tus datos</legend>
+                <div class="col-12 form-field">
+                  <label class="form-label" for="pedNombre">Nombre y apellidos *</label>
+                  <input class="form-control" id="pedNombre" name="nombre" autocomplete="name" minlength="2" required aria-describedby="pedNombreError">
+                  <div class="invalid-feedback" id="pedNombreError">Escribe tu nombre (al menos 2 letras).</div>
+                </div>
+                <div class="md:col-7 form-field">
+                  <label class="form-label" for="pedEmail">Email *</label>
+                  <input type="email" class="form-control" id="pedEmail" name="email" autocomplete="email" required aria-describedby="pedEmailAyuda pedEmailError">
+                  <small class="form-text" id="pedEmailAyuda">Aquí te llega la confirmación.</small>
+                  <div class="invalid-feedback" id="pedEmailError">Escribe un email como nombre@dominio.es.</div>
+                </div>
+                <div class="md:col-5 form-field">
+                  <label class="form-label" for="pedTel">Teléfono *</label>
+                  <input type="tel" class="form-control" id="pedTel" name="telefono" autocomplete="tel" inputmode="tel" pattern="[0-9 ]{9,12}" required aria-describedby="pedTelAyuda pedTelError">
+                  <small class="form-text" id="pedTelAyuda">Solo para el repartidor.</small>
+                  <div class="invalid-feedback" id="pedTelError">Son 9 cifras (puedes usar espacios).</div>
+                </div>
+              </fieldset>
+
+              <fieldset class="row g-4">
+                <legend class="fs-lg fw-bold">2. Dirección de envío</legend>
+                <div class="col-12 form-field">
+                  <label class="form-label" for="pedDir">Dirección *</label>
+                  <input class="form-control" id="pedDir" name="direccion" autocomplete="street-address" required aria-describedby="pedDirError">
+                  <div class="invalid-feedback" id="pedDirError">Necesitamos la calle y el número.</div>
+                </div>
+                <div class="col-4 form-field">
+                  <label class="form-label" for="pedCp">C.P. *</label>
+                  <input class="form-control" id="pedCp" name="cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" required aria-describedby="pedCpError">
+                  <div class="invalid-feedback" id="pedCpError">Son 5 cifras.</div>
+                </div>
+                <div class="col-8 form-field">
+                  <label class="form-label" for="pedCiudad">Ciudad *</label>
+                  <input class="form-control" id="pedCiudad" name="ciudad" autocomplete="address-level2" required aria-describedby="pedCiudadError">
+                  <div class="invalid-feedback" id="pedCiudadError">Escribe tu ciudad.</div>
+                </div>
+                <div class="col-12 form-field">
+                  <label class="form-label" for="pedZona">Zona *</label>
+                  <select class="form-control" id="pedZona" name="zona" required aria-describedby="pedZonaError">
+                    <option value="" selected disabled>Elige tu zona…</option>
+                    <option>Península</option>
+                    <option>Islas Baleares</option>
+                    <option>Islas Canarias</option>
+                    <option>Ceuta y Melilla</option>
+                  </select>
+                  <div class="invalid-feedback" id="pedZonaError">Elige una zona para calcular el envío.</div>
+                </div>
+              </fieldset>
+
+              <fieldset class="vstack gap-3">
+                <legend class="fs-lg fw-bold">3. Tipo de envío</legend>
+                <div class="form-field">
+                  <input type="radio" class="radio" id="envEstandar" name="envio" value="estandar" checked>
+                  <div class="form-field-content">
+                    <label for="envEstandar">Estándar (2-4 días)</label>
+                    <small class="form-text">4,90 €, gratis desde 40 €</small>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <input type="radio" class="radio" id="envExpres" name="envio" value="expres">
+                  <div class="form-field-content">
+                    <label for="envExpres">Exprés (24 horas)</label>
+                    <small class="form-text">7,90 €</small>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="vstack gap-3">
+                <legend class="fs-lg fw-bold">4. Forma de pago</legend>
+                <div class="form-field">
+                  <input type="radio" class="radio" id="pagoTarjeta" name="pago" value="tarjeta" checked>
+                  <div class="form-field-content">
+                    <label for="pagoTarjeta">Tarjeta</label>
+                    <small class="form-text">Te llevamos a la pasarela segura del banco: tus datos nunca pasan por aquí.</small>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <input type="radio" class="radio" id="pagoTransferencia" name="pago" value="transferencia">
+                  <div class="form-field-content">
+                    <label for="pagoTransferencia">Transferencia bancaria</label>
+                    <small class="form-text">Enviamos el pedido cuando llegue el pago.</small>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="form-field">
+                <label class="form-label" for="pedNotas">Notas para el repartidor (opcional)</label>
+                <textarea class="form-control" id="pedNotas" name="notas" rows="2" maxlength="200" placeholder="Ej.: llamar al timbre 2.º B"></textarea>
+              </div>
+
+              <div class="vstack gap-3">
+                <div class="form-field">
+                  <input type="checkbox" class="check" id="pedCondiciones" name="condiciones" required>
+                  <div class="form-field-content">
+                    <label for="pedCondiciones">He leído y acepto las <a href="#preguntas">condiciones de compra</a> *</label>
+                    <div class="invalid-feedback">Tienes que aceptarlas para hacer el pedido.</div>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <input type="checkbox" class="check" id="pedNovedades" name="novedades">
+                  <label for="pedNovedades">Quiero recibir consejos de cuidado una vez al mes (opcional)</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Resumen del pedido: se queda pegado al bajar en escritorio -->
+            <div class="lg:col-5">
+              <div class="card lg:sticky-top" style="top: 5rem">
+                <div class="card-body vstack gap-3">
+                  <h3 class="fs-lg fw-bold mb-0">Resumen</h3>
+                  <div class="d-flex justify-content-between"><span>Productos</span><span class="font-tabular-nums" data-total="productos">0,00 €</span></div>
+                  <div class="d-flex justify-content-between"><span>Envío</span><span class="font-tabular-nums" data-total="envio">—</span></div>
+                  <div class="d-flex justify-content-between border-top pt-3 fw-bold fs-lg"><span>Total</span><span class="font-tabular-nums" data-total="total">0,00 €</span></div>
+                  <button type="submit" class="btn-solid theme-primary btn-lg w-100">Confirmar pedido</button>
+                  <a class="btn-text theme-secondary" href="#catalogo">← Seguir comprando</a>
+                  <div id="pedidoEstado" role="status"></div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- ============ 5. FICHA DEL PRODUCTO: DIALOG ============ -->
+      <!-- Un solo diálogo para todos: se rellena al abrirse (mira el JS) -->
+      <dialog class="dialog dialog-lg sm-down:dialog-fullscreen dialog-scrollable" id="ficha" aria-labelledby="fichaTitulo">
+        <div class="dialog-header">
+          <h2 class="dialog-title fs-xl" id="fichaTitulo">Producto</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+        </div>
+        <div class="dialog-body">
+          <div class="row g-6">
+
+            <!-- Galería: foto grande + miniaturas -->
+            <div class="md:col-5" data-galeria>
+              <img class="foto-principal w-100 h-auto ratio-1x1 object-fit-cover rounded-5" src="https://picsum.photos/seed/hr-monstera-1/600/600" width="600" height="600" alt="Foto 1 de 3 del producto">
+              <div class="row row-cols-3 g-2 mt-1" role="group" aria-label="Más fotos">
+                <div class="col"><button type="button" class="miniatura border-0 p-0 bg-transparent w-100" aria-current="true" aria-label="Ver foto 1 de 3" data-foto="1"><img src="https://picsum.photos/seed/hr-monstera-1/150/150" width="150" height="150" class="w-100 h-auto rounded-3" alt=""></button></div>
+                <div class="col"><button type="button" class="miniatura border-0 p-0 bg-transparent w-100" aria-current="false" aria-label="Ver foto 2 de 3" data-foto="2"><img src="https://picsum.photos/seed/hr-monstera-2/150/150" width="150" height="150" class="w-100 h-auto rounded-3" alt=""></button></div>
+                <div class="col"><button type="button" class="miniatura border-0 p-0 bg-transparent w-100" aria-current="false" aria-label="Ver foto 3 de 3" data-foto="3"><img src="https://picsum.photos/seed/hr-monstera-3/150/150" width="150" height="150" class="w-100 h-auto rounded-3" alt=""></button></div>
+              </div>
+            </div>
+
+            <!-- Compra: precio y botones FUERA de las pestañas -->
+            <div class="md:col-7 vstack gap-4">
+              <p class="fs-3xl fw-bold mb-0 font-tabular-nums" id="fichaPrecio">0,00 €</p>
+
+              <fieldset>
+                <legend class="fs-sm fw-semibold">Tamaño de maceta</legend>
+                <div class="d-flex flex-wrap gap-2">
+                  <label class="btn-outline theme-primary btn-check"><input type="radio" name="fichaTamano" value="0" data-nombre="Ø 12 cm" checked> Ø 12 cm</label>
+                  <label class="btn-outline theme-primary btn-check"><input type="radio" name="fichaTamano" value="600" data-nombre="Ø 17 cm"> Ø 17 cm (+6 €)</label>
+                  <label class="btn-outline theme-primary btn-check"><input type="radio" name="fichaTamano" value="1400" data-nombre="Ø 24 cm" disabled> Ø 24 cm (agotado)</label>
+                </div>
+              </fieldset>
+
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="d-inline-flex align-items-center gap-3 border rounded-pill p-1" data-cantidad>
+                  <button type="button" class="btn-subtle theme-secondary btn-icon rounded-circle" data-paso="-1" aria-label="Quitar una unidad">−</button>
+                  <output class="fw-bold" id="fichaCantidad" aria-label="Cantidad">1</output>
+                  <button type="button" class="btn-subtle theme-secondary btn-icon rounded-circle" data-paso="1" aria-label="Añadir una unidad">+</button>
+                </div>
+                <button type="button" class="btn-solid theme-primary btn-lg flex-fill" id="fichaAnadir" data-bs-dismiss="dialog">Añadir a la cesta 🛒</button>
+              </div>
+
+              <!-- Pestañas: descripción / cuidados / opiniones -->
+              <div>
+                <div class="nav nav-underline tabs-scroll" role="tablist" aria-label="Información del producto">
+                  <button class="nav-link active" id="fichaTab0" data-bs-toggle="tab" data-bs-target="#fichaPanel0" type="button" role="tab" aria-controls="fichaPanel0" aria-selected="true">Descripción</button>
+                  <button class="nav-link" id="fichaTab1" data-bs-toggle="tab" data-bs-target="#fichaPanel1" type="button" role="tab" aria-controls="fichaPanel1" aria-selected="false">Cuidados</button>
+                  <button class="nav-link" id="fichaTab2" data-bs-toggle="tab" data-bs-target="#fichaPanel2" type="button" role="tab" aria-controls="fichaPanel2" aria-selected="false">Opiniones <span class="badge badge-subtle theme-secondary" id="fichaNumOpiniones">0</span></button>
+                </div>
+                <div class="tab-content pt-4">
+                  <div class="tab-pane show active" id="fichaPanel0" role="tabpanel" aria-labelledby="fichaTab0" tabindex="0">
+                    <p class="mb-0" id="fichaDescripcion"></p>
+                  </div>
+                  <div class="tab-pane" id="fichaPanel1" role="tabpanel" aria-labelledby="fichaTab1" tabindex="0">
+                    <table class="table table-sm mb-0">
+                      <tbody>
+                        <tr><th scope="row">☀️ Luz</th><td id="fichaLuz"></td></tr>
+                        <tr><th scope="row">💧 Riego</th><td id="fichaRiego"></td></tr>
+                        <tr><th scope="row">🐾 Mascotas</th><td id="fichaMascotas"></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="tab-pane" id="fichaPanel2" role="tabpanel" aria-labelledby="fichaTab2" tabindex="0">
+                    <div class="vstack gap-3" id="fichaOpiniones"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </dialog>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>📸 Las fotos vienen de <code>picsum.photos</code>, un servicio de fotos aleatorias de muestra, igual que en el resto del curso. En tu tienda de verdad pondrías las fotos de tus plantas (y su <code>alt</code> describiría lo que se ve).</p>
+          </div>
+        </section>
+
+        <!-- ============ LO QUE VAS A REPASAR ============ -->
+        <section id="repaso">
+          <h2 class="fs-3xl fw-bold">🧰 Lo que vas a repasar</h2>
+          <p>Este proyecto cierra el bloque de componentes. Si algo te suena raro, vuelve a su lección y regresa:</p>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead><tr><th scope="col">Lección</th><th scope="col">Qué usamos de ella</th></tr></thead>
+              <tbody>
+                <tr><td><a href="leccion-formularios-pro.html">L21 · Formularios profesionales</a></td><td>Checkout con <code>autocomplete</code>, <code>inputmode</code>, mensajes de error en español y «pedir permiso» bien</td></tr>
+                <tr><td><a href="leccion-tarjetas.html">L22 · Tarjetas</a></td><td>Tarjeta de producto, rejilla con <code>row-cols-*</code> y misma altura con <code>h-100</code></td></tr>
+                <tr><td><a href="leccion-tablas.html">L23 · Tablas</a></td><td>Tabla de la cesta con <code>caption</code>, <code>tfoot</code> y totales con <code>Intl</code></td></tr>
+                <tr><td><a href="leccion-galerias.html">L24 · Galerías</a></td><td>Foto grande + miniaturas, <code>object-fit-cover</code> y textos alternativos</td></tr>
+                <tr><td><a href="leccion-botones.html">L25 · Botones</a></td><td>Toggle de favorito, control segmentado (<code>btn-check</code>), selector de cantidad y jerarquía de CTA</td></tr>
+                <tr><td><a href="leccion-modales.html">L26 · Modales</a></td><td>Un solo <code>&lt;dialog class="dialog"&gt;</code> que se rellena con <code>show.bs.dialog</code></td></tr>
+                <tr><td><a href="leccion-acordeones.html">L27 · Acordeones</a></td><td>Preguntas frecuentes con <code>&lt;details name&gt;</code></td></tr>
+                <tr><td><a href="leccion-pestanas.html">L28 · Pestañas</a></td><td>Descripción, Cuidados y Opiniones dentro de la ficha</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ REQUISITOS ============ -->
+        <section id="requisitos">
+          <h2 class="fs-3xl fw-bold">📋 Requisitos</h2>
+          <p>Tu tienda estará terminada cuando cumpla todo esto. Ve marcando según avances (es solo para ti, no se guarda):</p>
+          <div class="card">
+            <div class="card-body vstack gap-3">
+              <div class="form-field"><input type="checkbox" class="check" id="req1"><label for="req1">Al menos 6 tarjetas de producto en una rejilla de 1, 2 y 3 columnas, todas de la misma altura.</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="req2"><label for="req2">Cada tarjeta tiene foto cuadrada, nombre, valoración, precio y como mucho <strong>una</strong> acción principal.</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="req3"><label for="req3">Hay botones de al menos 4 variantes: <code>btn-solid</code>, <code>btn-outline</code>, <code>btn-subtle</code> y <code>btn-text</code>.</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="req4"><label for="req4">El favorito es un toggle con <code>aria-pressed</code> y el tamaño de maceta, un control segmentado de radios.</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="req5"><label for="req5">La ficha es un <code>&lt;dialog class="dialog"&gt;</code> con título, botón de cerrar y galería de 3 fotos.</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="req6"><label for="req6">Dentro de la ficha hay 3 pestañas accesibles y el precio y el botón de compra quedan <strong>fuera</strong> de ellas.</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="req7"><label for="req7">La cesta es una tabla con <code>caption</code>, cabeceras con <code>scope</code> y totales en <code>tfoot</code>.</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="req8"><label for="req8">Un acordeón de preguntas frecuentes con 4 preguntas.</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="req9"><label for="req9">Un formulario de pedido con etiquetas visibles, errores en español y <code>autocomplete</code> en nombre, email, teléfono y dirección.</label></div>
+              <div class="form-field"><input type="checkbox" class="check" id="req10"><label for="req10">Se ve bien a 375 px, en modo oscuro y se puede usar solo con el teclado.</label></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ PASO A PASO ============ -->
+        <section id="pasos" class="vstack gap-10">
+          <div>
+            <h2 class="fs-3xl fw-bold">🪜 Paso a paso</h2>
+            <p class="mb-0">Ocho pasos, de lo que se ve a lo que se mueve. En cada uno te cuento la idea, <strong>tú lo intentas</strong> y, si te atascas, abres la pista. Debajo de cada resultado tienes «👀 Ver código».</p>
+          </div>
+
+          <!-- PASO 1 -->
+          <div id="paso-1">
+            <h3 class="fs-2xl fw-bold">Paso 1 · La rejilla de tarjetas</h3>
+            <p>Empieza por el escaparate. Cada producto es un <code>&lt;article class="card"&gt;</code> y la rejilla la hace una sola fila con <code>row-cols-1 sm:row-cols-2 lg:row-cols-3</code>: tú pones las tarjetas y Bootstrap decide cuántas caben. Recuerda el orden de importancia de la <a href="leccion-tarjetas.html">Lección 22</a>: foto, nombre, valoración, precio y acción.</p>
+            <details class="border rounded-7 p-4 mb-4">
+              <summary class="fw-semibold">💡 Pista: ¿cómo consigo que todas midan lo mismo y los botones queden abajo?</summary>
+              <p class="mt-3 mb-0"><code>h-100</code> en la <code>card</code> la estira hasta la altura de la fila. Luego haz el <code>card-body</code> flexible en columna (<code>d-flex flex-column</code>) y pon <code>mt-auto</code> a la fila de botones: se irá al fondo aunque el nombre ocupe dos líneas.</p>
+            </details>
+            <div class="demo resultado" data-abierto>
+              <div class="row row-cols-1 sm:row-cols-2 g-5">
+                <div class="col">
+                  <article class="card h-100 overflow-hidden">
+                    <img src="https://picsum.photos/seed/hr-monstera-1/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Monstera deliciosa (foto de muestra)" loading="lazy">
+                    <div class="card-body d-flex flex-column">
+                      <h4 class="fs-lg fw-bold mb-1">Monstera deliciosa</h4>
+                      <p class="fs-sm mb-2"><span class="fg-warning" aria-hidden="true">★★★★★</span> <span class="fg-3">4,8 de 5 (126)</span></p>
+                      <p class="fs-2xl fw-bold mb-4">24,90 €</p>
+                      <button type="button" class="btn-solid theme-primary mt-auto">Añadir 🛒</button>
+                    </div>
+                  </article>
+                </div>
+                <div class="col">
+                  <article class="card h-100 overflow-hidden">
+                    <img src="https://picsum.photos/seed/hr-pothos-1/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Pothos dorado (foto de muestra)" loading="lazy">
+                    <div class="card-body d-flex flex-column">
+                      <h4 class="fs-lg fw-bold mb-1">Pothos dorado, la planta que aguanta todo</h4>
+                      <p class="fs-sm mb-2"><span class="fg-warning" aria-hidden="true">★★★★★</span> <span class="fg-3">4,9 de 5 (210)</span></p>
+                      <p class="d-flex align-items-baseline gap-2 mb-4">
+                        <span class="fs-2xl fw-bold"><span class="visually-hidden">Precio actual: </span>9,90 €</span>
+                        <s class="fg-3"><span class="visually-hidden">Antes: </span>12,90 €</s>
+                      </p>
+                      <button type="button" class="btn-solid theme-primary mt-auto">Añadir 🛒</button>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </div>
+            <p class="mt-4 mb-0">Fíjate en el precio rebajado: el tachado <strong>no se oye</strong> en un lector de pantalla, por eso lleva «Precio actual» y «Antes» en <code>visually-hidden</code>.</p>
+          </div>
+
+          <!-- PASO 2 -->
+          <div id="paso-2">
+            <h3 class="fs-2xl fw-bold">Paso 2 · Botones de todo tipo</h3>
+            <p>Una tienda es un catálogo de botones, y cada uno tiene un trabajo distinto (<a href="leccion-botones.html">Lección 25</a>):</p>
+            <ul>
+              <li><strong>Favorito</strong>: un toggle con <code>data-bs-toggle="button"</code>. Bootstrap cambia <code>aria-pressed</code> y nosotros pintamos ♡ o ♥ según su valor (mira el CSS).</li>
+              <li><strong>Tamaño de maceta</strong>: es <em>elegir un valor</em>, así que son radios disfrazados con <code>btn-check</code>. El agotado, <code>disabled</code>.</li>
+              <li><strong>Cantidad</strong>: dos botones solo icono, cada uno con su <code>aria-label</code>.</li>
+              <li><strong>Jerarquía</strong>: una sola acción sólida («Añadir»); el resto, más discretas (<code>btn-outline</code>, <code>btn-text</code>).</li>
+            </ul>
+            <details class="border rounded-7 p-4 mb-4">
+              <summary class="fw-semibold">💡 Pista: ¿cómo pongo el corazón encima de la foto?</summary>
+              <p class="mt-3 mb-0">Envuelve la foto en un <code>div</code> con <code>position-relative</code> y dale al botón <code>position-absolute top-0 end-0 m-2</code>. Con <code>btn-icon rounded-circle</code> queda redondo y con <code>theme-inverse</code> se ve sobre cualquier foto.</p>
+            </details>
+            <div class="demo resultado" data-abierto data-css="tienda">
+              <div class="vstack gap-5">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                  <button type="button" class="btn-solid theme-inverse btn-icon rounded-circle btn-fav" data-bs-toggle="button" aria-pressed="false" aria-label="Favorito: Monstera deliciosa"></button>
+                  <span class="fg-2 fs-sm">← Púlsalo: se rellena y anuncia «pulsado».</span>
+                </div>
+                <fieldset>
+                  <legend class="fs-sm fw-semibold">Tamaño de maceta</legend>
+                  <div class="d-flex flex-wrap gap-2">
+                    <label class="btn-outline theme-primary btn-check"><input type="radio" name="p2Tamano" value="12" checked> Ø 12 cm</label>
+                    <label class="btn-outline theme-primary btn-check"><input type="radio" name="p2Tamano" value="17"> Ø 17 cm (+6 €)</label>
+                    <label class="btn-outline theme-primary btn-check"><input type="radio" name="p2Tamano" value="24" disabled> Ø 24 cm (agotado)</label>
+                  </div>
+                </fieldset>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                  <div class="d-inline-flex align-items-center gap-3 border rounded-pill p-1" data-cantidad>
+                    <button type="button" class="btn-subtle theme-secondary btn-icon rounded-circle" data-paso="-1" aria-label="Quitar una unidad">−</button>
+                    <output class="fw-bold" aria-label="Cantidad">1</output>
+                    <button type="button" class="btn-subtle theme-secondary btn-icon rounded-circle" data-paso="1" aria-label="Añadir una unidad">+</button>
+                  </div>
+                  <button type="button" class="btn-solid theme-primary btn-lg">Añadir a la cesta 🛒</button>
+                  <button type="button" class="btn-outline theme-secondary">Ver ficha</button>
+                  <a class="btn-text theme-secondary" href="#paso-2">← Seguir comprando</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 3 -->
+          <div id="paso-3">
+            <h3 class="fs-2xl fw-bold">Paso 3 · La galería de fotos</h3>
+            <p>En la ficha queremos ver la planta desde varios ángulos: una <strong>foto grande</strong> y debajo <strong>tres miniaturas</strong> (<a href="leccion-galerias.html">Lección 24</a>). Las miniaturas son <code>&lt;button&gt;</code>, porque hacen algo en la página, y la que está elegida lleva <code>aria-current="true"</code>: el mismo atributo nos sirve para el lector de pantalla y para pintarle un borde con CSS.</p>
+            <details class="border rounded-7 p-4 mb-4">
+              <summary class="fw-semibold">💡 Pista: ¿qué <code>alt</code> le pongo a la miniatura?</summary>
+              <p class="mt-3 mb-0">Ninguno (<code>alt=""</code>): quien habla es el <strong>botón</strong>, con <code>aria-label="Ver foto 2 de 3"</code>. Si la imagen también tuviera texto, el lector lo diría dos veces.</p>
+            </details>
+            <div class="demo resultado" data-abierto data-css="tienda">
+              <div style="max-width: 22rem" data-galeria>
+                <img class="foto-principal w-100 h-auto ratio-1x1 object-fit-cover rounded-5" src="https://picsum.photos/seed/hr-pilea-1/600/600" width="600" height="600" alt="Foto 1 de 3 del producto">
+                <div class="row row-cols-3 g-2 mt-1" role="group" aria-label="Más fotos">
+                  <div class="col"><button type="button" class="miniatura border-0 p-0 bg-transparent w-100" aria-current="true" aria-label="Ver foto 1 de 3"><img src="https://picsum.photos/seed/hr-pilea-1/150/150" width="150" height="150" class="w-100 h-auto rounded-3" alt=""></button></div>
+                  <div class="col"><button type="button" class="miniatura border-0 p-0 bg-transparent w-100" aria-current="false" aria-label="Ver foto 2 de 3"><img src="https://picsum.photos/seed/hr-pilea-2/150/150" width="150" height="150" class="w-100 h-auto rounded-3" alt=""></button></div>
+                  <div class="col"><button type="button" class="miniatura border-0 p-0 bg-transparent w-100" aria-current="false" aria-label="Ver foto 3 de 3"><img src="https://picsum.photos/seed/hr-pilea-3/150/150" width="150" height="150" class="w-100 h-auto rounded-3" alt=""></button></div>
+                </div>
+              </div>
+            </div>
+            <p class="mt-4">Y el JavaScript es cortito: al pulsar una miniatura, su foto pasa a la grande (pidiendo la versión de 600 px) y se actualiza <code>aria-current</code>:</p>
+<pre class="bloque"><code>document.querySelectorAll('[data-galeria]').forEach(galeria =&gt; {
+  galeria.addEventListener('click', e =&gt; {
+    const boton = e.target.closest('.miniatura')
+    if (!boton) return
+    const grande = galeria.querySelector('.foto-principal')
+    grande.src = boton.querySelector('img').src.replace('/150/150', '/600/600')
+    galeria.querySelectorAll('.miniatura')
+      .forEach(m =&gt; m.setAttribute('aria-current', String(m === boton)))
+  })
+})</code></pre>
+          </div>
+
+          <!-- PASO 4 -->
+          <div id="paso-4">
+            <h3 class="fs-2xl fw-bold">Paso 4 · La ficha: un diálogo con pestañas</h3>
+            <p>Ahora lo juntamos todo en un <code>&lt;dialog class="dialog"&gt;</code> (<a href="leccion-modales.html">Lección 26</a>): galería a la izquierda y compra a la derecha. La información larga va en <strong>pestañas</strong> (<a href="leccion-pestanas.html">Lección 28</a>), pero el <strong>precio y el botón de compra quedan fuera</strong>: lo imprescindible nunca se esconde.</p>
+            <p>Detalles que marcan la diferencia: <code>dialog-lg</code> para que quepan dos columnas, <code>sm-down:dialog-fullscreen</code> para que en el móvil ocupe toda la pantalla y <code>dialog-scrollable</code> para que el cuerpo se desplace sin perder la cabecera.</p>
+            <details class="border rounded-7 p-4 mb-4">
+              <summary class="fw-semibold">💡 Pista: «pulso la pestaña y no cambia nada»</summary>
+              <p class="mt-3 mb-0">Revisa que cada <code>data-bs-target</code> lleve <code>#</code>, que los <code>id</code> no se repitan en la página (¡ojo si copias la ficha dos veces!) y que los <code>.tab-pane</code> cuelguen directamente de <code>.tab-content</code>.</p>
+            </details>
+            <div class="demo resultado" data-abierto data-css="tienda">
+              <button type="button" class="btn-outline theme-secondary" data-bs-toggle="dialog" data-bs-target="#p4Ficha">Ver ficha de la Sansevieria</button>
+
+              <dialog class="dialog dialog-lg sm-down:dialog-fullscreen dialog-scrollable" id="p4Ficha" aria-labelledby="p4FichaTitulo">
+                <div class="dialog-header">
+                  <h2 class="dialog-title fs-xl" id="p4FichaTitulo">Sansevieria</h2>
+                  <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+                </div>
+                <div class="dialog-body">
+                  <div class="row g-6">
+                    <div class="md:col-5">
+                      <img class="w-100 h-auto ratio-1x1 object-fit-cover rounded-5" src="https://picsum.photos/seed/hr-sansevieria-1/600/600" width="600" height="600" alt="Sansevieria (foto de muestra)">
+                    </div>
+                    <div class="md:col-7 vstack gap-4">
+                      <p class="fs-3xl fw-bold mb-0">15,90 €</p>
+                      <button type="button" class="btn-solid theme-primary btn-lg" data-bs-dismiss="dialog">Añadir a la cesta 🛒</button>
+                      <div>
+                        <div class="nav nav-underline tabs-scroll" role="tablist" aria-label="Información del producto">
+                          <button class="nav-link active" id="p4-t0" data-bs-toggle="tab" data-bs-target="#p4-p0" type="button" role="tab" aria-controls="p4-p0" aria-selected="true">Descripción</button>
+                          <button class="nav-link" id="p4-t1" data-bs-toggle="tab" data-bs-target="#p4-p1" type="button" role="tab" aria-controls="p4-p1" aria-selected="false">Cuidados</button>
+                          <button class="nav-link" id="p4-t2" data-bs-toggle="tab" data-bs-target="#p4-p2" type="button" role="tab" aria-controls="p4-p2" aria-selected="false">Opiniones <span class="badge badge-subtle theme-secondary">2</span></button>
+                        </div>
+                        <div class="tab-content pt-4">
+                          <div class="tab-pane show active" id="p4-p0" role="tabpanel" aria-labelledby="p4-t0" tabindex="0">Hojas rectas como espadas. Necesita poquísima agua: perfecta si viajas.</div>
+                          <div class="tab-pane" id="p4-p1" role="tabpanel" aria-labelledby="p4-t1" tabindex="0">
+                            <table class="table table-sm mb-0">
+                              <tbody>
+                                <tr><th scope="row">☀️ Luz</th><td>Cualquiera, incluso poca</td></tr>
+                                <tr><th scope="row">💧 Riego</th><td>Cada 2-3 semanas</td></tr>
+                              </tbody>
+                            </table>
+                          </div>
+                          <div class="tab-pane" id="p4-p2" role="tabpanel" aria-labelledby="p4-t2" tabindex="0">
+                            <p><span class="fg-warning" role="img" aria-label="5 de 5 estrellas">★★★★★</span> «La tengo en el baño y feliz.» Pablo</p>
+                            <p class="mb-0"><span class="fg-warning" role="img" aria-label="5 de 5 estrellas">★★★★★</span> «Cero mantenimiento.» Alba</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </dialog>
+            </div>
+            <div class="nota theme-warning mt-5">
+              <p>🧠 ¿Seis productos = seis diálogos? <strong>No.</strong> En la tienda final hay <strong>un solo</strong> diálogo, y cada botón «Ver ficha» lleva <code>data-producto="pothos"</code>. Al abrirse, el evento <code>show.bs.dialog</code> nos da el botón pulsado en <code>event.relatedTarget</code> y rellenamos título, precio, fotos y pestañas con <code>textContent</code>. Lo ves en el paso 8.</p>
+            </div>
+          </div>
+
+          <!-- PASO 5 -->
+          <div id="paso-5">
+            <h3 class="fs-2xl fw-bold">Paso 5 · La tabla de la cesta</h3>
+            <p>La cesta son datos en filas y columnas, así que es una <strong>tabla de verdad</strong> (<a href="leccion-tablas.html">Lección 23</a>): <code>caption</code> que diga qué es, <code>th scope="col"</code> arriba, importes alineados a la derecha con <code>font-tabular-nums</code> (todas las cifras miden lo mismo y las columnas cuadran) y los totales en un <code>&lt;tfoot&gt;</code>.</p>
+            <details class="border rounded-7 p-4 mb-4">
+              <summary class="fw-semibold">💡 Pista: ¿y la columna del botón «Quitar», que no tiene título?</summary>
+              <p class="mt-3 mb-0">Ponle cabecera igualmente, pero oculta a la vista: <code>&lt;th scope="col"&gt;&lt;span class="visually-hidden"&gt;Acciones&lt;/span&gt;&lt;/th&gt;</code>. Y el botón «✕» necesita un <code>aria-label</code> que diga <em>qué</em> quita.</p>
+            </details>
+            <div class="demo resultado" data-abierto>
+              <div class="table-responsive position-relative" tabindex="0" role="region" aria-label="Tu cesta">
+                <table class="table align-middle caption-top">
+                  <caption>Productos que has añadido. Envío gratis desde 40 €.</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Producto</th>
+                      <th scope="col" class="text-end">Precio</th>
+                      <th scope="col" class="text-center">Cantidad</th>
+                      <th scope="col" class="text-end">Subtotal</th>
+                      <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                    </tr>
+                  </thead>
+                  <tbody class="font-tabular-nums">
+                    <tr><td>Monstera deliciosa · Ø 17 cm</td><td class="text-end">30,90 €</td><td class="text-center">1</td><td class="text-end">30,90 €</td><td class="text-end"><button type="button" class="btn-text theme-danger btn-sm" aria-label="Quitar Monstera deliciosa de la cesta">✕</button></td></tr>
+                    <tr><td>Pothos dorado · Ø 12 cm</td><td class="text-end">9,90 €</td><td class="text-center">2</td><td class="text-end">19,80 €</td><td class="text-end"><button type="button" class="btn-text theme-danger btn-sm" aria-label="Quitar Pothos dorado de la cesta">✕</button></td></tr>
+                  </tbody>
+                  <tfoot class="table-group-divider font-tabular-nums">
+                    <tr><th scope="row" colspan="3" class="text-end fw-normal">Productos</th><td class="text-end">50,70 €</td><td></td></tr>
+                    <tr><th scope="row" colspan="3" class="text-end fw-normal">Envío</th><td class="text-end">Gratis</td><td></td></tr>
+                    <tr><th scope="row" colspan="3" class="text-end">Total</th><td class="text-end fw-bold">50,70 €</td><td></td></tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 6 -->
+          <div id="paso-6">
+            <h3 class="fs-2xl fw-bold">Paso 6 · Preguntas frecuentes en un acordeón</h3>
+            <p>Las dudas de siempre (envíos, devoluciones, mascotas) en un acordeón de v6 (<a href="leccion-acordeones.html">Lección 27</a>): HTML nativo, sin una línea de JavaScript. El mismo <code>name="faq"</code> en todos los <code>&lt;details&gt;</code> hace que solo haya uno abierto a la vez.</p>
+            <details class="border rounded-7 p-4 mb-4">
+              <summary class="fw-semibold">💡 Pista: me sale la palabra «Detalles» en vez de mi pregunta</summary>
+              <p class="mt-3 mb-0">Te falta el <code>&lt;summary class="accordion-header"&gt;</code>, o no es el <strong>primer hijo</strong> del <code>&lt;details&gt;</code>. Y recuerda: en v6 no existen <code>accordion-button</code> ni <code>data-bs-toggle="collapse"</code>.</p>
+            </details>
+            <div class="demo resultado" data-abierto>
+              <div class="accordion">
+                <details class="accordion-item" name="p6faq" open>
+                  <summary class="accordion-header">
+                    ¿Cómo llegan las plantas?
+                    <svg class="accordion-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+                  </summary>
+                  <div class="accordion-body">En una caja de cartón con la maceta sujeta y el sustrato tapado. Sin plásticos de un solo uso.</div>
+                </details>
+                <details class="accordion-item" name="p6faq">
+                  <summary class="accordion-header">
+                    ¿Y si la planta llega dañada?
+                    <svg class="accordion-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+                  </summary>
+                  <div class="accordion-body">Mándanos una foto en las primeras 48 horas y te enviamos otra sin coste.</div>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 7 -->
+          <div id="paso-7">
+            <h3 class="fs-2xl fw-bold">Paso 7 · El formulario de pedido</h3>
+            <p>El checkout es donde una tienda gana o pierde la venta, así que aplicamos todo lo de la <a href="leccion-formularios-pro.html">Lección 21</a>:</p>
+            <ul>
+              <li>Cada campo en su <code>form-field</code>, con <code>label</code> visible y su <code>.invalid-feedback</code> en español.</li>
+              <li><code>autocomplete</code> para que el navegador rellene nombre, email, teléfono y dirección, e <code>inputmode="numeric"</code> en el código postal.</li>
+              <li>Agrupa con <code>&lt;fieldset&gt;</code> + <code>&lt;legend&gt;</code>: «Tus datos», «Dirección», «Envío», «Pago».</li>
+              <li><code>data-bs-validate novalidate</code> en el <code>&lt;form&gt;</code>: los errores aparecen solo cuando el usuario ya ha tocado el campo (<code>:user-invalid</code>).</li>
+              <li><strong>Nada de campos de tarjeta</strong>: eso lo pone la pasarela de pago del banco, nunca tu página.</li>
+            </ul>
+            <details class="border rounded-7 p-4 mb-4">
+              <summary class="fw-semibold">💡 Pista: el check de «Acepto las condiciones» no muestra su error</summary>
+              <p class="mt-3 mb-0">Con un check, el <code>form-field</code> se pone en dos columnas. El texto y el error van juntos dentro de un <code>&lt;div class="form-field-content"&gt;</code>, justo después del <code>&lt;input&gt;</code>. Y no te olvides del <code>required</code>.</p>
+            </details>
+            <div class="demo resultado" data-abierto>
+              <form class="vstack gap-5" style="max-width: 32rem" data-bs-validate novalidate>
+                <fieldset class="row g-4">
+                  <legend class="fs-lg fw-bold">Tus datos</legend>
+                  <div class="col-12 form-field">
+                    <label class="form-label" for="p7Nombre">Nombre y apellidos *</label>
+                    <input class="form-control" id="p7Nombre" name="nombre" autocomplete="name" minlength="2" required aria-describedby="p7NombreError">
+                    <div class="invalid-feedback" id="p7NombreError">Escribe tu nombre (al menos 2 letras).</div>
+                  </div>
+                  <div class="col-12 form-field">
+                    <label class="form-label" for="p7Email">Email *</label>
+                    <input type="email" class="form-control" id="p7Email" name="email" autocomplete="email" required aria-describedby="p7EmailError">
+                    <div class="invalid-feedback" id="p7EmailError">Escribe un email como nombre@dominio.es.</div>
+                  </div>
+                  <div class="col-4 form-field">
+                    <label class="form-label" for="p7Cp">C.P. *</label>
+                    <input class="form-control" id="p7Cp" name="cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" required aria-describedby="p7CpError">
+                    <div class="invalid-feedback" id="p7CpError">Son 5 cifras.</div>
+                  </div>
+                </fieldset>
+                <fieldset class="vstack gap-3">
+                  <legend class="fs-lg fw-bold">Envío</legend>
+                  <div class="form-field">
+                    <input type="radio" class="radio" id="p7Estandar" name="p7Envio" value="estandar" checked>
+                    <div class="form-field-content">
+                      <label for="p7Estandar">Estándar (2-4 días)</label>
+                      <small class="form-text">4,90 €, gratis desde 40 €</small>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <input type="radio" class="radio" id="p7Expres" name="p7Envio" value="expres">
+                    <div class="form-field-content">
+                      <label for="p7Expres">Exprés (24 horas)</label>
+                      <small class="form-text">7,90 €</small>
+                    </div>
+                  </div>
+                </fieldset>
+                <div class="form-field">
+                  <input type="checkbox" class="check" id="p7Condiciones" name="condiciones" required>
+                  <div class="form-field-content">
+                    <label for="p7Condiciones">Acepto las condiciones de compra *</label>
+                    <div class="invalid-feedback">Tienes que aceptarlas para hacer el pedido.</div>
+                  </div>
+                </div>
+                <button type="submit" class="btn-solid theme-primary btn-lg">Confirmar pedido</button>
+                <div role="status"></div>
+              </form>
+            </div>
+          </div>
+
+          <!-- PASO 8 -->
+          <div id="paso-8">
+            <h3 class="fs-2xl fw-bold">Paso 8 · El JavaScript de la cesta (opcional)</h3>
+            <p>Hasta aquí todo funciona sin escribir JavaScript, salvo la galería. Si te animas, la cesta solo necesita <strong>tres ideas</strong>:</p>
+            <ol>
+              <li><strong>Los datos en un solo sitio</strong>: un objeto <code>PRODUCTOS</code> con nombre, precio (en <strong>céntimos</strong>, para que las sumas cuadren) y textos de la ficha.</li>
+              <li><strong>Una lista <code>cesta</code></strong> con lo que el usuario añade, y una función <code>anadir()</code> que la cambia.</li>
+              <li><strong>Una función <code>pintarCesta()</code></strong> que borra la tabla y la vuelve a dibujar desde los datos, con los totales calculados con <code>Intl.NumberFormat</code>.</li>
+            </ol>
+<pre class="bloque"><code>const cesta = []   // [{ id, tamano, extra, cantidad }]
+
+function anadir (id, cantidad = 1, tamano = 'Ø 12 cm', extra = 0) {
+  const linea = cesta.find(l =&gt; l.id === id &amp;&amp; l.tamano === tamano)
+  if (linea) linea.cantidad += cantidad          // ya estaba: sumamos
+  else cesta.push({ id, tamano, extra, cantidad }) // nueva línea
+  pintarCesta()
+}
+
+// Cada botón "Añadir" dice qué producto es en data-anadir
+document.querySelectorAll('[data-anadir]').forEach(boton =&gt; {
+  boton.addEventListener('click', () =&gt; anadir(boton.dataset.anadir))
+})
+
+// La ficha: UN diálogo que se rellena según el botón que lo abrió
+ficha.addEventListener('show.bs.dialog', event =&gt; {
+  const id = event.relatedTarget?.dataset.producto
+  const p = PRODUCTOS[id]
+  ficha.querySelector('#fichaTitulo').textContent = p.nombre   // textContent, nunca innerHTML
+  ficha.querySelector('#fichaPrecio').textContent = precioBonito(p.precio)
+  // … descripción, cuidados, opiniones y fotos igual
+})</code></pre>
+            <p>Pruébalo: este botón es igual que los «Añadir» de las tarjetas. Púlsalo y sube a la tienda del principio: el contador de la cesta y la tabla habrán cambiado.</p>
+            <div class="demo resultado" data-abierto>
+              <button type="button" class="btn-solid theme-primary" data-anadir="pothos">Añadir un Pothos dorado 🛒</button>
+            </div>
+            <p class="mt-4 mb-0">El código completo, bien comentado, lo tienes al final del <a href="#codigo">📦 Código completo</a>.</p>
+          </div>
+        </section>
+
+        <!-- ============ NOTAS DEL PROFE ============ -->
+        <section id="notas" class="vstack gap-4">
+          <h2 class="fs-3xl fw-bold mb-0">💡 Notas del profe</h2>
+          <div class="nota theme-danger">
+            <p>🧟 <strong>Clases de v5 que se cuelan.</strong> Si copias de un tutorial antiguo verás <code>btn btn-primary</code>, <code>modal</code>, <code>accordion-button</code>, <code>form-select</code>, <code>form-check</code> o <code>col-md-4</code>. En v6 son <code>btn-solid theme-primary</code>, <code>dialog</code>, <code>&lt;details class="accordion-item"&gt;</code>, <code>form-control</code> también en el <code>&lt;select&gt;</code>, <code>class="check"</code> en el propio input y <code>md:col-4</code>. Una clase mal escrita no da error: simplemente no hace nada.</p>
+          </div>
+          <div class="nota theme-warning">
+            <p>🔁 <strong>Los <code>id</code> repetidos.</strong> Es el error número uno de este proyecto: copias la tarjeta o la ficha y de repente las pestañas no cambian o la etiqueta no lleva a su campo. Cada <code>id</code> debe ser único en toda la página.</p>
+          </div>
+          <div class="nota theme-warning">
+            <p>🧮 <strong>Sumar el texto bonito.</strong> Nunca calcules totales leyendo «24,90 €» de la pantalla: guarda el número (2490 céntimos) y conviértelo en texto solo al pintarlo. <code>0.1 + 0.2</code> no da exactamente 0,3 en JavaScript; con enteros no hay sorpresas.</p>
+          </div>
+          <div class="nota theme-info">
+            <p>🙈 <strong>Esconder lo importante.</strong> El precio y «Añadir a la cesta» nunca van dentro de una pestaña ni de un acordeón. Y en el móvil, comprueba que el diálogo a pantalla completa deja ver el botón de cerrar.</p>
+          </div>
+          <div class="nota theme-success">
+            <p>🔒 <strong>Datos y seguridad.</strong> Rellena la ficha con <code>textContent</code>, no con <code>innerHTML</code>: si algún día los nombres vienen de un servidor, nadie podrá colarte código. Y los datos de la tarjeta, siempre en la pasarela del banco.</p>
+          </div>
+        </section>
+
+        <!-- ============ CÓDIGO COMPLETO ============ -->
+        <section id="codigo">
+          <h2 class="fs-3xl fw-bold">📦 Código completo</h2>
+          <p>Aquí tienes la página entera de la tienda en un solo archivo. Cópiala, guárdala como <code>tienda.html</code> y ábrela en el navegador (mejor con Live Server).</p>
+          <div class="d-flex justify-content-between align-items-center gap-3">
+            <strong>tienda.html</strong>
+            <button type="button" class="btn-outline theme-secondary btn-sm" id="copiarCodigo">📋 Copiar código</button>
+          </div>
+<pre class="bloque mt-2" style="max-height: 32rem"><code id="codigoCompleto">&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Hoja y Raíz · Tienda de plantas&lt;/title&gt;
+  &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous"&gt;
+  &lt;style&gt;
+    /* Solo 4 detalles propios, dentro de @layer custom
+       para que las utilidades de Bootstrap sigan mandando */
+    @layer custom {
+      /* Zoom suave de la foto al pasar por la tarjeta */
+      .foto-zoom img { transition: transform .4s ease; }
+      .card:hover .foto-zoom img,
+      .card:focus-within .foto-zoom img { transform: scale(1.06); }
+
+      /* Corazón de favoritos: vacío o lleno según aria-pressed */
+      .btn-fav::after { content: "♡"; }
+      .btn-fav[aria-pressed="true"]::after { content: "♥"; color: oklch(65% 0.22 25); }
+
+      /* Miniatura elegida en la galería */
+      .miniatura { opacity: .65; }
+      .miniatura[aria-current="true"] { opacity: 1; outline: 3px solid var(--bs-primary-base); outline-offset: 2px; }
+
+      /* Pestañas que se deslizan si no caben (móvil) */
+      .tabs-scroll { flex-wrap: nowrap; overflow-x: auto; }
+      .tabs-scroll &gt; * { flex-shrink: 0; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .foto-zoom img { transition: none; }
+      }
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;!-- INICIO TIENDA --&gt;
+  &lt;!-- ============ CABECERA DE LA TIENDA ============ --&gt;
+  &lt;header class="border-bottom bg-1"&gt;
+    &lt;div class="container d-flex flex-wrap justify-content-between align-items-center gap-3 py-3"&gt;
+      &lt;a class="fs-xl fw-bold text-decoration-none fg-1" href="#catalogo"&gt;🌿 Hoja y Raíz&lt;/a&gt;
+      &lt;a class="btn-outline theme-secondary" href="#cesta"&gt;🛒 Cesta &lt;span class="badge theme-primary" id="contador"&gt;0&lt;/span&gt;&lt;span class="visually-hidden"&gt; productos&lt;/span&gt;&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/header&gt;
+
+  &lt;main class="container py-8 vstack gap-12"&gt;
+
+    &lt;!-- ============ 1. CATÁLOGO: REJILLA DE TARJETAS ============ --&gt;
+    &lt;section id="catalogo" aria-labelledby="catalogoTitulo"&gt;
+      &lt;h1 class="fs-3xl fw-bold" id="catalogoTitulo"&gt;Plantas de interior&lt;/h1&gt;
+      &lt;p class="fg-2 mb-6"&gt;Cultivadas sin prisas y enviadas con maceta. Elige la tuya. 🪴&lt;/p&gt;
+
+      &lt;div class="row row-cols-1 sm:row-cols-2 lg:row-cols-3 g-5"&gt;
+        &lt;div class="col"&gt;
+          &lt;article class="card h-100 overflow-hidden"&gt;
+            &lt;div class="position-relative foto-zoom overflow-hidden"&gt;
+              &lt;img src="https://picsum.photos/seed/hr-monstera-1/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Monstera deliciosa (foto de muestra)" loading="lazy"&gt;
+              &lt;span class="badge theme-success position-absolute top-0 start-0 m-3"&gt;Más vendida&lt;/span&gt;
+              &lt;button type="button" class="btn-solid theme-inverse btn-icon rounded-circle btn-fav position-absolute top-0 end-0 m-2" data-bs-toggle="button" aria-pressed="false" aria-label="Favorito: Monstera deliciosa"&gt;&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;div class="card-body d-flex flex-column"&gt;
+              &lt;h2 class="fs-lg fw-bold mb-1"&gt;Monstera deliciosa&lt;/h2&gt;
+              &lt;p class="fs-sm mb-2"&gt;&lt;span class="fg-warning" aria-hidden="true"&gt;★★★★★&lt;/span&gt; &lt;span class="fg-3"&gt;4,8 de 5 (126)&lt;/span&gt;&lt;/p&gt;
+              &lt;p class="fs-2xl fw-bold mb-4"&gt;24,90 €&lt;/p&gt;
+              &lt;div class="d-flex gap-2 mt-auto"&gt;
+                &lt;button type="button" class="btn-outline theme-secondary flex-fill" data-bs-toggle="dialog" data-bs-target="#ficha" data-producto="monstera"&gt;Ver ficha&lt;/button&gt;
+                &lt;button type="button" class="btn-solid theme-primary flex-fill" data-anadir="monstera"&gt;Añadir 🛒&lt;/button&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/article&gt;
+        &lt;/div&gt;
+        &lt;div class="col"&gt;
+          &lt;article class="card h-100 overflow-hidden"&gt;
+            &lt;div class="position-relative foto-zoom overflow-hidden"&gt;
+              &lt;img src="https://picsum.photos/seed/hr-pilea-1/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Pilea peperomioides (foto de muestra)" loading="lazy"&gt;
+              &lt;span class="badge theme-info position-absolute top-0 start-0 m-3"&gt;Novedad&lt;/span&gt;
+              &lt;button type="button" class="btn-solid theme-inverse btn-icon rounded-circle btn-fav position-absolute top-0 end-0 m-2" data-bs-toggle="button" aria-pressed="false" aria-label="Favorito: Pilea peperomioides"&gt;&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;div class="card-body d-flex flex-column"&gt;
+              &lt;h2 class="fs-lg fw-bold mb-1"&gt;Pilea peperomioides&lt;/h2&gt;
+              &lt;p class="fs-sm mb-2"&gt;&lt;span class="fg-warning" aria-hidden="true"&gt;★★★★☆&lt;/span&gt; &lt;span class="fg-3"&gt;4,5 de 5 (48)&lt;/span&gt;&lt;/p&gt;
+              &lt;p class="fs-2xl fw-bold mb-4"&gt;12,50 €&lt;/p&gt;
+              &lt;div class="d-flex gap-2 mt-auto"&gt;
+                &lt;button type="button" class="btn-outline theme-secondary flex-fill" data-bs-toggle="dialog" data-bs-target="#ficha" data-producto="pilea"&gt;Ver ficha&lt;/button&gt;
+                &lt;button type="button" class="btn-solid theme-primary flex-fill" data-anadir="pilea"&gt;Añadir 🛒&lt;/button&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/article&gt;
+        &lt;/div&gt;
+        &lt;div class="col"&gt;
+          &lt;article class="card h-100 overflow-hidden"&gt;
+            &lt;div class="position-relative foto-zoom overflow-hidden"&gt;
+              &lt;img src="https://picsum.photos/seed/hr-pothos-1/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Pothos dorado (foto de muestra)" loading="lazy"&gt;
+              &lt;span class="badge theme-danger position-absolute top-0 start-0 m-3"&gt;-23&amp;nbsp;%&lt;/span&gt;
+              &lt;button type="button" class="btn-solid theme-inverse btn-icon rounded-circle btn-fav position-absolute top-0 end-0 m-2" data-bs-toggle="button" aria-pressed="false" aria-label="Favorito: Pothos dorado"&gt;&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;div class="card-body d-flex flex-column"&gt;
+              &lt;h2 class="fs-lg fw-bold mb-1"&gt;Pothos dorado&lt;/h2&gt;
+              &lt;p class="fs-sm mb-2"&gt;&lt;span class="fg-warning" aria-hidden="true"&gt;★★★★★&lt;/span&gt; &lt;span class="fg-3"&gt;4,9 de 5 (210)&lt;/span&gt;&lt;/p&gt;
+              &lt;p class="d-flex align-items-baseline gap-2 mb-4"&gt;
+                &lt;span class="fs-2xl fw-bold"&gt;&lt;span class="visually-hidden"&gt;Precio actual: &lt;/span&gt;9,90 €&lt;/span&gt;
+                &lt;s class="fg-3"&gt;&lt;span class="visually-hidden"&gt;Antes: &lt;/span&gt;12,90 €&lt;/s&gt;
+              &lt;/p&gt;
+              &lt;div class="d-flex gap-2 mt-auto"&gt;
+                &lt;button type="button" class="btn-outline theme-secondary flex-fill" data-bs-toggle="dialog" data-bs-target="#ficha" data-producto="pothos"&gt;Ver ficha&lt;/button&gt;
+                &lt;button type="button" class="btn-solid theme-primary flex-fill" data-anadir="pothos"&gt;Añadir 🛒&lt;/button&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/article&gt;
+        &lt;/div&gt;
+        &lt;div class="col"&gt;
+          &lt;article class="card h-100 overflow-hidden"&gt;
+            &lt;div class="position-relative foto-zoom overflow-hidden"&gt;
+              &lt;img src="https://picsum.photos/seed/hr-calathea-1/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Calathea orbifolia (foto de muestra)" loading="lazy"&gt;
+              &lt;button type="button" class="btn-solid theme-inverse btn-icon rounded-circle btn-fav position-absolute top-0 end-0 m-2" data-bs-toggle="button" aria-pressed="false" aria-label="Favorito: Calathea orbifolia"&gt;&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;div class="card-body d-flex flex-column"&gt;
+              &lt;h2 class="fs-lg fw-bold mb-1"&gt;Calathea orbifolia&lt;/h2&gt;
+              &lt;p class="fs-sm mb-2"&gt;&lt;span class="fg-warning" aria-hidden="true"&gt;★★★★☆&lt;/span&gt; &lt;span class="fg-3"&gt;4,1 de 5 (37)&lt;/span&gt;&lt;/p&gt;
+              &lt;p class="fs-2xl fw-bold mb-4"&gt;29,00 €&lt;/p&gt;
+              &lt;div class="d-flex gap-2 mt-auto"&gt;
+                &lt;button type="button" class="btn-outline theme-secondary flex-fill" data-bs-toggle="dialog" data-bs-target="#ficha" data-producto="calathea"&gt;Ver ficha&lt;/button&gt;
+                &lt;button type="button" class="btn-solid theme-primary flex-fill" data-anadir="calathea"&gt;Añadir 🛒&lt;/button&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/article&gt;
+        &lt;/div&gt;
+        &lt;div class="col"&gt;
+          &lt;article class="card h-100 overflow-hidden"&gt;
+            &lt;div class="position-relative foto-zoom overflow-hidden"&gt;
+              &lt;img src="https://picsum.photos/seed/hr-sansevieria-1/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Sansevieria (foto de muestra)" loading="lazy"&gt;
+              &lt;button type="button" class="btn-solid theme-inverse btn-icon rounded-circle btn-fav position-absolute top-0 end-0 m-2" data-bs-toggle="button" aria-pressed="false" aria-label="Favorito: Sansevieria"&gt;&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;div class="card-body d-flex flex-column"&gt;
+              &lt;h2 class="fs-lg fw-bold mb-1"&gt;Sansevieria&lt;/h2&gt;
+              &lt;p class="fs-sm mb-2"&gt;&lt;span class="fg-warning" aria-hidden="true"&gt;★★★★★&lt;/span&gt; &lt;span class="fg-3"&gt;4,7 de 5 (89)&lt;/span&gt;&lt;/p&gt;
+              &lt;p class="fs-2xl fw-bold mb-4"&gt;15,90 €&lt;/p&gt;
+              &lt;div class="d-flex gap-2 mt-auto"&gt;
+                &lt;button type="button" class="btn-outline theme-secondary flex-fill" data-bs-toggle="dialog" data-bs-target="#ficha" data-producto="sansevieria"&gt;Ver ficha&lt;/button&gt;
+                &lt;button type="button" class="btn-solid theme-primary flex-fill" data-anadir="sansevieria"&gt;Añadir 🛒&lt;/button&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/article&gt;
+        &lt;/div&gt;
+        &lt;div class="col"&gt;
+          &lt;article class="card h-100 overflow-hidden"&gt;
+            &lt;div class="position-relative foto-zoom overflow-hidden"&gt;
+              &lt;img src="https://picsum.photos/seed/hr-helecho-1/500/500" width="500" height="500" class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Helecho de Boston (foto de muestra)" loading="lazy"&gt;
+              &lt;span class="badge theme-accent position-absolute top-0 start-0 m-3"&gt;Apta para mascotas&lt;/span&gt;
+              &lt;button type="button" class="btn-solid theme-inverse btn-icon rounded-circle btn-fav position-absolute top-0 end-0 m-2" data-bs-toggle="button" aria-pressed="false" aria-label="Favorito: Helecho de Boston"&gt;&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;div class="card-body d-flex flex-column"&gt;
+              &lt;h2 class="fs-lg fw-bold mb-1"&gt;Helecho de Boston&lt;/h2&gt;
+              &lt;p class="fs-sm mb-2"&gt;&lt;span class="fg-warning" aria-hidden="true"&gt;★★★★☆&lt;/span&gt; &lt;span class="fg-3"&gt;4,3 de 5 (52)&lt;/span&gt;&lt;/p&gt;
+              &lt;p class="fs-2xl fw-bold mb-4"&gt;14,00 €&lt;/p&gt;
+              &lt;div class="d-flex gap-2 mt-auto"&gt;
+                &lt;button type="button" class="btn-outline theme-secondary flex-fill" data-bs-toggle="dialog" data-bs-target="#ficha" data-producto="helecho"&gt;Ver ficha&lt;/button&gt;
+                &lt;button type="button" class="btn-solid theme-primary flex-fill" data-anadir="helecho"&gt;Añadir 🛒&lt;/button&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/article&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;p class="fs-sm fg-3 mt-4 mb-0" role="status" id="avisoCesta"&gt;&lt;/p&gt;
+    &lt;/section&gt;
+
+    &lt;!-- ============ 2. LA CESTA: TABLA ============ --&gt;
+    &lt;section id="cesta" aria-labelledby="cestaTitulo"&gt;
+      &lt;h2 class="fs-2xl fw-bold" id="cestaTitulo"&gt;🛒 Tu cesta&lt;/h2&gt;
+      &lt;div class="table-responsive position-relative" tabindex="0" role="region" aria-labelledby="cestaTitulo"&gt;
+        &lt;table class="table align-middle caption-top"&gt;
+          &lt;caption&gt;Productos que has añadido. Envío gratis desde 40 €.&lt;/caption&gt;
+          &lt;thead&gt;
+            &lt;tr&gt;
+              &lt;th scope="col"&gt;Producto&lt;/th&gt;
+              &lt;th scope="col" class="text-end"&gt;Precio&lt;/th&gt;
+              &lt;th scope="col" class="text-center"&gt;Cantidad&lt;/th&gt;
+              &lt;th scope="col" class="text-end"&gt;Subtotal&lt;/th&gt;
+              &lt;th scope="col"&gt;&lt;span class="visually-hidden"&gt;Acciones&lt;/span&gt;&lt;/th&gt;
+            &lt;/tr&gt;
+          &lt;/thead&gt;
+          &lt;tbody id="cestaFilas" class="font-tabular-nums"&gt;
+            &lt;tr&gt;&lt;td colspan="5" class="text-center fg-3 py-6"&gt;Tu cesta está vacía. ¡Elige una planta! 🌱&lt;/td&gt;&lt;/tr&gt;
+          &lt;/tbody&gt;
+          &lt;tfoot class="table-group-divider font-tabular-nums"&gt;
+            &lt;tr&gt;&lt;th scope="row" colspan="3" class="text-end fw-normal"&gt;Productos&lt;/th&gt;&lt;td class="text-end" data-total="productos"&gt;0,00 €&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+            &lt;tr&gt;&lt;th scope="row" colspan="3" class="text-end fw-normal"&gt;Envío&lt;/th&gt;&lt;td class="text-end" data-total="envio"&gt;—&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+            &lt;tr&gt;&lt;th scope="row" colspan="3" class="text-end"&gt;Total&lt;/th&gt;&lt;td class="text-end fw-bold" data-total="total"&gt;0,00 €&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+          &lt;/tfoot&gt;
+        &lt;/table&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;!-- ============ 3. PREGUNTAS FRECUENTES: ACORDEÓN ============ --&gt;
+    &lt;section id="preguntas" aria-labelledby="preguntasTitulo"&gt;
+      &lt;h2 class="fs-2xl fw-bold" id="preguntasTitulo"&gt;❓ Preguntas frecuentes&lt;/h2&gt;
+      &lt;div class="accordion"&gt;
+        &lt;details class="accordion-item" name="faq" open&gt;
+          &lt;summary class="accordion-header"&gt;
+            ¿Cómo llegan las plantas?
+            &lt;svg class="accordion-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"&gt;&lt;path d="m2 5 6 6 6-6"/&gt;&lt;/svg&gt;
+          &lt;/summary&gt;
+          &lt;div class="accordion-body"&gt;En una caja de cartón con la maceta sujeta y el sustrato tapado. Sin plásticos de un solo uso.&lt;/div&gt;
+        &lt;/details&gt;
+        &lt;details class="accordion-item" name="faq"&gt;
+          &lt;summary class="accordion-header"&gt;
+            ¿Cuánto tarda el envío y cuánto cuesta?
+            &lt;svg class="accordion-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"&gt;&lt;path d="m2 5 6 6 6-6"/&gt;&lt;/svg&gt;
+          &lt;/summary&gt;
+          &lt;div class="accordion-body"&gt;El estándar tarda de 2 a 4 días laborables y cuesta 4,90 € (gratis desde 40 €). El exprés llega en 24 horas por 7,90 €.&lt;/div&gt;
+        &lt;/details&gt;
+        &lt;details class="accordion-item" name="faq"&gt;
+          &lt;summary class="accordion-header"&gt;
+            ¿Y si la planta llega dañada?
+            &lt;svg class="accordion-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"&gt;&lt;path d="m2 5 6 6 6-6"/&gt;&lt;/svg&gt;
+          &lt;/summary&gt;
+          &lt;div class="accordion-body"&gt;Mándanos una foto en las primeras 48 horas y te enviamos otra sin coste. Así de fácil.&lt;/div&gt;
+        &lt;/details&gt;
+        &lt;details class="accordion-item" name="faq"&gt;
+          &lt;summary class="accordion-header"&gt;
+            ¿Son seguras para perros y gatos?
+            &lt;svg class="accordion-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"&gt;&lt;path d="m2 5 6 6 6-6"/&gt;&lt;/svg&gt;
+          &lt;/summary&gt;
+          &lt;div class="accordion-body"&gt;No todas. Busca la etiqueta «Apta para mascotas» y mira la pestaña &lt;strong&gt;Cuidados&lt;/strong&gt; de cada ficha.&lt;/div&gt;
+        &lt;/details&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;!-- ============ 4. PEDIDO: FORMULARIO PROFESIONAL ============ --&gt;
+    &lt;section id="pedido" aria-labelledby="pedidoTitulo"&gt;
+      &lt;h2 class="fs-2xl fw-bold" id="pedidoTitulo"&gt;📦 Finalizar pedido&lt;/h2&gt;
+      &lt;p class="fg-2"&gt;Los campos con &lt;span aria-hidden="true"&gt;*&lt;/span&gt;&lt;span class="visually-hidden"&gt;asterisco&lt;/span&gt; son obligatorios.&lt;/p&gt;
+
+      &lt;form class="row g-8" id="formPedido" data-bs-validate novalidate&gt;
+        &lt;div class="lg:col-7 vstack gap-8"&gt;
+
+          &lt;fieldset class="row g-4"&gt;
+            &lt;legend class="fs-lg fw-bold"&gt;1. Tus datos&lt;/legend&gt;
+            &lt;div class="col-12 form-field"&gt;
+              &lt;label class="form-label" for="pedNombre"&gt;Nombre y apellidos *&lt;/label&gt;
+              &lt;input class="form-control" id="pedNombre" name="nombre" autocomplete="name" minlength="2" required aria-describedby="pedNombreError"&gt;
+              &lt;div class="invalid-feedback" id="pedNombreError"&gt;Escribe tu nombre (al menos 2 letras).&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="md:col-7 form-field"&gt;
+              &lt;label class="form-label" for="pedEmail"&gt;Email *&lt;/label&gt;
+              &lt;input type="email" class="form-control" id="pedEmail" name="email" autocomplete="email" required aria-describedby="pedEmailAyuda pedEmailError"&gt;
+              &lt;small class="form-text" id="pedEmailAyuda"&gt;Aquí te llega la confirmación.&lt;/small&gt;
+              &lt;div class="invalid-feedback" id="pedEmailError"&gt;Escribe un email como nombre@dominio.es.&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="md:col-5 form-field"&gt;
+              &lt;label class="form-label" for="pedTel"&gt;Teléfono *&lt;/label&gt;
+              &lt;input type="tel" class="form-control" id="pedTel" name="telefono" autocomplete="tel" inputmode="tel" pattern="[0-9 ]{9,12}" required aria-describedby="pedTelAyuda pedTelError"&gt;
+              &lt;small class="form-text" id="pedTelAyuda"&gt;Solo para el repartidor.&lt;/small&gt;
+              &lt;div class="invalid-feedback" id="pedTelError"&gt;Son 9 cifras (puedes usar espacios).&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/fieldset&gt;
+
+          &lt;fieldset class="row g-4"&gt;
+            &lt;legend class="fs-lg fw-bold"&gt;2. Dirección de envío&lt;/legend&gt;
+            &lt;div class="col-12 form-field"&gt;
+              &lt;label class="form-label" for="pedDir"&gt;Dirección *&lt;/label&gt;
+              &lt;input class="form-control" id="pedDir" name="direccion" autocomplete="street-address" required aria-describedby="pedDirError"&gt;
+              &lt;div class="invalid-feedback" id="pedDirError"&gt;Necesitamos la calle y el número.&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="col-4 form-field"&gt;
+              &lt;label class="form-label" for="pedCp"&gt;C.P. *&lt;/label&gt;
+              &lt;input class="form-control" id="pedCp" name="cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" required aria-describedby="pedCpError"&gt;
+              &lt;div class="invalid-feedback" id="pedCpError"&gt;Son 5 cifras.&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="col-8 form-field"&gt;
+              &lt;label class="form-label" for="pedCiudad"&gt;Ciudad *&lt;/label&gt;
+              &lt;input class="form-control" id="pedCiudad" name="ciudad" autocomplete="address-level2" required aria-describedby="pedCiudadError"&gt;
+              &lt;div class="invalid-feedback" id="pedCiudadError"&gt;Escribe tu ciudad.&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="col-12 form-field"&gt;
+              &lt;label class="form-label" for="pedZona"&gt;Zona *&lt;/label&gt;
+              &lt;select class="form-control" id="pedZona" name="zona" required aria-describedby="pedZonaError"&gt;
+                &lt;option value="" selected disabled&gt;Elige tu zona…&lt;/option&gt;
+                &lt;option&gt;Península&lt;/option&gt;
+                &lt;option&gt;Islas Baleares&lt;/option&gt;
+                &lt;option&gt;Islas Canarias&lt;/option&gt;
+                &lt;option&gt;Ceuta y Melilla&lt;/option&gt;
+              &lt;/select&gt;
+              &lt;div class="invalid-feedback" id="pedZonaError"&gt;Elige una zona para calcular el envío.&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/fieldset&gt;
+
+          &lt;fieldset class="vstack gap-3"&gt;
+            &lt;legend class="fs-lg fw-bold"&gt;3. Tipo de envío&lt;/legend&gt;
+            &lt;div class="form-field"&gt;
+              &lt;input type="radio" class="radio" id="envEstandar" name="envio" value="estandar" checked&gt;
+              &lt;div class="form-field-content"&gt;
+                &lt;label for="envEstandar"&gt;Estándar (2-4 días)&lt;/label&gt;
+                &lt;small class="form-text"&gt;4,90 €, gratis desde 40 €&lt;/small&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="form-field"&gt;
+              &lt;input type="radio" class="radio" id="envExpres" name="envio" value="expres"&gt;
+              &lt;div class="form-field-content"&gt;
+                &lt;label for="envExpres"&gt;Exprés (24 horas)&lt;/label&gt;
+                &lt;small class="form-text"&gt;7,90 €&lt;/small&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/fieldset&gt;
+
+          &lt;fieldset class="vstack gap-3"&gt;
+            &lt;legend class="fs-lg fw-bold"&gt;4. Forma de pago&lt;/legend&gt;
+            &lt;div class="form-field"&gt;
+              &lt;input type="radio" class="radio" id="pagoTarjeta" name="pago" value="tarjeta" checked&gt;
+              &lt;div class="form-field-content"&gt;
+                &lt;label for="pagoTarjeta"&gt;Tarjeta&lt;/label&gt;
+                &lt;small class="form-text"&gt;Te llevamos a la pasarela segura del banco: tus datos nunca pasan por aquí.&lt;/small&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="form-field"&gt;
+              &lt;input type="radio" class="radio" id="pagoTransferencia" name="pago" value="transferencia"&gt;
+              &lt;div class="form-field-content"&gt;
+                &lt;label for="pagoTransferencia"&gt;Transferencia bancaria&lt;/label&gt;
+                &lt;small class="form-text"&gt;Enviamos el pedido cuando llegue el pago.&lt;/small&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/fieldset&gt;
+
+          &lt;div class="form-field"&gt;
+            &lt;label class="form-label" for="pedNotas"&gt;Notas para el repartidor (opcional)&lt;/label&gt;
+            &lt;textarea class="form-control" id="pedNotas" name="notas" rows="2" maxlength="200" placeholder="Ej.: llamar al timbre 2.º B"&gt;&lt;/textarea&gt;
+          &lt;/div&gt;
+
+          &lt;div class="vstack gap-3"&gt;
+            &lt;div class="form-field"&gt;
+              &lt;input type="checkbox" class="check" id="pedCondiciones" name="condiciones" required&gt;
+              &lt;div class="form-field-content"&gt;
+                &lt;label for="pedCondiciones"&gt;He leído y acepto las &lt;a href="#preguntas"&gt;condiciones de compra&lt;/a&gt; *&lt;/label&gt;
+                &lt;div class="invalid-feedback"&gt;Tienes que aceptarlas para hacer el pedido.&lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="form-field"&gt;
+              &lt;input type="checkbox" class="check" id="pedNovedades" name="novedades"&gt;
+              &lt;label for="pedNovedades"&gt;Quiero recibir consejos de cuidado una vez al mes (opcional)&lt;/label&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;!-- Resumen del pedido: se queda pegado al bajar en escritorio --&gt;
+        &lt;div class="lg:col-5"&gt;
+          &lt;div class="card lg:sticky-top" style="top: 5rem"&gt;
+            &lt;div class="card-body vstack gap-3"&gt;
+              &lt;h3 class="fs-lg fw-bold mb-0"&gt;Resumen&lt;/h3&gt;
+              &lt;div class="d-flex justify-content-between"&gt;&lt;span&gt;Productos&lt;/span&gt;&lt;span class="font-tabular-nums" data-total="productos"&gt;0,00 €&lt;/span&gt;&lt;/div&gt;
+              &lt;div class="d-flex justify-content-between"&gt;&lt;span&gt;Envío&lt;/span&gt;&lt;span class="font-tabular-nums" data-total="envio"&gt;—&lt;/span&gt;&lt;/div&gt;
+              &lt;div class="d-flex justify-content-between border-top pt-3 fw-bold fs-lg"&gt;&lt;span&gt;Total&lt;/span&gt;&lt;span class="font-tabular-nums" data-total="total"&gt;0,00 €&lt;/span&gt;&lt;/div&gt;
+              &lt;button type="submit" class="btn-solid theme-primary btn-lg w-100"&gt;Confirmar pedido&lt;/button&gt;
+              &lt;a class="btn-text theme-secondary" href="#catalogo"&gt;← Seguir comprando&lt;/a&gt;
+              &lt;div id="pedidoEstado" role="status"&gt;&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/form&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+
+  &lt;!-- ============ 5. FICHA DEL PRODUCTO: DIALOG ============ --&gt;
+  &lt;!-- Un solo diálogo para todos: se rellena al abrirse (mira el JS) --&gt;
+  &lt;dialog class="dialog dialog-lg sm-down:dialog-fullscreen dialog-scrollable" id="ficha" aria-labelledby="fichaTitulo"&gt;
+    &lt;div class="dialog-header"&gt;
+      &lt;h2 class="dialog-title fs-xl" id="fichaTitulo"&gt;Producto&lt;/h2&gt;
+      &lt;button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"&gt;&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="dialog-body"&gt;
+      &lt;div class="row g-6"&gt;
+
+        &lt;!-- Galería: foto grande + miniaturas --&gt;
+        &lt;div class="md:col-5" data-galeria&gt;
+          &lt;img class="foto-principal w-100 h-auto ratio-1x1 object-fit-cover rounded-5" src="https://picsum.photos/seed/hr-monstera-1/600/600" width="600" height="600" alt="Foto 1 de 3 del producto"&gt;
+          &lt;div class="row row-cols-3 g-2 mt-1" role="group" aria-label="Más fotos"&gt;
+            &lt;div class="col"&gt;&lt;button type="button" class="miniatura border-0 p-0 bg-transparent w-100" aria-current="true" aria-label="Ver foto 1 de 3" data-foto="1"&gt;&lt;img src="https://picsum.photos/seed/hr-monstera-1/150/150" width="150" height="150" class="w-100 h-auto rounded-3" alt=""&gt;&lt;/button&gt;&lt;/div&gt;
+            &lt;div class="col"&gt;&lt;button type="button" class="miniatura border-0 p-0 bg-transparent w-100" aria-current="false" aria-label="Ver foto 2 de 3" data-foto="2"&gt;&lt;img src="https://picsum.photos/seed/hr-monstera-2/150/150" width="150" height="150" class="w-100 h-auto rounded-3" alt=""&gt;&lt;/button&gt;&lt;/div&gt;
+            &lt;div class="col"&gt;&lt;button type="button" class="miniatura border-0 p-0 bg-transparent w-100" aria-current="false" aria-label="Ver foto 3 de 3" data-foto="3"&gt;&lt;img src="https://picsum.photos/seed/hr-monstera-3/150/150" width="150" height="150" class="w-100 h-auto rounded-3" alt=""&gt;&lt;/button&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;!-- Compra: precio y botones FUERA de las pestañas --&gt;
+        &lt;div class="md:col-7 vstack gap-4"&gt;
+          &lt;p class="fs-3xl fw-bold mb-0 font-tabular-nums" id="fichaPrecio"&gt;0,00 €&lt;/p&gt;
+
+          &lt;fieldset&gt;
+            &lt;legend class="fs-sm fw-semibold"&gt;Tamaño de maceta&lt;/legend&gt;
+            &lt;div class="d-flex flex-wrap gap-2"&gt;
+              &lt;label class="btn-outline theme-primary btn-check"&gt;&lt;input type="radio" name="fichaTamano" value="0" data-nombre="Ø 12 cm" checked&gt; Ø 12 cm&lt;/label&gt;
+              &lt;label class="btn-outline theme-primary btn-check"&gt;&lt;input type="radio" name="fichaTamano" value="600" data-nombre="Ø 17 cm"&gt; Ø 17 cm (+6 €)&lt;/label&gt;
+              &lt;label class="btn-outline theme-primary btn-check"&gt;&lt;input type="radio" name="fichaTamano" value="1400" data-nombre="Ø 24 cm" disabled&gt; Ø 24 cm (agotado)&lt;/label&gt;
+            &lt;/div&gt;
+          &lt;/fieldset&gt;
+
+          &lt;div class="d-flex flex-wrap align-items-center gap-3"&gt;
+            &lt;div class="d-inline-flex align-items-center gap-3 border rounded-pill p-1" data-cantidad&gt;
+              &lt;button type="button" class="btn-subtle theme-secondary btn-icon rounded-circle" data-paso="-1" aria-label="Quitar una unidad"&gt;−&lt;/button&gt;
+              &lt;output class="fw-bold" id="fichaCantidad" aria-label="Cantidad"&gt;1&lt;/output&gt;
+              &lt;button type="button" class="btn-subtle theme-secondary btn-icon rounded-circle" data-paso="1" aria-label="Añadir una unidad"&gt;+&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;button type="button" class="btn-solid theme-primary btn-lg flex-fill" id="fichaAnadir" data-bs-dismiss="dialog"&gt;Añadir a la cesta 🛒&lt;/button&gt;
+          &lt;/div&gt;
+
+          &lt;!-- Pestañas: descripción / cuidados / opiniones --&gt;
+          &lt;div&gt;
+            &lt;div class="nav nav-underline tabs-scroll" role="tablist" aria-label="Información del producto"&gt;
+              &lt;button class="nav-link active" id="fichaTab0" data-bs-toggle="tab" data-bs-target="#fichaPanel0" type="button" role="tab" aria-controls="fichaPanel0" aria-selected="true"&gt;Descripción&lt;/button&gt;
+              &lt;button class="nav-link" id="fichaTab1" data-bs-toggle="tab" data-bs-target="#fichaPanel1" type="button" role="tab" aria-controls="fichaPanel1" aria-selected="false"&gt;Cuidados&lt;/button&gt;
+              &lt;button class="nav-link" id="fichaTab2" data-bs-toggle="tab" data-bs-target="#fichaPanel2" type="button" role="tab" aria-controls="fichaPanel2" aria-selected="false"&gt;Opiniones &lt;span class="badge badge-subtle theme-secondary" id="fichaNumOpiniones"&gt;0&lt;/span&gt;&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;div class="tab-content pt-4"&gt;
+              &lt;div class="tab-pane show active" id="fichaPanel0" role="tabpanel" aria-labelledby="fichaTab0" tabindex="0"&gt;
+                &lt;p class="mb-0" id="fichaDescripcion"&gt;&lt;/p&gt;
+              &lt;/div&gt;
+              &lt;div class="tab-pane" id="fichaPanel1" role="tabpanel" aria-labelledby="fichaTab1" tabindex="0"&gt;
+                &lt;table class="table table-sm mb-0"&gt;
+                  &lt;tbody&gt;
+                    &lt;tr&gt;&lt;th scope="row"&gt;☀️ Luz&lt;/th&gt;&lt;td id="fichaLuz"&gt;&lt;/td&gt;&lt;/tr&gt;
+                    &lt;tr&gt;&lt;th scope="row"&gt;💧 Riego&lt;/th&gt;&lt;td id="fichaRiego"&gt;&lt;/td&gt;&lt;/tr&gt;
+                    &lt;tr&gt;&lt;th scope="row"&gt;🐾 Mascotas&lt;/th&gt;&lt;td id="fichaMascotas"&gt;&lt;/td&gt;&lt;/tr&gt;
+                  &lt;/tbody&gt;
+                &lt;/table&gt;
+              &lt;/div&gt;
+              &lt;div class="tab-pane" id="fichaPanel2" role="tabpanel" aria-labelledby="fichaTab2" tabindex="0"&gt;
+                &lt;div class="vstack gap-3" id="fichaOpiniones"&gt;&lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/dialog&gt;
+  &lt;!-- FIN TIENDA --&gt;
+
+  &lt;script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"&gt;&lt;/script&gt;
+  &lt;script&gt;
+    // =====================================================
+    // Hoja y Raíz: el JavaScript de la tienda
+    // =====================================================
+
+    // ---- 1. Los datos: un solo sitio con todos los productos ----
+    // Los precios van en CÉNTIMOS (enteros) para que las sumas cuadren.
+    const PRODUCTOS = {
+      monstera: {
+        nombre: 'Monstera deliciosa', precio: 2490,
+        descripcion: 'La reina de las hojas agujereadas. Crece rápido, perdona despistes y llena cualquier rincón luminoso.',
+        luz: 'Mucha, pero sin sol directo', riego: 'Cada 7-10 días', mascotas: 'No: es tóxica si la muerden',
+        opiniones: [['★★★★★', 'Llegó perfecta y ya ha sacado una hoja nueva.', 'Lola'], ['★★★★☆', 'Más grande de lo que esperaba. ¡Genial!', 'Iker']]
+      },
+      pilea: {
+        nombre: 'Pilea peperomioides', precio: 1250,
+        descripcion: 'Hojas redondas como monedas. Saca hijos que puedes regalar a tus amigos.',
+        luz: 'Indirecta y abundante', riego: 'Cuando la tierra esté seca', mascotas: 'Sí, es segura',
+        opiniones: [['★★★★★', 'Preciosa en el escritorio.', 'Marta']]
+      },
+      pothos: {
+        nombre: 'Pothos dorado', precio: 990,
+        descripcion: 'La planta para empezar: cuelga, trepa y aguanta casi todo. Ideal para estanterías.',
+        luz: 'Poca o media', riego: 'Cada 10-14 días', mascotas: 'No: es tóxica si la muerden',
+        opiniones: [['★★★★★', 'Imposible de matar, y mira que lo he intentado.', 'Dani'], ['★★★★★', 'Crece muchísimo.', 'Sara'], ['★★★★☆', 'Bien embalada.', 'Hugo']]
+      },
+      calathea: {
+        nombre: 'Calathea orbifolia', precio: 2900,
+        descripcion: 'Hojas enormes con rayas plateadas. Para quien ya tiene mano con las plantas.',
+        luz: 'Indirecta, nunca sol directo', riego: 'Tierra siempre algo húmeda', mascotas: 'Sí, es segura',
+        opiniones: [['★★★★☆', 'Delicada, pero preciosa.', 'Nerea']]
+      },
+      sansevieria: {
+        nombre: 'Sansevieria', precio: 1590,
+        descripcion: 'Hojas rectas como espadas. Necesita poquísima agua: perfecta si viajas.',
+        luz: 'Cualquiera, incluso poca', riego: 'Cada 2-3 semanas', mascotas: 'No: es tóxica si la muerden',
+        opiniones: [['★★★★★', 'La tengo en el baño y feliz.', 'Pablo'], ['★★★★★', 'Cero mantenimiento.', 'Alba']]
+      },
+      helecho: {
+        nombre: 'Helecho de Boston', precio: 1400,
+        descripcion: 'Frondoso y elegante. Le encanta la humedad: pulverízalo de vez en cuando.',
+        luz: 'Indirecta', riego: 'Frecuente, sin encharcar', mascotas: 'Sí, es segura',
+        opiniones: [['★★★★☆', 'Le ha dado vida al salón.', 'Irene']]
+      }
+    }
+
+    const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
+    const precioBonito = centimos =&gt; euros.format(centimos / 100)
+
+    // ---- 2. Galerías: la miniatura pulsada pasa a la foto grande ----
+    document.querySelectorAll('[data-galeria]').forEach(galeria =&gt; {
+      galeria.addEventListener('click', e =&gt; {
+        const boton = e.target.closest('.miniatura')
+        if (!boton) return
+        const grande = galeria.querySelector('.foto-principal')
+        grande.src = boton.querySelector('img').src.replace('/150/150', '/600/600')
+        grande.alt = boton.getAttribute('aria-label').replace('Ver foto', 'Foto') + ' del producto'
+        galeria.querySelectorAll('.miniatura').forEach(m =&gt; m.setAttribute('aria-current', String(m === boton)))
+      })
+    })
+
+    // ---- 3. Selector de cantidad (+ / −), entre 1 y 10 ----
+    document.querySelectorAll('[data-cantidad]').forEach(caja =&gt; {
+      const salida = caja.querySelector('output')
+      caja.addEventListener('click', e =&gt; {
+        const boton = e.target.closest('[data-paso]')
+        if (boton) salida.textContent = Math.min(10, Math.max(1, +salida.textContent + +boton.dataset.paso))
+      })
+    })
+
+    // ---- 4. La ficha: UN diálogo que se rellena según el botón ----
+    const ficha = document.getElementById('ficha')
+    let productoActual = null
+
+    if (ficha) {
+      ficha.addEventListener('show.bs.dialog', event =&gt; {
+        const id = event.relatedTarget?.dataset.producto
+        if (!id) return
+        productoActual = id
+        const p = PRODUCTOS[id]
+        const $ = sel =&gt; ficha.querySelector(sel)
+
+        // textContent, nunca innerHTML con datos
+        $('#fichaTitulo').textContent = p.nombre
+        $('#fichaPrecio').textContent = precioBonito(p.precio)
+        $('#fichaDescripcion').textContent = p.descripcion
+        $('#fichaLuz').textContent = p.luz
+        $('#fichaRiego').textContent = p.riego
+        $('#fichaMascotas').textContent = p.mascotas
+        $('#fichaNumOpiniones').textContent = p.opiniones.length
+
+        // Opiniones: creamos los párrafos con createElement
+        const lista = $('#fichaOpiniones')
+        lista.replaceChildren()
+        p.opiniones.forEach(([estrellas, texto, autor]) =&gt; {
+          const parrafo = document.createElement('p')
+          parrafo.className = 'mb-0'
+          const nota = document.createElement('span')
+          nota.className = 'fg-warning'
+          nota.setAttribute('role', 'img')
+          nota.setAttribute('aria-label', `${estrellas.split('★').length - 1} de 5 estrellas`)
+          nota.textContent = estrellas
+          parrafo.append(nota, ` «${texto}» ${autor}`)
+          lista.append(parrafo)
+        })
+
+        // Galería: las 3 fotos de ESTE producto
+        ficha.querySelectorAll('.miniatura').forEach((m, i) =&gt; {
+          m.querySelector('img').src = `https://picsum.photos/seed/hr-${id}-${i + 1}/150/150`
+          m.setAttribute('aria-current', String(i === 0))
+        })
+        $('.foto-principal').src = `https://picsum.photos/seed/hr-${id}-1/600/600`
+        $('.foto-principal').alt = `Foto 1 de 3: ${p.nombre}`
+
+        // Valores de partida: tamaño pequeño, 1 unidad, primera pestaña
+        $('input[name="fichaTamano"]').checked = true
+        $('#fichaCantidad').textContent = '1'
+        $('#fichaTab0').click()
+      })
+
+      document.getElementById('fichaAnadir').addEventListener('click', () =&gt; {
+        const tamano = ficha.querySelector('input[name="fichaTamano"]:checked')
+        const cantidad = +document.getElementById('fichaCantidad').textContent
+        anadir(productoActual, cantidad, tamano.dataset.nombre, +tamano.value)
+      })
+    }
+
+    // ---- 5. La cesta ----
+    const cesta = []   // [{ id, tamano, extra, cantidad }]
+
+    function anadir (id, cantidad = 1, tamano = 'Ø 12 cm', extra = 0) {
+      if (!PRODUCTOS[id]) return
+      const linea = cesta.find(l =&gt; l.id === id &amp;&amp; l.tamano === tamano)
+      if (linea) linea.cantidad += cantidad
+      else cesta.push({ id, tamano, extra, cantidad })
+      const aviso = document.getElementById('avisoCesta')
+      if (aviso) aviso.textContent = `✅ Añadido: ${PRODUCTOS[id].nombre} (${cantidad}).`
+      pintarCesta()
+    }
+
+    document.querySelectorAll('[data-anadir]').forEach(boton =&gt; {
+      boton.addEventListener('click', () =&gt; anadir(boton.dataset.anadir))
+    })
+
+    function costeEnvio (subtotal) {
+      if (subtotal === 0) return 0
+      const expres = document.getElementById('envExpres')?.checked
+      if (expres) return 790
+      return subtotal &gt;= 4000 ? 0 : 490
+    }
+
+    function pintarCesta () {
+      const filas = document.getElementById('cestaFilas')
+      if (!filas) return
+      filas.replaceChildren()
+
+      if (cesta.length === 0) {
+        filas.innerHTML = '&lt;tr&gt;&lt;td colspan="5" class="text-center fg-3 py-6"&gt;Tu cesta está vacía. ¡Elige una planta! 🌱&lt;/td&gt;&lt;/tr&gt;'
+      }
+
+      cesta.forEach((linea, i) =&gt; {
+        const p = PRODUCTOS[linea.id]
+        const unidad = p.precio + linea.extra
+        const fila = document.createElement('tr')
+        const celdas = [
+          [`${p.nombre} · ${linea.tamano}`, ''],
+          [precioBonito(unidad), 'text-end'],
+          [linea.cantidad, 'text-center'],
+          [precioBonito(unidad * linea.cantidad), 'text-end']
+        ]
+        celdas.forEach(([texto, clase]) =&gt; {
+          const td = document.createElement('td')
+          td.className = clase
+          td.textContent = texto
+          fila.append(td)
+        })
+        const quitar = document.createElement('button')
+        quitar.type = 'button'
+        quitar.className = 'btn-text theme-danger btn-sm'
+        quitar.textContent = '✕'
+        quitar.setAttribute('aria-label', `Quitar ${p.nombre} de la cesta`)
+        quitar.addEventListener('click', () =&gt; { cesta.splice(i, 1); pintarCesta() })
+        const tdQuitar = document.createElement('td')
+        tdQuitar.className = 'text-end'
+        tdQuitar.append(quitar)
+        fila.append(tdQuitar)
+        filas.append(fila)
+      })
+
+      // Totales: se calculan con los DATOS, nunca leyendo el texto
+      const productos = cesta.reduce((suma, l) =&gt; suma + (PRODUCTOS[l.id].precio + l.extra) * l.cantidad, 0)
+      const envio = costeEnvio(productos)
+      const textos = {
+        productos: precioBonito(productos),
+        envio: productos === 0 ? '—' : (envio === 0 ? 'Gratis' : precioBonito(envio)),
+        total: precioBonito(productos + envio)
+      }
+      document.querySelectorAll('[data-total]').forEach(el =&gt; { el.textContent = textos[el.dataset.total] })
+      document.getElementById('contador').textContent = cesta.reduce((n, l) =&gt; n + l.cantidad, 0)
+    }
+
+    // Si cambia el tipo de envío, se recalculan los totales
+    document.querySelectorAll('input[name="envio"]').forEach(r =&gt; r.addEventListener('change', pintarCesta))
+
+    // ---- 6. Formularios: aria-invalid y "envío" de mentira ----
+    document.querySelectorAll('form[data-bs-validate]').forEach(form =&gt; {
+      form.addEventListener('submit', event =&gt; {
+        event.preventDefault()               // es una demo: no se envía nada
+        for (const control of form.elements) {
+          if (control.willValidate) control.setAttribute('aria-invalid', String(!control.validity.valid))
+        }
+        const estado = form.querySelector('[role="status"]')
+        if (!form.checkValidity()) {
+          // lleva al primer campo con error (ojo: un fieldset también es :invalid)
+          ;[...form.elements].find(c =&gt; c.willValidate &amp;&amp; !c.validity.valid)?.focus()
+          if (estado) estado.textContent = ''
+          return
+        }
+        if (form.id === 'formPedido' &amp;&amp; cesta.length === 0) {
+          estado.className = 'p-3 rounded-5 bg-subtle-danger'
+          estado.textContent = '🛒 Tu cesta está vacía: añade al menos una planta.'
+          return
+        }
+        if (estado) {
+          estado.className = 'p-3 rounded-5 bg-subtle-success'
+          estado.textContent = '✅ ¡Pedido recibido! (Es una demo: no se ha enviado nada.)'
+        }
+      })
+      form.addEventListener('input', event =&gt; {
+        const control = event.target
+        if (control.willValidate &amp;&amp; control.hasAttribute('aria-invalid')) {
+          control.setAttribute('aria-invalid', String(!control.validity.valid))
+        }
+      })
+    })
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+        </section>
+
+        <!-- ============ AMPLIACIONES ============ -->
+        <section id="ampliaciones">
+          <h2 class="fs-3xl fw-bold">🚀 Ampliaciones</h2>
+          <p>¿Te has quedado con ganas? Aquí tienes retos de menos a más:</p>
+          <ol class="vstack gap-3">
+            <li><span class="badge badge-subtle theme-success">Fácil</span> Añade una <strong>tabla comparativa</strong> de las tres plantas más fáciles (luz, riego, mascotas, precio) con la columna recomendada destacada, como en la <a href="leccion-tablas.html">Lección 23</a>.</li>
+            <li><span class="badge badge-subtle theme-success">Fácil</span> Pon <strong>filtros</strong> encima del catálogo con un control segmentado («Todas», «Fáciles», «Aptas para mascotas») y oculta las tarjetas que no encajen con <code>d-none</code>.</li>
+            <li><span class="badge badge-subtle theme-warning">Media</span> Añade los botones <strong>− y +</strong> dentro de cada fila de la cesta para cambiar la cantidad sin volver al catálogo.</li>
+            <li><span class="badge badge-subtle theme-warning">Media</span> Guarda la cesta y los favoritos en <code>localStorage</code> para que no se pierdan al recargar.</li>
+            <li><span class="badge badge-subtle theme-danger">Difícil</span> Convierte la galería de la ficha en un <strong>lightbox</strong> (<a href="leccion-galerias.html">Lección 24</a>): al pulsar la foto grande se abre a pantalla completa con anterior/siguiente y flechas del teclado.</li>
+          </ol>
+        </section>
+
+        <!-- ============ AUTOEVALUACIÓN ============ -->
+        <section id="autoevaluacion">
+          <h2 class="fs-3xl fw-bold">✅ Autoevaluación</h2>
+          <p>Repasa tu tienda con esta rúbrica. Si sacas casi todo en la columna de la derecha, estás listo para la siguiente lección.</p>
+          <div class="table-responsive">
+            <table class="table align-middle caption-top">
+              <caption>Rúbrica del proyecto práctico 5</caption>
+              <thead>
+                <tr><th scope="col">Aspecto</th><th scope="col">😐 Mejorable</th><th scope="col">🙂 Bien</th><th scope="col">🤩 Excelente</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Tarjetas</th><td>Alturas distintas, botones bailando</td><td>Misma altura y rejilla responsive</td><td>Además, precio rebajado accesible y una sola acción principal</td></tr>
+                <tr><th scope="row">Botones</th><td>Todos iguales</td><td>Varias variantes con jerarquía clara</td><td>Toggle con <code>aria-pressed</code>, <code>btn-check</code> y botones de icono con <code>aria-label</code></td></tr>
+                <tr><th scope="row">Ficha</th><td>Página aparte o diálogo sin título</td><td>Diálogo con galería y pestañas</td><td>Un solo diálogo que se rellena, a pantalla completa en el móvil</td></tr>
+                <tr><th scope="row">Cesta</th><td>Lista de <code>div</code> sueltos</td><td>Tabla con cabeceras y totales</td><td><code>caption</code>, <code>scope</code>, <code>tfoot</code> y totales calculados desde los datos</td></tr>
+                <tr><th scope="row">Formulario</th><td>Placeholders en lugar de etiquetas</td><td>Etiquetas, <code>required</code> y validación</td><td>Errores en español, <code>autocomplete</code>, <code>fieldset</code> y foco en el primer error</td></tr>
+                <tr><th scope="row">Responsive y accesible</th><td>Solo se ve bien en el PC</td><td>Bien en móvil y modo oscuro</td><td>Además, todo se usa solo con el teclado</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-pestanas.html" class="btn-outline theme-secondary">← Lección 28: Pestañas</a>
+            <a href="leccion-alertas.html" class="btn-solid theme-primary">Lección 29: Alertas →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    // =====================================================
+    // Hoja y Raíz: el JavaScript de la tienda
+    // =====================================================
+
+    // ---- 1. Los datos: un solo sitio con todos los productos ----
+    // Los precios van en CÉNTIMOS (enteros) para que las sumas cuadren.
+    const PRODUCTOS = {
+      monstera: {
+        nombre: 'Monstera deliciosa', precio: 2490,
+        descripcion: 'La reina de las hojas agujereadas. Crece rápido, perdona despistes y llena cualquier rincón luminoso.',
+        luz: 'Mucha, pero sin sol directo', riego: 'Cada 7-10 días', mascotas: 'No: es tóxica si la muerden',
+        opiniones: [['★★★★★', 'Llegó perfecta y ya ha sacado una hoja nueva.', 'Lola'], ['★★★★☆', 'Más grande de lo que esperaba. ¡Genial!', 'Iker']]
+      },
+      pilea: {
+        nombre: 'Pilea peperomioides', precio: 1250,
+        descripcion: 'Hojas redondas como monedas. Saca hijos que puedes regalar a tus amigos.',
+        luz: 'Indirecta y abundante', riego: 'Cuando la tierra esté seca', mascotas: 'Sí, es segura',
+        opiniones: [['★★★★★', 'Preciosa en el escritorio.', 'Marta']]
+      },
+      pothos: {
+        nombre: 'Pothos dorado', precio: 990,
+        descripcion: 'La planta para empezar: cuelga, trepa y aguanta casi todo. Ideal para estanterías.',
+        luz: 'Poca o media', riego: 'Cada 10-14 días', mascotas: 'No: es tóxica si la muerden',
+        opiniones: [['★★★★★', 'Imposible de matar, y mira que lo he intentado.', 'Dani'], ['★★★★★', 'Crece muchísimo.', 'Sara'], ['★★★★☆', 'Bien embalada.', 'Hugo']]
+      },
+      calathea: {
+        nombre: 'Calathea orbifolia', precio: 2900,
+        descripcion: 'Hojas enormes con rayas plateadas. Para quien ya tiene mano con las plantas.',
+        luz: 'Indirecta, nunca sol directo', riego: 'Tierra siempre algo húmeda', mascotas: 'Sí, es segura',
+        opiniones: [['★★★★☆', 'Delicada, pero preciosa.', 'Nerea']]
+      },
+      sansevieria: {
+        nombre: 'Sansevieria', precio: 1590,
+        descripcion: 'Hojas rectas como espadas. Necesita poquísima agua: perfecta si viajas.',
+        luz: 'Cualquiera, incluso poca', riego: 'Cada 2-3 semanas', mascotas: 'No: es tóxica si la muerden',
+        opiniones: [['★★★★★', 'La tengo en el baño y feliz.', 'Pablo'], ['★★★★★', 'Cero mantenimiento.', 'Alba']]
+      },
+      helecho: {
+        nombre: 'Helecho de Boston', precio: 1400,
+        descripcion: 'Frondoso y elegante. Le encanta la humedad: pulverízalo de vez en cuando.',
+        luz: 'Indirecta', riego: 'Frecuente, sin encharcar', mascotas: 'Sí, es segura',
+        opiniones: [['★★★★☆', 'Le ha dado vida al salón.', 'Irene']]
+      }
+    }
+
+    const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
+    const precioBonito = centimos => euros.format(centimos / 100)
+
+    // ---- 2. Galerías: la miniatura pulsada pasa a la foto grande ----
+    document.querySelectorAll('[data-galeria]').forEach(galeria => {
+      galeria.addEventListener('click', e => {
+        const boton = e.target.closest('.miniatura')
+        if (!boton) return
+        const grande = galeria.querySelector('.foto-principal')
+        grande.src = boton.querySelector('img').src.replace('/150/150', '/600/600')
+        grande.alt = boton.getAttribute('aria-label').replace('Ver foto', 'Foto') + ' del producto'
+        galeria.querySelectorAll('.miniatura').forEach(m => m.setAttribute('aria-current', String(m === boton)))
+      })
+    })
+
+    // ---- 3. Selector de cantidad (+ / −), entre 1 y 10 ----
+    document.querySelectorAll('[data-cantidad]').forEach(caja => {
+      const salida = caja.querySelector('output')
+      caja.addEventListener('click', e => {
+        const boton = e.target.closest('[data-paso]')
+        if (boton) salida.textContent = Math.min(10, Math.max(1, +salida.textContent + +boton.dataset.paso))
+      })
+    })
+
+    // ---- 4. La ficha: UN diálogo que se rellena según el botón ----
+    const ficha = document.getElementById('ficha')
+    let productoActual = null
+
+    if (ficha) {
+      ficha.addEventListener('show.bs.dialog', event => {
+        const id = event.relatedTarget?.dataset.producto
+        if (!id) return
+        productoActual = id
+        const p = PRODUCTOS[id]
+        const $ = sel => ficha.querySelector(sel)
+
+        // textContent, nunca innerHTML con datos
+        $('#fichaTitulo').textContent = p.nombre
+        $('#fichaPrecio').textContent = precioBonito(p.precio)
+        $('#fichaDescripcion').textContent = p.descripcion
+        $('#fichaLuz').textContent = p.luz
+        $('#fichaRiego').textContent = p.riego
+        $('#fichaMascotas').textContent = p.mascotas
+        $('#fichaNumOpiniones').textContent = p.opiniones.length
+
+        // Opiniones: creamos los párrafos con createElement
+        const lista = $('#fichaOpiniones')
+        lista.replaceChildren()
+        p.opiniones.forEach(([estrellas, texto, autor]) => {
+          const parrafo = document.createElement('p')
+          parrafo.className = 'mb-0'
+          const nota = document.createElement('span')
+          nota.className = 'fg-warning'
+          nota.setAttribute('role', 'img')
+          nota.setAttribute('aria-label', `${estrellas.split('★').length - 1} de 5 estrellas`)
+          nota.textContent = estrellas
+          parrafo.append(nota, ` «${texto}» ${autor}`)
+          lista.append(parrafo)
+        })
+
+        // Galería: las 3 fotos de ESTE producto
+        ficha.querySelectorAll('.miniatura').forEach((m, i) => {
+          m.querySelector('img').src = `https://picsum.photos/seed/hr-${id}-${i + 1}/150/150`
+          m.setAttribute('aria-current', String(i === 0))
+        })
+        $('.foto-principal').src = `https://picsum.photos/seed/hr-${id}-1/600/600`
+        $('.foto-principal').alt = `Foto 1 de 3: ${p.nombre}`
+
+        // Valores de partida: tamaño pequeño, 1 unidad, primera pestaña
+        $('input[name="fichaTamano"]').checked = true
+        $('#fichaCantidad').textContent = '1'
+        $('#fichaTab0').click()
+      })
+
+      document.getElementById('fichaAnadir').addEventListener('click', () => {
+        const tamano = ficha.querySelector('input[name="fichaTamano"]:checked')
+        const cantidad = +document.getElementById('fichaCantidad').textContent
+        anadir(productoActual, cantidad, tamano.dataset.nombre, +tamano.value)
+      })
+    }
+
+    // ---- 5. La cesta ----
+    const cesta = []   // [{ id, tamano, extra, cantidad }]
+
+    function anadir (id, cantidad = 1, tamano = 'Ø 12 cm', extra = 0) {
+      if (!PRODUCTOS[id]) return
+      const linea = cesta.find(l => l.id === id && l.tamano === tamano)
+      if (linea) linea.cantidad += cantidad
+      else cesta.push({ id, tamano, extra, cantidad })
+      const aviso = document.getElementById('avisoCesta')
+      if (aviso) aviso.textContent = `✅ Añadido: ${PRODUCTOS[id].nombre} (${cantidad}).`
+      pintarCesta()
+    }
+
+    document.querySelectorAll('[data-anadir]').forEach(boton => {
+      boton.addEventListener('click', () => anadir(boton.dataset.anadir))
+    })
+
+    function costeEnvio (subtotal) {
+      if (subtotal === 0) return 0
+      const expres = document.getElementById('envExpres')?.checked
+      if (expres) return 790
+      return subtotal >= 4000 ? 0 : 490
+    }
+
+    function pintarCesta () {
+      const filas = document.getElementById('cestaFilas')
+      if (!filas) return
+      filas.replaceChildren()
+
+      if (cesta.length === 0) {
+        filas.innerHTML = '<tr><td colspan="5" class="text-center fg-3 py-6">Tu cesta está vacía. ¡Elige una planta! 🌱</td></tr>'
+      }
+
+      cesta.forEach((linea, i) => {
+        const p = PRODUCTOS[linea.id]
+        const unidad = p.precio + linea.extra
+        const fila = document.createElement('tr')
+        const celdas = [
+          [`${p.nombre} · ${linea.tamano}`, ''],
+          [precioBonito(unidad), 'text-end'],
+          [linea.cantidad, 'text-center'],
+          [precioBonito(unidad * linea.cantidad), 'text-end']
+        ]
+        celdas.forEach(([texto, clase]) => {
+          const td = document.createElement('td')
+          td.className = clase
+          td.textContent = texto
+          fila.append(td)
+        })
+        const quitar = document.createElement('button')
+        quitar.type = 'button'
+        quitar.className = 'btn-text theme-danger btn-sm'
+        quitar.textContent = '✕'
+        quitar.setAttribute('aria-label', `Quitar ${p.nombre} de la cesta`)
+        quitar.addEventListener('click', () => { cesta.splice(i, 1); pintarCesta() })
+        const tdQuitar = document.createElement('td')
+        tdQuitar.className = 'text-end'
+        tdQuitar.append(quitar)
+        fila.append(tdQuitar)
+        filas.append(fila)
+      })
+
+      // Totales: se calculan con los DATOS, nunca leyendo el texto
+      const productos = cesta.reduce((suma, l) => suma + (PRODUCTOS[l.id].precio + l.extra) * l.cantidad, 0)
+      const envio = costeEnvio(productos)
+      const textos = {
+        productos: precioBonito(productos),
+        envio: productos === 0 ? '—' : (envio === 0 ? 'Gratis' : precioBonito(envio)),
+        total: precioBonito(productos + envio)
+      }
+      document.querySelectorAll('[data-total]').forEach(el => { el.textContent = textos[el.dataset.total] })
+      document.getElementById('contador').textContent = cesta.reduce((n, l) => n + l.cantidad, 0)
+    }
+
+    // Si cambia el tipo de envío, se recalculan los totales
+    document.querySelectorAll('input[name="envio"]').forEach(r => r.addEventListener('change', pintarCesta))
+
+    // ---- 6. Formularios: aria-invalid y "envío" de mentira ----
+    document.querySelectorAll('form[data-bs-validate]').forEach(form => {
+      form.addEventListener('submit', event => {
+        event.preventDefault()               // es una demo: no se envía nada
+        for (const control of form.elements) {
+          if (control.willValidate) control.setAttribute('aria-invalid', String(!control.validity.valid))
+        }
+        const estado = form.querySelector('[role="status"]')
+        if (!form.checkValidity()) {
+          // lleva al primer campo con error (ojo: un fieldset también es :invalid)
+          ;[...form.elements].find(c => c.willValidate && !c.validity.valid)?.focus()
+          if (estado) estado.textContent = ''
+          return
+        }
+        if (form.id === 'formPedido' && cesta.length === 0) {
+          estado.className = 'p-3 rounded-5 bg-subtle-danger'
+          estado.textContent = '🛒 Tu cesta está vacía: añade al menos una planta.'
+          return
+        }
+        if (estado) {
+          estado.className = 'p-3 rounded-5 bg-subtle-success'
+          estado.textContent = '✅ ¡Pedido recibido! (Es una demo: no se ha enviado nada.)'
+        }
+      })
+      form.addEventListener('input', event => {
+        const control = event.target
+        if (control.willValidate && control.hasAttribute('aria-invalid')) {
+          control.setAttribute('aria-invalid', String(!control.validity.valid))
+        }
+      })
+    })
+
+    // =====================================================
+    // Solo de esta página del curso: copiar el código completo
+    // =====================================================
+    document.getElementById('copiarCodigo').addEventListener('click', async event => {
+      const boton = event.currentTarget
+      try {
+        await navigator.clipboard.writeText(document.getElementById('codigoCompleto').textContent)
+        boton.textContent = '✅ ¡Copiado!'
+      } catch {
+        boton.textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { boton.textContent = '📋 Copiar código' }, 1800)
+    })
+  </script>
+</body>
+</html>

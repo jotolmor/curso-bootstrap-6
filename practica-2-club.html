@@ -1,0 +1,1482 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proyecto práctico 2 · La web de un club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN del campus (no forma parte del proyecto):
+       .web-demo     = la caja que enseña la web terminada
+       .marco-movil  = caja estrecha que simula la pantalla de un móvil
+       ========================================================== */
+    @layer custom {
+      .web-demo { padding: 0; }
+      .web-demo > nav.navbar { border-radius: var(--bs-radius-7, 1rem) var(--bs-radius-7, 1rem) 0 0; }
+      .web-demo > footer { border-radius: 0 0 var(--bs-radius-7, 1rem) var(--bs-radius-7, 1rem); }
+      .marco-movil {
+        max-width: 360px;
+        margin-inline: auto;
+        border: 1px solid var(--bs-border-color);
+        border-radius: 1.25rem;
+        overflow: hidden;
+      }
+      .codigo-completo { max-height: 32rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar modo claro/oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-warning mb-4">🛠️ Proyecto práctico 2 · Tras la Lección 8</span>
+      <h1 class="fs-5xl fw-bold lh-1">La web de un club 🏅</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Vamos a juntar todo el Bloque 2 en una página de verdad: la web de un club deportivo con menú responsive, tarjetas de actividades, un formulario de inscripción que se valida solo y un diálogo de confirmación. Sin CSS propio: solo Bootstrap.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem" aria-label="Índice del proyecto">
+          <strong class="mb-2">En este proyecto</strong>
+          <a href="#construir">🎯 Qué vas a construir</a>
+          <a href="#repaso">🧰 Lo que vas a repasar</a>
+          <a href="#requisitos">📋 Requisitos</a>
+          <a href="#pasos">🪜 Paso a paso</a>
+          <a href="#paso1" class="ps-4">1. Navbar responsive</a>
+          <a href="#paso2" class="ps-4">2. Menú desplegable</a>
+          <a href="#paso3" class="ps-4">3. Portada</a>
+          <a href="#paso4" class="ps-4">4. Tarjetas de actividades</a>
+          <a href="#paso5" class="ps-4">5. Formulario y validación</a>
+          <a href="#paso6" class="ps-4">6. Diálogo de confirmación</a>
+          <a href="#paso7" class="ps-4">7. Preguntas frecuentes y pie</a>
+          <a href="#notas">💡 Notas del profe</a>
+          <a href="#codigo">📦 Código completo</a>
+          <a href="#ampliaciones">🚀 Ampliaciones</a>
+          <a href="#autoevaluacion">✅ Autoevaluación</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- ============ QUÉ VAS A CONSTRUIR ============ -->
+        <section id="construir">
+          <h2 class="fs-3xl fw-bold">🎯 Qué vas a construir</h2>
+          <p>Un club deportivo inventado, el <strong>Club Deportivo Ribera</strong>, quiere una web de una sola página para captar socios para la nueva temporada. Tiene que tener:</p>
+          <ul>
+            <li>Una <strong>barra de navegación</strong> que en el móvil se pliegue tras el botón ☰ y que tenga un <strong>menú desplegable</strong>.</li>
+            <li>Una <strong>portada</strong> con un mensaje claro y dos botones.</li>
+            <li>Las <strong>actividades en tarjetas</strong>: foto, insignia de plazas, precio y botón.</li>
+            <li>Un <strong>formulario de inscripción</strong> que avise de los errores antes de enviar.</li>
+            <li>Un <strong>diálogo de confirmación</strong> con el resumen de los datos y un aviso final.</li>
+            <li>Un <strong>acordeón de preguntas frecuentes</strong> y un pie sencillo.</li>
+          </ul>
+          <p>Este es el resultado terminado. ¡Juega con él! Envía el formulario vacío, rellénalo bien, abre el menú “El club ▾” y estrecha la ventana para ver la hamburguesa.</p>
+          <div class="demo web-demo" data-sin-codigo>
+          <!-- ============ 1. NAVBAR RESPONSIVE + MENÚ ============ -->
+          <nav class="navbar md:navbar-expand bg-1 border-bottom">
+            <div class="container">
+              <a class="navbar-brand fw-bold" href="#inicioDemo">🏅 Club Ribera</a>
+              <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#menuClubDemo" aria-controls="menuClubDemo" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon" aria-hidden="true"></span>
+              </button>
+              <dialog class="drawer drawer-end" id="menuClubDemo" aria-labelledby="menuClubTituloDemo">
+                <div class="drawer-header">
+                  <h5 class="drawer-title" id="menuClubTituloDemo">Club Ribera</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                </div>
+                <div class="drawer-body">
+                  <ul class="nav navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="#inicioDemo">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#actividadesDemo">Actividades</a></li>
+                    <li class="nav-item">
+                      <button class="nav-link" type="button" data-bs-toggle="menu" aria-expanded="false">El club ▾</button>
+                      <div class="menu">
+                        <a class="menu-item" href="#actividadesDemo">🕒 Horarios</a>
+                        <a class="menu-item" href="#preguntasDemo">💶 Cuotas y descuentos</a>
+                        <hr class="menu-divider">
+                        <a class="menu-item" href="#preguntasDemo">❓ Preguntas frecuentes</a>
+                      </div>
+                    </li>
+                  </ul>
+                  <a class="btn-solid theme-primary btn-sm" href="#inscripcionDemo">Inscríbete</a>
+                </div>
+              </dialog>
+            </div>
+          </nav>
+
+          <div>
+            <!-- ============ 2. PORTADA ============ -->
+            <header id="inicioDemo" class="container py-10">
+              <div class="row g-8 align-items-center">
+                <div class="lg:col-7">
+                  <span class="badge badge-subtle theme-success mb-4">📅 Temporada 2026-2027 · Inscripciones abiertas</span>
+                  <h3 class="fs-5xl fw-bold lh-1 text-balance">Muévete con nosotros, a tu ritmo 💪</h3>
+                  <p class="fs-lg fw-light fg-2">Natación, pádel, yoga y escalada para todas las edades. Grupos pequeños, monitores titulados y la primera clase gratis.</p>
+                  <div class="d-flex flex-wrap gap-3">
+                    <a class="btn-solid theme-primary btn-lg" href="#inscripcionDemo">Quiero apuntarme</a>
+                    <a class="btn-outline theme-secondary btn-lg" href="#actividadesDemo">Ver actividades</a>
+                  </div>
+                </div>
+                <div class="lg:col-5 d-none lg:d-block">
+                  <img src="https://picsum.photos/seed/polideportivo/640/480" class="w-100 rounded-9 shadow-sm object-fit-cover" alt="Pista deportiva al aire libre">
+                </div>
+              </div>
+            </header>
+
+            <!-- ============ 3. TARJETAS DE ACTIVIDADES ============ -->
+            <section id="actividadesDemo" class="bg-1 py-10">
+              <div class="container">
+                <h3 class="fs-3xl fw-bold">Nuestras actividades</h3>
+                <p class="fg-2 mb-6">Elige una (o varias). Todas incluyen seguro y acceso a vestuarios.</p>
+                <div class="row row-cols-1 sm:row-cols-2 lg:row-cols-4 g-4">
+                  <div class="col">
+                    <div class="card h-100 shadow-sm">
+                      <img src="https://picsum.photos/seed/natacion/600/400" class="card-img-top" alt="Piscina con calles marcadas">
+                      <div class="card-body">
+                        <span class="badge badge-subtle theme-success align-self-start">Plazas libres</span>
+                        <h4 class="fs-lg fw-bold">🏊 Natación</h4>
+                        <p class="fg-2 mb-0">Desde iniciación hasta perfeccionamiento. Piscina climatizada.</p>
+                      </div>
+                      <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="fw-bold text-nowrap">32 €/mes</span>
+                        <a class="btn-outline theme-primary btn-sm" href="#inscripcionDemo">Apúntate</a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <div class="card h-100 shadow-sm">
+                      <img src="https://picsum.photos/seed/padel/600/400" class="card-img-top" alt="Pista de pádel vacía">
+                      <div class="card-body">
+                        <span class="badge badge-subtle theme-warning align-self-start">Últimas plazas</span>
+                        <h4 class="fs-lg fw-bold">🎾 Pádel</h4>
+                        <p class="fg-2 mb-0">Clases en grupos de 4 por nivel. Palas de préstamo incluidas.</p>
+                      </div>
+                      <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="fw-bold text-nowrap">40 €/mes</span>
+                        <a class="btn-outline theme-primary btn-sm" href="#inscripcionDemo">Apúntate</a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <div class="card h-100 shadow-sm">
+                      <img src="https://picsum.photos/seed/yoga/600/400" class="card-img-top" alt="Esterillas de yoga en una sala luminosa">
+                      <div class="card-body">
+                        <span class="badge badge-subtle theme-success align-self-start">Plazas libres</span>
+                        <h4 class="fs-lg fw-bold">🧘 Yoga</h4>
+                        <p class="fg-2 mb-0">Sesiones tranquilas para ganar flexibilidad y quitar estrés.</p>
+                      </div>
+                      <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="fw-bold text-nowrap">28 €/mes</span>
+                        <a class="btn-outline theme-primary btn-sm" href="#inscripcionDemo">Apúntate</a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <div class="card h-100 shadow-sm">
+                      <img src="https://picsum.photos/seed/escalada/600/400" class="card-img-top" alt="Rocódromo con presas de colores">
+                      <div class="card-body">
+                        <span class="badge badge-subtle theme-info align-self-start">Nuevo</span>
+                        <h4 class="fs-lg fw-bold">🧗 Escalada</h4>
+                        <p class="fg-2 mb-0">Rocódromo cubierto. Aprende a asegurar y a moverte en la pared.</p>
+                      </div>
+                      <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="fw-bold text-nowrap">45 €/mes</span>
+                        <a class="btn-outline theme-primary btn-sm" href="#inscripcionDemo">Apúntate</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ============ 4. FORMULARIO DE INSCRIPCIÓN ============ -->
+            <section id="inscripcionDemo" class="container py-10">
+              <div class="row g-8">
+                <div class="lg:col-4">
+                  <h3 class="fs-3xl fw-bold">Inscríbete 📝</h3>
+                  <p class="fg-2">Rellena el formulario y te llamamos en 48 h para cerrar el horario. La primera clase es gratis y sin compromiso.</p>
+                </div>
+                <div class="lg:col-8">
+                  <form class="row g-5 align-items-start" id="formInscripcionDemo" data-bs-validate novalidate>
+                    <div class="md:col-6 form-field">
+                      <label for="nombreDemo" class="form-label">Nombre y apellidos</label>
+                      <input type="text" class="form-control" id="nombreDemo" name="nombre" autocomplete="name" minlength="3" required aria-describedby="nombreErrorDemo">
+                      <div class="invalid-feedback" id="nombreErrorDemo">Escribe tu nombre (al menos 3 letras).</div>
+                    </div>
+                    <div class="md:col-6 form-field">
+                      <label for="emailDemo" class="form-label">Email</label>
+                      <input type="email" class="form-control" id="emailDemo" name="email" autocomplete="email" required aria-describedby="emailErrorDemo">
+                      <div class="invalid-feedback" id="emailErrorDemo">Revisa el email: le falta la @ o el dominio.</div>
+                    </div>
+                    <div class="md:col-6 form-field">
+                      <label for="telefonoDemo" class="form-label">Teléfono</label>
+                      <input type="tel" class="form-control" id="telefonoDemo" name="telefono" autocomplete="tel" inputmode="numeric" pattern="[0-9]{9}" required aria-describedby="telefonoAyudaDemo telefonoErrorDemo">
+                      <small class="form-text" id="telefonoAyudaDemo">9 números, sin espacios.</small>
+                      <div class="invalid-feedback" id="telefonoErrorDemo">El teléfono tiene que tener 9 números.</div>
+                    </div>
+                    <div class="md:col-6 form-field">
+                      <label for="edadDemo" class="form-label">Edad</label>
+                      <input type="number" class="form-control" id="edadDemo" name="edad" min="6" max="99" required aria-describedby="edadErrorDemo">
+                      <div class="invalid-feedback" id="edadErrorDemo">Tenemos grupos de 6 a 99 años.</div>
+                    </div>
+                    <div class="col-12 form-field">
+                      <label for="actividadDemo" class="form-label">Actividad</label>
+                      <select class="form-control" id="actividadDemo" name="actividad" required aria-describedby="actividadErrorDemo">
+                        <option value="" selected disabled>Elige una actividad…</option>
+                        <option>Natación</option>
+                        <option>Pádel</option>
+                        <option>Yoga</option>
+                        <option>Escalada</option>
+                      </select>
+                      <div class="invalid-feedback" id="actividadErrorDemo">Elige una actividad para continuar.</div>
+                    </div>
+                    <fieldset class="col-12 form-group">
+                      <legend class="form-label">Turno preferido</legend>
+                      <div class="d-flex flex-wrap gap-6">
+                        <div class="form-field">
+                          <input type="radio" class="radio" id="turnoMananaDemo" name="turno" value="Mañana" checked>
+                          <label for="turnoMananaDemo">Mañana</label>
+                        </div>
+                        <div class="form-field">
+                          <input type="radio" class="radio" id="turnoTardeDemo" name="turno" value="Tarde">
+                          <label for="turnoTardeDemo">Tarde</label>
+                        </div>
+                        <div class="form-field">
+                          <input type="radio" class="radio" id="turnoFindeDemo" name="turno" value="Fin de semana">
+                          <label for="turnoFindeDemo">Fin de semana</label>
+                        </div>
+                      </div>
+                    </fieldset>
+                    <div class="col-12 form-field">
+                      <label for="comentariosDemo" class="form-label">¿Algo que debamos saber? <span class="fg-3">(opcional)</span></label>
+                      <textarea class="form-control" id="comentariosDemo" name="comentarios" rows="3" maxlength="300"></textarea>
+                    </div>
+                    <div class="col-12 form-field">
+                      <input type="checkbox" class="check" id="normasDemo" name="normas" required>
+                      <div class="form-field-content">
+                        <label for="normasDemo">He leído y acepto las normas del club</label>
+                        <div class="invalid-feedback">Tienes que aceptar las normas para inscribirte.</div>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <button type="submit" class="btn-solid theme-primary btn-lg">Enviar inscripción</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </section>
+
+            <!-- ============ 6. PREGUNTAS FRECUENTES (ACORDEÓN) ============ -->
+            <section id="preguntasDemo" class="bg-1 py-10">
+              <div class="container" style="max-width: 50rem">
+                <h3 class="fs-3xl fw-bold mb-6">Preguntas frecuentes</h3>
+                <div class="accordion">
+                  <details class="accordion-item" name="faqDemo" open>
+                    <summary class="accordion-header">
+                      ¿Puedo probar antes de pagar?
+                      <svg class="accordion-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+                    </summary>
+                    <div class="accordion-body">Sí: la primera clase de cualquier actividad es gratis. Solo tienes que inscribirte.</div>
+                  </details>
+                  <details class="accordion-item" name="faqDemo">
+                    <summary class="accordion-header">
+                      ¿Hay descuentos?
+                      <svg class="accordion-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+                    </summary>
+                    <div class="accordion-body">Un 15 % en la segunda actividad y un 10 % para hermanos y familias.</div>
+                  </details>
+                  <details class="accordion-item" name="faqDemo">
+                    <summary class="accordion-header">
+                      ¿Qué necesito llevar el primer día?
+                      <svg class="accordion-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+                    </summary>
+                    <div class="accordion-body">Ropa cómoda, agua y muchas ganas. El material específico (palas, arneses, esterillas) lo pone el club.</div>
+                  </details>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <footer class="border-top py-8">
+            <div class="container d-flex flex-column md:flex-row justify-content-between gap-2 text-center md:text-start">
+              <p class="fw-bold mb-0">🏅 Club Deportivo Ribera</p>
+              <p class="fg-3 fs-sm mb-0">Calle Inventada 7 · Tu ciudad · Club ficticio de ejemplo</p>
+            </div>
+          </footer>
+
+          <!-- ============ 5. DIÁLOGO DE CONFIRMACIÓN ============ -->
+          <dialog class="dialog" id="dlgConfirmarDemo" aria-labelledby="dlgConfirmarTituloDemo">
+            <div class="dialog-header">
+              <h3 class="dialog-title fs-xl" id="dlgConfirmarTituloDemo">¿Confirmamos tu inscripción? 🙌</h3>
+              <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+            </div>
+            <div class="dialog-body">
+              <p>Revisa que todo esté bien:</p>
+              <ul class="list-group">
+                <li class="list-group-item d-flex justify-content-between gap-3">Nombre <strong data-resumen="nombre"></strong></li>
+                <li class="list-group-item d-flex justify-content-between gap-3">Actividad <strong data-resumen="actividad"></strong></li>
+                <li class="list-group-item d-flex justify-content-between gap-3">Turno <strong data-resumen="turno"></strong></li>
+              </ul>
+            </div>
+            <div class="dialog-footer">
+              <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">Corregir</button>
+              <button type="button" class="btn-solid theme-success" data-confirmar autofocus>Sí, inscribirme</button>
+            </div>
+          </dialog>
+
+          <!-- Aviso final (toast) -->
+          <div class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div class="toast theme-success" id="toastInscripcionDemo" role="status" aria-live="polite" aria-atomic="true">
+              <div class="toast-header">
+                <strong class="me-auto">✅ ¡Inscripción enviada!</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+              </div>
+              <div class="toast-body">Te llamaremos en 48 h. ¡Bienvenido/a al club!</div>
+            </div>
+          </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>📦 El código completo de esta página está al final, en <a href="#codigo">Código completo</a>. Pero no lo copies todavía: la gracia es que lo construyas tú paso a paso y mires el código solo cuando te atasques.</p>
+          </div>
+        </section>
+
+        <!-- ============ REPASO ============ -->
+        <section id="repaso">
+          <h2 class="fs-3xl fw-bold">🧰 Lo que vas a repasar</h2>
+          <p>Todo lo que usa este proyecto ya lo has visto. Si algo te suena a chino, vuelve a la lección correspondiente:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Lección</th><th>Lo que usas aquí</th></tr></thead>
+              <tbody>
+                <tr><td><a href="leccion-01-primeros-pasos.html">L1 · Primeros pasos</a></td><td>Plantilla base, CDN con <code>type="module"</code>, <code>container</code></td></tr>
+                <tr><td><a href="leccion-flexbox.html">L2 · Flexbox</a></td><td><code>d-flex</code>, <code>flex-wrap</code>, <code>gap-*</code>, <code>justify-content-between</code>, <code>me-auto</code></td></tr>
+                <tr><td><a href="leccion-grid.html">L3 · Grid</a></td><td><code>row</code>, <code>lg:col-7</code>, <code>row-cols-1 sm:row-cols-2 lg:row-cols-4</code>, <code>g-*</code></td></tr>
+                <tr><td><a href="leccion-utilidades.html">L4 · Utilidades</a></td><td><code>py-10</code>, <code>rounded-9</code>, <code>shadow-sm</code>, <code>d-none lg:d-block</code>, <code>object-fit-cover</code></td></tr>
+                <tr><td><a href="leccion-02-componentes.html">L5 · Componentes</a></td><td>Botones <code>btn-solid</code>/<code>btn-outline</code>, <code>badge</code>, <code>card</code>, <code>list-group</code>, acordeón con <code>&lt;details&gt;</code></td></tr>
+                <tr><td><a href="leccion-formularios.html">L6 · Formularios</a></td><td><code>form-field</code>, <code>form-control</code>, <code>radio</code>, <code>check</code>, <code>fieldset</code>, <code>data-bs-validate</code>, <code>invalid-feedback</code></td></tr>
+                <tr><td><a href="leccion-navegacion-contenido.html">L7 · Navegación</a></td><td><code>navbar md:navbar-expand</code>, <code>drawer</code>, <code>navbar-toggler</code>, <code>menu</code> dentro de la navbar</td></tr>
+                <tr><td><a href="leccion-javascript.html">L8 · JavaScript</a></td><td><code>Dialog</code>, <code>Toast</code> y <code>Drawer</code> desde JS, <code>await hide()</code>, <code>FormData</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ REQUISITOS ============ -->
+        <section id="requisitos">
+          <h2 class="fs-3xl fw-bold">📋 Requisitos</h2>
+          <p>Tu web estará terminada cuando cumpla todo esto. Ve marcando a medida que avances (no se guarda: es solo para ti 😉).</p>
+          <div class="vstack gap-3">
+            <div class="form-field">
+              <input type="checkbox" class="check theme-success" id="req1">
+              <label for="req1">La navbar se pliega en el móvil y el botón ☰ abre un <strong>drawer</strong> con los enlaces.</label>
+            </div>
+            <div class="form-field">
+              <input type="checkbox" class="check theme-success" id="req2">
+              <label for="req2">Hay un <strong>menú desplegable</strong> (<code>menu</code>) dentro de la navbar, abierto con un <code>&lt;button&gt;</code>.</label>
+            </div>
+            <div class="form-field">
+              <input type="checkbox" class="check theme-success" id="req3">
+              <label for="req3">La portada tiene un título, un texto corto y dos botones (uno principal y uno secundario).</label>
+            </div>
+            <div class="form-field">
+              <input type="checkbox" class="check theme-success" id="req4">
+              <label for="req4">Al menos <strong>4 tarjetas</strong> de actividades: 1 columna en móvil, 2 en tablet y 4 en escritorio, todas igual de altas.</label>
+            </div>
+            <div class="form-field">
+              <input type="checkbox" class="check theme-success" id="req5">
+              <label for="req5">El formulario tiene etiquetas en todos los campos, un grupo de radios con <code>fieldset</code> y una casilla obligatoria.</label>
+            </div>
+            <div class="form-field">
+              <input type="checkbox" class="check theme-success" id="req6">
+              <label for="req6">Si envías con errores, cada campo muestra <strong>su propio mensaje</strong> y no se envía nada.</label>
+            </div>
+            <div class="form-field">
+              <input type="checkbox" class="check theme-success" id="req7">
+              <label for="req7">Si todo está bien, se abre un <strong>diálogo</strong> con el resumen y, al confirmar, aparece un aviso.</label>
+            </div>
+            <div class="form-field">
+              <input type="checkbox" class="check theme-success" id="req8">
+              <label for="req8">Hay un acordeón de preguntas frecuentes y todo se ve bien en claro, en oscuro y a 375&nbsp;px.</label>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ PASO A PASO ============ -->
+        <section id="pasos" class="vstack gap-12">
+          <div>
+            <h2 class="fs-3xl fw-bold">🪜 Paso a paso</h2>
+            <p class="mb-0">Crea un archivo <code>club.html</code> con la plantilla base de la Lección 1 (la tienes en el <a href="#codigo">código completo</a>: copia solo el <code>&lt;head&gt;</code> y los <code>&lt;script&gt;</code> del final). Luego ve añadiendo piezas en este orden. En cada paso: <strong>intenta hacerlo tú primero</strong>, abre la pista si te atascas y mira el código solo para comprobar.</p>
+          </div>
+
+          <!-- ---------- PASO 1 ---------- -->
+          <div id="paso1">
+            <h3 class="fs-2xl fw-bold">Paso 1 · La navbar responsive</h3>
+            <p>Empezamos por arriba. Una <code>navbar md:navbar-expand</code> con la marca a la izquierda y, dentro de un <code>drawer</code>, la lista de enlaces y un botón “Inscríbete”. Desde 768&nbsp;px se ve en fila; por debajo, aparece el botón ☰ que abre el panel.</p>
+            <details class="border rounded-7 p-4 mb-5">
+              <summary class="fw-semibold">💡 Pista</summary>
+              <ul class="mt-3 mb-0">
+                <li>El botón ☰ lleva <code>class="btn-icon navbar-toggler"</code>, <code>data-bs-toggle="drawer"</code> y <code>data-bs-target="#menuClub"</code>.</li>
+                <li>El drawer es un <code>&lt;dialog class="drawer drawer-end" id="menuClub"&gt;</code> con <code>drawer-header</code> y <code>drawer-body</code>.</li>
+                <li>La lista lleva <code>nav navbar-nav me-auto</code> para empujar el botón a la derecha.</li>
+              </ul>
+            </details>
+            <div class="demo resultado p-0">
+              <nav class="navbar md:navbar-expand bg-1 rounded-7">
+                <div class="container">
+                  <a class="navbar-brand fw-bold" href="#paso1">🏅 Club Ribera</a>
+                  <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#menuPaso1" aria-controls="menuPaso1" aria-label="Abrir menú">
+                    <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                  </button>
+                  <dialog class="drawer drawer-end" id="menuPaso1" aria-labelledby="menuPaso1Titulo">
+                    <div class="drawer-header">
+                      <h5 class="drawer-title" id="menuPaso1Titulo">Club Ribera</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="drawer-body">
+                      <ul class="nav navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="#paso1">Inicio</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#paso1">Actividades</a></li>
+                      </ul>
+                      <a class="btn-solid theme-primary btn-sm" href="#paso1">Inscríbete</a>
+                    </div>
+                  </dialog>
+                </div>
+              </nav>
+              <template class="fuente">
+                <nav class="navbar md:navbar-expand bg-1 border-bottom sticky-top">
+                  <div class="container">
+                    <a class="navbar-brand fw-bold" href="#inicio">🏅 Club Ribera</a>
+                    <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#menuClub" aria-controls="menuClub" aria-label="Abrir menú">
+                      <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                    </button>
+                    <dialog class="drawer drawer-end" id="menuClub" aria-labelledby="menuClubTitulo">
+                      <div class="drawer-header">
+                        <h5 class="drawer-title" id="menuClubTitulo">Club Ribera</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                      </div>
+                      <div class="drawer-body">
+                        <ul class="nav navbar-nav me-auto">
+                          <li class="nav-item"><a class="nav-link active" aria-current="page" href="#inicio">Inicio</a></li>
+                          <li class="nav-item"><a class="nav-link" href="#actividades">Actividades</a></li>
+                        </ul>
+                        <a class="btn-solid theme-primary btn-sm" href="#inscripcion">Inscríbete</a>
+                      </div>
+                    </dialog>
+                  </div>
+                </nav>
+              </template>
+            </div>
+            <p class="mt-5">Así se ve la misma barra en un móvil (la navbar mira <strong>su propio ancho</strong>, por eso en esta caja estrecha sale plegada). Pulsa ☰:</p>
+            <div class="demo" data-sin-codigo>
+              <div class="marco-movil">
+                <nav class="navbar md:navbar-expand bg-1">
+                  <div class="container">
+                    <a class="navbar-brand fw-bold" href="#paso1">🏅 Club Ribera</a>
+                    <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#menuPaso1b" aria-controls="menuPaso1b" aria-label="Abrir menú">
+                      <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                    </button>
+                    <dialog class="drawer drawer-end" id="menuPaso1b" aria-labelledby="menuPaso1bTitulo">
+                      <div class="drawer-header">
+                        <h5 class="drawer-title" id="menuPaso1bTitulo">Club Ribera</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                      </div>
+                      <div class="drawer-body">
+                        <ul class="nav navbar-nav me-auto">
+                          <li class="nav-item"><a class="nav-link active" aria-current="page" href="#paso1">Inicio</a></li>
+                          <li class="nav-item"><a class="nav-link" href="#paso1">Actividades</a></li>
+                        </ul>
+                        <a class="btn-solid theme-primary btn-sm mt-4" href="#paso1">Inscríbete</a>
+                      </div>
+                    </dialog>
+                  </div>
+                </nav>
+                <div class="p-4 fg-3 fs-sm">Aquí iría el resto de la página…</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ---------- PASO 2 ---------- -->
+          <div id="paso2">
+            <h3 class="fs-2xl fw-bold">Paso 2 · Un menú desplegable en la navbar</h3>
+            <p>El club tiene más páginas de las que caben (horarios, cuotas, preguntas…). Las agrupamos en un <strong>menú</strong> “El club ▾”. Es un <code>&lt;li class="nav-item"&gt;</code> más, pero en vez de un enlace lleva un <strong>botón</strong> con <code>data-bs-toggle="menu"</code> y, justo detrás, un <code>&lt;div class="menu"&gt;</code>. Añádelo entre “Actividades” y el final de la lista.</p>
+            <details class="border rounded-7 p-4 mb-5">
+              <summary class="fw-semibold">💡 Pista</summary>
+              <p class="mt-3 mb-0">El botón lleva también <code>class="nav-link"</code> para parecer un enlace más. Dentro del menú: <code>&lt;a class="menu-item"&gt;</code> para cada opción y <code>&lt;hr class="menu-divider"&gt;</code> para separar. No pongas <code>aria-expanded</code> a mano más que el inicial (<code>"false"</code>): el JS lo cambia solo.</p>
+            </details>
+            <div class="demo resultado p-0">
+              <nav class="navbar md:navbar-expand bg-1 rounded-7">
+                <div class="container">
+                  <a class="navbar-brand fw-bold" href="#paso2">🏅 Club Ribera</a>
+                  <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#menuPaso2" aria-controls="menuPaso2" aria-label="Abrir menú">
+                    <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                  </button>
+                  <dialog class="drawer drawer-end" id="menuPaso2" aria-labelledby="menuPaso2Titulo">
+                    <div class="drawer-header">
+                      <h5 class="drawer-title" id="menuPaso2Titulo">Club Ribera</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="drawer-body">
+                      <ul class="nav navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="#paso2">Inicio</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#paso2">Actividades</a></li>
+                        <li class="nav-item">
+                          <button class="nav-link" type="button" data-bs-toggle="menu" aria-expanded="false">El club ▾</button>
+                          <div class="menu">
+                            <a class="menu-item" href="#paso2">🕒 Horarios</a>
+                            <a class="menu-item" href="#paso2">💶 Cuotas y descuentos</a>
+                            <hr class="menu-divider">
+                            <a class="menu-item" href="#paso2">❓ Preguntas frecuentes</a>
+                          </div>
+                        </li>
+                      </ul>
+                      <a class="btn-solid theme-primary btn-sm" href="#paso2">Inscríbete</a>
+                    </div>
+                  </dialog>
+                </div>
+              </nav>
+              <template class="fuente">
+                <!-- Dentro de <ul class="nav navbar-nav me-auto">, después de "Actividades" -->
+                <li class="nav-item">
+                  <button class="nav-link" type="button" data-bs-toggle="menu" aria-expanded="false">El club ▾</button>
+                  <div class="menu">
+                    <a class="menu-item" href="#actividades">🕒 Horarios</a>
+                    <a class="menu-item" href="#preguntas">💶 Cuotas y descuentos</a>
+                    <hr class="menu-divider">
+                    <a class="menu-item" href="#preguntas">❓ Preguntas frecuentes</a>
+                  </div>
+                </li>
+              </template>
+            </div>
+            <div class="nota mt-5">
+              <p>🤔 <strong>¿Por qué un <code>&lt;button&gt;</code> y no un <code>&lt;a&gt;</code>?</strong> Porque “El club ▾” no te lleva a ningún sitio: <em>abre algo</em>. Si navega, enlace; si hace algo, botón. Lo viste en la Lección 7.</p>
+            </div>
+          </div>
+
+          <!-- ---------- PASO 3 ---------- -->
+          <div id="paso3">
+            <h3 class="fs-2xl fw-bold">Paso 3 · La portada</h3>
+            <p>Debajo de la navbar, dentro de <code>&lt;main&gt;</code>, una portada en dos columnas: texto a la izquierda (<code>lg:col-7</code>) y foto a la derecha (<code>lg:col-5</code>). En el móvil la foto <strong>sobra</strong> (empuja el formulario muy abajo), así que la escondemos con <code>d-none lg:d-block</code>.</p>
+            <details class="border rounded-7 p-4 mb-5">
+              <summary class="fw-semibold">💡 Pista</summary>
+              <p class="mt-3 mb-0">Una <code>row g-8 align-items-center</code> con dos columnas. Arriba del título, una <code>badge badge-subtle theme-success</code>. Para los botones, un <code>d-flex flex-wrap gap-3</code> (en el móvil saltan de línea solos). Ojo con la jerarquía: uno <code>btn-solid</code> (la acción principal) y otro <code>btn-outline</code>.</p>
+            </details>
+            <div class="demo resultado">
+              <header class="container">
+                <div class="row g-8 align-items-center">
+                  <div class="lg:col-7">
+                    <span class="badge badge-subtle theme-success mb-4">📅 Temporada 2026-2027 · Inscripciones abiertas</span>
+                    <p class="fs-5xl fw-bold lh-1 text-balance">Muévete con nosotros, a tu ritmo 💪</p>
+                    <p class="fs-lg fw-light fg-2">Natación, pádel, yoga y escalada para todas las edades. Grupos pequeños, monitores titulados y la primera clase gratis.</p>
+                    <div class="d-flex flex-wrap gap-3">
+                      <a class="btn-solid theme-primary btn-lg" href="#paso3">Quiero apuntarme</a>
+                      <a class="btn-outline theme-secondary btn-lg" href="#paso3">Ver actividades</a>
+                    </div>
+                  </div>
+                  <div class="lg:col-5 d-none lg:d-block">
+                    <img src="https://picsum.photos/seed/polideportivo/640/480" class="w-100 rounded-9 shadow-sm object-fit-cover" alt="Pista deportiva al aire libre">
+                  </div>
+                </div>
+              </header>
+              <template class="fuente">
+                <header id="inicio" class="container py-10">
+                  <div class="row g-8 align-items-center">
+                    <div class="lg:col-7">
+                      <span class="badge badge-subtle theme-success mb-4">📅 Temporada 2026-2027 · Inscripciones abiertas</span>
+                      <h1 class="fs-5xl fw-bold lh-1 text-balance">Muévete con nosotros, a tu ritmo 💪</h1>
+                      <p class="fs-lg fw-light fg-2">Natación, pádel, yoga y escalada para todas las edades. Grupos pequeños, monitores titulados y la primera clase gratis.</p>
+                      <div class="d-flex flex-wrap gap-3">
+                        <a class="btn-solid theme-primary btn-lg" href="#inscripcion">Quiero apuntarme</a>
+                        <a class="btn-outline theme-secondary btn-lg" href="#actividades">Ver actividades</a>
+                      </div>
+                    </div>
+                    <div class="lg:col-5 d-none lg:d-block">
+                      <img src="https://picsum.photos/seed/polideportivo/640/480" class="w-100 rounded-9 shadow-sm object-fit-cover" alt="Pista deportiva al aire libre">
+                    </div>
+                  </div>
+                </header>
+              </template>
+            </div>
+            <div class="nota theme-info mt-5">
+              <p>♿ En tu página el título será un <code>&lt;h1&gt;</code> (el único de la página). En esta demo es un <code>&lt;p&gt;</code> con las mismas clases para no liar a los lectores de pantalla con dos <code>h1</code>. ¿Ves la gracia de <code>fs-5xl</code>? <strong>El tamaño no depende de la etiqueta</strong>.</p>
+            </div>
+          </div>
+
+          <!-- ---------- PASO 4 ---------- -->
+          <div id="paso4">
+            <h3 class="fs-2xl fw-bold">Paso 4 · Las tarjetas de actividades</h3>
+            <p>Cuatro <code>card</code> en una rejilla que se adapta sola: <strong>1 columna</strong> en el móvil, <strong>2</strong> desde <code>sm</code> y <strong>4</strong> desde <code>lg</code>. Cada tarjeta lleva foto, insignia de plazas, título, texto y un pie con el precio y el botón. Aquí tienes la primera; las otras tres son iguales cambiando el texto.</p>
+            <details class="border rounded-7 p-4 mb-5">
+              <summary class="fw-semibold">💡 Pista</summary>
+              <ul class="mt-3 mb-0">
+                <li>La rejilla: <code>row row-cols-1 sm:row-cols-2 lg:row-cols-4 g-4</code>, y cada tarjeta dentro de un <code>&lt;div class="col"&gt;</code>.</li>
+                <li><code>h-100</code> en la card → todas igual de altas. Y las cards de v6 no traen sombra: <code>shadow-sm</code> si la quieres.</li>
+                <li>El <code>card-body</code> es un flex en columna, así que la insignia se estiraría a todo el ancho: <code>align-self-start</code> la deja de su tamaño.</li>
+                <li>Pie: <code>card-footer d-flex flex-wrap justify-content-between align-items-center gap-2</code> (si no cabe, el botón baja de línea) y <code>text-nowrap</code> en el precio.</li>
+              </ul>
+            </details>
+            <div class="demo resultado">
+              <div class="row row-cols-1 sm:row-cols-2 lg:row-cols-4 g-4">
+                <div class="col">
+                  <div class="card h-100 shadow-sm">
+                    <img src="https://picsum.photos/seed/natacion/600/400" class="card-img-top" alt="Piscina con calles marcadas">
+                    <div class="card-body">
+                      <span class="badge badge-subtle theme-success align-self-start">Plazas libres</span>
+                      <h4 class="fs-lg fw-bold">🏊 Natación</h4>
+                      <p class="fg-2 mb-0">Desde iniciación hasta perfeccionamiento. Piscina climatizada.</p>
+                    </div>
+                    <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                      <span class="fw-bold text-nowrap">32 €/mes</span>
+                      <a class="btn-outline theme-primary btn-sm" href="#paso4">Apúntate</a>
+                    </div>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="card h-100 shadow-sm">
+                    <img src="https://picsum.photos/seed/padel/600/400" class="card-img-top" alt="Pista de pádel vacía">
+                    <div class="card-body">
+                      <span class="badge badge-subtle theme-warning align-self-start">Últimas plazas</span>
+                      <h4 class="fs-lg fw-bold">🎾 Pádel</h4>
+                      <p class="fg-2 mb-0">Clases en grupos de 4 por nivel. Palas de préstamo incluidas.</p>
+                    </div>
+                    <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                      <span class="fw-bold text-nowrap">40 €/mes</span>
+                      <a class="btn-outline theme-primary btn-sm" href="#paso4">Apúntate</a>
+                    </div>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="card h-100 shadow-sm">
+                    <img src="https://picsum.photos/seed/yoga/600/400" class="card-img-top" alt="Esterillas de yoga en una sala luminosa">
+                    <div class="card-body">
+                      <span class="badge badge-subtle theme-success align-self-start">Plazas libres</span>
+                      <h4 class="fs-lg fw-bold">🧘 Yoga</h4>
+                      <p class="fg-2 mb-0">Sesiones tranquilas para ganar flexibilidad y quitar estrés.</p>
+                    </div>
+                    <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                      <span class="fw-bold text-nowrap">28 €/mes</span>
+                      <a class="btn-outline theme-primary btn-sm" href="#paso4">Apúntate</a>
+                    </div>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="card h-100 shadow-sm">
+                    <img src="https://picsum.photos/seed/escalada/600/400" class="card-img-top" alt="Rocódromo con presas de colores">
+                    <div class="card-body">
+                      <span class="badge badge-subtle theme-info align-self-start">Nuevo</span>
+                      <h4 class="fs-lg fw-bold">🧗 Escalada</h4>
+                      <p class="fg-2 mb-0">Rocódromo cubierto. Aprende a asegurar y a moverte en la pared.</p>
+                    </div>
+                    <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                      <span class="fw-bold text-nowrap">45 €/mes</span>
+                      <a class="btn-outline theme-primary btn-sm" href="#paso4">Apúntate</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <template class="fuente">
+                <section id="actividades" class="bg-1 py-10">
+                  <div class="container">
+                    <h2 class="fs-3xl fw-bold">Nuestras actividades</h2>
+                    <p class="fg-2 mb-6">Elige una (o varias). Todas incluyen seguro y acceso a vestuarios.</p>
+                    <div class="row row-cols-1 sm:row-cols-2 lg:row-cols-4 g-4">
+                      <div class="col">
+                        <div class="card h-100 shadow-sm">
+                          <img src="https://picsum.photos/seed/natacion/600/400" class="card-img-top" alt="Piscina con calles marcadas">
+                          <div class="card-body">
+                            <span class="badge badge-subtle theme-success align-self-start">Plazas libres</span>
+                            <h3 class="fs-lg fw-bold">🏊 Natación</h3>
+                            <p class="fg-2 mb-0">Desde iniciación hasta perfeccionamiento. Piscina climatizada.</p>
+                          </div>
+                          <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <span class="fw-bold text-nowrap">32 €/mes</span>
+                            <a class="btn-outline theme-primary btn-sm" href="#inscripcion">Apúntate</a>
+                          </div>
+                        </div>
+                      </div>
+                      <!-- …y otras tres .col iguales: Pádel, Yoga y Escalada -->
+                    </div>
+                  </div>
+                </section>
+              </template>
+            </div>
+            <div class="nota theme-warning mt-5">
+              <p>⚠️ <strong>El <code>alt</code> describe la foto, no la repite.</strong> “Piscina con calles marcadas” ayuda; “imagen de natación” o “foto1.jpg” no. Y si la imagen fuese pura decoración, <code>alt=""</code> (vacío, pero presente).</p>
+            </div>
+          </div>
+
+          <!-- ---------- PASO 5 ---------- -->
+          <div id="paso5">
+            <h3 class="fs-2xl fw-bold">Paso 5 · El formulario de inscripción (con validación)</h3>
+            <p>El corazón de la página. Un formulario maquetado con el grid (<code>row g-5</code> + <code>md:col-6</code>) donde <strong>cada campo es un <code>form-field</code></strong> con su etiqueta, su control y su mensaje de error. Las reglas son atributos HTML (<code>required</code>, <code>type="email"</code>, <code>pattern</code>, <code>min</code>/<code>max</code>) y Bootstrap pinta los errores él solito gracias a <code>data-bs-validate</code> + <code>novalidate</code>.</p>
+            <p><strong>Pruébalo:</strong> pulsa “Enviar inscripción” sin rellenar nada. Luego escribe un teléfono de 5 números o una edad de 3 años.</p>
+            <details class="border rounded-7 p-4 mb-5">
+              <summary class="fw-semibold">💡 Pista 1: las reglas</summary>
+              <ul class="mt-3 mb-0">
+                <li>Nombre: <code>required minlength="3"</code> · Email: <code>type="email" required</code></li>
+                <li>Teléfono: <code>type="tel" inputmode="numeric" pattern="[0-9]{9}" required</code></li>
+                <li>Edad: <code>type="number" min="6" max="99" required</code></li>
+                <li>Actividad: un <code>&lt;select class="form-control" required&gt;</code> cuya primera opción es <code>&lt;option value="" selected disabled&gt;</code>. Como su valor está vacío, cuenta como “sin elegir”.</li>
+                <li>Normas: <code>&lt;input type="checkbox" class="check" required&gt;</code>.</li>
+              </ul>
+            </details>
+            <details class="border rounded-7 p-4 mb-5">
+              <summary class="fw-semibold">💡 Pista 2: los mensajes</summary>
+              <p class="mt-3 mb-0">Detrás de cada control, un <code>&lt;div class="invalid-feedback" id="nombreError"&gt;</code> y, en el control, <code>aria-describedby="nombreError"</code> para que el lector de pantalla lo lea. En la casilla, el mensaje va dentro de <code>form-field-content</code>, junto a su etiqueta. Los radios del turno, en un <code>&lt;fieldset class="form-group"&gt;</code> con <code>&lt;legend class="form-label"&gt;</code>.</p>
+            </details>
+            <div class="demo resultado">
+              <form class="row g-5 align-items-start" id="formInscripcion" data-bs-validate novalidate>
+                <div class="md:col-6 form-field">
+                  <label for="nombre" class="form-label">Nombre y apellidos</label>
+                  <input type="text" class="form-control" id="nombre" name="nombre" autocomplete="name" minlength="3" required aria-describedby="nombreError">
+                  <div class="invalid-feedback" id="nombreError">Escribe tu nombre (al menos 3 letras).</div>
+                </div>
+                <div class="md:col-6 form-field">
+                  <label for="email" class="form-label">Email</label>
+                  <input type="email" class="form-control" id="email" name="email" autocomplete="email" required aria-describedby="emailError">
+                  <div class="invalid-feedback" id="emailError">Revisa el email: le falta la @ o el dominio.</div>
+                </div>
+                <div class="md:col-6 form-field">
+                  <label for="telefono" class="form-label">Teléfono</label>
+                  <input type="tel" class="form-control" id="telefono" name="telefono" autocomplete="tel" inputmode="numeric" pattern="[0-9]{9}" required aria-describedby="telefonoAyuda telefonoError">
+                  <small class="form-text" id="telefonoAyuda">9 números, sin espacios.</small>
+                  <div class="invalid-feedback" id="telefonoError">El teléfono tiene que tener 9 números.</div>
+                </div>
+                <div class="md:col-6 form-field">
+                  <label for="edad" class="form-label">Edad</label>
+                  <input type="number" class="form-control" id="edad" name="edad" min="6" max="99" required aria-describedby="edadError">
+                  <div class="invalid-feedback" id="edadError">Tenemos grupos de 6 a 99 años.</div>
+                </div>
+                <div class="col-12 form-field">
+                  <label for="actividad" class="form-label">Actividad</label>
+                  <select class="form-control" id="actividad" name="actividad" required aria-describedby="actividadError">
+                    <option value="" selected disabled>Elige una actividad…</option>
+                    <option>Natación</option>
+                    <option>Pádel</option>
+                    <option>Yoga</option>
+                    <option>Escalada</option>
+                  </select>
+                  <div class="invalid-feedback" id="actividadError">Elige una actividad para continuar.</div>
+                </div>
+                <fieldset class="col-12 form-group">
+                  <legend class="form-label">Turno preferido</legend>
+                  <div class="d-flex flex-wrap gap-6">
+                    <div class="form-field">
+                      <input type="radio" class="radio" id="turnoManana" name="turno" value="Mañana" checked>
+                      <label for="turnoManana">Mañana</label>
+                    </div>
+                    <div class="form-field">
+                      <input type="radio" class="radio" id="turnoTarde" name="turno" value="Tarde">
+                      <label for="turnoTarde">Tarde</label>
+                    </div>
+                    <div class="form-field">
+                      <input type="radio" class="radio" id="turnoFinde" name="turno" value="Fin de semana">
+                      <label for="turnoFinde">Fin de semana</label>
+                    </div>
+                  </div>
+                </fieldset>
+                <div class="col-12 form-field">
+                  <label for="comentarios" class="form-label">¿Algo que debamos saber? <span class="fg-3">(opcional)</span></label>
+                  <textarea class="form-control" id="comentarios" name="comentarios" rows="3" maxlength="300"></textarea>
+                </div>
+                <div class="col-12 form-field">
+                  <input type="checkbox" class="check" id="normas" name="normas" required>
+                  <div class="form-field-content">
+                    <label for="normas">He leído y acepto las normas del club</label>
+                    <div class="invalid-feedback">Tienes que aceptar las normas para inscribirte.</div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <button type="submit" class="btn-solid theme-primary btn-lg">Enviar inscripción</button>
+                </div>
+              </form>
+            </div>
+            <div class="nota theme-info mt-5">
+              <p>👀 El “Ver código” de los demos <strong>quita</strong> los <code>aria-describedby</code> (el campus lo hace a propósito, lo viste en la Lección 6). En el <a href="#codigo">código completo</a> sí están: no te los saltes.</p>
+            </div>
+            <p class="mt-5">Falta un detalle de accesibilidad que Bootstrap no hace solo: poner <code>aria-invalid</code> en los campos con error y llevar el foco al primero. Va en un <code>&lt;script type="module"&gt;</code> al final de la página (en el paso 6 lo ampliamos):</p>
+<pre class="bloque"><code>const form = document.querySelector('#formInscripcion')
+
+form.addEventListener('submit', event =&gt; {
+  event.preventDefault()                       // nunca recargamos la página
+  for (const campo of form.elements) {
+    if (campo.willValidate) campo.setAttribute('aria-invalid', String(!campo.validity.valid))
+  }
+  if (!form.checkValidity()) {
+    form.querySelector(':invalid')?.focus()    // al primer error
+    return
+  }
+  // ✅ Todo bien: en el paso 6 abriremos aquí el diálogo
+})
+
+// Al corregir un campo, actualizamos su aria-invalid
+form.addEventListener('input', event =&gt; {
+  const campo = event.target
+  if (campo.hasAttribute('aria-invalid')) campo.setAttribute('aria-invalid', String(!campo.validity.valid))
+})</code></pre>
+          </div>
+
+          <!-- ---------- PASO 6 ---------- -->
+          <div id="paso6">
+            <h3 class="fs-2xl fw-bold">Paso 6 · El diálogo de confirmación</h3>
+            <p>Cuando el formulario está bien, en vez de enviarlo a lo loco le enseñamos al usuario un <strong>resumen</strong> en un <code>dialog</code> para que confirme. Al pulsar “Sí, inscribirme”, cerramos el diálogo, vaciamos el formulario y sale un <strong>toast</strong> de “¡Inscripción enviada!”.</p>
+            <p>El HTML del diálogo y del toast va al final del <code>&lt;body&gt;</code>, fuera del formulario. En el resumen dejamos huecos vacíos marcados con un atributo propio, <code>data-resumen="nombre"</code>, que rellenará el JS con lo que se escribió en el campo <code>name="nombre"</code>.</p>
+            <p><strong>Pruébalo</strong> con este mini formulario (rellena los dos campos y envía):</p>
+            <details class="border rounded-7 p-4 mb-5">
+              <summary class="fw-semibold">💡 Pista</summary>
+              <ul class="mt-3 mb-0">
+                <li>Abre el diálogo desde JS con <code>Dialog.getOrCreateInstance('#dlgConfirmar').show()</code>. Pásale <code>event.submitter</code> (el botón que envió) para que el foco vuelva a él al cerrar.</li>
+                <li><code>new FormData(form).get('nombre')</code> te da lo escrito en el campo con <code>name="nombre"</code>.</li>
+                <li><code>hide()</code> devuelve una promesa: <code>await dialogo.hide()</code> espera a que acabe la animación antes de seguir.</li>
+              </ul>
+            </details>
+            <div class="demo resultado">
+              <form class="row g-4 align-items-end" id="formPaso6" data-bs-validate novalidate>
+                <div class="sm:col-5 form-field">
+                  <label for="nombrePaso6" class="form-label">Nombre</label>
+                  <input type="text" class="form-control" id="nombrePaso6" name="nombre" minlength="3" required aria-describedby="nombrePaso6Error">
+                  <div class="invalid-feedback" id="nombrePaso6Error">Al menos 3 letras.</div>
+                </div>
+                <div class="sm:col-4 form-field">
+                  <label for="actividadPaso6" class="form-label">Actividad</label>
+                  <select class="form-control" id="actividadPaso6" name="actividad" required aria-describedby="actividadPaso6Error">
+                    <option value="" selected disabled>Elige…</option>
+                    <option>Natación</option><option>Pádel</option><option>Yoga</option><option>Escalada</option>
+                  </select>
+                  <div class="invalid-feedback" id="actividadPaso6Error">Elige una.</div>
+                </div>
+                <input type="hidden" name="turno" value="Tarde">
+                <div class="sm:col-3">
+                  <button type="submit" class="btn-solid theme-primary w-100">Enviar</button>
+                </div>
+              </form>
+              <dialog class="dialog" id="dlgPaso6" aria-labelledby="dlgPaso6Titulo">
+                <div class="dialog-header">
+                  <h4 class="dialog-title fs-xl" id="dlgPaso6Titulo">¿Confirmamos tu inscripción? 🙌</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+                </div>
+                <div class="dialog-body">
+                  <p>Revisa que todo esté bien:</p>
+                  <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between gap-3">Nombre <strong data-resumen="nombre"></strong></li>
+                    <li class="list-group-item d-flex justify-content-between gap-3">Actividad <strong data-resumen="actividad"></strong></li>
+                    <li class="list-group-item d-flex justify-content-between gap-3">Turno <strong data-resumen="turno"></strong></li>
+                  </ul>
+                </div>
+                <div class="dialog-footer">
+                  <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">Corregir</button>
+                  <button type="button" class="btn-solid theme-success" data-confirmar autofocus>Sí, inscribirme</button>
+                </div>
+              </dialog>
+              <div class="toast-container position-fixed bottom-0 end-0 p-3">
+                <div class="toast theme-success" id="toastPaso6" role="status" aria-live="polite" aria-atomic="true">
+                  <div class="toast-header">
+                    <strong class="me-auto">✅ ¡Inscripción enviada!</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+                  </div>
+                  <div class="toast-body">Te llamaremos en 48 h. ¡Bienvenido/a al club!</div>
+                </div>
+              </div>
+              <template class="fuente">
+                <!-- Al final del <body>, fuera del formulario -->
+                <dialog class="dialog" id="dlgConfirmar" aria-labelledby="dlgConfirmarTitulo">
+                  <div class="dialog-header">
+                    <h2 class="dialog-title fs-xl" id="dlgConfirmarTitulo">¿Confirmamos tu inscripción? 🙌</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+                  </div>
+                  <div class="dialog-body">
+                    <p>Revisa que todo esté bien:</p>
+                    <ul class="list-group">
+                      <li class="list-group-item d-flex justify-content-between gap-3">Nombre <strong data-resumen="nombre"></strong></li>
+                      <li class="list-group-item d-flex justify-content-between gap-3">Actividad <strong data-resumen="actividad"></strong></li>
+                      <li class="list-group-item d-flex justify-content-between gap-3">Turno <strong data-resumen="turno"></strong></li>
+                    </ul>
+                  </div>
+                  <div class="dialog-footer">
+                    <button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog">Corregir</button>
+                    <button type="button" class="btn-solid theme-success" data-confirmar autofocus>Sí, inscribirme</button>
+                  </div>
+                </dialog>
+
+                <!-- Aviso final (toast) -->
+                <div class="toast-container position-fixed bottom-0 end-0 p-3">
+                  <div class="toast theme-success" id="toastInscripcion" role="status" aria-live="polite" aria-atomic="true">
+                    <div class="toast-header">
+                      <strong class="me-auto">✅ ¡Inscripción enviada!</strong>
+                      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="toast-body">Te llamaremos en 48 h. ¡Bienvenido/a al club!</div>
+                  </div>
+                </div>
+              </template>
+            </div>
+            <p class="mt-5">Y el JavaScript completo (sustituye al del paso 5). Va en un <code>&lt;script type="module"&gt;</code> <strong>después</strong> del <code>&lt;script&gt;</code> de Bootstrap:</p>
+<pre class="bloque"><code>&lt;script type="module"&gt;
+  // Traemos del bundle solo las piezas que vamos a manejar desde JS
+  import { Dialog, Drawer, Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+  const form = document.querySelector('#formInscripcion')
+  const dlg = document.querySelector('#dlgConfirmar')
+  const dialogo = Dialog.getOrCreateInstance(dlg)
+  const aviso = Toast.getOrCreateInstance('#toastInscripcion')
+
+  // 1) Al enviar: si hay errores, marcamos aria-invalid y llevamos al primero.
+  //    Si todo está bien, rellenamos el resumen y abrimos el diálogo.
+  form.addEventListener('submit', event =&gt; {
+    event.preventDefault()                       // nunca recargamos la página
+    for (const campo of form.elements) {
+      if (campo.willValidate) campo.setAttribute('aria-invalid', String(!campo.validity.valid))
+    }
+    if (!form.checkValidity()) {
+      form.querySelector(':invalid')?.focus()
+      return
+    }
+    const datos = new FormData(form)
+    dlg.querySelectorAll('[data-resumen]').forEach(el =&gt; {
+      el.textContent = datos.get(el.dataset.resumen)
+    })
+    dialogo.show(event.submitter)                // el foco volverá al botón al cerrar
+  })
+
+  // 2) Al corregir un campo, actualizamos su aria-invalid
+  form.addEventListener('input', event =&gt; {
+    const campo = event.target
+    if (campo.hasAttribute('aria-invalid')) campo.setAttribute('aria-invalid', String(!campo.validity.valid))
+  })
+
+  // 3) "Sí, inscribirme": cerramos, vaciamos el formulario y avisamos
+  dlg.querySelector('[data-confirmar]').addEventListener('click', async () =&gt; {
+    await dialogo.hide()                         // esperamos a que termine la animación
+    form.reset()
+    for (const campo of form.elements) campo.removeAttribute('aria-invalid')
+    aviso.show()
+  })
+
+  // 4) En móvil, al pulsar un enlace del menú cerramos el drawer
+  document.querySelectorAll('#menuClub a').forEach(enlace =&gt;
+    enlace.addEventListener('click', () =&gt; Drawer.getInstance('#menuClub')?.hide()))
+&lt;/script&gt;</code></pre>
+            <div class="nota theme-success mt-5">
+              <p>✅ <strong>Detalle fino:</strong> el botón “Sí, inscribirme” lleva <code>autofocus</code>, así que al abrir el diálogo el foco ya está en él y basta con pulsar <kbd>Intro</kbd>. En un diálogo para <em>borrar</em> algo haríamos lo contrario: <code>autofocus</code> en “Cancelar”, la opción segura (lo viste en las recetas de la Lección 8).</p>
+            </div>
+          </div>
+
+          <!-- ---------- PASO 7 ---------- -->
+          <div id="paso7">
+            <h3 class="fs-2xl fw-bold">Paso 7 · Preguntas frecuentes y pie</h3>
+            <p>Para rematar, un <strong>acordeón</strong> con las dudas típicas y un pie de página. El acordeón de v6 es HTML puro (<code>&lt;details&gt;</code> + <code>&lt;summary&gt;</code>): no necesita JavaScript. Con el mismo <code>name</code> en todos, al abrir uno se cierran los demás.</p>
+            <details class="border rounded-7 p-4 mb-5">
+              <summary class="fw-semibold">💡 Pista</summary>
+              <p class="mt-3 mb-0"><code>&lt;div class="accordion"&gt;</code> y dentro varios <code>&lt;details class="accordion-item" name="faq"&gt;</code> con <code>&lt;summary class="accordion-header"&gt;</code> (más el SVG de la flecha) y <code>&lt;div class="accordion-body"&gt;</code>. El primero con <code>open</code>. Para que no quede larguísimo en pantallas grandes, limita el ancho del contenedor con <code>style="max-width: 50rem"</code>.</p>
+            </details>
+            <div class="demo resultado">
+              <div class="accordion">
+                <details class="accordion-item" name="faq" open>
+                  <summary class="accordion-header">
+                    ¿Puedo probar antes de pagar?
+                    <svg class="accordion-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+                  </summary>
+                  <div class="accordion-body">Sí: la primera clase de cualquier actividad es gratis. Solo tienes que inscribirte.</div>
+                </details>
+                <details class="accordion-item" name="faq">
+                  <summary class="accordion-header">
+                    ¿Hay descuentos?
+                    <svg class="accordion-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+                  </summary>
+                  <div class="accordion-body">Un 15 % en la segunda actividad y un 10 % para hermanos y familias.</div>
+                </details>
+                <details class="accordion-item" name="faq">
+                  <summary class="accordion-header">
+                    ¿Qué necesito llevar el primer día?
+                    <svg class="accordion-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+                  </summary>
+                  <div class="accordion-body">Ropa cómoda, agua y muchas ganas. El material específico (palas, arneses, esterillas) lo pone el club.</div>
+                </details>
+              </div>
+              <footer class="border-top mt-6 pt-6">
+                <div class="d-flex flex-column md:flex-row justify-content-between gap-2 text-center md:text-start">
+                  <p class="fw-bold mb-0">🏅 Club Deportivo Ribera</p>
+                  <p class="fg-3 fs-sm mb-0">Calle Inventada 7 · Tu ciudad · Club ficticio de ejemplo</p>
+                </div>
+              </footer>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ NOTAS ============ -->
+        <section id="notas">
+          <h2 class="fs-3xl fw-bold">💡 Notas del profe</h2>
+          <p>Estos son los fallos que más veo cuando alguien hace este proyecto por primera vez:</p>
+          <div class="vstack gap-4">
+            <div class="nota theme-warning">
+              <p>🍔 <strong>“Le doy al ☰ y no pasa nada.”</strong> Casi siempre es uno de estos tres: el <code>data-bs-target="#menuClub"</code> no coincide con el <code>id</code> del drawer (¡mayúsculas incluidas!), te falta la almohadilla <code>#</code>, o has cargado el JS de Bootstrap sin <code>type="module"</code>.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>📋 <strong>“El menú desplegable no se abre.”</strong> El <code>&lt;div class="menu"&gt;</code> tiene que ir <strong>justo después</strong> del botón, dentro del mismo <code>li</code>. Y si has escrito <code>data-bs-toggle="dropdown"</code> (de algún tutorial de v5), en v6 es <code>"menu"</code>.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>🔴 <strong>“El formulario sale todo en rojo nada más cargar.”</strong> Seguramente has puesto <code>is-invalid</code> a mano. Esa clase es para errores que vienen del servidor. Para la validación normal basta con <code>data-bs-validate novalidate</code> en el <code>&lt;form&gt;</code>: los errores solo se ven cuando el usuario ya ha tocado el campo o ha intentado enviar.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>🤐 <strong>“No sale mi mensaje de error.”</strong> El <code>.invalid-feedback</code> debe estar <strong>dentro del mismo <code>form-field</code></strong> que el control y después de él. En la casilla de las normas, dentro de <code>form-field-content</code>.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>🔁 <strong>“Al enviar se recarga la página y pierdo todo.”</strong> Te falta <code>event.preventDefault()</code> al principio del <code>submit</code>. Y si sale un error en la consola tipo <em>“Cannot use import statement outside a module”</em>, tu script necesita <code>type="module"</code>.</p>
+            </div>
+            <div class="nota theme-info">
+              <p>🔒 <strong>Recuerda:</strong> esta validación es para <em>ayudar</em> a quien rellena el formulario. Cuando lo conectes a un servidor de verdad, el servidor tiene que volver a comprobarlo todo.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CÓDIGO COMPLETO ============ -->
+        <section id="codigo">
+          <h2 class="fs-3xl fw-bold">📦 Código completo</h2>
+          <p>Aquí tienes la página entera, lista para guardar como <code>club.html</code> y abrir en el navegador. Si lo has hecho tú, compárala con la tuya: no tiene que ser idéntica, pero sí cumplir los <a href="#requisitos">requisitos</a>.</p>
+          <div class="d-flex justify-content-end mb-2">
+            <button type="button" class="btn-outline theme-primary btn-sm" id="copiarCodigo">📋 Copiar el código completo</button>
+          </div>
+<pre class="bloque codigo-completo"><code id="codigoCompleto">&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Club Deportivo Ribera · Inscripciones abiertas&lt;/title&gt;
+  &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;!-- ============ 1. NAVBAR RESPONSIVE + MENÚ ============ --&gt;
+  &lt;nav class="navbar md:navbar-expand bg-1 border-bottom sticky-top"&gt;
+    &lt;div class="container"&gt;
+      &lt;a class="navbar-brand fw-bold" href="#inicio"&gt;🏅 Club Ribera&lt;/a&gt;
+      &lt;button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#menuClub" aria-controls="menuClub" aria-label="Abrir menú"&gt;
+        &lt;span class="navbar-toggler-icon" aria-hidden="true"&gt;&lt;/span&gt;
+      &lt;/button&gt;
+      &lt;dialog class="drawer drawer-end" id="menuClub" aria-labelledby="menuClubTitulo"&gt;
+        &lt;div class="drawer-header"&gt;
+          &lt;h5 class="drawer-title" id="menuClubTitulo"&gt;Club Ribera&lt;/h5&gt;
+          &lt;button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"&gt;&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class="drawer-body"&gt;
+          &lt;ul class="nav navbar-nav me-auto"&gt;
+            &lt;li class="nav-item"&gt;&lt;a class="nav-link active" aria-current="page" href="#inicio"&gt;Inicio&lt;/a&gt;&lt;/li&gt;
+            &lt;li class="nav-item"&gt;&lt;a class="nav-link" href="#actividades"&gt;Actividades&lt;/a&gt;&lt;/li&gt;
+            &lt;li class="nav-item"&gt;
+              &lt;button class="nav-link" type="button" data-bs-toggle="menu" aria-expanded="false"&gt;El club ▾&lt;/button&gt;
+              &lt;div class="menu"&gt;
+                &lt;a class="menu-item" href="#actividades"&gt;🕒 Horarios&lt;/a&gt;
+                &lt;a class="menu-item" href="#preguntas"&gt;💶 Cuotas y descuentos&lt;/a&gt;
+                &lt;hr class="menu-divider"&gt;
+                &lt;a class="menu-item" href="#preguntas"&gt;❓ Preguntas frecuentes&lt;/a&gt;
+              &lt;/div&gt;
+            &lt;/li&gt;
+          &lt;/ul&gt;
+          &lt;a class="btn-solid theme-primary btn-sm" href="#inscripcion"&gt;Inscríbete&lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/dialog&gt;
+    &lt;/div&gt;
+  &lt;/nav&gt;
+
+  &lt;main&gt;
+    &lt;!-- ============ 2. PORTADA ============ --&gt;
+    &lt;header id="inicio" class="container py-10"&gt;
+      &lt;div class="row g-8 align-items-center"&gt;
+        &lt;div class="lg:col-7"&gt;
+          &lt;span class="badge badge-subtle theme-success mb-4"&gt;📅 Temporada 2026-2027 · Inscripciones abiertas&lt;/span&gt;
+          &lt;h1 class="fs-5xl fw-bold lh-1 text-balance"&gt;Muévete con nosotros, a tu ritmo 💪&lt;/h1&gt;
+          &lt;p class="fs-lg fw-light fg-2"&gt;Natación, pádel, yoga y escalada para todas las edades. Grupos pequeños, monitores titulados y la primera clase gratis.&lt;/p&gt;
+          &lt;div class="d-flex flex-wrap gap-3"&gt;
+            &lt;a class="btn-solid theme-primary btn-lg" href="#inscripcion"&gt;Quiero apuntarme&lt;/a&gt;
+            &lt;a class="btn-outline theme-secondary btn-lg" href="#actividades"&gt;Ver actividades&lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="lg:col-5 d-none lg:d-block"&gt;
+          &lt;img src="https://picsum.photos/seed/polideportivo/640/480" class="w-100 rounded-9 shadow-sm object-fit-cover" alt="Pista deportiva al aire libre"&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/header&gt;
+
+    &lt;!-- ============ 3. TARJETAS DE ACTIVIDADES ============ --&gt;
+    &lt;section id="actividades" class="bg-1 py-10"&gt;
+      &lt;div class="container"&gt;
+        &lt;h2 class="fs-3xl fw-bold"&gt;Nuestras actividades&lt;/h2&gt;
+        &lt;p class="fg-2 mb-6"&gt;Elige una (o varias). Todas incluyen seguro y acceso a vestuarios.&lt;/p&gt;
+        &lt;div class="row row-cols-1 sm:row-cols-2 lg:row-cols-4 g-4"&gt;
+          &lt;div class="col"&gt;
+            &lt;div class="card h-100 shadow-sm"&gt;
+              &lt;img src="https://picsum.photos/seed/natacion/600/400" class="card-img-top" alt="Piscina con calles marcadas"&gt;
+              &lt;div class="card-body"&gt;
+                &lt;span class="badge badge-subtle theme-success align-self-start"&gt;Plazas libres&lt;/span&gt;
+                &lt;h3 class="fs-lg fw-bold"&gt;🏊 Natación&lt;/h3&gt;
+                &lt;p class="fg-2 mb-0"&gt;Desde iniciación hasta perfeccionamiento. Piscina climatizada.&lt;/p&gt;
+              &lt;/div&gt;
+              &lt;div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2"&gt;
+                &lt;span class="fw-bold text-nowrap"&gt;32 €/mes&lt;/span&gt;
+                &lt;a class="btn-outline theme-primary btn-sm" href="#inscripcion"&gt;Apúntate&lt;/a&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class="col"&gt;
+            &lt;div class="card h-100 shadow-sm"&gt;
+              &lt;img src="https://picsum.photos/seed/padel/600/400" class="card-img-top" alt="Pista de pádel vacía"&gt;
+              &lt;div class="card-body"&gt;
+                &lt;span class="badge badge-subtle theme-warning align-self-start"&gt;Últimas plazas&lt;/span&gt;
+                &lt;h3 class="fs-lg fw-bold"&gt;🎾 Pádel&lt;/h3&gt;
+                &lt;p class="fg-2 mb-0"&gt;Clases en grupos de 4 por nivel. Palas de préstamo incluidas.&lt;/p&gt;
+              &lt;/div&gt;
+              &lt;div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2"&gt;
+                &lt;span class="fw-bold text-nowrap"&gt;40 €/mes&lt;/span&gt;
+                &lt;a class="btn-outline theme-primary btn-sm" href="#inscripcion"&gt;Apúntate&lt;/a&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class="col"&gt;
+            &lt;div class="card h-100 shadow-sm"&gt;
+              &lt;img src="https://picsum.photos/seed/yoga/600/400" class="card-img-top" alt="Esterillas de yoga en una sala luminosa"&gt;
+              &lt;div class="card-body"&gt;
+                &lt;span class="badge badge-subtle theme-success align-self-start"&gt;Plazas libres&lt;/span&gt;
+                &lt;h3 class="fs-lg fw-bold"&gt;🧘 Yoga&lt;/h3&gt;
+                &lt;p class="fg-2 mb-0"&gt;Sesiones tranquilas para ganar flexibilidad y quitar estrés.&lt;/p&gt;
+              &lt;/div&gt;
+              &lt;div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2"&gt;
+                &lt;span class="fw-bold text-nowrap"&gt;28 €/mes&lt;/span&gt;
+                &lt;a class="btn-outline theme-primary btn-sm" href="#inscripcion"&gt;Apúntate&lt;/a&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class="col"&gt;
+            &lt;div class="card h-100 shadow-sm"&gt;
+              &lt;img src="https://picsum.photos/seed/escalada/600/400" class="card-img-top" alt="Rocódromo con presas de colores"&gt;
+              &lt;div class="card-body"&gt;
+                &lt;span class="badge badge-subtle theme-info align-self-start"&gt;Nuevo&lt;/span&gt;
+                &lt;h3 class="fs-lg fw-bold"&gt;🧗 Escalada&lt;/h3&gt;
+                &lt;p class="fg-2 mb-0"&gt;Rocódromo cubierto. Aprende a asegurar y a moverte en la pared.&lt;/p&gt;
+              &lt;/div&gt;
+              &lt;div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2"&gt;
+                &lt;span class="fw-bold text-nowrap"&gt;45 €/mes&lt;/span&gt;
+                &lt;a class="btn-outline theme-primary btn-sm" href="#inscripcion"&gt;Apúntate&lt;/a&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;!-- ============ 4. FORMULARIO DE INSCRIPCIÓN ============ --&gt;
+    &lt;section id="inscripcion" class="container py-10"&gt;
+      &lt;div class="row g-8"&gt;
+        &lt;div class="lg:col-4"&gt;
+          &lt;h2 class="fs-3xl fw-bold"&gt;Inscríbete 📝&lt;/h2&gt;
+          &lt;p class="fg-2"&gt;Rellena el formulario y te llamamos en 48 h para cerrar el horario. La primera clase es gratis y sin compromiso.&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;div class="lg:col-8"&gt;
+          &lt;form class="row g-5 align-items-start" id="formInscripcion" data-bs-validate novalidate&gt;
+            &lt;div class="md:col-6 form-field"&gt;
+              &lt;label for="nombre" class="form-label"&gt;Nombre y apellidos&lt;/label&gt;
+              &lt;input type="text" class="form-control" id="nombre" name="nombre" autocomplete="name" minlength="3" required aria-describedby="nombreError"&gt;
+              &lt;div class="invalid-feedback" id="nombreError"&gt;Escribe tu nombre (al menos 3 letras).&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="md:col-6 form-field"&gt;
+              &lt;label for="email" class="form-label"&gt;Email&lt;/label&gt;
+              &lt;input type="email" class="form-control" id="email" name="email" autocomplete="email" required aria-describedby="emailError"&gt;
+              &lt;div class="invalid-feedback" id="emailError"&gt;Revisa el email: le falta la @ o el dominio.&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="md:col-6 form-field"&gt;
+              &lt;label for="telefono" class="form-label"&gt;Teléfono&lt;/label&gt;
+              &lt;input type="tel" class="form-control" id="telefono" name="telefono" autocomplete="tel" inputmode="numeric" pattern="[0-9]{9}" required aria-describedby="telefonoAyuda telefonoError"&gt;
+              &lt;small class="form-text" id="telefonoAyuda"&gt;9 números, sin espacios.&lt;/small&gt;
+              &lt;div class="invalid-feedback" id="telefonoError"&gt;El teléfono tiene que tener 9 números.&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="md:col-6 form-field"&gt;
+              &lt;label for="edad" class="form-label"&gt;Edad&lt;/label&gt;
+              &lt;input type="number" class="form-control" id="edad" name="edad" min="6" max="99" required aria-describedby="edadError"&gt;
+              &lt;div class="invalid-feedback" id="edadError"&gt;Tenemos grupos de 6 a 99 años.&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="col-12 form-field"&gt;
+              &lt;label for="actividad" class="form-label"&gt;Actividad&lt;/label&gt;
+              &lt;select class="form-control" id="actividad" name="actividad" required aria-describedby="actividadError"&gt;
+                &lt;option value="" selected disabled&gt;Elige una actividad…&lt;/option&gt;
+                &lt;option&gt;Natación&lt;/option&gt;
+                &lt;option&gt;Pádel&lt;/option&gt;
+                &lt;option&gt;Yoga&lt;/option&gt;
+                &lt;option&gt;Escalada&lt;/option&gt;
+              &lt;/select&gt;
+              &lt;div class="invalid-feedback" id="actividadError"&gt;Elige una actividad para continuar.&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;fieldset class="col-12 form-group"&gt;
+              &lt;legend class="form-label"&gt;Turno preferido&lt;/legend&gt;
+              &lt;div class="d-flex flex-wrap gap-6"&gt;
+                &lt;div class="form-field"&gt;
+                  &lt;input type="radio" class="radio" id="turnoManana" name="turno" value="Mañana" checked&gt;
+                  &lt;label for="turnoManana"&gt;Mañana&lt;/label&gt;
+                &lt;/div&gt;
+                &lt;div class="form-field"&gt;
+                  &lt;input type="radio" class="radio" id="turnoTarde" name="turno" value="Tarde"&gt;
+                  &lt;label for="turnoTarde"&gt;Tarde&lt;/label&gt;
+                &lt;/div&gt;
+                &lt;div class="form-field"&gt;
+                  &lt;input type="radio" class="radio" id="turnoFinde" name="turno" value="Fin de semana"&gt;
+                  &lt;label for="turnoFinde"&gt;Fin de semana&lt;/label&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/fieldset&gt;
+            &lt;div class="col-12 form-field"&gt;
+              &lt;label for="comentarios" class="form-label"&gt;¿Algo que debamos saber? &lt;span class="fg-3"&gt;(opcional)&lt;/span&gt;&lt;/label&gt;
+              &lt;textarea class="form-control" id="comentarios" name="comentarios" rows="3" maxlength="300"&gt;&lt;/textarea&gt;
+            &lt;/div&gt;
+            &lt;div class="col-12 form-field"&gt;
+              &lt;input type="checkbox" class="check" id="normas" name="normas" required&gt;
+              &lt;div class="form-field-content"&gt;
+                &lt;label for="normas"&gt;He leído y acepto las normas del club&lt;/label&gt;
+                &lt;div class="invalid-feedback"&gt;Tienes que aceptar las normas para inscribirte.&lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="col-12"&gt;
+              &lt;button type="submit" class="btn-solid theme-primary btn-lg"&gt;Enviar inscripción&lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/form&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;!-- ============ 6. PREGUNTAS FRECUENTES (ACORDEÓN) ============ --&gt;
+    &lt;section id="preguntas" class="bg-1 py-10"&gt;
+      &lt;div class="container" style="max-width: 50rem"&gt;
+        &lt;h2 class="fs-3xl fw-bold mb-6"&gt;Preguntas frecuentes&lt;/h2&gt;
+        &lt;div class="accordion"&gt;
+          &lt;details class="accordion-item" name="faq" open&gt;
+            &lt;summary class="accordion-header"&gt;
+              ¿Puedo probar antes de pagar?
+              &lt;svg class="accordion-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"&gt;&lt;path d="m2 5 6 6 6-6"/&gt;&lt;/svg&gt;
+            &lt;/summary&gt;
+            &lt;div class="accordion-body"&gt;Sí: la primera clase de cualquier actividad es gratis. Solo tienes que inscribirte.&lt;/div&gt;
+          &lt;/details&gt;
+          &lt;details class="accordion-item" name="faq"&gt;
+            &lt;summary class="accordion-header"&gt;
+              ¿Hay descuentos?
+              &lt;svg class="accordion-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"&gt;&lt;path d="m2 5 6 6 6-6"/&gt;&lt;/svg&gt;
+            &lt;/summary&gt;
+            &lt;div class="accordion-body"&gt;Un 15 % en la segunda actividad y un 10 % para hermanos y familias.&lt;/div&gt;
+          &lt;/details&gt;
+          &lt;details class="accordion-item" name="faq"&gt;
+            &lt;summary class="accordion-header"&gt;
+              ¿Qué necesito llevar el primer día?
+              &lt;svg class="accordion-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"&gt;&lt;path d="m2 5 6 6 6-6"/&gt;&lt;/svg&gt;
+            &lt;/summary&gt;
+            &lt;div class="accordion-body"&gt;Ropa cómoda, agua y muchas ganas. El material específico (palas, arneses, esterillas) lo pone el club.&lt;/div&gt;
+          &lt;/details&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+
+  &lt;footer class="border-top py-8"&gt;
+    &lt;div class="container d-flex flex-column md:flex-row justify-content-between gap-2 text-center md:text-start"&gt;
+      &lt;p class="fw-bold mb-0"&gt;🏅 Club Deportivo Ribera&lt;/p&gt;
+      &lt;p class="fg-3 fs-sm mb-0"&gt;Calle Inventada 7 · Tu ciudad · Club ficticio de ejemplo&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/footer&gt;
+
+  &lt;!-- ============ 5. DIÁLOGO DE CONFIRMACIÓN ============ --&gt;
+  &lt;dialog class="dialog" id="dlgConfirmar" aria-labelledby="dlgConfirmarTitulo"&gt;
+    &lt;div class="dialog-header"&gt;
+      &lt;h2 class="dialog-title fs-xl" id="dlgConfirmarTitulo"&gt;¿Confirmamos tu inscripción? 🙌&lt;/h2&gt;
+      &lt;button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"&gt;&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="dialog-body"&gt;
+      &lt;p&gt;Revisa que todo esté bien:&lt;/p&gt;
+      &lt;ul class="list-group"&gt;
+        &lt;li class="list-group-item d-flex justify-content-between gap-3"&gt;Nombre &lt;strong data-resumen="nombre"&gt;&lt;/strong&gt;&lt;/li&gt;
+        &lt;li class="list-group-item d-flex justify-content-between gap-3"&gt;Actividad &lt;strong data-resumen="actividad"&gt;&lt;/strong&gt;&lt;/li&gt;
+        &lt;li class="list-group-item d-flex justify-content-between gap-3"&gt;Turno &lt;strong data-resumen="turno"&gt;&lt;/strong&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/div&gt;
+    &lt;div class="dialog-footer"&gt;
+      &lt;button type="button" class="btn-subtle theme-secondary" data-bs-dismiss="dialog"&gt;Corregir&lt;/button&gt;
+      &lt;button type="button" class="btn-solid theme-success" data-confirmar autofocus&gt;Sí, inscribirme&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/dialog&gt;
+
+  &lt;!-- Aviso final (toast) --&gt;
+  &lt;div class="toast-container position-fixed bottom-0 end-0 p-3"&gt;
+    &lt;div class="toast theme-success" id="toastInscripcion" role="status" aria-live="polite" aria-atomic="true"&gt;
+      &lt;div class="toast-header"&gt;
+        &lt;strong class="me-auto"&gt;✅ ¡Inscripción enviada!&lt;/strong&gt;
+        &lt;button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class="toast-body"&gt;Te llamaremos en 48 h. ¡Bienvenido/a al club!&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"&gt;&lt;/script&gt;
+  &lt;script type="module"&gt;
+    // Traemos del bundle solo las piezas que vamos a manejar desde JS
+    import { Dialog, Drawer, Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const form = document.querySelector('#formInscripcion')
+    const dlg = document.querySelector('#dlgConfirmar')
+    const dialogo = Dialog.getOrCreateInstance(dlg)
+    const aviso = Toast.getOrCreateInstance('#toastInscripcion')
+
+    // 1) Al enviar: si hay errores, marcamos aria-invalid y llevamos al primero.
+    //    Si todo está bien, rellenamos el resumen y abrimos el diálogo.
+    form.addEventListener('submit', event =&gt; {
+      event.preventDefault()                       // nunca recargamos la página
+      for (const campo of form.elements) {
+        if (campo.willValidate) campo.setAttribute('aria-invalid', String(!campo.validity.valid))
+      }
+      if (!form.checkValidity()) {
+        form.querySelector(':invalid')?.focus()
+        return
+      }
+      const datos = new FormData(form)
+      dlg.querySelectorAll('[data-resumen]').forEach(el =&gt; {
+        el.textContent = datos.get(el.dataset.resumen)
+      })
+      dialogo.show(event.submitter)                // el foco volverá al botón al cerrar
+    })
+
+    // 2) Al corregir un campo, actualizamos su aria-invalid
+    form.addEventListener('input', event =&gt; {
+      const campo = event.target
+      if (campo.hasAttribute('aria-invalid')) campo.setAttribute('aria-invalid', String(!campo.validity.valid))
+    })
+
+    // 3) "Sí, inscribirme": cerramos, vaciamos el formulario y avisamos
+    dlg.querySelector('[data-confirmar]').addEventListener('click', async () =&gt; {
+      await dialogo.hide()                         // esperamos a que termine la animación
+      form.reset()
+      for (const campo of form.elements) campo.removeAttribute('aria-invalid')
+      aviso.show()
+    })
+
+    // 4) En móvil, al pulsar un enlace del menú cerramos el drawer
+    document.querySelectorAll('#menuClub a').forEach(enlace =&gt;
+      enlace.addEventListener('click', () =&gt; Drawer.getInstance('#menuClub')?.hide()))
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        </section>
+
+        <!-- ============ AMPLIACIONES ============ -->
+        <section id="ampliaciones">
+          <h2 class="fs-3xl fw-bold">🚀 Ampliaciones</h2>
+          <p>¿Te ha sabido a poco? Aquí van unos retos extra, de menos a más:</p>
+          <ol class="vstack gap-3">
+            <li><strong>⭐ Más actividades.</strong> Añade dos tarjetas más (por ejemplo, baloncesto y patinaje) y comprueba que la rejilla sigue cuadrando. ¿Y si cambias a <code>lg:row-cols-3</code>?</li>
+            <li><strong>⭐ Etiquetas flotantes.</strong> Convierte el nombre y el email en <code>form-floating</code> (Lección 6). ¿Qué pasa con el <code>placeholder</code>?</li>
+            <li><strong>⭐⭐ “Apúntate” inteligente.</strong> Haz que el botón de cada tarjeta, además de bajar al formulario, deje <strong>elegida</strong> esa actividad en el <code>&lt;select&gt;</code>. Pista: un atributo <code>data-actividad="Pádel"</code> en cada botón y una línea de JS: <code>select.value = boton.dataset.actividad</code>.</li>
+            <li><strong>⭐⭐ Pestañas de horarios.</strong> Añade una sección “Horarios” con el plugin <code>Tab</code> de la Lección 7: una pestaña por actividad con una tabla de días y horas.</li>
+            <li><strong>⭐⭐⭐ Mensajes a medida.</strong> Usa <code>campo.validity</code> para que el teléfono diga cosas distintas si está vacío (“Necesitamos un teléfono”) o si tiene letras (“Solo números, por favor”), como en el punto 17 de la Lección 6. Y añade un campo “Fecha de inicio” que no permita fechas pasadas con <code>setCustomValidity()</code>.</li>
+          </ol>
+        </section>
+
+        <!-- ============ AUTOEVALUACIÓN ============ -->
+        <section id="autoevaluacion">
+          <h2 class="fs-3xl fw-bold">✅ Autoevaluación</h2>
+          <p>Abre tu página y repasa esta tabla con sinceridad. Si tienes todo en “Bien”, estás listo para el Bloque 3. Si algo está en “Flojo”, vuelve a la lección que se indica.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Qué compruebo</th><th>🙂 Bien</th><th>😬 Flojo → repasa</th></tr></thead>
+              <tbody>
+                <tr><td>Navbar</td><td>Se pliega en el móvil, el drawer se abre y se cierra, y el ☰ tiene <code>aria-label</code>.</td><td>Siempre en fila o el ☰ no hace nada → <a href="leccion-navegacion-contenido.html">L7</a></td></tr>
+                <tr><td>Menú</td><td>Se abre con clic y con teclado (<kbd>Intro</kbd>, <kbd>↓</kbd>, <kbd>Esc</kbd>).</td><td>No se abre o usa <code>dropdown</code> → <a href="leccion-javascript.html">L8</a></td></tr>
+                <tr><td>Tarjetas</td><td>1 / 2 / 4 columnas según el ancho y todas igual de altas.</td><td>Alturas desiguales o descuadradas → <a href="leccion-grid.html">L3</a> y <a href="leccion-02-componentes.html">L5</a></td></tr>
+                <tr><td>Formulario</td><td>Cada campo tiene <code>label</code> con <code>for</code>, <code>name</code> y un mensaje de error claro.</td><td>Errores genéricos o sin etiqueta → <a href="leccion-formularios.html">L6</a></td></tr>
+                <tr><td>Diálogo y aviso</td><td>Solo se abre si todo es válido, muestra el resumen y el foco vuelve al botón al cerrar.</td><td>Se abre con errores o la página se recarga → <a href="leccion-javascript.html">L8</a></td></tr>
+                <tr><td>Calidad</td><td>Se ve bien en claro, oscuro y a 375&nbsp;px, sin errores en la consola y sin clases de v5.</td><td>Hay <code>btn-primary</code>, <code>col-md-6</code>… → tabla “Qué cambia en v6” del <a href="leccion-01-primeros-pasos.html">L1</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-javascript.html" class="btn-outline theme-secondary">← Lección 8: JavaScript</a>
+            <a href="leccion-03-colores-y-temas.html" class="btn-solid theme-primary">Lección 9: Colores y temas →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script type="module">
+    // =========================================================
+    // JS de esta página del campus. Hace lo mismo que el script
+    // del proyecto, pero para los varios formularios de los demos.
+    // =========================================================
+    import { Dialog, Drawer, Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    // Valida un formulario y, si se le pasa un diálogo, lo abre con el resumen
+    function prepararInscripcion (form, dlg, toastEl) {
+      const dialogo = dlg ? Dialog.getOrCreateInstance(dlg) : null
+
+      form.addEventListener('submit', event => {
+        event.preventDefault()                       // nunca recargamos la página
+        for (const campo of form.elements) {
+          if (campo.willValidate) campo.setAttribute('aria-invalid', String(!campo.validity.valid))
+        }
+        if (!form.checkValidity()) {
+          form.querySelector(':invalid')?.focus()    // al primer error
+          return
+        }
+        if (!dialogo) return                         // (paso 5: solo validamos)
+        const datos = new FormData(form)
+        dlg.querySelectorAll('[data-resumen]').forEach(el => {
+          el.textContent = datos.get(el.dataset.resumen)
+        })
+        dialogo.show(event.submitter)                // el foco volverá al botón al cerrar
+      })
+
+      // Al corregir un campo, actualizamos su aria-invalid
+      form.addEventListener('input', event => {
+        const campo = event.target
+        if (campo.hasAttribute('aria-invalid')) campo.setAttribute('aria-invalid', String(!campo.validity.valid))
+      })
+
+      // "Sí, inscribirme": cerramos, vaciamos el formulario y avisamos
+      dlg?.querySelector('[data-confirmar]').addEventListener('click', async () => {
+        await dialogo.hide()
+        form.reset()
+        for (const campo of form.elements) campo.removeAttribute('aria-invalid')
+        Toast.getOrCreateInstance(toastEl).show()
+      })
+    }
+
+    const $ = selector => document.querySelector(selector)
+    prepararInscripcion($('#formInscripcionDemo'), $('#dlgConfirmarDemo'), $('#toastInscripcionDemo'))  // web terminada
+    prepararInscripcion($('#formInscripcion'))                                                         // paso 5
+    prepararInscripcion($('#formPaso6'), $('#dlgPaso6'), $('#toastPaso6'))                              // paso 6
+
+    // En la web terminada, al pulsar un enlace del drawer lo cerramos
+    document.querySelectorAll('#menuClubDemo a').forEach(enlace =>
+      enlace.addEventListener('click', () => Drawer.getInstance('#menuClubDemo')?.hide()))
+
+    // Botón "Copiar el código completo"
+    const botonCopiar = $('#copiarCodigo')
+    botonCopiar.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('#codigoCompleto').textContent)
+        botonCopiar.textContent = '✅ ¡Copiado!'
+      } catch {
+        botonCopiar.textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { botonCopiar.textContent = '📋 Copiar el código completo' }, 1800)
+    })
+  </script>
+</body>
+</html>

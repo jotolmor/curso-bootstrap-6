@@ -1,0 +1,1315 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proyecto práctico 3 · Dale personalidad: la carta de una heladería</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Las del campus (Inter + Space Grotesk) + las de la heladería (Fredoka + Nunito), en UNA petición -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&family=Fredoka:wght@400..700&family=Nunito:wght@300..800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <!-- =====================================================================
+       CSS DE LA HELADERÍA, PASO A PASO
+       Cada <style data-efecto="pasoN"> es lo que añades en ese paso. El
+       "Ver código" de cada demo enseña el CSS acumulado hasta ese paso.
+       ⚠️ En esta página los colores van en una CLASE (.marca-heladeria…)
+       para no teñir el campus entero. En tu página van en :root (mira el
+       código completo del final).
+       ===================================================================== -->
+  <style data-efecto="paso1">
+    /* Paso 1 · Color de marca: los 9 roles de "primary" (Lección 10, sección 2b)
+       En tu página: pon estas variables en :root, sin @layer y DESPUÉS de Bootstrap. */
+    .marca-heladeria {
+      --h-marca: 355;   /* frambuesa: cambia este número y cambia la marca */
+      --bs-primary-base: oklch(58% 0.19 var(--h-marca));
+      --bs-primary-bg: oklch(52% 0.19 var(--h-marca));      /* más oscuro → el blanco pasa AA */
+      --bs-primary-contrast: white;
+      --bs-primary-fg: light-dark(oklch(50% 0.18 var(--h-marca)), oklch(80% 0.11 var(--h-marca)));
+      --bs-primary-fg-emphasis: light-dark(oklch(38% 0.13 var(--h-marca)), oklch(90% 0.06 var(--h-marca)));
+      --bs-primary-bg-subtle: light-dark(oklch(95% 0.03 var(--h-marca)), oklch(27% 0.06 var(--h-marca)));
+      --bs-primary-bg-muted: light-dark(oklch(90% 0.06 var(--h-marca)), oklch(33% 0.08 var(--h-marca)));
+      --bs-primary-border: light-dark(oklch(82% 0.09 var(--h-marca)), oklch(48% 0.12 var(--h-marca)));
+      --bs-primary-focus-ring: oklch(58% 0.19 var(--h-marca) / .5);
+      /* En una zona los enlaces NO se enteran solos (se calcularon en :root): */
+      --bs-link-color: var(--bs-primary-fg);
+      --bs-link-hover-color: var(--bs-primary-fg-emphasis);
+    }
+  </style>
+
+  <style data-efecto="paso2">
+    /* Paso 2 · Paleta combinada: acento menta + neutros con tono (Lección 10, secciones 9-11) */
+    .paleta-heladeria {
+      --h-acento: 170;  /* menta: casi el opuesto de la frambuesa (complementaria) */
+      --bs-accent-base: oklch(78% 0.12 var(--h-acento));
+      --bs-accent-bg: oklch(80% 0.11 var(--h-acento));
+      --bs-accent-contrast: oklch(25% 0.05 var(--h-acento));  /* fondo claro → texto oscuro */
+      --bs-accent-fg: light-dark(oklch(46% 0.09 var(--h-acento)), oklch(84% 0.1 var(--h-acento)));
+      --bs-accent-fg-emphasis: light-dark(oklch(34% 0.07 var(--h-acento)), oklch(92% 0.05 var(--h-acento)));
+      --bs-accent-bg-subtle: light-dark(oklch(95% 0.035 var(--h-acento)), oklch(27% 0.045 var(--h-acento)));
+      --bs-accent-bg-muted: light-dark(oklch(90% 0.06 var(--h-acento)), oklch(33% 0.06 var(--h-acento)));
+      --bs-accent-border: light-dark(oklch(82% 0.08 var(--h-acento)), oklch(48% 0.08 var(--h-acento)));
+      --bs-accent-focus-ring: oklch(78% 0.12 var(--h-acento) / .5);
+
+      /* Neutros con un toque de tono: vainilla en claro, frambuesa muy apagada en oscuro */
+      --bs-bg-body: light-dark(oklch(98.5% 0.012 85), oklch(18% 0.015 var(--h-marca)));
+      --bs-bg-1: light-dark(oklch(96.5% 0.02 85), oklch(22% 0.02 var(--h-marca)));
+      --bs-bg-2: light-dark(oklch(94% 0.025 85), oklch(26% 0.022 var(--h-marca)));
+      --bs-fg-body: light-dark(oklch(27% 0.03 var(--h-marca)), oklch(95% 0.01 85));
+      --bs-fg-2: light-dark(oklch(42% 0.03 var(--h-marca)), oklch(82% 0.02 85));
+      --bs-fg-3: light-dark(oklch(50% 0.025 var(--h-marca)), oklch(72% 0.02 85));
+      --bs-border-color: light-dark(oklch(89% 0.025 80), oklch(33% 0.025 var(--h-marca)));
+      /* En una zona hay que pintar el fondo y el texto (en :root ya lo hace el <body>) */
+      background: var(--bs-bg-body);
+      color: var(--bs-fg-body);
+    }
+  </style>
+
+  <style data-efecto="paso4">
+    /* Paso 4 · Degradado de la cabecera: manchas de la marca sobre bg-1 (Lección 11, sección 9).
+       Son semitransparentes, así que funcionan en claro y en oscuro. */
+    .cabecera-carta {
+      background:
+        radial-gradient(at 12% 18%, color-mix(in oklch, var(--bs-primary-base) 45%, transparent) 0, transparent 55%),
+        radial-gradient(at 88% 12%, color-mix(in oklch, var(--bs-accent-base) 55%, transparent) 0, transparent 50%),
+        radial-gradient(at 70% 100%, color-mix(in oklch, var(--bs-amber-300) 45%, transparent) 0, transparent 55%),
+        var(--bs-bg-1);
+    }
+
+    /* Texto degradado con respaldo accesible (Lección 11, sección 10) */
+    .texto-degradado {
+      display: inline-block;
+      color: var(--bs-primary-fg);                     /* 1) respaldo */
+    }
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+      .texto-degradado {
+        background-image: linear-gradient(90deg, var(--bs-primary-fg), var(--bs-accent-fg));
+        background-image: linear-gradient(90deg in oklch, var(--bs-primary-fg), var(--bs-accent-fg));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+    }
+    @media (forced-colors: active) {
+      .texto-degradado { background: none; color: CanvasText; }
+    }
+  </style>
+
+  <style data-efecto="paso5">
+    /* Paso 5 · Tipografía y jerarquía (Lección 12)
+       En tu página el texto va con :root { --bs-body-font-family: "Nunito", … }.
+       En una zona hay que ponerlo con font-family (el <body> ya calculó el suyo). */
+    .tipo-heladeria { font-family: "Nunito", system-ui, sans-serif; }
+    .font-marca { font-family: "Fredoka", "Nunito", system-ui, sans-serif; letter-spacing: -0.01em; }
+    .tracking-wide { letter-spacing: .15em; }
+    .precio { font-variant-numeric: tabular-nums; white-space: nowrap; }  /* cifras del mismo ancho */
+  </style>
+
+  <style data-efecto="paso6">
+    /* Paso 6 · Sombras de color, hover y animación sutil (Lección 13) */
+    .fx-elevar { transition: transform .25s ease, box-shadow .25s ease; }   /* transition en el estado NORMAL */
+    .fx-elevar:hover {
+      transform: translateY(-6px);
+      /* sombra teñida de frambuesa: se ve también en oscuro */
+      box-shadow: 0 1.25rem 2.5rem -.75rem color-mix(in oklch, var(--bs-primary-base) 45%, transparent);
+    }
+    .bola { display: inline-block; transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
+    .fx-elevar:hover .bola { transform: rotate(-12deg) scale(1.15); }
+    .btn-presion { transition: transform .1s ease; }
+    .btn-presion:active { transform: scale(.94); }
+
+    /* Lo que se mueve SOLO, únicamente si la persona no pidió menos movimiento */
+    @media (prefers-reduced-motion: no-preference) {
+      .cabecera-viva { background-size: 160% 160%; animation: respirar 16s ease-in-out infinite alternate; }
+      .flotar { animation: flotar 5s ease-in-out infinite; }
+    }
+    @keyframes respirar { to { background-position: 100% 100%; } }
+    @keyframes flotar { 50% { transform: translateY(-10px) rotate(-4deg); } }
+
+    /* Siempre al final: quien pide menos movimiento, no tiene movimiento */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+
+  <style>
+    /* Solo decoración del campus */
+    .indice .sub { padding-left: 1rem; font-size: .9rem; }
+    .muestra-color { display: inline-block; width: 1rem; height: 1rem; border-radius: 50%; vertical-align: -.15em; border: 1px solid var(--bs-border-color); }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-primary mb-4">🛠️ Proyecto práctico 3 · Tras la Lección 13</span>
+      <h1 class="fs-5xl fw-bold lh-1">Dale personalidad: la carta de una heladería 🍦</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Partimos de una carta “sosa” con los estilos de serie de Bootstrap y, paso a paso, le damos identidad propia: color de marca, paleta, modo oscuro, degradado, tipografía y efectos. Todo con lo que has aprendido de la Lección 9 a la 13.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem">
+          <strong class="mb-2">En este proyecto</strong>
+          <a href="#construir">🎯 Qué vas a construir</a>
+          <a href="#repasar">🧰 Lo que vas a repasar</a>
+          <a href="#requisitos">📋 Requisitos</a>
+          <a href="#pasos">🪜 Paso a paso</a>
+          <a class="sub" href="#paso-0">0. La versión sosa</a>
+          <a class="sub" href="#paso-1">1. Color de marca</a>
+          <a class="sub" href="#paso-2">2. Paleta combinada</a>
+          <a class="sub" href="#paso-3">3. Modo claro y oscuro</a>
+          <a class="sub" href="#paso-4">4. Degradados</a>
+          <a class="sub" href="#paso-5">5. Tipografía</a>
+          <a class="sub" href="#paso-6">6. Sombras y movimiento</a>
+          <a href="#notas">💡 Notas del profe</a>
+          <a href="#codigo">📦 Código completo</a>
+          <a href="#ampliaciones">🚀 Ampliaciones</a>
+          <a href="#autoevaluacion">✅ Autoevaluación</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- ============ QUÉ VAS A CONSTRUIR ============ -->
+        <section id="construir">
+          <h2 class="fs-3xl fw-bold">🎯 Qué vas a construir</h2>
+          <p>La carta web de <strong>Heladería Brisa</strong>, una heladería inventada. El contenido es sencillo (una cabecera, seis sabores, unas copas y el horario); lo importante es la <strong>personalidad</strong>: que al verla pienses “esto es una heladería” y no “esto es Bootstrap”.</p>
+          <ul>
+            <li>🎨 Un <strong>color de marca</strong> propio (frambuesa) metido en las variables <code>--bs-primary-*</code>: botones, etiquetas y enlaces lo usan sin tocar una sola clase.</li>
+            <li>🌿 Una <strong>paleta combinada</strong>: acento menta y grises “vainilla” con la regla 60-30-10.</li>
+            <li>🌓 <strong>Modo claro y oscuro</strong> que funciona de verdad, con botón que recuerda tu elección.</li>
+            <li>🌈 Un <strong>degradado</strong> de fondo hecho con los colores de la marca y un título con texto degradado.</li>
+            <li>🔤 Una <strong>fuente de Google Fonts</strong> para los títulos y una jerarquía tipográfica clara.</li>
+            <li>✨ <strong>Sombras</strong> de color, <strong>hover</strong> con transiciones y una <strong>animación sutil</strong> que respeta a quien pide menos movimiento.</li>
+          </ul>
+          <p>Este es el resultado terminado. Pulsa su 🌓 (solo cambia la carta), pasa el ratón por las tarjetas y usa el interruptor para ver el <strong>antes y el después</strong>:</p>
+          <div class="form-field mb-4">
+            <div class="switch"><input type="checkbox" id="verAntes" role="switch" switch></div>
+            <label for="verAntes">👀 Ver el “antes”: desactiva todo el CSS de identidad de esta página</label>
+          </div>
+          <div class="demo" data-sin-codigo>
+            <div class="marca-heladeria paleta-heladeria tipo-heladeria rounded-9 overflow-hidden border" id="cartaFinal">
+              <!-- ============ CABECERA ============ -->
+              <header class="cabecera-carta cabecera-viva border-bottom">
+                <div class="container d-flex justify-content-between align-items-center py-4">
+                  <span class="font-marca fs-xl fw-semibold">🍦 Brisa</span>
+                  <button type="button" class="btn-text theme-secondary btn-sm" onclick="cambiarModo(this)" aria-label="Cambiar modo claro/oscuro">🌓</button>
+                </div>
+                <div class="container text-center pt-6 pb-12">
+                  <div class="d-inline-block fs-6xl lh-1 mb-4 flotar" aria-hidden="true">🍦</div>
+                  <p class="text-uppercase tracking-wide fw-semibold fs-sm fg-primary mb-2">Heladería artesana · Calle Inventada 7</p>
+                  <h3 class="font-marca fs-6xl fw-bold lh-1 mb-4 text-balance">Heladería <span class="texto-degradado">Brisa</span></h3>
+                  <p class="fs-lg fw-light fg-2 mb-8 mx-auto" style="max-width: 34rem">Helado hecho cada mañana con fruta de temporada, leche fresca y muchas ganas de verano.</p>
+                  <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <button type="button" class="btn-solid theme-primary btn-lg rounded-pill px-8 shadow-xl shadow-primary btn-presion">Pedir para llevar</button>
+                    <a href="#alergenos" class="btn-outline theme-primary btn-lg rounded-pill px-8 btn-presion">Ver alérgenos</a>
+                  </div>
+                </div>
+              </header>
+              <div>
+                <section id="sabores" class="container py-12">
+                  <p class="text-uppercase tracking-wide fw-semibold fs-sm fg-primary mb-1">La carta</p>
+                  <h4 class="font-marca fs-4xl fw-semibold mb-8">Sabores de la semana</h4>
+                  <div class="row row-cols-1 sm:row-cols-2 lg:row-cols-3 g-5">
+                    <div class="col">
+                      <article class="card h-100 shadow-sm fx-elevar">
+                        <div class="card-body">
+                          <span class="bola fs-4xl lh-1" aria-hidden="true">🍓</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h5 class="font-marca fs-xl fw-semibold mb-0">Frambuesa y limón</h5>
+                            <span class="precio fw-bold fg-primary">3,20 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Frambuesa fresca con ralladura de limón.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge theme-accent">Nuevo</span><span class="badge badge-subtle theme-primary">Sin lactosa</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100 shadow-sm fx-elevar">
+                        <div class="card-body">
+                          <span class="bola fs-4xl lh-1" aria-hidden="true">🍫</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h5 class="font-marca fs-xl fw-semibold mb-0">Chocolate negro</h5>
+                            <span class="precio fw-bold fg-primary">3,40 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Cacao al 70 % con una pizca de sal.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Favorito</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100 shadow-sm fx-elevar">
+                        <div class="card-body">
+                          <span class="bola fs-4xl lh-1" aria-hidden="true">🌿</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h5 class="font-marca fs-xl fw-semibold mb-0">Menta fresca</h5>
+                            <span class="precio fw-bold fg-primary">3,00 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Hojas de menta y virutas de chocolate.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Vegano</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100 shadow-sm fx-elevar">
+                        <div class="card-body">
+                          <span class="bola fs-4xl lh-1" aria-hidden="true">🥭</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h5 class="font-marca fs-xl fw-semibold mb-0">Mango</h5>
+                            <span class="precio fw-bold fg-primary">3,20 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Mango maduro, sin azúcar añadido.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Vegano</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100 shadow-sm fx-elevar">
+                        <div class="card-body">
+                          <span class="bola fs-4xl lh-1" aria-hidden="true">🍦</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h5 class="font-marca fs-xl fw-semibold mb-0">Vainilla</h5>
+                            <span class="precio fw-bold fg-primary">2,90 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Vainilla en rama y nata fresca.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Clásico</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100 shadow-sm fx-elevar">
+                        <div class="card-body">
+                          <span class="bola fs-4xl lh-1" aria-hidden="true">🥜</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h5 class="font-marca fs-xl fw-semibold mb-0">Pistacho</h5>
+                            <span class="precio fw-bold fg-primary">3,60 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Pistacho tostado y molido en casa.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge theme-accent">Nuevo</span></div>
+                        </div>
+                      </article>
+                    </div>
+                  </div>
+                </section>
+                <section id="copas" class="bg-1 border-top border-bottom">
+                  <div class="container py-12">
+                    <div class="row g-8">
+                      <div class="lg:col-7">
+                        <h4 class="font-marca fs-3xl fw-semibold mb-4">Copas y extras</h4>
+                        <ul class="list-unstyled divide-y mb-0">
+                          <li class="d-flex justify-content-between gap-4 py-3"><span><strong>Copa Brisa</strong><br><span class="fs-sm fg-2">Tres bolas, nata y frambuesas</span></span><span class="precio fw-bold fg-primary">6,50 €</span></li>
+                          <li class="d-flex justify-content-between gap-4 py-3"><span><strong>Batido de la casa</strong><br><span class="fs-sm fg-2">Con el sabor que prefieras</span></span><span class="precio fw-bold fg-primary">4,20 €</span></li>
+                          <li class="d-flex justify-content-between gap-4 py-3"><span><strong>Gofre con helado</strong><br><span class="fs-sm fg-2">Recién hecho, con una bola</span></span><span class="precio fw-bold fg-primary">5,00 €</span></li>
+                          <li class="d-flex justify-content-between gap-4 py-3"><span><strong>Topping extra</strong><br><span class="fs-sm fg-2">Nueces, galleta o sirope</span></span><span class="precio fw-bold fg-primary">0,60 €</span></li>
+                        </ul>
+                      </div>
+                      <div class="lg:col-5 vstack gap-4">
+                        <div id="alergenos" class="card bg-subtle-accent border-accent">
+                          <div class="card-body">
+                            <h4 class="font-marca fs-xl fw-semibold mb-0">⚠️ Alérgenos</h4>
+                            <p class="mb-0">Todos los sabores pueden contener trazas de frutos secos, leche y huevo. Pregúntanos sin miedo: tenemos la ficha de cada helado.</p>
+                          </div>
+                        </div>
+                        <div class="card">
+                          <div class="card-body">
+                            <h4 class="font-marca fs-xl fw-semibold mb-0">🕐 Horario</h4>
+                            <p class="mb-0">De martes a domingo, de 12:00 a 23:00.<br>Los lunes descansamos (y probamos sabores nuevos).</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+              <footer class="container py-6 text-center fs-sm fg-3">
+                Heladería Brisa · Negocio inventado para practicar Bootstrap 6
+              </footer>
+            </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>🧪 Ese interruptor apaga los <code>&lt;style&gt;</code> de la heladería. Lo que queda es lo que Bootstrap hace solo con el HTML. Fíjate en cuánto cambia algo sin tocar ni una clase: <strong>la identidad vive en las variables</strong>.</p>
+          </div>
+        </section>
+
+        <!-- ============ REPASO ============ -->
+        <section id="repasar">
+          <h2 class="fs-3xl fw-bold">🧰 Lo que vas a repasar</h2>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Lección</th><th>Qué usas de ella</th><th>Paso</th></tr></thead>
+              <tbody>
+                <tr><td><a href="leccion-03-colores-y-temas.html">Lección 9: Colores y temas</a></td><td>Temas, utilidades <code>fg-*</code>/<code>bg-*</code>, <code>data-bs-theme</code>, cambiar colores con variables</td><td>1 y 3</td></tr>
+                <tr><td><a href="leccion-combinar-colores.html">Lección 10: Cambiar y combinar colores</a></td><td>Los 9 roles, zona vs <code>:root</code>, <code>--bs-link-color</code>, oklch, complementaria, 60-30-10, neutros con tono, contraste</td><td>1, 2 y 3</td></tr>
+                <tr><td><a href="leccion-degradados.html">Lección 11: Degradados</a></td><td>Mesh con <code>radial-gradient</code>, <code>color-mix()</code>, texto degradado con respaldo</td><td>4</td></tr>
+                <tr><td><a href="leccion-04-tipografia.html">Lección 12: Tipografía</a></td><td>Google Fonts, pareja de fuentes, escala <code>fs-*</code>, pesos, <code>text-balance</code>, tracking</td><td>5</td></tr>
+                <tr><td><a href="leccion-05-efectos.html">Lección 13: Efectos</a></td><td>Sombras de color, <code>transition</code> + <code>:hover</code>, <code>@keyframes</code>, <code>prefers-reduced-motion</code></td><td>6</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ REQUISITOS ============ -->
+        <section id="requisitos">
+          <h2 class="fs-3xl fw-bold">📋 Requisitos</h2>
+          <p>Tu carta (de una heladería o del negocio que tú quieras) está terminada cuando puedes marcar todo esto. Las casillas son solo para ti: no se guardan.</p>
+          <div class="vstack gap-3">
+            <div class="form-field"><input type="checkbox" class="check" id="req1"><label for="req1">Tu color de marca está en los <strong>9 roles</strong> de <code>--bs-primary-*</code> (no solo en <code>-bg</code>).</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req2"><label for="req2">El botón principal tiene <strong>contraste AA</strong> (4,5:1 o más) con su texto.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req3"><label for="req3">Hay un <strong>color de acento</strong> elegido con una armonía y <strong>neutros con un toque de tono</strong>.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req4"><label for="req4">Todo se lee bien en <strong>claro y en oscuro</strong>, y hay un botón 🌓 que recuerda la elección.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req5"><label for="req5">La cabecera lleva un <strong>degradado</strong> hecho con variables de color (nada de colores fijos).</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req6"><label for="req6">Los títulos usan una <strong>fuente de Google Fonts</strong> y hay jerarquía: antetítulo, título, entradilla y precios.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req7"><label for="req7">Las tarjetas tienen <strong>sombra</strong> en reposo y el botón principal una <strong>sombra de color</strong>.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req8"><label for="req8">Hay efectos <strong>hover</strong> con <code>transition</code> y una <strong>animación sutil</strong>.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req9"><label for="req9">El bloque <code>prefers-reduced-motion</code> está al final del CSS.</label></div>
+          </div>
+        </section>
+
+        <!-- ============ PASO A PASO ============ -->
+        <section id="pasos" class="vstack gap-10">
+          <div>
+            <h2 class="fs-3xl fw-bold">🪜 Paso a paso</h2>
+            <p>Vamos a transformar <strong>la misma carta</strong> siete veces. En cada paso tienes la explicación, una pista por si te atascas y el resultado en vivo. Debajo de cada demo, “👀 Ver código” te enseña el CSS <strong>acumulado</strong> hasta ese paso y el HTML.</p>
+            <div class="nota">
+              <p>📐 <strong>Dos diferencias con tu página.</strong> 1) Aquí los títulos de la carta son <code>h4</code>–<code>h6</code> porque viven dentro de esta lección; en tu página serán <code>h1</code>–<code>h3</code>. 2) Aquí los colores van en una <strong>clase de zona</strong> (<code>.marca-heladeria</code>) para no teñir el campus; en tu página van en <code>:root</code>. Las dos formas las viste en la <a href="leccion-combinar-colores.html#elemento">Lección 10</a>.</p>
+            </div>
+          </div>
+
+          <!-- PASO 0 -->
+          <section id="paso-0">
+            <h3 class="fs-2xl fw-bold">Paso 0 · La versión sosa 😐</h3>
+            <p>Crea <code>heladeria.html</code> con la plantilla base del curso y pega este HTML. Solo usa clases de Bootstrap: <code>btn-solid theme-primary</code>, <code>card</code>, <code>badge</code>, <code>fg-primary</code>, <code>fs-*</code>, <code>fw-*</code>…</p>
+            <p>Funciona, se ve ordenado… y podría ser la web de un banco, de un gimnasio o de una ferretería. Azul de Bootstrap, grises fríos, fuente de sistema y nada se mueve. <strong>No tiene personalidad.</strong> Vamos a arreglarlo sin cambiar casi nada del HTML.</p>
+            <div class="demo">
+              <div class="border rounded-9 overflow-hidden">
+                <header class="p-6 md:p-8 text-center">
+                  <div class="d-inline-block fs-4xl lh-1 mb-2" aria-hidden="true">🍦</div>
+                  <p class="text-uppercase fw-semibold fs-sm fg-primary mb-2">Heladería artesana · Calle Inventada 7</p>
+                  <h4 class="fs-4xl fw-bold lh-1 mb-3">Heladería Brisa</h4>
+                  <p class="fg-2 mb-5">Helado hecho cada mañana con fruta de temporada.</p>
+                  <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <button type="button" class="btn-solid theme-primary">Pedir para llevar</button>
+                    <a href="#alergenos" class="btn-outline theme-primary">Ver alérgenos</a>
+                  </div>
+                </header>
+                <div class="p-5 md:p-6">
+                  <h5 class="fs-xl fw-bold mb-4">Sabores de la semana</h5>
+                  <div class="row row-cols-1 md:row-cols-3 g-4">
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🍓</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="fs-lg fw-bold mb-0">Frambuesa y limón</h6>
+                            <span class="fw-bold fg-primary">3,20 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Frambuesa fresca con ralladura de limón.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge theme-accent">Nuevo</span><span class="badge badge-subtle theme-primary">Sin lactosa</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🍫</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="fs-lg fw-bold mb-0">Chocolate negro</h6>
+                            <span class="fw-bold fg-primary">3,40 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Cacao al 70 % con una pizca de sal.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Favorito</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🌿</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="fs-lg fw-bold mb-0">Menta fresca</h6>
+                            <span class="fw-bold fg-primary">3,00 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Hojas de menta y virutas de chocolate.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Vegano</span></div>
+                        </div>
+                      </article>
+                    </div>
+                  </div>
+                  <p class="fs-sm fg-3 mt-5 mb-0">¿Alergias? <a href="#alergenos">Consulta los alérgenos</a> antes de pedir.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PASO 1 -->
+          <section id="paso-1">
+            <h3 class="fs-2xl fw-bold">Paso 1 · Tu color de marca 🎨</h3>
+            <p>Elige el color de tu negocio. El nuestro es <span class="muestra-color" style="background: oklch(52% 0.19 355)"></span> <strong>frambuesa</strong>: en oklch, <code>H = 355</code>. Vamos a meterlo en <code>primary</code> redefiniendo sus <strong>9 roles</strong> (<code>base</code>, <code>bg</code>, <code>contrast</code>, <code>fg</code>, <code>fg-emphasis</code>, <code>bg-subtle</code>, <code>bg-muted</code>, <code>border</code>, <code>focus-ring</code>). Como todos los componentes leen esos roles, el botón, el outline, las etiquetas, los precios y el enlace cambian <strong>a la vez</strong>.</p>
+            <ul>
+              <li>Guarda el tono en una variable (<code>--h-marca</code>): si mañana la marca es pistacho, cambias <strong>un número</strong>.</li>
+              <li>Usa <code>light-dark(claro, oscuro)</code> en los roles que dependen del fondo (<code>fg</code>, <code>bg-subtle</code>, <code>border</code>…). Así el modo oscuro ya queda medio resuelto.</li>
+              <li>El <code>bg</code> es <strong>más oscuro</strong> que el <code>base</code> (52 % frente a 58 %): así el texto blanco del botón llega a <strong>6,1:1</strong>. El azul de serie se queda en 3,56:1 y no pasa AA.</li>
+            </ul>
+            <details class="border rounded-7 p-4 mb-5">
+              <summary class="fw-semibold">💡 Pista</summary>
+              <p class="mt-3">Abre el generador de la <a href="leccion-03-colores-y-temas.html#marca">Lección 9 (sección 8)</a>, mueve el tono hasta tu color y copia los valores. Cambia <code>--bs-theme-*</code> por <code>--bs-primary-*</code> y ponlos en <code>:root</code>, en un <code>&lt;style&gt;</code> <strong>después</strong> del <code>&lt;link&gt;</code> de Bootstrap y <strong>sin</strong> <code>@layer</code>.</p>
+              <p class="mb-0">Aquí, como es una zona, añadimos además <code>--bs-link-color</code>: si no, el enlace “Consulta los alérgenos” seguiría azul (Lección 10, sección 2b).</p>
+            </details>
+            <div class="demo" data-css="paso1">
+              <div class="border rounded-9 overflow-hidden marca-heladeria">
+                <header class="p-6 md:p-8 text-center">
+                  <div class="d-inline-block fs-4xl lh-1 mb-2" aria-hidden="true">🍦</div>
+                  <p class="text-uppercase fw-semibold fs-sm fg-primary mb-2">Heladería artesana · Calle Inventada 7</p>
+                  <h4 class="fs-4xl fw-bold lh-1 mb-3">Heladería Brisa</h4>
+                  <p class="fg-2 mb-5">Helado hecho cada mañana con fruta de temporada.</p>
+                  <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <button type="button" class="btn-solid theme-primary">Pedir para llevar</button>
+                    <a href="#alergenos" class="btn-outline theme-primary">Ver alérgenos</a>
+                  </div>
+                </header>
+                <div class="p-5 md:p-6">
+                  <h5 class="fs-xl fw-bold mb-4">Sabores de la semana</h5>
+                  <div class="row row-cols-1 md:row-cols-3 g-4">
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🍓</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="fs-lg fw-bold mb-0">Frambuesa y limón</h6>
+                            <span class="fw-bold fg-primary">3,20 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Frambuesa fresca con ralladura de limón.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge theme-accent">Nuevo</span><span class="badge badge-subtle theme-primary">Sin lactosa</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🍫</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="fs-lg fw-bold mb-0">Chocolate negro</h6>
+                            <span class="fw-bold fg-primary">3,40 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Cacao al 70 % con una pizca de sal.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Favorito</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🌿</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="fs-lg fw-bold mb-0">Menta fresca</h6>
+                            <span class="fw-bold fg-primary">3,00 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Hojas de menta y virutas de chocolate.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Vegano</span></div>
+                        </div>
+                      </article>
+                    </div>
+                  </div>
+                  <p class="fs-sm fg-3 mt-5 mb-0">¿Alergias? <a href="#alergenos">Consulta los alérgenos</a> antes de pedir.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PASO 2 -->
+          <section id="paso-2">
+            <h3 class="fs-2xl fw-bold">Paso 2 · Una paleta que combine 🌿</h3>
+            <p>Un solo color no es una paleta. Le añadimos dos cosas:</p>
+            <ul>
+              <li><strong>Un acento</strong> con una armonía del círculo cromático. Frambuesa (355°) + 175° ≈ 170° = <span class="muestra-color" style="background: oklch(80% 0.11 170)"></span> <strong>menta</strong>: una <strong>complementaria</strong>. Es clara, así que su <code>contrast</code> es un verde muy oscuro, no blanco (como hace Bootstrap con <code>warning</code>).</li>
+              <li><strong>Neutros con un toque de tono</strong>: los grises de serie son azulados y “fríos”. Los cambiamos por grises con un 1-2 % de croma: vainilla en claro y frambuesa muy apagada en oscuro.</li>
+            </ul>
+            <p>Y lo repartimos con la regla <strong>60-30-10</strong>: 60 % neutros vainilla (fondo, tarjetas, texto), 30 % frambuesa (botones, precios, enlaces) y 10 % menta (la etiqueta “Nuevo”, lo que tiene que llamar la atención).</p>
+            <details class="border rounded-7 p-4 mb-5">
+              <summary class="fw-semibold">💡 Pista</summary>
+              <p class="mt-3 mb-0">El acento son los mismos 9 roles con el prefijo <code>--bs-accent-*</code>. Los neutros son <code>--bs-bg-body</code>, <code>--bs-bg-1</code>, <code>--bs-bg-2</code>, <code>--bs-fg-body</code>, <code>--bs-fg-2</code>, <code>--bs-fg-3</code> y <code>--bs-border-color</code>. Croma entre <code>0.005</code> y <code>0.03</code>: si te pasas, el gris se vuelve beige o lila (Lección 10, sección 11).</p>
+            </details>
+            <div class="demo" data-css="paso1 paso2">
+              <div class="border rounded-9 overflow-hidden marca-heladeria paleta-heladeria">
+                <header class="p-6 md:p-8 text-center">
+                  <div class="d-inline-block fs-4xl lh-1 mb-2" aria-hidden="true">🍦</div>
+                  <p class="text-uppercase fw-semibold fs-sm fg-primary mb-2">Heladería artesana · Calle Inventada 7</p>
+                  <h4 class="fs-4xl fw-bold lh-1 mb-3">Heladería Brisa</h4>
+                  <p class="fg-2 mb-5">Helado hecho cada mañana con fruta de temporada.</p>
+                  <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <button type="button" class="btn-solid theme-primary">Pedir para llevar</button>
+                    <a href="#alergenos" class="btn-outline theme-primary">Ver alérgenos</a>
+                  </div>
+                </header>
+                <div class="p-5 md:p-6">
+                  <h5 class="fs-xl fw-bold mb-4">Sabores de la semana</h5>
+                  <div class="row row-cols-1 md:row-cols-3 g-4">
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🍓</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="fs-lg fw-bold mb-0">Frambuesa y limón</h6>
+                            <span class="fw-bold fg-primary">3,20 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Frambuesa fresca con ralladura de limón.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge theme-accent">Nuevo</span><span class="badge badge-subtle theme-primary">Sin lactosa</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🍫</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="fs-lg fw-bold mb-0">Chocolate negro</h6>
+                            <span class="fw-bold fg-primary">3,40 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Cacao al 70 % con una pizca de sal.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Favorito</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🌿</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="fs-lg fw-bold mb-0">Menta fresca</h6>
+                            <span class="fw-bold fg-primary">3,00 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Hojas de menta y virutas de chocolate.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Vegano</span></div>
+                        </div>
+                      </article>
+                    </div>
+                  </div>
+                  <p class="fs-sm fg-3 mt-5 mb-0">¿Alergias? <a href="#alergenos">Consulta los alérgenos</a> antes de pedir.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PASO 3 -->
+          <section id="paso-3">
+            <h3 class="fs-2xl fw-bold">Paso 3 · Modo claro y oscuro que funcione 🌓</h3>
+            <p>Gracias a <code>light-dark()</code> en los pasos 1 y 2, el modo oscuro <strong>ya está hecho</strong>… pero hay que comprobarlo y darle al usuario un botón. Pulsa el 🌓 de esta carta (o el de arriba del campus) y revisa:</p>
+            <ul>
+              <li>Ningún color fijo: ni <code>#fff</code>, ni <code>color: black</code>. Todo sale de variables.</li>
+              <li>El fondo no es negro puro: es frambuesa al 18 % de luz. El texto no es blanco puro: es vainilla al 95 %.</li>
+              <li>Los textos de color <strong>suben de luz</strong> en oscuro (el <code>fg</code> pasa de 50 % a 80 %) y los fondos suaves <strong>bajan</strong> (de 95 % a 27 %).</li>
+              <li>El botón sólido mantiene el mismo <code>bg</code> en los dos modos: es tu marca y no debe cambiar de identidad.</li>
+            </ul>
+            <p>Y medimos el contraste de las parejas importantes en los dos modos:</p>
+            <div class="table-responsive">
+              <table class="table">
+                <thead><tr><th>Pareja</th><th>☀️ Claro</th><th>🌙 Oscuro</th><th>Mínimo</th></tr></thead>
+                <tbody>
+                  <tr><td>Texto del botón sobre <code>primary-bg</code></td><td>6,1:1 ✅</td><td>6,1:1 ✅</td><td>4,5:1</td></tr>
+                  <tr><td>Precio (<code>primary-fg</code>) sobre el fondo</td><td>6,4:1 ✅</td><td>9,6:1 ✅</td><td>4,5:1</td></tr>
+                  <tr><td>Etiqueta “Nuevo” (<code>accent</code>)</td><td>8,8:1 ✅</td><td>8,8:1 ✅</td><td>4,5:1</td></tr>
+                  <tr><td>Texto secundario (<code>fg-2</code>) sobre el fondo</td><td>8,3:1 ✅</td><td>10,8:1 ✅</td><td>4,5:1</td></tr>
+                  <tr><td>Texto de apoyo (<code>fg-3</code>) sobre el fondo</td><td>5,8:1 ✅</td><td>7,6:1 ✅</td><td>4,5:1</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>El botón 🌓 es el mismo truco del curso: cambiar <code>data-bs-theme</code> en <code>&lt;html&gt;</code> y guardarlo en <code>localStorage</code>. Ponlo al final del <code>&lt;body&gt;</code>:</p>
+<pre class="bloque"><code>&lt;script&gt;
+  // Modo claro/oscuro que se recuerda entre visitas
+  const raiz = document.documentElement
+  try { const t = localStorage.getItem('brisa-tema'); if (t) raiz.dataset.bsTheme = t } catch {}
+  function cambiarModo () {
+    const actual = raiz.dataset.bsTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    raiz.dataset.bsTheme = actual === 'dark' ? 'light' : 'dark'
+    try { localStorage.setItem('brisa-tema', raiz.dataset.bsTheme) } catch {}
+  }
+&lt;/script&gt;</code></pre>
+            <details class="border rounded-7 p-4 mb-5">
+              <summary class="fw-semibold">💡 Pista</summary>
+              <p class="mt-3 mb-0">El botón va en una esquina de la cabecera: <code>position-relative</code> en la cabecera y <code>position-absolute top-0 end-0 m-3</code> en el botón. No olvides el <code>aria-label</code>: un emoji solo no le dice nada a un lector de pantalla. En las demos de esta página el botón lleva <code>cambiarModo(this)</code> porque solo cambia <em>esa</em> carta; en tu página basta con <code>cambiarModo()</code>.</p>
+            </details>
+            <div class="demo" data-css="paso1 paso2">
+              <div class="border rounded-9 overflow-hidden marca-heladeria paleta-heladeria">
+                <header class="p-6 md:p-8 text-center position-relative">
+                  <button type="button" class="btn-text theme-secondary btn-sm position-absolute top-0 end-0 m-3" onclick="cambiarModo(this)" aria-label="Cambiar modo claro/oscuro">🌓</button>
+                  <div class="d-inline-block fs-4xl lh-1 mb-2" aria-hidden="true">🍦</div>
+                  <p class="text-uppercase fw-semibold fs-sm fg-primary mb-2">Heladería artesana · Calle Inventada 7</p>
+                  <h4 class="fs-4xl fw-bold lh-1 mb-3">Heladería Brisa</h4>
+                  <p class="fg-2 mb-5">Helado hecho cada mañana con fruta de temporada.</p>
+                  <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <button type="button" class="btn-solid theme-primary">Pedir para llevar</button>
+                    <a href="#alergenos" class="btn-outline theme-primary">Ver alérgenos</a>
+                  </div>
+                </header>
+                <div class="p-5 md:p-6">
+                  <h5 class="fs-xl fw-bold mb-4">Sabores de la semana</h5>
+                  <div class="row row-cols-1 md:row-cols-3 g-4">
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🍓</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="fs-lg fw-bold mb-0">Frambuesa y limón</h6>
+                            <span class="fw-bold fg-primary">3,20 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Frambuesa fresca con ralladura de limón.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge theme-accent">Nuevo</span><span class="badge badge-subtle theme-primary">Sin lactosa</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🍫</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="fs-lg fw-bold mb-0">Chocolate negro</h6>
+                            <span class="fw-bold fg-primary">3,40 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Cacao al 70 % con una pizca de sal.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Favorito</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🌿</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="fs-lg fw-bold mb-0">Menta fresca</h6>
+                            <span class="fw-bold fg-primary">3,00 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Hojas de menta y virutas de chocolate.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Vegano</span></div>
+                        </div>
+                      </article>
+                    </div>
+                  </div>
+                  <p class="fs-sm fg-3 mt-5 mb-0">¿Alergias? <a href="#alergenos">Consulta los alérgenos</a> antes de pedir.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PASO 4 -->
+          <section id="paso-4">
+            <h3 class="fs-2xl fw-bold">Paso 4 · Un degradado con los colores de la marca 🌈</h3>
+            <p>La cabecera pide algo más que un fondo liso. Hacemos un <strong>mesh</strong>: tres <code>radial-gradient</code> (manchas de luz) apilados sobre un color base. El truco para que funcione <strong>en los dos modos</strong>: las manchas son los colores de la marca mezclados con transparente (<code>color-mix(in oklch, … 45%, transparent)</code>) y la base es <code>var(--bs-bg-1)</code>, que ya cambia sola con el modo.</p>
+            <p>Y el nombre lleva <strong>texto degradado</strong> de frambuesa a menta, con sus tres capas de seguridad: un color de respaldo, el <code>color: transparent</code> protegido por <code>@supports</code> y la versión sin <code>in oklch</code> para navegadores antiguos.</p>
+            <details class="border rounded-7 p-4 mb-5">
+              <summary class="fw-semibold">💡 Pista</summary>
+              <p class="mt-3 mb-0">Usa los <strong>roles</strong> (<code>--bs-primary-base</code>, <code>--bs-accent-base</code>) en lugar de escribir otra vez los colores: si cambias la marca en el paso 1, el degradado cambia solo. Para el texto usa los <code>fg</code>: tienen buen contraste en claro y en oscuro (Lección 11, secciones 9 y 10).</p>
+            </details>
+            <div class="demo" data-css="paso1 paso2 paso4">
+              <div class="border rounded-9 overflow-hidden marca-heladeria paleta-heladeria">
+                <header class="p-6 md:p-8 text-center position-relative cabecera-carta">
+                  <button type="button" class="btn-text theme-secondary btn-sm position-absolute top-0 end-0 m-3" onclick="cambiarModo(this)" aria-label="Cambiar modo claro/oscuro">🌓</button>
+                  <div class="d-inline-block fs-4xl lh-1 mb-2" aria-hidden="true">🍦</div>
+                  <p class="text-uppercase fw-semibold fs-sm fg-primary mb-2">Heladería artesana · Calle Inventada 7</p>
+                  <h4 class="fs-4xl fw-bold lh-1 mb-3">Heladería <span class="texto-degradado">Brisa</span></h4>
+                  <p class="fg-2 mb-5">Helado hecho cada mañana con fruta de temporada.</p>
+                  <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <button type="button" class="btn-solid theme-primary">Pedir para llevar</button>
+                    <a href="#alergenos" class="btn-outline theme-primary">Ver alérgenos</a>
+                  </div>
+                </header>
+                <div class="p-5 md:p-6">
+                  <h5 class="fs-xl fw-bold mb-4">Sabores de la semana</h5>
+                  <div class="row row-cols-1 md:row-cols-3 g-4">
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🍓</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="fs-lg fw-bold mb-0">Frambuesa y limón</h6>
+                            <span class="fw-bold fg-primary">3,20 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Frambuesa fresca con ralladura de limón.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge theme-accent">Nuevo</span><span class="badge badge-subtle theme-primary">Sin lactosa</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🍫</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="fs-lg fw-bold mb-0">Chocolate negro</h6>
+                            <span class="fw-bold fg-primary">3,40 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Cacao al 70 % con una pizca de sal.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Favorito</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🌿</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="fs-lg fw-bold mb-0">Menta fresca</h6>
+                            <span class="fw-bold fg-primary">3,00 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Hojas de menta y virutas de chocolate.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Vegano</span></div>
+                        </div>
+                      </article>
+                    </div>
+                  </div>
+                  <p class="fs-sm fg-3 mt-5 mb-0">¿Alergias? <a href="#alergenos">Consulta los alérgenos</a> antes de pedir.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PASO 5 -->
+          <section id="paso-5">
+            <h3 class="fs-2xl fw-bold">Paso 5 · Tipografía con personalidad 🔤</h3>
+            <p>Una heladería es redondita y alegre. Elegimos una pareja de Google Fonts: <strong>Fredoka</strong> (redondeada, para títulos) + <strong>Nunito</strong> (muy legible, para el texto). Máximo dos fuentes.</p>
+<pre class="bloque"><code>&lt;!-- En el &lt;head&gt;, ANTES de Bootstrap --&gt;
+&lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
+&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;
+&lt;link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@300..800&amp;display=swap" rel="stylesheet"&gt;</code></pre>
+            <p>Y ordenamos la <strong>jerarquía</strong>, de más a menos importante:</p>
+            <ol>
+              <li><strong>Antetítulo</strong>: pequeño, en mayúsculas y separado (<code>text-uppercase fs-sm</code> + <code>.tracking-wide</code>).</li>
+              <li><strong>Título</strong>: enorme y con la fuente de marca (<code>font-marca fs-5xl fw-bold lh-1 text-balance</code>).</li>
+              <li><strong>Entradilla</strong>: grande pero ligera (<code>fs-lg fw-light</code>), con un ancho máximo para que no se haga eterna.</li>
+              <li><strong>Precios</strong>: con cifras del mismo ancho (<code>font-variant-numeric: tabular-nums</code>) para que queden alineados, y <code>white-space: nowrap</code> para que el “€” no se quede solo en otra línea (fíjate en los pasos anteriores en móvil).</li>
+            </ol>
+            <details class="border rounded-7 p-4 mb-5">
+              <summary class="fw-semibold">💡 Pista</summary>
+              <p class="mt-3 mb-0">Pide en Google Fonts los <strong>pesos</strong> que vas a usar: si usas <code>fw-semibold</code> (600) y no lo cargas, el navegador se lo inventa y queda feo (Lección 12, sección 2). En tu página, la fuente del texto va con <code>:root { --bs-body-font-family: "Nunito", system-ui, sans-serif; }</code>.</p>
+            </details>
+            <div class="demo" data-css="paso1 paso2 paso4 paso5">
+              <div class="border rounded-9 overflow-hidden marca-heladeria paleta-heladeria tipo-heladeria">
+                <header class="p-6 md:p-8 text-center position-relative cabecera-carta">
+                  <button type="button" class="btn-text theme-secondary btn-sm position-absolute top-0 end-0 m-3" onclick="cambiarModo(this)" aria-label="Cambiar modo claro/oscuro">🌓</button>
+                  <div class="d-inline-block fs-4xl lh-1 mb-2" aria-hidden="true">🍦</div>
+                  <p class="text-uppercase tracking-wide fw-semibold fs-sm fg-primary mb-2">Heladería artesana · Calle Inventada 7</p>
+                  <h4 class="font-marca fs-5xl fw-bold lh-1 mb-3 text-balance">Heladería <span class="texto-degradado">Brisa</span></h4>
+                  <p class="fs-lg fw-light fg-2 mb-5 mx-auto" style="max-width: 30rem">Helado hecho cada mañana con fruta de temporada.</p>
+                  <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <button type="button" class="btn-solid theme-primary">Pedir para llevar</button>
+                    <a href="#alergenos" class="btn-outline theme-primary">Ver alérgenos</a>
+                  </div>
+                </header>
+                <div class="p-5 md:p-6">
+                  <h5 class="font-marca fs-2xl fw-semibold mb-4">Sabores de la semana</h5>
+                  <div class="row row-cols-1 md:row-cols-3 g-4">
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🍓</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="font-marca fs-xl fw-semibold mb-0">Frambuesa y limón</h6>
+                            <span class="precio fw-bold fg-primary">3,20 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Frambuesa fresca con ralladura de limón.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge theme-accent">Nuevo</span><span class="badge badge-subtle theme-primary">Sin lactosa</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🍫</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="font-marca fs-xl fw-semibold mb-0">Chocolate negro</h6>
+                            <span class="precio fw-bold fg-primary">3,40 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Cacao al 70 % con una pizca de sal.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Favorito</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100">
+                        <div class="card-body">
+                          <span class="fs-3xl lh-1" aria-hidden="true">🌿</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="font-marca fs-xl fw-semibold mb-0">Menta fresca</h6>
+                            <span class="precio fw-bold fg-primary">3,00 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Hojas de menta y virutas de chocolate.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Vegano</span></div>
+                        </div>
+                      </article>
+                    </div>
+                  </div>
+                  <p class="fs-sm fg-3 mt-5 mb-0">¿Alergias? <a href="#alergenos">Consulta los alérgenos</a> antes de pedir.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PASO 6 -->
+          <section id="paso-6">
+            <h3 class="fs-2xl fw-bold">Paso 6 · Sombras, hover y un poco de vida ✨</h3>
+            <p>El toque final, con la regla de oro de la Lección 13: <strong>menos es más</strong>.</p>
+            <ul>
+              <li><strong>Sombras</strong>: <code>shadow-sm</code> en las tarjetas en reposo y <code>shadow-xl shadow-primary</code> en el botón principal: parece que brilla en frambuesa.</li>
+              <li><strong>Hover</strong>: la tarjeta se eleva con una sombra <strong>teñida</strong> de frambuesa (en oscuro una sombra negra no se ve) y la bola de helado gira un poco. Los botones se “hunden” al pulsarlos.</li>
+              <li><strong>Animación sutil</strong>: el degradado de la cabecera “respira” muy despacio (16 s) y el cucurucho flota. Solo si la persona <strong>no</strong> ha pedido menos movimiento.</li>
+              <li><strong>Accesibilidad</strong>: el bloque <code>prefers-reduced-motion: reduce</code>, siempre al final.</li>
+            </ul>
+            <details class="border rounded-7 p-4 mb-5">
+              <summary class="fw-semibold">💡 Pista</summary>
+              <p class="mt-3 mb-0">La <code>transition</code> va en el estado <strong>normal</strong>, no dentro del <code>:hover</code>, o volverá de golpe al quitar el ratón. Anima solo <code>transform</code> y <code>opacity</code> en los hover, y usa 150–300 ms. Y no le pongas <code>rounded-pill</code> a todo: elige una forma y repítela.</p>
+            </details>
+            <div class="demo" data-css="paso1 paso2 paso4 paso5 paso6">
+              <div class="border rounded-9 overflow-hidden marca-heladeria paleta-heladeria tipo-heladeria">
+                <header class="p-6 md:p-8 text-center position-relative cabecera-carta cabecera-viva">
+                  <button type="button" class="btn-text theme-secondary btn-sm position-absolute top-0 end-0 m-3" onclick="cambiarModo(this)" aria-label="Cambiar modo claro/oscuro">🌓</button>
+                  <div class="d-inline-block fs-4xl lh-1 mb-2 flotar" aria-hidden="true">🍦</div>
+                  <p class="text-uppercase tracking-wide fw-semibold fs-sm fg-primary mb-2">Heladería artesana · Calle Inventada 7</p>
+                  <h4 class="font-marca fs-5xl fw-bold lh-1 mb-3 text-balance">Heladería <span class="texto-degradado">Brisa</span></h4>
+                  <p class="fs-lg fw-light fg-2 mb-5 mx-auto" style="max-width: 30rem">Helado hecho cada mañana con fruta de temporada.</p>
+                  <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <button type="button" class="btn-solid theme-primary rounded-pill px-6 shadow-xl shadow-primary btn-presion">Pedir para llevar</button>
+                    <a href="#alergenos" class="btn-outline theme-primary rounded-pill px-6 btn-presion">Ver alérgenos</a>
+                  </div>
+                </header>
+                <div class="p-5 md:p-6">
+                  <h5 class="font-marca fs-2xl fw-semibold mb-4">Sabores de la semana</h5>
+                  <div class="row row-cols-1 md:row-cols-3 g-4">
+                    <div class="col">
+                      <article class="card h-100 shadow-sm fx-elevar">
+                        <div class="card-body">
+                          <span class="bola fs-3xl lh-1" aria-hidden="true">🍓</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="font-marca fs-xl fw-semibold mb-0">Frambuesa y limón</h6>
+                            <span class="precio fw-bold fg-primary">3,20 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Frambuesa fresca con ralladura de limón.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge theme-accent">Nuevo</span><span class="badge badge-subtle theme-primary">Sin lactosa</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100 shadow-sm fx-elevar">
+                        <div class="card-body">
+                          <span class="bola fs-3xl lh-1" aria-hidden="true">🍫</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="font-marca fs-xl fw-semibold mb-0">Chocolate negro</h6>
+                            <span class="precio fw-bold fg-primary">3,40 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Cacao al 70 % con una pizca de sal.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Favorito</span></div>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="col">
+                      <article class="card h-100 shadow-sm fx-elevar">
+                        <div class="card-body">
+                          <span class="bola fs-3xl lh-1" aria-hidden="true">🌿</span>
+                          <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <h6 class="font-marca fs-xl fw-semibold mb-0">Menta fresca</h6>
+                            <span class="precio fw-bold fg-primary">3,00 €</span>
+                          </div>
+                          <p class="fs-sm fg-2 mb-0">Hojas de menta y virutas de chocolate.</p>
+                          <div class="d-flex flex-wrap gap-1"><span class="badge badge-subtle theme-primary">Vegano</span></div>
+                        </div>
+                      </article>
+                    </div>
+                  </div>
+                  <p class="fs-sm fg-3 mt-5 mb-0">¿Alergias? <a href="#alergenos">Consulta los alérgenos</a> antes de pedir.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- ============ NOTAS ============ -->
+        <section id="notas">
+          <h2 class="fs-3xl fw-bold">💡 Notas del profe: errores típicos</h2>
+          <div class="vstack gap-4">
+            <div class="nota theme-warning">
+              <p>❌ <strong>Cambiar solo <code>--bs-primary-bg</code>.</strong> El botón sólido cambia, pero el outline, las etiquetas suaves y los precios siguen azules, y el texto puede quedar ilegible. Piensa en <strong>parejas</strong>: <code>bg</code> con <code>contrast</code>, <code>bg-subtle</code> con <code>fg</code>.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>❌ <strong>Meter el <code>:root</code> en <code>@layer</code> o ponerlo antes de Bootstrap.</strong> No funciona: los tokens de Bootstrap no tienen capa y van después. Tu <code>:root</code> va <strong>sin capa</strong> y <strong>después</strong> del <code>&lt;link&gt;</code>.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>❌ <strong>“En mi zona el enlace sigue azul”.</strong> <code>--bs-link-color</code> se calculó en <code>:root</code>. En una zona (como en esta página) hay que volver a declararlo. En <code>:root</code> no hace falta.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>❌ <strong>Colores fijos.</strong> Un <code>background: #fff8ef</code> queda precioso en claro y es un foco blanco en oscuro. Usa <code>light-dark()</code> o una variable de Bootstrap (<code>var(--bs-bg-1)</code>).</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>❌ <strong>Marca roja = peligro.</strong> Si tu marca fuese roja de verdad, el usuario confundiría “Pedir” con “Eliminar”. Por eso la frambuesa tira a rosa (355°) y no pisa a <code>danger</code>.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>❌ <strong><code>color: transparent</code> sin <code>@supports</code></strong> en el texto degradado: si el recorte falla, el título desaparece. Y no lo uses en párrafos: solo en títulos grandes.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>❌ <strong>Todo se mueve.</strong> Si flotan las tarjetas, late el botón y gira el logo, nada destaca y marea. Una o dos animaciones lentas, y siempre el bloque de <code>prefers-reduced-motion</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CÓDIGO COMPLETO ============ -->
+        <section id="codigo">
+          <h2 class="fs-3xl fw-bold">📦 Código completo</h2>
+          <p>Aquí tienes <code>heladeria.html</code> entero, listo para copiar y abrir en el navegador. Fíjate en que los colores ya van en <code>:root</code> y los títulos son <code>h1</code>–<code>h3</code>.</p>
+          <div class="d-flex justify-content-end mb-2">
+            <button type="button" class="btn-text theme-primary btn-sm" id="copiarCompleto">📋 Copiar todo</button>
+          </div>
+<pre class="bloque" style="max-height: 36rem"><code id="codigoCompleto">&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Heladería Brisa · La carta&lt;/title&gt;
+
+  &lt;!-- Paso 5 · Fuentes: Fredoka (títulos) + Nunito (texto) en UNA sola petición --&gt;
+  &lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
+  &lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;
+  &lt;link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;family=Nunito:wght@300..800&amp;display=swap" rel="stylesheet"&gt;
+
+  &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous"&gt;
+
+  &lt;style&gt;
+    /* =====================================================
+       IDENTIDAD DE MARCA (sin @layer y DESPUÉS de Bootstrap,
+       para ganar a los :root de Bootstrap)
+       ===================================================== */
+    :root {
+      --h-marca: 355;   /* frambuesa: cambia este número y cambia la marca */
+      --h-acento: 170;  /* menta: casi el opuesto del círculo (complementaria) */
+
+      /* Paso 1 · Color de marca: los 9 roles de primary */
+      --bs-primary-base: oklch(58% 0.19 var(--h-marca));
+      --bs-primary-bg: oklch(52% 0.19 var(--h-marca));      /* más oscuro → el blanco pasa AA */
+      --bs-primary-contrast: white;
+      --bs-primary-fg: light-dark(oklch(50% 0.18 var(--h-marca)), oklch(80% 0.11 var(--h-marca)));
+      --bs-primary-fg-emphasis: light-dark(oklch(38% 0.13 var(--h-marca)), oklch(90% 0.06 var(--h-marca)));
+      --bs-primary-bg-subtle: light-dark(oklch(95% 0.03 var(--h-marca)), oklch(27% 0.06 var(--h-marca)));
+      --bs-primary-bg-muted: light-dark(oklch(90% 0.06 var(--h-marca)), oklch(33% 0.08 var(--h-marca)));
+      --bs-primary-border: light-dark(oklch(82% 0.09 var(--h-marca)), oklch(48% 0.12 var(--h-marca)));
+      --bs-primary-focus-ring: oklch(58% 0.19 var(--h-marca) / .5);
+
+      /* Paso 2 · Acento menta (el 10 % que llama la atención) */
+      --bs-accent-base: oklch(78% 0.12 var(--h-acento));
+      --bs-accent-bg: oklch(80% 0.11 var(--h-acento));
+      --bs-accent-contrast: oklch(25% 0.05 var(--h-acento));  /* fondo claro → texto oscuro */
+      --bs-accent-fg: light-dark(oklch(46% 0.09 var(--h-acento)), oklch(84% 0.1 var(--h-acento)));
+      --bs-accent-fg-emphasis: light-dark(oklch(34% 0.07 var(--h-acento)), oklch(92% 0.05 var(--h-acento)));
+      --bs-accent-bg-subtle: light-dark(oklch(95% 0.035 var(--h-acento)), oklch(27% 0.045 var(--h-acento)));
+      --bs-accent-bg-muted: light-dark(oklch(90% 0.06 var(--h-acento)), oklch(33% 0.06 var(--h-acento)));
+      --bs-accent-border: light-dark(oklch(82% 0.08 var(--h-acento)), oklch(48% 0.08 var(--h-acento)));
+      --bs-accent-focus-ring: oklch(78% 0.12 var(--h-acento) / .5);
+
+      /* Paso 2 · Neutros con tono: vainilla en claro, frambuesa muy apagada en oscuro */
+      --bs-bg-body: light-dark(oklch(98.5% 0.012 85), oklch(18% 0.015 var(--h-marca)));
+      --bs-bg-1: light-dark(oklch(96.5% 0.02 85), oklch(22% 0.02 var(--h-marca)));
+      --bs-bg-2: light-dark(oklch(94% 0.025 85), oklch(26% 0.022 var(--h-marca)));
+      --bs-fg-body: light-dark(oklch(27% 0.03 var(--h-marca)), oklch(95% 0.01 85));
+      --bs-fg-2: light-dark(oklch(42% 0.03 var(--h-marca)), oklch(82% 0.02 85));
+      --bs-fg-3: light-dark(oklch(50% 0.025 var(--h-marca)), oklch(72% 0.02 85));
+      --bs-border-color: light-dark(oklch(89% 0.025 80), oklch(33% 0.025 var(--h-marca)));
+
+      /* Paso 5 · Fuente del texto */
+      --bs-body-font-family: "Nunito", system-ui, sans-serif;
+    }
+
+    /* Paso 4 · Degradado de la cabecera: manchas de la marca sobre bg-1
+       (son semitransparentes, así que funcionan en claro y en oscuro) */
+    .cabecera-carta {
+      background:
+        radial-gradient(at 12% 18%, color-mix(in oklch, var(--bs-primary-base) 45%, transparent) 0, transparent 55%),
+        radial-gradient(at 88% 12%, color-mix(in oklch, var(--bs-accent-base) 55%, transparent) 0, transparent 50%),
+        radial-gradient(at 70% 100%, color-mix(in oklch, var(--bs-amber-300) 45%, transparent) 0, transparent 55%),
+        var(--bs-bg-1);
+    }
+
+    /* Paso 4 · Texto degradado con respaldo accesible */
+    .texto-degradado {
+      display: inline-block;
+      color: var(--bs-primary-fg);                     /* 1) respaldo */
+    }
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+      .texto-degradado {
+        background-image: linear-gradient(90deg, var(--bs-primary-fg), var(--bs-accent-fg));
+        background-image: linear-gradient(90deg in oklch, var(--bs-primary-fg), var(--bs-accent-fg));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+    }
+    @media (forced-colors: active) {
+      .texto-degradado { background: none; color: CanvasText; }
+    }
+
+    /* Paso 5 · Tipografía y jerarquía */
+    .font-marca { font-family: "Fredoka", "Nunito", system-ui, sans-serif; letter-spacing: -0.01em; }
+    .tracking-wide { letter-spacing: .15em; }
+    .precio { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Paso 6 · Sombras, hover y animación sutil */
+    .fx-elevar { transition: transform .25s ease, box-shadow .25s ease; }
+    .fx-elevar:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 1.25rem 2.5rem -.75rem color-mix(in oklch, var(--bs-primary-base) 45%, transparent);
+    }
+    .bola { display: inline-block; transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
+    .fx-elevar:hover .bola { transform: rotate(-12deg) scale(1.15); }
+    .btn-presion { transition: transform .1s ease; }
+    .btn-presion:active { transform: scale(.94); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .cabecera-viva { background-size: 160% 160%; animation: respirar 16s ease-in-out infinite alternate; }
+      .flotar { animation: flotar 5s ease-in-out infinite; }
+    }
+    @keyframes respirar { to { background-position: 100% 100%; } }
+    @keyframes flotar { 50% { transform: translateY(-10px) rotate(-4deg); } }
+
+    /* Siempre al final: quien pide menos movimiento, no tiene movimiento */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;!-- ============ CABECERA ============ --&gt;
+  &lt;header class="cabecera-carta cabecera-viva border-bottom"&gt;
+    &lt;div class="container d-flex justify-content-between align-items-center py-4"&gt;
+      &lt;span class="font-marca fs-xl fw-semibold"&gt;🍦 Brisa&lt;/span&gt;
+      &lt;button type="button" class="btn-text theme-secondary btn-sm" onclick="cambiarModo()" aria-label="Cambiar modo claro/oscuro"&gt;🌓&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="container text-center pt-6 pb-12"&gt;
+      &lt;div class="d-inline-block fs-6xl lh-1 mb-4 flotar" aria-hidden="true"&gt;🍦&lt;/div&gt;
+      &lt;p class="text-uppercase tracking-wide fw-semibold fs-sm fg-primary mb-2"&gt;Heladería artesana · Calle Inventada 7&lt;/p&gt;
+      &lt;h1 class="font-marca fs-6xl fw-bold lh-1 mb-4 text-balance"&gt;Heladería &lt;span class="texto-degradado"&gt;Brisa&lt;/span&gt;&lt;/h1&gt;
+      &lt;p class="fs-lg fw-light fg-2 mb-8 mx-auto" style="max-width: 34rem"&gt;Helado hecho cada mañana con fruta de temporada, leche fresca y muchas ganas de verano.&lt;/p&gt;
+      &lt;div class="d-flex flex-wrap justify-content-center gap-3"&gt;
+        &lt;button type="button" class="btn-solid theme-primary btn-lg rounded-pill px-8 shadow-xl shadow-primary btn-presion"&gt;Pedir para llevar&lt;/button&gt;
+        &lt;a href="#alergenos" class="btn-outline theme-primary btn-lg rounded-pill px-8 btn-presion"&gt;Ver alérgenos&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/header&gt;
+
+  &lt;main&gt;
+    &lt;!-- ============ SABORES ============ --&gt;
+    &lt;section id="sabores" class="container py-12"&gt;
+      &lt;p class="text-uppercase tracking-wide fw-semibold fs-sm fg-primary mb-1"&gt;La carta&lt;/p&gt;
+      &lt;h2 class="font-marca fs-4xl fw-semibold mb-8"&gt;Sabores de la semana&lt;/h2&gt;
+      &lt;div class="row row-cols-1 sm:row-cols-2 lg:row-cols-3 g-5"&gt;
+        &lt;div class="col"&gt;
+          &lt;article class="card h-100 shadow-sm fx-elevar"&gt;
+            &lt;div class="card-body"&gt;
+              &lt;span class="bola fs-4xl lh-1" aria-hidden="true"&gt;🍓&lt;/span&gt;
+              &lt;div class="d-flex justify-content-between align-items-baseline gap-2"&gt;
+                &lt;h3 class="font-marca fs-xl fw-semibold mb-0"&gt;Frambuesa y limón&lt;/h3&gt;
+                &lt;span class="precio fw-bold fg-primary"&gt;3,20 €&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;p class="fs-sm fg-2 mb-0"&gt;Frambuesa fresca con ralladura de limón.&lt;/p&gt;
+              &lt;div class="d-flex flex-wrap gap-1"&gt;&lt;span class="badge theme-accent"&gt;Nuevo&lt;/span&gt;&lt;span class="badge badge-subtle theme-primary"&gt;Sin lactosa&lt;/span&gt;&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/article&gt;
+        &lt;/div&gt;
+        &lt;div class="col"&gt;
+          &lt;article class="card h-100 shadow-sm fx-elevar"&gt;
+            &lt;div class="card-body"&gt;
+              &lt;span class="bola fs-4xl lh-1" aria-hidden="true"&gt;🍫&lt;/span&gt;
+              &lt;div class="d-flex justify-content-between align-items-baseline gap-2"&gt;
+                &lt;h3 class="font-marca fs-xl fw-semibold mb-0"&gt;Chocolate negro&lt;/h3&gt;
+                &lt;span class="precio fw-bold fg-primary"&gt;3,40 €&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;p class="fs-sm fg-2 mb-0"&gt;Cacao al 70 % con una pizca de sal.&lt;/p&gt;
+              &lt;div class="d-flex flex-wrap gap-1"&gt;&lt;span class="badge badge-subtle theme-primary"&gt;Favorito&lt;/span&gt;&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/article&gt;
+        &lt;/div&gt;
+        &lt;div class="col"&gt;
+          &lt;article class="card h-100 shadow-sm fx-elevar"&gt;
+            &lt;div class="card-body"&gt;
+              &lt;span class="bola fs-4xl lh-1" aria-hidden="true"&gt;🌿&lt;/span&gt;
+              &lt;div class="d-flex justify-content-between align-items-baseline gap-2"&gt;
+                &lt;h3 class="font-marca fs-xl fw-semibold mb-0"&gt;Menta fresca&lt;/h3&gt;
+                &lt;span class="precio fw-bold fg-primary"&gt;3,00 €&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;p class="fs-sm fg-2 mb-0"&gt;Hojas de menta y virutas de chocolate.&lt;/p&gt;
+              &lt;div class="d-flex flex-wrap gap-1"&gt;&lt;span class="badge badge-subtle theme-primary"&gt;Vegano&lt;/span&gt;&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/article&gt;
+        &lt;/div&gt;
+        &lt;div class="col"&gt;
+          &lt;article class="card h-100 shadow-sm fx-elevar"&gt;
+            &lt;div class="card-body"&gt;
+              &lt;span class="bola fs-4xl lh-1" aria-hidden="true"&gt;🥭&lt;/span&gt;
+              &lt;div class="d-flex justify-content-between align-items-baseline gap-2"&gt;
+                &lt;h3 class="font-marca fs-xl fw-semibold mb-0"&gt;Mango&lt;/h3&gt;
+                &lt;span class="precio fw-bold fg-primary"&gt;3,20 €&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;p class="fs-sm fg-2 mb-0"&gt;Mango maduro, sin azúcar añadido.&lt;/p&gt;
+              &lt;div class="d-flex flex-wrap gap-1"&gt;&lt;span class="badge badge-subtle theme-primary"&gt;Vegano&lt;/span&gt;&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/article&gt;
+        &lt;/div&gt;
+        &lt;div class="col"&gt;
+          &lt;article class="card h-100 shadow-sm fx-elevar"&gt;
+            &lt;div class="card-body"&gt;
+              &lt;span class="bola fs-4xl lh-1" aria-hidden="true"&gt;🍦&lt;/span&gt;
+              &lt;div class="d-flex justify-content-between align-items-baseline gap-2"&gt;
+                &lt;h3 class="font-marca fs-xl fw-semibold mb-0"&gt;Vainilla&lt;/h3&gt;
+                &lt;span class="precio fw-bold fg-primary"&gt;2,90 €&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;p class="fs-sm fg-2 mb-0"&gt;Vainilla en rama y nata fresca.&lt;/p&gt;
+              &lt;div class="d-flex flex-wrap gap-1"&gt;&lt;span class="badge badge-subtle theme-primary"&gt;Clásico&lt;/span&gt;&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/article&gt;
+        &lt;/div&gt;
+        &lt;div class="col"&gt;
+          &lt;article class="card h-100 shadow-sm fx-elevar"&gt;
+            &lt;div class="card-body"&gt;
+              &lt;span class="bola fs-4xl lh-1" aria-hidden="true"&gt;🥜&lt;/span&gt;
+              &lt;div class="d-flex justify-content-between align-items-baseline gap-2"&gt;
+                &lt;h3 class="font-marca fs-xl fw-semibold mb-0"&gt;Pistacho&lt;/h3&gt;
+                &lt;span class="precio fw-bold fg-primary"&gt;3,60 €&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;p class="fs-sm fg-2 mb-0"&gt;Pistacho tostado y molido en casa.&lt;/p&gt;
+              &lt;div class="d-flex flex-wrap gap-1"&gt;&lt;span class="badge theme-accent"&gt;Nuevo&lt;/span&gt;&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/article&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;!-- ============ COPAS + INFO ============ --&gt;
+    &lt;section id="copas" class="bg-1 border-top border-bottom"&gt;
+      &lt;div class="container py-12"&gt;
+        &lt;div class="row g-8"&gt;
+          &lt;div class="lg:col-7"&gt;
+            &lt;h2 class="font-marca fs-3xl fw-semibold mb-4"&gt;Copas y extras&lt;/h2&gt;
+            &lt;ul class="list-unstyled divide-y mb-0"&gt;
+              &lt;li class="d-flex justify-content-between gap-4 py-3"&gt;&lt;span&gt;&lt;strong&gt;Copa Brisa&lt;/strong&gt;&lt;br&gt;&lt;span class="fs-sm fg-2"&gt;Tres bolas, nata y frambuesas&lt;/span&gt;&lt;/span&gt;&lt;span class="precio fw-bold fg-primary"&gt;6,50 €&lt;/span&gt;&lt;/li&gt;
+              &lt;li class="d-flex justify-content-between gap-4 py-3"&gt;&lt;span&gt;&lt;strong&gt;Batido de la casa&lt;/strong&gt;&lt;br&gt;&lt;span class="fs-sm fg-2"&gt;Con el sabor que prefieras&lt;/span&gt;&lt;/span&gt;&lt;span class="precio fw-bold fg-primary"&gt;4,20 €&lt;/span&gt;&lt;/li&gt;
+              &lt;li class="d-flex justify-content-between gap-4 py-3"&gt;&lt;span&gt;&lt;strong&gt;Gofre con helado&lt;/strong&gt;&lt;br&gt;&lt;span class="fs-sm fg-2"&gt;Recién hecho, con una bola&lt;/span&gt;&lt;/span&gt;&lt;span class="precio fw-bold fg-primary"&gt;5,00 €&lt;/span&gt;&lt;/li&gt;
+              &lt;li class="d-flex justify-content-between gap-4 py-3"&gt;&lt;span&gt;&lt;strong&gt;Topping extra&lt;/strong&gt;&lt;br&gt;&lt;span class="fs-sm fg-2"&gt;Nueces, galleta o sirope&lt;/span&gt;&lt;/span&gt;&lt;span class="precio fw-bold fg-primary"&gt;0,60 €&lt;/span&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/div&gt;
+          &lt;div class="lg:col-5 vstack gap-4"&gt;
+            &lt;div id="alergenos" class="card bg-subtle-accent border-accent"&gt;
+              &lt;div class="card-body"&gt;
+                &lt;h2 class="font-marca fs-xl fw-semibold mb-0"&gt;⚠️ Alérgenos&lt;/h2&gt;
+                &lt;p class="mb-0"&gt;Todos los sabores pueden contener trazas de frutos secos, leche y huevo. Pregúntanos sin miedo: tenemos la ficha de cada helado.&lt;/p&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="card"&gt;
+              &lt;div class="card-body"&gt;
+                &lt;h2 class="font-marca fs-xl fw-semibold mb-0"&gt;🕐 Horario&lt;/h2&gt;
+                &lt;p class="mb-0"&gt;De martes a domingo, de 12:00 a 23:00.&lt;br&gt;Los lunes descansamos (y probamos sabores nuevos).&lt;/p&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+
+  &lt;footer class="container py-6 text-center fs-sm fg-3"&gt;
+    Heladería Brisa · Negocio inventado para practicar Bootstrap 6
+  &lt;/footer&gt;
+
+  &lt;script&gt;
+    // Paso 3 · Modo claro/oscuro que se recuerda entre visitas
+    const raiz = document.documentElement
+    try { const t = localStorage.getItem('brisa-tema'); if (t) raiz.dataset.bsTheme = t } catch {}
+    function cambiarModo () {
+      const actual = raiz.dataset.bsTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      raiz.dataset.bsTheme = actual === 'dark' ? 'light' : 'dark'
+      try { localStorage.setItem('brisa-tema', raiz.dataset.bsTheme) } catch {}
+    }
+  &lt;/script&gt;
+  &lt;script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        </section>
+
+        <!-- ============ AMPLIACIONES ============ -->
+        <section id="ampliaciones">
+          <h2 class="fs-3xl fw-bold">🚀 Ampliaciones</h2>
+          <ol class="vstack gap-3">
+            <li><strong>⭐ Otra marca en un minuto.</strong> Cambia <code>--h-marca</code> a <code>130</code> (pistacho) y <code>--h-acento</code> a <code>310</code>. ¿Todo sigue combinando? ¿Sigue pasando el contraste? Prueba también una tríada (+120°).</li>
+            <li><strong>⭐⭐ Un tema más.</strong> Crea <code>.theme-chocolate</code> (Lección 10, sección 4) con los 9 roles <code>--bs-theme-*</code> y úsalo en una sección “Sabores de invierno”: <code>btn-solid theme-chocolate</code>, <code>badge theme-chocolate</code>…</li>
+            <li><strong>⭐⭐ Aparecer al hacer scroll.</strong> Haz que las tarjetas entren con <code>animation-timeline: view()</code> (Lección 13, sección 6.9), en cascada y sin JavaScript. ¿Dónde tiene que ir para respetar <code>prefers-reduced-motion</code>?</li>
+            <li><strong>⭐⭐⭐ El sabor del mes.</strong> Destaca una tarjeta con un borde degradado que gira usando <code>@property</code> (Lección 11, sección 15), con un botón para pausarlo.</li>
+            <li><strong>⭐⭐⭐ Selector de temporada.</strong> Tres botones (verano, otoño, invierno) que cambian una clase en <code>&lt;html&gt;</code> con otra paleta completa (marca, acento y neutros) y la recuerdan en <code>localStorage</code>, igual que el 🌓.</li>
+          </ol>
+        </section>
+
+        <!-- ============ AUTOEVALUACIÓN ============ -->
+        <section id="autoevaluacion">
+          <h2 class="fs-3xl fw-bold">✅ Autoevaluación</h2>
+          <p>Abre tu página, pulsa 🌓 un par de veces y repasa la tabla con sinceridad:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Criterio</th><th>🌱 Empezando</th><th>🌿 Bien</th><th>🌳 ¡Genial!</th></tr></thead>
+              <tbody>
+                <tr><td>Color de marca</td><td>Solo cambia el botón sólido</td><td>Los 9 roles en <code>:root</code></td><td>Además, el tono en una variable y contraste AA comprobado</td></tr>
+                <tr><td>Paleta</td><td>Un solo color</td><td>Acento con una armonía</td><td>Acento + neutros con tono + reparto 60-30-10</td></tr>
+                <tr><td>Modo oscuro</td><td>Algo se ve mal en oscuro</td><td>Todo se lee en los dos modos</td><td>Botón 🌓 que recuerda la elección y contraste revisado en oscuro</td></tr>
+                <tr><td>Degradado</td><td>Colores fijos en el CSS</td><td>Hecho con variables</td><td>Funciona en los dos modos y el texto degradado tiene respaldo</td></tr>
+                <tr><td>Tipografía</td><td>Fuente de sistema</td><td>Google Font en los títulos</td><td>Pareja de fuentes y jerarquía clara (antetítulo, título, entradilla)</td></tr>
+                <tr><td>Efectos</td><td>Nada se mueve, o todo se mueve</td><td>Sombras y hover con <code>transition</code></td><td>Animación sutil + <code>prefers-reduced-motion</code> al final</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-success">
+            <p>🏁 Si tienes todo en 🌿 o 🌳, ya sabes dar identidad a cualquier web hecha con Bootstrap. En la siguiente lección la usamos para construir un <strong>hero profesional</strong>.</p>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-05-efectos.html" class="btn-outline theme-secondary">← Lección 13: Efectos</a>
+            <a href="leccion-hero.html" class="btn-solid theme-primary">Lección 14: Hero →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script>
+    // ---- 🌓 de cada carta: en esta página solo cambia ESA carta ----
+    // (en tu página, cambiarModo() cambia <html> y lo guarda: mira el paso 3)
+    function cambiarModo (boton) {
+      const carta = boton.closest('.marca-heladeria')
+      const pagina = document.documentElement.dataset.bsTheme ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      const actual = carta.dataset.bsTheme || pagina
+      carta.dataset.bsTheme = actual === 'dark' ? 'light' : 'dark'
+    }
+
+    // ---- Antes / después: apaga los <style> de la heladería ----
+    document.getElementById('verAntes').addEventListener('change', e => {
+      document.querySelectorAll('style[data-efecto^="paso"]').forEach(s => { s.disabled = e.target.checked })
+    })
+
+    // ---- Copiar el código completo ----
+    const copiar = document.getElementById('copiarCompleto')
+    copiar.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById('codigoCompleto').textContent)
+        copiar.textContent = '✅ ¡Copiado!'
+      } catch {
+        copiar.textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { copiar.textContent = '📋 Copiar todo' }, 1800)
+    })
+  </script>
+</body>
+</html>

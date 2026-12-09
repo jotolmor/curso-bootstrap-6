@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proyecto práctico 1 · Tu página de perfil responsive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN de esta página del curso (no va en tu proyecto):
+       .paso-num      = circulito con el número de cada paso
+       .demo-estrecha = estrecha el contenido de algunas demos para
+                        que se parezca a la columna lateral real
+       ========================================================== */
+    .paso-num { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; font-weight: 700; flex-shrink: 0; background: oklch(60% 0.2 280); color: #fff; }
+    .demo-estrecha > :not(template) { max-width: 24rem; margin-inline: auto; }
+  </style>
+
+  <style data-efecto="portada">
+    /* El ÚNICO CSS propio del proyecto: el degradado de la portada.
+       Va en @layer custom para que las utilidades le sigan ganando. */
+    @layer custom {
+      .portada {
+        background: linear-gradient(135deg, oklch(72% 0.16 330), oklch(62% 0.19 280), oklch(70% 0.14 210));
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar modo claro/oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-success mb-4">🛠️ Proyecto práctico 1 · Tras la Lección 4</span>
+      <h1 class="fs-5xl fw-bold lh-1">Tu página de perfil responsive 🪪</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Hora de juntar todo el Bloque 1: contenedores, grid, flexbox y utilidades. Vas a construir una página “link in bio” con mini portfolio que se ve genial en el móvil y en el portátil… sin escribir casi nada de CSS.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem" aria-label="Índice del proyecto">
+          <strong class="mb-2">En este proyecto</strong>
+          <a href="#construir">🎯 Qué vas a construir</a>
+          <a href="#repaso">🧰 Lo que vas a repasar</a>
+          <a href="#requisitos">📋 Requisitos</a>
+          <a href="#pasos">🪜 Paso a paso</a>
+          <a href="#paso-1" class="ps-4 fs-sm">1. El esqueleto</a>
+          <a href="#paso-2" class="ps-4 fs-sm">2. Tarjeta de perfil</a>
+          <a href="#paso-3" class="ps-4 fs-sm">3. Las cifras</a>
+          <a href="#paso-4" class="ps-4 fs-sm">4. Los enlaces</a>
+          <a href="#paso-5" class="ps-4 fs-sm">5. Columna lateral responsive</a>
+          <a href="#paso-6" class="ps-4 fs-sm">6. Sobre mí y servicios</a>
+          <a href="#paso-7" class="ps-4 fs-sm">7. Proyectos</a>
+          <a href="#paso-8" class="ps-4 fs-sm">8. El pie</a>
+          <a href="#notas">💡 Notas del profe</a>
+          <a href="#codigo">📦 Código completo</a>
+          <a href="#ampliaciones">🚀 Ampliaciones</a>
+          <a href="#autoevaluacion">✅ Autoevaluación</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>👋 ¡Enhorabuena, has terminado el Bloque 1! Antes de entrar en los componentes (tarjetas, menús, diálogos…) vamos a demostrar algo importante: <strong>con layout + utilidades ya puedes maquetar una página de verdad</strong>. Por eso aquí casi no usamos componentes: solo botones e insignias sencillas, que ya conoces de la Lección 1.</p>
+          <p>Te propongo una forma de trabajar: lee el objetivo de cada paso, <strong>intenta hacerlo tú</strong> en tu editor, abre la pista solo si te atascas, y mira el código al final para comparar. ¡Equivocarse aquí es parte del plan! 😉</p>
+        </div>
+
+        <!-- ============ QUÉ VAS A CONSTRUIR ============ -->
+        <section id="construir">
+          <h2 class="fs-3xl fw-bold">🎯 Qué vas a construir</h2>
+          <p>La página de presentación de <strong>Nora Vidal</strong>, una ilustradora y diseñadora web (inventada 😄). Es la típica página que la gente enlaza en sus redes: una <strong>tarjeta de perfil</strong> con foto, cifras y botones a sus enlaces, y al lado un <strong>mini portfolio</strong> con “sobre mí”, servicios y proyectos.</p>
+          <ul>
+            <li>📱 <strong>Móvil:</strong> todo en una columna, como un “link in bio”: perfil, enlaces y luego el portfolio.</li>
+            <li>📟 <strong>Tablet (md):</strong> la tarjeta de perfil y los enlaces se ponen lado a lado.</li>
+            <li>💻 <strong>Escritorio (lg):</strong> columna lateral fija a la izquierda (que te acompaña al hacer scroll) y el portfolio a la derecha.</li>
+          </ul>
+          <p>Este es el resultado terminado, en vivo. <strong>Estrecha y ensancha la ventana</strong> para ver cómo se reorganiza:</p>
+          <div class="demo" data-sin-codigo>
+
+    <div class="container py-8 md:py-12">
+      <div class="row g-8">
+
+        <!-- ===== COLUMNA LATERAL: perfil + enlaces ===== -->
+        <aside class="lg:col-4">
+          <div class="row g-5">
+
+            <!-- Tarjeta de perfil -->
+            <div class="md:col-6 lg:col-12">
+              <section class="bg-1 border rounded-9 overflow-hidden text-center shadow-sm h-100" aria-labelledby="demo-nombre">
+                <div class="portada ratio-21x9 position-relative">
+                  <img src="https://picsum.photos/seed/nora-vidal/240/240" alt="Retrato de Nora Vidal" class="position-absolute top-100 start-50 translate-middle w-6 ratio-1x1 object-fit-cover rounded-circle border border-4 border-bg shadow-lg">
+                </div>
+                <div class="px-6 pt-12 pb-6">
+                  <h2 id="demo-nombre" class="fs-3xl fw-bold mt-4 mb-1">Nora Vidal</h2>
+                  <p class="fg-2 mb-4">Ilustradora y diseñadora web · Valencia</p>
+                  <span class="badge badge-subtle theme-success">🟢 Disponible para encargos</span>
+                  <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+                    <span class="badge badge-subtle theme-primary">Ilustración</span>
+                    <span class="badge badge-subtle theme-accent">Diseño web</span>
+                    <span class="badge badge-subtle theme-info">Bootstrap</span>
+                  </div>
+                </div>
+                <div class="d-flex divide-x border-top">
+                  <div class="flex-fill p-4"><strong class="d-block fs-xl">48</strong><span class="fs-sm fg-3">proyectos</span></div>
+                  <div class="flex-fill p-4"><strong class="d-block fs-xl">6</strong><span class="fs-sm fg-3">años</span></div>
+                  <div class="flex-fill p-4"><strong class="d-block fs-xl">4,9★</strong><span class="fs-sm fg-3">clientes</span></div>
+                </div>
+              </section>
+            </div>
+
+            <!-- Enlaces tipo "link in bio" -->
+            <div class="md:col-6 lg:col-12">
+              <nav class="vstack gap-3" aria-label="Mis enlaces">
+                <a href="#demo-proyectos" class="btn-solid theme-primary btn-lg w-100">🎨 Ver mi portfolio</a>
+                <a href="#" class="btn-outline theme-secondary btn-lg w-100 justify-content-between"><span>📰 Mi blog de ilustración</span><span aria-hidden="true">→</span></a>
+                <a href="#" class="btn-outline theme-secondary btn-lg w-100 justify-content-between"><span>🛍️ Tienda de láminas</span><span aria-hidden="true">→</span></a>
+                <a href="#" class="btn-outline theme-secondary btn-lg w-100 justify-content-between"><span>🎥 Tutoriales en vídeo</span><span aria-hidden="true">→</span></a>
+                <a href="mailto:hola@ejemplo.com" class="btn-subtle theme-primary btn-lg w-100">✉️ Escríbeme</a>
+              </nav>
+            </div>
+
+          </div>
+        </aside>
+
+        <!-- ===== CONTENIDO: el mini portfolio ===== -->
+        <div class="lg:col-8 vstack gap-10">
+
+          <!-- Sobre mí -->
+          <section class="row g-6 align-items-center" aria-labelledby="demo-sobre-mi">
+            <div class="md:col-7">
+              <h2 id="demo-sobre-mi" class="fs-2xl fw-bold">Sobre mí 👋</h2>
+              <p class="fg-2">Dibujo desde que tengo memoria y hace seis años empecé a llevar mis ilustraciones a la web. Hoy hago portadas, carteles y páginas sencillas que se ven bien en cualquier pantalla.</p>
+              <p class="fg-2 mb-0">Me gustan los colores vivos, las cosas bien ordenadas y los clientes que traen café. ☕</p>
+            </div>
+            <div class="md:col-5">
+              <ul class="list-unstyled vstack gap-2 p-5 bg-1 border rounded-7 mb-0">
+                <li>📍 Valencia (y en remoto)</li>
+                <li>🎓 Bellas Artes + curso de Bootstrap</li>
+                <li>🖌️ Procreate, Figma y HTML</li>
+                <li>🗣️ Español, valenciano e inglés</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Qué hago -->
+          <section aria-labelledby="demo-servicios">
+            <h2 id="demo-servicios" class="fs-2xl fw-bold mb-5">Qué puedo hacer por ti</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-5 bg-1 border rounded-7">
+                <div class="fs-3xl mb-2" aria-hidden="true">🖍️</div>
+                <h3 class="fs-lg fw-bold mb-1">Ilustración</h3>
+                <p class="fs-sm fg-2 mb-0">Portadas, carteles y personajes para tu marca.</p>
+              </div>
+              <div class="p-5 bg-1 border rounded-7">
+                <div class="fs-3xl mb-2" aria-hidden="true">💻</div>
+                <h3 class="fs-lg fw-bold mb-1">Webs sencillas</h3>
+                <p class="fs-sm fg-2 mb-0">Páginas de presentación responsive y rápidas.</p>
+              </div>
+              <div class="p-5 bg-1 border rounded-7">
+                <div class="fs-3xl mb-2" aria-hidden="true">🎓</div>
+                <h3 class="fs-lg fw-bold mb-1">Talleres</h3>
+                <p class="fs-sm fg-2 mb-0">Clases de dibujo digital para grupos pequeños.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Proyectos -->
+          <section id="demo-proyectos" aria-labelledby="demo-titulo-proyectos">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-5">
+              <h2 id="demo-titulo-proyectos" class="fs-2xl fw-bold mb-0">Proyectos recientes</h2>
+              <span class="fs-sm fg-3">4 de 48</span>
+            </div>
+            <div class="row row-cols-1 sm:row-cols-2 g-5">
+              <div class="col">
+                <article class="position-relative h-100 bg-1 border rounded-7 overflow-hidden hover-lift">
+                  <img src="https://picsum.photos/seed/faro/600/450" alt="" class="d-block w-100 ratio-16x9 object-fit-cover">
+                  <div class="p-5">
+                    <span class="badge badge-subtle theme-accent mb-2">Ilustración</span>
+                    <h3 class="fs-lg fw-bold mb-1"><a href="#" class="stretched-link fg-body text-decoration-none">Cuentos del faro</a></h3>
+                    <p class="fs-sm fg-2 mb-0">Portada y 12 ilustraciones para un libro infantil.</p>
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article class="position-relative h-100 bg-1 border rounded-7 overflow-hidden hover-lift">
+                  <img src="https://picsum.photos/seed/huerto/600/450" alt="" class="d-block w-100 ratio-16x9 object-fit-cover">
+                  <div class="p-5">
+                    <span class="badge badge-subtle theme-primary mb-2">Web</span>
+                    <h3 class="fs-lg fw-bold mb-1"><a href="#" class="stretched-link fg-body text-decoration-none">Huerto urbano</a></h3>
+                    <p class="fs-sm fg-2 mb-0">Web de una asociación de vecinos, hecha con Bootstrap.</p>
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article class="position-relative h-100 bg-1 border rounded-7 overflow-hidden hover-lift">
+                  <img src="https://picsum.photos/seed/festival/600/450" alt="" class="d-block w-100 ratio-16x9 object-fit-cover">
+                  <div class="p-5">
+                    <span class="badge badge-subtle theme-warning mb-2">Cartel</span>
+                    <h3 class="fs-lg fw-bold mb-1"><a href="#" class="stretched-link fg-body text-decoration-none">Festival de otoño</a></h3>
+                    <p class="fs-sm fg-2 mb-0">Cartel, entradas y versión para redes.</p>
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article class="position-relative h-100 bg-1 border rounded-7 overflow-hidden hover-lift">
+                  <img src="https://picsum.photos/seed/recetas/600/450" alt="" class="d-block w-100 ratio-16x9 object-fit-cover">
+                  <div class="p-5">
+                    <span class="badge badge-subtle theme-success mb-2">Web + ilustración</span>
+                    <h3 class="fs-lg fw-bold mb-1"><a href="#" class="stretched-link fg-body text-decoration-none">Recetario ilustrado</a></h3>
+                    <p class="fs-sm fg-2 mb-0">Mini web de recetas con dibujos para cada plato.</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- Pie -->
+          <footer class="pt-6 border-top d-flex flex-column md:flex-row justify-content-between gap-2 fs-sm fg-3">
+            <span>© 2026 Nora Vidal · Persona inventada para el curso</span>
+            <span>Hecho con Bootstrap 6 💜</span>
+          </footer>
+
+        </div>
+      </div>
+    </div>
+          </div>
+          <p class="fs-sm fg-3 mt-3 mb-0">El código completo lo tienes en <a href="#codigo">📦 Código completo</a>. Las fotos son aleatorias (vienen de picsum.photos), así que pueden cambiar cada vez que recargues.</p>
+        </section>
+
+        <!-- ============ REPASO ============ -->
+        <section id="repaso">
+          <h2 class="fs-3xl fw-bold">🧰 Lo que vas a repasar</h2>
+          <div class="row row-cols-1 md:row-cols-2 g-4">
+            <div class="col"><div class="h-100 p-5 border rounded-7">
+              <a href="leccion-01-primeros-pasos.html" class="fw-bold">Lección 1 · Primeros pasos</a>
+              <p class="fs-sm fg-2 mb-0 mt-2">Plantilla base, <code>container</code>, mobile first, botones <code>btn-solid</code>/<code>btn-outline</code> con <code>theme-*</code>, insignias.</p>
+            </div></div>
+            <div class="col"><div class="h-100 p-5 border rounded-7">
+              <a href="leccion-flexbox.html" class="fw-bold">Lección 2 · Flexbox</a>
+              <p class="fs-sm fg-2 mb-0 mt-2"><code>d-flex</code>, <code>justify-content-*</code>, <code>flex-wrap</code>, <code>flex-fill</code>, <code>vstack</code>, <code>md:flex-row</code>.</p>
+            </div></div>
+            <div class="col"><div class="h-100 p-5 border rounded-7">
+              <a href="leccion-grid.html" class="fw-bold">Lección 3 · Grid</a>
+              <p class="fs-sm fg-2 mb-0 mt-2"><code>row</code> + <code>lg:col-4</code>/<code>lg:col-8</code>, grids anidados, <code>row-cols-*</code>, gutters <code>g-*</code> y el <code>.grid</code> con <code>md:grid-cols-3</code>.</p>
+            </div></div>
+            <div class="col"><div class="h-100 p-5 border rounded-7">
+              <a href="leccion-utilidades.html" class="fw-bold">Lección 4 · Utilidades</a>
+              <p class="fs-sm fg-2 mb-0 mt-2">Espaciado, <code>w-*</code>, <code>ratio-*</code>, <code>object-fit-cover</code>, bordes, <code>rounded-*</code>, posición, <code>divide-x</code>, <code>stretched-link</code>, <code>hover-lift</code>, <code>sticky-top</code> y <code>@layer custom</code>.</p>
+            </div></div>
+          </div>
+        </section>
+
+        <!-- ============ REQUISITOS ============ -->
+        <section id="requisitos">
+          <h2 class="fs-3xl fw-bold">📋 Requisitos</h2>
+          <p>Tu página está terminada cuando cumple todo esto. Ve marcando las casillas a medida que avances (no se guardan: son solo para ti 😉).</p>
+          <div class="vstack gap-3 p-5 border rounded-7">
+            <div class="form-field"><input type="checkbox" id="req1" class="check"><label for="req1">Parto de la plantilla base con el <code>&lt;meta name="viewport"&gt;</code> y el CDN de Bootstrap 6.</label></div>
+            <div class="form-field"><input type="checkbox" id="req2" class="check"><label for="req2">En escritorio hay dos columnas: lateral de 4/12 y contenido de 8/12. En móvil, una sola.</label></div>
+            <div class="form-field"><input type="checkbox" id="req3" class="check"><label for="req3">En tablet, la tarjeta de perfil y los enlaces quedan lado a lado (grid anidado).</label></div>
+            <div class="form-field"><input type="checkbox" id="req4" class="check"><label for="req4">La foto es redonda y queda “a caballo” entre la portada y el texto (posición absoluta).</label></div>
+            <div class="form-field"><input type="checkbox" id="req5" class="check"><label for="req5">Hay 3 cifras del mismo ancho separadas por líneas finas.</label></div>
+            <div class="form-field"><input type="checkbox" id="req6" class="check"><label for="req6">Hay al menos 4 enlaces con aspecto de botón, a todo el ancho y con uno principal destacado.</label></div>
+            <div class="form-field"><input type="checkbox" id="req7" class="check"><label for="req7">Los proyectos van en una rejilla de 1 → 2 columnas, con imágenes de la misma proporción y toda la ficha clicable.</label></div>
+            <div class="form-field"><input type="checkbox" id="req8" class="check"><label for="req8">No hay scroll horizontal a 375 px y se ve bien en modo claro y oscuro.</label></div>
+            <div class="form-field"><input type="checkbox" id="req9" class="check"><label for="req9">Ni una clase de v5 (<code>col-md-*</code>, <code>btn-primary</code>, <code>text-muted</code>…) y como mucho un bloque de CSS propio, dentro de <code>@layer custom</code>.</label></div>
+            <div class="form-field"><input type="checkbox" id="req10" class="check"><label for="req10">Las imágenes tienen <code>alt</code> y la lista de enlaces lleva <code>aria-label</code>.</label></div>
+          </div>
+        </section>
+
+        <!-- ============ PASO A PASO ============ -->
+        <section id="pasos">
+          <h2 class="fs-3xl fw-bold">🪜 Paso a paso</h2>
+          <p>Crea una carpeta <code>mi-perfil</code> con un <code>index.html</code> y pega la <a href="leccion-01-primeros-pasos.html#plantilla">plantilla base</a>. Ábrelo con Live Server y ten las DevTools a mano en <strong>modo dispositivo</strong> para ir cambiando de ancho. Vamos allá. 💪</p>
+
+          <!-- Paso 1 -->
+          <div id="paso-1" class="d-flex gap-4 align-items-center mt-10 mb-3"><span class="paso-num">1</span><h3 class="fs-xl fw-bold mb-0">El esqueleto: dos columnas que se apilan</h3></div>
+          <p>Antes de poner nada bonito, decide <strong>dónde va cada cosa</strong>. Un <code>container</code> con aire arriba y abajo, una <code>row</code> con hueco generoso, y dos columnas: un <code>&lt;aside&gt;</code> para el perfil y un <code>&lt;main&gt;</code> para el portfolio. Como pensamos <strong>mobile first</strong>, sin prefijo cada columna ocupa el 100 %; desde <code>lg</code>, 4 + 8 = 12.</p>
+          <details class="border rounded-7 p-4 mb-4">
+            <summary class="fw-semibold">💡 Pista</summary>
+            <p class="mt-3 mb-0">Necesitas <code>container py-8 md:py-12</code>, <code>row g-8</code>, <code>lg:col-4</code> y <code>lg:col-8</code>. Al <code>&lt;main&gt;</code> ponle ya <code>vstack gap-10</code>: así todas sus secciones quedarán separadas sin poner márgenes una a una.</p>
+          </details>
+          <div class="demo resultado">
+            <div class="row g-8 caja-grid">
+              <aside class="lg:col-4"><div>&lt;aside&gt; · lg:col-4<br><span class="fs-xs">perfil + enlaces</span></div></aside>
+              <div class="lg:col-8"><div>&lt;main&gt; · lg:col-8<br><span class="fs-xs">sobre mí, servicios, proyectos, pie</span></div></div>
+            </div>
+            <template class="fuente">
+<div class="container py-8 md:py-12">
+  <div class="row g-8">
+
+    <!-- ===== COLUMNA LATERAL: perfil + enlaces ===== -->
+    <aside class="lg:col-4">
+      <!-- pasos 2 a 5 -->
+    </aside>
+
+    <!-- ===== CONTENIDO: el mini portfolio ===== -->
+    <main class="lg:col-8 vstack gap-10">
+      <!-- pasos 6 a 8 -->
+    </main>
+
+  </div>
+</div>
+            </template>
+          </div>
+
+          <!-- Paso 2 -->
+          <div id="paso-2" class="d-flex gap-4 align-items-center mt-10 mb-3"><span class="paso-num">2</span><h3 class="fs-xl fw-bold mb-0">La tarjeta de perfil: portada, foto y nombre</h3></div>
+          <p>Aún no sabemos hacer “tarjetas” con el componente <code>card</code> (llega en la Lección 5), pero no lo necesitamos: una caja con <code>bg-1 border rounded-9</code> ya lo parece. El truco del paso es la <strong>foto que se sale de la portada</strong>:</p>
+          <ul>
+            <li>La portada tiene una proporción fija (<code>ratio-21x9</code>) y es <code>position-relative</code>, para que sea la referencia de la foto.</li>
+            <li>La foto es <code>position-absolute top-100 start-50 translate-middle</code>: su centro se coloca justo en el borde inferior de la portada, a mitad de ancho.</li>
+            <li>Mide <code>w-6</code> (6rem) y es cuadrada con <code>ratio-1x1</code> + <code>object-fit-cover</code>. Media foto (3rem) “invade” el texto, así que el bloque de texto lleva <code>pt-12</code> (3rem) para dejarle sitio.</li>
+            <li><code>overflow-hidden</code> en la caja hace que la portada respete las esquinas redondeadas.</li>
+          </ul>
+          <p>El degradado de la portada es el <strong>único CSS propio</strong> del proyecto (no existe como utilidad). Lo metemos en <code>@layer custom</code>, como aprendiste en la Lección 4, para que cualquier utilidad le pueda seguir ganando.</p>
+          <details class="border rounded-7 p-4 mb-4">
+            <summary class="fw-semibold">💡 Pista</summary>
+            <p class="mt-3 mb-0">Para el anillo blanco alrededor de la foto: <code>border border-4 border-bg</code> (un borde gordo del mismo color que el fondo de la página, así funciona también en oscuro). Las insignias de habilidades van en un <code>d-flex flex-wrap justify-content-center gap-2</code>.</p>
+          </details>
+          <div class="demo resultado demo-estrecha" data-css="portada">
+            <section class="bg-1 border rounded-9 overflow-hidden text-center shadow-sm">
+              <div class="portada ratio-21x9 position-relative">
+                <img src="https://picsum.photos/seed/nora-vidal/240/240" alt="Retrato de Nora Vidal" class="position-absolute top-100 start-50 translate-middle w-6 ratio-1x1 object-fit-cover rounded-circle border border-4 border-bg shadow-lg">
+              </div>
+              <div class="px-6 pt-12 pb-6">
+                <p class="fs-3xl fw-bold mt-4 mb-1 font-titulo">Nora Vidal</p>
+                <p class="fg-2 mb-4">Ilustradora y diseñadora web · Valencia</p>
+                <span class="badge badge-subtle theme-success">🟢 Disponible para encargos</span>
+                <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+                  <span class="badge badge-subtle theme-primary">Ilustración</span>
+                  <span class="badge badge-subtle theme-accent">Diseño web</span>
+                  <span class="badge badge-subtle theme-info">Bootstrap</span>
+                </div>
+              </div>
+            </section>
+            <template class="fuente">
+<!-- Dentro del <aside> -->
+<section class="bg-1 border rounded-9 overflow-hidden text-center shadow-sm h-100" aria-labelledby="nombre">
+  <div class="portada ratio-21x9 position-relative">
+    <img src="https://picsum.photos/seed/nora-vidal/240/240" alt="Retrato de Nora Vidal"
+         class="position-absolute top-100 start-50 translate-middle w-6 ratio-1x1 object-fit-cover rounded-circle border border-4 border-bg shadow-lg">
+  </div>
+  <div class="px-6 pt-12 pb-6">
+    <h1 id="nombre" class="fs-3xl fw-bold mt-4 mb-1">Nora Vidal</h1>
+    <p class="fg-2 mb-4">Ilustradora y diseñadora web · Valencia</p>
+    <span class="badge badge-subtle theme-success">🟢 Disponible para encargos</span>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+      <span class="badge badge-subtle theme-primary">Ilustración</span>
+      <span class="badge badge-subtle theme-accent">Diseño web</span>
+      <span class="badge badge-subtle theme-info">Bootstrap</span>
+    </div>
+  </div>
+  <!-- aquí irán las cifras (paso 3) -->
+</section>
+            </template>
+          </div>
+
+          <!-- Paso 3 -->
+          <div id="paso-3" class="d-flex gap-4 align-items-center mt-10 mb-3"><span class="paso-num">3</span><h3 class="fs-xl fw-bold mb-0">Las cifras: tres huecos iguales con líneas</h3></div>
+          <p>Al final de la tarjeta, una franja con tres números. Es un trabajo para <strong>flexbox</strong>: el padre es <code>d-flex</code> y cada hijo <code>flex-fill</code> (todos crecen para repartirse el ancho). Las líneas verticales entre ellos las pone <code>divide-x</code> en el padre, sin tocar los hijos; y <code>border-top</code> separa la franja del texto.</p>
+          <details class="border rounded-7 p-4 mb-4">
+            <summary class="fw-semibold">💡 Pista</summary>
+            <p class="mt-3 mb-0">Cada cifra: <code>&lt;strong class="d-block fs-xl"&gt;</code> para el número (con <code>d-block</code> baja a su propia línea) y un <code>&lt;span class="fs-sm fg-3"&gt;</code> para la etiqueta. El padding (<code>p-4</code>) va en cada hijo, no en el padre, para que las líneas lleguen de arriba abajo.</p>
+          </details>
+          <div class="demo resultado demo-estrecha">
+            <section class="bg-1 border rounded-9 overflow-hidden text-center shadow-sm">
+              <div class="portada ratio-21x9 position-relative">
+                <img src="https://picsum.photos/seed/nora-vidal/240/240" alt="Retrato de Nora Vidal" class="position-absolute top-100 start-50 translate-middle w-6 ratio-1x1 object-fit-cover rounded-circle border border-4 border-bg shadow-lg">
+              </div>
+              <div class="px-6 pt-12 pb-6">
+                <p class="fs-3xl fw-bold mt-4 mb-1 font-titulo">Nora Vidal</p>
+                <p class="fg-2 mb-0">Ilustradora y diseñadora web · Valencia</p>
+              </div>
+              <div class="d-flex divide-x border-top">
+                <div class="flex-fill p-4"><strong class="d-block fs-xl">48</strong><span class="fs-sm fg-3">proyectos</span></div>
+                <div class="flex-fill p-4"><strong class="d-block fs-xl">6</strong><span class="fs-sm fg-3">años</span></div>
+                <div class="flex-fill p-4"><strong class="d-block fs-xl">4,9★</strong><span class="fs-sm fg-3">clientes</span></div>
+              </div>
+            </section>
+            <template class="fuente">
+<!-- Al final de la <section> de la tarjeta, antes de </section> -->
+<div class="d-flex divide-x border-top">
+  <div class="flex-fill p-4"><strong class="d-block fs-xl">48</strong><span class="fs-sm fg-3">proyectos</span></div>
+  <div class="flex-fill p-4"><strong class="d-block fs-xl">6</strong><span class="fs-sm fg-3">años</span></div>
+  <div class="flex-fill p-4"><strong class="d-block fs-xl">4,9★</strong><span class="fs-sm fg-3">clientes</span></div>
+</div>
+            </template>
+          </div>
+
+          <!-- Paso 4 -->
+          <div id="paso-4" class="d-flex gap-4 align-items-center mt-10 mb-3"><span class="paso-num">4</span><h3 class="fs-xl fw-bold mb-0">Los enlaces “link in bio”</h3></div>
+          <p>Una columna de enlaces con aspecto de botón. <code>vstack gap-3</code> los apila con separación, <code>w-100</code> los estira a todo el ancho y <code>btn-lg</code> los hace cómodos de tocar con el dedo. Jerarquía visual: <strong>uno sólido</strong> (lo que más te interesa que pulsen), varios <strong>con borde</strong> y uno <strong>suave</strong> para el contacto.</p>
+          <p>Detalle fino: los botones ya son flex por dentro, así que con <code>justify-content-between</code> mandas el texto a la izquierda y la flecha a la derecha. La flecha lleva <code>aria-hidden="true"</code> para que el lector de pantalla no lea “flecha derecha” en cada enlace.</p>
+          <details class="border rounded-7 p-4 mb-4">
+            <summary class="fw-semibold">💡 Pista</summary>
+            <p class="mt-3 mb-0">Envuelve los enlaces en un <code>&lt;nav aria-label="Mis enlaces"&gt;</code>: es un bloque de navegación y así lo anuncian los lectores de pantalla. Dentro de cada <code>&lt;a&gt;</code>, dos <code>&lt;span&gt;</code>: uno con el texto y otro con la <code>→</code>.</p>
+          </details>
+          <div class="demo resultado demo-estrecha">
+            <nav class="vstack gap-3" aria-label="Mis enlaces">
+              <a href="#paso-7" class="btn-solid theme-primary btn-lg w-100">🎨 Ver mi portfolio</a>
+              <a href="#" class="btn-outline theme-secondary btn-lg w-100 justify-content-between"><span>📰 Mi blog de ilustración</span><span aria-hidden="true">→</span></a>
+              <a href="#" class="btn-outline theme-secondary btn-lg w-100 justify-content-between"><span>🛍️ Tienda de láminas</span><span aria-hidden="true">→</span></a>
+              <a href="#" class="btn-outline theme-secondary btn-lg w-100 justify-content-between"><span>🎥 Tutoriales en vídeo</span><span aria-hidden="true">→</span></a>
+              <a href="mailto:hola@ejemplo.com" class="btn-subtle theme-primary btn-lg w-100">✉️ Escríbeme</a>
+            </nav>
+            <template class="fuente">
+<nav class="vstack gap-3" aria-label="Mis enlaces">
+  <a href="#proyectos" class="btn-solid theme-primary btn-lg w-100">🎨 Ver mi portfolio</a>
+  <a href="#" class="btn-outline theme-secondary btn-lg w-100 justify-content-between"><span>📰 Mi blog de ilustración</span><span aria-hidden="true">→</span></a>
+  <a href="#" class="btn-outline theme-secondary btn-lg w-100 justify-content-between"><span>🛍️ Tienda de láminas</span><span aria-hidden="true">→</span></a>
+  <a href="#" class="btn-outline theme-secondary btn-lg w-100 justify-content-between"><span>🎥 Tutoriales en vídeo</span><span aria-hidden="true">→</span></a>
+  <a href="mailto:hola@ejemplo.com" class="btn-subtle theme-primary btn-lg w-100">✉️ Escríbeme</a>
+</nav>
+            </template>
+          </div>
+
+          <!-- Paso 5 -->
+          <div id="paso-5" class="d-flex gap-4 align-items-center mt-10 mb-3"><span class="paso-num">5</span><h3 class="fs-xl fw-bold mb-0">La columna lateral responsive: grid anidado + sticky</h3></div>
+          <p>Ahora junta la tarjeta y los enlaces dentro del <code>&lt;aside&gt;</code>. Si los pones uno debajo de otro sin más, en tablet quedaría una tarjeta enorme a todo el ancho… y mucho hueco desperdiciado. Solución: <strong>una rejilla dentro de la columna</strong> (Lección 3, “Anidar grids”):</p>
+          <ul>
+            <li>Móvil: cada hijo al 100 % → uno debajo de otro.</li>
+            <li><code>md:col-6</code>: en tablet, tarjeta y enlaces <strong>lado a lado</strong>.</li>
+            <li><code>lg:col-12</code>: en escritorio el <code>&lt;aside&gt;</code> ya es estrecho (4/12), así que vuelven a apilarse.</li>
+          </ul>
+          <p>Y el toque pro: <code>lg:sticky-top</code> en la fila anidada hace que, en escritorio, el perfil <strong>te acompañe</strong> mientras bajas por los proyectos. El <code>style="top: 1.5rem"</code> lo separa un poco del borde de la ventana. Añade también <code>h-100</code> a la tarjeta para que, en tablet, mida lo mismo que la columna de enlaces.</p>
+          <details class="border rounded-7 p-4 mb-4">
+            <summary class="fw-semibold">💡 Pista</summary>
+            <p class="mt-3 mb-0">El orden de clases es <code>row g-5 lg:sticky-top</code> en la fila y <code>md:col-6 lg:col-12</code> en cada hijo. Recuerda: un prefijo vale <strong>desde</strong> ese tamaño hacia arriba, hasta que otro prefijo mayor lo cambie.</p>
+          </details>
+          <p class="fs-sm fg-3">En la demo, las cajas lilas representan la tarjeta y los enlaces. Ojo: los prefijos miran el ancho de la <strong>ventana</strong>; en tu página, desde <code>lg</code> estas dos cajas vivirán dentro de la columna estrecha de 4/12.</p>
+          <div class="demo resultado">
+            <div class="row g-5 caja-grid">
+              <div class="md:col-6 lg:col-12"><div>Tarjeta de perfil<br><span class="fs-xs">md:col-6 lg:col-12</span></div></div>
+              <div class="md:col-6 lg:col-12"><div>Enlaces<br><span class="fs-xs">md:col-6 lg:col-12</span></div></div>
+            </div>
+            <template class="fuente">
+<aside class="lg:col-4">
+  <div class="row g-5 lg:sticky-top" style="top: 1.5rem">
+
+    <!-- Tarjeta de perfil (pasos 2 y 3) -->
+    <div class="md:col-6 lg:col-12">
+      <section class="bg-1 border rounded-9 overflow-hidden text-center shadow-sm h-100" aria-labelledby="nombre">
+        …
+      </section>
+    </div>
+
+    <!-- Enlaces tipo "link in bio" (paso 4) -->
+    <div class="md:col-6 lg:col-12">
+      <nav class="vstack gap-3" aria-label="Mis enlaces">
+        …
+      </nav>
+    </div>
+
+  </div>
+</aside>
+            </template>
+          </div>
+
+          <!-- Paso 6 -->
+          <div id="paso-6" class="d-flex gap-4 align-items-center mt-10 mb-3"><span class="paso-num">6</span><h3 class="fs-xl fw-bold mb-0">Sobre mí y servicios (dos rejillas distintas)</h3></div>
+          <p>Pasamos al <code>&lt;main&gt;</code>. Dos bloques, dos herramientas:</p>
+          <ul>
+            <li><strong>Sobre mí</strong> con <code>row</code>/<code>col</code>: texto en <code>md:col-7</code> y una lista de datos en <code>md:col-5</code>. <code>align-items-center</code> centra verticalmente las dos columnas.</li>
+            <li><strong>Servicios</strong> con el <code>.grid</code> de CSS Grid: <code>grid grid-cols-1 md:grid-cols-3 gap-4</code>. Tres cajas iguales sin escribir ni una columna en los hijos.</li>
+          </ul>
+          <details class="border rounded-7 p-4 mb-4">
+            <summary class="fw-semibold">💡 Pista</summary>
+            <p class="mt-3 mb-0">La lista de datos es un <code>&lt;ul class="list-unstyled vstack gap-2 p-5 bg-1 border rounded-7 mb-0"&gt;</code>. Y cada servicio, un <code>&lt;div class="p-5 bg-1 border rounded-7"&gt;</code> con un emoji grande (<code>fs-3xl</code>) marcado con <code>aria-hidden="true"</code>, porque es decorativo.</p>
+          </details>
+          <div class="demo resultado">
+            <section class="row g-6 align-items-center" aria-labelledby="sobre-mi">
+              <div class="md:col-7">
+                <h2 id="sobre-mi" class="fs-2xl fw-bold">Sobre mí 👋</h2>
+                <p class="fg-2">Dibujo desde que tengo memoria y hace seis años empecé a llevar mis ilustraciones a la web. Hoy hago portadas, carteles y páginas sencillas que se ven bien en cualquier pantalla.</p>
+                <p class="fg-2 mb-0">Me gustan los colores vivos, las cosas bien ordenadas y los clientes que traen café. ☕</p>
+              </div>
+              <div class="md:col-5">
+                <ul class="list-unstyled vstack gap-2 p-5 bg-1 border rounded-7 mb-0">
+                  <li>📍 Valencia (y en remoto)</li>
+                  <li>🎓 Bellas Artes + curso de Bootstrap</li>
+                  <li>🖌️ Procreate, Figma y HTML</li>
+                  <li>🗣️ Español, valenciano e inglés</li>
+                </ul>
+              </div>
+            </section>
+
+            <section class="mt-10" aria-labelledby="servicios">
+              <h2 id="servicios" class="fs-2xl fw-bold mb-5">Qué puedo hacer por ti</h2>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-5 bg-1 border rounded-7">
+                  <div class="fs-3xl mb-2" aria-hidden="true">🖍️</div>
+                  <h3 class="fs-lg fw-bold mb-1">Ilustración</h3>
+                  <p class="fs-sm fg-2 mb-0">Portadas, carteles y personajes para tu marca.</p>
+                </div>
+                <div class="p-5 bg-1 border rounded-7">
+                  <div class="fs-3xl mb-2" aria-hidden="true">💻</div>
+                  <h3 class="fs-lg fw-bold mb-1">Webs sencillas</h3>
+                  <p class="fs-sm fg-2 mb-0">Páginas de presentación responsive y rápidas.</p>
+                </div>
+                <div class="p-5 bg-1 border rounded-7">
+                  <div class="fs-3xl mb-2" aria-hidden="true">🎓</div>
+                  <h3 class="fs-lg fw-bold mb-1">Talleres</h3>
+                  <p class="fs-sm fg-2 mb-0">Clases de dibujo digital para grupos pequeños.</p>
+                </div>
+              </div>
+            </section>
+          </div>
+          <p class="fs-sm fg-3 mt-3">En tu página no hace falta el <code>mt-10</code> de la segunda sección: lo pone la demo porque aquí no hay <code>vstack gap-10</code> alrededor.</p>
+
+          <!-- Paso 7 -->
+          <div id="paso-7" class="d-flex gap-4 align-items-center mt-10 mb-3"><span class="paso-num">7</span><h3 class="fs-xl fw-bold mb-0">La rejilla de proyectos</h3></div>
+          <p>El plato fuerte del portfolio. Una cabecera con el título a la izquierda y un contador a la derecha (<code>d-flex justify-content-between</code>), y debajo una rejilla <code>row row-cols-1 sm:row-cols-2 g-5</code>. Cada ficha:</p>
+          <ul>
+            <li>Una imagen <code>w-100 ratio-16x9 object-fit-cover</code>: todas iguales aunque las fotos originales tengan tamaños distintos.</li>
+            <li>El título es un enlace con <code>stretched-link</code>: <strong>toda la ficha se vuelve clicable</strong>. Para que el “área de clic” no se escape, la ficha lleva <code>position-relative</code>.</li>
+            <li><code>h-100</code> iguala las alturas de la fila y <code>hover-lift</code> la eleva un poquito al pasar el ratón. 🪄</li>
+          </ul>
+          <details class="border rounded-7 p-4 mb-4">
+            <summary class="fw-semibold">💡 Pista</summary>
+            <p class="mt-3 mb-0">Estructura de cada ficha: <code>div.col</code> › <code>article.position-relative.h-100.bg-1.border.rounded-7.overflow-hidden.hover-lift</code> › <code>img</code> + <code>div.p-5</code> (insignia, título, descripción). El <code>alt=""</code> vacío de la imagen es a propósito: el título ya dice qué es el proyecto y así no se lee dos veces.</p>
+          </details>
+          <div class="demo resultado">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-5">
+              <h2 class="fs-2xl fw-bold mb-0">Proyectos recientes</h2>
+              <span class="fs-sm fg-3">4 de 48</span>
+            </div>
+            <div class="row row-cols-1 sm:row-cols-2 g-5">
+              <div class="col">
+                <article class="position-relative h-100 bg-1 border rounded-7 overflow-hidden hover-lift">
+                  <img src="https://picsum.photos/seed/faro/600/450" alt="" class="d-block w-100 ratio-16x9 object-fit-cover">
+                  <div class="p-5">
+                    <span class="badge badge-subtle theme-accent mb-2">Ilustración</span>
+                    <h3 class="fs-lg fw-bold mb-1"><a href="#" class="stretched-link fg-body text-decoration-none">Cuentos del faro</a></h3>
+                    <p class="fs-sm fg-2 mb-0">Portada y 12 ilustraciones para un libro infantil.</p>
+                  </div>
+                </article>
+              </div>
+              <div class="col">
+                <article class="position-relative h-100 bg-1 border rounded-7 overflow-hidden hover-lift">
+                  <img src="https://picsum.photos/seed/huerto/600/450" alt="" class="d-block w-100 ratio-16x9 object-fit-cover">
+                  <div class="p-5">
+                    <span class="badge badge-subtle theme-primary mb-2">Web</span>
+                    <h3 class="fs-lg fw-bold mb-1"><a href="#" class="stretched-link fg-body text-decoration-none">Huerto urbano</a></h3>
+                    <p class="fs-sm fg-2 mb-0">Web de una asociación de vecinos, hecha con Bootstrap.</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+            <template class="fuente">
+<section id="proyectos" aria-labelledby="titulo-proyectos">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-5">
+    <h2 id="titulo-proyectos" class="fs-2xl fw-bold mb-0">Proyectos recientes</h2>
+    <span class="fs-sm fg-3">4 de 48</span>
+  </div>
+  <div class="row row-cols-1 sm:row-cols-2 g-5">
+    <div class="col">
+      <article class="position-relative h-100 bg-1 border rounded-7 overflow-hidden hover-lift">
+        <img src="https://picsum.photos/seed/faro/600/450" alt="" class="d-block w-100 ratio-16x9 object-fit-cover">
+        <div class="p-5">
+          <span class="badge badge-subtle theme-accent mb-2">Ilustración</span>
+          <h3 class="fs-lg fw-bold mb-1"><a href="#" class="stretched-link fg-body text-decoration-none">Cuentos del faro</a></h3>
+          <p class="fs-sm fg-2 mb-0">Portada y 12 ilustraciones para un libro infantil.</p>
+        </div>
+      </article>
+    </div>
+    <!-- …repite el bloque .col para cada proyecto (en la página final hay 4) -->
+  </div>
+</section>
+            </template>
+          </div>
+
+          <!-- Paso 8 -->
+          <div id="paso-8" class="d-flex gap-4 align-items-center mt-10 mb-3"><span class="paso-num">8</span><h3 class="fs-xl fw-bold mb-0">El pie y la revisión final</h3></div>
+          <p>Cerramos el <code>&lt;main&gt;</code> con un pie sencillo: en móvil, las dos frases una debajo de otra (<code>flex-column</code>); desde tablet, una a cada lado (<code>md:flex-row justify-content-between</code>).</p>
+          <div class="demo resultado">
+            <footer class="pt-6 border-top d-flex flex-column md:flex-row justify-content-between gap-2 fs-sm fg-3">
+              <span>© 2026 Nora Vidal · Persona inventada para el curso</span>
+              <span>Hecho con Bootstrap 6 💜</span>
+            </footer>
+          </div>
+          <p class="mt-5">Y ahora, la <strong>revisión de profesional</strong> antes de dar el proyecto por bueno:</p>
+          <ol>
+            <li>Modo dispositivo a <strong>375 px</strong>: ¿hay scroll horizontal? (Truco: en la consola, <code>document.documentElement.scrollWidth</code> debe dar 375.)</li>
+            <li>Ve subiendo de ancho y para en <strong>768 px</strong> (md) y <strong>1024 px</strong> (lg): ¿cambia todo cuando debe?</li>
+            <li>Pon <code>data-bs-theme="dark"</code> en el <code>&lt;html&gt;</code>: ¿se lee todo? (Si usaste <code>bg-1</code>, <code>fg-2</code> y <code>border-bg</code> en vez de colores fijos, sí. 😎)</li>
+            <li>Recorre la página solo con el <strong>tabulador</strong>: ¿se ve dónde está el foco en cada enlace?</li>
+          </ol>
+        </section>
+
+        <!-- ============ NOTAS ============ -->
+        <section id="notas">
+          <h2 class="fs-3xl fw-bold">💡 Notas del profe: los errores que más veo</h2>
+          <div class="vstack gap-4">
+            <div class="nota theme-warning">
+              <p>📍 <strong>“La foto aparece arriba del todo de la página”.</strong> Te falta <code>position-relative</code> en la portada. Un elemento absoluto busca el antepasado posicionado más cercano; si no hay ninguno, se coloca respecto a la página entera.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>✂️ <strong>“La foto sale cortada por la mitad”.</strong> Le has puesto <code>overflow-hidden</code> a la <em>portada</em>. Ponlo en la caja de fuera (la <code>&lt;section&gt;</code>): ahí recorta solo las esquinas, y la foto cae dentro de la caja, así que se ve entera.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>🧱 <strong>“Mis columnas no se ponen al lado”.</strong> Casi siempre es sintaxis de v5 copiada de un tutorial viejo: <code>col-lg-4</code> no existe en Bootstrap 6. Es <code>lg:col-4</code>, con el breakpoint <strong>delante</strong> y dos puntos. Y comprueba que las columnas están <strong>directamente</strong> dentro de la <code>row</code>.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>📏 <strong>“La foto es enorme”.</strong> <code>w-6</code> son <strong>6rem</strong>, pero <code>p-6</code> es 1.25rem: en los anchos el número son rem, en el espaciado es un paso de la escala. Si confundes las escalas, todo descuadra.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>🖱️ <strong>“Toda la página es clicable y me lleva al primer proyecto”.</strong> El <code>stretched-link</code> se estira hasta el primer antepasado con posición. Falta <code>position-relative</code> en el <code>&lt;article&gt;</code>.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>📌 <strong>“El sticky no se queda pegado”.</strong> Revisa que lo hayas puesto en la fila de <em>dentro</em> del <code>&lt;aside&gt;</code> (la columna debe ser más alta que su contenido para que haya recorrido) y que ningún antepasado tenga <code>overflow-hidden</code>, que anula el sticky.</p>
+            </div>
+            <div class="nota theme-info">
+              <p>🎨 <strong>¿Y si escribo mi CSS sin <code>@layer</code>?</strong> Funcionará… hasta el día en que quieras cambiar la portada con una utilidad (<code>rounded-0</code>, <code>d-none</code>…) y no te haga caso, porque el CSS sin capa gana siempre. Acostúmbrate desde ya a <code>@layer custom { … }</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CÓDIGO COMPLETO ============ -->
+        <section id="codigo">
+          <h2 class="fs-3xl fw-bold">📦 Código completo</h2>
+          <p>Aquí tienes el <code>index.html</code> entero. Úsalo para <strong>comparar</strong> con el tuyo, no para saltarte los pasos 😉. Si lo copias, pégalo en un archivo nuevo y ábrelo con Live Server.</p>
+          <div class="d-flex justify-content-end mb-2">
+            <button type="button" class="btn-subtle theme-primary btn-sm" id="copiarCodigo">📋 Copiar el código completo</button>
+          </div>
+<pre class="bloque" id="codigoCompleto" style="max-height: 32rem"><code>&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+  &lt;head&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+    &lt;title&gt;Nora Vidal · Ilustración y diseño web&lt;/title&gt;
+    &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous"&gt;
+    &lt;style&gt;
+      /* El ÚNICO CSS propio: el degradado de la portada.
+         Va en @layer custom para que las utilidades le sigan ganando. */
+      @layer custom {
+        .portada {
+          background: linear-gradient(135deg, oklch(72% 0.16 330), oklch(62% 0.19 280), oklch(70% 0.14 210));
+        }
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;div class="container py-8 md:py-12"&gt;
+      &lt;div class="row g-8"&gt;
+
+        &lt;!-- ===== COLUMNA LATERAL: perfil + enlaces ===== --&gt;
+        &lt;aside class="lg:col-4"&gt;
+          &lt;div class="row g-5 lg:sticky-top" style="top: 1.5rem"&gt;
+
+            &lt;!-- Tarjeta de perfil --&gt;
+            &lt;div class="md:col-6 lg:col-12"&gt;
+              &lt;section class="bg-1 border rounded-9 overflow-hidden text-center shadow-sm h-100" aria-labelledby="nombre"&gt;
+                &lt;div class="portada ratio-21x9 position-relative"&gt;
+                  &lt;img src="https://picsum.photos/seed/nora-vidal/240/240" alt="Retrato de Nora Vidal" class="position-absolute top-100 start-50 translate-middle w-6 ratio-1x1 object-fit-cover rounded-circle border border-4 border-bg shadow-lg"&gt;
+                &lt;/div&gt;
+                &lt;div class="px-6 pt-12 pb-6"&gt;
+                  &lt;h1 id="nombre" class="fs-3xl fw-bold mt-4 mb-1"&gt;Nora Vidal&lt;/h1&gt;
+                  &lt;p class="fg-2 mb-4"&gt;Ilustradora y diseñadora web · Valencia&lt;/p&gt;
+                  &lt;span class="badge badge-subtle theme-success"&gt;🟢 Disponible para encargos&lt;/span&gt;
+                  &lt;div class="d-flex flex-wrap justify-content-center gap-2 mt-4"&gt;
+                    &lt;span class="badge badge-subtle theme-primary"&gt;Ilustración&lt;/span&gt;
+                    &lt;span class="badge badge-subtle theme-accent"&gt;Diseño web&lt;/span&gt;
+                    &lt;span class="badge badge-subtle theme-info"&gt;Bootstrap&lt;/span&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class="d-flex divide-x border-top"&gt;
+                  &lt;div class="flex-fill p-4"&gt;&lt;strong class="d-block fs-xl"&gt;48&lt;/strong&gt;&lt;span class="fs-sm fg-3"&gt;proyectos&lt;/span&gt;&lt;/div&gt;
+                  &lt;div class="flex-fill p-4"&gt;&lt;strong class="d-block fs-xl"&gt;6&lt;/strong&gt;&lt;span class="fs-sm fg-3"&gt;años&lt;/span&gt;&lt;/div&gt;
+                  &lt;div class="flex-fill p-4"&gt;&lt;strong class="d-block fs-xl"&gt;4,9★&lt;/strong&gt;&lt;span class="fs-sm fg-3"&gt;clientes&lt;/span&gt;&lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/section&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Enlaces tipo "link in bio" --&gt;
+            &lt;div class="md:col-6 lg:col-12"&gt;
+              &lt;nav class="vstack gap-3" aria-label="Mis enlaces"&gt;
+                &lt;a href="#proyectos" class="btn-solid theme-primary btn-lg w-100"&gt;🎨 Ver mi portfolio&lt;/a&gt;
+                &lt;a href="#" class="btn-outline theme-secondary btn-lg w-100 justify-content-between"&gt;&lt;span&gt;📰 Mi blog de ilustración&lt;/span&gt;&lt;span aria-hidden="true"&gt;→&lt;/span&gt;&lt;/a&gt;
+                &lt;a href="#" class="btn-outline theme-secondary btn-lg w-100 justify-content-between"&gt;&lt;span&gt;🛍️ Tienda de láminas&lt;/span&gt;&lt;span aria-hidden="true"&gt;→&lt;/span&gt;&lt;/a&gt;
+                &lt;a href="#" class="btn-outline theme-secondary btn-lg w-100 justify-content-between"&gt;&lt;span&gt;🎥 Tutoriales en vídeo&lt;/span&gt;&lt;span aria-hidden="true"&gt;→&lt;/span&gt;&lt;/a&gt;
+                &lt;a href="mailto:hola@ejemplo.com" class="btn-subtle theme-primary btn-lg w-100"&gt;✉️ Escríbeme&lt;/a&gt;
+              &lt;/nav&gt;
+            &lt;/div&gt;
+
+          &lt;/div&gt;
+        &lt;/aside&gt;
+
+        &lt;!-- ===== CONTENIDO: el mini portfolio ===== --&gt;
+        &lt;main class="lg:col-8 vstack gap-10"&gt;
+
+          &lt;!-- Sobre mí --&gt;
+          &lt;section class="row g-6 align-items-center" aria-labelledby="sobre-mi"&gt;
+            &lt;div class="md:col-7"&gt;
+              &lt;h2 id="sobre-mi" class="fs-2xl fw-bold"&gt;Sobre mí 👋&lt;/h2&gt;
+              &lt;p class="fg-2"&gt;Dibujo desde que tengo memoria y hace seis años empecé a llevar mis ilustraciones a la web. Hoy hago portadas, carteles y páginas sencillas que se ven bien en cualquier pantalla.&lt;/p&gt;
+              &lt;p class="fg-2 mb-0"&gt;Me gustan los colores vivos, las cosas bien ordenadas y los clientes que traen café. ☕&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class="md:col-5"&gt;
+              &lt;ul class="list-unstyled vstack gap-2 p-5 bg-1 border rounded-7 mb-0"&gt;
+                &lt;li&gt;📍 Valencia (y en remoto)&lt;/li&gt;
+                &lt;li&gt;🎓 Bellas Artes + curso de Bootstrap&lt;/li&gt;
+                &lt;li&gt;🖌️ Procreate, Figma y HTML&lt;/li&gt;
+                &lt;li&gt;🗣️ Español, valenciano e inglés&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;
+          &lt;/section&gt;
+
+          &lt;!-- Qué hago --&gt;
+          &lt;section aria-labelledby="servicios"&gt;
+            &lt;h2 id="servicios" class="fs-2xl fw-bold mb-5"&gt;Qué puedo hacer por ti&lt;/h2&gt;
+            &lt;div class="grid grid-cols-1 md:grid-cols-3 gap-4"&gt;
+              &lt;div class="p-5 bg-1 border rounded-7"&gt;
+                &lt;div class="fs-3xl mb-2" aria-hidden="true"&gt;🖍️&lt;/div&gt;
+                &lt;h3 class="fs-lg fw-bold mb-1"&gt;Ilustración&lt;/h3&gt;
+                &lt;p class="fs-sm fg-2 mb-0"&gt;Portadas, carteles y personajes para tu marca.&lt;/p&gt;
+              &lt;/div&gt;
+              &lt;div class="p-5 bg-1 border rounded-7"&gt;
+                &lt;div class="fs-3xl mb-2" aria-hidden="true"&gt;💻&lt;/div&gt;
+                &lt;h3 class="fs-lg fw-bold mb-1"&gt;Webs sencillas&lt;/h3&gt;
+                &lt;p class="fs-sm fg-2 mb-0"&gt;Páginas de presentación responsive y rápidas.&lt;/p&gt;
+              &lt;/div&gt;
+              &lt;div class="p-5 bg-1 border rounded-7"&gt;
+                &lt;div class="fs-3xl mb-2" aria-hidden="true"&gt;🎓&lt;/div&gt;
+                &lt;h3 class="fs-lg fw-bold mb-1"&gt;Talleres&lt;/h3&gt;
+                &lt;p class="fs-sm fg-2 mb-0"&gt;Clases de dibujo digital para grupos pequeños.&lt;/p&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/section&gt;
+
+          &lt;!-- Proyectos --&gt;
+          &lt;section id="proyectos" aria-labelledby="titulo-proyectos"&gt;
+            &lt;div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-5"&gt;
+              &lt;h2 id="titulo-proyectos" class="fs-2xl fw-bold mb-0"&gt;Proyectos recientes&lt;/h2&gt;
+              &lt;span class="fs-sm fg-3"&gt;4 de 48&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div class="row row-cols-1 sm:row-cols-2 g-5"&gt;
+              &lt;div class="col"&gt;
+                &lt;article class="position-relative h-100 bg-1 border rounded-7 overflow-hidden hover-lift"&gt;
+                  &lt;img src="https://picsum.photos/seed/faro/600/450" alt="" class="d-block w-100 ratio-16x9 object-fit-cover"&gt;
+                  &lt;div class="p-5"&gt;
+                    &lt;span class="badge badge-subtle theme-accent mb-2"&gt;Ilustración&lt;/span&gt;
+                    &lt;h3 class="fs-lg fw-bold mb-1"&gt;&lt;a href="#" class="stretched-link fg-body text-decoration-none"&gt;Cuentos del faro&lt;/a&gt;&lt;/h3&gt;
+                    &lt;p class="fs-sm fg-2 mb-0"&gt;Portada y 12 ilustraciones para un libro infantil.&lt;/p&gt;
+                  &lt;/div&gt;
+                &lt;/article&gt;
+              &lt;/div&gt;
+              &lt;div class="col"&gt;
+                &lt;article class="position-relative h-100 bg-1 border rounded-7 overflow-hidden hover-lift"&gt;
+                  &lt;img src="https://picsum.photos/seed/huerto/600/450" alt="" class="d-block w-100 ratio-16x9 object-fit-cover"&gt;
+                  &lt;div class="p-5"&gt;
+                    &lt;span class="badge badge-subtle theme-primary mb-2"&gt;Web&lt;/span&gt;
+                    &lt;h3 class="fs-lg fw-bold mb-1"&gt;&lt;a href="#" class="stretched-link fg-body text-decoration-none"&gt;Huerto urbano&lt;/a&gt;&lt;/h3&gt;
+                    &lt;p class="fs-sm fg-2 mb-0"&gt;Web de una asociación de vecinos, hecha con Bootstrap.&lt;/p&gt;
+                  &lt;/div&gt;
+                &lt;/article&gt;
+              &lt;/div&gt;
+              &lt;div class="col"&gt;
+                &lt;article class="position-relative h-100 bg-1 border rounded-7 overflow-hidden hover-lift"&gt;
+                  &lt;img src="https://picsum.photos/seed/festival/600/450" alt="" class="d-block w-100 ratio-16x9 object-fit-cover"&gt;
+                  &lt;div class="p-5"&gt;
+                    &lt;span class="badge badge-subtle theme-warning mb-2"&gt;Cartel&lt;/span&gt;
+                    &lt;h3 class="fs-lg fw-bold mb-1"&gt;&lt;a href="#" class="stretched-link fg-body text-decoration-none"&gt;Festival de otoño&lt;/a&gt;&lt;/h3&gt;
+                    &lt;p class="fs-sm fg-2 mb-0"&gt;Cartel, entradas y versión para redes.&lt;/p&gt;
+                  &lt;/div&gt;
+                &lt;/article&gt;
+              &lt;/div&gt;
+              &lt;div class="col"&gt;
+                &lt;article class="position-relative h-100 bg-1 border rounded-7 overflow-hidden hover-lift"&gt;
+                  &lt;img src="https://picsum.photos/seed/recetas/600/450" alt="" class="d-block w-100 ratio-16x9 object-fit-cover"&gt;
+                  &lt;div class="p-5"&gt;
+                    &lt;span class="badge badge-subtle theme-success mb-2"&gt;Web + ilustración&lt;/span&gt;
+                    &lt;h3 class="fs-lg fw-bold mb-1"&gt;&lt;a href="#" class="stretched-link fg-body text-decoration-none"&gt;Recetario ilustrado&lt;/a&gt;&lt;/h3&gt;
+                    &lt;p class="fs-sm fg-2 mb-0"&gt;Mini web de recetas con dibujos para cada plato.&lt;/p&gt;
+                  &lt;/div&gt;
+                &lt;/article&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/section&gt;
+
+          &lt;!-- Pie --&gt;
+          &lt;footer class="pt-6 border-top d-flex flex-column md:flex-row justify-content-between gap-2 fs-sm fg-3"&gt;
+            &lt;span&gt;© 2026 Nora Vidal · Persona inventada para el curso&lt;/span&gt;
+            &lt;span&gt;Hecho con Bootstrap 6 💜&lt;/span&gt;
+          &lt;/footer&gt;
+
+        &lt;/main&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        </section>
+
+        <!-- ============ AMPLIACIONES ============ -->
+        <section id="ampliaciones">
+          <h2 class="fs-3xl fw-bold">🚀 Ampliaciones (si te sabe a poco)</h2>
+          <p>Ordenadas de más fácil a más difícil. Haz las que quieras: ninguna necesita nada que no hayas visto ya.</p>
+          <ol class="vstack gap-3">
+            <li><strong>🟢 Hazla tuya.</strong> Cambia nombre, textos, enlaces, cifras y colores de las insignias (<code>theme-danger</code>, <code>theme-warning</code>…). Cambia también los tres colores del degradado de la portada.</li>
+            <li><strong>🟢 Modo oscuro por defecto.</strong> Añade <code>data-bs-theme="dark"</code> al <code>&lt;html&gt;</code> y comprueba que no tienes que tocar nada más. Si algo no se lee, busca el color “fijo” que se te ha colado.</li>
+            <li><strong>🟡 Punto de “en línea”.</strong> Pon un puntito verde en la esquina inferior derecha de la foto con <code>position-absolute bottom-0 end-0</code>, <code>rounded-circle</code>, <code>border border-4 border-bg</code> y un tamaño fijo. Pista: necesitarás envolver la foto en un <code>div</code> con posición para que el punto se coloque respecto a ella.</li>
+            <li><strong>🟡 Proyecto destacado.</strong> Pasa la rejilla de proyectos al <code>.grid</code> con <code>grid-cols-1 md:grid-cols-2</code> y haz que el primer proyecto ocupe la fila entera con <code>grid-cols-fill</code> y una imagen más panorámica (<code>ratio-21x9</code>).</li>
+            <li><strong>🔴 Orden diferente en escritorio.</strong> En escritorio, pon la columna lateral a la <strong>derecha</strong> sin cambiar el HTML (pista: <code>lg:order-last</code>) y, en móvil, muestra los enlaces <strong>antes</strong> que la tarjeta. ¿Qué pasa con el orden de tabulación? Piénsalo: el orden visual y el del lector de pantalla dejan de coincidir.</li>
+          </ol>
+          <div class="nota mt-5">
+            <p>🔮 <strong>Spoiler:</strong> en la Lección 5 aprenderás el componente <code>card</code>, y verás que tu tarjeta de perfil y tus fichas de proyecto se escriben con menos clases. Cuando llegues, vuelve aquí y conviértelas: es un ejercicio buenísimo para entender qué te da un componente que no te den las utilidades.</p>
+          </div>
+        </section>
+
+        <!-- ============ AUTOEVALUACIÓN ============ -->
+        <section id="autoevaluacion">
+          <h2 class="fs-3xl fw-bold">✅ Autoevaluación</h2>
+          <p>Sé sincero contigo. Para cada fila, ¿en qué columna está tu página?</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Criterio</th><th>🌱 En camino</th><th>🌿 Bien</th><th>🌳 Genial</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Estructura</strong></td><td>Todo va en una sola columna en todos los tamaños.</td><td>Dos columnas en escritorio, una en móvil.</td><td>Además, la lateral se reorganiza en tablet con un grid anidado.</td></tr>
+                <tr><td><strong>Responsive</strong></td><td>Hay scroll horizontal o cosas cortadas a 375 px.</td><td>Se ve bien en móvil y en escritorio.</td><td>Has revisado también 768 y 1024 px y el sticky funciona.</td></tr>
+                <tr><td><strong>Utilidades</strong></td><td>Mucho CSS propio o <code>style=""</code> para espaciar.</td><td>Espacios, bordes y redondeos con utilidades.</td><td>Solo un bloque de CSS propio, en <code>@layer custom</code>.</td></tr>
+                <tr><td><strong>Detalles</strong></td><td>La foto o las cifras no quedan bien alineadas.</td><td>Foto a caballo y cifras separadas con líneas.</td><td>Fichas clicables enteras, <code>hover-lift</code> y flechas en los enlaces.</td></tr>
+                <tr><td><strong>Accesibilidad</strong></td><td>Imágenes sin <code>alt</code>.</td><td>Todas las imágenes con <code>alt</code> adecuado.</td><td>Además <code>aria-label</code> en los enlaces, emojis decorativos con <code>aria-hidden</code> y se navega bien con el tabulador.</td></tr>
+                <tr><td><strong>Bootstrap 6</strong></td><td>Se cuela alguna clase de v5.</td><td>Todo con sintaxis de v6.</td><td>Y sabrías explicar qué hace cada clase que has usado.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mb-0">¿Todo en 🌿 o 🌳? Estás más que listo para los componentes. 🎉 ¿Alguna fila en 🌱? Repasa la lección enlazada en <a href="#repaso">🧰 Lo que vas a repasar</a> y vuelve: el proyecto te va a esperar.</p>
+
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-utilidades.html" class="btn-outline theme-secondary">← Lección 4: Utilidades</a>
+            <a href="leccion-02-componentes.html" class="btn-solid theme-primary">Lección 5: Componentes →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ---- Botón "Copiar el código completo" ----
+    // Copia el texto del <pre> (el navegador ya ha convertido &lt; en <).
+    const botonCopiar = document.getElementById('copiarCodigo')
+    botonCopiar.addEventListener('click', async () => {
+      const codigo = document.getElementById('codigoCompleto').textContent
+      try {
+        await navigator.clipboard.writeText(codigo)
+        botonCopiar.textContent = '✅ ¡Copiado!'
+      } catch {
+        botonCopiar.textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { botonCopiar.textContent = '📋 Copiar el código completo' }, 1800)
+    })
+  </script>
+</body>
+</html>

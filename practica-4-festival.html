@@ -1,0 +1,2069 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proyecto práctico 4 · Landing de un festival</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       SOLO DECORACIÓN DEL PROYECTO (no lo copies a tu web)
+       - .marco-web imita una ventana del navegador: dentro de ella
+         el menú sticky se queda pegado arriba mientras haces scroll.
+       - En tu web, min-dvh-100 hace que el hero ocupe toda la
+         pantalla; dentro de las cajas de ejemplo lo limitamos.
+       ========================================================== */
+    .marco-web {
+      height: min(46rem, 85dvh);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border: 1px solid var(--bs-border-color);
+      border-radius: 1rem;
+      background: var(--bs-bg-body);
+    }
+    .marco-mini { height: 16rem; }
+    .demo:has(> .marco-web) { padding: .75rem; }
+    .demo .min-dvh-100 { min-height: 32rem; }
+    .demo > header, .demo > footer { border-radius: 1rem; }
+    .relleno { height: .8rem; border-radius: 1rem; background: var(--bs-bg-2); margin-bottom: .8rem; }
+    #checklistCuenta { min-height: 1.5rem; }
+  </style>
+
+  <!-- ==========================================================
+       CSS DEL FESTIVAL: cada bloque se muestra en el "Ver código"
+       de su paso (data-css="nombre"). Junto, es el <style> de la
+       página completa del final.
+       ========================================================== -->
+  <style data-efecto="identidad">
+    /* Identidad del festival: dos colores "neón" y la noche de fondo */
+    :root {
+      --neon-rosa: oklch(72% 0.2 340);
+      --neon-cian: oklch(80% 0.14 200);
+      --noche: oklch(16% 0.05 290);
+    }
+    /* Texto con degradado (el truco de background-clip de la lección 13) */
+    .texto-neon {
+      background: linear-gradient(90deg, var(--neon-rosa), var(--neon-cian));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  </style>
+  <style data-efecto="hero">
+    /* Hero: degradado "mesh" (manchas de color) sobre la noche */
+    .hero-festival {
+      background:
+        radial-gradient(at 15% 20%, oklch(42% 0.2 340 / .9), transparent 55%),
+        radial-gradient(at 85% 15%, oklch(40% 0.14 220 / .85), transparent 50%),
+        radial-gradient(at 60% 95%, oklch(38% 0.18 290 / .9), transparent 55%),
+        var(--noche);
+      background-size: 150% 150%;
+    }
+    /* Se mueve muy despacio... solo si la persona no pidió menos movimiento */
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-festival { animation: hero-respirar 20s ease-in-out infinite alternate; }
+    }
+    @keyframes hero-respirar {
+      to { background-position: 100% 100%; }
+    }
+    /* Titular enorme pero fluido: mínimo 3rem, máximo 7rem */
+    .titular-festival {
+      font-size: clamp(3rem, 1.5rem + 7vw, 7rem);
+      line-height: .9;
+      letter-spacing: -0.04em;
+    }
+    .medida-texto { max-width: 36rem; }
+  </style>
+  <style data-efecto="cuenta">
+    /* Cajitas de "cristal" de la cuenta atrás */
+    .cuenta-caja {
+      min-width: 4.25rem;
+      padding: .75rem .5rem;
+      border-radius: 1rem;
+      background: rgb(255 255 255 / .08);
+      border: 1px solid rgb(255 255 255 / .2);
+      backdrop-filter: blur(8px);
+    }
+    .cuenta-num {
+      font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+      line-height: 1;
+    }
+  </style>
+  <style data-efecto="iconos">
+    /* Icono dentro de un cuadrado de color (lección 18).
+       El color lo pone la clase theme-* que le acompañe. */
+    .caja-icono {
+      display: inline-grid;
+      place-items: center;
+      width: 3rem;
+      height: 3rem;
+      flex-shrink: 0;
+      font-size: 1.4rem;
+      border-radius: .75rem;
+      color: var(--bs-theme-fg);
+      background: var(--bs-theme-bg-subtle);
+    }
+  </style>
+  <style data-efecto="artistas">
+    /* Cuántos artistas se ven a la vez según la pantalla.
+       Bootstrap no trae clases md:/lg: para esto: son variables CSS. */
+    .carrusel-artistas {
+      --bs-carousel-items: 1;
+      --bs-carousel-items-gap: 1rem;
+      --bs-carousel-items-peek: 2.5rem;   /* asoma el siguiente: "desliza" */
+    }
+    @media (min-width: 768px) {
+      .carrusel-artistas { --bs-carousel-items: 2; }
+    }
+    @media (min-width: 1024px) {
+      .carrusel-artistas { --bs-carousel-items: 3; }
+    }
+  </style>
+  <style data-efecto="tilt">
+    /* Tarjeta 3D que se inclina con el puntero (lección 17).
+       La ZONA es la cámara (perspective) y la que escucha al ratón */
+    .tilt-zona {
+      perspective: 900px;
+      touch-action: pan-y;         /* móvil: el scroll vertical sigue funcionando */
+    }
+    /* La TARJETA solo lee las variables que le manda JavaScript */
+    .tilt {
+      --rx: 0deg; --ry: 0deg;      /* giro en X y en Y */
+      --mx: 50%;  --my: 50%;       /* dónde está el puntero (para la luz) */
+      transform: rotateX(var(--rx)) rotateY(var(--ry));
+      transition: transform .6s cubic-bezier(.22, 1, .36, 1);
+    }
+    .tilt.siguiendo { transition-duration: .12s; }
+    /* Reflejo de luz que sigue al puntero */
+    .tilt-luz {
+      position: absolute; inset: 0;
+      border-radius: inherit;
+      pointer-events: none;        /* que no robe los clics del botón */
+      background: radial-gradient(circle at var(--mx) var(--my), rgb(255 255 255 / .35), transparent 55%);
+      opacity: 0;
+      transition: opacity .4s;
+    }
+    .tilt.siguiendo .tilt-luz { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) {
+      .tilt, .tilt-luz { transition: none; }
+    }
+  </style>
+  <style data-efecto="marquesina">
+    /* Marquesina infinita de patrocinadores (lección 16) */
+    .marquesina {
+      --hueco: 3rem;
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    }
+    .marquesina-pista {
+      width: max-content;
+      animation: marquesina 30s linear infinite;
+    }
+    .marquesina-grupo {
+      display: flex;
+      gap: var(--hueco);
+      padding-right: var(--hueco);   /* el mismo hueco al final: así el -50% cuadra */
+    }
+    @keyframes marquesina {
+      to { transform: translateX(-50%); }
+    }
+    /* Pausa: ratón encima, foco dentro o botón de pausa */
+    .marquesina:hover .marquesina-pista,
+    .marquesina:focus-within .marquesina-pista,
+    .marquesina.pausada .marquesina-pista { animation-play-state: paused; }
+    /* Movimiento reducido: quieta, en varias líneas y sin la copia */
+    @media (prefers-reduced-motion: reduce) {
+      .marquesina { mask-image: none; }
+      .marquesina-pista { animation: none; width: auto; display: block; }
+      .marquesina-grupo { flex-wrap: wrap; justify-content: center; padding-right: 0; }
+      .marquesina-grupo[aria-hidden="true"] { display: none; }
+    }
+  </style>
+  <style data-efecto="redes">
+    /* Botones redondos de redes sociales (lección 18) */
+    .social-hover a {
+      display: inline-grid;
+      place-items: center;
+      width: 2.75rem;               /* 44 px: zona de toque cómoda */
+      height: 2.75rem;
+      border-radius: 50%;
+      font-size: 1.25rem;
+      color: var(--bs-fg-body);
+      background: var(--bs-bg-2);
+      text-decoration: none;
+    }
+    .social-hover a:hover,
+    .social-hover a:focus-visible {
+      color: var(--bs-bg-body);
+      background: var(--bs-fg-body);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .social-hover a { transition: transform .2s, background-color .2s, color .2s; }
+      .social-hover a:hover,
+      .social-hover a:focus-visible { transform: translateY(-4px); }
+    }
+  </style>
+  <style data-efecto="footer">
+    /* Footer: degradado oscuro (el texto claro se lee en los dos extremos) */
+    .footer-festival {
+      background: linear-gradient(160deg, oklch(22% 0.07 300), oklch(15% 0.04 260));
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar entre modo claro y oscuro">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-danger mb-4">🛠️ Proyecto práctico 4 · Tras la Lección 20</span>
+      <h1 class="fs-5xl fw-bold lh-1">Landing de un festival 🎪</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Vamos a montar la página de un festival de música inventado: menú fijo, hero con cuenta atrás, carrusel de artistas, entradas en 3D, iconos, redes y un footer de los buenos. Todo el bloque de “páginas que enamoran” en un solo proyecto.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem" aria-label="Índice del proyecto">
+          <strong class="mb-2">En este proyecto</strong>
+          <a href="#construir">🎯 Qué vas a construir</a>
+          <a href="#repasar">🧰 Lo que vas a repasar</a>
+          <a href="#requisitos">📋 Requisitos</a>
+          <a href="#pasos">🪜 Paso a paso</a>
+          <a href="#paso-1" class="ps-4 fs-sm">1. Menú fijo</a>
+          <a href="#paso-2" class="ps-4 fs-sm">2. Hero y cuenta atrás</a>
+          <a href="#paso-3" class="ps-4 fs-sm">3. Datos con iconos</a>
+          <a href="#paso-4" class="ps-4 fs-sm">4. Carrusel de artistas</a>
+          <a href="#paso-5" class="ps-4 fs-sm">5. Entradas en 3D</a>
+          <a href="#paso-6" class="ps-4 fs-sm">6. Marquesina</a>
+          <a href="#paso-7" class="ps-4 fs-sm">7. Footer en columnas</a>
+          <a href="#notas">💡 Notas del profe</a>
+          <a href="#codigo">📦 Código completo</a>
+          <a href="#ampliaciones">🚀 Ampliaciones</a>
+          <a href="#autoevaluacion">✅ Autoevaluación</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- ============ QUÉ VAS A CONSTRUIR ============ -->
+        <section id="construir">
+          <h2 class="fs-3xl fw-bold">🎯 Qué vas a construir</h2>
+          <p class="fs-lg">Te han encargado la web del <strong>Nébula Fest</strong>, un festival de música (inventado) que se celebra junto a un río del 16 al 18 de julio. La organización quiere una sola página, una <em>landing</em>, que haga dos cosas: <strong>entusiasmar</strong> (que den ganas de ir) y <strong>vender entradas</strong>. Todo lo demás es secundario.</p>
+          <p>Aquí la tienes terminada. Es una página real metida en una “ventana”: haz scroll dentro, pulsa el menú, pasa el ratón por las entradas, mueve el carrusel… y prueba a encoger la ventana del navegador para ver cómo se adapta.</p>
+          <div class="demo" data-sin-codigo>
+            <div class="marco-web" tabindex="0" aria-label="Vista previa de la landing terminada">
+              <!-- ============ 1. MENÚ FIJO ============ -->
+              <nav class="navbar md:navbar-expand sticky-top navbar-translucent" data-bs-theme="dark" aria-label="Principal">
+                <div class="container gap-2">
+                  <a class="navbar-brand fw-bold" href="#f-inicio"><i class="bi bi-stars" aria-hidden="true"></i> Nébula Fest</a>
+                  <dialog class="drawer drawer-end" id="f-menuFestival" aria-labelledby="f-menuFestivalTitulo">
+                    <div class="drawer-header">
+                      <h2 class="drawer-title" id="f-menuFestivalTitulo">Nébula Fest</h2>
+                      <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="drawer-body">
+                      <ul class="nav navbar-nav md:ms-auto">
+                        <li class="nav-item"><a class="nav-link" href="#f-cartel">Cartel</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#f-info">Info</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#f-contacto">Contacto</a></li>
+                      </ul>
+                    </div>
+                  </dialog>
+                  <a class="btn-solid theme-inverse btn-sm ms-auto md:ms-0" href="#f-entradas">Entradas</a>
+                  <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#f-menuFestival" aria-controls="f-menuFestival" aria-label="Abrir menú">
+                    <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </nav>
+
+              <!-- ============ 2. HERO CON CUENTA ATRÁS ============ -->
+              <header class="hero-festival d-flex align-items-center min-dvh-100 py-12 fg-body text-center" data-bs-theme="dark" id="f-inicio">
+                <div class="container">
+                  <span class="badge badge-subtle badge-lg theme-accent rounded-pill mb-5"><i class="bi bi-calendar-event" aria-hidden="true"></i> 16–18 de julio de 2027 · Villaluz</span>
+                  <h2 class="titular-festival fw-bold text-balance mb-5">Nébula <span class="texto-neon">Fest</span></h2>
+                  <p class="fs-lg fg-2 text-pretty medida-texto mx-auto mb-8">Tres días, tres escenarios y 30 artistas bajo las estrellas. Música, arte y comida junto al río.</p>
+                  <div class="d-flex flex-wrap justify-content-center gap-3 mb-8" data-cuenta-atras="2027-07-16T18:00:00+02:00" role="timer" aria-label="Cuenta atrás hasta el festival">
+                    <div class="cuenta-caja"><span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="dias">00</span><span class="fs-xs text-uppercase fg-2">días</span></div>
+                    <div class="cuenta-caja"><span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="horas">00</span><span class="fs-xs text-uppercase fg-2">horas</span></div>
+                    <div class="cuenta-caja"><span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="minutos">00</span><span class="fs-xs text-uppercase fg-2">min</span></div>
+                    <div class="cuenta-caja"><span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="segundos">00</span><span class="fs-xs text-uppercase fg-2">seg</span></div>
+                  </div>
+                  <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="#f-entradas" class="btn-solid theme-inverse btn-lg">Consigue tu abono</a>
+                    <a href="#f-cartel" class="btn-text theme-secondary btn-lg">Ver el cartel →</a>
+                  </div>
+                </div>
+              </header>
+
+              <main>
+                <!-- ============ 3. DATOS CLAVE CON ICONOS ============ -->
+                <section id="f-info" class="container py-12" aria-label="El festival en cifras">
+                  <ul class="row row-cols-1 sm:row-cols-2 lg:row-cols-4 g-6 list-unstyled mb-0">
+                    <li class="col d-flex gap-3 align-items-center"><span class="caja-icono theme-accent"><i class="bi bi-calendar-event" aria-hidden="true"></i></span><div><strong class="d-block">3 días</strong><span class="fg-2 fs-sm">del 16 al 18 de julio</span></div></li>
+                    <li class="col d-flex gap-3 align-items-center"><span class="caja-icono theme-danger"><i class="bi bi-music-note-beamed" aria-hidden="true"></i></span><div><strong class="d-block">30 artistas</strong><span class="fg-2 fs-sm">pop, electrónica y folk</span></div></li>
+                    <li class="col d-flex gap-3 align-items-center"><span class="caja-icono theme-info"><i class="bi bi-mic-fill" aria-hidden="true"></i></span><div><strong class="d-block">3 escenarios</strong><span class="fg-2 fs-sm">Río, Bosque y Luna</span></div></li>
+                    <li class="col d-flex gap-3 align-items-center"><span class="caja-icono theme-success"><i class="bi bi-geo-alt" aria-hidden="true"></i></span><div><strong class="d-block">Parque de la Ribera</strong><span class="fg-2 fs-sm">Villaluz · bus lanzadera gratis</span></div></li>
+                  </ul>
+                </section>
+
+                <!-- ============ 4. CARRUSEL DE ARTISTAS ============ -->
+                <section id="f-cartel" class="container pb-12">
+                  <span class="text-uppercase fw-semibold fs-sm fg-accent">El cartel</span>
+                  <h2 class="fs-4xl fw-bold mb-6">Quién toca este año</h2>
+                  <div id="f-carruselArtistas" class="carousel carrusel-artistas" data-bs-ends="stop" role="region" aria-roledescription="carrusel" aria-label="Artistas del cartel">
+                    <div class="carousel-inner">
+                      <div class="carousel-item active" role="group" aria-roledescription="diapositiva" aria-label="1 de 6">
+                        <article class="card h-100">
+                          <img src="https://picsum.photos/seed/nebula-luna/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Luna Verde sobre el escenario con luces verdes">
+                          <div class="card-body">
+                            <span class="badge badge-subtle theme-accent mb-2">Viernes 16</span>
+                            <h3 class="fs-xl fw-bold mb-1">Luna Verde</h3>
+                            <p class="fg-2 fs-sm mb-0">Indie pop · Escenario Río</p>
+                          </div>
+                        </article>
+                      </div>
+                      <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="2 de 6">
+                        <article class="card h-100">
+                          <img src="https://picsum.photos/seed/nebula-faros/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Los Faros tocando guitarras al atardecer">
+                          <div class="card-body">
+                            <span class="badge badge-subtle theme-accent mb-2">Viernes 16</span>
+                            <h3 class="fs-xl fw-bold mb-1">Los Faros</h3>
+                            <p class="fg-2 fs-sm mb-0">Rock · Escenario Bosque</p>
+                          </div>
+                        </article>
+                      </div>
+                      <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="3 de 6">
+                        <article class="card h-100">
+                          <img src="https://picsum.photos/seed/nebula-kora/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Kora y la Noche pinchando desde la cabina" loading="lazy">
+                          <div class="card-body">
+                            <span class="badge badge-subtle theme-danger mb-2">Sábado 17</span>
+                            <h3 class="fs-xl fw-bold mb-1">Kora y la Noche</h3>
+                            <p class="fg-2 fs-sm mb-0">Electrónica · Escenario Luna</p>
+                          </div>
+                        </article>
+                      </div>
+                      <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="4 de 6">
+                        <article class="card h-100">
+                          <img src="https://picsum.photos/seed/nebula-eco/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Eco Sur cantando con el público de fondo" loading="lazy">
+                          <div class="card-body">
+                            <span class="badge badge-subtle theme-danger mb-2">Sábado 17</span>
+                            <h3 class="fs-xl fw-bold mb-1">Eco Sur</h3>
+                            <p class="fg-2 fs-sm mb-0">Folk · Escenario Río</p>
+                          </div>
+                        </article>
+                      </div>
+                      <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="5 de 6">
+                        <article class="card h-100">
+                          <img src="https://picsum.photos/seed/nebula-vertigo/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Vértigo Club con luces de neón rosas" loading="lazy">
+                          <div class="card-body">
+                            <span class="badge badge-subtle theme-info mb-2">Domingo 18</span>
+                            <h3 class="fs-xl fw-bold mb-1">Vértigo Club</h3>
+                            <p class="fg-2 fs-sm mb-0">Synth pop · Escenario Luna</p>
+                          </div>
+                        </article>
+                      </div>
+                      <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="6 de 6">
+                        <article class="card h-100">
+                          <img src="https://picsum.photos/seed/nebula-mareas/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Las Mareas en un concierto acústico" loading="lazy">
+                          <div class="card-body">
+                            <span class="badge badge-subtle theme-info mb-2">Domingo 18</span>
+                            <h3 class="fs-xl fw-bold mb-1">Las Mareas</h3>
+                            <p class="fg-2 fs-sm mb-0">Acústico · Escenario Bosque</p>
+                          </div>
+                        </article>
+                      </div>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                      <button class="btn-icon btn-subtle theme-secondary" type="button" data-bs-target="#f-carruselArtistas" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                      <button class="btn-icon btn-subtle theme-secondary" type="button" data-bs-target="#f-carruselArtistas" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- ============ 5. ENTRADAS CON TARJETAS 3D ============ -->
+                <section id="f-entradas" class="bg-1 py-12">
+                  <div class="container">
+                    <div class="text-center mb-8">
+                      <span class="text-uppercase fw-semibold fs-sm fg-accent">Entradas</span>
+                      <h2 class="fs-4xl fw-bold mb-0">Elige cómo lo vives</h2>
+                    </div>
+                    <div class="row row-cols-1 md:row-cols-3 g-6">
+                      <div class="col">
+                        <div class="tilt-zona h-100" data-max="10">
+                          <article class="card tilt h-100">
+                            <div class="card-body p-6 vstack gap-3">
+                              <span class="caja-icono theme-info"><i class="bi bi-ticket-perforated" aria-hidden="true"></i></span>
+                              <h3 class="fs-xl fw-bold mb-0">Día suelto</h3>
+                              <p class="fs-4xl fw-bold mb-0">39 €</p>
+                              <ul class="list-unstyled vstack gap-2 fg-2 mb-0">
+                                <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Un día, el que tú elijas</li>
+                                <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Acceso a los 3 escenarios</li>
+                              </ul>
+                              <a href="#" class="btn-outline theme-secondary mt-auto">Elegir día</a>
+                            </div>
+                            <div class="tilt-luz" aria-hidden="true"></div>
+                          </article>
+                        </div>
+                      </div>
+                      <div class="col">
+                        <div class="tilt-zona h-100" data-max="10">
+                          <article class="card tilt h-100 border-accent shadow-lg">
+                            <div class="card-body p-6 vstack gap-3">
+                              <div class="d-flex justify-content-between align-items-start">
+                                <span class="caja-icono theme-accent"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                                <span class="badge theme-accent rounded-pill">El más vendido</span>
+                              </div>
+                              <h3 class="fs-xl fw-bold mb-0">Abono 3 días</h3>
+                              <p class="fs-4xl fw-bold mb-0">89 €</p>
+                              <ul class="list-unstyled vstack gap-2 fg-2 mb-0">
+                                <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Los tres días completos</li>
+                                <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Bus lanzadera incluido</li>
+                                <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Vaso reutilizable de regalo</li>
+                              </ul>
+                              <a href="#" class="btn-solid theme-inverse mt-auto">Comprar abono</a>
+                            </div>
+                            <div class="tilt-luz" aria-hidden="true"></div>
+                          </article>
+                        </div>
+                      </div>
+                      <div class="col">
+                        <div class="tilt-zona h-100" data-max="10">
+                          <article class="card tilt h-100">
+                            <div class="card-body p-6 vstack gap-3">
+                              <span class="caja-icono theme-warning"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span>
+                              <h3 class="fs-xl fw-bold mb-0">VIP</h3>
+                              <p class="fs-4xl fw-bold mb-0">149 €</p>
+                              <ul class="list-unstyled vstack gap-2 fg-2 mb-0">
+                                <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Abono de 3 días</li>
+                                <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Zona con sombra y aseos propios</li>
+                                <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Entrada rápida sin colas</li>
+                              </ul>
+                              <a href="#" class="btn-outline theme-secondary mt-auto">Ir a VIP</a>
+                            </div>
+                            <div class="tilt-luz" aria-hidden="true"></div>
+                          </article>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- ============ 6. PATROCINADORES EN MARQUESINA ============ -->
+                <section class="container py-10 text-center" aria-labelledby="f-apoyoTitulo">
+                  <h2 class="fs-sm fw-semibold text-uppercase fg-3 mb-4" id="f-apoyoTitulo">Con el apoyo de</h2>
+                  <div class="marquesina overflow-hidden py-3" id="f-marquesinaApoyos">
+                    <div class="marquesina-pista d-flex">
+                      <ul class="marquesina-grupo list-unstyled m-0">
+                        <li class="fs-xl fw-bold fg-3 text-nowrap">🎧 Radio Onda</li>
+                        <li class="fs-xl fw-bold fg-3 text-nowrap">🍦 Helados Polar</li>
+                        <li class="fs-xl fw-bold fg-3 text-nowrap">🚲 BiciRío</li>
+                        <li class="fs-xl fw-bold fg-3 text-nowrap">🌿 Huerto Vivo</li>
+                        <li class="fs-xl fw-bold fg-3 text-nowrap">☕ Café Lunar</li>
+                        <li class="fs-xl fw-bold fg-3 text-nowrap">🎸 Taller Cuerdas</li>
+                      </ul>
+                      <ul class="marquesina-grupo list-unstyled m-0" aria-hidden="true">
+                        <li class="fs-xl fw-bold fg-3 text-nowrap">🎧 Radio Onda</li>
+                        <li class="fs-xl fw-bold fg-3 text-nowrap">🍦 Helados Polar</li>
+                        <li class="fs-xl fw-bold fg-3 text-nowrap">🚲 BiciRío</li>
+                        <li class="fs-xl fw-bold fg-3 text-nowrap">🌿 Huerto Vivo</li>
+                        <li class="fs-xl fw-bold fg-3 text-nowrap">☕ Café Lunar</li>
+                        <li class="fs-xl fw-bold fg-3 text-nowrap">🎸 Taller Cuerdas</li>
+                      </ul>
+                    </div>
+                  </div>
+                  <button type="button" class="btn-subtle theme-secondary btn-sm mt-3" data-marquesina-pausa aria-controls="f-marquesinaApoyos" aria-pressed="false">⏸ Pausar animación</button>
+                </section>
+              </main>
+
+              <!-- ============ 7. FOOTER EN COLUMNAS ============ -->
+              <footer class="footer-festival fg-body pt-12 pb-6" data-bs-theme="dark" id="f-contacto">
+                <div class="container">
+                  <div class="row g-8">
+                    <div class="lg:col-4">
+                      <a class="fs-2xl fw-bold fg-body text-decoration-none" href="#f-inicio"><i class="bi bi-stars" aria-hidden="true"></i> Nébula Fest</a>
+                      <p class="fg-2 mt-3">Música, arte y comida junto al río. Del 16 al 18 de julio de 2027.</p>
+                      <ul class="social-hover list-unstyled d-flex flex-wrap gap-3 mb-0" aria-label="Redes sociales">
+                        <li><a href="https://example.com/instagram" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a></li>
+                        <li><a href="https://example.com/tiktok" aria-label="TikTok"><i class="bi bi-tiktok" aria-hidden="true"></i></a></li>
+                        <li><a href="https://example.com/youtube" aria-label="YouTube"><i class="bi bi-youtube" aria-hidden="true"></i></a></li>
+                        <li><a href="https://example.com/spotify" aria-label="Lista de Spotify del festival"><i class="bi bi-spotify" aria-hidden="true"></i></a></li>
+                      </ul>
+                    </div>
+                    <nav class="col-6 lg:col" aria-label="Pie: festival">
+                      <h3 class="fs-sm fw-bold text-uppercase">Festival</h3>
+                      <ul class="list-unstyled vstack gap-2 mb-0">
+                        <li><a href="#f-cartel" class="fg-2">Cartel</a></li>
+                        <li><a href="#" class="fg-2">Horarios</a></li>
+                        <li><a href="#f-entradas" class="fg-2">Entradas</a></li>
+                        <li><a href="#" class="fg-2">Mapa del recinto</a></li>
+                      </ul>
+                    </nav>
+                    <nav class="col-6 lg:col" aria-label="Pie: ayuda">
+                      <h3 class="fs-sm fw-bold text-uppercase">Ayuda</h3>
+                      <ul class="list-unstyled vstack gap-2 mb-0">
+                        <li><a href="#" class="fg-2">Cómo llegar</a></li>
+                        <li><a href="#" class="fg-2">Accesibilidad</a></li>
+                        <li><a href="#" class="fg-2">Preguntas frecuentes</a></li>
+                      </ul>
+                    </nav>
+                    <address class="lg:col-3 mb-0">
+                      <h3 class="fs-sm fw-bold text-uppercase">Contacto</h3>
+                      <p class="fg-2 mb-2"><i class="bi bi-geo-alt" aria-hidden="true"></i> Parque de la Ribera, Villaluz</p>
+                      <p class="mb-2"><i class="bi bi-envelope" aria-hidden="true"></i> <a href="mailto:hola@ejemplo.com">hola@ejemplo.com</a></p>
+                      <p class="mb-0"><i class="bi bi-telephone" aria-hidden="true"></i> <a href="tel:+34900000000">900 000 000</a></p>
+                    </address>
+                  </div>
+                  <div class="d-flex flex-wrap justify-content-between gap-3 border-top mt-10 pt-5 fs-sm">
+                    <span class="fg-2">© <span data-anio>2026</span> Nébula Fest · Festival inventado</span>
+                    <span class="d-flex flex-wrap gap-4"><a href="#" class="fg-2">Aviso legal</a><a href="#" class="fg-2">Privacidad</a><a href="#" class="fg-2">Cookies</a></span>
+                  </div>
+                </div>
+              </footer>
+            </div>
+          </div>
+          <p class="mt-5">Por piezas, de arriba abajo:</p>
+          <ol>
+            <li><strong>Menú fijo</strong> translúcido que se pliega en un drawer en el móvil, con el botón “Entradas” siempre a la vista.</li>
+            <li><strong>Hero</strong> a pantalla completa con degradado “mesh”, titular gigante, <strong>cuenta atrás</strong> en vivo y dos llamadas a la acción.</li>
+            <li>Franja de <strong>datos clave con iconos</strong> (fecha, artistas, escenarios, lugar).</li>
+            <li><strong>Carrusel de artistas</strong> de Bootstrap: 1, 2 o 3 tarjetas según la pantalla, asomando la siguiente.</li>
+            <li><strong>Entradas</strong> en tarjetas con un <strong>efecto 3D sutil</strong> que sigue al puntero.</li>
+            <li><strong>Marquesina</strong> infinita de patrocinadores, con botón de pausa.</li>
+            <li><strong>Footer profesional</strong> oscuro en columnas, con redes sociales, contacto y barra legal.</li>
+          </ol>
+          <div class="nota theme-info">
+            <p>Las fotos vienen de <code>picsum.photos</code>, que da imágenes <strong>aleatorias</strong>: los textos <code>alt</code> describen lo que pondrías con la foto real de cada artista. Los artistas, el festival, el pueblo y los patrocinadores son <strong>inventados</strong>.</p>
+          </div>
+        </section>
+
+        <!-- ============ LO QUE VAS A REPASAR ============ -->
+        <section id="repasar">
+          <h2 class="fs-3xl fw-bold">🧰 Lo que vas a repasar</h2>
+          <p>Este proyecto junta todo el bloque de lecciones “de diseño”. Si en algún paso te atascas, vuelve a la lección de esa pieza:</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Lección</th><th>Qué usamos de ella</th></tr></thead>
+              <tbody>
+                <tr><td><a href="leccion-hero.html">L14 · Hero profesional</a></td><td>Degradado mesh, <code>min-dvh-100</code>, titular fluido con <code>clamp()</code>, un solo CTA protagonista</td></tr>
+                <tr><td><a href="leccion-carrusel.html">L15 · Carrusel de imágenes</a></td><td>Carousel con varias tarjetas visibles (<code>--bs-carousel-items</code>), <code>data-bs-ends="stop"</code>, ARIA del carrusel</td></tr>
+                <tr><td><a href="leccion-sliders.html">L16 · Sliders de imágenes</a></td><td>Marquesina infinita con copia <code>aria-hidden</code> y botón de pausa</td></tr>
+                <tr><td><a href="leccion-3d.html">L17 · Efectos 3D</a></td><td>Tarjeta <em>tilt</em> con <code>perspective</code>, variables CSS y reflejo de luz</td></tr>
+                <tr><td><a href="leccion-iconos-redes.html">L18 · Iconos y redes sociales</a></td><td>Bootstrap Icons, <code>.caja-icono</code>, botones de redes con nombre accesible</td></tr>
+                <tr><td><a href="leccion-menus.html">L19 · Menús de todo tipo</a></td><td>Navbar <code>md:navbar-expand</code> + drawer, <code>navbar-translucent</code>, CTA fuera del drawer</td></tr>
+                <tr><td><a href="leccion-footer.html">L20 · Footers profesionales</a></td><td>Footer oscuro con <code>data-bs-theme="dark"</code>, columnas con <code>&lt;nav&gt;</code>, <code>&lt;address&gt;</code> y barra legal</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ REQUISITOS ============ -->
+        <section id="requisitos">
+          <h2 class="fs-3xl fw-bold">📋 Requisitos</h2>
+          <p>Esto es lo que tiene que cumplir tu landing. Ve marcando las casillas según lo consigas (no se guardan: son solo para ti).</p>
+          <div class="demo" data-sin-codigo>
+            <div id="checklistProyecto" class="vstack gap-3">
+              <div class="form-field"><input type="checkbox" id="req1" class="check"><label for="req1">El menú se queda <strong>fijo arriba</strong> al hacer scroll y en el móvil se pliega en un <strong>drawer</strong>.</label></div>
+              <div class="form-field"><input type="checkbox" id="req2" class="check"><label for="req2">El botón <strong>“Entradas”</strong> se ve siempre, también en el móvil con el menú cerrado.</label></div>
+              <div class="form-field"><input type="checkbox" id="req3" class="check"><label for="req3">El hero ocupa la pantalla (<code>min-dvh-100</code>) y su titular es el <strong>único <code>&lt;h1&gt;</code></strong>.</label></div>
+              <div class="form-field"><input type="checkbox" id="req4" class="check"><label for="req4">Hay una <strong>cuenta atrás</strong> que se actualiza cada segundo (y un mensaje cuando llega el día).</label></div>
+              <div class="form-field"><input type="checkbox" id="req5" class="check"><label for="req5">El <strong>carrusel</strong> muestra 1, 2 o 3 artistas según la pantalla, con flechas que tienen nombre accesible.</label></div>
+              <div class="form-field"><input type="checkbox" id="req6" class="check"><label for="req6">Las tarjetas de entradas tienen un <strong>efecto 3D sutil</strong> (máximo ~12°).</label></div>
+              <div class="form-field"><input type="checkbox" id="req7" class="check"><label for="req7">Los <strong>iconos</strong> decorativos llevan <code>aria-hidden="true"</code> y los enlaces de solo icono, <code>aria-label</code>.</label></div>
+              <div class="form-field"><input type="checkbox" id="req8" class="check"><label for="req8">Lo que se mueve solo (marquesina, fondo del hero) <strong>se puede pausar</strong> o se para con “reducir movimiento”.</label></div>
+              <div class="form-field"><input type="checkbox" id="req9" class="check"><label for="req9">El <strong>footer</strong> tiene columnas que pasan a 2 en móvil, redes sociales y barra legal.</label></div>
+              <div class="form-field"><input type="checkbox" id="req10" class="check"><label for="req10">Se ve bien en <strong>móvil (375 px)</strong> y escritorio, en modo <strong>claro y oscuro</strong>.</label></div>
+            </div>
+            <p class="fw-bold mt-5 mb-0" id="checklistCuenta" aria-live="polite">0 / 10</p>
+          </div>
+        </section>
+
+        <!-- ============ PASO A PASO ============ -->
+        <section id="pasos">
+          <h2 class="fs-3xl fw-bold">🪜 Paso a paso</h2>
+          <p>Antes de nada, crea <code>festival.html</code> con la plantilla base del curso (la del <a href="leccion-01-primeros-pasos.html">primer día</a>) y añade en el <code>&lt;head&gt;</code> <strong>Bootstrap Icons</strong>, igual que en la <a href="leccion-iconos-redes.html">lección 18</a>:</p>
+<pre class="bloque"><code>&lt;link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+      integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ"
+      crossorigin="anonymous"&gt;</code></pre>
+          <p>Y un <code>&lt;style&gt;</code> con los dos colores “neón” de la marca, que usaremos en varios pasos:</p>
+          <div class="demo resultado" data-css="identidad" data-abierto>
+            <p class="fs-4xl fw-bold mb-0 text-center"><span class="texto-neon">Nébula Fest</span></p>
+          </div>
+          <p class="mt-5">Ahora, pieza a pieza. En cada paso <strong>intenta hacerlo tú primero</strong>; abre la pista solo si te atascas, y el código completo del paso está en “👀 Ver código”.</p>
+
+          <!-- PASO 1 -->
+          <h3 class="fs-2xl fw-bold mt-10" id="paso-1">1. El menú fijo y responsive</h3>
+          <p>Partimos del esqueleto de la <a href="leccion-menus.html">lección 19</a>: <code>navbar</code> + <code>md:navbar-expand</code> + un <code>&lt;dialog class="drawer"&gt;</code> con los enlaces. Tres decisiones de festival:</p>
+          <ul>
+            <li><code>sticky-top</code>: el menú se queda pegado arriba al hacer scroll (sin tapar el contenido, al contrario que <code>fixed-top</code>).</li>
+            <li><code>navbar-translucent</code> + <code>data-bs-theme="dark"</code>: una barra oscura de cristal que deja ver el hero por detrás.</li>
+            <li>El botón <strong>“Entradas”</strong> va <strong>fuera del drawer</strong>: es lo que queremos vender, y tiene que verse también en el móvil.</li>
+          </ul>
+          <p>Haz scroll dentro de la cajita: el menú no se mueve. (Y recuerda que en v6 la navbar mide <strong>su propio ancho</strong>, no el de la pantalla.)</p>
+          <details class="border rounded-7 p-4 mb-5">
+            <summary class="fw-semibold">💡 Pista</summary>
+            <p class="mt-3 mb-0">El orden dentro del <code>.container</code> es: marca → <code>dialog.drawer</code> → botón de entradas con <code>ms-auto md:ms-0</code> (en móvil se empuja a la derecha; en escritorio ya lo empuja la lista con <code>md:ms-auto</code>) → botón <code>navbar-toggler</code> con <code>data-bs-toggle="drawer"</code>.</p>
+          </details>
+          <div class="demo">
+            <div class="marco-web marco-mini">
+            <nav class="navbar md:navbar-expand sticky-top navbar-translucent" data-bs-theme="dark" aria-label="Principal">
+              <div class="container gap-2">
+                <a class="navbar-brand fw-bold" href="#p1-inicio"><i class="bi bi-stars" aria-hidden="true"></i> Nébula Fest</a>
+                <dialog class="drawer drawer-end" id="p1-menuFestival" aria-labelledby="p1-menuFestivalTitulo">
+                  <div class="drawer-header">
+                    <h2 class="drawer-title" id="p1-menuFestivalTitulo">Nébula Fest</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                  </div>
+                  <div class="drawer-body">
+                    <ul class="nav navbar-nav md:ms-auto">
+                      <li class="nav-item"><a class="nav-link" href="#p1-cartel">Cartel</a></li>
+                      <li class="nav-item"><a class="nav-link" href="#p1-info">Info</a></li>
+                      <li class="nav-item"><a class="nav-link" href="#p1-contacto">Contacto</a></li>
+                    </ul>
+                  </div>
+                </dialog>
+                <a class="btn-solid theme-inverse btn-sm ms-auto md:ms-0" href="#p1-entradas">Entradas</a>
+                <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#p1-menuFestival" aria-controls="p1-menuFestival" aria-label="Abrir menú">
+                  <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                </button>
+              </div>
+            </nav>
+              <div class="p-6" aria-hidden="true">
+                <div class="relleno w-75"></div><div class="relleno"></div><div class="relleno w-50"></div>
+                <div class="relleno"></div><div class="relleno w-75"></div><div class="relleno"></div>
+                <div class="relleno w-50"></div><div class="relleno"></div><div class="relleno w-75"></div>
+                <div class="relleno"></div><div class="relleno w-50"></div><div class="relleno"></div>
+              </div>
+            </div>
+            <template class="fuente">
+              <nav class="navbar md:navbar-expand sticky-top navbar-translucent" data-bs-theme="dark" aria-label="Principal">
+                <div class="container gap-2">
+                  <a class="navbar-brand fw-bold" href="#inicio"><i class="bi bi-stars" aria-hidden="true"></i> Nébula Fest</a>
+                  <dialog class="drawer drawer-end" id="menuFestival" aria-labelledby="menuFestivalTitulo">
+                    <div class="drawer-header">
+                      <h2 class="drawer-title" id="menuFestivalTitulo">Nébula Fest</h2>
+                      <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="drawer-body">
+                      <ul class="nav navbar-nav md:ms-auto">
+                        <li class="nav-item"><a class="nav-link" href="#cartel">Cartel</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#info">Info</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#contacto">Contacto</a></li>
+                      </ul>
+                    </div>
+                  </dialog>
+                  <a class="btn-solid theme-inverse btn-sm ms-auto md:ms-0" href="#entradas">Entradas</a>
+                  <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#menuFestival" aria-controls="menuFestival" aria-label="Abrir menú">
+                    <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </nav>
+            </template>
+          </div>
+          <p class="mt-5">En el móvil, al pulsar un enlace del drawer la página baja a esa sección… pero el drawer se queda abierto tapándola. Lo cerramos con 3 líneas (como en el <a href="proyecto-final.html">proyecto final</a>):</p>
+          <pre class="bloque"><code>// En móvil, al pulsar un enlace del menú cerramos el drawer
+import { Drawer } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+document.querySelectorAll('.drawer .nav-link').forEach(enlace =&gt;
+  enlace.addEventListener('click', () =&gt; Drawer.getInstance(enlace.closest('.drawer'))?.hide()))</code></pre>
+
+          <!-- PASO 2 -->
+          <h3 class="fs-2xl fw-bold mt-10" id="paso-2">2. El hero con cuenta atrás</h3>
+          <p>Un festival vende <strong>emoción y fecha</strong>. El hero de la <a href="leccion-hero.html">lección 14</a> tipo “mesh” es perfecto: manchas de color sobre fondo oscuro, sin descargar ninguna foto. Encima: la fecha en una insignia, un titular enorme, una frase, la <strong>cuenta atrás</strong> y <strong>un solo botón protagonista</strong> (el segundo, discreto).</p>
+          <ul>
+            <li>Ponle <code>data-bs-theme="dark"</code> + <code>fg-body</code> al hero: todo lo de dentro (textos, <code>fg-2</code>, botones) usa la paleta oscura aunque la página esté en claro.</li>
+            <li>La cuenta atrás son 4 cajitas. Cada número lleva <code>data-unidad</code> para que el JavaScript sepa dónde escribir, y <code>font-tabular-nums</code> para que todas las cifras midan lo mismo y los números <strong>no bailen</strong> cada segundo.</li>
+            <li><code>role="timer"</code> le dice al lector de pantalla que es un reloj, y que <strong>no</strong> debe anunciar cada cambio (sería insoportable).</li>
+          </ul>
+          <details class="border rounded-7 p-4 mb-5">
+            <summary class="fw-semibold">💡 Pista para la cuenta atrás</summary>
+            <p class="mt-3">Resta la fecha del festival menos <code>Date.now()</code>: te da los <strong>milisegundos</strong> que faltan. Divide entre 1000 para tener segundos y luego:</p>
+            <ul class="mb-0">
+              <li>días = segundos ÷ 86 400 (redondeando hacia abajo)</li>
+              <li>horas = (segundos ÷ 3600) <strong>% 24</strong> → el resto, lo que sobra de los días</li>
+              <li>minutos = (segundos ÷ 60) % 60 · segundos = segundos % 60</li>
+            </ul>
+          </details>
+          <div class="demo resultado" data-css="identidad hero cuenta">
+            <header class="hero-festival d-flex align-items-center min-dvh-100 py-12 fg-body text-center" data-bs-theme="dark" id="p2-inicio">
+              <div class="container">
+                <span class="badge badge-subtle badge-lg theme-accent rounded-pill mb-5"><i class="bi bi-calendar-event" aria-hidden="true"></i> 16–18 de julio de 2027 · Villaluz</span>
+                <h2 class="titular-festival fw-bold text-balance mb-5">Nébula <span class="texto-neon">Fest</span></h2>
+                <p class="fs-lg fg-2 text-pretty medida-texto mx-auto mb-8">Tres días, tres escenarios y 30 artistas bajo las estrellas. Música, arte y comida junto al río.</p>
+                <div class="d-flex flex-wrap justify-content-center gap-3 mb-8" data-cuenta-atras="2027-07-16T18:00:00+02:00" role="timer" aria-label="Cuenta atrás hasta el festival">
+                  <div class="cuenta-caja"><span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="dias">00</span><span class="fs-xs text-uppercase fg-2">días</span></div>
+                  <div class="cuenta-caja"><span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="horas">00</span><span class="fs-xs text-uppercase fg-2">horas</span></div>
+                  <div class="cuenta-caja"><span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="minutos">00</span><span class="fs-xs text-uppercase fg-2">min</span></div>
+                  <div class="cuenta-caja"><span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="segundos">00</span><span class="fs-xs text-uppercase fg-2">seg</span></div>
+                </div>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                  <a href="#p2-entradas" class="btn-solid theme-inverse btn-lg">Consigue tu abono</a>
+                  <a href="#p2-cartel" class="btn-text theme-secondary btn-lg">Ver el cartel →</a>
+                </div>
+              </div>
+            </header>
+            <template class="fuente">
+              <header class="hero-festival d-flex align-items-center min-dvh-100 py-12 fg-body text-center" data-bs-theme="dark" id="inicio">
+                <div class="container">
+                  <span class="badge badge-subtle badge-lg theme-accent rounded-pill mb-5"><i class="bi bi-calendar-event" aria-hidden="true"></i> 16–18 de julio de 2027 · Villaluz</span>
+                  <h1 class="titular-festival fw-bold text-balance mb-5">Nébula <span class="texto-neon">Fest</span></h1>
+                  <p class="fs-lg fg-2 text-pretty medida-texto mx-auto mb-8">Tres días, tres escenarios y 30 artistas bajo las estrellas. Música, arte y comida junto al río.</p>
+                  <div class="d-flex flex-wrap justify-content-center gap-3 mb-8" data-cuenta-atras="2027-07-16T18:00:00+02:00" role="timer" aria-label="Cuenta atrás hasta el festival">
+                    <div class="cuenta-caja"><span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="dias">00</span><span class="fs-xs text-uppercase fg-2">días</span></div>
+                    <div class="cuenta-caja"><span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="horas">00</span><span class="fs-xs text-uppercase fg-2">horas</span></div>
+                    <div class="cuenta-caja"><span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="minutos">00</span><span class="fs-xs text-uppercase fg-2">min</span></div>
+                    <div class="cuenta-caja"><span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="segundos">00</span><span class="fs-xs text-uppercase fg-2">seg</span></div>
+                  </div>
+                  <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="#entradas" class="btn-solid theme-inverse btn-lg">Consigue tu abono</a>
+                    <a href="#cartel" class="btn-text theme-secondary btn-lg">Ver el cartel →</a>
+                  </div>
+                </div>
+              </header>
+            </template>
+          </div>
+          <p class="mt-5">El JavaScript (al final del <code>&lt;body&gt;</code>; sirve para todas las cuentas atrás de la página):</p>
+          <pre class="bloque"><code>// ---- Cuenta atrás: sirve para cada [data-cuenta-atras] de la página ----
+document.querySelectorAll('[data-cuenta-atras]').forEach(caja =&gt; {
+  const meta = new Date(caja.dataset.cuentaAtras).getTime()   // fecha y hora del festival
+  let reloj = 0
+
+  // Escribe un número con dos cifras como mínimo (7 → "07")
+  const poner = (unidad, valor) =&gt; {
+    caja.querySelector(`[data-unidad="${unidad}"]`).textContent = String(valor).padStart(2, '0')
+  }
+
+  function actualizar () {
+    const resto = Math.max(0, meta - Date.now())   // milisegundos que faltan (nunca negativo)
+    const seg = Math.floor(resto / 1000)
+    poner('dias', Math.floor(seg / 86400))
+    poner('horas', Math.floor(seg / 3600) % 24)
+    poner('minutos', Math.floor(seg / 60) % 60)
+    poner('segundos', seg % 60)
+    if (resto === 0) {                             // ¡ya ha llegado el día!
+      clearInterval(reloj)
+      caja.innerHTML = '&lt;p class="fs-2xl fw-bold mb-0"&gt;🎉 ¡El festival ya ha empezado!&lt;/p&gt;'
+    }
+  }
+
+  actualizar()                                     // pinta ya, sin esperar 1 segundo
+  reloj = setInterval(actualizar, 1000)
+})</code></pre>
+          <div class="nota theme-warning mt-5">
+            <p>⚠️ Escribe la fecha con su <strong>zona horaria</strong>: <code>2027-07-16T18:00:00+02:00</code> (hora de verano de España). Sin el <code>+02:00</code>, cada visitante contaría hasta las 18:00 <em>de su país</em>.</p>
+          </div>
+
+          <!-- PASO 3 -->
+          <h3 class="fs-2xl fw-bold mt-10" id="paso-3">3. Los datos clave con iconos</h3>
+          <p>Justo debajo del hero, una franja que responde de un vistazo a <strong>cuándo, cuánto, qué y dónde</strong>. Reutilizamos la <code>.caja-icono</code> de la <a href="leccion-iconos-redes.html">lección 18</a>: el color lo pone la clase <code>theme-*</code> que la acompaña, así que cambiar de color es cambiar una palabra.</p>
+          <p>Como son cuatro cosas del mismo tipo, es una <strong>lista</strong> (<code>&lt;ul&gt;</code>) con <code>row-cols-1 sm:row-cols-2 lg:row-cols-4</code>: una columna en el móvil, dos en tablet y cuatro en escritorio.</p>
+          <div class="demo resultado" data-css="iconos">
+            <section id="p3-info" class="container py-12" aria-label="El festival en cifras">
+              <ul class="row row-cols-1 sm:row-cols-2 lg:row-cols-4 g-6 list-unstyled mb-0">
+                <li class="col d-flex gap-3 align-items-center"><span class="caja-icono theme-accent"><i class="bi bi-calendar-event" aria-hidden="true"></i></span><div><strong class="d-block">3 días</strong><span class="fg-2 fs-sm">del 16 al 18 de julio</span></div></li>
+                <li class="col d-flex gap-3 align-items-center"><span class="caja-icono theme-danger"><i class="bi bi-music-note-beamed" aria-hidden="true"></i></span><div><strong class="d-block">30 artistas</strong><span class="fg-2 fs-sm">pop, electrónica y folk</span></div></li>
+                <li class="col d-flex gap-3 align-items-center"><span class="caja-icono theme-info"><i class="bi bi-mic-fill" aria-hidden="true"></i></span><div><strong class="d-block">3 escenarios</strong><span class="fg-2 fs-sm">Río, Bosque y Luna</span></div></li>
+                <li class="col d-flex gap-3 align-items-center"><span class="caja-icono theme-success"><i class="bi bi-geo-alt" aria-hidden="true"></i></span><div><strong class="d-block">Parque de la Ribera</strong><span class="fg-2 fs-sm">Villaluz · bus lanzadera gratis</span></div></li>
+              </ul>
+            </section>
+            <template class="fuente">
+              <section id="info" class="container py-12" aria-label="El festival en cifras">
+                <ul class="row row-cols-1 sm:row-cols-2 lg:row-cols-4 g-6 list-unstyled mb-0">
+                  <li class="col d-flex gap-3 align-items-center"><span class="caja-icono theme-accent"><i class="bi bi-calendar-event" aria-hidden="true"></i></span><div><strong class="d-block">3 días</strong><span class="fg-2 fs-sm">del 16 al 18 de julio</span></div></li>
+                  <li class="col d-flex gap-3 align-items-center"><span class="caja-icono theme-danger"><i class="bi bi-music-note-beamed" aria-hidden="true"></i></span><div><strong class="d-block">30 artistas</strong><span class="fg-2 fs-sm">pop, electrónica y folk</span></div></li>
+                  <li class="col d-flex gap-3 align-items-center"><span class="caja-icono theme-info"><i class="bi bi-mic-fill" aria-hidden="true"></i></span><div><strong class="d-block">3 escenarios</strong><span class="fg-2 fs-sm">Río, Bosque y Luna</span></div></li>
+                  <li class="col d-flex gap-3 align-items-center"><span class="caja-icono theme-success"><i class="bi bi-geo-alt" aria-hidden="true"></i></span><div><strong class="d-block">Parque de la Ribera</strong><span class="fg-2 fs-sm">Villaluz · bus lanzadera gratis</span></div></li>
+                </ul>
+              </section>
+            </template>
+          </div>
+
+          <!-- PASO 4 -->
+          <h3 class="fs-2xl fw-bold mt-10" id="paso-4">4. El carrusel de artistas</h3>
+          <p>El cartel es lo que la gente quiere <strong>explorar</strong>, así que aquí un carrusel sí tiene sentido (<a href="leccion-carrusel.html">lección 15</a>). Cada diapositiva es una tarjeta con foto cuadrada (<code>ratio-1x1 object-fit-cover</code>), el día en una insignia, el nombre y el estilo.</p>
+          <ul>
+            <li>Cuántas se ven a la vez lo deciden <strong>variables CSS</strong>: <code>--bs-carousel-items</code> (1 → 2 → 3 con media queries) y <code>--bs-carousel-items-peek</code> para que <strong>asome</strong> la siguiente y se entienda que hay más.</li>
+            <li><code>data-bs-ends="stop"</code>: al llegar al final no salta al principio, y Bootstrap desactiva la flecha que ya no sirve.</li>
+            <li><strong>Sin autoplay</strong>: nadie lee el nombre de un artista que se escapa a los 3 segundos.</li>
+            <li>ARIA: <code>role="region"</code> + <code>aria-roledescription="carrusel"</code> en el carrusel y <code>aria-label="1 de 6"</code> en cada diapositiva. Las flechas, con texto <code>visually-hidden</code>.</li>
+          </ul>
+          <details class="border rounded-7 p-4 mb-5">
+            <summary class="fw-semibold">💡 Pista</summary>
+            <p class="mt-3 mb-0">Recuerda que en v6 <strong>no existen</strong> <code>carousel-control-prev</code>, <code>carousel-caption</code> ni <code>data-bs-ride</code>. Las flechas son botones normales con <code>data-bs-target="#carruselArtistas"</code> y <code>data-bs-slide="prev|next"</code>, y van <strong>dentro</strong> del <code>.carousel</code>.</p>
+          </details>
+          <div class="demo resultado" data-css="artistas">
+            <section id="p4-cartel" class="container pb-12">
+              <span class="text-uppercase fw-semibold fs-sm fg-accent">El cartel</span>
+              <h2 class="fs-4xl fw-bold mb-6">Quién toca este año</h2>
+              <div id="p4-carruselArtistas" class="carousel carrusel-artistas" data-bs-ends="stop" role="region" aria-roledescription="carrusel" aria-label="Artistas del cartel">
+                <div class="carousel-inner">
+                  <div class="carousel-item active" role="group" aria-roledescription="diapositiva" aria-label="1 de 6">
+                    <article class="card h-100">
+                      <img src="https://picsum.photos/seed/nebula-luna/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Luna Verde sobre el escenario con luces verdes">
+                      <div class="card-body">
+                        <span class="badge badge-subtle theme-accent mb-2">Viernes 16</span>
+                        <h3 class="fs-xl fw-bold mb-1">Luna Verde</h3>
+                        <p class="fg-2 fs-sm mb-0">Indie pop · Escenario Río</p>
+                      </div>
+                    </article>
+                  </div>
+                  <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="2 de 6">
+                    <article class="card h-100">
+                      <img src="https://picsum.photos/seed/nebula-faros/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Los Faros tocando guitarras al atardecer">
+                      <div class="card-body">
+                        <span class="badge badge-subtle theme-accent mb-2">Viernes 16</span>
+                        <h3 class="fs-xl fw-bold mb-1">Los Faros</h3>
+                        <p class="fg-2 fs-sm mb-0">Rock · Escenario Bosque</p>
+                      </div>
+                    </article>
+                  </div>
+                  <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="3 de 6">
+                    <article class="card h-100">
+                      <img src="https://picsum.photos/seed/nebula-kora/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Kora y la Noche pinchando desde la cabina" loading="lazy">
+                      <div class="card-body">
+                        <span class="badge badge-subtle theme-danger mb-2">Sábado 17</span>
+                        <h3 class="fs-xl fw-bold mb-1">Kora y la Noche</h3>
+                        <p class="fg-2 fs-sm mb-0">Electrónica · Escenario Luna</p>
+                      </div>
+                    </article>
+                  </div>
+                  <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="4 de 6">
+                    <article class="card h-100">
+                      <img src="https://picsum.photos/seed/nebula-eco/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Eco Sur cantando con el público de fondo" loading="lazy">
+                      <div class="card-body">
+                        <span class="badge badge-subtle theme-danger mb-2">Sábado 17</span>
+                        <h3 class="fs-xl fw-bold mb-1">Eco Sur</h3>
+                        <p class="fg-2 fs-sm mb-0">Folk · Escenario Río</p>
+                      </div>
+                    </article>
+                  </div>
+                  <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="5 de 6">
+                    <article class="card h-100">
+                      <img src="https://picsum.photos/seed/nebula-vertigo/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Vértigo Club con luces de neón rosas" loading="lazy">
+                      <div class="card-body">
+                        <span class="badge badge-subtle theme-info mb-2">Domingo 18</span>
+                        <h3 class="fs-xl fw-bold mb-1">Vértigo Club</h3>
+                        <p class="fg-2 fs-sm mb-0">Synth pop · Escenario Luna</p>
+                      </div>
+                    </article>
+                  </div>
+                  <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="6 de 6">
+                    <article class="card h-100">
+                      <img src="https://picsum.photos/seed/nebula-mareas/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Las Mareas en un concierto acústico" loading="lazy">
+                      <div class="card-body">
+                        <span class="badge badge-subtle theme-info mb-2">Domingo 18</span>
+                        <h3 class="fs-xl fw-bold mb-1">Las Mareas</h3>
+                        <p class="fg-2 fs-sm mb-0">Acústico · Escenario Bosque</p>
+                      </div>
+                    </article>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                  <button class="btn-icon btn-subtle theme-secondary" type="button" data-bs-target="#p4-carruselArtistas" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                  <button class="btn-icon btn-subtle theme-secondary" type="button" data-bs-target="#p4-carruselArtistas" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+                </div>
+              </div>
+            </section>
+            <template class="fuente">
+              <section id="cartel" class="container pb-12">
+                <span class="text-uppercase fw-semibold fs-sm fg-accent">El cartel</span>
+                <h2 class="fs-4xl fw-bold mb-6">Quién toca este año</h2>
+                <div id="carruselArtistas" class="carousel carrusel-artistas" data-bs-ends="stop" role="region" aria-roledescription="carrusel" aria-label="Artistas del cartel">
+                  <div class="carousel-inner">
+                    <div class="carousel-item active" role="group" aria-roledescription="diapositiva" aria-label="1 de 6">
+                      <article class="card h-100">
+                        <img src="https://picsum.photos/seed/nebula-luna/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Luna Verde sobre el escenario con luces verdes">
+                        <div class="card-body">
+                          <span class="badge badge-subtle theme-accent mb-2">Viernes 16</span>
+                          <h3 class="fs-xl fw-bold mb-1">Luna Verde</h3>
+                          <p class="fg-2 fs-sm mb-0">Indie pop · Escenario Río</p>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="2 de 6">
+                      <article class="card h-100">
+                        <img src="https://picsum.photos/seed/nebula-faros/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Los Faros tocando guitarras al atardecer">
+                        <div class="card-body">
+                          <span class="badge badge-subtle theme-accent mb-2">Viernes 16</span>
+                          <h3 class="fs-xl fw-bold mb-1">Los Faros</h3>
+                          <p class="fg-2 fs-sm mb-0">Rock · Escenario Bosque</p>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="3 de 6">
+                      <article class="card h-100">
+                        <img src="https://picsum.photos/seed/nebula-kora/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Kora y la Noche pinchando desde la cabina" loading="lazy">
+                        <div class="card-body">
+                          <span class="badge badge-subtle theme-danger mb-2">Sábado 17</span>
+                          <h3 class="fs-xl fw-bold mb-1">Kora y la Noche</h3>
+                          <p class="fg-2 fs-sm mb-0">Electrónica · Escenario Luna</p>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="4 de 6">
+                      <article class="card h-100">
+                        <img src="https://picsum.photos/seed/nebula-eco/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Eco Sur cantando con el público de fondo" loading="lazy">
+                        <div class="card-body">
+                          <span class="badge badge-subtle theme-danger mb-2">Sábado 17</span>
+                          <h3 class="fs-xl fw-bold mb-1">Eco Sur</h3>
+                          <p class="fg-2 fs-sm mb-0">Folk · Escenario Río</p>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="5 de 6">
+                      <article class="card h-100">
+                        <img src="https://picsum.photos/seed/nebula-vertigo/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Vértigo Club con luces de neón rosas" loading="lazy">
+                        <div class="card-body">
+                          <span class="badge badge-subtle theme-info mb-2">Domingo 18</span>
+                          <h3 class="fs-xl fw-bold mb-1">Vértigo Club</h3>
+                          <p class="fg-2 fs-sm mb-0">Synth pop · Escenario Luna</p>
+                        </div>
+                      </article>
+                    </div>
+                    <div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="6 de 6">
+                      <article class="card h-100">
+                        <img src="https://picsum.photos/seed/nebula-mareas/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Las Mareas en un concierto acústico" loading="lazy">
+                        <div class="card-body">
+                          <span class="badge badge-subtle theme-info mb-2">Domingo 18</span>
+                          <h3 class="fs-xl fw-bold mb-1">Las Mareas</h3>
+                          <p class="fg-2 fs-sm mb-0">Acústico · Escenario Bosque</p>
+                        </div>
+                      </article>
+                    </div>
+                  </div>
+                  <div class="d-flex justify-content-end gap-2 mt-4">
+                    <button class="btn-icon btn-subtle theme-secondary" type="button" data-bs-target="#carruselArtistas" data-bs-slide="prev"><span class="carousel-icon-prev" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+                    <button class="btn-icon btn-subtle theme-secondary" type="button" data-bs-target="#carruselArtistas" data-bs-slide="next"><span class="carousel-icon-next" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+                  </div>
+                </div>
+              </section>
+            </template>
+          </div>
+
+          <!-- PASO 5 -->
+          <h3 class="fs-2xl fw-bold mt-10" id="paso-5">5. Las entradas con efecto 3D</h3>
+          <p>Tres tarjetas de precio. La del centro (la que más nos interesa vender) destaca con <code>border-accent shadow-lg</code> y una insignia. Y para darles vida, el efecto <strong>tilt</strong> de la <a href="leccion-3d.html">lección 17</a>: la tarjeta se inclina un poquito hacia el puntero y un reflejo de luz la sigue.</p>
+          <ul>
+            <li>La <code>.tilt-zona</code> (el padre) lleva la <code>perspective</code> y escucha al ratón; la <code>.card.tilt</code> solo lee las variables <code>--rx</code>, <code>--ry</code>, <code>--mx</code> y <code>--my</code> que le escribe JavaScript.</li>
+            <li><strong>Sutil</strong>: <code>data-max="10"</code> grados. Es una tienda de entradas, no una atracción de feria.</li>
+            <li>El reflejo (<code>.tilt-luz</code>) lleva <code>pointer-events: none</code>: si no, taparía el botón de comprar.</li>
+            <li>Con “reducir movimiento”, el JavaScript no hace nada y la tarjeta se queda quieta.</li>
+          </ul>
+          <div class="demo resultado" data-css="tilt iconos">
+            <section id="p5-entradas" class="bg-1 py-12">
+              <div class="container">
+                <div class="text-center mb-8">
+                  <span class="text-uppercase fw-semibold fs-sm fg-accent">Entradas</span>
+                  <h2 class="fs-4xl fw-bold mb-0">Elige cómo lo vives</h2>
+                </div>
+                <div class="row row-cols-1 md:row-cols-3 g-6">
+                  <div class="col">
+                    <div class="tilt-zona h-100" data-max="10">
+                      <article class="card tilt h-100">
+                        <div class="card-body p-6 vstack gap-3">
+                          <span class="caja-icono theme-info"><i class="bi bi-ticket-perforated" aria-hidden="true"></i></span>
+                          <h3 class="fs-xl fw-bold mb-0">Día suelto</h3>
+                          <p class="fs-4xl fw-bold mb-0">39 €</p>
+                          <ul class="list-unstyled vstack gap-2 fg-2 mb-0">
+                            <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Un día, el que tú elijas</li>
+                            <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Acceso a los 3 escenarios</li>
+                          </ul>
+                          <a href="#" class="btn-outline theme-secondary mt-auto">Elegir día</a>
+                        </div>
+                        <div class="tilt-luz" aria-hidden="true"></div>
+                      </article>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <div class="tilt-zona h-100" data-max="10">
+                      <article class="card tilt h-100 border-accent shadow-lg">
+                        <div class="card-body p-6 vstack gap-3">
+                          <div class="d-flex justify-content-between align-items-start">
+                            <span class="caja-icono theme-accent"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                            <span class="badge theme-accent rounded-pill">El más vendido</span>
+                          </div>
+                          <h3 class="fs-xl fw-bold mb-0">Abono 3 días</h3>
+                          <p class="fs-4xl fw-bold mb-0">89 €</p>
+                          <ul class="list-unstyled vstack gap-2 fg-2 mb-0">
+                            <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Los tres días completos</li>
+                            <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Bus lanzadera incluido</li>
+                            <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Vaso reutilizable de regalo</li>
+                          </ul>
+                          <a href="#" class="btn-solid theme-inverse mt-auto">Comprar abono</a>
+                        </div>
+                        <div class="tilt-luz" aria-hidden="true"></div>
+                      </article>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <div class="tilt-zona h-100" data-max="10">
+                      <article class="card tilt h-100">
+                        <div class="card-body p-6 vstack gap-3">
+                          <span class="caja-icono theme-warning"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span>
+                          <h3 class="fs-xl fw-bold mb-0">VIP</h3>
+                          <p class="fs-4xl fw-bold mb-0">149 €</p>
+                          <ul class="list-unstyled vstack gap-2 fg-2 mb-0">
+                            <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Abono de 3 días</li>
+                            <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Zona con sombra y aseos propios</li>
+                            <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Entrada rápida sin colas</li>
+                          </ul>
+                          <a href="#" class="btn-outline theme-secondary mt-auto">Ir a VIP</a>
+                        </div>
+                        <div class="tilt-luz" aria-hidden="true"></div>
+                      </article>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <template class="fuente">
+              <section id="entradas" class="bg-1 py-12">
+                <div class="container">
+                  <div class="text-center mb-8">
+                    <span class="text-uppercase fw-semibold fs-sm fg-accent">Entradas</span>
+                    <h2 class="fs-4xl fw-bold mb-0">Elige cómo lo vives</h2>
+                  </div>
+                  <div class="row row-cols-1 md:row-cols-3 g-6">
+                    <div class="col">
+                      <div class="tilt-zona h-100" data-max="10">
+                        <article class="card tilt h-100">
+                          <div class="card-body p-6 vstack gap-3">
+                            <span class="caja-icono theme-info"><i class="bi bi-ticket-perforated" aria-hidden="true"></i></span>
+                            <h3 class="fs-xl fw-bold mb-0">Día suelto</h3>
+                            <p class="fs-4xl fw-bold mb-0">39 €</p>
+                            <ul class="list-unstyled vstack gap-2 fg-2 mb-0">
+                              <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Un día, el que tú elijas</li>
+                              <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Acceso a los 3 escenarios</li>
+                            </ul>
+                            <a href="#" class="btn-outline theme-secondary mt-auto">Elegir día</a>
+                          </div>
+                          <div class="tilt-luz" aria-hidden="true"></div>
+                        </article>
+                      </div>
+                    </div>
+                    <div class="col">
+                      <div class="tilt-zona h-100" data-max="10">
+                        <article class="card tilt h-100 border-accent shadow-lg">
+                          <div class="card-body p-6 vstack gap-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                              <span class="caja-icono theme-accent"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                              <span class="badge theme-accent rounded-pill">El más vendido</span>
+                            </div>
+                            <h3 class="fs-xl fw-bold mb-0">Abono 3 días</h3>
+                            <p class="fs-4xl fw-bold mb-0">89 €</p>
+                            <ul class="list-unstyled vstack gap-2 fg-2 mb-0">
+                              <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Los tres días completos</li>
+                              <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Bus lanzadera incluido</li>
+                              <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Vaso reutilizable de regalo</li>
+                            </ul>
+                            <a href="#" class="btn-solid theme-inverse mt-auto">Comprar abono</a>
+                          </div>
+                          <div class="tilt-luz" aria-hidden="true"></div>
+                        </article>
+                      </div>
+                    </div>
+                    <div class="col">
+                      <div class="tilt-zona h-100" data-max="10">
+                        <article class="card tilt h-100">
+                          <div class="card-body p-6 vstack gap-3">
+                            <span class="caja-icono theme-warning"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span>
+                            <h3 class="fs-xl fw-bold mb-0">VIP</h3>
+                            <p class="fs-4xl fw-bold mb-0">149 €</p>
+                            <ul class="list-unstyled vstack gap-2 fg-2 mb-0">
+                              <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Abono de 3 días</li>
+                              <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Zona con sombra y aseos propios</li>
+                              <li><i class="bi bi-check-lg fg-success" aria-hidden="true"></i> Entrada rápida sin colas</li>
+                            </ul>
+                            <a href="#" class="btn-outline theme-secondary mt-auto">Ir a VIP</a>
+                          </div>
+                          <div class="tilt-luz" aria-hidden="true"></div>
+                        </article>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </template>
+          </div>
+          <p class="mt-5">JavaScript (sirve para todas las <code>.tilt-zona</code> de la página):</p>
+          <pre class="bloque"><code>// ---- Tarjetas 3D: se inclinan siguiendo al puntero (ratón, dedo o lápiz) ----
+const reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)')
+
+document.querySelectorAll('.tilt-zona').forEach(zona =&gt; {
+  const tarjeta = zona.querySelector('.tilt')
+  const max = Number(zona.dataset.max) || 10   // grados máximos de giro
+  let caja = null                              // medidas de la zona (se toman al entrar)
+  let frame = 0                                // fotograma pendiente
+  let x = 0.5, y = 0.5                         // puntero dentro de la zona (de 0 a 1)
+
+  function pintar () {
+    frame = 0
+    tarjeta.style.setProperty('--ry', ((x - 0.5) * 2 * max).toFixed(2) + 'deg')
+    tarjeta.style.setProperty('--rx', ((0.5 - y) * 2 * max).toFixed(2) + 'deg')
+    tarjeta.style.setProperty('--mx', (x * 100).toFixed(1) + '%')
+    tarjeta.style.setProperty('--my', (y * 100).toFixed(1) + '%')
+  }
+
+  function mover (e) {
+    if (reducirMovimiento.matches) return       // "reducir movimiento": la tarjeta se queda quieta
+    caja ??= zona.getBoundingClientRect()
+    x = Math.min(Math.max((e.clientX - caja.left) / caja.width, 0), 1)
+    y = Math.min(Math.max((e.clientY - caja.top) / caja.height, 0), 1)
+    tarjeta.classList.add('siguiendo')
+    if (!frame) frame = requestAnimationFrame(pintar)   // como mucho, un cambio por fotograma
+  }
+
+  function soltar () {
+    caja = null
+    cancelAnimationFrame(frame)
+    tarjeta.classList.remove('siguiendo')
+    x = y = 0.5                                 // vuelta al centro (la transition la suaviza)
+    pintar()
+  }
+
+  zona.addEventListener('pointermove', mover)
+  zona.addEventListener('pointerleave', soltar)
+  zona.addEventListener('pointercancel', soltar)
+  zona.addEventListener('pointerup', e =&gt; { if (e.pointerType !== 'mouse') soltar() })
+  window.addEventListener('scroll', () =&gt; { caja = null }, { passive: true })
+})</code></pre>
+
+          <!-- PASO 6 -->
+          <h3 class="fs-2xl fw-bold mt-10" id="paso-6">6. La marquesina de patrocinadores</h3>
+          <p>La franja de “con el apoyo de” que se desliza sin fin, de la <a href="leccion-sliders.html">lección 16</a>: el grupo de logos <strong>dos veces</strong> (la copia con <code>aria-hidden="true"</code>) y una animación de <code>0</code> a <code>translateX(-50%)</code>. Se para con el ratón encima, con el foco dentro, con el botón de pausa (WCAG 2.2.2) y, con “reducir movimiento”, ni arranca: se convierte en una lista normal.</p>
+          <div class="demo resultado" data-css="marquesina">
+            <section class="container py-10 text-center" aria-labelledby="p6-apoyoTitulo">
+              <h2 class="fs-sm fw-semibold text-uppercase fg-3 mb-4" id="p6-apoyoTitulo">Con el apoyo de</h2>
+              <div class="marquesina overflow-hidden py-3" id="p6-marquesinaApoyos">
+                <div class="marquesina-pista d-flex">
+                  <ul class="marquesina-grupo list-unstyled m-0">
+                    <li class="fs-xl fw-bold fg-3 text-nowrap">🎧 Radio Onda</li>
+                    <li class="fs-xl fw-bold fg-3 text-nowrap">🍦 Helados Polar</li>
+                    <li class="fs-xl fw-bold fg-3 text-nowrap">🚲 BiciRío</li>
+                    <li class="fs-xl fw-bold fg-3 text-nowrap">🌿 Huerto Vivo</li>
+                    <li class="fs-xl fw-bold fg-3 text-nowrap">☕ Café Lunar</li>
+                    <li class="fs-xl fw-bold fg-3 text-nowrap">🎸 Taller Cuerdas</li>
+                  </ul>
+                  <ul class="marquesina-grupo list-unstyled m-0" aria-hidden="true">
+                    <li class="fs-xl fw-bold fg-3 text-nowrap">🎧 Radio Onda</li>
+                    <li class="fs-xl fw-bold fg-3 text-nowrap">🍦 Helados Polar</li>
+                    <li class="fs-xl fw-bold fg-3 text-nowrap">🚲 BiciRío</li>
+                    <li class="fs-xl fw-bold fg-3 text-nowrap">🌿 Huerto Vivo</li>
+                    <li class="fs-xl fw-bold fg-3 text-nowrap">☕ Café Lunar</li>
+                    <li class="fs-xl fw-bold fg-3 text-nowrap">🎸 Taller Cuerdas</li>
+                  </ul>
+                </div>
+              </div>
+              <button type="button" class="btn-subtle theme-secondary btn-sm mt-3" data-marquesina-pausa aria-controls="p6-marquesinaApoyos" aria-pressed="false">⏸ Pausar animación</button>
+            </section>
+            <template class="fuente">
+              <section class="container py-10 text-center" aria-labelledby="apoyoTitulo">
+                <h2 class="fs-sm fw-semibold text-uppercase fg-3 mb-4" id="apoyoTitulo">Con el apoyo de</h2>
+                <div class="marquesina overflow-hidden py-3" id="marquesinaApoyos">
+                  <div class="marquesina-pista d-flex">
+                    <ul class="marquesina-grupo list-unstyled m-0">
+                      <li class="fs-xl fw-bold fg-3 text-nowrap">🎧 Radio Onda</li>
+                      <li class="fs-xl fw-bold fg-3 text-nowrap">🍦 Helados Polar</li>
+                      <li class="fs-xl fw-bold fg-3 text-nowrap">🚲 BiciRío</li>
+                      <li class="fs-xl fw-bold fg-3 text-nowrap">🌿 Huerto Vivo</li>
+                      <li class="fs-xl fw-bold fg-3 text-nowrap">☕ Café Lunar</li>
+                      <li class="fs-xl fw-bold fg-3 text-nowrap">🎸 Taller Cuerdas</li>
+                    </ul>
+                    <ul class="marquesina-grupo list-unstyled m-0" aria-hidden="true">
+                      <li class="fs-xl fw-bold fg-3 text-nowrap">🎧 Radio Onda</li>
+                      <li class="fs-xl fw-bold fg-3 text-nowrap">🍦 Helados Polar</li>
+                      <li class="fs-xl fw-bold fg-3 text-nowrap">🚲 BiciRío</li>
+                      <li class="fs-xl fw-bold fg-3 text-nowrap">🌿 Huerto Vivo</li>
+                      <li class="fs-xl fw-bold fg-3 text-nowrap">☕ Café Lunar</li>
+                      <li class="fs-xl fw-bold fg-3 text-nowrap">🎸 Taller Cuerdas</li>
+                    </ul>
+                  </div>
+                </div>
+                <button type="button" class="btn-subtle theme-secondary btn-sm mt-3" data-marquesina-pausa aria-controls="marquesinaApoyos" aria-pressed="false">⏸ Pausar animación</button>
+              </section>
+            </template>
+          </div>
+          <pre class="bloque mt-5"><code>// ---- Botón de pausa de la marquesina (aria-pressed = pulsado / no pulsado) ----
+document.querySelectorAll('[data-marquesina-pausa]').forEach(boton =&gt; {
+  const marquesina = document.getElementById(boton.getAttribute('aria-controls'))
+  boton.addEventListener('click', () =&gt; {
+    const pausada = marquesina.classList.toggle('pausada')
+    boton.setAttribute('aria-pressed', pausada)
+    boton.textContent = pausada ? '▶ Reanudar animación' : '⏸ Pausar animación'
+  })
+})</code></pre>
+
+          <!-- PASO 7 -->
+          <h3 class="fs-2xl fw-bold mt-10" id="paso-7">7. El footer profesional en columnas</h3>
+          <p>Cerramos con un footer oscuro (<a href="leccion-footer.html">lección 20</a>): <code>data-bs-theme="dark"</code> + <code>fg-body</code> y un degradado propio de fondo. Cuatro columnas que en el móvil se reorganizan solas:</p>
+          <ul>
+            <li><strong>Marca + frase + redes</strong> (<code>lg:col-4</code>, ancho completo en móvil). Las redes son una lista de enlaces con <code>aria-label</code>: un icono solo no tiene nombre.</li>
+            <li><strong>Dos columnas de enlaces</strong> (<code>col-6 lg:col</code>: mitad y mitad en móvil), cada una un <code>&lt;nav&gt;</code> con su <code>aria-label</code>.</li>
+            <li><strong>Contacto</strong> en un <code>&lt;address&gt;</code> con <code>mailto:</code> y <code>tel:</code>.</li>
+            <li>Y abajo, separada con <code>border-top</code>, la <strong>barra legal</strong> con el año automático.</li>
+          </ul>
+          <details class="border rounded-7 p-4 mb-5">
+            <summary class="fw-semibold">💡 Pista</summary>
+            <p class="mt-3 mb-0">Si el fondo del footer no cambia, recuerda el error típico de la lección 20: <code>data-bs-theme="dark"</code> solo cambia las variables; el fondo lo pintas tú (aquí <code>.footer-festival</code>) y el color del texto lo reasignas con <code>fg-body</code>.</p>
+          </details>
+          <div class="demo resultado" data-css="redes footer">
+            <footer class="footer-festival fg-body pt-12 pb-6" data-bs-theme="dark" id="p7-contacto">
+              <div class="container">
+                <div class="row g-8">
+                  <div class="lg:col-4">
+                    <a class="fs-2xl fw-bold fg-body text-decoration-none" href="#p7-inicio"><i class="bi bi-stars" aria-hidden="true"></i> Nébula Fest</a>
+                    <p class="fg-2 mt-3">Música, arte y comida junto al río. Del 16 al 18 de julio de 2027.</p>
+                    <ul class="social-hover list-unstyled d-flex flex-wrap gap-3 mb-0" aria-label="Redes sociales">
+                      <li><a href="https://example.com/instagram" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a></li>
+                      <li><a href="https://example.com/tiktok" aria-label="TikTok"><i class="bi bi-tiktok" aria-hidden="true"></i></a></li>
+                      <li><a href="https://example.com/youtube" aria-label="YouTube"><i class="bi bi-youtube" aria-hidden="true"></i></a></li>
+                      <li><a href="https://example.com/spotify" aria-label="Lista de Spotify del festival"><i class="bi bi-spotify" aria-hidden="true"></i></a></li>
+                    </ul>
+                  </div>
+                  <nav class="col-6 lg:col" aria-label="Pie: festival">
+                    <h3 class="fs-sm fw-bold text-uppercase">Festival</h3>
+                    <ul class="list-unstyled vstack gap-2 mb-0">
+                      <li><a href="#p7-cartel" class="fg-2">Cartel</a></li>
+                      <li><a href="#" class="fg-2">Horarios</a></li>
+                      <li><a href="#p7-entradas" class="fg-2">Entradas</a></li>
+                      <li><a href="#" class="fg-2">Mapa del recinto</a></li>
+                    </ul>
+                  </nav>
+                  <nav class="col-6 lg:col" aria-label="Pie: ayuda">
+                    <h3 class="fs-sm fw-bold text-uppercase">Ayuda</h3>
+                    <ul class="list-unstyled vstack gap-2 mb-0">
+                      <li><a href="#" class="fg-2">Cómo llegar</a></li>
+                      <li><a href="#" class="fg-2">Accesibilidad</a></li>
+                      <li><a href="#" class="fg-2">Preguntas frecuentes</a></li>
+                    </ul>
+                  </nav>
+                  <address class="lg:col-3 mb-0">
+                    <h3 class="fs-sm fw-bold text-uppercase">Contacto</h3>
+                    <p class="fg-2 mb-2"><i class="bi bi-geo-alt" aria-hidden="true"></i> Parque de la Ribera, Villaluz</p>
+                    <p class="mb-2"><i class="bi bi-envelope" aria-hidden="true"></i> <a href="mailto:hola@ejemplo.com">hola@ejemplo.com</a></p>
+                    <p class="mb-0"><i class="bi bi-telephone" aria-hidden="true"></i> <a href="tel:+34900000000">900 000 000</a></p>
+                  </address>
+                </div>
+                <div class="d-flex flex-wrap justify-content-between gap-3 border-top mt-10 pt-5 fs-sm">
+                  <span class="fg-2">© <span data-anio>2026</span> Nébula Fest · Festival inventado</span>
+                  <span class="d-flex flex-wrap gap-4"><a href="#" class="fg-2">Aviso legal</a><a href="#" class="fg-2">Privacidad</a><a href="#" class="fg-2">Cookies</a></span>
+                </div>
+              </div>
+            </footer>
+            <template class="fuente">
+              <footer class="footer-festival fg-body pt-12 pb-6" data-bs-theme="dark" id="contacto">
+                <div class="container">
+                  <div class="row g-8">
+                    <div class="lg:col-4">
+                      <a class="fs-2xl fw-bold fg-body text-decoration-none" href="#inicio"><i class="bi bi-stars" aria-hidden="true"></i> Nébula Fest</a>
+                      <p class="fg-2 mt-3">Música, arte y comida junto al río. Del 16 al 18 de julio de 2027.</p>
+                      <ul class="social-hover list-unstyled d-flex flex-wrap gap-3 mb-0" aria-label="Redes sociales">
+                        <li><a href="https://example.com/instagram" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a></li>
+                        <li><a href="https://example.com/tiktok" aria-label="TikTok"><i class="bi bi-tiktok" aria-hidden="true"></i></a></li>
+                        <li><a href="https://example.com/youtube" aria-label="YouTube"><i class="bi bi-youtube" aria-hidden="true"></i></a></li>
+                        <li><a href="https://example.com/spotify" aria-label="Lista de Spotify del festival"><i class="bi bi-spotify" aria-hidden="true"></i></a></li>
+                      </ul>
+                    </div>
+                    <nav class="col-6 lg:col" aria-label="Pie: festival">
+                      <h3 class="fs-sm fw-bold text-uppercase">Festival</h3>
+                      <ul class="list-unstyled vstack gap-2 mb-0">
+                        <li><a href="#cartel" class="fg-2">Cartel</a></li>
+                        <li><a href="#" class="fg-2">Horarios</a></li>
+                        <li><a href="#entradas" class="fg-2">Entradas</a></li>
+                        <li><a href="#" class="fg-2">Mapa del recinto</a></li>
+                      </ul>
+                    </nav>
+                    <nav class="col-6 lg:col" aria-label="Pie: ayuda">
+                      <h3 class="fs-sm fw-bold text-uppercase">Ayuda</h3>
+                      <ul class="list-unstyled vstack gap-2 mb-0">
+                        <li><a href="#" class="fg-2">Cómo llegar</a></li>
+                        <li><a href="#" class="fg-2">Accesibilidad</a></li>
+                        <li><a href="#" class="fg-2">Preguntas frecuentes</a></li>
+                      </ul>
+                    </nav>
+                    <address class="lg:col-3 mb-0">
+                      <h3 class="fs-sm fw-bold text-uppercase">Contacto</h3>
+                      <p class="fg-2 mb-2"><i class="bi bi-geo-alt" aria-hidden="true"></i> Parque de la Ribera, Villaluz</p>
+                      <p class="mb-2"><i class="bi bi-envelope" aria-hidden="true"></i> <a href="mailto:hola@ejemplo.com">hola@ejemplo.com</a></p>
+                      <p class="mb-0"><i class="bi bi-telephone" aria-hidden="true"></i> <a href="tel:+34900000000">900 000 000</a></p>
+                    </address>
+                  </div>
+                  <div class="d-flex flex-wrap justify-content-between gap-3 border-top mt-10 pt-5 fs-sm">
+                    <span class="fg-2">© <span data-anio>2026</span> Nébula Fest · Festival inventado</span>
+                    <span class="d-flex flex-wrap gap-4"><a href="#" class="fg-2">Aviso legal</a><a href="#" class="fg-2">Privacidad</a><a href="#" class="fg-2">Cookies</a></span>
+                  </div>
+                </div>
+              </footer>
+            </template>
+          </div>
+          <pre class="bloque mt-5"><code>// ---- Año del copyright siempre al día ----
+document.querySelectorAll('[data-anio]').forEach(el =&gt; { el.textContent = new Date().getFullYear() })</code></pre>
+        </section>
+
+        <!-- ============ NOTAS DEL PROFE ============ -->
+        <section id="notas">
+          <h2 class="fs-3xl fw-bold">💡 Notas del profe</h2>
+          <div class="vstack gap-4">
+            <div class="nota theme-danger">
+              <p>🐞 <strong>Copiar clases de v5.</strong> Si ves <code>btn btn-primary</code>, <code>col-md-6</code>, <code>navbar-dark</code>, <code>offcanvas</code>, <code>carousel-caption</code> o <code>data-bs-ride</code> en un tutorial, en v6 <strong>no hacen nada</strong>. Aquí es <code>btn-solid theme-…</code>, <code>md:col-6</code>, <code>data-bs-theme="dark"</code>, <code>drawer</code>… y el pie de foto, con utilidades.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>⚠️ <strong>Dos <code>&lt;h1&gt;</code>.</strong> El titular del hero es el único <code>h1</code> de la landing. El título del drawer, los nombres de artistas y las columnas del footer son <code>h2</code>/<code>h3</code>. (En esta página de curso los hemos convertido en <code>h2</code> porque la página ya tiene su propio <code>h1</code>.)</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>⚠️ <strong>Blanco sobre <code>theme-primary</code>.</strong> En la alpha 2 da 3,56:1 y no llega al AA. Por eso los botones principales son <code>theme-inverse</code>: sobre el hero oscuro se ven blancos con texto negro, que además destaca muchísimo.</p>
+            </div>
+            <div class="nota theme-danger">
+              <p>🐞 <strong>El efecto 3D “no hace nada”.</strong> Casi siempre es porque la <code>perspective</code> está en la propia tarjeta en vez de en su padre (<code>.tilt-zona</code>), o porque el script está <strong>antes</strong> del HTML y no encuentra las tarjetas. Ponlo al final del <code>&lt;body&gt;</code>.</p>
+            </div>
+            <div class="nota theme-info">
+              <p>♿ <strong>Movimiento con cabeza.</strong> En esta landing se mueven cuatro cosas: el fondo del hero, la marquesina, el carrusel y las tarjetas 3D. Las cuatro respetan <code>prefers-reduced-motion</code> (las dos primeras ni arrancan; el carrusel cambia al instante; el tilt no se activa). Pruébalo en DevTools → <em>Rendering</em> → <em>Emulate CSS media feature prefers-reduced-motion</em>.</p>
+            </div>
+            <div class="nota theme-info">
+              <p>💡 <strong>Las anclas y el menú fijo.</strong> Al pulsar “Entradas”, la sección sube hasta arriba… y el menú sticky le tapa el título. La solución es una línea de CSS: <code>section[id] { scroll-margin-top: 4rem; }</code> (¡esta misma página del curso la usa!).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CÓDIGO COMPLETO ============ -->
+        <section id="codigo">
+          <h2 class="fs-3xl fw-bold">📦 Código completo</h2>
+          <p>Aquí tienes la página entera, lista para guardar como <code>festival.html</code> y abrir en el navegador (mejor con Live Server). Incluye el CSS de todos los pasos en un solo <code>&lt;style&gt;</code> y el JavaScript al final.</p>
+          <div class="d-flex justify-content-end mb-2">
+            <button type="button" class="btn-subtle theme-primary btn-sm" id="copiarCompleto">📋 Copiar todo el código</button>
+          </div>
+<pre class="bloque" style="max-height: 32rem"><code id="codigoCompleto">&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+  &lt;head&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+    &lt;title&gt;Nébula Fest 2027 · 16–18 de julio&lt;/title&gt;
+    &lt;meta name="description" content="Tres días, tres escenarios y 30 artistas bajo las estrellas. Del 16 al 18 de julio de 2027."&gt;
+
+    &lt;!-- Fuentes --&gt;
+    &lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
+    &lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;
+    &lt;link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet"&gt;
+
+    &lt;!-- Bootstrap 6 + Bootstrap Icons --&gt;
+    &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous"&gt;
+    &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet" integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ" crossorigin="anonymous"&gt;
+
+    &lt;style&gt;
+      /* Tipografía */
+      :root { --bs-body-font-family: "Inter", system-ui, sans-serif; }
+      h1, h2, h3, .navbar-brand { font-family: "Space Grotesk", "Inter", sans-serif; letter-spacing: -0.02em; }
+
+      /* Identidad del festival: dos colores "neón" y la noche de fondo */
+      :root {
+        --neon-rosa: oklch(72% 0.2 340);
+        --neon-cian: oklch(80% 0.14 200);
+        --noche: oklch(16% 0.05 290);
+      }
+      /* Texto con degradado (el truco de background-clip de la lección 13) */
+      .texto-neon {
+        background: linear-gradient(90deg, var(--neon-rosa), var(--neon-cian));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      /* Hero: degradado "mesh" (manchas de color) sobre la noche */
+      .hero-festival {
+        background:
+          radial-gradient(at 15% 20%, oklch(42% 0.2 340 / .9), transparent 55%),
+          radial-gradient(at 85% 15%, oklch(40% 0.14 220 / .85), transparent 50%),
+          radial-gradient(at 60% 95%, oklch(38% 0.18 290 / .9), transparent 55%),
+          var(--noche);
+        background-size: 150% 150%;
+      }
+      /* Se mueve muy despacio... solo si la persona no pidió menos movimiento */
+      @media (prefers-reduced-motion: no-preference) {
+        .hero-festival { animation: hero-respirar 20s ease-in-out infinite alternate; }
+      }
+      @keyframes hero-respirar {
+        to { background-position: 100% 100%; }
+      }
+      /* Titular enorme pero fluido: mínimo 3rem, máximo 7rem */
+      .titular-festival {
+        font-size: clamp(3rem, 1.5rem + 7vw, 7rem);
+        line-height: .9;
+        letter-spacing: -0.04em;
+      }
+      .medida-texto { max-width: 36rem; }
+
+      /* Cajitas de "cristal" de la cuenta atrás */
+      .cuenta-caja {
+        min-width: 4.25rem;
+        padding: .75rem .5rem;
+        border-radius: 1rem;
+        background: rgb(255 255 255 / .08);
+        border: 1px solid rgb(255 255 255 / .2);
+        backdrop-filter: blur(8px);
+      }
+      .cuenta-num {
+        font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+        line-height: 1;
+      }
+
+      /* Icono dentro de un cuadrado de color (lección 18).
+         El color lo pone la clase theme-* que le acompañe. */
+      .caja-icono {
+        display: inline-grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        flex-shrink: 0;
+        font-size: 1.4rem;
+        border-radius: .75rem;
+        color: var(--bs-theme-fg);
+        background: var(--bs-theme-bg-subtle);
+      }
+
+      /* Cuántos artistas se ven a la vez según la pantalla.
+         Bootstrap no trae clases md:/lg: para esto: son variables CSS. */
+      .carrusel-artistas {
+        --bs-carousel-items: 1;
+        --bs-carousel-items-gap: 1rem;
+        --bs-carousel-items-peek: 2.5rem;   /* asoma el siguiente: "desliza" */
+      }
+      @media (min-width: 768px) {
+        .carrusel-artistas { --bs-carousel-items: 2; }
+      }
+      @media (min-width: 1024px) {
+        .carrusel-artistas { --bs-carousel-items: 3; }
+      }
+
+      /* Tarjeta 3D que se inclina con el puntero (lección 17).
+         La ZONA es la cámara (perspective) y la que escucha al ratón */
+      .tilt-zona {
+        perspective: 900px;
+        touch-action: pan-y;         /* móvil: el scroll vertical sigue funcionando */
+      }
+      /* La TARJETA solo lee las variables que le manda JavaScript */
+      .tilt {
+        --rx: 0deg; --ry: 0deg;      /* giro en X y en Y */
+        --mx: 50%;  --my: 50%;       /* dónde está el puntero (para la luz) */
+        transform: rotateX(var(--rx)) rotateY(var(--ry));
+        transition: transform .6s cubic-bezier(.22, 1, .36, 1);
+      }
+      .tilt.siguiendo { transition-duration: .12s; }
+      /* Reflejo de luz que sigue al puntero */
+      .tilt-luz {
+        position: absolute; inset: 0;
+        border-radius: inherit;
+        pointer-events: none;        /* que no robe los clics del botón */
+        background: radial-gradient(circle at var(--mx) var(--my), rgb(255 255 255 / .35), transparent 55%);
+        opacity: 0;
+        transition: opacity .4s;
+      }
+      .tilt.siguiendo .tilt-luz { opacity: 1; }
+      @media (prefers-reduced-motion: reduce) {
+        .tilt, .tilt-luz { transition: none; }
+      }
+
+      /* Marquesina infinita de patrocinadores (lección 16) */
+      .marquesina {
+        --hueco: 3rem;
+        mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      }
+      .marquesina-pista {
+        width: max-content;
+        animation: marquesina 30s linear infinite;
+      }
+      .marquesina-grupo {
+        display: flex;
+        gap: var(--hueco);
+        padding-right: var(--hueco);   /* el mismo hueco al final: así el -50% cuadra */
+      }
+      @keyframes marquesina {
+        to { transform: translateX(-50%); }
+      }
+      /* Pausa: ratón encima, foco dentro o botón de pausa */
+      .marquesina:hover .marquesina-pista,
+      .marquesina:focus-within .marquesina-pista,
+      .marquesina.pausada .marquesina-pista { animation-play-state: paused; }
+      /* Movimiento reducido: quieta, en varias líneas y sin la copia */
+      @media (prefers-reduced-motion: reduce) {
+        .marquesina { mask-image: none; }
+        .marquesina-pista { animation: none; width: auto; display: block; }
+        .marquesina-grupo { flex-wrap: wrap; justify-content: center; padding-right: 0; }
+        .marquesina-grupo[aria-hidden="true"] { display: none; }
+      }
+
+      /* Botones redondos de redes sociales (lección 18) */
+      .social-hover a {
+        display: inline-grid;
+        place-items: center;
+        width: 2.75rem;               /* 44 px: zona de toque cómoda */
+        height: 2.75rem;
+        border-radius: 50%;
+        font-size: 1.25rem;
+        color: var(--bs-fg-body);
+        background: var(--bs-bg-2);
+        text-decoration: none;
+      }
+      .social-hover a:hover,
+      .social-hover a:focus-visible {
+        color: var(--bs-bg-body);
+        background: var(--bs-fg-body);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .social-hover a { transition: transform .2s, background-color .2s, color .2s; }
+        .social-hover a:hover,
+        .social-hover a:focus-visible { transform: translateY(-4px); }
+      }
+
+      /* Footer: degradado oscuro (el texto claro se lee en los dos extremos) */
+      .footer-festival {
+        background: linear-gradient(160deg, oklch(22% 0.07 300), oklch(15% 0.04 260));
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+
+    &lt;!-- ============ 1. MENÚ FIJO ============ --&gt;
+    &lt;nav class="navbar md:navbar-expand sticky-top navbar-translucent" data-bs-theme="dark" aria-label="Principal"&gt;
+      &lt;div class="container gap-2"&gt;
+        &lt;a class="navbar-brand fw-bold" href="#inicio"&gt;&lt;i class="bi bi-stars" aria-hidden="true"&gt;&lt;/i&gt; Nébula Fest&lt;/a&gt;
+        &lt;dialog class="drawer drawer-end" id="menuFestival" aria-labelledby="menuFestivalTitulo"&gt;
+          &lt;div class="drawer-header"&gt;
+            &lt;h2 class="drawer-title" id="menuFestivalTitulo"&gt;Nébula Fest&lt;/h2&gt;
+            &lt;button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"&gt;&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;div class="drawer-body"&gt;
+            &lt;ul class="nav navbar-nav md:ms-auto"&gt;
+              &lt;li class="nav-item"&gt;&lt;a class="nav-link" href="#cartel"&gt;Cartel&lt;/a&gt;&lt;/li&gt;
+              &lt;li class="nav-item"&gt;&lt;a class="nav-link" href="#info"&gt;Info&lt;/a&gt;&lt;/li&gt;
+              &lt;li class="nav-item"&gt;&lt;a class="nav-link" href="#contacto"&gt;Contacto&lt;/a&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/div&gt;
+        &lt;/dialog&gt;
+        &lt;a class="btn-solid theme-inverse btn-sm ms-auto md:ms-0" href="#entradas"&gt;Entradas&lt;/a&gt;
+        &lt;button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#menuFestival" aria-controls="menuFestival" aria-label="Abrir menú"&gt;
+          &lt;span class="navbar-toggler-icon" aria-hidden="true"&gt;&lt;/span&gt;
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/nav&gt;
+
+    &lt;!-- ============ 2. HERO CON CUENTA ATRÁS ============ --&gt;
+    &lt;header class="hero-festival d-flex align-items-center min-dvh-100 py-12 fg-body text-center" data-bs-theme="dark" id="inicio"&gt;
+      &lt;div class="container"&gt;
+        &lt;span class="badge badge-subtle badge-lg theme-accent rounded-pill mb-5"&gt;&lt;i class="bi bi-calendar-event" aria-hidden="true"&gt;&lt;/i&gt; 16–18 de julio de 2027 · Villaluz&lt;/span&gt;
+        &lt;h1 class="titular-festival fw-bold text-balance mb-5"&gt;Nébula &lt;span class="texto-neon"&gt;Fest&lt;/span&gt;&lt;/h1&gt;
+        &lt;p class="fs-lg fg-2 text-pretty medida-texto mx-auto mb-8"&gt;Tres días, tres escenarios y 30 artistas bajo las estrellas. Música, arte y comida junto al río.&lt;/p&gt;
+        &lt;div class="d-flex flex-wrap justify-content-center gap-3 mb-8" data-cuenta-atras="2027-07-16T18:00:00+02:00" role="timer" aria-label="Cuenta atrás hasta el festival"&gt;
+          &lt;div class="cuenta-caja"&gt;&lt;span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="dias"&gt;00&lt;/span&gt;&lt;span class="fs-xs text-uppercase fg-2"&gt;días&lt;/span&gt;&lt;/div&gt;
+          &lt;div class="cuenta-caja"&gt;&lt;span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="horas"&gt;00&lt;/span&gt;&lt;span class="fs-xs text-uppercase fg-2"&gt;horas&lt;/span&gt;&lt;/div&gt;
+          &lt;div class="cuenta-caja"&gt;&lt;span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="minutos"&gt;00&lt;/span&gt;&lt;span class="fs-xs text-uppercase fg-2"&gt;min&lt;/span&gt;&lt;/div&gt;
+          &lt;div class="cuenta-caja"&gt;&lt;span class="cuenta-num d-block fw-bold font-tabular-nums" data-unidad="segundos"&gt;00&lt;/span&gt;&lt;span class="fs-xs text-uppercase fg-2"&gt;seg&lt;/span&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="d-flex flex-wrap justify-content-center gap-3"&gt;
+          &lt;a href="#entradas" class="btn-solid theme-inverse btn-lg"&gt;Consigue tu abono&lt;/a&gt;
+          &lt;a href="#cartel" class="btn-text theme-secondary btn-lg"&gt;Ver el cartel →&lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/header&gt;
+
+    &lt;main&gt;
+      &lt;!-- ============ 3. DATOS CLAVE CON ICONOS ============ --&gt;
+      &lt;section id="info" class="container py-12" aria-label="El festival en cifras"&gt;
+        &lt;ul class="row row-cols-1 sm:row-cols-2 lg:row-cols-4 g-6 list-unstyled mb-0"&gt;
+          &lt;li class="col d-flex gap-3 align-items-center"&gt;&lt;span class="caja-icono theme-accent"&gt;&lt;i class="bi bi-calendar-event" aria-hidden="true"&gt;&lt;/i&gt;&lt;/span&gt;&lt;div&gt;&lt;strong class="d-block"&gt;3 días&lt;/strong&gt;&lt;span class="fg-2 fs-sm"&gt;del 16 al 18 de julio&lt;/span&gt;&lt;/div&gt;&lt;/li&gt;
+          &lt;li class="col d-flex gap-3 align-items-center"&gt;&lt;span class="caja-icono theme-danger"&gt;&lt;i class="bi bi-music-note-beamed" aria-hidden="true"&gt;&lt;/i&gt;&lt;/span&gt;&lt;div&gt;&lt;strong class="d-block"&gt;30 artistas&lt;/strong&gt;&lt;span class="fg-2 fs-sm"&gt;pop, electrónica y folk&lt;/span&gt;&lt;/div&gt;&lt;/li&gt;
+          &lt;li class="col d-flex gap-3 align-items-center"&gt;&lt;span class="caja-icono theme-info"&gt;&lt;i class="bi bi-mic-fill" aria-hidden="true"&gt;&lt;/i&gt;&lt;/span&gt;&lt;div&gt;&lt;strong class="d-block"&gt;3 escenarios&lt;/strong&gt;&lt;span class="fg-2 fs-sm"&gt;Río, Bosque y Luna&lt;/span&gt;&lt;/div&gt;&lt;/li&gt;
+          &lt;li class="col d-flex gap-3 align-items-center"&gt;&lt;span class="caja-icono theme-success"&gt;&lt;i class="bi bi-geo-alt" aria-hidden="true"&gt;&lt;/i&gt;&lt;/span&gt;&lt;div&gt;&lt;strong class="d-block"&gt;Parque de la Ribera&lt;/strong&gt;&lt;span class="fg-2 fs-sm"&gt;Villaluz · bus lanzadera gratis&lt;/span&gt;&lt;/div&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/section&gt;
+
+      &lt;!-- ============ 4. CARRUSEL DE ARTISTAS ============ --&gt;
+      &lt;section id="cartel" class="container pb-12"&gt;
+        &lt;span class="text-uppercase fw-semibold fs-sm fg-accent"&gt;El cartel&lt;/span&gt;
+        &lt;h2 class="fs-4xl fw-bold mb-6"&gt;Quién toca este año&lt;/h2&gt;
+        &lt;div id="carruselArtistas" class="carousel carrusel-artistas" data-bs-ends="stop" role="region" aria-roledescription="carrusel" aria-label="Artistas del cartel"&gt;
+          &lt;div class="carousel-inner"&gt;
+            &lt;div class="carousel-item active" role="group" aria-roledescription="diapositiva" aria-label="1 de 6"&gt;
+              &lt;article class="card h-100"&gt;
+                &lt;img src="https://picsum.photos/seed/nebula-luna/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Luna Verde sobre el escenario con luces verdes"&gt;
+                &lt;div class="card-body"&gt;
+                  &lt;span class="badge badge-subtle theme-accent mb-2"&gt;Viernes 16&lt;/span&gt;
+                  &lt;h3 class="fs-xl fw-bold mb-1"&gt;Luna Verde&lt;/h3&gt;
+                  &lt;p class="fg-2 fs-sm mb-0"&gt;Indie pop · Escenario Río&lt;/p&gt;
+                &lt;/div&gt;
+              &lt;/article&gt;
+            &lt;/div&gt;
+            &lt;div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="2 de 6"&gt;
+              &lt;article class="card h-100"&gt;
+                &lt;img src="https://picsum.photos/seed/nebula-faros/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Los Faros tocando guitarras al atardecer"&gt;
+                &lt;div class="card-body"&gt;
+                  &lt;span class="badge badge-subtle theme-accent mb-2"&gt;Viernes 16&lt;/span&gt;
+                  &lt;h3 class="fs-xl fw-bold mb-1"&gt;Los Faros&lt;/h3&gt;
+                  &lt;p class="fg-2 fs-sm mb-0"&gt;Rock · Escenario Bosque&lt;/p&gt;
+                &lt;/div&gt;
+              &lt;/article&gt;
+            &lt;/div&gt;
+            &lt;div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="3 de 6"&gt;
+              &lt;article class="card h-100"&gt;
+                &lt;img src="https://picsum.photos/seed/nebula-kora/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Kora y la Noche pinchando desde la cabina" loading="lazy"&gt;
+                &lt;div class="card-body"&gt;
+                  &lt;span class="badge badge-subtle theme-danger mb-2"&gt;Sábado 17&lt;/span&gt;
+                  &lt;h3 class="fs-xl fw-bold mb-1"&gt;Kora y la Noche&lt;/h3&gt;
+                  &lt;p class="fg-2 fs-sm mb-0"&gt;Electrónica · Escenario Luna&lt;/p&gt;
+                &lt;/div&gt;
+              &lt;/article&gt;
+            &lt;/div&gt;
+            &lt;div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="4 de 6"&gt;
+              &lt;article class="card h-100"&gt;
+                &lt;img src="https://picsum.photos/seed/nebula-eco/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Eco Sur cantando con el público de fondo" loading="lazy"&gt;
+                &lt;div class="card-body"&gt;
+                  &lt;span class="badge badge-subtle theme-danger mb-2"&gt;Sábado 17&lt;/span&gt;
+                  &lt;h3 class="fs-xl fw-bold mb-1"&gt;Eco Sur&lt;/h3&gt;
+                  &lt;p class="fg-2 fs-sm mb-0"&gt;Folk · Escenario Río&lt;/p&gt;
+                &lt;/div&gt;
+              &lt;/article&gt;
+            &lt;/div&gt;
+            &lt;div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="5 de 6"&gt;
+              &lt;article class="card h-100"&gt;
+                &lt;img src="https://picsum.photos/seed/nebula-vertigo/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Vértigo Club con luces de neón rosas" loading="lazy"&gt;
+                &lt;div class="card-body"&gt;
+                  &lt;span class="badge badge-subtle theme-info mb-2"&gt;Domingo 18&lt;/span&gt;
+                  &lt;h3 class="fs-xl fw-bold mb-1"&gt;Vértigo Club&lt;/h3&gt;
+                  &lt;p class="fg-2 fs-sm mb-0"&gt;Synth pop · Escenario Luna&lt;/p&gt;
+                &lt;/div&gt;
+              &lt;/article&gt;
+            &lt;/div&gt;
+            &lt;div class="carousel-item" role="group" aria-roledescription="diapositiva" aria-label="6 de 6"&gt;
+              &lt;article class="card h-100"&gt;
+                &lt;img src="https://picsum.photos/seed/nebula-mareas/600/600" width="600" height="600" class="card-img-top w-100 h-auto ratio-1x1 object-fit-cover" alt="Las Mareas en un concierto acústico" loading="lazy"&gt;
+                &lt;div class="card-body"&gt;
+                  &lt;span class="badge badge-subtle theme-info mb-2"&gt;Domingo 18&lt;/span&gt;
+                  &lt;h3 class="fs-xl fw-bold mb-1"&gt;Las Mareas&lt;/h3&gt;
+                  &lt;p class="fg-2 fs-sm mb-0"&gt;Acústico · Escenario Bosque&lt;/p&gt;
+                &lt;/div&gt;
+              &lt;/article&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class="d-flex justify-content-end gap-2 mt-4"&gt;
+            &lt;button class="btn-icon btn-subtle theme-secondary" type="button" data-bs-target="#carruselArtistas" data-bs-slide="prev"&gt;&lt;span class="carousel-icon-prev" aria-hidden="true"&gt;&lt;/span&gt;&lt;span class="visually-hidden"&gt;Anterior&lt;/span&gt;&lt;/button&gt;
+            &lt;button class="btn-icon btn-subtle theme-secondary" type="button" data-bs-target="#carruselArtistas" data-bs-slide="next"&gt;&lt;span class="carousel-icon-next" aria-hidden="true"&gt;&lt;/span&gt;&lt;span class="visually-hidden"&gt;Siguiente&lt;/span&gt;&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;!-- ============ 5. ENTRADAS CON TARJETAS 3D ============ --&gt;
+      &lt;section id="entradas" class="bg-1 py-12"&gt;
+        &lt;div class="container"&gt;
+          &lt;div class="text-center mb-8"&gt;
+            &lt;span class="text-uppercase fw-semibold fs-sm fg-accent"&gt;Entradas&lt;/span&gt;
+            &lt;h2 class="fs-4xl fw-bold mb-0"&gt;Elige cómo lo vives&lt;/h2&gt;
+          &lt;/div&gt;
+          &lt;div class="row row-cols-1 md:row-cols-3 g-6"&gt;
+            &lt;div class="col"&gt;
+              &lt;div class="tilt-zona h-100" data-max="10"&gt;
+                &lt;article class="card tilt h-100"&gt;
+                  &lt;div class="card-body p-6 vstack gap-3"&gt;
+                    &lt;span class="caja-icono theme-info"&gt;&lt;i class="bi bi-ticket-perforated" aria-hidden="true"&gt;&lt;/i&gt;&lt;/span&gt;
+                    &lt;h3 class="fs-xl fw-bold mb-0"&gt;Día suelto&lt;/h3&gt;
+                    &lt;p class="fs-4xl fw-bold mb-0"&gt;39 €&lt;/p&gt;
+                    &lt;ul class="list-unstyled vstack gap-2 fg-2 mb-0"&gt;
+                      &lt;li&gt;&lt;i class="bi bi-check-lg fg-success" aria-hidden="true"&gt;&lt;/i&gt; Un día, el que tú elijas&lt;/li&gt;
+                      &lt;li&gt;&lt;i class="bi bi-check-lg fg-success" aria-hidden="true"&gt;&lt;/i&gt; Acceso a los 3 escenarios&lt;/li&gt;
+                    &lt;/ul&gt;
+                    &lt;a href="#" class="btn-outline theme-secondary mt-auto"&gt;Elegir día&lt;/a&gt;
+                  &lt;/div&gt;
+                  &lt;div class="tilt-luz" aria-hidden="true"&gt;&lt;/div&gt;
+                &lt;/article&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="col"&gt;
+              &lt;div class="tilt-zona h-100" data-max="10"&gt;
+                &lt;article class="card tilt h-100 border-accent shadow-lg"&gt;
+                  &lt;div class="card-body p-6 vstack gap-3"&gt;
+                    &lt;div class="d-flex justify-content-between align-items-start"&gt;
+                      &lt;span class="caja-icono theme-accent"&gt;&lt;i class="bi bi-stars" aria-hidden="true"&gt;&lt;/i&gt;&lt;/span&gt;
+                      &lt;span class="badge theme-accent rounded-pill"&gt;El más vendido&lt;/span&gt;
+                    &lt;/div&gt;
+                    &lt;h3 class="fs-xl fw-bold mb-0"&gt;Abono 3 días&lt;/h3&gt;
+                    &lt;p class="fs-4xl fw-bold mb-0"&gt;89 €&lt;/p&gt;
+                    &lt;ul class="list-unstyled vstack gap-2 fg-2 mb-0"&gt;
+                      &lt;li&gt;&lt;i class="bi bi-check-lg fg-success" aria-hidden="true"&gt;&lt;/i&gt; Los tres días completos&lt;/li&gt;
+                      &lt;li&gt;&lt;i class="bi bi-check-lg fg-success" aria-hidden="true"&gt;&lt;/i&gt; Bus lanzadera incluido&lt;/li&gt;
+                      &lt;li&gt;&lt;i class="bi bi-check-lg fg-success" aria-hidden="true"&gt;&lt;/i&gt; Vaso reutilizable de regalo&lt;/li&gt;
+                    &lt;/ul&gt;
+                    &lt;a href="#" class="btn-solid theme-inverse mt-auto"&gt;Comprar abono&lt;/a&gt;
+                  &lt;/div&gt;
+                  &lt;div class="tilt-luz" aria-hidden="true"&gt;&lt;/div&gt;
+                &lt;/article&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="col"&gt;
+              &lt;div class="tilt-zona h-100" data-max="10"&gt;
+                &lt;article class="card tilt h-100"&gt;
+                  &lt;div class="card-body p-6 vstack gap-3"&gt;
+                    &lt;span class="caja-icono theme-warning"&gt;&lt;i class="bi bi-lightning-charge-fill" aria-hidden="true"&gt;&lt;/i&gt;&lt;/span&gt;
+                    &lt;h3 class="fs-xl fw-bold mb-0"&gt;VIP&lt;/h3&gt;
+                    &lt;p class="fs-4xl fw-bold mb-0"&gt;149 €&lt;/p&gt;
+                    &lt;ul class="list-unstyled vstack gap-2 fg-2 mb-0"&gt;
+                      &lt;li&gt;&lt;i class="bi bi-check-lg fg-success" aria-hidden="true"&gt;&lt;/i&gt; Abono de 3 días&lt;/li&gt;
+                      &lt;li&gt;&lt;i class="bi bi-check-lg fg-success" aria-hidden="true"&gt;&lt;/i&gt; Zona con sombra y aseos propios&lt;/li&gt;
+                      &lt;li&gt;&lt;i class="bi bi-check-lg fg-success" aria-hidden="true"&gt;&lt;/i&gt; Entrada rápida sin colas&lt;/li&gt;
+                    &lt;/ul&gt;
+                    &lt;a href="#" class="btn-outline theme-secondary mt-auto"&gt;Ir a VIP&lt;/a&gt;
+                  &lt;/div&gt;
+                  &lt;div class="tilt-luz" aria-hidden="true"&gt;&lt;/div&gt;
+                &lt;/article&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;!-- ============ 6. PATROCINADORES EN MARQUESINA ============ --&gt;
+      &lt;section class="container py-10 text-center" aria-labelledby="apoyoTitulo"&gt;
+        &lt;h2 class="fs-sm fw-semibold text-uppercase fg-3 mb-4" id="apoyoTitulo"&gt;Con el apoyo de&lt;/h2&gt;
+        &lt;div class="marquesina overflow-hidden py-3" id="marquesinaApoyos"&gt;
+          &lt;div class="marquesina-pista d-flex"&gt;
+            &lt;ul class="marquesina-grupo list-unstyled m-0"&gt;
+              &lt;li class="fs-xl fw-bold fg-3 text-nowrap"&gt;🎧 Radio Onda&lt;/li&gt;
+              &lt;li class="fs-xl fw-bold fg-3 text-nowrap"&gt;🍦 Helados Polar&lt;/li&gt;
+              &lt;li class="fs-xl fw-bold fg-3 text-nowrap"&gt;🚲 BiciRío&lt;/li&gt;
+              &lt;li class="fs-xl fw-bold fg-3 text-nowrap"&gt;🌿 Huerto Vivo&lt;/li&gt;
+              &lt;li class="fs-xl fw-bold fg-3 text-nowrap"&gt;☕ Café Lunar&lt;/li&gt;
+              &lt;li class="fs-xl fw-bold fg-3 text-nowrap"&gt;🎸 Taller Cuerdas&lt;/li&gt;
+            &lt;/ul&gt;
+            &lt;ul class="marquesina-grupo list-unstyled m-0" aria-hidden="true"&gt;
+              &lt;li class="fs-xl fw-bold fg-3 text-nowrap"&gt;🎧 Radio Onda&lt;/li&gt;
+              &lt;li class="fs-xl fw-bold fg-3 text-nowrap"&gt;🍦 Helados Polar&lt;/li&gt;
+              &lt;li class="fs-xl fw-bold fg-3 text-nowrap"&gt;🚲 BiciRío&lt;/li&gt;
+              &lt;li class="fs-xl fw-bold fg-3 text-nowrap"&gt;🌿 Huerto Vivo&lt;/li&gt;
+              &lt;li class="fs-xl fw-bold fg-3 text-nowrap"&gt;☕ Café Lunar&lt;/li&gt;
+              &lt;li class="fs-xl fw-bold fg-3 text-nowrap"&gt;🎸 Taller Cuerdas&lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;button type="button" class="btn-subtle theme-secondary btn-sm mt-3" data-marquesina-pausa aria-controls="marquesinaApoyos" aria-pressed="false"&gt;⏸ Pausar animación&lt;/button&gt;
+      &lt;/section&gt;
+    &lt;/main&gt;
+
+    &lt;!-- ============ 7. FOOTER EN COLUMNAS ============ --&gt;
+    &lt;footer class="footer-festival fg-body pt-12 pb-6" data-bs-theme="dark" id="contacto"&gt;
+      &lt;div class="container"&gt;
+        &lt;div class="row g-8"&gt;
+          &lt;div class="lg:col-4"&gt;
+            &lt;a class="fs-2xl fw-bold fg-body text-decoration-none" href="#inicio"&gt;&lt;i class="bi bi-stars" aria-hidden="true"&gt;&lt;/i&gt; Nébula Fest&lt;/a&gt;
+            &lt;p class="fg-2 mt-3"&gt;Música, arte y comida junto al río. Del 16 al 18 de julio de 2027.&lt;/p&gt;
+            &lt;ul class="social-hover list-unstyled d-flex flex-wrap gap-3 mb-0" aria-label="Redes sociales"&gt;
+              &lt;li&gt;&lt;a href="https://example.com/instagram" aria-label="Instagram"&gt;&lt;i class="bi bi-instagram" aria-hidden="true"&gt;&lt;/i&gt;&lt;/a&gt;&lt;/li&gt;
+              &lt;li&gt;&lt;a href="https://example.com/tiktok" aria-label="TikTok"&gt;&lt;i class="bi bi-tiktok" aria-hidden="true"&gt;&lt;/i&gt;&lt;/a&gt;&lt;/li&gt;
+              &lt;li&gt;&lt;a href="https://example.com/youtube" aria-label="YouTube"&gt;&lt;i class="bi bi-youtube" aria-hidden="true"&gt;&lt;/i&gt;&lt;/a&gt;&lt;/li&gt;
+              &lt;li&gt;&lt;a href="https://example.com/spotify" aria-label="Lista de Spotify del festival"&gt;&lt;i class="bi bi-spotify" aria-hidden="true"&gt;&lt;/i&gt;&lt;/a&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/div&gt;
+          &lt;nav class="col-6 lg:col" aria-label="Pie: festival"&gt;
+            &lt;h3 class="fs-sm fw-bold text-uppercase"&gt;Festival&lt;/h3&gt;
+            &lt;ul class="list-unstyled vstack gap-2 mb-0"&gt;
+              &lt;li&gt;&lt;a href="#cartel" class="fg-2"&gt;Cartel&lt;/a&gt;&lt;/li&gt;
+              &lt;li&gt;&lt;a href="#" class="fg-2"&gt;Horarios&lt;/a&gt;&lt;/li&gt;
+              &lt;li&gt;&lt;a href="#entradas" class="fg-2"&gt;Entradas&lt;/a&gt;&lt;/li&gt;
+              &lt;li&gt;&lt;a href="#" class="fg-2"&gt;Mapa del recinto&lt;/a&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/nav&gt;
+          &lt;nav class="col-6 lg:col" aria-label="Pie: ayuda"&gt;
+            &lt;h3 class="fs-sm fw-bold text-uppercase"&gt;Ayuda&lt;/h3&gt;
+            &lt;ul class="list-unstyled vstack gap-2 mb-0"&gt;
+              &lt;li&gt;&lt;a href="#" class="fg-2"&gt;Cómo llegar&lt;/a&gt;&lt;/li&gt;
+              &lt;li&gt;&lt;a href="#" class="fg-2"&gt;Accesibilidad&lt;/a&gt;&lt;/li&gt;
+              &lt;li&gt;&lt;a href="#" class="fg-2"&gt;Preguntas frecuentes&lt;/a&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/nav&gt;
+          &lt;address class="lg:col-3 mb-0"&gt;
+            &lt;h3 class="fs-sm fw-bold text-uppercase"&gt;Contacto&lt;/h3&gt;
+            &lt;p class="fg-2 mb-2"&gt;&lt;i class="bi bi-geo-alt" aria-hidden="true"&gt;&lt;/i&gt; Parque de la Ribera, Villaluz&lt;/p&gt;
+            &lt;p class="mb-2"&gt;&lt;i class="bi bi-envelope" aria-hidden="true"&gt;&lt;/i&gt; &lt;a href="mailto:hola@ejemplo.com"&gt;hola@ejemplo.com&lt;/a&gt;&lt;/p&gt;
+            &lt;p class="mb-0"&gt;&lt;i class="bi bi-telephone" aria-hidden="true"&gt;&lt;/i&gt; &lt;a href="tel:+34900000000"&gt;900 000 000&lt;/a&gt;&lt;/p&gt;
+          &lt;/address&gt;
+        &lt;/div&gt;
+        &lt;div class="d-flex flex-wrap justify-content-between gap-3 border-top mt-10 pt-5 fs-sm"&gt;
+          &lt;span class="fg-2"&gt;© &lt;span data-anio&gt;2026&lt;/span&gt; Nébula Fest · Festival inventado&lt;/span&gt;
+          &lt;span class="d-flex flex-wrap gap-4"&gt;&lt;a href="#" class="fg-2"&gt;Aviso legal&lt;/a&gt;&lt;a href="#" class="fg-2"&gt;Privacidad&lt;/a&gt;&lt;a href="#" class="fg-2"&gt;Cookies&lt;/a&gt;&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/footer&gt;
+
+    &lt;script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"&gt;&lt;/script&gt;
+    &lt;script&gt;
+      // ---- Cuenta atrás: sirve para cada [data-cuenta-atras] de la página ----
+      document.querySelectorAll('[data-cuenta-atras]').forEach(caja =&gt; {
+        const meta = new Date(caja.dataset.cuentaAtras).getTime()   // fecha y hora del festival
+        let reloj = 0
+
+        // Escribe un número con dos cifras como mínimo (7 → "07")
+        const poner = (unidad, valor) =&gt; {
+          caja.querySelector(`[data-unidad="${unidad}"]`).textContent = String(valor).padStart(2, '0')
+        }
+
+        function actualizar () {
+          const resto = Math.max(0, meta - Date.now())   // milisegundos que faltan (nunca negativo)
+          const seg = Math.floor(resto / 1000)
+          poner('dias', Math.floor(seg / 86400))
+          poner('horas', Math.floor(seg / 3600) % 24)
+          poner('minutos', Math.floor(seg / 60) % 60)
+          poner('segundos', seg % 60)
+          if (resto === 0) {                             // ¡ya ha llegado el día!
+            clearInterval(reloj)
+            caja.innerHTML = '&lt;p class="fs-2xl fw-bold mb-0"&gt;🎉 ¡El festival ya ha empezado!&lt;/p&gt;'
+          }
+        }
+
+        actualizar()                                     // pinta ya, sin esperar 1 segundo
+        reloj = setInterval(actualizar, 1000)
+      })
+
+      // ---- Tarjetas 3D: se inclinan siguiendo al puntero (ratón, dedo o lápiz) ----
+      const reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)')
+
+      document.querySelectorAll('.tilt-zona').forEach(zona =&gt; {
+        const tarjeta = zona.querySelector('.tilt')
+        const max = Number(zona.dataset.max) || 10   // grados máximos de giro
+        let caja = null                              // medidas de la zona (se toman al entrar)
+        let frame = 0                                // fotograma pendiente
+        let x = 0.5, y = 0.5                         // puntero dentro de la zona (de 0 a 1)
+
+        function pintar () {
+          frame = 0
+          tarjeta.style.setProperty('--ry', ((x - 0.5) * 2 * max).toFixed(2) + 'deg')
+          tarjeta.style.setProperty('--rx', ((0.5 - y) * 2 * max).toFixed(2) + 'deg')
+          tarjeta.style.setProperty('--mx', (x * 100).toFixed(1) + '%')
+          tarjeta.style.setProperty('--my', (y * 100).toFixed(1) + '%')
+        }
+
+        function mover (e) {
+          if (reducirMovimiento.matches) return       // "reducir movimiento": la tarjeta se queda quieta
+          caja ??= zona.getBoundingClientRect()
+          x = Math.min(Math.max((e.clientX - caja.left) / caja.width, 0), 1)
+          y = Math.min(Math.max((e.clientY - caja.top) / caja.height, 0), 1)
+          tarjeta.classList.add('siguiendo')
+          if (!frame) frame = requestAnimationFrame(pintar)   // como mucho, un cambio por fotograma
+        }
+
+        function soltar () {
+          caja = null
+          cancelAnimationFrame(frame)
+          tarjeta.classList.remove('siguiendo')
+          x = y = 0.5                                 // vuelta al centro (la transition la suaviza)
+          pintar()
+        }
+
+        zona.addEventListener('pointermove', mover)
+        zona.addEventListener('pointerleave', soltar)
+        zona.addEventListener('pointercancel', soltar)
+        zona.addEventListener('pointerup', e =&gt; { if (e.pointerType !== 'mouse') soltar() })
+        window.addEventListener('scroll', () =&gt; { caja = null }, { passive: true })
+      })
+
+      // ---- Botón de pausa de la marquesina (aria-pressed = pulsado / no pulsado) ----
+      document.querySelectorAll('[data-marquesina-pausa]').forEach(boton =&gt; {
+        const marquesina = document.getElementById(boton.getAttribute('aria-controls'))
+        boton.addEventListener('click', () =&gt; {
+          const pausada = marquesina.classList.toggle('pausada')
+          boton.setAttribute('aria-pressed', pausada)
+          boton.textContent = pausada ? '▶ Reanudar animación' : '⏸ Pausar animación'
+        })
+      })
+
+      // ---- Año del copyright siempre al día ----
+      document.querySelectorAll('[data-anio]').forEach(el =&gt; { el.textContent = new Date().getFullYear() })
+    &lt;/script&gt;
+    &lt;script type="module"&gt;
+      // En móvil, al pulsar un enlace del menú cerramos el drawer
+      import { Drawer } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+      document.querySelectorAll('.drawer .nav-link').forEach(enlace =&gt;
+        enlace.addEventListener('click', () =&gt; Drawer.getInstance(enlace.closest('.drawer'))?.hide()))
+    &lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        </section>
+
+        <!-- ============ AMPLIACIONES ============ -->
+        <section id="ampliaciones">
+          <h2 class="fs-3xl fw-bold">🚀 Ampliaciones</h2>
+          <p>¿Te ha sabido a poco? Retos de menos a más difíciles:</p>
+          <ol class="vstack gap-3">
+            <li><strong>🟢 Anclas que no se esconden.</strong> Añade <code>scroll-margin-top</code> a las secciones para que el menú fijo no tape los títulos, y <code>scroll-behavior: smooth</code> en <code>html</code>… solo con <code>prefers-reduced-motion: no-preference</code>.</li>
+            <li><strong>🟢 Botón “volver arriba”</strong> como el de la <a href="leccion-footer.html#subir">lección 20</a>, que solo aparezca cuando has bajado un poco.</li>
+            <li><strong>🟡 El menú que se encoge</strong> al hacer scroll (la receta <code>nav-encoge</code> de la <a href="leccion-menus.html#scroll">lección 19</a>) y marca el enlace de la sección en la que estás con ScrollSpy.</li>
+            <li><strong>🟡 Programa por días</strong> con pestañas (viernes / sábado / domingo), cada una con una tabla de horarios por escenario.</li>
+            <li><strong>🔴 Tarjetas que se voltean</strong>: en el reverso de cada artista, su canción recomendada y un botón de Spotify. Usa el <em>volteo</em> de la <a href="leccion-3d.html">lección 17</a>, que funcione también con teclado (un <code>&lt;button&gt;</code> que gire la tarjeta) y que la cara oculta no se pueda tabular (<code>inert</code>).</li>
+          </ol>
+        </section>
+
+        <!-- ============ AUTOEVALUACIÓN ============ -->
+        <section id="autoevaluacion">
+          <h2 class="fs-3xl fw-bold">✅ Autoevaluación</h2>
+          <p>Abre tu landing y repasa esta tabla con sinceridad. Si tienes 🥇 en casi todo, estás listo para los formularios profesionales.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Criterio</th><th>🥉 Funciona</th><th>🥈 Bien hecho</th><th>🥇 Profesional</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Menú</th><td>Está arriba y tiene enlaces</td><td>Fijo, con drawer en móvil</td><td>CTA siempre visible, el drawer se cierra al pulsar un enlace y las anclas no quedan tapadas</td></tr>
+                <tr><th scope="row">Hero</th><td>Título y botón</td><td>Pantalla completa, un CTA protagonista</td><td>Cuenta atrás con zona horaria, cifras que no bailan, contraste AA y fondo que respeta “reducir movimiento”</td></tr>
+                <tr><th scope="row">Carrusel</th><td>Se mueve con flechas</td><td>1/2/3 artistas según pantalla</td><td>Sin autoplay, siguiente asomando, ARIA completo y fotos que no saltan al cargar (<code>width</code>/<code>height</code>)</td></tr>
+                <tr><th scope="row">Efecto 3D</th><td>Las tarjetas giran</td><td>Giro sutil y vuelta suave</td><td>Luz que no tapa el botón, un cálculo por fotograma y quietas con “reducir movimiento”</td></tr>
+                <tr><th scope="row">Iconos y redes</th><td>Se ven los iconos</td><td>Iconos decorativos con <code>aria-hidden</code></td><td>Enlaces de redes con nombre, 44 px de zona táctil y hover también con teclado</td></tr>
+                <tr><th scope="row">Footer</th><td>Hay un pie con texto</td><td>Columnas que se adaptan</td><td><code>&lt;nav&gt;</code> con nombre, <code>&lt;address&gt;</code>, barra legal y año automático</td></tr>
+                <tr><th scope="row">Código</th><td>Se ve bien</td><td>Solo clases de v6</td><td>CSS propio mínimo, ordenado y comentado; cero errores en la consola</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-footer.html" class="btn-outline theme-secondary">← Lección 20: Footers</a>
+            <a href="leccion-formularios-pro.html" class="btn-solid theme-primary">Lección 21: Formularios profesionales →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+  <!-- ==========================================================
+       JAVASCRIPT DEL FESTIVAL (es el mismo que el de la página
+       completa; los bloques de código de cada paso salen de aquí)
+       ========================================================== -->
+  <script data-js="cuenta-atras">
+    // ---- Cuenta atrás: sirve para cada [data-cuenta-atras] de la página ----
+    document.querySelectorAll('[data-cuenta-atras]').forEach(caja => {
+      const meta = new Date(caja.dataset.cuentaAtras).getTime()   // fecha y hora del festival
+      let reloj = 0
+
+      // Escribe un número con dos cifras como mínimo (7 → "07")
+      const poner = (unidad, valor) => {
+        caja.querySelector(`[data-unidad="${unidad}"]`).textContent = String(valor).padStart(2, '0')
+      }
+
+      function actualizar () {
+        const resto = Math.max(0, meta - Date.now())   // milisegundos que faltan (nunca negativo)
+        const seg = Math.floor(resto / 1000)
+        poner('dias', Math.floor(seg / 86400))
+        poner('horas', Math.floor(seg / 3600) % 24)
+        poner('minutos', Math.floor(seg / 60) % 60)
+        poner('segundos', seg % 60)
+        if (resto === 0) {                             // ¡ya ha llegado el día!
+          clearInterval(reloj)
+          caja.innerHTML = '<p class="fs-2xl fw-bold mb-0">🎉 ¡El festival ya ha empezado!</p>'
+        }
+      }
+
+      actualizar()                                     // pinta ya, sin esperar 1 segundo
+      reloj = setInterval(actualizar, 1000)
+    })
+  </script>
+  <script data-js="tilt">
+    // ---- Tarjetas 3D: se inclinan siguiendo al puntero (ratón, dedo o lápiz) ----
+    const reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)')
+
+    document.querySelectorAll('.tilt-zona').forEach(zona => {
+      const tarjeta = zona.querySelector('.tilt')
+      const max = Number(zona.dataset.max) || 10   // grados máximos de giro
+      let caja = null                              // medidas de la zona (se toman al entrar)
+      let frame = 0                                // fotograma pendiente
+      let x = 0.5, y = 0.5                         // puntero dentro de la zona (de 0 a 1)
+
+      function pintar () {
+        frame = 0
+        tarjeta.style.setProperty('--ry', ((x - 0.5) * 2 * max).toFixed(2) + 'deg')
+        tarjeta.style.setProperty('--rx', ((0.5 - y) * 2 * max).toFixed(2) + 'deg')
+        tarjeta.style.setProperty('--mx', (x * 100).toFixed(1) + '%')
+        tarjeta.style.setProperty('--my', (y * 100).toFixed(1) + '%')
+      }
+
+      function mover (e) {
+        if (reducirMovimiento.matches) return       // "reducir movimiento": la tarjeta se queda quieta
+        caja ??= zona.getBoundingClientRect()
+        x = Math.min(Math.max((e.clientX - caja.left) / caja.width, 0), 1)
+        y = Math.min(Math.max((e.clientY - caja.top) / caja.height, 0), 1)
+        tarjeta.classList.add('siguiendo')
+        if (!frame) frame = requestAnimationFrame(pintar)   // como mucho, un cambio por fotograma
+      }
+
+      function soltar () {
+        caja = null
+        cancelAnimationFrame(frame)
+        tarjeta.classList.remove('siguiendo')
+        x = y = 0.5                                 // vuelta al centro (la transition la suaviza)
+        pintar()
+      }
+
+      zona.addEventListener('pointermove', mover)
+      zona.addEventListener('pointerleave', soltar)
+      zona.addEventListener('pointercancel', soltar)
+      zona.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') soltar() })
+      window.addEventListener('scroll', () => { caja = null }, { passive: true })
+    })
+  </script>
+  <script data-js="marquesina">
+    // ---- Botón de pausa de la marquesina (aria-pressed = pulsado / no pulsado) ----
+    document.querySelectorAll('[data-marquesina-pausa]').forEach(boton => {
+      const marquesina = document.getElementById(boton.getAttribute('aria-controls'))
+      boton.addEventListener('click', () => {
+        const pausada = marquesina.classList.toggle('pausada')
+        boton.setAttribute('aria-pressed', pausada)
+        boton.textContent = pausada ? '▶ Reanudar animación' : '⏸ Pausar animación'
+      })
+    })
+  </script>
+  <script data-js="anio">
+    // ---- Año del copyright siempre al día ----
+    document.querySelectorAll('[data-anio]').forEach(el => { el.textContent = new Date().getFullYear() })
+  </script>
+  <script type="module" data-js="drawer">
+    // En móvil, al pulsar un enlace del menú cerramos el drawer
+    import { Drawer } from './assets/bootstrap/js/bootstrap.bundle.min.js'
+    document.querySelectorAll('.drawer .nav-link').forEach(enlace =>
+      enlace.addEventListener('click', () => Drawer.getInstance(enlace.closest('.drawer'))?.hide()))
+  </script>
+
+  <script>
+    // =================================================================
+    // MAQUINARIA DE ESTA PÁGINA DEL CURSO (no la copies a tu web)
+    // =================================================================
+    // Los enlaces de ejemplo (href="#") no mueven la página
+    document.addEventListener('click', e => {
+      if (e.target.closest('a[href="#"]')) e.preventDefault()
+    })
+
+    // Contador de la checklist de requisitos
+    const casillas = document.querySelectorAll('#checklistProyecto .check')
+    const cuenta = document.getElementById('checklistCuenta')
+    casillas.forEach(c => c.addEventListener('change', () => {
+      const hechas = [...casillas].filter(x => x.checked).length
+      cuenta.textContent = `${hechas} / ${casillas.length}` + (hechas === casillas.length ? ' 🎉 ¡Landing lista para el festival!' : '')
+    }))
+
+    // Botón "Copiar todo el código"
+    const botonCopiar = document.getElementById('copiarCompleto')
+    botonCopiar.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById('codigoCompleto').textContent)
+        botonCopiar.textContent = '✅ ¡Copiado!'
+      } catch {
+        botonCopiar.textContent = 'Selecciona y copia a mano'
+      }
+      setTimeout(() => { botonCopiar.textContent = '📋 Copiar todo el código' }, 1800)
+    })
+  </script>
+</body>
+</html>

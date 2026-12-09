@@ -1,0 +1,1620 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proyecto práctico 7 · Tu mini sistema de diseño</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <!-- ===== El tema de la marca, en piezas (lo muestra el botón "Ver código") ===== -->
+  <style data-efecto="tokens">
+    /* ===== 1. TOKENS DE LA MARCA (sin capa, como el :root de Bootstrap) =====
+       Prefijo propio "--tv-" (Tinta Viva): nunca chocará con un --bs- futuro. */
+    :root {
+      /* Los dos colores de la marca: cambia SOLO estas dos líneas */
+      --tv-tinta: oklch(46% 0.12 235);   /* azul tinta (principal) */
+      --tv-coral: oklch(72% 0.15 40);    /* coral (acento) */
+
+      /* Escalas: mezclamos con blanco (claros) y con negro (oscuros),
+         igual que hace Bootstrap con sus tonos */
+      --tv-tinta-100: color-mix(in oklch, var(--bs-white) 85%, var(--tv-tinta));
+      --tv-tinta-300: color-mix(in oklch, var(--bs-white) 50%, var(--tv-tinta));
+      --tv-tinta-700: color-mix(in oklch, var(--bs-black) 30%, var(--tv-tinta));
+      --tv-tinta-900: color-mix(in oklch, var(--bs-black) 60%, var(--tv-tinta));
+      --tv-coral-100: color-mix(in oklch, var(--bs-white) 80%, var(--tv-coral));
+      --tv-coral-300: color-mix(in oklch, var(--bs-white) 45%, var(--tv-coral));
+      --tv-coral-700: color-mix(in oklch, var(--bs-black) 38%, var(--tv-coral));
+      --tv-coral-900: color-mix(in oklch, var(--bs-black) 68%, var(--tv-coral));
+
+      /* Neutros: papel para el día, noche para el modo oscuro */
+      --tv-papel: oklch(97.5% 0.012 85);
+      --tv-noche: oklch(20% 0.02 240);
+      --tv-tinta-texto: oklch(24% 0.03 240);   /* texto oscuro sobre coral */
+
+      /* Tipografía: titulares con serifa, texto con la fuente del sistema */
+      --tv-fuente-titulos: Georgia, "Times New Roman", serif;
+      --tv-fuente-texto: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+  <style data-efecto="marca">
+    /* ===== 2. BOOTSTRAP CON TU MARCA: variables globales (sin capa) =====
+       En tu web esto va en :root. En esta página lo ponemos en .tv
+       para no repintar el campus del curso. */
+    .tv {
+    /* Tipografía */
+    --bs-body-font-family: var(--tv-fuente-texto);
+    --bs-heading-font-family: var(--tv-fuente-titulos);
+    --bs-heading-font-weight: 700;
+
+    /* Formas: botones y campos más rectos, tarjetas más redondas */
+    --bs-radius-5: .25rem;
+    --bs-radius-7: 1.25rem;
+
+    /* Superficie: papel de día, noche de noche */
+    --bs-bg-body: light-dark(var(--tv-papel), var(--tv-noche));
+
+    /* El primary de Bootstrap pasa a ser la tinta de la marca */
+    --bs-primary-base: var(--tv-tinta);
+    --bs-primary-bg: var(--tv-tinta);
+    --bs-primary-fg: light-dark(var(--tv-tinta), var(--tv-tinta-300));
+    --bs-primary-fg-emphasis: light-dark(var(--tv-tinta-900), var(--tv-tinta-100));
+    --bs-primary-bg-subtle: light-dark(var(--tv-tinta-100), var(--tv-tinta-900));
+    --bs-primary-bg-muted: light-dark(var(--tv-tinta-300), var(--tv-tinta-700));
+    --bs-primary-border: light-dark(var(--tv-tinta-300), var(--tv-tinta-700));
+    --bs-primary-contrast: var(--bs-white);
+    /* Anillo de foco SÓLIDO (el de serie va al 50 % y no llega a 3:1) */
+    --bs-primary-focus-ring: light-dark(var(--tv-tinta), var(--tv-tinta-300));
+    --bs-focus-ring-offset: 2px;
+
+    /* Derivadas: Bootstrap las calculó en su :root y bajan "congeladas".
+       Como esto es un contenedor, hay que repetirlas (Lección 45, sección 6) */
+    --bs-link-color: var(--bs-primary-fg);
+    --bs-focus-ring-color: var(--bs-primary-focus-ring);
+    --bs-control-checked-bg: var(--bs-primary-base);
+    --bs-control-checked-border-color: var(--bs-primary-base);
+    --bs-control-active-bg: var(--bs-primary-base);
+    --bs-btn-input-bg: var(--bs-bg-body);
+    --bs-btn-input-fg: var(--bs-fg-body);
+
+    /* La fuente y el fondo solo los "lee" el body: el contenedor los vuelve a leer */
+    font-family: var(--bs-body-font-family);
+    background-color: var(--bs-bg-body);
+    color: var(--bs-fg-body);
+    }
+  </style>
+  <style data-efecto="tema">
+    /* ===== 3. TEMA PROPIO .theme-coral (en la MISMA capa que .theme-primary) ===== */
+    @layer helpers {
+      .theme-coral {
+        --bs-theme-base: var(--tv-coral);
+        --bs-theme-fg: light-dark(var(--tv-coral-700), var(--tv-coral-300));
+        --bs-theme-fg-emphasis: light-dark(var(--tv-coral-900), var(--tv-coral-100));
+        --bs-theme-bg: var(--tv-coral);
+        --bs-theme-bg-subtle: light-dark(var(--tv-coral-100), var(--tv-coral-900));
+        --bs-theme-bg-muted: light-dark(var(--tv-coral-300), var(--tv-coral-700));
+        --bs-theme-border: light-dark(var(--tv-coral-300), var(--tv-coral-700));
+        /* El coral claro no llega a 3:1 sobre papel: anillo con el tono oscuro */
+        --bs-theme-focus-ring: light-dark(var(--tv-coral-700), var(--tv-coral));
+        /* Coral es un color CLARO: el texto encima va oscuro, no blanco */
+        --bs-theme-contrast: var(--tv-tinta-texto);
+      }
+    }
+
+    /* Utilidades a juego, en la capa de utilidades de Bootstrap */
+    @layer utilities {
+      .bg-coral { --bs-bg: var(--tv-coral); background-color: var(--bs-bg); }
+      .bg-subtle-coral { background-color: light-dark(var(--tv-coral-100), var(--tv-coral-900)); }
+      .fg-coral { --bs-fg: light-dark(var(--tv-coral-700), var(--tv-coral-300)); color: var(--bs-fg); }
+      .fg-contrast-coral { color: var(--tv-tinta-texto); }
+      .border-coral { --bs-bc: var(--tv-coral); border-color: var(--bs-bc); }
+      .ff-titulos { font-family: var(--tv-fuente-titulos); }
+    }
+  </style>
+  <style data-efecto="ticket">
+    /* ===== 4. COMPONENTE PROPIO: .ticket (vale/cupón) ===== */
+    @layer custom {
+      .ticket {
+        /* Tokens del componente: con theme-* usa ese color; si no, el primary */
+        --ticket-color: var(--bs-theme-base, var(--bs-primary-base));
+        --ticket-bg: var(--bs-theme-bg-subtle, var(--bs-primary-bg-subtle));
+        --ticket-fg: var(--bs-theme-fg-emphasis, var(--bs-primary-fg-emphasis));
+        --ticket-borde: var(--bs-theme-border, var(--bs-primary-border));
+        --ticket-radio: var(--bs-radius-7);
+        --ticket-espacio: var(--bs-spacer-6);
+
+        display: grid;
+        grid-template-columns: 1fr;
+        background-color: var(--ticket-bg);
+        color: var(--ticket-fg);
+        border: var(--bs-border-width) solid var(--ticket-borde);
+        border-inline-start: .5rem solid var(--ticket-color);
+        border-radius: var(--ticket-radio);
+      }
+      .ticket-cuerpo,
+      .ticket-talon { padding: var(--ticket-espacio); }
+      .ticket-talon {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        justify-content: center;
+        gap: var(--bs-spacer-3);
+        border-top: 2px dashed var(--ticket-borde);   /* la "línea de corte" */
+      }
+      .ticket-codigo {
+        font-family: var(--bs-font-mono);
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: .1em;
+      }
+      /* Desde sm, el talón se pone a la derecha */
+      @media (width >= 576px) {
+        .ticket { grid-template-columns: 1fr auto; }
+        .ticket-talon { border-top: 0; border-inline-start: 2px dashed var(--ticket-borde); }
+      }
+      /* Movimiento SOLO si el usuario no ha pedido reducirlo */
+      @media (prefers-reduced-motion: no-preference) {
+        .ticket { transition: translate .2s ease, box-shadow .2s ease; }
+        .ticket:hover,
+        .ticket:focus-within { translate: 0 -3px; }
+      }
+      /* Más contraste si lo piden; borde visible con colores forzados */
+      @media (prefers-contrast: more) {
+        .ticket { --ticket-borde: currentColor; border-width: 2px; }
+      }
+      @media (forced-colors: active) {
+        .ticket { border: 2px solid CanvasText; }
+      }
+
+      /* Variante del toast con los colores de la marca: solo tokens */
+      .toast-marca {
+        --bs-toast-bg: var(--bs-primary-bg-subtle);
+        --bs-toast-color: var(--bs-primary-fg-emphasis);
+        --bs-toast-border-color: var(--bs-primary-border);
+        border-inline-start: .35rem solid var(--bs-primary-base);
+      }
+    }
+  </style>
+
+  <style>
+    /* ==========================================================
+       SOLO PARA ESTA PÁGINA (no lo copies):
+       el curso.css del campus pone su propia fuente a h1-h3 sin capa,
+       así que dentro de .tv le pedimos que vuelva a usar la de la marca.
+       En tu web no hace falta: basta con --bs-heading-font-family.
+       ========================================================== */
+    .tv :is(h1, h2, h3, h4, h5) { font-family: var(--bs-heading-font-family); letter-spacing: normal; }
+    .registro { max-height: 12rem; overflow: auto; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()" aria-label="Cambiar entre modo claro y oscuro"><span aria-hidden="true">🌓</span></button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-danger mb-4">🛠️ Proyecto práctico 7 · Tras la Lección 46</span>
+      <h1 class="fs-5xl fw-bold lh-1">Tu mini sistema de diseño 🎨</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Vas a crear el tema de una marca inventada (colores, letra, formas, un componente propio y un aviso con JavaScript) y una guía de estilo que lo enseña todo… y que pasa una auditoría de accesibilidad. Es el tema que usarás en la Lección 47 y en tu proyecto final.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2" style="top: 5rem" aria-label="Índice del proyecto">
+          <strong class="mb-2">En este proyecto</strong>
+          <a href="#construir">🎯 Qué vas a construir</a>
+          <a href="#repaso">🧰 Lo que vas a repasar</a>
+          <a href="#requisitos">📋 Requisitos</a>
+          <a href="#pasos">🪜 Paso a paso</a>
+          <a href="#paso-1" class="ps-3 fs-sm">1. Tokens de la marca</a>
+          <a href="#paso-2" class="ps-3 fs-sm">2. Bootstrap con tu marca</a>
+          <a href="#paso-3" class="ps-3 fs-sm">3. Un tema propio</a>
+          <a href="#paso-4" class="ps-3 fs-sm">4. Tu componente</a>
+          <a href="#paso-5" class="ps-3 fs-sm">5. JS de Bootstrap a fondo</a>
+          <a href="#paso-6" class="ps-3 fs-sm">6. La guía de estilo</a>
+          <a href="#paso-7" class="ps-3 fs-sm">7. Auditoría final</a>
+          <a href="#notas">💡 Notas del profe</a>
+          <a href="#codigo">📦 Código completo</a>
+          <a href="#ampliaciones">🚀 Ampliaciones</a>
+          <a href="#autoevaluacion">✅ Autoevaluación</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <div class="nota theme-info">
+          <p>👋 Hasta ahora has <em>usado</em> Bootstrap. En este proyecto lo vas a <strong>convertir en el sistema de diseño de una marca</strong>: un único archivo CSS (<code>tinta-viva.css</code>) que, enlazado después de Bootstrap, hace que cualquier página parezca “de la casa”. La marca es inventada: <strong>Tinta Viva</strong>, una papelería de barrio. Cuando termines, cámbiale el nombre y los dos colores y será <strong>tu</strong> tema.</p>
+        </div>
+
+        <!-- ============ QUÉ VAS A CONSTRUIR ============ -->
+        <section id="construir">
+          <h2 class="fs-3xl fw-bold">🎯 Qué vas a construir</h2>
+          <p>Una <strong>guía de estilo</strong>: la página donde un equipo consulta cómo son los colores, la letra, los botones, los formularios y los componentes de una marca. La nuestra tiene seis apartados y debajo de todo, la auditoría de accesibilidad. Este es el resultado terminado, en vivo (prueba “Copiar código” en los tickets, tabula por los botones y cambia entre claro y oscuro):</p>
+          <div class="demo" data-sin-codigo>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-4" role="group" aria-label="Modo de color de la guía">
+              <span class="fs-sm fw-semibold me-2">Ver la guía en:</span>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-modo-guia="light" aria-pressed="false">☀️ Claro</button>
+              <button type="button" class="btn-outline theme-secondary btn-sm" data-modo-guia="dark" aria-pressed="false">🌑 Oscuro</button>
+              <button type="button" class="btn-text theme-secondary btn-sm" data-modo-guia="" aria-pressed="true">Como la página</button>
+            </div>
+            <div class="tv rounded-7 border p-5 md:p-8 vstack gap-10" id="guia">
+              <div>
+                <p class="fs-xs fw-bold text-uppercase fg-coral mb-2">Sistema de diseño · v1</p>
+                <p class="ff-titulos fs-4xl fw-bold lh-1 mb-2"><span aria-hidden="true">✒️</span> Tinta Viva · Guía de estilo</p>
+                <p class="fs-lg fg-2 mb-0">Todo lo que necesitas para que cualquier página de Tinta Viva parezca de Tinta Viva.</p>
+              </div>
+              <!-- ===== COLORES ===== -->
+              <section id="colores" class="vstack gap-4" aria-labelledby="colores-titulo">
+                <h3 class="fs-3xl" id="colores-titulo">🎨 Colores</h3>
+                <p class="fg-2 mb-0">Cada muestra es una <strong>pareja</strong> fondo + texto que puedes usar tal cual. La pastilla mide su contraste en vivo (cámbialo a oscuro y vuelve a mirar).</p>
+                <div class="row row-cols-1 sm:row-cols-2 lg:row-cols-3 g-4">
+                  <div class="col"><div class="h-100 rounded-7 p-5 bg-primary fg-contrast-primary" data-contraste>
+                    <p class="fw-bold mb-1">Tinta</p>
+                    <code class="d-block fs-xs mb-3" style="color: inherit">bg-primary + fg-contrast-primary</code>
+                    <span data-ratio class="badge rounded-pill bg-body fg-body">…</span>
+                  </div></div>
+                  <div class="col"><div class="h-100 rounded-7 p-5 bg-subtle-primary fg-emphasis-primary" data-contraste>
+                    <p class="fw-bold mb-1">Tinta suave</p>
+                    <code class="d-block fs-xs mb-3" style="color: inherit">bg-subtle-primary + fg-emphasis-primary</code>
+                    <span data-ratio class="badge rounded-pill bg-body fg-body">…</span>
+                  </div></div>
+                  <div class="col"><div class="h-100 rounded-7 p-5 bg-coral fg-contrast-coral" data-contraste>
+                    <p class="fw-bold mb-1">Coral</p>
+                    <code class="d-block fs-xs mb-3" style="color: inherit">bg-coral + fg-contrast-coral</code>
+                    <span data-ratio class="badge rounded-pill bg-body fg-body">…</span>
+                  </div></div>
+                  <div class="col"><div class="h-100 rounded-7 p-5 bg-subtle-coral fg-coral" data-contraste>
+                    <p class="fw-bold mb-1">Coral suave</p>
+                    <code class="d-block fs-xs mb-3" style="color: inherit">bg-subtle-coral + fg-coral</code>
+                    <span data-ratio class="badge rounded-pill bg-body fg-body">…</span>
+                  </div></div>
+                  <div class="col"><div class="h-100 rounded-7 p-5 bg-body fg-body border" data-contraste>
+                    <p class="fw-bold mb-1">Papel / noche</p>
+                    <code class="d-block fs-xs mb-3" style="color: inherit">bg-body + fg-body</code>
+                    <span data-ratio class="badge rounded-pill bg-1 fg-body">…</span>
+                  </div></div>
+                  <div class="col"><div class="h-100 rounded-7 p-5 bg-body fg-2 border" data-contraste>
+                    <p class="fw-bold mb-1">Texto secundario</p>
+                    <code class="d-block fs-xs mb-3" style="color: inherit">bg-body + fg-2</code>
+                    <span data-ratio class="badge rounded-pill bg-1 fg-body">…</span>
+                  </div></div>
+                  <div class="col"><div class="h-100 rounded-7 p-5 bg-body border" style="color: var(--bs-link-color)" data-contraste>
+                    <p class="fw-bold mb-1 text-decoration-underline">Enlaces</p>
+                    <code class="d-block fs-xs mb-3" style="color: inherit">--bs-link-color</code>
+                    <span data-ratio class="badge rounded-pill bg-1 fg-body">…</span>
+                  </div></div>
+                  <div class="col"><div class="h-100 rounded-7 p-5 bg-body border" style="color: var(--bs-focus-ring-color)" data-contraste="3">
+                    <p class="fw-bold mb-1"><span class="d-inline-block rounded-3 px-2" style="outline: 3px solid currentColor; outline-offset: 2px">Anillo de foco</span></p>
+                    <code class="d-block fs-xs mt-3 mb-3" style="color: inherit">--bs-focus-ring-color (mín. 3:1)</code>
+                    <span data-ratio class="badge rounded-pill bg-1 fg-body">…</span>
+                  </div></div>
+                </div>
+              </section>
+
+              <!-- ===== TIPOGRAFÍA ===== -->
+              <section id="tipografia" class="vstack gap-4 border-top pt-8" aria-labelledby="tipografia-titulo">
+                <h3 class="fs-3xl" id="tipografia-titulo">✍️ Tipografía</h3>
+                <p class="fg-2 mb-0">Titulares con serifa (<code>--tv-fuente-titulos</code>) y texto con la fuente del sistema (<code>--tv-fuente-texto</code>). Los tamaños son los <code>fs-*</code> de Bootstrap.</p>
+                <div>
+                  <div class="row g-2 align-items-baseline border-bottom py-3">
+                    <div class="sm:col-3"><code class="fs-xs">fs-5xl · título de página</code></div>
+                    <div class="sm:col-9"><p class="ff-titulos fs-5xl fw-bold lh-1 mb-0">Escribe bonito</p></div>
+                  </div>
+                  <div class="row g-2 align-items-baseline border-bottom py-3">
+                    <div class="sm:col-3"><code class="fs-xs">fs-3xl · sección</code></div>
+                    <div class="sm:col-9"><p class="ff-titulos fs-3xl fw-bold mb-0">Cuadernos de papel reciclado</p></div>
+                  </div>
+                  <div class="row g-2 align-items-baseline border-bottom py-3">
+                    <div class="sm:col-3"><code class="fs-xs">fs-xl · subtítulo</code></div>
+                    <div class="sm:col-9"><p class="ff-titulos fs-xl fw-bold mb-0">Plumas, tintas y recambios</p></div>
+                  </div>
+                  <div class="row g-2 align-items-baseline border-bottom py-3">
+                    <div class="sm:col-3"><code class="fs-xs">fs-md · texto</code></div>
+                    <div class="sm:col-9"><p class="mb-0">En nuestra papelería de barrio cosemos a mano cada cuaderno. <a href="#tipografia">Así es un enlace</a>, así un <strong>texto importante</strong> y así un <code>trozo de código</code>.</p></div>
+                  </div>
+                  <div class="row g-2 align-items-baseline border-bottom py-3">
+                    <div class="sm:col-3"><code class="fs-xs">fs-sm · fg-2</code></div>
+                    <div class="sm:col-9"><p class="fs-sm fg-2 mb-0">Texto secundario para notas, fechas y ayudas.</p></div>
+                  </div>
+                  <div class="row g-2 align-items-baseline py-3">
+                    <div class="sm:col-3"><code class="fs-xs">fs-xs · etiqueta</code></div>
+                    <div class="sm:col-9"><p class="fs-xs fw-bold text-uppercase fg-primary mb-0">Novedad de temporada</p></div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- ===== BOTONES ===== -->
+              <section id="botones" class="vstack gap-4 border-top pt-8" aria-labelledby="botones-titulo">
+                <h3 class="fs-3xl" id="botones-titulo">🔘 Botones y avisos</h3>
+                <h4 class="fs-lg mb-0">Principal · <code>theme-primary</code> (tinta)</h4>
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" class="btn-solid theme-primary">Comprar</button>
+                  <button type="button" class="btn-outline theme-primary">Ver catálogo</button>
+                  <button type="button" class="btn-subtle theme-primary">Guardar</button>
+                  <button type="button" class="btn-text theme-primary">Más tarde</button>
+                </div>
+                <h4 class="fs-lg mb-0">Acento · <code>theme-coral</code></h4>
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" class="btn-solid theme-coral">¡Oferta!</button>
+                  <button type="button" class="btn-outline theme-coral">Ver ofertas</button>
+                  <button type="button" class="btn-subtle theme-coral">Avisarme</button>
+                  <button type="button" class="btn-text theme-coral">Condiciones</button>
+                </div>
+                <h4 class="fs-lg mb-0">Tamaños, estados e iconos</h4>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <button type="button" class="btn-solid theme-primary btn-sm">Pequeño</button>
+                  <button type="button" class="btn-solid theme-primary">Normal</button>
+                  <button type="button" class="btn-solid theme-primary btn-lg">Grande</button>
+                  <button type="button" class="btn-solid theme-primary" disabled>Desactivado</button>
+                  <button type="button" class="btn-outline theme-coral btn-icon" aria-label="Guardar en favoritos"><span aria-hidden="true">♥</span></button>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  <span class="badge theme-primary">Nuevo</span>
+                  <span class="badge theme-coral">-15 %</span>
+                  <span class="badge badge-subtle theme-coral">Últimas unidades</span>
+                </div>
+                <div class="alert theme-primary"><p><strong>Envío gratis</strong> en pedidos de más de 30 €.</p></div>
+                <div class="alert theme-coral"><p><strong>Rebajas de vuelta al cole:</strong> hasta el domingo.</p></div>
+              </section>
+
+              <!-- ===== FORMULARIOS ===== -->
+              <section id="formularios" class="vstack gap-4 border-top pt-8" aria-labelledby="formularios-titulo">
+                <h3 class="fs-3xl" id="formularios-titulo">📝 Formularios</h3>
+                <form class="row g-4 align-items-start" data-muestra novalidate>
+                  <div class="md:col-6 form-field">
+                    <label class="form-label" for="guiaNombre">Nombre</label>
+                    <input class="form-control" id="guiaNombre" type="text" autocomplete="name">
+                  </div>
+                  <div class="md:col-6 form-field">
+                    <label class="form-label" for="guiaEmail">Email (estado de error)</label>
+                    <input class="form-control is-invalid" id="guiaEmail" type="email" autocomplete="email" value="ana@" aria-invalid="true" aria-describedby="guiaEmailError">
+                    <div class="invalid-feedback" id="guiaEmailError">Falta el dominio: escribe algo como ana@correo.es</div>
+                  </div>
+                  <div class="md:col-6 form-field">
+                    <label class="form-label" for="guiaPapel">Tipo de papel</label>
+                    <select class="form-control" id="guiaPapel">
+                      <option>Liso</option>
+                      <option>Rayado</option>
+                      <option>Cuadrícula</option>
+                      <option>Puntos</option>
+                    </select>
+                  </div>
+                  <div class="md:col-6 form-field">
+                    <label class="form-label" for="guiaCodigo">Código postal (desactivado)</label>
+                    <input class="form-control" id="guiaCodigo" type="text" value="Solo envíos nacionales" disabled>
+                  </div>
+                  <div class="col-12 form-field">
+                    <label class="form-label" for="guiaMensaje">Dedicatoria</label>
+                    <textarea class="form-control" id="guiaMensaje" rows="2" aria-describedby="guiaMensajeAyuda"></textarea>
+                    <div class="form-text" id="guiaMensajeAyuda">La escribimos a mano en la primera página.</div>
+                  </div>
+                  <fieldset class="md:col-6">
+                    <legend class="fs-md fw-bold">Envío</legend>
+                    <div class="form-field">
+                      <input type="radio" class="radio" name="guiaEnvio" id="guiaEnvioTienda" checked>
+                      <label for="guiaEnvioTienda">Recoger en tienda</label>
+                    </div>
+                    <div class="form-field">
+                      <input type="radio" class="radio" name="guiaEnvio" id="guiaEnvioCasa">
+                      <label for="guiaEnvioCasa">A domicilio (24-48 h)</label>
+                    </div>
+                  </fieldset>
+                  <div class="md:col-6 vstack gap-2">
+                    <div class="form-field">
+                      <input type="checkbox" class="check" id="guiaRegalo" checked>
+                      <label for="guiaRegalo">Envolver para regalo</label>
+                    </div>
+                    <div class="form-field">
+                      <div class="switch">
+                        <input type="checkbox" id="guiaBoletin" role="switch" switch>
+                      </div>
+                      <label for="guiaBoletin">Recibir el boletín mensual</label>
+                    </div>
+                  </div>
+                  <div class="col-12 d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn-solid theme-primary">Enviar pedido</button>
+                    <button type="reset" class="btn-outline theme-secondary">Borrar</button>
+                  </div>
+                </form>
+              </section>
+
+              <!-- ===== COMPONENTE PROPIO ===== -->
+              <section id="componente" class="vstack gap-4 border-top pt-8" aria-labelledby="componente-titulo">
+                <h3 class="fs-3xl" id="componente-titulo">🎟️ Componente propio: <code>.ticket</code></h3>
+                <p class="fg-2 mb-0">Acepta cualquier <code>theme-*</code> y se deja retocar con utilidades (<code>shadow-lg</code>, <code>rounded-0</code>…). Pulsa “Copiar código”.</p>
+                <article class="ticket" aria-labelledby="guiaTicket1">
+                  <div class="ticket-cuerpo">
+                    <p class="fs-xs fw-bold text-uppercase mb-1">Vale de bienvenida</p>
+                    <h4 class="fs-2xl mb-2" id="guiaTicket1">-10 % en tu primer pedido</h4>
+                    <p class="fs-sm mb-0">Para cualquier producto de la tienda o de la web.</p>
+                  </div>
+                  <div class="ticket-talon">
+                    <span class="fs-xs">Tu código</span>
+                    <strong class="ticket-codigo">HOLA10</strong>
+                    <button type="button" class="btn-solid theme-primary btn-sm" data-copiar="HOLA10" aria-label="Copiar el código HOLA10">Copiar código</button>
+                  </div>
+                </article>
+                <article class="ticket theme-coral shadow-lg" aria-labelledby="guiaTicket2">
+                  <div class="ticket-cuerpo">
+                    <p class="fs-xs fw-bold text-uppercase mb-1">Vuelta al cole</p>
+                    <h4 class="fs-2xl mb-2" id="guiaTicket2">-15 % en cuadernos</h4>
+                    <p class="fs-sm mb-0">Válido hasta fin de mes. No acumulable.</p>
+                  </div>
+                  <div class="ticket-talon">
+                    <span class="fs-xs">Tu código</span>
+                    <strong class="ticket-codigo">TINTA15</strong>
+                    <button type="button" class="btn-solid theme-coral btn-sm" data-copiar="TINTA15" aria-label="Copiar el código TINTA15">Copiar código</button>
+                  </div>
+                </article>
+              </section>
+
+              <!-- ===== AUDITORÍA ===== -->
+              <section id="auditoria" class="vstack gap-4 border-top pt-8" aria-labelledby="auditoria-titulo">
+                <h3 class="fs-3xl" id="auditoria-titulo">♿ Auditoría de accesibilidad</h3>
+                <p class="fg-2 mb-0">Repásala en modo claro <strong>y</strong> en oscuro antes de dar el tema por bueno.</p>
+                <p class="fw-bold mb-0" id="auditoriaTexto" aria-live="polite">0 de 12 comprobados</p>
+                <div class="row row-cols-1 md:row-cols-2 g-4" id="auditoriaLista">
+                  <div class="col"><div class="card h-100"><div class="card-body vstack gap-2">
+                    <h4 class="fs-lg">🎨 Contraste</h4>
+                    <div class="form-field"><input type="checkbox" class="check" id="au-texto"><label for="au-texto">Todas las parejas de texto marcan ≥ 4.5:1 en claro y en oscuro</label></div>
+                    <div class="form-field"><input type="checkbox" class="check" id="au-coral"><label for="au-coral">Sobre coral el texto es oscuro (no blanco)</label></div>
+                    <div class="form-field"><input type="checkbox" class="check" id="au-color"><label for="au-color">Los errores se explican con texto, no solo en rojo</label></div>
+                  </div></div></div>
+                  <div class="col"><div class="card h-100"><div class="card-body vstack gap-2">
+                    <h4 class="fs-lg">🎯 Foco visible</h4>
+                    <div class="form-field"><input type="checkbox" class="check" id="au-anillo"><label for="au-anillo">El anillo de foco mide ≥ 3:1 y se ve en tinta y en coral</label></div>
+                    <div class="form-field"><input type="checkbox" class="check" id="au-outline"><label for="au-outline">Ningún <code>outline: none</code> sin sustituto</label></div>
+                  </div></div></div>
+                  <div class="col"><div class="card h-100"><div class="card-body vstack gap-2">
+                    <h4 class="fs-lg">⌨️ Teclado</h4>
+                    <div class="form-field"><input type="checkbox" class="check" id="au-tab"><label for="au-tab">Con <kbd>Tab</kbd> llego a todo y en orden lógico</label></div>
+                    <div class="form-field"><input type="checkbox" class="check" id="au-copiar"><label for="au-copiar">“Copiar código” funciona con <kbd>Enter</kbd> y <kbd>Espacio</kbd>, y el aviso se cierra con su ✕</label></div>
+                  </div></div></div>
+                  <div class="col"><div class="card h-100"><div class="card-body vstack gap-2">
+                    <h4 class="fs-lg">🏷️ ARIA y semántica</h4>
+                    <div class="form-field"><input type="checkbox" class="check" id="au-labels"><label for="au-labels">Cada campo tiene su <code>&lt;label&gt;</code>; el error usa <code>aria-invalid</code> + <code>aria-describedby</code></label></div>
+                    <div class="form-field"><input type="checkbox" class="check" id="au-iconos"><label for="au-iconos">Botones de icono con <code>aria-label</code>; emojis decorativos con <code>aria-hidden</code></label></div>
+                    <div class="form-field"><input type="checkbox" class="check" id="au-toast"><label for="au-toast">El aviso tiene <code>role="status"</code> y se anuncia solo</label></div>
+                  </div></div></div>
+                  <div class="col"><div class="card h-100"><div class="card-body vstack gap-2">
+                    <h4 class="fs-lg">🐢 Movimiento</h4>
+                    <div class="form-field"><input type="checkbox" class="check" id="au-motion"><label for="au-motion">Con “reducir movimiento” activado, el ticket ya no se eleva</label></div>
+                    <div class="form-field"><input type="checkbox" class="check" id="au-contraste-mas"><label for="au-contraste-mas">Con <code>prefers-contrast: more</code> el ticket gana un borde fuerte</label></div>
+                  </div></div></div>
+                </div>
+              </section>
+            </div>
+          </div>
+          <p class="mt-4 fs-sm fg-2">El código completo de la página (y del archivo <code>tinta-viva.css</code>) lo tienes en <a href="#codigo">📦 Código completo</a>.</p>
+        </section>
+
+        <!-- ============ REPASO ============ -->
+        <section id="repaso">
+          <h2 class="fs-3xl fw-bold">🧰 Lo que vas a repasar</h2>
+          <ul class="vstack gap-2">
+            <li><a href="leccion-css-bootstrap.html">Lección 43 · El CSS de Bootstrap a fondo</a>: tu CSS se enlaza <strong>después</strong> de Bootstrap, y todo se controla con variables <code>--bs-*</code>.</li>
+            <li><a href="leccion-js-bootstrap.html">Lección 44 · El JavaScript de Bootstrap a fondo</a>: módulo ES, <code>import { Toast }</code> con la misma URL y escuchadores delegados en <code>document</code>.</li>
+            <li><a href="leccion-personalizacion.html">Lección 45 · Personalización avanzada</a>: los 3 niveles, las capas <code>@layer</code>, las derivadas “congeladas”, los tokens por componente, las variantes y el <code>.theme-marca</code>.</li>
+            <li><a href="leccion-accesibilidad.html">Lección 46 · Accesibilidad</a>: contraste, foco visible, teclado, ARIA y <code>prefers-reduced-motion</code>.</li>
+            <li>Y de antes: <a href="leccion-03-colores-y-temas.html">colores y temas</a> (<code>oklch</code>, <code>light-dark()</code>), <a href="leccion-formularios.html">formularios</a> y <a href="leccion-toasts.html">toasts</a>.</li>
+          </ul>
+        </section>
+
+        <!-- ============ REQUISITOS ============ -->
+        <section id="requisitos">
+          <h2 class="fs-3xl fw-bold">📋 Requisitos</h2>
+          <p>Tu sistema de diseño está terminado cuando cumple todo esto. Ve marcando (no se guarda: es para ti).</p>
+          <div class="card"><div class="card-body vstack gap-2">
+            <div class="form-field"><input type="checkbox" class="check" id="req1"><label for="req1">Una marca inventada con nombre, <strong>dos colores</strong> y <strong>dos fuentes</strong> (titulares y texto).</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req2"><label for="req2">Tokens propios en <code>:root</code>, <strong>sin capa</strong> y con tu prefijo (<code>--tv-</code>, <code>--mimarca-</code>…).</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req3"><label for="req3">Las variables globales de Bootstrap apuntan a tu marca: primary, fuente, radios y anillo de foco.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req4"><label for="req4">Un tema propio <code>.theme-tucolor</code> en <code>@layer helpers</code> y sus utilidades en <code>@layer utilities</code>.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req5"><label for="req5">Un componente propio en <code>@layer custom</code>, con sus propios tokens, que acepta <code>theme-*</code> y se deja retocar con utilidades.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req6"><label for="req6">JavaScript de Bootstrap con su API: <code>getOrCreateInstance</code> con opciones, <code>show()</code> y al menos un evento <code>*.bs.toast</code>.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req7"><label for="req7">Una página “guía de estilo” con colores, tipografía, botones, formularios y tu componente.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req8"><label for="req8">Auditoría pasada en claro y en oscuro: contraste, foco visible, teclado, ARIA y movimiento reducido.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req9"><label for="req9">Todo el tema en <strong>un archivo aparte</strong> (<code>css/tinta-viva.css</code>), listo para reutilizar.</label></div>
+          </div></div>
+        </section>
+
+        <!-- ============ PASO A PASO ============ -->
+        <section id="pasos" class="vstack gap-10">
+          <div>
+            <h2 class="fs-3xl fw-bold">🪜 Paso a paso</h2>
+            <p class="mb-0">Siete pasos, de abajo arriba: primero los <strong>valores</strong>, luego Bootstrap, luego lo tuyo, luego el JavaScript y al final la comprobación. Crea una carpeta <code>tinta-viva/</code> con <code>guia-de-estilo.html</code> y <code>css/tinta-viva.css</code>, y abre la página con un servidor local (Live Server), que el JavaScript es un módulo.</p>
+          </div>
+
+          <!-- PASO 1 -->
+          <div id="paso-1" class="vstack gap-4">
+            <h3 class="fs-2xl fw-bold mb-0">Paso 1 · Bautiza tu marca y crea sus tokens</h3>
+            <p class="mb-0">Un <strong>token</strong> es una decisión de diseño con nombre: “nuestro azul”, “nuestra letra de titulares”. Van en <code>:root</code>, <strong>sin capa</strong> (como el <code>:root</code> de Bootstrap) y con un prefijo tuyo para no chocar nunca con un <code>--bs-</code>. A partir de <strong>un</strong> color sacamos una escala con <code>color-mix()</code>: mezclado con blanco, los tonos claros; con negro, los oscuros. Así, cambiar de marca es cambiar dos líneas.</p>
+            <div class="demo resultado" data-css="tokens">
+              <div class="vstack gap-3">
+                <div class="d-flex flex-wrap gap-2 fs-xs fw-bold">
+                  <div class="flex-grow-1 rounded-5 p-3" style="background: var(--tv-tinta-100); color: var(--tv-tinta-900)">tinta-100</div>
+                  <div class="flex-grow-1 rounded-5 p-3" style="background: var(--tv-tinta-300); color: var(--tv-tinta-900)">tinta-300</div>
+                  <div class="flex-grow-1 rounded-5 p-3" style="background: var(--tv-tinta); color: #fff">tinta</div>
+                  <div class="flex-grow-1 rounded-5 p-3" style="background: var(--tv-tinta-700); color: #fff">tinta-700</div>
+                  <div class="flex-grow-1 rounded-5 p-3" style="background: var(--tv-tinta-900); color: #fff">tinta-900</div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 fs-xs fw-bold">
+                  <div class="flex-grow-1 rounded-5 p-3" style="background: var(--tv-coral-100); color: var(--tv-tinta-texto)">coral-100</div>
+                  <div class="flex-grow-1 rounded-5 p-3" style="background: var(--tv-coral-300); color: var(--tv-tinta-texto)">coral-300</div>
+                  <div class="flex-grow-1 rounded-5 p-3" style="background: var(--tv-coral); color: var(--tv-tinta-texto)">coral</div>
+                  <div class="flex-grow-1 rounded-5 p-3" style="background: var(--tv-coral-700); color: #fff">coral-700</div>
+                  <div class="flex-grow-1 rounded-5 p-3" style="background: var(--tv-coral-900); color: #fff">coral-900</div>
+                </div>
+                <p class="fs-2xl mb-0" style="font-family: var(--tv-fuente-titulos)">Titulares con serifa: Georgia</p>
+                <p class="mb-0" style="font-family: var(--tv-fuente-texto)">Texto con la fuente del sistema: rápida y sin descargas.</p>
+              </div>
+            </div>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">💡 Pista: ¿qué porcentajes de <code>color-mix()</code> elijo?</summary>
+              <p class="mt-3 mb-0">Empieza con 85 % y 50 % de blanco para los claros (fondos suaves y bordes) y 30 % y 60 % de negro para los oscuros (texto con énfasis y fondos de modo oscuro). Luego ajusta a ojo y <strong>mide el contraste</strong> (paso 7). Si tu color es muy claro (amarillo, coral, lima), te harán falta oscuros más oscuros.</p>
+            </details>
+          </div>
+
+          <!-- PASO 2 -->
+          <div id="paso-2" class="vstack gap-4">
+            <h3 class="fs-2xl fw-bold mb-0">Paso 2 · Viste a Bootstrap con tu marca (nivel 1: variables)</h3>
+            <p class="mb-0">Ahora le decimos a Bootstrap que use tus tokens: el <strong>primary</strong> pasa a ser tu tinta, cambian la fuente (<code>--bs-body-font-family</code> y <code>--bs-heading-font-family</code>), los radios y el fondo. No escribimos ni un <code>border-radius</code> ni un <code>color</code>: solo variables, y todos los componentes las recogen solos. El mismo HTML, a la izquierda sin tema y a la derecha dentro de <code>.tv</code>:</p>
+            <div class="demo resultado" data-css="marca">
+              <div class="row g-4">
+                <div class="md:col-6">
+                  <div class="card h-100"><div class="card-body">
+                    <h4 class="fs-xl">Bootstrap tal cual</h4>
+                    <p class="mb-0">Con un <a href="#paso-2">enlace</a> de ejemplo.</p>
+                    <div class="form-field"><label class="form-label" for="p2aEmail">Email</label><input class="form-control" id="p2aEmail" type="email" autocomplete="email"></div>
+                    <div class="form-field"><input type="checkbox" class="check" id="p2aCheck" checked><label for="p2aCheck">Recordarme</label></div>
+                    <button type="button" class="btn-solid theme-primary align-self-start">Entrar</button>
+                  </div></div>
+                </div>
+                <div class="md:col-6">
+                  <div class="tv rounded-7 h-100">
+                    <div class="card h-100"><div class="card-body">
+                      <h4 class="fs-xl">Con el tema de la marca</h4>
+                      <p class="mb-0">Con un <a href="#paso-2">enlace</a> de ejemplo.</p>
+                      <div class="form-field"><label class="form-label" for="p2bEmail">Email</label><input class="form-control" id="p2bEmail" type="email" autocomplete="email"></div>
+                      <div class="form-field"><input type="checkbox" class="check" id="p2bCheck" checked><label for="p2bCheck">Recordarme</label></div>
+                      <button type="button" class="btn-solid theme-primary align-self-start">Entrar</button>
+                    </div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="nota theme-warning">
+              <p>⚠️ <strong>¿Por qué <code>.tv</code> y no <code>:root</code>?</strong> Solo porque esta página es el campus del curso y no queremos repintarlo. Al ser un <strong>contenedor</strong>, hemos tenido que repetir las <strong>derivadas</strong> (<code>--bs-link-color</code>, <code>--bs-focus-ring-color</code>, <code>--bs-control-checked-bg</code>, <code>--bs-btn-input-bg</code>…), justo la trampa de la <a href="leccion-personalizacion.html#derivadas">Lección 45, sección 6</a>. En tu <code>tinta-viva.css</code> lo escribes en <code>:root</code> y las derivadas sobran (aunque no estorban). Lo tienes así en el <a href="#codigo">código completo</a>.</p>
+            </div>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">💡 Pista: “he cambiado <code>--bs-radius-5</code> y <code>rounded-5</code> sigue igual”</summary>
+              <p class="mt-3 mb-0">Normal: las utilidades llevan el valor escrito a fuego (<code>.rounded-5 { border-radius: .5rem }</code>). Las variables cambian a los <strong>componentes</strong> (botones, campos, tarjetas). Para que cambien las utilidades haría falta Sass (nivel 3), y para este proyecto no lo necesitas.</p>
+            </details>
+          </div>
+
+          <!-- PASO 3 -->
+          <div id="paso-3" class="vstack gap-4">
+            <h3 class="fs-2xl fw-bold mb-0">Paso 3 · El segundo color, como un tema más: <code>.theme-coral</code></h3>
+            <p class="mb-0">El coral no sustituye a nada: es un tema <strong>nuevo</strong>, igual que <code>.theme-marca</code> en la Lección 45. Rellenas los 9 roles <code>--bs-theme-*</code> dentro de <code>@layer helpers</code> (la capa de <code>.theme-primary</code>) y ya funciona en botones, insignias, alertas… Las utilidades a juego (<code>bg-coral</code>, <code>fg-coral</code>…) van en <code>@layer utilities</code>. Fíjate en <code>--bs-theme-contrast</code>: el coral es un color <strong>claro</strong>, así que el texto encima va oscuro.</p>
+            <div class="demo resultado" data-css="tema">
+              <div class="tv rounded-7 p-5 vstack gap-4">
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" class="btn-solid theme-coral">Solid</button>
+                  <button type="button" class="btn-outline theme-coral">Outline</button>
+                  <button type="button" class="btn-subtle theme-coral">Subtle</button>
+                  <button type="button" class="btn-text theme-coral">Text</button>
+                  <span class="badge theme-coral align-self-center">-15 %</span>
+                </div>
+                <div class="alert theme-coral"><p>🧡 Una alerta con el tema coral.</p></div>
+                <div class="d-flex flex-wrap gap-3">
+                  <div class="bg-coral fg-contrast-coral p-4 rounded-7">bg-coral + fg-contrast-coral</div>
+                  <div class="bg-subtle-coral fg-coral p-4 rounded-7 border border-coral">bg-subtle-coral + fg-coral + border-coral</div>
+                </div>
+              </div>
+            </div>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">💡 Pista: ¿por qué no meto <code>.theme-coral</code> sin capa?</summary>
+              <p class="mt-3 mb-0">Porque entonces le ganaría a cualquier <code>theme-*</code> que pusieras en un hijo (por ejemplo un botón <code>theme-primary</code> dentro de una alerta coral) y no podrías anidar temas. En <code>helpers</code> juega con las mismas reglas que los temas de Bootstrap.</p>
+            </details>
+          </div>
+
+          <!-- PASO 4 -->
+          <div id="paso-4" class="vstack gap-4">
+            <h3 class="fs-2xl fw-bold mb-0">Paso 4 · Tu componente: el <code>.ticket</code> (nivel 2: <code>@layer custom</code>)</h3>
+            <p class="mb-0">Un vale de descuento con su línea de corte. Sigue la receta de la Lección 45: primero <strong>sus tokens</strong> (<code>--ticket-color</code>, <code>--ticket-radio</code>…), que leen <code>--bs-theme-*</code> si hay un <code>theme-*</code> y el primary si no; después las propiedades, que solo usan esos tokens. Al vivir en <code>@layer custom</code>, gana a los componentes de Bootstrap pero <strong>las utilidades le siguen ganando a él</strong>: mira el tercero, con <code>theme-success rounded-0</code>.</p>
+            <div class="demo resultado" data-css="ticket">
+              <div class="tv rounded-7 p-5 vstack gap-5">
+                <article class="ticket" aria-labelledby="p4t1">
+                  <div class="ticket-cuerpo">
+                    <p class="fs-xs fw-bold text-uppercase mb-1">Sin theme-*</p>
+                    <h4 class="fs-2xl mb-2" id="p4t1">-10 % en tu primer pedido</h4>
+                    <p class="fs-sm mb-0">Usa el primary (la tinta).</p>
+                  </div>
+                  <div class="ticket-talon">
+                    <span class="fs-xs">Tu código</span>
+                    <strong class="ticket-codigo">HOLA10</strong>
+                    <button type="button" class="btn-solid theme-primary btn-sm" data-copiar="HOLA10" aria-label="Copiar el código HOLA10">Copiar código</button>
+                  </div>
+                </article>
+                <article class="ticket theme-coral shadow-lg" aria-labelledby="p4t2">
+                  <div class="ticket-cuerpo">
+                    <p class="fs-xs fw-bold text-uppercase mb-1">theme-coral + shadow-lg</p>
+                    <h4 class="fs-2xl mb-2" id="p4t2">-15 % en cuadernos</h4>
+                    <p class="fs-sm mb-0">Un tema y una utilidad: sin tocar el CSS.</p>
+                  </div>
+                  <div class="ticket-talon">
+                    <span class="fs-xs">Tu código</span>
+                    <strong class="ticket-codigo">TINTA15</strong>
+                    <button type="button" class="btn-solid theme-coral btn-sm" data-copiar="TINTA15" aria-label="Copiar el código TINTA15">Copiar código</button>
+                  </div>
+                </article>
+                <article class="ticket theme-success rounded-0" aria-labelledby="p4t3">
+                  <div class="ticket-cuerpo">
+                    <p class="fs-xs fw-bold text-uppercase mb-1">theme-success + rounded-0</p>
+                    <h4 class="fs-2xl mb-2" id="p4t3">Envío gratis</h4>
+                    <p class="fs-sm mb-0">Un tema de Bootstrap… y una utilidad que gana al componente.</p>
+                  </div>
+                  <div class="ticket-talon">
+                    <span class="fs-xs">Tu código</span>
+                    <strong class="ticket-codigo">ENVIO0</strong>
+                    <button type="button" class="btn-solid theme-success btn-sm" data-copiar="ENVIO0" aria-label="Copiar el código ENVIO0">Copiar código</button>
+                  </div>
+                </article>
+              </div>
+            </div>
+            <div class="nota">
+              <p>💡 <strong>Identidad en la clase, colocación en las utilidades.</strong> El <code>.ticket</code> decide qué <em>es</em> un ticket (línea de corte, borde de color, letra del código). Dónde va, cuánto mide o si lleva sombra lo decides en el HTML con utilidades (<code>shadow-lg</code>, <code>mx-auto</code>, <code>w-100</code>…). Y para cambiar su relleno, toca su token: <code>style="--ticket-espacio: 2rem"</code>.</p>
+            </div>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">💡 Pista: “mi componente no acepta <code>rounded-0</code>”</summary>
+              <p class="mt-3 mb-0">Seguro que tu CSS está <strong>sin capa</strong>: el CSS sin capa gana a todas las capas, también a <code>utilities</code>. Envuélvelo en <code>@layer custom { … }</code>.</p>
+            </details>
+          </div>
+
+          <!-- PASO 5 -->
+          <div id="paso-5" class="vstack gap-4">
+            <h3 class="fs-2xl fw-bold mb-0">Paso 5 · JavaScript de Bootstrap a fondo: el aviso de “código copiado”</h3>
+            <p class="mb-0">Al pulsar “Copiar código” copiamos el código al portapapeles y lo confirmamos con un <strong>toast</strong> de la marca (la variante <code>.toast-marca</code> del paso 4, hecha solo con tokens <code>--bs-toast-*</code>). Aquí usamos la <strong>API completa</strong>: crear la instancia con opciones, <code>show()</code>, <code>hide()</code>, <code>isShown()</code> y los cuatro eventos. Pulsa el botón y mira el registro:</p>
+            <div class="demo resultado">
+              <template class="fuente">
+<article class="ticket theme-coral" aria-labelledby="ticketPapel">
+  <div class="ticket-cuerpo">
+    <p class="fs-xs fw-bold text-uppercase mb-1">Socios del club</p>
+    <h3 class="fs-2xl mb-2" id="ticketPapel">-5 % en papel de regalo</h3>
+  </div>
+  <div class="ticket-talon">
+    <span class="fs-xs">Tu código</span>
+    <strong class="ticket-codigo">PAPEL5</strong>
+    <button type="button" class="btn-solid theme-coral btn-sm" data-copiar="PAPEL5" aria-label="Copiar el código PAPEL5">Copiar código</button>
+  </div>
+</article>
+
+<!-- El aviso: al final del <body>, oculto hasta que lo muestra el JS -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div class="toast toast-marca" id="tvAviso" role="status" aria-atomic="true">
+    <div class="toast-body d-flex align-items-center gap-3">
+      <span aria-hidden="true">✂️</span>
+      <span class="me-auto" id="tvAvisoTexto">Código copiado.</span>
+      <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+    </div>
+  </div>
+</div>
+              </template>
+              <div class="tv rounded-7 p-5 vstack gap-4">
+                <article class="ticket theme-coral" aria-labelledby="p5t1">
+                  <div class="ticket-cuerpo">
+                    <p class="fs-xs fw-bold text-uppercase mb-1">Socios del club</p>
+                    <h4 class="fs-2xl mb-2" id="p5t1">-5 % en papel de regalo</h4>
+                  </div>
+                  <div class="ticket-talon">
+                    <span class="fs-xs">Tu código</span>
+                    <strong class="ticket-codigo">PAPEL5</strong>
+                    <button type="button" class="btn-solid theme-coral btn-sm" data-copiar="PAPEL5" aria-label="Copiar el código PAPEL5">Copiar código</button>
+                  </div>
+                </article>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <button type="button" class="btn-outline theme-secondary btn-sm" id="apiOcultar">aviso.hide()</button>
+                  <button type="button" class="btn-outline theme-secondary btn-sm" id="apiVisible">aviso.isShown()</button>
+                  <div class="form-field ms-2">
+                    <input type="checkbox" class="check" id="apiFijar">
+                    <label for="apiFijar">Fijar el aviso (cancela <code>hide.bs.toast</code>)</label>
+                  </div>
+                </div>
+                <div class="card"><div class="card-body">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <strong class="fs-sm">📜 Registro de eventos</strong>
+                    <button type="button" class="btn-text theme-secondary btn-sm" id="registroVaciar">Vaciar</button>
+                  </div>
+                  <ol class="registro font-monospace fs-xs mb-0" id="registroEventos"></ol>
+                </div></div>
+                <!-- El aviso de toda la página (también lo usan los tickets de la guía) -->
+                <div class="toast-container position-fixed bottom-0 end-0 p-3">
+                  <div class="toast toast-marca" id="tvAviso" role="status" aria-atomic="true">
+                    <div class="toast-body d-flex align-items-center gap-3">
+                      <span aria-hidden="true">✂️</span>
+                      <span class="me-auto" id="tvAvisoTexto">Código copiado.</span>
+                      <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="mb-0">El JavaScript, en un <code>&lt;script type="module"&gt;</code> después del de Bootstrap (misma URL, así que no se descarga dos veces):</p>
+<pre class="bloque"><code>import { Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+const avisoEl = document.getElementById('tvAviso')
+const textoAviso = document.getElementById('tvAvisoTexto')
+const aviso = Toast.getOrCreateInstance(avisoEl, { delay: 5000 })   // opciones al CREAR
+
+// Un solo escuchador en document (delegación): vale para todos los data-copiar
+document.addEventListener('click', async evento =&gt; {
+  const boton = evento.target.closest('[data-copiar]')
+  if (!boton) return
+  const codigo = boton.dataset.copiar
+  try {
+    await navigator.clipboard.writeText(codigo)
+    textoAviso.textContent = `Código ${codigo} copiado. ¡Pégalo al pagar!`
+  } catch {
+    textoAviso.textContent = `Tu código es ${codigo}. Cópialo a mano.`
+  }
+  boton.textContent = '✔ Copiado'
+  aviso.show()   // si ya estaba visible, reinicia el reloj
+})
+
+// Los 4 eventos: show y hide se pueden cancelar; shown y hidden, no
+avisoEl.addEventListener('show.bs.toast', () =&gt; console.log('va a aparecer'))
+avisoEl.addEventListener('shown.bs.toast', () =&gt; console.log('ya se ve: empieza el reloj'))
+avisoEl.addEventListener('hide.bs.toast', evento =&gt; {
+  // Ejemplo: que no se cierre solo mientras el ratón está encima
+  if (avisoEl.matches(':hover')) evento.preventDefault()   // cancela el cierre
+})
+avisoEl.addEventListener('hidden.bs.toast', () =&gt; {
+  // Ya oculto: los botones vuelven a su texto
+  document.querySelectorAll('[data-copiar]').forEach(b =&gt; { b.textContent = 'Copiar código' })
+})</code></pre>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">💡 Pista: “he pasado <code>{ delay: 10000 }</code> y sigue durando 5 segundos”</summary>
+              <p class="mt-3 mb-0">Las opciones se leen <strong>al crear</strong> la instancia. Si ya existía (por ejemplo, porque otro trozo de código llamó antes a <code>getOrCreateInstance</code> sin opciones), las nuevas se ignoran. Crea la instancia <strong>una vez</strong>, arriba, con sus opciones, y reutilízala.</p>
+            </details>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">💡 Pista: ¿por qué escuchar en <code>document</code> y no en cada botón?</summary>
+              <p class="mt-3 mb-0">Es lo mismo que hace Bootstrap (<a href="leccion-js-bootstrap.html#al-cargar">Lección 44, sección 3</a>): un solo escuchador sirve para todos los tickets, también para los que añadas después. Y <code>closest('[data-copiar]')</code> encuentra el botón aunque el clic caiga en un icono de dentro.</p>
+            </details>
+          </div>
+
+          <!-- PASO 6 -->
+          <div id="paso-6" class="vstack gap-4">
+            <h3 class="fs-2xl fw-bold mb-0">Paso 6 · Monta la guía de estilo</h3>
+            <p class="mb-0">Con el tema hecho, la guía es “solo” HTML de Bootstrap: lo bonito ya lo pone <code>tinta-viva.css</code>. Este es el esqueleto. Cada apartado es una <code>&lt;section&gt;</code> con su <code>h2</code> y <code>aria-labelledby</code>, separada con <code>border-top pt-8</code>:</p>
+<pre class="bloque"><code>&lt;body&gt;
+  &lt;a class="visually-hidden-focusable …" href="#contenido"&gt;Saltar al contenido&lt;/a&gt;
+  &lt;header&gt;&lt;nav class="navbar bg-1 border-bottom" aria-label="Principal"&gt;… marca + botón 🌓 …&lt;/nav&gt;&lt;/header&gt;
+
+  &lt;main id="contenido" class="container py-10 vstack gap-10"&gt;
+    &lt;h1&gt;Guía de estilo&lt;/h1&gt;
+    &lt;section id="colores"&gt;      🎨 muestras fondo + texto, con su contraste  &lt;/section&gt;
+    &lt;section id="tipografia"&gt;   ✍️ la escala fs-* con las dos fuentes         &lt;/section&gt;
+    &lt;section id="botones"&gt;      🔘 4 estilos × 2 temas, tamaños, estados      &lt;/section&gt;
+    &lt;section id="formularios"&gt;  📝 campos, error, select, radios, switch       &lt;/section&gt;
+    &lt;section id="componente"&gt;   🎟️ tus tickets                                &lt;/section&gt;
+    &lt;section id="auditoria"&gt;    ♿ la checklist del paso 7                     &lt;/section&gt;
+  &lt;/main&gt;
+
+  &lt;footer class="border-top py-6"&gt;…&lt;/footer&gt;
+  &lt;div class="toast-container …"&gt;… el aviso del paso 5 …&lt;/div&gt;
+&lt;/body&gt;</code></pre>
+            <p class="mb-0">El apartado que más enseña es el de <strong>formularios</strong>: no hemos escrito ni una línea de CSS para ellos y aun así llevan la marca (radios rectos, check y foco en tinta, fondo papel). Incluye siempre un <strong>estado de error</strong> bien hecho, para que quien use la guía lo copie bien:</p>
+            <div class="demo resultado">
+              <div class="tv rounded-7 p-5">
+                <form class="vstack gap-4" data-muestra novalidate>
+                  <div class="form-field">
+                    <label class="form-label" for="p6Email">Email</label>
+                    <input class="form-control is-invalid" id="p6Email" type="email" autocomplete="email" value="ana@" aria-invalid="true" aria-describedby="p6EmailError">
+                    <div class="invalid-feedback" id="p6EmailError">Falta el dominio: escribe algo como ana@correo.es</div>
+                  </div>
+                  <div class="form-field">
+                    <input type="checkbox" class="check" id="p6Regalo" checked>
+                    <label for="p6Regalo">Envolver para regalo</label>
+                  </div>
+                  <div class="form-field">
+                    <div class="switch">
+                      <input type="checkbox" id="p6Boletin" role="switch" switch>
+                    </div>
+                    <label for="p6Boletin">Recibir el boletín mensual</label>
+                  </div>
+                  <button type="submit" class="btn-solid theme-primary align-self-start">Enviar pedido</button>
+                </form>
+              </div>
+            </div>
+            <details class="border rounded-7 p-4">
+              <summary class="fw-semibold">💡 Pista: el botón 🌓 de la guía</summary>
+              <p class="mt-3 mb-0">Igual que el de este curso: cambia <code>data-bs-theme</code> en <code>&lt;html&gt;</code> entre <code>light</code> y <code>dark</code>. Como todos tus colores usan <code>light-dark()</code>, no tienes que escribir nada más para el modo oscuro. Lo tienes en el código completo (punto 5 del script).</p>
+            </details>
+          </div>
+
+          <!-- PASO 7 -->
+          <div id="paso-7" class="vstack gap-4">
+            <h3 class="fs-2xl fw-bold mb-0">Paso 7 · Auditoría de accesibilidad final</h3>
+            <p class="mb-0">Un sistema de diseño se copia en todas partes: <strong>si tiene un fallo, lo tendrán todas tus páginas</strong>. Por eso se audita antes de usarlo. Las cinco comprobaciones de la Lección 46, aplicadas al tema:</p>
+            <div class="table-responsive">
+              <table class="table">
+                <thead><tr><th>Qué</th><th>Cómo lo compruebas</th><th>Qué hicimos en el tema</th></tr></thead>
+                <tbody>
+                  <tr><td>🎨 Contraste</td><td>Medidor de las muestras (abajo) o DevTools → selector de color → <em>Contrast ratio</em>. En claro <strong>y</strong> en oscuro.</td><td>Texto oscuro sobre coral (<code>--bs-theme-contrast</code>); <code>fg-coral</code> con el tono 700.</td></tr>
+                  <tr><td>🎯 Foco visible</td><td>Pulsa <kbd>Tab</kbd> por toda la guía. El anillo debe verse en cualquier fondo (≥ 3:1).</td><td>Anillo sólido en vez del 50 % de serie; en coral, con el tono oscuro; <code>--bs-focus-ring-offset: 2px</code>.</td></tr>
+                  <tr><td>⌨️ Teclado</td><td>Usa la guía sin ratón: <kbd>Tab</kbd>, <kbd>Enter</kbd>, <kbd>Espacio</kbd>.</td><td>Solo <code>&lt;button&gt;</code> y <code>&lt;a&gt;</code> de verdad; el ✕ del aviso es un botón.</td></tr>
+                  <tr><td>🏷️ ARIA</td><td>Lector de pantalla (Narrador o NVDA) por los formularios, los tickets y el aviso.</td><td><code>aria-invalid</code> + <code>aria-describedby</code> en el error, <code>aria-label</code> en el botón de icono y en “Copiar código”, <code>role="status"</code> en el aviso.</td></tr>
+                  <tr><td>🐢 Movimiento</td><td>DevTools → ⋮ → <em>More tools → Rendering</em> → “Emulate <code>prefers-reduced-motion</code>”.</td><td>La elevación del ticket va dentro de <code>@media (prefers-reduced-motion: no-preference)</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="mb-0">El medidor de la guía usa una idea sencilla: un <code>&lt;canvas&gt;</code> de 1 píxel entiende cualquier color CSS (<code>oklch</code>, <code>color-mix</code>…) y nos devuelve su rojo, verde y azul; con eso aplicamos la fórmula de contraste de las WCAG. Mira por qué elegimos texto oscuro sobre el coral:</p>
+            <div class="demo resultado" data-sin-codigo>
+              <div class="tv rounded-7 p-5">
+                <div class="row row-cols-1 sm:row-cols-3 g-3">
+                  <div class="col"><div class="h-100 rounded-7 p-4 bg-coral" style="color: #fff" data-contraste>
+                    <p class="fw-bold mb-2">❌ Blanco sobre coral</p>
+                    <span data-ratio class="badge rounded-pill bg-body fg-body">…</span>
+                  </div></div>
+                  <div class="col"><div class="h-100 rounded-7 p-4 bg-coral fg-contrast-coral" data-contraste>
+                    <p class="fw-bold mb-2">✅ Texto oscuro sobre coral</p>
+                    <span data-ratio class="badge rounded-pill bg-body fg-body">…</span>
+                  </div></div>
+                  <div class="col"><div class="h-100 rounded-7 p-4 bg-body border" style="color: color-mix(in oklch, var(--tv-tinta) 50%, var(--bs-bg-body))" data-contraste="3">
+                    <p class="fw-bold mb-2">❌ Anillo de serie (al 50 %)</p>
+                    <span data-ratio class="badge rounded-pill bg-1 fg-body">…</span>
+                  </div></div>
+                </div>
+              </div>
+            </div>
+            <p class="mb-0">La checklist va dentro de la propia guía (último apartado), con un contador que se anuncia con <code>aria-live="polite"</code>. Recórrela en el <a href="#guia">resultado de arriba</a>.</p>
+          </div>
+        </section>
+
+        <!-- ============ NOTAS ============ -->
+        <section id="notas" class="vstack gap-4">
+          <h2 class="fs-3xl fw-bold">💡 Notas del profe</h2>
+          <div class="nota theme-danger">
+            <p>🚫 <strong>Tus variables globales dentro de <code>@layer custom { :root { … } }</code>.</strong> No pasa nada y no sabes por qué: el <code>:root</code> de Bootstrap va sin capa y le gana a cualquier capa. Variables globales y tokens: <strong>sin capa</strong> y después del <code>&lt;link&gt;</code> de Bootstrap.</p>
+          </div>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Cambiar el primary en un contenedor y olvidar las derivadas.</strong> El botón cambia, pero el enlace, el check y el anillo de foco siguen azules. O lo pones en <code>:root</code>, o repites <code>--bs-link-color</code>, <code>--bs-focus-ring-color</code>, <code>--bs-control-checked-bg</code> y <code>--bs-btn-input-bg</code>.</p>
+          </div>
+          <div class="nota theme-warning">
+            <p>⚠️ <strong>Blanco sobre cualquier color “porque queda bien”.</strong> Sobre colores claros (coral, amarillo, lima, turquesa) el blanco suspende. Mídelo y, si hace falta, usa texto oscuro en <code>--bs-theme-contrast</code>. Ojo también con el <code>bg-primary</code> de serie: en la alfa.2 el blanco encima da unos 3,6:1.</p>
+          </div>
+          <div class="nota theme-info">
+            <p>💡 <strong>El componente “terco”.</strong> Si escribes <code>.ticket</code> sin capa, nadie podrá ponerle <code>rounded-0</code> ni <code>shadow-none</code>. En <code>@layer custom</code>, la clase da la identidad y las utilidades mandan sobre ella.</p>
+          </div>
+          <div class="nota theme-info">
+            <p>💡 <strong>Abrir la guía con doble clic.</strong> El CSS se ve, pero “Copiar código” no hace nada: los módulos no cargan desde <code>file://</code>. Usa Live Server o <code>python -m http.server</code> (<a href="leccion-js-bootstrap.html">Lección 44</a>). Y no mezcles tu copia local de Bootstrap con la del CDN: dos copias, dos escuchadores.</p>
+          </div>
+          <div class="nota theme-success">
+            <p>✅ <strong>Nombres que aguantan.</strong> Llama a tus tokens por su <em>papel</em> en la marca (<code>--tv-tinta</code>, <code>--tv-coral</code>) y no por su aspecto (<code>--azul-oscuro</code>). El día que la marca pase a verde, <code>--azul-oscuro: green</code> no lo entiende nadie.</p>
+          </div>
+        </section>
+
+        <!-- ============ CÓDIGO COMPLETO ============ -->
+        <section id="codigo" class="vstack gap-4">
+          <h2 class="fs-3xl fw-bold">📦 Código completo</h2>
+          <p class="mb-0">Dos archivos. El primero es <strong>tu sistema de diseño</strong>: es el que te llevas a la <a href="leccion-crear-pagina.html">Lección 47</a> y al proyecto final (enlázalo después de Bootstrap y cambia <code>--tv-tinta</code> y <code>--tv-coral</code> por los colores de tu web). El segundo es la guía de estilo.</p>
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h3 class="fs-xl fw-bold mb-0"><code>css/tinta-viva.css</code></h3>
+            <button type="button" class="btn-outline theme-primary btn-sm" data-copiar-bloque="codigoCss">📋 Copiar</button>
+          </div>
+<pre class="bloque" style="max-height: 32rem"><code id="codigoCss">/* =========================================================
+   tinta-viva.css · El sistema de diseño de Tinta Viva
+   Enlázalo SIEMPRE después de bootstrap.min.css.
+   Para tu marca: cambia --tv-tinta, --tv-coral y las fuentes.
+   ========================================================= */
+
+/* ===== 1. TOKENS DE LA MARCA (sin capa, como el :root de Bootstrap) =====
+   Prefijo propio "--tv-" (Tinta Viva): nunca chocará con un --bs- futuro. */
+:root {
+  /* Los dos colores de la marca: cambia SOLO estas dos líneas */
+  --tv-tinta: oklch(46% 0.12 235);   /* azul tinta (principal) */
+  --tv-coral: oklch(72% 0.15 40);    /* coral (acento) */
+
+  /* Escalas: mezclamos con blanco (claros) y con negro (oscuros),
+     igual que hace Bootstrap con sus tonos */
+  --tv-tinta-100: color-mix(in oklch, var(--bs-white) 85%, var(--tv-tinta));
+  --tv-tinta-300: color-mix(in oklch, var(--bs-white) 50%, var(--tv-tinta));
+  --tv-tinta-700: color-mix(in oklch, var(--bs-black) 30%, var(--tv-tinta));
+  --tv-tinta-900: color-mix(in oklch, var(--bs-black) 60%, var(--tv-tinta));
+  --tv-coral-100: color-mix(in oklch, var(--bs-white) 80%, var(--tv-coral));
+  --tv-coral-300: color-mix(in oklch, var(--bs-white) 45%, var(--tv-coral));
+  --tv-coral-700: color-mix(in oklch, var(--bs-black) 38%, var(--tv-coral));
+  --tv-coral-900: color-mix(in oklch, var(--bs-black) 68%, var(--tv-coral));
+
+  /* Neutros: papel para el día, noche para el modo oscuro */
+  --tv-papel: oklch(97.5% 0.012 85);
+  --tv-noche: oklch(20% 0.02 240);
+  --tv-tinta-texto: oklch(24% 0.03 240);   /* texto oscuro sobre coral */
+
+  /* Tipografía: titulares con serifa, texto con la fuente del sistema */
+  --tv-fuente-titulos: Georgia, "Times New Roman", serif;
+  --tv-fuente-texto: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ===== 2. BOOTSTRAP CON TU MARCA: variables globales (sin capa) ===== */
+:root {
+  /* Tipografía */
+  --bs-body-font-family: var(--tv-fuente-texto);
+  --bs-heading-font-family: var(--tv-fuente-titulos);
+  --bs-heading-font-weight: 700;
+
+  /* Formas: botones y campos más rectos, tarjetas más redondas */
+  --bs-radius-5: .25rem;
+  --bs-radius-7: 1.25rem;
+
+  /* Superficie: papel de día, noche de noche */
+  --bs-bg-body: light-dark(var(--tv-papel), var(--tv-noche));
+
+  /* El primary de Bootstrap pasa a ser la tinta de la marca */
+  --bs-primary-base: var(--tv-tinta);
+  --bs-primary-bg: var(--tv-tinta);
+  --bs-primary-fg: light-dark(var(--tv-tinta), var(--tv-tinta-300));
+  --bs-primary-fg-emphasis: light-dark(var(--tv-tinta-900), var(--tv-tinta-100));
+  --bs-primary-bg-subtle: light-dark(var(--tv-tinta-100), var(--tv-tinta-900));
+  --bs-primary-bg-muted: light-dark(var(--tv-tinta-300), var(--tv-tinta-700));
+  --bs-primary-border: light-dark(var(--tv-tinta-300), var(--tv-tinta-700));
+  --bs-primary-contrast: var(--bs-white);
+  /* Anillo de foco SÓLIDO (el de serie va al 50 % y no llega a 3:1) */
+  --bs-primary-focus-ring: light-dark(var(--tv-tinta), var(--tv-tinta-300));
+  --bs-focus-ring-offset: 2px;
+}
+
+/* ===== 3. TEMA PROPIO .theme-coral (en la MISMA capa que .theme-primary) ===== */
+@layer helpers {
+  .theme-coral {
+    --bs-theme-base: var(--tv-coral);
+    --bs-theme-fg: light-dark(var(--tv-coral-700), var(--tv-coral-300));
+    --bs-theme-fg-emphasis: light-dark(var(--tv-coral-900), var(--tv-coral-100));
+    --bs-theme-bg: var(--tv-coral);
+    --bs-theme-bg-subtle: light-dark(var(--tv-coral-100), var(--tv-coral-900));
+    --bs-theme-bg-muted: light-dark(var(--tv-coral-300), var(--tv-coral-700));
+    --bs-theme-border: light-dark(var(--tv-coral-300), var(--tv-coral-700));
+    /* El coral claro no llega a 3:1 sobre papel: anillo con el tono oscuro */
+    --bs-theme-focus-ring: light-dark(var(--tv-coral-700), var(--tv-coral));
+    /* Coral es un color CLARO: el texto encima va oscuro, no blanco */
+    --bs-theme-contrast: var(--tv-tinta-texto);
+  }
+}
+
+/* Utilidades a juego, en la capa de utilidades de Bootstrap */
+@layer utilities {
+  .bg-coral { --bs-bg: var(--tv-coral); background-color: var(--bs-bg); }
+  .bg-subtle-coral { background-color: light-dark(var(--tv-coral-100), var(--tv-coral-900)); }
+  .fg-coral { --bs-fg: light-dark(var(--tv-coral-700), var(--tv-coral-300)); color: var(--bs-fg); }
+  .fg-contrast-coral { color: var(--tv-tinta-texto); }
+  .border-coral { --bs-bc: var(--tv-coral); border-color: var(--bs-bc); }
+  .ff-titulos { font-family: var(--tv-fuente-titulos); }
+}
+
+/* ===== 4. COMPONENTE PROPIO: .ticket (vale/cupón) ===== */
+@layer custom {
+  .ticket {
+    /* Tokens del componente: con theme-* usa ese color; si no, el primary */
+    --ticket-color: var(--bs-theme-base, var(--bs-primary-base));
+    --ticket-bg: var(--bs-theme-bg-subtle, var(--bs-primary-bg-subtle));
+    --ticket-fg: var(--bs-theme-fg-emphasis, var(--bs-primary-fg-emphasis));
+    --ticket-borde: var(--bs-theme-border, var(--bs-primary-border));
+    --ticket-radio: var(--bs-radius-7);
+    --ticket-espacio: var(--bs-spacer-6);
+
+    display: grid;
+    grid-template-columns: 1fr;
+    background-color: var(--ticket-bg);
+    color: var(--ticket-fg);
+    border: var(--bs-border-width) solid var(--ticket-borde);
+    border-inline-start: .5rem solid var(--ticket-color);
+    border-radius: var(--ticket-radio);
+  }
+  .ticket-cuerpo,
+  .ticket-talon { padding: var(--ticket-espacio); }
+  .ticket-talon {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    gap: var(--bs-spacer-3);
+    border-top: 2px dashed var(--ticket-borde);   /* la "línea de corte" */
+  }
+  .ticket-codigo {
+    font-family: var(--bs-font-mono);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+  }
+  /* Desde sm, el talón se pone a la derecha */
+  @media (width &gt;= 576px) {
+    .ticket { grid-template-columns: 1fr auto; }
+    .ticket-talon { border-top: 0; border-inline-start: 2px dashed var(--ticket-borde); }
+  }
+  /* Movimiento SOLO si el usuario no ha pedido reducirlo */
+  @media (prefers-reduced-motion: no-preference) {
+    .ticket { transition: translate .2s ease, box-shadow .2s ease; }
+    .ticket:hover,
+    .ticket:focus-within { translate: 0 -3px; }
+  }
+  /* Más contraste si lo piden; borde visible con colores forzados */
+  @media (prefers-contrast: more) {
+    .ticket { --ticket-borde: currentColor; border-width: 2px; }
+  }
+  @media (forced-colors: active) {
+    .ticket { border: 2px solid CanvasText; }
+  }
+
+  /* Variante del toast con los colores de la marca: solo tokens */
+  .toast-marca {
+    --bs-toast-bg: var(--bs-primary-bg-subtle);
+    --bs-toast-color: var(--bs-primary-fg-emphasis);
+    --bs-toast-border-color: var(--bs-primary-border);
+    border-inline-start: .35rem solid var(--bs-primary-base);
+  }
+}</code></pre>
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+            <h3 class="fs-xl fw-bold mb-0"><code>guia-de-estilo.html</code></h3>
+            <button type="button" class="btn-outline theme-primary btn-sm" data-copiar-bloque="codigoHtml">📋 Copiar</button>
+          </div>
+<pre class="bloque" style="max-height: 32rem"><code id="codigoHtml">&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Tinta Viva · Guía de estilo&lt;/title&gt;
+  &lt;meta name="description" content="Guía de estilo de Tinta Viva: colores, tipografía, botones, formularios, componentes y auditoría de accesibilidad."&gt;
+  &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous"&gt;
+  &lt;!-- Tu tema, SIEMPRE después de Bootstrap. Es el archivo que reutilizarás en la L47 --&gt;
+  &lt;link href="css/tinta-viva.css" rel="stylesheet"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;a class="visually-hidden-focusable position-absolute top-0 start-0 m-3 px-5 py-3 rounded-5 bg-primary fg-contrast-primary fw-bold z-toast" href="#contenido"&gt;Saltar al contenido&lt;/a&gt;
+
+  &lt;header&gt;
+    &lt;nav class="navbar bg-1 border-bottom" aria-label="Principal"&gt;
+      &lt;div class="container"&gt;
+        &lt;a class="navbar-brand fw-bold ff-titulos" href="#contenido"&gt;&lt;span aria-hidden="true"&gt;✒️&lt;/span&gt; Tinta Viva&lt;/a&gt;
+        &lt;button type="button" class="btn-outline theme-secondary btn-sm" id="botonTema" aria-label="Cambiar entre modo claro y oscuro"&gt;&lt;span aria-hidden="true"&gt;🌓&lt;/span&gt;&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/nav&gt;
+  &lt;/header&gt;
+
+  &lt;main id="contenido" class="container py-10 vstack gap-10"&gt;
+    &lt;div&gt;
+      &lt;p class="fs-xs fw-bold text-uppercase fg-coral mb-2"&gt;Sistema de diseño · v1&lt;/p&gt;
+      &lt;h1 class="fs-5xl lh-1"&gt;Guía de estilo&lt;/h1&gt;
+      &lt;p class="fs-lg fg-2 mb-0"&gt;Todo lo que necesitas para que cualquier página de Tinta Viva parezca de Tinta Viva.&lt;/p&gt;
+    &lt;/div&gt;
+
+    &lt;!-- ===== COLORES ===== --&gt;
+    &lt;section id="colores" class="vstack gap-4" aria-labelledby="colores-titulo"&gt;
+      &lt;h2 class="fs-3xl" id="colores-titulo"&gt;🎨 Colores&lt;/h2&gt;
+      &lt;p class="fg-2 mb-0"&gt;Cada muestra es una &lt;strong&gt;pareja&lt;/strong&gt; fondo + texto que puedes usar tal cual. La pastilla mide su contraste en vivo (cámbialo a oscuro y vuelve a mirar).&lt;/p&gt;
+      &lt;div class="row row-cols-1 sm:row-cols-2 lg:row-cols-3 g-4"&gt;
+        &lt;div class="col"&gt;&lt;div class="h-100 rounded-7 p-5 bg-primary fg-contrast-primary" data-contraste&gt;
+          &lt;p class="fw-bold mb-1"&gt;Tinta&lt;/p&gt;
+          &lt;code class="d-block fs-xs mb-3" style="color: inherit"&gt;bg-primary + fg-contrast-primary&lt;/code&gt;
+          &lt;span data-ratio class="badge rounded-pill bg-body fg-body"&gt;…&lt;/span&gt;
+        &lt;/div&gt;&lt;/div&gt;
+        &lt;div class="col"&gt;&lt;div class="h-100 rounded-7 p-5 bg-subtle-primary fg-emphasis-primary" data-contraste&gt;
+          &lt;p class="fw-bold mb-1"&gt;Tinta suave&lt;/p&gt;
+          &lt;code class="d-block fs-xs mb-3" style="color: inherit"&gt;bg-subtle-primary + fg-emphasis-primary&lt;/code&gt;
+          &lt;span data-ratio class="badge rounded-pill bg-body fg-body"&gt;…&lt;/span&gt;
+        &lt;/div&gt;&lt;/div&gt;
+        &lt;div class="col"&gt;&lt;div class="h-100 rounded-7 p-5 bg-coral fg-contrast-coral" data-contraste&gt;
+          &lt;p class="fw-bold mb-1"&gt;Coral&lt;/p&gt;
+          &lt;code class="d-block fs-xs mb-3" style="color: inherit"&gt;bg-coral + fg-contrast-coral&lt;/code&gt;
+          &lt;span data-ratio class="badge rounded-pill bg-body fg-body"&gt;…&lt;/span&gt;
+        &lt;/div&gt;&lt;/div&gt;
+        &lt;div class="col"&gt;&lt;div class="h-100 rounded-7 p-5 bg-subtle-coral fg-coral" data-contraste&gt;
+          &lt;p class="fw-bold mb-1"&gt;Coral suave&lt;/p&gt;
+          &lt;code class="d-block fs-xs mb-3" style="color: inherit"&gt;bg-subtle-coral + fg-coral&lt;/code&gt;
+          &lt;span data-ratio class="badge rounded-pill bg-body fg-body"&gt;…&lt;/span&gt;
+        &lt;/div&gt;&lt;/div&gt;
+        &lt;div class="col"&gt;&lt;div class="h-100 rounded-7 p-5 bg-body fg-body border" data-contraste&gt;
+          &lt;p class="fw-bold mb-1"&gt;Papel / noche&lt;/p&gt;
+          &lt;code class="d-block fs-xs mb-3" style="color: inherit"&gt;bg-body + fg-body&lt;/code&gt;
+          &lt;span data-ratio class="badge rounded-pill bg-1 fg-body"&gt;…&lt;/span&gt;
+        &lt;/div&gt;&lt;/div&gt;
+        &lt;div class="col"&gt;&lt;div class="h-100 rounded-7 p-5 bg-body fg-2 border" data-contraste&gt;
+          &lt;p class="fw-bold mb-1"&gt;Texto secundario&lt;/p&gt;
+          &lt;code class="d-block fs-xs mb-3" style="color: inherit"&gt;bg-body + fg-2&lt;/code&gt;
+          &lt;span data-ratio class="badge rounded-pill bg-1 fg-body"&gt;…&lt;/span&gt;
+        &lt;/div&gt;&lt;/div&gt;
+        &lt;div class="col"&gt;&lt;div class="h-100 rounded-7 p-5 bg-body border" style="color: var(--bs-link-color)" data-contraste&gt;
+          &lt;p class="fw-bold mb-1 text-decoration-underline"&gt;Enlaces&lt;/p&gt;
+          &lt;code class="d-block fs-xs mb-3" style="color: inherit"&gt;--bs-link-color&lt;/code&gt;
+          &lt;span data-ratio class="badge rounded-pill bg-1 fg-body"&gt;…&lt;/span&gt;
+        &lt;/div&gt;&lt;/div&gt;
+        &lt;div class="col"&gt;&lt;div class="h-100 rounded-7 p-5 bg-body border" style="color: var(--bs-focus-ring-color)" data-contraste="3"&gt;
+          &lt;p class="fw-bold mb-1"&gt;&lt;span class="d-inline-block rounded-3 px-2" style="outline: 3px solid currentColor; outline-offset: 2px"&gt;Anillo de foco&lt;/span&gt;&lt;/p&gt;
+          &lt;code class="d-block fs-xs mt-3 mb-3" style="color: inherit"&gt;--bs-focus-ring-color (mín. 3:1)&lt;/code&gt;
+          &lt;span data-ratio class="badge rounded-pill bg-1 fg-body"&gt;…&lt;/span&gt;
+        &lt;/div&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;!-- ===== TIPOGRAFÍA ===== --&gt;
+    &lt;section id="tipografia" class="vstack gap-4 border-top pt-8" aria-labelledby="tipografia-titulo"&gt;
+      &lt;h2 class="fs-3xl" id="tipografia-titulo"&gt;✍️ Tipografía&lt;/h2&gt;
+      &lt;p class="fg-2 mb-0"&gt;Titulares con serifa (&lt;code&gt;--tv-fuente-titulos&lt;/code&gt;) y texto con la fuente del sistema (&lt;code&gt;--tv-fuente-texto&lt;/code&gt;). Los tamaños son los &lt;code&gt;fs-*&lt;/code&gt; de Bootstrap.&lt;/p&gt;
+      &lt;div&gt;
+        &lt;div class="row g-2 align-items-baseline border-bottom py-3"&gt;
+          &lt;div class="sm:col-3"&gt;&lt;code class="fs-xs"&gt;fs-5xl · título de página&lt;/code&gt;&lt;/div&gt;
+          &lt;div class="sm:col-9"&gt;&lt;p class="ff-titulos fs-5xl fw-bold lh-1 mb-0"&gt;Escribe bonito&lt;/p&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="row g-2 align-items-baseline border-bottom py-3"&gt;
+          &lt;div class="sm:col-3"&gt;&lt;code class="fs-xs"&gt;fs-3xl · sección&lt;/code&gt;&lt;/div&gt;
+          &lt;div class="sm:col-9"&gt;&lt;p class="ff-titulos fs-3xl fw-bold mb-0"&gt;Cuadernos de papel reciclado&lt;/p&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="row g-2 align-items-baseline border-bottom py-3"&gt;
+          &lt;div class="sm:col-3"&gt;&lt;code class="fs-xs"&gt;fs-xl · subtítulo&lt;/code&gt;&lt;/div&gt;
+          &lt;div class="sm:col-9"&gt;&lt;p class="ff-titulos fs-xl fw-bold mb-0"&gt;Plumas, tintas y recambios&lt;/p&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="row g-2 align-items-baseline border-bottom py-3"&gt;
+          &lt;div class="sm:col-3"&gt;&lt;code class="fs-xs"&gt;fs-md · texto&lt;/code&gt;&lt;/div&gt;
+          &lt;div class="sm:col-9"&gt;&lt;p class="mb-0"&gt;En nuestra papelería de barrio cosemos a mano cada cuaderno. &lt;a href="#tipografia"&gt;Así es un enlace&lt;/a&gt;, así un &lt;strong&gt;texto importante&lt;/strong&gt; y así un &lt;code&gt;trozo de código&lt;/code&gt;.&lt;/p&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="row g-2 align-items-baseline border-bottom py-3"&gt;
+          &lt;div class="sm:col-3"&gt;&lt;code class="fs-xs"&gt;fs-sm · fg-2&lt;/code&gt;&lt;/div&gt;
+          &lt;div class="sm:col-9"&gt;&lt;p class="fs-sm fg-2 mb-0"&gt;Texto secundario para notas, fechas y ayudas.&lt;/p&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="row g-2 align-items-baseline py-3"&gt;
+          &lt;div class="sm:col-3"&gt;&lt;code class="fs-xs"&gt;fs-xs · etiqueta&lt;/code&gt;&lt;/div&gt;
+          &lt;div class="sm:col-9"&gt;&lt;p class="fs-xs fw-bold text-uppercase fg-primary mb-0"&gt;Novedad de temporada&lt;/p&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;!-- ===== BOTONES ===== --&gt;
+    &lt;section id="botones" class="vstack gap-4 border-top pt-8" aria-labelledby="botones-titulo"&gt;
+      &lt;h2 class="fs-3xl" id="botones-titulo"&gt;🔘 Botones y avisos&lt;/h2&gt;
+      &lt;h3 class="fs-lg mb-0"&gt;Principal · &lt;code&gt;theme-primary&lt;/code&gt; (tinta)&lt;/h3&gt;
+      &lt;div class="d-flex flex-wrap gap-2"&gt;
+        &lt;button type="button" class="btn-solid theme-primary"&gt;Comprar&lt;/button&gt;
+        &lt;button type="button" class="btn-outline theme-primary"&gt;Ver catálogo&lt;/button&gt;
+        &lt;button type="button" class="btn-subtle theme-primary"&gt;Guardar&lt;/button&gt;
+        &lt;button type="button" class="btn-text theme-primary"&gt;Más tarde&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;h3 class="fs-lg mb-0"&gt;Acento · &lt;code&gt;theme-coral&lt;/code&gt;&lt;/h3&gt;
+      &lt;div class="d-flex flex-wrap gap-2"&gt;
+        &lt;button type="button" class="btn-solid theme-coral"&gt;¡Oferta!&lt;/button&gt;
+        &lt;button type="button" class="btn-outline theme-coral"&gt;Ver ofertas&lt;/button&gt;
+        &lt;button type="button" class="btn-subtle theme-coral"&gt;Avisarme&lt;/button&gt;
+        &lt;button type="button" class="btn-text theme-coral"&gt;Condiciones&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;h3 class="fs-lg mb-0"&gt;Tamaños, estados e iconos&lt;/h3&gt;
+      &lt;div class="d-flex flex-wrap align-items-center gap-2"&gt;
+        &lt;button type="button" class="btn-solid theme-primary btn-sm"&gt;Pequeño&lt;/button&gt;
+        &lt;button type="button" class="btn-solid theme-primary"&gt;Normal&lt;/button&gt;
+        &lt;button type="button" class="btn-solid theme-primary btn-lg"&gt;Grande&lt;/button&gt;
+        &lt;button type="button" class="btn-solid theme-primary" disabled&gt;Desactivado&lt;/button&gt;
+        &lt;button type="button" class="btn-outline theme-coral btn-icon" aria-label="Guardar en favoritos"&gt;&lt;span aria-hidden="true"&gt;♥&lt;/span&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class="d-flex flex-wrap gap-2"&gt;
+        &lt;span class="badge theme-primary"&gt;Nuevo&lt;/span&gt;
+        &lt;span class="badge theme-coral"&gt;-15 %&lt;/span&gt;
+        &lt;span class="badge badge-subtle theme-coral"&gt;Últimas unidades&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class="alert theme-primary"&gt;&lt;p&gt;&lt;strong&gt;Envío gratis&lt;/strong&gt; en pedidos de más de 30 €.&lt;/p&gt;&lt;/div&gt;
+      &lt;div class="alert theme-coral"&gt;&lt;p&gt;&lt;strong&gt;Rebajas de vuelta al cole:&lt;/strong&gt; hasta el domingo.&lt;/p&gt;&lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;!-- ===== FORMULARIOS ===== --&gt;
+    &lt;section id="formularios" class="vstack gap-4 border-top pt-8" aria-labelledby="formularios-titulo"&gt;
+      &lt;h2 class="fs-3xl" id="formularios-titulo"&gt;📝 Formularios&lt;/h2&gt;
+      &lt;form class="row g-4 align-items-start" data-muestra novalidate&gt;
+        &lt;div class="md:col-6 form-field"&gt;
+          &lt;label class="form-label" for="guiaNombre"&gt;Nombre&lt;/label&gt;
+          &lt;input class="form-control" id="guiaNombre" type="text" autocomplete="name"&gt;
+        &lt;/div&gt;
+        &lt;div class="md:col-6 form-field"&gt;
+          &lt;label class="form-label" for="guiaEmail"&gt;Email (estado de error)&lt;/label&gt;
+          &lt;input class="form-control is-invalid" id="guiaEmail" type="email" autocomplete="email" value="ana@" aria-invalid="true" aria-describedby="guiaEmailError"&gt;
+          &lt;div class="invalid-feedback" id="guiaEmailError"&gt;Falta el dominio: escribe algo como ana@correo.es&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="md:col-6 form-field"&gt;
+          &lt;label class="form-label" for="guiaPapel"&gt;Tipo de papel&lt;/label&gt;
+          &lt;select class="form-control" id="guiaPapel"&gt;
+            &lt;option&gt;Liso&lt;/option&gt;
+            &lt;option&gt;Rayado&lt;/option&gt;
+            &lt;option&gt;Cuadrícula&lt;/option&gt;
+            &lt;option&gt;Puntos&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/div&gt;
+        &lt;div class="md:col-6 form-field"&gt;
+          &lt;label class="form-label" for="guiaCodigo"&gt;Código postal (desactivado)&lt;/label&gt;
+          &lt;input class="form-control" id="guiaCodigo" type="text" value="Solo envíos nacionales" disabled&gt;
+        &lt;/div&gt;
+        &lt;div class="col-12 form-field"&gt;
+          &lt;label class="form-label" for="guiaMensaje"&gt;Dedicatoria&lt;/label&gt;
+          &lt;textarea class="form-control" id="guiaMensaje" rows="2" aria-describedby="guiaMensajeAyuda"&gt;&lt;/textarea&gt;
+          &lt;div class="form-text" id="guiaMensajeAyuda"&gt;La escribimos a mano en la primera página.&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;fieldset class="md:col-6"&gt;
+          &lt;legend class="fs-md fw-bold"&gt;Envío&lt;/legend&gt;
+          &lt;div class="form-field"&gt;
+            &lt;input type="radio" class="radio" name="guiaEnvio" id="guiaEnvioTienda" checked&gt;
+            &lt;label for="guiaEnvioTienda"&gt;Recoger en tienda&lt;/label&gt;
+          &lt;/div&gt;
+          &lt;div class="form-field"&gt;
+            &lt;input type="radio" class="radio" name="guiaEnvio" id="guiaEnvioCasa"&gt;
+            &lt;label for="guiaEnvioCasa"&gt;A domicilio (24-48 h)&lt;/label&gt;
+          &lt;/div&gt;
+        &lt;/fieldset&gt;
+        &lt;div class="md:col-6 vstack gap-2"&gt;
+          &lt;div class="form-field"&gt;
+            &lt;input type="checkbox" class="check" id="guiaRegalo" checked&gt;
+            &lt;label for="guiaRegalo"&gt;Envolver para regalo&lt;/label&gt;
+          &lt;/div&gt;
+          &lt;div class="form-field"&gt;
+            &lt;div class="switch"&gt;
+              &lt;input type="checkbox" id="guiaBoletin" role="switch" switch&gt;
+            &lt;/div&gt;
+            &lt;label for="guiaBoletin"&gt;Recibir el boletín mensual&lt;/label&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="col-12 d-flex flex-wrap gap-2"&gt;
+          &lt;button type="submit" class="btn-solid theme-primary"&gt;Enviar pedido&lt;/button&gt;
+          &lt;button type="reset" class="btn-outline theme-secondary"&gt;Borrar&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/form&gt;
+    &lt;/section&gt;
+
+    &lt;!-- ===== COMPONENTE PROPIO ===== --&gt;
+    &lt;section id="componente" class="vstack gap-4 border-top pt-8" aria-labelledby="componente-titulo"&gt;
+      &lt;h2 class="fs-3xl" id="componente-titulo"&gt;🎟️ Componente propio: &lt;code&gt;.ticket&lt;/code&gt;&lt;/h2&gt;
+      &lt;p class="fg-2 mb-0"&gt;Acepta cualquier &lt;code&gt;theme-*&lt;/code&gt; y se deja retocar con utilidades (&lt;code&gt;shadow-lg&lt;/code&gt;, &lt;code&gt;rounded-0&lt;/code&gt;…). Pulsa “Copiar código”.&lt;/p&gt;
+      &lt;article class="ticket" aria-labelledby="guiaTicket1"&gt;
+        &lt;div class="ticket-cuerpo"&gt;
+          &lt;p class="fs-xs fw-bold text-uppercase mb-1"&gt;Vale de bienvenida&lt;/p&gt;
+          &lt;h3 class="fs-2xl mb-2" id="guiaTicket1"&gt;-10 % en tu primer pedido&lt;/h3&gt;
+          &lt;p class="fs-sm mb-0"&gt;Para cualquier producto de la tienda o de la web.&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;div class="ticket-talon"&gt;
+          &lt;span class="fs-xs"&gt;Tu código&lt;/span&gt;
+          &lt;strong class="ticket-codigo"&gt;HOLA10&lt;/strong&gt;
+          &lt;button type="button" class="btn-solid theme-primary btn-sm" data-copiar="HOLA10" aria-label="Copiar el código HOLA10"&gt;Copiar código&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+      &lt;article class="ticket theme-coral shadow-lg" aria-labelledby="guiaTicket2"&gt;
+        &lt;div class="ticket-cuerpo"&gt;
+          &lt;p class="fs-xs fw-bold text-uppercase mb-1"&gt;Vuelta al cole&lt;/p&gt;
+          &lt;h3 class="fs-2xl mb-2" id="guiaTicket2"&gt;-15 % en cuadernos&lt;/h3&gt;
+          &lt;p class="fs-sm mb-0"&gt;Válido hasta fin de mes. No acumulable.&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;div class="ticket-talon"&gt;
+          &lt;span class="fs-xs"&gt;Tu código&lt;/span&gt;
+          &lt;strong class="ticket-codigo"&gt;TINTA15&lt;/strong&gt;
+          &lt;button type="button" class="btn-solid theme-coral btn-sm" data-copiar="TINTA15" aria-label="Copiar el código TINTA15"&gt;Copiar código&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+    &lt;/section&gt;
+
+    &lt;!-- ===== AUDITORÍA ===== --&gt;
+    &lt;section id="auditoria" class="vstack gap-4 border-top pt-8" aria-labelledby="auditoria-titulo"&gt;
+      &lt;h2 class="fs-3xl" id="auditoria-titulo"&gt;♿ Auditoría de accesibilidad&lt;/h2&gt;
+      &lt;p class="fg-2 mb-0"&gt;Repásala en modo claro &lt;strong&gt;y&lt;/strong&gt; en oscuro antes de dar el tema por bueno.&lt;/p&gt;
+      &lt;p class="fw-bold mb-0" id="auditoriaTexto" aria-live="polite"&gt;0 de 12 comprobados&lt;/p&gt;
+      &lt;div class="row row-cols-1 md:row-cols-2 g-4" id="auditoriaLista"&gt;
+        &lt;div class="col"&gt;&lt;div class="card h-100"&gt;&lt;div class="card-body vstack gap-2"&gt;
+          &lt;h3 class="fs-lg"&gt;🎨 Contraste&lt;/h3&gt;
+          &lt;div class="form-field"&gt;&lt;input type="checkbox" class="check" id="au-texto"&gt;&lt;label for="au-texto"&gt;Todas las parejas de texto marcan ≥ 4.5:1 en claro y en oscuro&lt;/label&gt;&lt;/div&gt;
+          &lt;div class="form-field"&gt;&lt;input type="checkbox" class="check" id="au-coral"&gt;&lt;label for="au-coral"&gt;Sobre coral el texto es oscuro (no blanco)&lt;/label&gt;&lt;/div&gt;
+          &lt;div class="form-field"&gt;&lt;input type="checkbox" class="check" id="au-color"&gt;&lt;label for="au-color"&gt;Los errores se explican con texto, no solo en rojo&lt;/label&gt;&lt;/div&gt;
+        &lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;div class="col"&gt;&lt;div class="card h-100"&gt;&lt;div class="card-body vstack gap-2"&gt;
+          &lt;h3 class="fs-lg"&gt;🎯 Foco visible&lt;/h3&gt;
+          &lt;div class="form-field"&gt;&lt;input type="checkbox" class="check" id="au-anillo"&gt;&lt;label for="au-anillo"&gt;El anillo de foco mide ≥ 3:1 y se ve en tinta y en coral&lt;/label&gt;&lt;/div&gt;
+          &lt;div class="form-field"&gt;&lt;input type="checkbox" class="check" id="au-outline"&gt;&lt;label for="au-outline"&gt;Ningún &lt;code&gt;outline: none&lt;/code&gt; sin sustituto&lt;/label&gt;&lt;/div&gt;
+        &lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;div class="col"&gt;&lt;div class="card h-100"&gt;&lt;div class="card-body vstack gap-2"&gt;
+          &lt;h3 class="fs-lg"&gt;⌨️ Teclado&lt;/h3&gt;
+          &lt;div class="form-field"&gt;&lt;input type="checkbox" class="check" id="au-tab"&gt;&lt;label for="au-tab"&gt;Con &lt;kbd&gt;Tab&lt;/kbd&gt; llego a todo y en orden lógico&lt;/label&gt;&lt;/div&gt;
+          &lt;div class="form-field"&gt;&lt;input type="checkbox" class="check" id="au-copiar"&gt;&lt;label for="au-copiar"&gt;“Copiar código” funciona con &lt;kbd&gt;Enter&lt;/kbd&gt; y &lt;kbd&gt;Espacio&lt;/kbd&gt;, y el aviso se cierra con su ✕&lt;/label&gt;&lt;/div&gt;
+        &lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;div class="col"&gt;&lt;div class="card h-100"&gt;&lt;div class="card-body vstack gap-2"&gt;
+          &lt;h3 class="fs-lg"&gt;🏷️ ARIA y semántica&lt;/h3&gt;
+          &lt;div class="form-field"&gt;&lt;input type="checkbox" class="check" id="au-labels"&gt;&lt;label for="au-labels"&gt;Cada campo tiene su &lt;code&gt;&amp;lt;label&amp;gt;&lt;/code&gt;; el error usa &lt;code&gt;aria-invalid&lt;/code&gt; + &lt;code&gt;aria-describedby&lt;/code&gt;&lt;/label&gt;&lt;/div&gt;
+          &lt;div class="form-field"&gt;&lt;input type="checkbox" class="check" id="au-iconos"&gt;&lt;label for="au-iconos"&gt;Botones de icono con &lt;code&gt;aria-label&lt;/code&gt;; emojis decorativos con &lt;code&gt;aria-hidden&lt;/code&gt;&lt;/label&gt;&lt;/div&gt;
+          &lt;div class="form-field"&gt;&lt;input type="checkbox" class="check" id="au-toast"&gt;&lt;label for="au-toast"&gt;El aviso tiene &lt;code&gt;role="status"&lt;/code&gt; y se anuncia solo&lt;/label&gt;&lt;/div&gt;
+        &lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;div class="col"&gt;&lt;div class="card h-100"&gt;&lt;div class="card-body vstack gap-2"&gt;
+          &lt;h3 class="fs-lg"&gt;🐢 Movimiento&lt;/h3&gt;
+          &lt;div class="form-field"&gt;&lt;input type="checkbox" class="check" id="au-motion"&gt;&lt;label for="au-motion"&gt;Con “reducir movimiento” activado, el ticket ya no se eleva&lt;/label&gt;&lt;/div&gt;
+          &lt;div class="form-field"&gt;&lt;input type="checkbox" class="check" id="au-contraste-mas"&gt;&lt;label for="au-contraste-mas"&gt;Con &lt;code&gt;prefers-contrast: more&lt;/code&gt; el ticket gana un borde fuerte&lt;/label&gt;&lt;/div&gt;
+        &lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+
+  &lt;footer class="border-top py-6"&gt;
+    &lt;p class="container fs-sm fg-2 mb-0"&gt;Tinta Viva · papelería de barrio inventada para el curso de Bootstrap 6.&lt;/p&gt;
+  &lt;/footer&gt;
+
+  &lt;!-- El aviso: oculto hasta que lo muestra el JavaScript --&gt;
+  &lt;div class="toast-container position-fixed bottom-0 end-0 p-3"&gt;
+    &lt;div class="toast toast-marca" id="tvAviso" role="status" aria-atomic="true"&gt;
+      &lt;div class="toast-body d-flex align-items-center gap-3"&gt;
+        &lt;span aria-hidden="true"&gt;✂️&lt;/span&gt;
+        &lt;span class="me-auto" id="tvAvisoTexto"&gt;Código copiado.&lt;/span&gt;
+        &lt;button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="toast" aria-label="Cerrar"&gt;&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"&gt;&lt;/script&gt;
+  &lt;script type="module"&gt;
+    import { Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    // ---- 1. El aviso (Toast) con la API de Bootstrap ----
+    const avisoEl = document.getElementById('tvAviso')
+    const textoAviso = document.getElementById('tvAvisoTexto')
+    const aviso = Toast.getOrCreateInstance(avisoEl, { delay: 5000 })   // opciones al CREAR
+
+    // Un solo escuchador en document (delegación): vale para todos los
+    // botones data-copiar, también los que añadas después
+    document.addEventListener('click', async evento =&gt; {
+      const boton = evento.target.closest('[data-copiar]')
+      if (!boton) return
+      const codigo = boton.dataset.copiar
+      try {
+        await navigator.clipboard.writeText(codigo)
+        textoAviso.textContent = `Código ${codigo} copiado. ¡Pégalo al pagar!`
+      } catch {
+        textoAviso.textContent = `Tu código es ${codigo}. Cópialo a mano.`
+      }
+      boton.textContent = '✔ Copiado'
+      aviso.show()   // si ya estaba visible, reinicia el reloj
+    })
+
+    // Cuando el aviso termina de ocultarse, los botones vuelven a su texto
+    avisoEl.addEventListener('hidden.bs.toast', () =&gt; {
+      document.querySelectorAll('[data-copiar]').forEach(b =&gt; { b.textContent = 'Copiar código' })
+    })
+
+    // ---- 2. Medidor de contraste (WCAG) de las muestras de color ----
+    const lienzo = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+    function aRGB (color) {
+      // El canvas entiende cualquier color CSS (oklch, color-mix…) y nos da los píxeles
+      lienzo.fillStyle = '#010203'
+      lienzo.fillStyle = color
+      if (lienzo.fillStyle === '#010203') return null   // no lo ha entendido
+      lienzo.clearRect(0, 0, 1, 1)
+      lienzo.fillRect(0, 0, 1, 1)
+      return [...lienzo.getImageData(0, 0, 1, 1).data].slice(0, 3)
+    }
+    function luminancia ([r, g, b]) {
+      const canal = c =&gt; { c /= 255; return c &lt;= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+      return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b)
+    }
+    function medirContraste () {
+      document.querySelectorAll('[data-contraste]').forEach(muestra =&gt; {
+        const estilo = getComputedStyle(muestra)
+        const texto = aRGB(estilo.color)
+        const fondo = aRGB(estilo.backgroundColor)
+        const pastilla = muestra.querySelector('[data-ratio]')
+        if (!texto || !fondo) { pastilla.textContent = 'Mídelo en DevTools'; return }
+        const [l1, l2] = [luminancia(texto), luminancia(fondo)].sort((a, b) =&gt; b - a)
+        const ratio = (l1 + 0.05) / (l2 + 0.05)
+        const minimo = Number(muestra.dataset.contraste) || 4.5
+        pastilla.textContent = `${ratio.toFixed(1)}:1 ${ratio &gt;= minimo ? '✅ pasa' : '⚠️ no llega a ' + minimo}`
+      })
+    }
+    medirContraste()
+    // Volver a medir si cambia el modo claro/oscuro (de la página o de la guía)
+    new MutationObserver(() =&gt; requestAnimationFrame(medirContraste))
+      .observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-bs-theme'] })
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', medirContraste)
+
+    // ---- 3. Contador de la auditoría ----
+    const casillas = document.querySelectorAll('#auditoriaLista .check')
+    const textoAuditoria = document.getElementById('auditoriaTexto')
+    const contarAuditoria = () =&gt; {
+      const hechas = [...casillas].filter(c =&gt; c.checked).length
+      textoAuditoria.textContent = `${hechas} de ${casillas.length} comprobados${hechas === casillas.length ? ' 🎉' : ''}`
+    }
+    casillas.forEach(c =&gt; c.addEventListener('change', contarAuditoria))
+    contarAuditoria()
+
+    // ---- 4. El formulario es de muestra: que no recargue la página ----
+    document.querySelectorAll('form[data-muestra]').forEach(f =&gt; f.addEventListener('submit', e =&gt; e.preventDefault()))
+    // ---- 5. Botón 🌓: claro/oscuro en toda la página ----
+    document.getElementById('botonTema').addEventListener('click', () =&gt; {
+      const html = document.documentElement
+      const actual = html.dataset.bsTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      html.dataset.bsTheme = actual === 'dark' ? 'light' : 'dark'
+    })
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        </section>
+
+        <!-- ============ AMPLIACIONES ============ -->
+        <section id="ampliaciones">
+          <h2 class="fs-3xl fw-bold">🚀 Ampliaciones</h2>
+          <ol class="vstack gap-3">
+            <li><strong>🟢 Fácil · Un tercer color.</strong> Añade <code>--tv-hoja</code> (un verde) con su escala, su <code>.theme-hoja</code> y sus utilidades. Ponlo en la guía y pasa el medidor.</li>
+            <li><strong>🟢 Fácil · Una variante del ticket solo con tokens.</strong> Crea <code>.ticket-compacto</code> que cambie <code>--ticket-espacio</code> y <code>--ticket-radio</code>, sin tocar ninguna propiedad más.</li>
+            <li><strong>🟡 Media · Un modo de color propio.</strong> Crea <code>data-bs-theme="papel"</code> y <code>"papel-noche"</code> como el modo sepia de la <a href="leccion-personalizacion.html#modos">Lección 45</a> y convierte el botón 🌓 en uno de tres estados que se guarde en <code>localStorage</code>.</li>
+            <li><strong>🟡 Media · Auditoría que se recuerda.</strong> Guarda las casillas de la auditoría en <code>localStorage</code> y añade un botón “🖨️ Imprimir” que solo imprima la checklist (como la de la <a href="leccion-accesibilidad.html#checklist">Lección 46</a>).</li>
+            <li><strong>🔴 Difícil · Pásalo a Sass.</strong> Monta el proyecto con npm y añade <code>"coral"</code> a <code>$theme-colors</code> (<a href="leccion-personalizacion.html#sass">Lección 45, secciones 11 y 12</a>): Bootstrap te generará <code>.bg-coral</code>, <code>.fg-coral</code>, <code>.border-coral</code>… y podrás borrar tu <code>@layer utilities</code>. Compara el peso del CSS antes y después.</li>
+          </ol>
+        </section>
+
+        <!-- ============ AUTOEVALUACIÓN ============ -->
+        <section id="autoevaluacion">
+          <h2 class="fs-3xl fw-bold">✅ Autoevaluación</h2>
+          <p>Revisa tu proyecto con esta rúbrica. Si alguna fila está en 🔁, vuelve al paso que se indica.</p>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Criterio</th><th>✅ Lo tienes si…</th><th>🔁 Revisa si…</th></tr></thead>
+              <tbody>
+                <tr><td>Tokens (paso 1)</td><td>Cambias <code>--tv-tinta</code> en DevTools y toda la guía cambia de color.</td><td>Hay colores escritos a mano (<code>#1a4b6e</code>) repartidos por el CSS.</td></tr>
+                <tr><td>Capas (pasos 2-4)</td><td>Variables sin capa; tema en <code>helpers</code>; utilidades en <code>utilities</code>; componente en <code>custom</code>.</td><td>Has tenido que usar <code>!important</code> o <code>rounded-0</code> no afecta al ticket.</td></tr>
+                <tr><td>Componente (paso 4)</td><td>Funciona con cualquier <code>theme-*</code> (prueba <code>theme-danger</code>) y con utilidades.</td><td>Solo funciona en un color o su CSS repite valores en vez de tokens.</td></tr>
+                <tr><td>JavaScript (paso 5)</td><td>Una sola instancia creada con opciones; usas <code>show()</code> y al menos un evento <code>*.bs.toast</code>; no hay errores en consola.</td><td>Usas <code>setTimeout</code> para “esperar” al toast o escribes <code>bootstrap.Toast</code> como en v5.</td></tr>
+                <tr><td>Guía (paso 6)</td><td>Tiene los 6 apartados, se ve bien a 375 px y en oscuro.</td><td>Algún apartado solo se entiende en claro o hay scroll horizontal en móvil.</td></tr>
+                <tr><td>Accesibilidad (paso 7)</td><td>12 de 12 en la auditoría, en claro y en oscuro.</td><td>Alguna pastilla del medidor marca ⚠️ o el foco se pierde en algún fondo.</td></tr>
+                <tr><td>Reutilizable</td><td>Todo el tema está en <code>css/tinta-viva.css</code> y la guía no tiene CSS propio.</td><td>Hay estilos de la marca en un <code>&lt;style&gt;</code> de la guía.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="nota theme-success mt-5">
+            <p>🎉 <strong>¡Ya tienes tu tema!</strong> En la próxima lección construyes una web completa de principio a fin: empieza enlazando tu <code>tinta-viva.css</code> (con tus colores) y verás que la mitad del diseño ya está hecho.</p>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-accesibilidad.html" class="btn-outline theme-secondary">← Lección 46: Accesibilidad</a>
+            <a href="leccion-crear-pagina.html" class="btn-solid theme-primary">Lección 47: Crear una web completa →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script type="module">
+    // =========================================================
+    // El mismo JavaScript que la guía de estilo (puntos 1-4)…
+    // =========================================================
+    import { Toast } from './assets/bootstrap/js/bootstrap.bundle.min.js'
+
+    // ---- 1. El aviso (Toast) con la API de Bootstrap ----
+    const avisoEl = document.getElementById('tvAviso')
+    const textoAviso = document.getElementById('tvAvisoTexto')
+    const aviso = Toast.getOrCreateInstance(avisoEl, { delay: 5000 })   // opciones al CREAR
+
+    // Un solo escuchador en document (delegación): vale para todos los
+    // botones data-copiar, también los que añadas después
+    document.addEventListener('click', async evento => {
+      const boton = evento.target.closest('[data-copiar]')
+      if (!boton) return
+      const codigo = boton.dataset.copiar
+      try {
+        await navigator.clipboard.writeText(codigo)
+        textoAviso.textContent = `Código ${codigo} copiado. ¡Pégalo al pagar!`
+      } catch {
+        textoAviso.textContent = `Tu código es ${codigo}. Cópialo a mano.`
+      }
+      boton.textContent = '✔ Copiado'
+      aviso.show()   // si ya estaba visible, reinicia el reloj
+    })
+
+    // Cuando el aviso termina de ocultarse, los botones vuelven a su texto
+    avisoEl.addEventListener('hidden.bs.toast', () => {
+      document.querySelectorAll('[data-copiar]').forEach(b => { b.textContent = 'Copiar código' })
+    })
+
+    // ---- 2. Medidor de contraste (WCAG) de las muestras de color ----
+    const lienzo = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+    function aRGB (color) {
+      // El canvas entiende cualquier color CSS (oklch, color-mix…) y nos da los píxeles
+      lienzo.fillStyle = '#010203'
+      lienzo.fillStyle = color
+      if (lienzo.fillStyle === '#010203') return null   // no lo ha entendido
+      lienzo.clearRect(0, 0, 1, 1)
+      lienzo.fillRect(0, 0, 1, 1)
+      return [...lienzo.getImageData(0, 0, 1, 1).data].slice(0, 3)
+    }
+    function luminancia ([r, g, b]) {
+      const canal = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+      return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b)
+    }
+    function medirContraste () {
+      document.querySelectorAll('[data-contraste]').forEach(muestra => {
+        const estilo = getComputedStyle(muestra)
+        const texto = aRGB(estilo.color)
+        const fondo = aRGB(estilo.backgroundColor)
+        const pastilla = muestra.querySelector('[data-ratio]')
+        if (!texto || !fondo) { pastilla.textContent = 'Mídelo en DevTools'; return }
+        const [l1, l2] = [luminancia(texto), luminancia(fondo)].sort((a, b) => b - a)
+        const ratio = (l1 + 0.05) / (l2 + 0.05)
+        const minimo = Number(muestra.dataset.contraste) || 4.5
+        pastilla.textContent = `${ratio.toFixed(1)}:1 ${ratio >= minimo ? '✅ pasa' : '⚠️ no llega a ' + minimo}`
+      })
+    }
+    medirContraste()
+    // Volver a medir si cambia el modo claro/oscuro (de la página o de la guía)
+    new MutationObserver(() => requestAnimationFrame(medirContraste))
+      .observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-bs-theme'] })
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', medirContraste)
+
+    // ---- 3. Contador de la auditoría ----
+    const casillas = document.querySelectorAll('#auditoriaLista .check')
+    const textoAuditoria = document.getElementById('auditoriaTexto')
+    const contarAuditoria = () => {
+      const hechas = [...casillas].filter(c => c.checked).length
+      textoAuditoria.textContent = `${hechas} de ${casillas.length} comprobados${hechas === casillas.length ? ' 🎉' : ''}`
+    }
+    casillas.forEach(c => c.addEventListener('change', contarAuditoria))
+    contarAuditoria()
+
+    // ---- 4. El formulario es de muestra: que no recargue la página ----
+    document.querySelectorAll('form[data-muestra]').forEach(f => f.addEventListener('submit', e => e.preventDefault()))
+    // =========================================================
+    // …y lo que solo existe en esta página del curso
+    // =========================================================
+
+    // ---- A. Registro de eventos del paso 5 ----
+    const registro = document.getElementById('registroEventos')
+    const fijar = document.getElementById('apiFijar')
+    const anotar = texto => {
+      const li = document.createElement('li')
+      li.textContent = `${new Date().toLocaleTimeString()} · ${texto}`
+      registro.append(li)
+      registro.parentElement.scrollTop = registro.parentElement.scrollHeight
+    }
+    avisoEl.addEventListener('show.bs.toast', () => anotar('show.bs.toast → va a aparecer'))
+    avisoEl.addEventListener('shown.bs.toast', () => anotar('shown.bs.toast → ya se ve (empieza el reloj de 5 s)'))
+    avisoEl.addEventListener('hide.bs.toast', evento => {
+      if (fijar.checked) {
+        evento.preventDefault()
+        anotar('hide.bs.toast → ¡cancelado con preventDefault()!')
+      } else {
+        anotar('hide.bs.toast → va a ocultarse')
+      }
+    })
+    avisoEl.addEventListener('hidden.bs.toast', () => anotar('hidden.bs.toast → ya oculto'))
+    document.getElementById('apiOcultar').addEventListener('click', () => { anotar('llamo a aviso.hide()'); aviso.hide() })
+    document.getElementById('apiVisible').addEventListener('click', () => anotar(`aviso.isShown() → ${aviso.isShown()}`))
+    document.getElementById('registroVaciar').addEventListener('click', () => { registro.textContent = '' })
+
+    // ---- B. Ver la guía en claro u oscuro (solo cambia #guia) ----
+    const guia = document.getElementById('guia')
+    const botonesModo = document.querySelectorAll('[data-modo-guia]')
+    botonesModo.forEach(boton => boton.addEventListener('click', () => {
+      const modo = boton.dataset.modoGuia
+      if (modo) guia.dataset.bsTheme = modo
+      else delete guia.dataset.bsTheme
+      botonesModo.forEach(b => b.setAttribute('aria-pressed', String(b === boton)))
+    }))
+  </script>
+  <script>
+    // ---- C. Botones "Copiar" del código completo ----
+    document.querySelectorAll('[data-copiar-bloque]').forEach(boton => {
+      boton.addEventListener('click', async () => {
+        const texto = document.getElementById(boton.dataset.copiarBloque).textContent
+        try {
+          await navigator.clipboard.writeText(texto)
+          boton.textContent = '✅ ¡Copiado!'
+        } catch {
+          boton.textContent = 'Selecciona y copia a mano'
+        }
+        setTimeout(() => { boton.textContent = '📋 Copiar' }, 1800)
+      })
+    })
+  </script>
+</body>
+</html>

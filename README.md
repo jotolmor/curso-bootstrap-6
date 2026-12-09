@@ -1,6 +1,6 @@
 # Aprender Bootstrap 6 de cero a experto
 
-Un curso **gratuito y en español** para aprender Bootstrap 6 tocando código: 49 lecciones prácticas, ejemplos con su código listo para copiar, laboratorios interactivos y un proyecto final. Sin registro, sin instalar nada: abres una página en el navegador y empiezas.
+Un curso **gratuito y en español** para aprender Bootstrap 6 tocando código: 49 lecciones prácticas, 7 proyectos prácticos entre bloques, ejemplos con su código listo para copiar, laboratorios interactivos y un proyecto final. Sin registro, sin instalar nada: abres una página en el navegador y empiezas.
 
 > **Versión:** Bootstrap **6.0.0-alpha.2**, cargado por CDN. Es una *alpha*: perfecta para aprender lo que viene, pero para un proyecto que tengas que entregar ya, Bootstrap 5.3 sigue siendo la versión estable.
 
@@ -12,6 +12,7 @@ Un curso **gratuito y en español** para aprender Bootstrap 6 tocando código: 4
 | 🧩 **Componentes** | Botones, tarjetas, tablas, modales, acordeones, pestañas, alertas, toasts, tooltips, popovers, offcanvas, scrollspy… |
 | 🎨 **Diseño** | Colores y temas, modo oscuro, tipografía, degradados, efectos, hero, carruseles, sliders, 3D, menús, footers, galerías |
 | 🚀 **Experto** | Personalización avanzada (variables, capas, Sass), accesibilidad, crear una web completa y convertirla en tema de WordPress y plantilla de Joomla |
+| 🛠️ **Proyectos prácticos** | 7 proyectos entre bloques (perfil, web de un club, carta con identidad propia, landing de festival, tienda online, panel de administración y tu mini sistema de diseño), paso a paso y con rúbrica |
 | 🏆 **Proyecto final** | *Café Aurora*: una landing page completa con todo lo aprendido |
 
 Cada lección tiene demos en vivo con un botón **“Ver código”**, un reto al final y marca tu progreso en la portada (se guarda solo en tu navegador).
@@ -43,6 +44,7 @@ y abre <http://localhost:5510>.
 ├── index.html            Portada del curso (el "campus"), con todas las lecciones
 ├── acerca.html           Acerca del curso y cómo colaborar
 ├── leccion-*.html        Las 49 lecciones
+├── practica-*.html      7 proyectos prácticos entre bloques
 ├── proyecto-final.html   Proyecto final: landing page completa
 ├── MANUAL.md             Manual con la teoría de cada módulo
 ├── assets/               CSS y JS compartidos del campus (modo oscuro, código automático)

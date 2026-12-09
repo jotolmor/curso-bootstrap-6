@@ -1,0 +1,1776 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proyecto práctico 6 · Panel de administración</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/curso.css" rel="stylesheet">
+
+  <style data-efecto="ajustes">
+    /* Caja de ajustes con scroll propio (la que vigila el scrollspy) */
+    .caja-ajustes {
+      height: 18rem;
+      overflow-y: auto;
+      border: 1px solid var(--bs-border-color);
+      border-radius: .75rem;
+      padding: 0 1rem;
+    }
+    .caja-ajustes section { padding-block: 1rem; scroll-margin-top: 0; }
+  </style>
+  <style data-efecto="contraste">
+    /* Paginación: blanco sobre azul oscuro para llegar a AA */
+    .pag-contraste {
+      --bs-pagination-active-bg: var(--bs-blue-700);
+      --bs-pagination-active-border-color: var(--bs-blue-700);
+      --bs-pagination-active-color: #fff;
+    }
+  </style>
+  <style>
+    /* Solo para esta página: el panel terminado no necesita el aire extra de la demo */
+    .demo-panel { padding: .75rem; }
+    #codigoCompleto { max-height: 32rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar bg-1 sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">← Campus</a>
+      <button class="btn-outline theme-secondary btn-sm" onclick="alternarTema()">🌓</button>
+    </div>
+  </nav>
+
+  <header class="cabecera-leccion">
+    <div class="container py-12">
+      <span class="badge badge-subtle theme-accent mb-4">🛠️ Proyecto práctico 6 · Tras la Lección 42</span>
+      <h1 class="fs-5xl fw-bold lh-1">Panel de administración 📊</h1>
+      <p class="fs-lg fw-light fg-2 mb-0">Vas a montar el panel de reservas de un club deportivo inventado: menú lateral, estadísticas, actividad, una tabla con filtros y unos ajustes que se guardan con spinner y toast. Todo lo del último bloque, junto y funcionando.</p>
+    </div>
+  </header>
+
+  <main class="container py-12">
+    <div class="row g-8">
+      <aside class="lg:col-3 d-none lg:d-block">
+        <nav class="indice sticky-top vstack gap-2 overflow-auto" style="top: 5rem; max-height: calc(100vh - 6rem)">
+          <strong class="mb-2">En este proyecto</strong>
+          <a href="#construir">🎯 Qué vas a construir</a>
+          <a href="#repaso">🧰 Lo que vas a repasar</a>
+          <a href="#requisitos">📋 Requisitos</a>
+          <a href="#pasos">🪜 Paso a paso</a>
+          <a href="#paso1" class="ps-3">1. Esqueleto y menú</a>
+          <a href="#paso2" class="ps-3">2. Estadísticas</a>
+          <a href="#paso3" class="ps-3">3. Actividad</a>
+          <a href="#paso4" class="ps-3">4. Filtros</a>
+          <a href="#paso5" class="ps-3">5. Tabla y paginación</a>
+          <a href="#paso6" class="ps-3">6. Ajustes con scrollspy</a>
+          <a href="#paso7" class="ps-3">7. Guardar: spinner y toast</a>
+          <a href="#notas">💡 Notas del profe</a>
+          <a href="#codigo">📦 Código completo</a>
+          <a href="#ampliaciones">🚀 Ampliaciones</a>
+          <a href="#autoevaluacion">✅ Autoevaluación</a>
+        </nav>
+      </aside>
+
+      <div class="lg:col-9 vstack gap-12">
+
+        <!-- ============ QUÉ VAS A CONSTRUIR ============ -->
+        <section id="construir">
+          <h2 class="fs-3xl fw-bold">🎯 Qué vas a construir</h2>
+          <p>Hasta ahora has visto alertas, barras de progreso, migas de pan, paginación, tooltips, popovers, spinners, toasts, listas, badges, drawers, scrollspy, combobox y datepicker <strong>uno por uno</strong>. En la vida real casi nunca aparecen solos: aparecen todos juntos en un <strong>panel de administración</strong>, esa pantalla “de trastienda” desde la que alguien gestiona su negocio.</p>
+          <p>El nuestro es el de <strong>Las Encinas</strong>, un club de tenis y pádel que nos acabamos de inventar. Este es el resultado terminado. Está vivo: abre el menú (en móvil), filtra por “Pendiente” y pulsa <em>Aplicar</em>, pasa el ratón por los iconos de la tabla, pulsa el <i class="bi bi-question-circle" aria-hidden="true"></i> de “Ocupación media”, recorre los ajustes y dale a <em>Guardar cambios</em> (prueba también a dejar vacío el nombre del club).</p>
+          <div class="demo demo-panel" data-sin-codigo>
+  <div class="panel-app border rounded-7 bg-body">
+
+    <!-- ============ BARRA SUPERIOR ============ -->
+    <header class="d-flex align-items-center gap-3 px-4 py-3 border-bottom bg-1 rounded-top-7">
+      <button type="button" class="btn-icon btn-outline theme-secondary lg:d-none" data-bs-toggle="drawer" data-bs-target="#pnMenu" aria-controls="pnMenu" aria-label="Abrir menú">
+        <i class="bi bi-list" aria-hidden="true"></i>
+      </button>
+      <strong class="fs-lg me-auto">🎾 Las Encinas <span class="fg-3 fw-normal d-none sm:d-inline">· Reservas</span></strong>
+      <button type="button" class="btn-icon btn-outline theme-secondary position-relative" data-bs-toggle="tooltip" data-bs-title="Notificaciones" aria-label="Notificaciones: 3 sin leer">
+        <i class="bi bi-bell" aria-hidden="true"></i>
+        <span class="badge theme-danger rounded-pill position-absolute top-0 start-100 translate-middle" aria-hidden="true">3</span>
+      </button>
+      <span class="avatar avatar-subtle theme-primary" aria-hidden="true">AD</span>
+    </header>
+
+    <div class="row g-0">
+
+      <!-- ============ MENÚ LATERAL: drawer en móvil, columna en escritorio ============ -->
+      <div class="lg:col-3 border-end">
+        <dialog class="lg:drawer drawer-start" id="pnMenu" aria-labelledby="pnMenuT">
+          <div class="drawer-header">
+            <h4 class="drawer-title fs-lg" id="pnMenuT">Menú del panel</h4>
+            <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+          </div>
+          <div class="drawer-body lg:flex-column lg:p-3">
+            <nav class="nav nav-pills nav-pills-vertical w-100" aria-label="Secciones del panel">
+              <a class="nav-link justify-content-start active" aria-current="page" href="#pnResumen"><i class="bi bi-speedometer2" aria-hidden="true"></i> Resumen</a>
+              <a class="nav-link justify-content-start" href="#pnReservas"><i class="bi bi-calendar-check" aria-hidden="true"></i> Reservas <span class="badge theme-primary rounded-pill ms-auto">12<span class="visually-hidden"> nuevas</span></span></a>
+              <a class="nav-link justify-content-start" href="#pnActividad"><i class="bi bi-activity" aria-hidden="true"></i> Actividad</a>
+              <a class="nav-link justify-content-start" href="#pnAjustes"><i class="bi bi-gear" aria-hidden="true"></i> Ajustes</a>
+            </nav>
+          </div>
+        </dialog>
+      </div>
+
+      <!-- ============ CONTENIDO ============ -->
+      <main class="lg:col-9 p-4 md:p-6 vstack gap-6 min-w-0" id="pnResumen">
+
+        <!-- Migas de pan + título -->
+        <div>
+          <nav aria-label="Ruta de la página">
+            <ol class="breadcrumb mb-2">
+              <li class="breadcrumb-item"><a class="breadcrumb-link" href="#pnResumen"><i class="bi bi-house-door" aria-hidden="true"></i> Inicio</a></li>
+              <li class="breadcrumb-divider" aria-hidden="true"></li>
+              <li class="breadcrumb-item"><a class="breadcrumb-link" href="#pnResumen">Panel</a></li>
+              <li class="breadcrumb-divider" aria-hidden="true"></li>
+              <li class="breadcrumb-item"><span class="breadcrumb-link active" aria-current="page">Resumen</span></li>
+            </ol>
+          </nav>
+          <h3 class="fs-3xl fw-bold mb-1">Hola de nuevo 👋</h3>
+          <p class="fg-2 mb-0">Esto es lo que ha pasado en el club esta semana.</p>
+        </div>
+
+        <!-- Alerta descartable -->
+        <div class="alert theme-info align-items-center mb-0">
+          <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+          <p>Tienes <strong>3 reservas</strong> pendientes de confirmar. <a href="#pnReservas" class="alert-link">Revisarlas</a></p>
+          <button type="button" class="btn-close ms-auto flex-shrink-0" data-bs-dismiss="alert" aria-label="Cerrar aviso"></button>
+        </div>
+
+        <!-- ============ ESTADÍSTICAS ============ -->
+        <section aria-labelledby="pnStatsT">
+          <h4 class="visually-hidden" id="pnStatsT">Estadísticas de la semana</h4>
+          <div class="row row-cols-1 sm:row-cols-2 g-4">
+            <div class="col">
+              <div class="card h-100"><div class="card-body">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="fg-2 fw-semibold">Reservas</span>
+                  <span class="badge badge-subtle theme-success ms-auto">▲ 12 %</span>
+                </div>
+                <p class="fs-4xl fw-bold lh-1 my-2">148</p>
+                <div class="progress" role="progressbar" aria-label="Objetivo de reservas" aria-valuenow="74" aria-valuemin="0" aria-valuemax="100" aria-valuetext="148 de 200 reservas" style="--bs-progress-height: .5rem">
+                  <div class="progress-bar theme-success" style="width: 74%"></div>
+                </div>
+                <small class="fg-3">74 % del objetivo semanal (200)</small>
+              </div></div>
+            </div>
+            <div class="col">
+              <div class="card h-100"><div class="card-body">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="fg-2 fw-semibold">Ocupación media</span>
+                  <a tabindex="0" role="button" class="btn-text theme-secondary btn-sm py-0" aria-label="¿Cómo se calcula la ocupación?"
+                     data-bs-toggle="popover" data-bs-trigger="focus" data-bs-placement="top"
+                     data-bs-title="Ocupación media" data-bs-content="Horas reservadas entre horas disponibles, sumando todas las pistas de lunes a domingo.">
+                    <i class="bi bi-question-circle" aria-hidden="true"></i>
+                  </a>
+                  <span class="badge badge-subtle theme-warning ms-auto">= igual</span>
+                </div>
+                <p class="fs-4xl fw-bold lh-1 my-2">68 %</p>
+                <div class="progress" role="progressbar" aria-label="Ocupación media" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" style="--bs-progress-height: .5rem">
+                  <div class="progress-bar theme-warning" style="width: 68%"></div>
+                </div>
+                <small class="fg-3">Igual que la semana pasada</small>
+              </div></div>
+            </div>
+            <div class="col">
+              <div class="card h-100"><div class="card-body">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="fg-2 fw-semibold">Ingresos</span>
+                  <span class="badge badge-subtle theme-success ms-auto">▲ 5 %</span>
+                </div>
+                <p class="fs-4xl fw-bold lh-1 my-2">2.940 €</p>
+                <div class="progress" role="progressbar" aria-label="Objetivo de ingresos" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100" aria-valuetext="2.940 de 3.500 euros" style="--bs-progress-height: .5rem">
+                  <div class="progress-bar theme-primary" style="width: 84%"></div>
+                </div>
+                <small class="fg-3">84 % del objetivo mensual</small>
+              </div></div>
+            </div>
+            <div class="col">
+              <div class="card h-100"><div class="card-body">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="fg-2 fw-semibold">Cancelaciones</span>
+                  <span class="badge badge-subtle theme-danger ms-auto">▲ 3</span>
+                </div>
+                <p class="fs-4xl fw-bold lh-1 my-2">9</p>
+                <div class="progress" role="progressbar" aria-label="Porcentaje de cancelaciones" aria-valuenow="6" aria-valuemin="0" aria-valuemax="100" style="--bs-progress-height: .5rem">
+                  <div class="progress-bar theme-danger" style="width: 6%"></div>
+                </div>
+                <small class="fg-3">6 % de las reservas</small>
+              </div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ ACTIVIDAD ============ -->
+        <section id="pnActividad" aria-labelledby="pnActT">
+          <div class="card">
+            <div class="card-header flex-row align-items-center gap-2">
+              <h4 class="fs-lg fw-bold mb-0" id="pnActT">Actividad reciente</h4>
+              <span class="badge badge-subtle theme-primary ms-auto">Hoy</span>
+            </div>
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item d-flex gap-3 align-items-center">
+                <span class="avatar avatar-subtle theme-success flex-shrink-0" aria-hidden="true">AG</span>
+                <div class="flex-grow-1 min-w-0">
+                  <strong>Ana G.</strong> ha reservado la Pista 2
+                  <div class="fs-sm fg-3 text-truncate">Pádel · jueves, 18:00–19:30 · hace 5 min</div>
+                </div>
+                <span class="badge badge-subtle theme-success flex-shrink-0">Nueva</span>
+              </li>
+              <li class="list-group-item d-flex gap-3 align-items-center">
+                <span class="avatar avatar-subtle theme-danger flex-shrink-0" aria-hidden="true">LP</span>
+                <div class="flex-grow-1 min-w-0">
+                  <strong>Luis P.</strong> ha cancelado la Pista 1
+                  <div class="fs-sm fg-3 text-truncate">Tenis · viernes, 10:00–11:00 · hace 20 min</div>
+                </div>
+                <span class="badge badge-subtle theme-danger flex-shrink-0">Cancelada</span>
+              </li>
+              <li class="list-group-item d-flex gap-3 align-items-center">
+                <span class="avatar avatar-subtle theme-info flex-shrink-0" aria-hidden="true">MR</span>
+                <div class="flex-grow-1 min-w-0">
+                  <strong>Marta R.</strong> ha pagado su bono de 10 horas
+                  <div class="fs-sm fg-3 text-truncate">Pago con tarjeta · hace 1 h</div>
+                </div>
+                <span class="badge badge-subtle theme-info flex-shrink-0">Pagada</span>
+              </li>
+              <li class="list-group-item d-flex gap-3 align-items-center">
+                <span class="avatar avatar-subtle theme-warning flex-shrink-0" aria-hidden="true">🔧</span>
+                <div class="flex-grow-1 min-w-0">
+                  <strong>Mantenimiento</strong> en la Pista 4
+                  <div class="fs-sm fg-3 text-truncate">Cerrada el lunes de 8:00 a 12:00 · hace 3 h</div>
+                </div>
+                <span class="badge badge-subtle theme-warning flex-shrink-0">Aviso</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ RESERVAS: filtros + tabla + paginación ============ -->
+        <section id="pnReservas" aria-labelledby="pnResT">
+          <div class="card">
+            <div class="card-header">
+              <h4 class="fs-lg fw-bold mb-0" id="pnResT">Reservas</h4>
+            </div>
+            <div class="card-body">
+              <form class="row g-3 align-items-end" id="pnFiltros">
+                <div class="sm:col-6 xl:col-4">
+                  <label class="form-label" id="pnEstadoT" for="pnEstado">Estado</label>
+                  <button class="form-control combobox-toggle" type="button" id="pnEstado"
+                          aria-labelledby="pnEstadoT pnEstado" aria-expanded="false"
+                          data-bs-toggle="combobox" data-bs-name="estado"
+                          data-bs-placeholder="Todos los estados">
+                    <span class="combobox-value">Todos los estados</span>
+                    <i class="bi bi-chevron-down combobox-caret" aria-hidden="true"></i>
+                  </button>
+                  <div class="menu">
+                    <button class="menu-item" type="button" data-bs-value="todos">Todos los estados</button>
+                    <button class="menu-item" type="button" data-bs-value="confirmada">Confirmada</button>
+                    <button class="menu-item" type="button" data-bs-value="pendiente">Pendiente</button>
+                    <button class="menu-item" type="button" data-bs-value="cancelada">Cancelada</button>
+                  </div>
+                </div>
+                <div class="sm:col-6 xl:col-5">
+                  <span class="form-label d-block" id="pnFechasT">Fechas</span>
+                  <button type="button" class="btn-outline theme-secondary w-100" id="pnFechas"
+                          data-bs-toggle="datepicker" data-bs-locale="es-ES"
+                          data-bs-selection-mode="multiple-ranged" data-bs-display-months-count="2"
+                          aria-labelledby="pnFechasT pnFechasValor">
+                    <i class="bi bi-calendar-range" aria-hidden="true"></i>
+                    <span id="pnFechasValor" data-bs-datepicker-display data-bs-datepicker-end-placeholder="¿hasta cuándo?">Cualquier fecha</span>
+                  </button>
+                </div>
+                <div class="xl:col-3">
+                  <button type="submit" class="btn-solid theme-primary w-100"><i class="bi bi-funnel" aria-hidden="true"></i> Aplicar</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Tabla con velo de "cargando" encima -->
+            <div class="position-relative">
+              <div class="table-responsive" id="pnTablaZona" aria-busy="false">
+                <table class="table table-hover align-middle mb-0">
+                  <caption class="visually-hidden">Reservas de esta semana</caption>
+                  <thead>
+                    <tr><th scope="col">Cliente</th><th scope="col">Pista</th><th scope="col">Fecha</th><th scope="col">Estado</th><th scope="col" class="text-end">Acciones</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr data-estado="confirmada">
+                      <td>Ana G.</td><td>Pádel 2</td><td class="text-nowrap">jue 10 · 18:00</td>
+                      <td><span class="badge badge-subtle theme-success">Confirmada</span></td>
+                      <td class="text-end text-nowrap">
+                        <button type="button" class="btn-icon btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Ver detalle" aria-label="Ver la reserva de Ana G."><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        <button type="button" class="btn-icon btn-text theme-danger btn-sm" data-bs-toggle="tooltip" data-bs-title="Cancelar" aria-label="Cancelar la reserva de Ana G."><i class="bi bi-x-circle" aria-hidden="true"></i></button>
+                      </td>
+                    </tr>
+                    <tr data-estado="pendiente">
+                      <td>Jorge V.</td><td>Tenis 1</td><td class="text-nowrap">jue 10 · 19:00</td>
+                      <td><span class="badge badge-subtle theme-warning">Pendiente</span></td>
+                      <td class="text-end text-nowrap">
+                        <button type="button" class="btn-icon btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Ver detalle" aria-label="Ver la reserva de Jorge V."><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        <button type="button" class="btn-icon btn-text theme-danger btn-sm" data-bs-toggle="tooltip" data-bs-title="Cancelar" aria-label="Cancelar la reserva de Jorge V."><i class="bi bi-x-circle" aria-hidden="true"></i></button>
+                      </td>
+                    </tr>
+                    <tr data-estado="cancelada">
+                      <td>Luis P.</td><td>Tenis 1</td><td class="text-nowrap">vie 11 · 10:00</td>
+                      <td><span class="badge badge-subtle theme-danger">Cancelada</span></td>
+                      <td class="text-end text-nowrap">
+                        <button type="button" class="btn-icon btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Ver detalle" aria-label="Ver la reserva de Luis P."><i class="bi bi-eye" aria-hidden="true"></i></button>
+                      </td>
+                    </tr>
+                    <tr data-estado="confirmada">
+                      <td>Marta R.</td><td>Pádel 1</td><td class="text-nowrap">vie 11 · 17:30</td>
+                      <td><span class="badge badge-subtle theme-success">Confirmada</span></td>
+                      <td class="text-end text-nowrap">
+                        <button type="button" class="btn-icon btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Ver detalle" aria-label="Ver la reserva de Marta R."><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        <button type="button" class="btn-icon btn-text theme-danger btn-sm" data-bs-toggle="tooltip" data-bs-title="Cancelar" aria-label="Cancelar la reserva de Marta R."><i class="bi bi-x-circle" aria-hidden="true"></i></button>
+                      </td>
+                    </tr>
+                    <tr data-estado="pendiente">
+                      <td>Sara L.</td><td>Pádel 3</td><td class="text-nowrap">sáb 12 · 11:00</td>
+                      <td><span class="badge badge-subtle theme-warning">Pendiente</span></td>
+                      <td class="text-end text-nowrap">
+                        <button type="button" class="btn-icon btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Ver detalle" aria-label="Ver la reserva de Sara L."><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        <button type="button" class="btn-icon btn-text theme-danger btn-sm" data-bs-toggle="tooltip" data-bs-title="Cancelar" aria-label="Cancelar la reserva de Sara L."><i class="bi bi-x-circle" aria-hidden="true"></i></button>
+                      </td>
+                    </tr>
+                    <tr data-estado="pendiente">
+                      <td>Pablo N.</td><td>Tenis 2</td><td class="text-nowrap">dom 13 · 09:00</td>
+                      <td><span class="badge badge-subtle theme-warning">Pendiente</span></td>
+                      <td class="text-end text-nowrap">
+                        <button type="button" class="btn-icon btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Ver detalle" aria-label="Ver la reserva de Pablo N."><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        <button type="button" class="btn-icon btn-text theme-danger btn-sm" data-bs-toggle="tooltip" data-bs-title="Cancelar" aria-label="Cancelar la reserva de Pablo N."><i class="bi bi-x-circle" aria-hidden="true"></i></button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-body bg-opacity-70" id="pnVelo" hidden>
+                <span class="spinner-border fs-3xl fg-primary" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-3">
+              <small class="fg-3" id="pnContador" role="status">Mostrando 6 de 28 reservas</small>
+              <nav aria-label="Páginas de reservas">
+                <ul class="pagination pagination-sm pag-contraste mb-0">
+                  <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+                  <li class="page-item active"><a class="page-link" href="?pagina=1" aria-current="page">1</a></li>
+                  <li class="page-item"><a class="page-link" href="?pagina=2">2</a></li>
+                  <li class="page-item"><a class="page-link" href="?pagina=3">3</a></li>
+                  <li class="page-item"><a class="page-link" href="?pagina=2">Siguiente</a></li>
+                </ul>
+              </nav>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ AJUSTES con scrollspy ============ -->
+        <section id="pnAjustes" aria-labelledby="pnAjT">
+          <div class="card">
+            <div class="card-header">
+              <h4 class="fs-lg fw-bold mb-0" id="pnAjT">Ajustes del club</h4>
+            </div>
+            <form class="card-body" id="pnFormAjustes" novalidate>
+              <div class="row g-4">
+                <div class="sm:col-4">
+                  <nav id="pnAjNav" class="nav nav-pills nav-pills-vertical" aria-label="Apartados de los ajustes">
+                    <a class="nav-link justify-content-start" href="#pnAjGeneral">General</a>
+                    <a class="nav-link justify-content-start" href="#pnAjHorario">Horario</a>
+                    <a class="nav-link justify-content-start" href="#pnAjAvisos">Avisos</a>
+                    <a class="nav-link justify-content-start" href="#pnAjPeligro">Zona peligrosa</a>
+                  </nav>
+                </div>
+                <div class="sm:col-8">
+                  <div class="caja-ajustes" data-bs-spy="scroll" data-bs-target="#pnAjNav" tabindex="0">
+                    <section id="pnAjGeneral" class="vstack gap-3">
+                      <h5 class="fs-md fw-bold mb-0">General</h5>
+                      <div class="form-field">
+                        <label class="form-label" for="pnNombre">Nombre del club</label>
+                        <input class="form-control" id="pnNombre" name="nombre" value="Club Las Encinas" required aria-describedby="pnNombreAyuda">
+                        <small class="form-text" id="pnNombreAyuda">Obligatorio. Sale en los correos de confirmación.</small>
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label" for="pnEmail">Email de contacto</label>
+                        <input type="email" class="form-control" id="pnEmail" name="email" value="hola@ejemplo.com">
+                      </div>
+                    </section>
+                    <section id="pnAjHorario" class="vstack gap-3">
+                      <h5 class="fs-md fw-bold mb-0">Horario</h5>
+                      <div class="row g-3">
+                        <div class="col-6 form-field">
+                          <label class="form-label" for="pnAbre">Abre</label>
+                          <input type="time" class="form-control" id="pnAbre" name="abre" value="08:00">
+                        </div>
+                        <div class="col-6 form-field">
+                          <label class="form-label" for="pnCierra">Cierra</label>
+                          <input type="time" class="form-control" id="pnCierra" name="cierra" value="22:00">
+                        </div>
+                      </div>
+                    </section>
+                    <section id="pnAjAvisos" class="vstack gap-3">
+                      <h5 class="fs-md fw-bold mb-0">Avisos</h5>
+                      <div class="form-field">
+                        <div class="switch"><input type="checkbox" id="pnAvNueva" name="avisoNueva" role="switch" switch checked></div>
+                        <label for="pnAvNueva">Email con cada reserva nueva</label>
+                      </div>
+                      <div class="form-field">
+                        <div class="switch"><input type="checkbox" id="pnAvCancel" name="avisoCancelacion" role="switch" switch checked></div>
+                        <label for="pnAvCancel">Email con cada cancelación</label>
+                      </div>
+                      <div class="form-field">
+                        <div class="switch"><input type="checkbox" id="pnAvResumen" name="avisoResumen" role="switch" switch></div>
+                        <label for="pnAvResumen">Resumen semanal los lunes</label>
+                      </div>
+                    </section>
+                    <section id="pnAjPeligro" class="vstack gap-3">
+                      <h5 class="fs-md fw-bold mb-0">Zona peligrosa</h5>
+                      <div class="alert theme-danger mb-0">
+                        <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+                        <p>Borrar el historial elimina todas las reservas pasadas. <strong>No se puede deshacer.</strong></p>
+                      </div>
+                      <div><button type="button" class="btn-outline theme-danger btn-sm">Borrar historial</button></div>
+                    </section>
+                  </div>
+                </div>
+              </div>
+
+              <div class="alert theme-danger mt-4 mb-0" id="pnError" role="alert" hidden>
+                <i class="bi bi-x-octagon-fill" aria-hidden="true"></i>
+                <p>No se ha guardado: el <a href="#pnNombre" class="alert-link">nombre del club</a> no puede estar vacío.</p>
+              </div>
+
+              <div class="d-flex flex-wrap align-items-center gap-3 mt-4 pt-4 border-top">
+                <button type="submit" class="btn-solid theme-primary" id="pnGuardar" style="min-width: 11rem">
+                  <span class="spinner-border spinner-sm" aria-hidden="true" hidden></span>
+                  <span class="texto">Guardar cambios</span>
+                </button>
+                <p class="fs-sm fg-2 mb-0" role="status" id="pnAvisoGuardar"></p>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- ============ TOAST (uno solo, el JS cambia su texto) ============ -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+      <div class="toast theme-success" id="pnToast" role="status" aria-atomic="true">
+        <div class="toast-header">
+          <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+          <strong class="me-auto" id="pnToastTitulo">Guardado</strong>
+          <small>ahora</small>
+          <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+        </div>
+        <div class="toast-body" id="pnToastTexto">Los cambios están a salvo.</div>
+      </div>
+    </div>
+
+  </div>
+          </div>
+          <div class="nota theme-info mt-5">
+            <p>📱 El menú lateral es un <code>lg:drawer</code>: en pantallas de 1024 px o más es una columna fija; por debajo se esconde y aparece un botón <i class="bi bi-list" aria-hidden="true"></i> que lo abre como panel deslizante. Estrecha la ventana para verlo. El código completo de esta página lo tienes en <a href="#codigo">📦 Código completo</a>.</p>
+          </div>
+        </section>
+
+        <!-- ============ REPASO ============ -->
+        <section id="repaso">
+          <h2 class="fs-3xl fw-bold">🧰 Lo que vas a repasar</h2>
+          <p>Si alguna pieza te suena a chino, vuelve a su lección antes de seguir. No pasa nada: para eso están.</p>
+          <div class="row row-cols-1 sm:row-cols-2 g-3">
+            <div class="col"><ul class="list-group h-100">
+              <li class="list-group-item"><a href="leccion-alertas.html">L29 · Alertas</a> <span class="fg-3">: aviso descartable y errores</span></li>
+              <li class="list-group-item"><a href="leccion-progreso.html">L30 · Barras de progreso</a> <span class="fg-3">: objetivos</span></li>
+              <li class="list-group-item"><a href="leccion-breadcrumbs.html">L31 · Migas de pan</a> <span class="fg-3">: “dónde estoy”</span></li>
+              <li class="list-group-item"><a href="leccion-paginacion.html">L32 · Paginación</a> <span class="fg-3">: debajo de la tabla</span></li>
+              <li class="list-group-item"><a href="leccion-tooltips.html">L33 · Tooltips</a> <span class="fg-3">: botones de solo icono</span></li>
+              <li class="list-group-item"><a href="leccion-popovers.html">L34 · Popovers</a> <span class="fg-3">: ayuda “?”</span></li>
+              <li class="list-group-item"><a href="leccion-spinners.html">L35 · Spinners</a> <span class="fg-3">: cargando y guardando</span></li>
+            </ul></div>
+            <div class="col"><ul class="list-group h-100">
+              <li class="list-group-item"><a href="leccion-toasts.html">L36 · Toasts</a> <span class="fg-3">: confirmación al guardar</span></li>
+              <li class="list-group-item"><a href="leccion-listas.html">L37 · Listas</a> <span class="fg-3">: actividad reciente</span></li>
+              <li class="list-group-item"><a href="leccion-badges.html">L38 · Badges</a> <span class="fg-3">: estados y contadores</span></li>
+              <li class="list-group-item"><a href="leccion-offcanvas.html">L39 · Offcanvas (drawer)</a> <span class="fg-3">: menú lateral</span></li>
+              <li class="list-group-item"><a href="leccion-scrollspy.html">L40 · Scrollspy</a> <span class="fg-3">: ajustes largos</span></li>
+              <li class="list-group-item"><a href="leccion-combobox.html">L41 · Combobox</a> <span class="fg-3">: filtro de estado</span></li>
+              <li class="list-group-item"><a href="leccion-datepicker.html">L42 · Datepicker</a> <span class="fg-3">: rango de fechas</span></li>
+            </ul></div>
+          </div>
+          <p class="mt-4 mb-0">Y de bloques anteriores: <a href="leccion-tarjetas.html">tarjetas</a>, <a href="leccion-tablas.html">tablas</a>, <a href="leccion-formularios.html">formularios</a> y el <a href="leccion-grid.html">grid</a> con prefijos <code>sm:</code>, <code>lg:</code>…</p>
+        </section>
+
+        <!-- ============ REQUISITOS ============ -->
+        <section id="requisitos">
+          <h2 class="fs-3xl fw-bold">📋 Requisitos</h2>
+          <p>Tu panel está terminado cuando puedas marcar todo esto (las casillas no se guardan: son para ti mientras trabajas):</p>
+          <div class="vstack gap-2">
+            <div class="form-field"><input type="checkbox" class="check" id="req1"><label for="req1">Barra superior con nombre, campana con badge y avatar.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req2"><label for="req2">Menú lateral que es <strong>columna en escritorio</strong> y <strong>drawer en móvil</strong>, con un badge de “nuevas”.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req3"><label for="req3">Migas de pan con la página actual marcada con <code>aria-current="page"</code>.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req4"><label for="req4">Una alerta informativa que se pueda cerrar.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req5"><label for="req5">Cuatro tarjetas de estadísticas con badge de tendencia y barra de progreso accesible; una con popover de ayuda.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req6"><label for="req6">Lista de actividad con avatares y badges de estado.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req7"><label for="req7">Filtros con un combobox de estado y un datepicker de rango en español.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req8"><label for="req8">Tabla con botones de icono que llevan tooltip y <code>aria-label</code>, y paginación debajo.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req9"><label for="req9">Al aplicar filtros, un spinner tapa la tabla mientras “carga”.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req10"><label for="req10">Ajustes largos con índice que se ilumina solo (scrollspy).</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req11"><label for="req11">Al guardar: spinner en el botón, alerta si hay un error y toast de confirmación si todo va bien.</label></div>
+            <div class="form-field"><input type="checkbox" class="check" id="req12"><label for="req12">Se ve bien a 375 px, en modo oscuro y se puede usar solo con teclado.</label></div>
+          </div>
+        </section>
+
+        <!-- ============ PASO A PASO ============ -->
+        <section id="pasos" class="vstack gap-10">
+          <div>
+            <h2 class="fs-3xl fw-bold">🪜 Paso a paso</h2>
+            <p class="mb-0">Siete pasos. En cada uno te explico qué hacer, te dejo una pista escondida (inténtalo antes de abrirla 😉) y el resultado de ese paso con su código debajo. Empieza con la plantilla de la <a href="leccion-01-primeros-pasos.html">Lección 1</a> más el enlace a Bootstrap Icons.</p>
+          </div>
+
+          <!-- PASO 1 -->
+          <div id="paso1">
+            <h3 class="fs-2xl fw-bold">1. El esqueleto: barra, menú lateral y migas de pan</h3>
+            <p>Un panel tiene siempre la misma forma: una <strong>barra arriba</strong>, un <strong>menú a la izquierda</strong> y el <strong>contenido</strong> a la derecha. El menú es la pieza clave: con <code>lg:drawer</code> es una columna en escritorio y un drawer en móvil, con el mismo HTML. El botón que lo abre lleva <code>lg:d-none</code> para que solo exista en pantallas pequeñas.</p>
+            <p>Debajo del título, las migas de pan dicen dónde estás. El último paso no es un enlace: es un <code>span</code> con <code>aria-current="page"</code>.</p>
+            <details class="border rounded-5 p-4 mb-4">
+              <summary class="fw-bold">💡 Pista</summary>
+              <ul class="mt-3 mb-0">
+                <li>Fila <code>row g-0</code> con dos columnas: <code>lg:col-3</code> (menú) y <code>lg:col-9</code> (contenido).</li>
+                <li>Dentro de la columna del menú, <code>&lt;dialog class="lg:drawer drawer-start"&gt;</code>. Nunca <code>drawer</code> y <code>lg:drawer</code> a la vez.</li>
+                <li>En escritorio el <code>drawer-body</code> se pone en fila: añádele <code>lg:flex-column</code>.</li>
+                <li>Los enlaces: <code>nav nav-pills nav-pills-vertical</code>. El badge con <code>ms-auto</code> se va a la derecha.</li>
+              </ul>
+            </details>
+            <div class="demo resultado">
+              <div class="border rounded-7">
+                <header class="d-flex align-items-center gap-3 px-4 py-3 border-bottom bg-1 rounded-top-7">
+                  <button type="button" class="btn-icon btn-outline theme-secondary lg:d-none" data-bs-toggle="drawer" data-bs-target="#p1Menu" aria-controls="p1Menu" aria-label="Abrir menú">
+                    <i class="bi bi-list" aria-hidden="true"></i>
+                  </button>
+                  <strong class="fs-lg me-auto">🎾 Las Encinas</strong>
+                  <span class="avatar avatar-subtle theme-primary" aria-hidden="true">AD</span>
+                </header>
+                <div class="row g-0">
+                  <div class="lg:col-3 border-end">
+                    <dialog class="lg:drawer drawer-start" id="p1Menu" aria-labelledby="p1MenuT">
+                      <div class="drawer-header">
+                        <h4 class="drawer-title fs-lg" id="p1MenuT">Menú del panel</h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                      </div>
+                      <div class="drawer-body lg:flex-column lg:p-3">
+                        <nav class="nav nav-pills nav-pills-vertical w-100" aria-label="Secciones del panel">
+                          <a class="nav-link justify-content-start active" aria-current="page" href="#paso1"><i class="bi bi-speedometer2" aria-hidden="true"></i> Resumen</a>
+                          <a class="nav-link justify-content-start" href="#paso1"><i class="bi bi-calendar-check" aria-hidden="true"></i> Reservas <span class="badge theme-primary rounded-pill ms-auto">12<span class="visually-hidden"> nuevas</span></span></a>
+                          <a class="nav-link justify-content-start" href="#paso1"><i class="bi bi-gear" aria-hidden="true"></i> Ajustes</a>
+                        </nav>
+                      </div>
+                    </dialog>
+                  </div>
+                  <div class="lg:col-9 p-4">
+                    <nav aria-label="Ruta de la página">
+                      <ol class="breadcrumb mb-2">
+                        <li class="breadcrumb-item"><a class="breadcrumb-link" href="#paso1"><i class="bi bi-house-door" aria-hidden="true"></i> Inicio</a></li>
+                        <li class="breadcrumb-divider" aria-hidden="true"></li>
+                        <li class="breadcrumb-item"><span class="breadcrumb-link active" aria-current="page">Resumen</span></li>
+                      </ol>
+                    </nav>
+                    <p class="fs-2xl fw-bold mb-1">Hola de nuevo 👋</p>
+                    <p class="fg-2 mb-0">Aquí irá todo lo demás.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 2 -->
+          <div id="paso2">
+            <h3 class="fs-2xl fw-bold">2. Tarjetas de estadísticas con badges y progreso</h3>
+            <p>Cada tarjeta cuenta una cifra y su contexto: un <strong>badge</strong> con la tendencia (verde si sube algo bueno, rojo si sube algo malo) y una <strong>barra de progreso</strong> hacia un objetivo. Recuerda que la barra habla a dos públicos: el <code>width</code> es para los ojos y <code>aria-valuenow</code> / <code>aria-valuetext</code> para los oídos.</p>
+            <p>Si una cifra necesita explicación, no llenes la tarjeta de texto: pon un botón “?” con un <strong>popover</strong> que se cierra al pulsar fuera (<code>data-bs-trigger="focus"</code>).</p>
+            <details class="border rounded-5 p-4 mb-4">
+              <summary class="fw-bold">💡 Pista</summary>
+              <ul class="mt-3 mb-0">
+                <li>Rejilla: <code>row row-cols-1 sm:row-cols-2 g-4</code> y cada tarjeta en un <code>col</code> con <code>card h-100</code>.</li>
+                <li>Badge de tendencia: <code>badge badge-subtle theme-success ms-auto</code>.</li>
+                <li>Barra fina: <code>style="--bs-progress-height: .5rem"</code> en el <code>.progress</code>.</li>
+                <li>El “?”: <code>&lt;a tabindex="0" role="button"&gt;</code> (Safari no da el foco a los <code>&lt;button&gt;</code> al hacer clic) con su propio <code>aria-label</code>.</li>
+              </ul>
+            </details>
+            <div class="demo resultado">
+              <div class="row row-cols-1 sm:row-cols-2 g-4">
+                <div class="col">
+                  <div class="card h-100"><div class="card-body">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="fg-2 fw-semibold">Reservas</span>
+                      <span class="badge badge-subtle theme-success ms-auto">▲ 12 %</span>
+                    </div>
+                    <p class="fs-4xl fw-bold lh-1 my-2">148</p>
+                    <div class="progress" role="progressbar" aria-label="Objetivo de reservas" aria-valuenow="74" aria-valuemin="0" aria-valuemax="100" aria-valuetext="148 de 200 reservas" style="--bs-progress-height: .5rem">
+                      <div class="progress-bar theme-success" style="width: 74%"></div>
+                    </div>
+                    <small class="fg-3">74 % del objetivo semanal (200)</small>
+                  </div></div>
+                </div>
+                <div class="col">
+                  <div class="card h-100"><div class="card-body">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="fg-2 fw-semibold">Ocupación media</span>
+                      <a tabindex="0" role="button" class="btn-text theme-secondary btn-sm py-0" aria-label="¿Cómo se calcula la ocupación?"
+                         data-bs-toggle="popover" data-bs-trigger="focus" data-bs-placement="top"
+                         data-bs-title="Ocupación media" data-bs-content="Horas reservadas entre horas disponibles, sumando todas las pistas de lunes a domingo.">
+                        <i class="bi bi-question-circle" aria-hidden="true"></i>
+                      </a>
+                      <span class="badge badge-subtle theme-warning ms-auto">= igual</span>
+                    </div>
+                    <p class="fs-4xl fw-bold lh-1 my-2">68 %</p>
+                    <div class="progress" role="progressbar" aria-label="Ocupación media" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" style="--bs-progress-height: .5rem">
+                      <div class="progress-bar theme-warning" style="width: 68%"></div>
+                    </div>
+                    <small class="fg-3">Igual que la semana pasada</small>
+                  </div></div>
+                </div>
+              </div>
+            </div>
+            <p class="mt-4 mb-0">Las otras dos tarjetas (ingresos y cancelaciones) son idénticas cambiando textos, colores y números. Hazlas tú.</p>
+          </div>
+
+          <!-- PASO 3 -->
+          <div id="paso3">
+            <h3 class="fs-2xl fw-bold">3. La actividad reciente: una lista con avatares</h3>
+            <p>Una <code>list-group-flush</code> dentro de una tarjeta queda pegada a sus bordes, sin doble línea. Cada elemento es una fila flex: avatar, texto que se puede recortar (<code>min-w-0</code> + <code>text-truncate</code>) y un badge de estado que nunca se encoge (<code>flex-shrink-0</code>).</p>
+            <details class="border rounded-5 p-4 mb-4">
+              <summary class="fw-bold">💡 Pista</summary>
+              <ul class="mt-3 mb-0">
+                <li>Ojo: en Bootstrap 6 <code>card-header</code> es una <strong>columna</strong> flex. Para poner título y badge en la misma línea añade <code>flex-row align-items-center</code>.</li>
+                <li>Avatares sin foto: <code>avatar avatar-subtle theme-success</code> con las iniciales y <code>aria-hidden="true"</code> (el nombre ya está escrito al lado).</li>
+              </ul>
+            </details>
+            <div class="demo resultado">
+              <div class="card">
+                <div class="card-header flex-row align-items-center gap-2">
+                  <h4 class="fs-lg fw-bold mb-0">Actividad reciente</h4>
+                  <span class="badge badge-subtle theme-primary ms-auto">Hoy</span>
+                </div>
+                <ul class="list-group list-group-flush">
+                  <li class="list-group-item d-flex gap-3 align-items-center">
+                    <span class="avatar avatar-subtle theme-success flex-shrink-0" aria-hidden="true">AG</span>
+                    <div class="flex-grow-1 min-w-0">
+                      <strong>Ana G.</strong> ha reservado la Pista 2
+                      <div class="fs-sm fg-3 text-truncate">Pádel · jueves, 18:00–19:30 · hace 5 min</div>
+                    </div>
+                    <span class="badge badge-subtle theme-success flex-shrink-0">Nueva</span>
+                  </li>
+                  <li class="list-group-item d-flex gap-3 align-items-center">
+                    <span class="avatar avatar-subtle theme-danger flex-shrink-0" aria-hidden="true">LP</span>
+                    <div class="flex-grow-1 min-w-0">
+                      <strong>Luis P.</strong> ha cancelado la Pista 1
+                      <div class="fs-sm fg-3 text-truncate">Tenis · viernes, 10:00–11:00 · hace 20 min</div>
+                    </div>
+                    <span class="badge badge-subtle theme-danger flex-shrink-0">Cancelada</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 4 -->
+          <div id="paso4">
+            <h3 class="fs-2xl fw-bold">4. Filtros con combobox y datepicker</h3>
+            <p>Encima de la tabla, un pequeño formulario. El <strong>estado</strong> es un combobox de tipo botón: <code>data-bs-name="estado"</code> crea un <code>input hidden</code> con lo elegido, así que el formulario lo enviará solo. Las <strong>fechas</strong> son un datepicker en modo rango sobre un botón (en un input editable, teclear rangos no funciona).</p>
+            <p>Ninguno de los dos necesita JavaScript: Bootstrap los activa al cargar la página gracias a <code>data-bs-toggle</code>.</p>
+            <details class="border rounded-5 p-4 mb-4">
+              <summary class="fw-bold">💡 Pista</summary>
+              <ul class="mt-3 mb-0">
+                <li>El <code>.menu</code> del combobox va <strong>después</strong> del botón, como hermano, y cada combobox dentro de su propio <code>&lt;div&gt;</code>.</li>
+                <li>En el botón del combobox no olvides <code>.combobox-value</code>: sin él salta un error.</li>
+                <li>Datepicker: <code>data-bs-locale="es-ES"</code> (siempre) y <code>data-bs-selection-mode="multiple-ranged"</code>. El texto va en un elemento con <code>data-bs-datepicker-display</code>.</li>
+              </ul>
+            </details>
+            <div class="demo resultado">
+              <form class="row g-3 align-items-end" onsubmit="event.preventDefault()">
+                <div class="sm:col-6">
+                  <label class="form-label" id="p4EstadoT" for="p4Estado">Estado</label>
+                  <button class="form-control combobox-toggle" type="button" id="p4Estado"
+                          aria-labelledby="p4EstadoT p4Estado" aria-expanded="false"
+                          data-bs-toggle="combobox" data-bs-name="estado"
+                          data-bs-placeholder="Todos los estados">
+                    <span class="combobox-value">Todos los estados</span>
+                    <i class="bi bi-chevron-down combobox-caret" aria-hidden="true"></i>
+                  </button>
+                  <div class="menu">
+                    <button class="menu-item" type="button" data-bs-value="todos">Todos los estados</button>
+                    <button class="menu-item" type="button" data-bs-value="confirmada">Confirmada</button>
+                    <button class="menu-item" type="button" data-bs-value="pendiente">Pendiente</button>
+                    <button class="menu-item" type="button" data-bs-value="cancelada">Cancelada</button>
+                  </div>
+                </div>
+                <div class="sm:col-6">
+                  <span class="form-label d-block" id="p4FechasT">Fechas</span>
+                  <button type="button" class="btn-outline theme-secondary w-100" id="p4Fechas"
+                          data-bs-toggle="datepicker" data-bs-locale="es-ES"
+                          data-bs-selection-mode="multiple-ranged" data-bs-display-months-count="2"
+                          aria-labelledby="p4FechasT p4FechasValor">
+                    <i class="bi bi-calendar-range" aria-hidden="true"></i>
+                    <span id="p4FechasValor" data-bs-datepicker-display data-bs-datepicker-end-placeholder="¿hasta cuándo?">Cualquier fecha</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- PASO 5 -->
+          <div id="paso5">
+            <h3 class="fs-2xl fw-bold">5. Tabla con tooltips, paginación y velo de carga</h3>
+            <p>Las acciones de cada fila son botones de <strong>solo icono</strong>: necesitan <code>aria-label</code> (para quien no ve el icono) y un <strong>tooltip</strong> (para quien no adivina qué hace). El estado, un badge suave. Cada fila guarda su estado en <code>data-estado</code>: lo usará el JavaScript para filtrar.</p>
+            <p>Debajo, contador y paginación con <strong>enlaces reales</strong> (<code>?pagina=2</code>). Y encima de la tabla, escondido con <code>hidden</code>, el <strong>velo</strong> con un spinner que se verá mientras se cargan los datos. Pulsa <em>Recargar</em> para verlo.</p>
+            <details class="border rounded-5 p-4 mb-4">
+              <summary class="fw-bold">💡 Pista</summary>
+              <ul class="mt-3 mb-0">
+                <li>La fórmula del velo: padre <code>position-relative</code> y velo <code>position-absolute top-0 start-0 w-100 h-100</code> con <code>bg-body bg-opacity-70</code>.</li>
+                <li>Los tooltips <strong>no</strong> se activan solos de forma fiable con opciones: los activarás con JS en el paso 7.</li>
+                <li>La página activa: <code>page-item active</code> + <code>aria-current="page"</code>. “Anterior” en la primera página: <code>page-item disabled</code> con un <code>span</code>.</li>
+              </ul>
+            </details>
+            <div class="demo resultado" data-css="contraste">
+              <div class="card">
+                <div class="position-relative">
+                  <div class="table-responsive" id="p5Zona" aria-busy="false">
+                    <table class="table table-hover align-middle mb-0">
+                      <caption class="visually-hidden">Reservas de esta semana</caption>
+                      <thead>
+                        <tr><th scope="col">Cliente</th><th scope="col">Pista</th><th scope="col">Estado</th><th scope="col" class="text-end">Acciones</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr data-estado="confirmada">
+                          <td>Ana G.</td><td>Pádel 2</td>
+                          <td><span class="badge badge-subtle theme-success">Confirmada</span></td>
+                          <td class="text-end text-nowrap">
+                            <button type="button" class="btn-icon btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Ver detalle" aria-label="Ver la reserva de Ana G."><i class="bi bi-eye" aria-hidden="true"></i></button>
+                            <button type="button" class="btn-icon btn-text theme-danger btn-sm" data-bs-toggle="tooltip" data-bs-title="Cancelar" aria-label="Cancelar la reserva de Ana G."><i class="bi bi-x-circle" aria-hidden="true"></i></button>
+                          </td>
+                        </tr>
+                        <tr data-estado="pendiente">
+                          <td>Jorge V.</td><td>Tenis 1</td>
+                          <td><span class="badge badge-subtle theme-warning">Pendiente</span></td>
+                          <td class="text-end text-nowrap">
+                            <button type="button" class="btn-icon btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Ver detalle" aria-label="Ver la reserva de Jorge V."><i class="bi bi-eye" aria-hidden="true"></i></button>
+                            <button type="button" class="btn-icon btn-text theme-danger btn-sm" data-bs-toggle="tooltip" data-bs-title="Cancelar" aria-label="Cancelar la reserva de Jorge V."><i class="bi bi-x-circle" aria-hidden="true"></i></button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-body bg-opacity-70" id="p5Velo" hidden>
+                    <span class="spinner-border fs-3xl fg-primary" aria-hidden="true"></span>
+                  </div>
+                </div>
+                <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-3">
+                  <button type="button" class="btn-outline theme-secondary btn-sm" id="p5Recargar"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Recargar</button>
+                  <nav aria-label="Páginas de reservas">
+                    <ul class="pagination pagination-sm pag-contraste mb-0">
+                      <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+                      <li class="page-item active"><a class="page-link" href="?pagina=1" aria-current="page">1</a></li>
+                      <li class="page-item"><a class="page-link" href="?pagina=2">2</a></li>
+                      <li class="page-item"><a class="page-link" href="?pagina=3">3</a></li>
+                      <li class="page-item"><a class="page-link" href="?pagina=2">Siguiente</a></li>
+                    </ul>
+                  </nav>
+                </div>
+              </div>
+              <p class="visually-hidden" role="status" id="p5Aviso"></p>
+            </div>
+            <p class="mt-4 mb-0 fs-sm fg-3">(En esta página los clics de la paginación están anulados para que no te saquen del proyecto.)</p>
+          </div>
+
+          <!-- PASO 6 -->
+          <div id="paso6">
+            <h3 class="fs-2xl fw-bold">6. Ajustes largos con scrollspy</h3>
+            <p>Los ajustes de un panel crecen sin parar. En lugar de una página kilométrica, mételos en una <strong>caja con scroll propio</strong> y un índice al lado que se ilumina solo según lo que estás viendo. Eso es el scrollspy: <code>data-bs-spy="scroll"</code> en la caja y <code>data-bs-target</code> apuntando al índice.</p>
+            <details class="border rounded-5 p-4 mb-4">
+              <summary class="fw-bold">💡 Pista</summary>
+              <ul class="mt-3 mb-0">
+                <li>La caja necesita <strong>altura fija</strong> y <code>overflow-y: auto</code>; si no, no hay scroll que espiar (mira el CSS de “Ver código”).</li>
+                <li>Pon el <code>id</code> en cada <code>&lt;section&gt;</code> entera, y <code>tabindex="0"</code> en la caja para poder desplazarla con el teclado.</li>
+                <li>Los interruptores: <code>&lt;div class="switch"&gt;</code> con el input dentro (<code>role="switch" switch</code>), todo en un <code>form-field</code>.</li>
+              </ul>
+            </details>
+            <div class="demo resultado" data-css="ajustes">
+              <div class="row g-4">
+                <div class="sm:col-4">
+                  <nav id="p6Nav" class="nav nav-pills nav-pills-vertical" aria-label="Apartados de los ajustes">
+                    <a class="nav-link justify-content-start" href="#p6General">General</a>
+                    <a class="nav-link justify-content-start" href="#p6Horario">Horario</a>
+                    <a class="nav-link justify-content-start" href="#p6Avisos">Avisos</a>
+                  </nav>
+                </div>
+                <div class="sm:col-8">
+                  <div class="caja-ajustes" data-bs-spy="scroll" data-bs-target="#p6Nav" tabindex="0">
+                    <section id="p6General" class="vstack gap-3">
+                      <h4 class="fs-md fw-bold mb-0">General</h4>
+                      <div class="form-field">
+                        <label class="form-label" for="p6Nombre">Nombre del club</label>
+                        <input class="form-control" id="p6Nombre" value="Club Las Encinas">
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label" for="p6Email">Email de contacto</label>
+                        <input type="email" class="form-control" id="p6Email" value="hola@ejemplo.com">
+                      </div>
+                    </section>
+                    <section id="p6Horario" class="vstack gap-3">
+                      <h4 class="fs-md fw-bold mb-0">Horario</h4>
+                      <div class="row g-3">
+                        <div class="col-6 form-field">
+                          <label class="form-label" for="p6Abre">Abre</label>
+                          <input type="time" class="form-control" id="p6Abre" value="08:00">
+                        </div>
+                        <div class="col-6 form-field">
+                          <label class="form-label" for="p6Cierra">Cierra</label>
+                          <input type="time" class="form-control" id="p6Cierra" value="22:00">
+                        </div>
+                      </div>
+                    </section>
+                    <section id="p6Avisos" class="vstack gap-3">
+                      <h4 class="fs-md fw-bold mb-0">Avisos</h4>
+                      <div class="form-field">
+                        <div class="switch"><input type="checkbox" id="p6AvNueva" role="switch" switch checked></div>
+                        <label for="p6AvNueva">Email con cada reserva nueva</label>
+                      </div>
+                      <div class="form-field">
+                        <div class="switch"><input type="checkbox" id="p6AvResumen" role="switch" switch></div>
+                        <label for="p6AvResumen">Resumen semanal los lunes</label>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 7 -->
+          <div id="paso7">
+            <h3 class="fs-2xl fw-bold">7. El JavaScript: guardar con spinner, alerta y toast</h3>
+            <p>Llega la parte con código. Es poco, y casi todo lo has escrito ya en las lecciones:</p>
+            <ol>
+              <li><strong>Activar tooltips y popovers</strong> con el bucle de siempre (Bootstrap no los activa con opciones por su cuenta).</li>
+              <li><strong>Cerrar el drawer</strong> en móvil antes de navegar, y el pequeño parche de la alpha.2 para escritorio.</li>
+              <li>Una función <code>avisar(titulo, texto)</code> que reutiliza <strong>un solo toast</strong> cambiando su texto. No existe <code>data-bs-toggle="toast"</code>: se muestra con <code>Toast.getOrCreateInstance(...).show()</code>.</li>
+              <li><strong>Filtros</strong>: se muestra el velo, se “espera al servidor”, se esconden las filas que no encajan y se avisa con el toast.</li>
+              <li><strong>Guardar</strong>: si el formulario no es válido, alerta roja y foco al campo; si lo es, spinner en el botón, toast al terminar y <code>finally</code> para que el spinner nunca se quede girando.</li>
+            </ol>
+            <p>Prueba aquí la parte de guardar. Borra el nombre y pulsa el botón; luego escríbelo y vuelve a pulsar:</p>
+            <details class="border rounded-5 p-4 mb-4">
+              <summary class="fw-bold">💡 Pista</summary>
+              <ul class="mt-3 mb-0">
+                <li>Pon <code>novalidate</code> en el formulario y comprueba tú con <code>form.checkValidity()</code>: así controlas el mensaje.</li>
+                <li>En vez de <code>disabled</code>, <code>aria-disabled="true"</code> en el botón mientras guarda: no pierde el foco del teclado.</li>
+                <li>Escribe los textos del toast con <code>textContent</code>, nunca con <code>innerHTML</code>.</li>
+              </ul>
+            </details>
+            <div class="demo resultado">
+              <form class="vstack gap-3" id="p7Form" novalidate style="max-width: 26rem">
+                <div class="form-field">
+                  <label class="form-label" for="p7Nombre">Nombre del club</label>
+                  <input class="form-control" id="p7Nombre" value="Club Las Encinas" required>
+                </div>
+                <div class="alert theme-danger mb-0" id="p7Error" role="alert" hidden>
+                  <i class="bi bi-x-octagon-fill" aria-hidden="true"></i>
+                  <p>No se ha guardado: el nombre del club no puede estar vacío.</p>
+                </div>
+                <div>
+                  <button type="submit" class="btn-solid theme-primary" id="p7Guardar" style="min-width: 11rem">
+                    <span class="spinner-border spinner-sm" aria-hidden="true" hidden></span>
+                    <span class="texto">Guardar cambios</span>
+                  </button>
+                </div>
+              </form>
+              <div class="toast-container position-fixed bottom-0 end-0 p-3">
+                <div class="toast theme-success" id="p7Toast" role="status" aria-atomic="true">
+                  <div class="toast-header">
+                    <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+                    <strong class="me-auto">Guardado</strong>
+                    <small>ahora</small>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+                  </div>
+                  <div class="toast-body">Los ajustes del club están a salvo.</div>
+                </div>
+              </div>
+            </div>
+            <p class="mt-5">Y este es el JavaScript completo del panel. Va al final del <code>&lt;body&gt;</code>, <strong>después</strong> del <code>&lt;script type="module"&gt;</code> de Bootstrap:</p>
+<pre class="bloque"><code>import { Tooltip, Popover, Toast, Drawer } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+const $ = id =&gt; document.getElementById(id)
+const esperar = ms =&gt; new Promise(listo =&gt; setTimeout(listo, ms))
+
+// ---- 1. Tooltips y popovers: Bootstrap no los activa solo con el HTML ----
+document.querySelectorAll('[data-bs-toggle="tooltip"]')
+  .forEach(el =&gt; Tooltip.getOrCreateInstance(el))
+document.querySelectorAll('[data-bs-toggle="popover"]')
+  .forEach(el =&gt; Popover.getOrCreateInstance(el))
+
+// ---- 2. Menú lateral ----
+// En móvil: al tocar un enlace, cerramos el drawer y después navegamos
+const menu = $('pnMenu')
+menu.querySelectorAll('.nav-link').forEach(enlace =&gt; {
+  enlace.addEventListener('click', async event =&gt; {
+    if (!menu.open) return                          // en escritorio: enlace normal
+    event.preventDefault()
+    await Drawer.getOrCreateInstance(menu).hide()   // espera al cierre
+    location.hash = enlace.hash                     // y ahora sí, navega
+  })
+})
+// Parche de la alpha.2: en escritorio el menú ya no es un "diálogo"
+const escritorio = matchMedia('(width &gt;= 1024px)')  // el mismo corte que lg:
+const ajustarMenu = () =&gt; {
+  if (escritorio.matches) menu.setAttribute('role', 'presentation')
+  else menu.removeAttribute('role')
+}
+escritorio.addEventListener('change', ajustarMenu)
+ajustarMenu()
+
+// ---- 3. Un único toast que reutilizamos para cualquier aviso ----
+function avisar (titulo, texto) {
+  $('pnToastTitulo').textContent = titulo   // siempre como texto, nunca como HTML
+  $('pnToastTexto').textContent = texto
+  Toast.getOrCreateInstance('#pnToast').show()
+}
+
+// ---- 4. Filtros: velo con spinner mientras "cargamos" ----
+$('pnFiltros').addEventListener('submit', async event =&gt; {
+  event.preventDefault()
+  const estado = new FormData(event.target).get('estado') || 'todos'
+  const zona = $('pnTablaZona')
+  const velo = $('pnVelo')
+
+  zona.inert = true                          // nada de clics ni foco debajo
+  zona.setAttribute('aria-busy', 'true')
+  velo.hidden = false
+  await esperar(1200)                        // aquí iría tu fetch al servidor
+
+  let visibles = 0
+  zona.querySelectorAll('tbody tr').forEach(fila =&gt; {
+    const encaja = estado === 'todos' || fila.dataset.estado === estado
+    fila.hidden = !encaja
+    if (encaja) visibles++
+  })
+
+  velo.hidden = true
+  zona.inert = false
+  zona.setAttribute('aria-busy', 'false')
+  $('pnContador').textContent = `Reservas visibles: ${visibles}`
+  avisar('Filtros aplicados', `Resultados con este filtro: ${visibles}.`)
+})
+
+// ---- 5. Guardar ajustes: alerta si hay error, spinner y toast si va bien ----
+const formAjustes = $('pnFormAjustes')
+const botonGuardar = $('pnGuardar')
+formAjustes.addEventListener('submit', async event =&gt; {
+  event.preventDefault()
+  if (botonGuardar.getAttribute('aria-disabled') === 'true') return   // ya está en ello
+
+  const error = $('pnError')
+  if (!formAjustes.checkValidity()) {
+    error.hidden = false
+    formAjustes.querySelector(':invalid').focus()
+    return
+  }
+  error.hidden = true
+
+  const rueda = botonGuardar.querySelector('.spinner-border')
+  const texto = botonGuardar.querySelector('.texto')
+  botonGuardar.setAttribute('aria-disabled', 'true')
+  rueda.hidden = false
+  texto.textContent = 'Guardando…'
+  $('pnAvisoGuardar').textContent = 'Guardando los ajustes…'
+
+  try {
+    await esperar(1500)                      // aquí iría tu fetch
+    $('pnAvisoGuardar').textContent = ''
+    avisar('Guardado', 'Los ajustes del club están a salvo.')
+  } catch {
+    $('pnAvisoGuardar').textContent = '❌ No se pudo guardar. Inténtalo otra vez.'
+  } finally {
+    botonGuardar.removeAttribute('aria-disabled')   // el finally evita el spinner eterno
+    rueda.hidden = true
+    texto.textContent = 'Guardar cambios'
+  }
+})
+  </code></pre>
+          </div>
+        </section>
+
+        <!-- ============ NOTAS ============ -->
+        <section id="notas">
+          <h2 class="fs-3xl fw-bold">💡 Notas del profe</h2>
+          <div class="vstack gap-4">
+            <div class="nota theme-danger">
+              <p>⚠️ <strong>“Mis tooltips no salen”.</strong> El 90 % de las veces falta el bucle de <code>Tooltip.getOrCreateInstance</code>, o el <code>&lt;script&gt;</code> no es <code>type="module"</code>, o has escrito <code>bootstrap.Tooltip</code> como en v5 (en v6 no hay variable global <code>bootstrap</code>: se usa <code>import</code>).</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>📐 <strong>El menú lateral sale en fila en escritorio.</strong> Desde el breakpoint, <code>drawer-body</code> es una fila: añade <code>lg:flex-column</code>. Y no pongas <code>drawer</code> y <code>lg:drawer</code> a la vez, solo la prefijada.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>🧩 <strong>El combobox no abre o abre el menú de otro.</strong> El <code>.menu</code> debe ser el <strong>hermano siguiente</strong> del botón, no un hijo; y cada combobox en su propio <code>&lt;div&gt;</code>. En la variante botón, <code>.combobox-value</code> es obligatorio.</p>
+            </div>
+            <div class="nota theme-warning">
+              <p>📅 <strong>El calendario sale en inglés o en el idioma del visitante.</strong> El datepicker no mira <code>&lt;html lang="es"&gt;</code>: pon siempre <code>data-bs-locale="es-ES"</code>. Y para rangos, botón o calendario en línea, no un input editable.</p>
+            </div>
+            <div class="nota theme-info">
+              <p>🔎 <strong>El scrollspy no ilumina nada.</strong> La caja necesita altura fija y <code>overflow-y: auto</code>, los enlaces del índice deben apuntar a <code>id</code> que existen, y los <code>href="#"</code> a secas se ignoran sin dar error.</p>
+            </div>
+            <div class="nota theme-info">
+              <p>🌀 <strong>El spinner gira para siempre.</strong> Olvidaste el <code>finally</code>: si el guardado falla, nadie lo apaga. Y reserva ancho al botón (<code>min-width</code>) para que no salte al cambiar “Guardar cambios” por “Guardando…”.</p>
+            </div>
+            <div class="nota theme-success">
+              <p>♿ <strong>Detalles que separan un panel “bonito” de uno profesional:</strong> cada botón de icono con <code>aria-label</code>, las barras con <code>aria-valuetext</code>, el toast con <code>role="status"</code>, la alerta de error con <code>role="alert"</code> y el velo con <code>inert</code> + <code>aria-busy</code> en lo que tapa. Y el blanco sobre el azul por defecto de la paginación no llega al contraste AA: por eso la clase <code>pag-contraste</code> (nuestra, no de Bootstrap).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ CÓDIGO COMPLETO ============ -->
+        <section id="codigo">
+          <h2 class="fs-3xl fw-bold">📦 Código completo</h2>
+          <p>La página del panel entera, lista para guardar como <code>panel.html</code> y abrir en el navegador. Cópiala, pero intenta antes hacerla tú con los pasos: se aprende diez veces más.</p>
+          <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+            <button type="button" class="btn-solid theme-primary btn-sm" id="copiarTodo">📋 Copiar todo el código</button>
+            <span class="fs-sm fg-2" id="copiarAviso" role="status"></span>
+          </div>
+<pre class="bloque" id="codigoCompleto"><code>&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Panel de reservas · Club Las Encinas&lt;/title&gt;
+  &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous"&gt;
+  &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet"&gt;
+  &lt;style&gt;
+    /* Caja de ajustes con scroll propio (la que vigila el scrollspy) */
+    .caja-ajustes {
+      height: 18rem;
+      overflow-y: auto;
+      border: 1px solid var(--bs-border-color);
+      border-radius: .75rem;
+      padding: 0 1rem;
+    }
+    .caja-ajustes section { padding-block: 1rem; scroll-margin-top: 0; }
+    /* Paginación: blanco sobre azul oscuro para llegar a AA */
+    .pag-contraste {
+      --bs-pagination-active-bg: var(--bs-blue-700);
+      --bs-pagination-active-border-color: var(--bs-blue-700);
+      --bs-pagination-active-color: #fff;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class="panel-app min-vh-100"&gt;
+
+  &lt;!-- ============ BARRA SUPERIOR ============ --&gt;
+  &lt;header class="d-flex align-items-center gap-3 px-4 py-3 border-bottom bg-1 rounded-top-7"&gt;
+    &lt;button type="button" class="btn-icon btn-outline theme-secondary lg:d-none" data-bs-toggle="drawer" data-bs-target="#pnMenu" aria-controls="pnMenu" aria-label="Abrir menú"&gt;
+      &lt;i class="bi bi-list" aria-hidden="true"&gt;&lt;/i&gt;
+    &lt;/button&gt;
+    &lt;strong class="fs-lg me-auto"&gt;🎾 Las Encinas &lt;span class="fg-3 fw-normal d-none sm:d-inline"&gt;· Reservas&lt;/span&gt;&lt;/strong&gt;
+    &lt;button type="button" class="btn-icon btn-outline theme-secondary position-relative" data-bs-toggle="tooltip" data-bs-title="Notificaciones" aria-label="Notificaciones: 3 sin leer"&gt;
+      &lt;i class="bi bi-bell" aria-hidden="true"&gt;&lt;/i&gt;
+      &lt;span class="badge theme-danger rounded-pill position-absolute top-0 start-100 translate-middle" aria-hidden="true"&gt;3&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;span class="avatar avatar-subtle theme-primary" aria-hidden="true"&gt;AD&lt;/span&gt;
+  &lt;/header&gt;
+
+  &lt;div class="row g-0"&gt;
+
+    &lt;!-- ============ MENÚ LATERAL: drawer en móvil, columna en escritorio ============ --&gt;
+    &lt;div class="lg:col-3 border-end"&gt;
+      &lt;dialog class="lg:drawer drawer-start" id="pnMenu" aria-labelledby="pnMenuT"&gt;
+        &lt;div class="drawer-header"&gt;
+          &lt;h2 class="drawer-title fs-lg" id="pnMenuT"&gt;Menú del panel&lt;/h2&gt;
+          &lt;button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"&gt;&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class="drawer-body lg:flex-column lg:p-3"&gt;
+          &lt;nav class="nav nav-pills nav-pills-vertical w-100" aria-label="Secciones del panel"&gt;
+            &lt;a class="nav-link justify-content-start active" aria-current="page" href="#pnResumen"&gt;&lt;i class="bi bi-speedometer2" aria-hidden="true"&gt;&lt;/i&gt; Resumen&lt;/a&gt;
+            &lt;a class="nav-link justify-content-start" href="#pnReservas"&gt;&lt;i class="bi bi-calendar-check" aria-hidden="true"&gt;&lt;/i&gt; Reservas &lt;span class="badge theme-primary rounded-pill ms-auto"&gt;12&lt;span class="visually-hidden"&gt; nuevas&lt;/span&gt;&lt;/span&gt;&lt;/a&gt;
+            &lt;a class="nav-link justify-content-start" href="#pnActividad"&gt;&lt;i class="bi bi-activity" aria-hidden="true"&gt;&lt;/i&gt; Actividad&lt;/a&gt;
+            &lt;a class="nav-link justify-content-start" href="#pnAjustes"&gt;&lt;i class="bi bi-gear" aria-hidden="true"&gt;&lt;/i&gt; Ajustes&lt;/a&gt;
+          &lt;/nav&gt;
+        &lt;/div&gt;
+      &lt;/dialog&gt;
+    &lt;/div&gt;
+
+    &lt;!-- ============ CONTENIDO ============ --&gt;
+    &lt;main class="lg:col-9 p-4 md:p-6 vstack gap-6 min-w-0" id="pnResumen"&gt;
+
+      &lt;!-- Migas de pan + título --&gt;
+      &lt;div&gt;
+        &lt;nav aria-label="Ruta de la página"&gt;
+          &lt;ol class="breadcrumb mb-2"&gt;
+            &lt;li class="breadcrumb-item"&gt;&lt;a class="breadcrumb-link" href="#pnResumen"&gt;&lt;i class="bi bi-house-door" aria-hidden="true"&gt;&lt;/i&gt; Inicio&lt;/a&gt;&lt;/li&gt;
+            &lt;li class="breadcrumb-divider" aria-hidden="true"&gt;&lt;/li&gt;
+            &lt;li class="breadcrumb-item"&gt;&lt;a class="breadcrumb-link" href="#pnResumen"&gt;Panel&lt;/a&gt;&lt;/li&gt;
+            &lt;li class="breadcrumb-divider" aria-hidden="true"&gt;&lt;/li&gt;
+            &lt;li class="breadcrumb-item"&gt;&lt;span class="breadcrumb-link active" aria-current="page"&gt;Resumen&lt;/span&gt;&lt;/li&gt;
+          &lt;/ol&gt;
+        &lt;/nav&gt;
+        &lt;h1 class="fs-3xl fw-bold mb-1"&gt;Hola de nuevo 👋&lt;/h1&gt;
+        &lt;p class="fg-2 mb-0"&gt;Esto es lo que ha pasado en el club esta semana.&lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;!-- Alerta descartable --&gt;
+      &lt;div class="alert theme-info align-items-center mb-0"&gt;
+        &lt;i class="bi bi-info-circle-fill" aria-hidden="true"&gt;&lt;/i&gt;
+        &lt;p&gt;Tienes &lt;strong&gt;3 reservas&lt;/strong&gt; pendientes de confirmar. &lt;a href="#pnReservas" class="alert-link"&gt;Revisarlas&lt;/a&gt;&lt;/p&gt;
+        &lt;button type="button" class="btn-close ms-auto flex-shrink-0" data-bs-dismiss="alert" aria-label="Cerrar aviso"&gt;&lt;/button&gt;
+      &lt;/div&gt;
+
+      &lt;!-- ============ ESTADÍSTICAS ============ --&gt;
+      &lt;section aria-labelledby="pnStatsT"&gt;
+        &lt;h2 class="visually-hidden" id="pnStatsT"&gt;Estadísticas de la semana&lt;/h2&gt;
+        &lt;div class="row row-cols-1 sm:row-cols-2 g-4"&gt;
+          &lt;div class="col"&gt;
+            &lt;div class="card h-100"&gt;&lt;div class="card-body"&gt;
+              &lt;div class="d-flex align-items-center gap-2"&gt;
+                &lt;span class="fg-2 fw-semibold"&gt;Reservas&lt;/span&gt;
+                &lt;span class="badge badge-subtle theme-success ms-auto"&gt;▲ 12 %&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;p class="fs-4xl fw-bold lh-1 my-2"&gt;148&lt;/p&gt;
+              &lt;div class="progress" role="progressbar" aria-label="Objetivo de reservas" aria-valuenow="74" aria-valuemin="0" aria-valuemax="100" aria-valuetext="148 de 200 reservas" style="--bs-progress-height: .5rem"&gt;
+                &lt;div class="progress-bar theme-success" style="width: 74%"&gt;&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;small class="fg-3"&gt;74 % del objetivo semanal (200)&lt;/small&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class="col"&gt;
+            &lt;div class="card h-100"&gt;&lt;div class="card-body"&gt;
+              &lt;div class="d-flex align-items-center gap-2"&gt;
+                &lt;span class="fg-2 fw-semibold"&gt;Ocupación media&lt;/span&gt;
+                &lt;a tabindex="0" role="button" class="btn-text theme-secondary btn-sm py-0" aria-label="¿Cómo se calcula la ocupación?"
+                   data-bs-toggle="popover" data-bs-trigger="focus" data-bs-placement="top"
+                   data-bs-title="Ocupación media" data-bs-content="Horas reservadas entre horas disponibles, sumando todas las pistas de lunes a domingo."&gt;
+                  &lt;i class="bi bi-question-circle" aria-hidden="true"&gt;&lt;/i&gt;
+                &lt;/a&gt;
+                &lt;span class="badge badge-subtle theme-warning ms-auto"&gt;= igual&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;p class="fs-4xl fw-bold lh-1 my-2"&gt;68 %&lt;/p&gt;
+              &lt;div class="progress" role="progressbar" aria-label="Ocupación media" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" style="--bs-progress-height: .5rem"&gt;
+                &lt;div class="progress-bar theme-warning" style="width: 68%"&gt;&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;small class="fg-3"&gt;Igual que la semana pasada&lt;/small&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class="col"&gt;
+            &lt;div class="card h-100"&gt;&lt;div class="card-body"&gt;
+              &lt;div class="d-flex align-items-center gap-2"&gt;
+                &lt;span class="fg-2 fw-semibold"&gt;Ingresos&lt;/span&gt;
+                &lt;span class="badge badge-subtle theme-success ms-auto"&gt;▲ 5 %&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;p class="fs-4xl fw-bold lh-1 my-2"&gt;2.940 €&lt;/p&gt;
+              &lt;div class="progress" role="progressbar" aria-label="Objetivo de ingresos" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100" aria-valuetext="2.940 de 3.500 euros" style="--bs-progress-height: .5rem"&gt;
+                &lt;div class="progress-bar theme-primary" style="width: 84%"&gt;&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;small class="fg-3"&gt;84 % del objetivo mensual&lt;/small&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class="col"&gt;
+            &lt;div class="card h-100"&gt;&lt;div class="card-body"&gt;
+              &lt;div class="d-flex align-items-center gap-2"&gt;
+                &lt;span class="fg-2 fw-semibold"&gt;Cancelaciones&lt;/span&gt;
+                &lt;span class="badge badge-subtle theme-danger ms-auto"&gt;▲ 3&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;p class="fs-4xl fw-bold lh-1 my-2"&gt;9&lt;/p&gt;
+              &lt;div class="progress" role="progressbar" aria-label="Porcentaje de cancelaciones" aria-valuenow="6" aria-valuemin="0" aria-valuemax="100" style="--bs-progress-height: .5rem"&gt;
+                &lt;div class="progress-bar theme-danger" style="width: 6%"&gt;&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;small class="fg-3"&gt;6 % de las reservas&lt;/small&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;!-- ============ ACTIVIDAD ============ --&gt;
+      &lt;section id="pnActividad" aria-labelledby="pnActT"&gt;
+        &lt;div class="card"&gt;
+          &lt;div class="card-header flex-row align-items-center gap-2"&gt;
+            &lt;h2 class="fs-lg fw-bold mb-0" id="pnActT"&gt;Actividad reciente&lt;/h2&gt;
+            &lt;span class="badge badge-subtle theme-primary ms-auto"&gt;Hoy&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;ul class="list-group list-group-flush"&gt;
+            &lt;li class="list-group-item d-flex gap-3 align-items-center"&gt;
+              &lt;span class="avatar avatar-subtle theme-success flex-shrink-0" aria-hidden="true"&gt;AG&lt;/span&gt;
+              &lt;div class="flex-grow-1 min-w-0"&gt;
+                &lt;strong&gt;Ana G.&lt;/strong&gt; ha reservado la Pista 2
+                &lt;div class="fs-sm fg-3 text-truncate"&gt;Pádel · jueves, 18:00–19:30 · hace 5 min&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;span class="badge badge-subtle theme-success flex-shrink-0"&gt;Nueva&lt;/span&gt;
+            &lt;/li&gt;
+            &lt;li class="list-group-item d-flex gap-3 align-items-center"&gt;
+              &lt;span class="avatar avatar-subtle theme-danger flex-shrink-0" aria-hidden="true"&gt;LP&lt;/span&gt;
+              &lt;div class="flex-grow-1 min-w-0"&gt;
+                &lt;strong&gt;Luis P.&lt;/strong&gt; ha cancelado la Pista 1
+                &lt;div class="fs-sm fg-3 text-truncate"&gt;Tenis · viernes, 10:00–11:00 · hace 20 min&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;span class="badge badge-subtle theme-danger flex-shrink-0"&gt;Cancelada&lt;/span&gt;
+            &lt;/li&gt;
+            &lt;li class="list-group-item d-flex gap-3 align-items-center"&gt;
+              &lt;span class="avatar avatar-subtle theme-info flex-shrink-0" aria-hidden="true"&gt;MR&lt;/span&gt;
+              &lt;div class="flex-grow-1 min-w-0"&gt;
+                &lt;strong&gt;Marta R.&lt;/strong&gt; ha pagado su bono de 10 horas
+                &lt;div class="fs-sm fg-3 text-truncate"&gt;Pago con tarjeta · hace 1 h&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;span class="badge badge-subtle theme-info flex-shrink-0"&gt;Pagada&lt;/span&gt;
+            &lt;/li&gt;
+            &lt;li class="list-group-item d-flex gap-3 align-items-center"&gt;
+              &lt;span class="avatar avatar-subtle theme-warning flex-shrink-0" aria-hidden="true"&gt;🔧&lt;/span&gt;
+              &lt;div class="flex-grow-1 min-w-0"&gt;
+                &lt;strong&gt;Mantenimiento&lt;/strong&gt; en la Pista 4
+                &lt;div class="fs-sm fg-3 text-truncate"&gt;Cerrada el lunes de 8:00 a 12:00 · hace 3 h&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;span class="badge badge-subtle theme-warning flex-shrink-0"&gt;Aviso&lt;/span&gt;
+            &lt;/li&gt;
+          &lt;/ul&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;!-- ============ RESERVAS: filtros + tabla + paginación ============ --&gt;
+      &lt;section id="pnReservas" aria-labelledby="pnResT"&gt;
+        &lt;div class="card"&gt;
+          &lt;div class="card-header"&gt;
+            &lt;h2 class="fs-lg fw-bold mb-0" id="pnResT"&gt;Reservas&lt;/h2&gt;
+          &lt;/div&gt;
+          &lt;div class="card-body"&gt;
+            &lt;form class="row g-3 align-items-end" id="pnFiltros"&gt;
+              &lt;div class="sm:col-6 xl:col-4"&gt;
+                &lt;label class="form-label" id="pnEstadoT" for="pnEstado"&gt;Estado&lt;/label&gt;
+                &lt;button class="form-control combobox-toggle" type="button" id="pnEstado"
+                        aria-labelledby="pnEstadoT pnEstado" aria-expanded="false"
+                        data-bs-toggle="combobox" data-bs-name="estado"
+                        data-bs-placeholder="Todos los estados"&gt;
+                  &lt;span class="combobox-value"&gt;Todos los estados&lt;/span&gt;
+                  &lt;i class="bi bi-chevron-down combobox-caret" aria-hidden="true"&gt;&lt;/i&gt;
+                &lt;/button&gt;
+                &lt;div class="menu"&gt;
+                  &lt;button class="menu-item" type="button" data-bs-value="todos"&gt;Todos los estados&lt;/button&gt;
+                  &lt;button class="menu-item" type="button" data-bs-value="confirmada"&gt;Confirmada&lt;/button&gt;
+                  &lt;button class="menu-item" type="button" data-bs-value="pendiente"&gt;Pendiente&lt;/button&gt;
+                  &lt;button class="menu-item" type="button" data-bs-value="cancelada"&gt;Cancelada&lt;/button&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+              &lt;div class="sm:col-6 xl:col-5"&gt;
+                &lt;span class="form-label d-block" id="pnFechasT"&gt;Fechas&lt;/span&gt;
+                &lt;button type="button" class="btn-outline theme-secondary w-100" id="pnFechas"
+                        data-bs-toggle="datepicker" data-bs-locale="es-ES"
+                        data-bs-selection-mode="multiple-ranged" data-bs-display-months-count="2"
+                        aria-labelledby="pnFechasT pnFechasValor"&gt;
+                  &lt;i class="bi bi-calendar-range" aria-hidden="true"&gt;&lt;/i&gt;
+                  &lt;span id="pnFechasValor" data-bs-datepicker-display data-bs-datepicker-end-placeholder="¿hasta cuándo?"&gt;Cualquier fecha&lt;/span&gt;
+                &lt;/button&gt;
+              &lt;/div&gt;
+              &lt;div class="xl:col-3"&gt;
+                &lt;button type="submit" class="btn-solid theme-primary w-100"&gt;&lt;i class="bi bi-funnel" aria-hidden="true"&gt;&lt;/i&gt; Aplicar&lt;/button&gt;
+              &lt;/div&gt;
+            &lt;/form&gt;
+          &lt;/div&gt;
+
+          &lt;!-- Tabla con velo de "cargando" encima --&gt;
+          &lt;div class="position-relative"&gt;
+            &lt;div class="table-responsive" id="pnTablaZona" aria-busy="false"&gt;
+              &lt;table class="table table-hover align-middle mb-0"&gt;
+                &lt;caption class="visually-hidden"&gt;Reservas de esta semana&lt;/caption&gt;
+                &lt;thead&gt;
+                  &lt;tr&gt;&lt;th scope="col"&gt;Cliente&lt;/th&gt;&lt;th scope="col"&gt;Pista&lt;/th&gt;&lt;th scope="col"&gt;Fecha&lt;/th&gt;&lt;th scope="col"&gt;Estado&lt;/th&gt;&lt;th scope="col" class="text-end"&gt;Acciones&lt;/th&gt;&lt;/tr&gt;
+                &lt;/thead&gt;
+                &lt;tbody&gt;
+                  &lt;tr data-estado="confirmada"&gt;
+                    &lt;td&gt;Ana G.&lt;/td&gt;&lt;td&gt;Pádel 2&lt;/td&gt;&lt;td class="text-nowrap"&gt;jue 10 · 18:00&lt;/td&gt;
+                    &lt;td&gt;&lt;span class="badge badge-subtle theme-success"&gt;Confirmada&lt;/span&gt;&lt;/td&gt;
+                    &lt;td class="text-end text-nowrap"&gt;
+                      &lt;button type="button" class="btn-icon btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Ver detalle" aria-label="Ver la reserva de Ana G."&gt;&lt;i class="bi bi-eye" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+                      &lt;button type="button" class="btn-icon btn-text theme-danger btn-sm" data-bs-toggle="tooltip" data-bs-title="Cancelar" aria-label="Cancelar la reserva de Ana G."&gt;&lt;i class="bi bi-x-circle" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+                    &lt;/td&gt;
+                  &lt;/tr&gt;
+                  &lt;tr data-estado="pendiente"&gt;
+                    &lt;td&gt;Jorge V.&lt;/td&gt;&lt;td&gt;Tenis 1&lt;/td&gt;&lt;td class="text-nowrap"&gt;jue 10 · 19:00&lt;/td&gt;
+                    &lt;td&gt;&lt;span class="badge badge-subtle theme-warning"&gt;Pendiente&lt;/span&gt;&lt;/td&gt;
+                    &lt;td class="text-end text-nowrap"&gt;
+                      &lt;button type="button" class="btn-icon btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Ver detalle" aria-label="Ver la reserva de Jorge V."&gt;&lt;i class="bi bi-eye" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+                      &lt;button type="button" class="btn-icon btn-text theme-danger btn-sm" data-bs-toggle="tooltip" data-bs-title="Cancelar" aria-label="Cancelar la reserva de Jorge V."&gt;&lt;i class="bi bi-x-circle" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+                    &lt;/td&gt;
+                  &lt;/tr&gt;
+                  &lt;tr data-estado="cancelada"&gt;
+                    &lt;td&gt;Luis P.&lt;/td&gt;&lt;td&gt;Tenis 1&lt;/td&gt;&lt;td class="text-nowrap"&gt;vie 11 · 10:00&lt;/td&gt;
+                    &lt;td&gt;&lt;span class="badge badge-subtle theme-danger"&gt;Cancelada&lt;/span&gt;&lt;/td&gt;
+                    &lt;td class="text-end text-nowrap"&gt;
+                      &lt;button type="button" class="btn-icon btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Ver detalle" aria-label="Ver la reserva de Luis P."&gt;&lt;i class="bi bi-eye" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+                    &lt;/td&gt;
+                  &lt;/tr&gt;
+                  &lt;tr data-estado="confirmada"&gt;
+                    &lt;td&gt;Marta R.&lt;/td&gt;&lt;td&gt;Pádel 1&lt;/td&gt;&lt;td class="text-nowrap"&gt;vie 11 · 17:30&lt;/td&gt;
+                    &lt;td&gt;&lt;span class="badge badge-subtle theme-success"&gt;Confirmada&lt;/span&gt;&lt;/td&gt;
+                    &lt;td class="text-end text-nowrap"&gt;
+                      &lt;button type="button" class="btn-icon btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Ver detalle" aria-label="Ver la reserva de Marta R."&gt;&lt;i class="bi bi-eye" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+                      &lt;button type="button" class="btn-icon btn-text theme-danger btn-sm" data-bs-toggle="tooltip" data-bs-title="Cancelar" aria-label="Cancelar la reserva de Marta R."&gt;&lt;i class="bi bi-x-circle" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+                    &lt;/td&gt;
+                  &lt;/tr&gt;
+                  &lt;tr data-estado="pendiente"&gt;
+                    &lt;td&gt;Sara L.&lt;/td&gt;&lt;td&gt;Pádel 3&lt;/td&gt;&lt;td class="text-nowrap"&gt;sáb 12 · 11:00&lt;/td&gt;
+                    &lt;td&gt;&lt;span class="badge badge-subtle theme-warning"&gt;Pendiente&lt;/span&gt;&lt;/td&gt;
+                    &lt;td class="text-end text-nowrap"&gt;
+                      &lt;button type="button" class="btn-icon btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Ver detalle" aria-label="Ver la reserva de Sara L."&gt;&lt;i class="bi bi-eye" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+                      &lt;button type="button" class="btn-icon btn-text theme-danger btn-sm" data-bs-toggle="tooltip" data-bs-title="Cancelar" aria-label="Cancelar la reserva de Sara L."&gt;&lt;i class="bi bi-x-circle" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+                    &lt;/td&gt;
+                  &lt;/tr&gt;
+                  &lt;tr data-estado="pendiente"&gt;
+                    &lt;td&gt;Pablo N.&lt;/td&gt;&lt;td&gt;Tenis 2&lt;/td&gt;&lt;td class="text-nowrap"&gt;dom 13 · 09:00&lt;/td&gt;
+                    &lt;td&gt;&lt;span class="badge badge-subtle theme-warning"&gt;Pendiente&lt;/span&gt;&lt;/td&gt;
+                    &lt;td class="text-end text-nowrap"&gt;
+                      &lt;button type="button" class="btn-icon btn-text theme-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Ver detalle" aria-label="Ver la reserva de Pablo N."&gt;&lt;i class="bi bi-eye" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+                      &lt;button type="button" class="btn-icon btn-text theme-danger btn-sm" data-bs-toggle="tooltip" data-bs-title="Cancelar" aria-label="Cancelar la reserva de Pablo N."&gt;&lt;i class="bi bi-x-circle" aria-hidden="true"&gt;&lt;/i&gt;&lt;/button&gt;
+                    &lt;/td&gt;
+                  &lt;/tr&gt;
+                &lt;/tbody&gt;
+              &lt;/table&gt;
+            &lt;/div&gt;
+            &lt;div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-body bg-opacity-70" id="pnVelo" hidden&gt;
+              &lt;span class="spinner-border fs-3xl fg-primary" aria-hidden="true"&gt;&lt;/span&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+
+          &lt;div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-3"&gt;
+            &lt;small class="fg-3" id="pnContador" role="status"&gt;Mostrando 6 de 28 reservas&lt;/small&gt;
+            &lt;nav aria-label="Páginas de reservas"&gt;
+              &lt;ul class="pagination pagination-sm pag-contraste mb-0"&gt;
+                &lt;li class="page-item disabled"&gt;&lt;span class="page-link"&gt;Anterior&lt;/span&gt;&lt;/li&gt;
+                &lt;li class="page-item active"&gt;&lt;a class="page-link" href="?pagina=1" aria-current="page"&gt;1&lt;/a&gt;&lt;/li&gt;
+                &lt;li class="page-item"&gt;&lt;a class="page-link" href="?pagina=2"&gt;2&lt;/a&gt;&lt;/li&gt;
+                &lt;li class="page-item"&gt;&lt;a class="page-link" href="?pagina=3"&gt;3&lt;/a&gt;&lt;/li&gt;
+                &lt;li class="page-item"&gt;&lt;a class="page-link" href="?pagina=2"&gt;Siguiente&lt;/a&gt;&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/nav&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;!-- ============ AJUSTES con scrollspy ============ --&gt;
+      &lt;section id="pnAjustes" aria-labelledby="pnAjT"&gt;
+        &lt;div class="card"&gt;
+          &lt;div class="card-header"&gt;
+            &lt;h2 class="fs-lg fw-bold mb-0" id="pnAjT"&gt;Ajustes del club&lt;/h2&gt;
+          &lt;/div&gt;
+          &lt;form class="card-body" id="pnFormAjustes" novalidate&gt;
+            &lt;div class="row g-4"&gt;
+              &lt;div class="sm:col-4"&gt;
+                &lt;nav id="pnAjNav" class="nav nav-pills nav-pills-vertical" aria-label="Apartados de los ajustes"&gt;
+                  &lt;a class="nav-link justify-content-start" href="#pnAjGeneral"&gt;General&lt;/a&gt;
+                  &lt;a class="nav-link justify-content-start" href="#pnAjHorario"&gt;Horario&lt;/a&gt;
+                  &lt;a class="nav-link justify-content-start" href="#pnAjAvisos"&gt;Avisos&lt;/a&gt;
+                  &lt;a class="nav-link justify-content-start" href="#pnAjPeligro"&gt;Zona peligrosa&lt;/a&gt;
+                &lt;/nav&gt;
+              &lt;/div&gt;
+              &lt;div class="sm:col-8"&gt;
+                &lt;div class="caja-ajustes" data-bs-spy="scroll" data-bs-target="#pnAjNav" tabindex="0"&gt;
+                  &lt;section id="pnAjGeneral" class="vstack gap-3"&gt;
+                    &lt;h3 class="fs-md fw-bold mb-0"&gt;General&lt;/h3&gt;
+                    &lt;div class="form-field"&gt;
+                      &lt;label class="form-label" for="pnNombre"&gt;Nombre del club&lt;/label&gt;
+                      &lt;input class="form-control" id="pnNombre" name="nombre" value="Club Las Encinas" required aria-describedby="pnNombreAyuda"&gt;
+                      &lt;small class="form-text" id="pnNombreAyuda"&gt;Obligatorio. Sale en los correos de confirmación.&lt;/small&gt;
+                    &lt;/div&gt;
+                    &lt;div class="form-field"&gt;
+                      &lt;label class="form-label" for="pnEmail"&gt;Email de contacto&lt;/label&gt;
+                      &lt;input type="email" class="form-control" id="pnEmail" name="email" value="hola@ejemplo.com"&gt;
+                    &lt;/div&gt;
+                  &lt;/section&gt;
+                  &lt;section id="pnAjHorario" class="vstack gap-3"&gt;
+                    &lt;h3 class="fs-md fw-bold mb-0"&gt;Horario&lt;/h3&gt;
+                    &lt;div class="row g-3"&gt;
+                      &lt;div class="col-6 form-field"&gt;
+                        &lt;label class="form-label" for="pnAbre"&gt;Abre&lt;/label&gt;
+                        &lt;input type="time" class="form-control" id="pnAbre" name="abre" value="08:00"&gt;
+                      &lt;/div&gt;
+                      &lt;div class="col-6 form-field"&gt;
+                        &lt;label class="form-label" for="pnCierra"&gt;Cierra&lt;/label&gt;
+                        &lt;input type="time" class="form-control" id="pnCierra" name="cierra" value="22:00"&gt;
+                      &lt;/div&gt;
+                    &lt;/div&gt;
+                  &lt;/section&gt;
+                  &lt;section id="pnAjAvisos" class="vstack gap-3"&gt;
+                    &lt;h3 class="fs-md fw-bold mb-0"&gt;Avisos&lt;/h3&gt;
+                    &lt;div class="form-field"&gt;
+                      &lt;div class="switch"&gt;&lt;input type="checkbox" id="pnAvNueva" name="avisoNueva" role="switch" switch checked&gt;&lt;/div&gt;
+                      &lt;label for="pnAvNueva"&gt;Email con cada reserva nueva&lt;/label&gt;
+                    &lt;/div&gt;
+                    &lt;div class="form-field"&gt;
+                      &lt;div class="switch"&gt;&lt;input type="checkbox" id="pnAvCancel" name="avisoCancelacion" role="switch" switch checked&gt;&lt;/div&gt;
+                      &lt;label for="pnAvCancel"&gt;Email con cada cancelación&lt;/label&gt;
+                    &lt;/div&gt;
+                    &lt;div class="form-field"&gt;
+                      &lt;div class="switch"&gt;&lt;input type="checkbox" id="pnAvResumen" name="avisoResumen" role="switch" switch&gt;&lt;/div&gt;
+                      &lt;label for="pnAvResumen"&gt;Resumen semanal los lunes&lt;/label&gt;
+                    &lt;/div&gt;
+                  &lt;/section&gt;
+                  &lt;section id="pnAjPeligro" class="vstack gap-3"&gt;
+                    &lt;h3 class="fs-md fw-bold mb-0"&gt;Zona peligrosa&lt;/h3&gt;
+                    &lt;div class="alert theme-danger mb-0"&gt;
+                      &lt;i class="bi bi-exclamation-octagon-fill" aria-hidden="true"&gt;&lt;/i&gt;
+                      &lt;p&gt;Borrar el historial elimina todas las reservas pasadas. &lt;strong&gt;No se puede deshacer.&lt;/strong&gt;&lt;/p&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;&lt;button type="button" class="btn-outline theme-danger btn-sm"&gt;Borrar historial&lt;/button&gt;&lt;/div&gt;
+                  &lt;/section&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;div class="alert theme-danger mt-4 mb-0" id="pnError" role="alert" hidden&gt;
+              &lt;i class="bi bi-x-octagon-fill" aria-hidden="true"&gt;&lt;/i&gt;
+              &lt;p&gt;No se ha guardado: el &lt;a href="#pnNombre" class="alert-link"&gt;nombre del club&lt;/a&gt; no puede estar vacío.&lt;/p&gt;
+            &lt;/div&gt;
+
+            &lt;div class="d-flex flex-wrap align-items-center gap-3 mt-4 pt-4 border-top"&gt;
+              &lt;button type="submit" class="btn-solid theme-primary" id="pnGuardar" style="min-width: 11rem"&gt;
+                &lt;span class="spinner-border spinner-sm" aria-hidden="true" hidden&gt;&lt;/span&gt;
+                &lt;span class="texto"&gt;Guardar cambios&lt;/span&gt;
+              &lt;/button&gt;
+              &lt;p class="fs-sm fg-2 mb-0" role="status" id="pnAvisoGuardar"&gt;&lt;/p&gt;
+            &lt;/div&gt;
+          &lt;/form&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+    &lt;/main&gt;
+  &lt;/div&gt;
+
+  &lt;!-- ============ TOAST (uno solo, el JS cambia su texto) ============ --&gt;
+  &lt;div class="toast-container position-fixed bottom-0 end-0 p-3"&gt;
+    &lt;div class="toast theme-success" id="pnToast" role="status" aria-atomic="true"&gt;
+      &lt;div class="toast-header"&gt;
+        &lt;i class="bi bi-check-circle-fill me-2" aria-hidden="true"&gt;&lt;/i&gt;
+        &lt;strong class="me-auto" id="pnToastTitulo"&gt;Guardado&lt;/strong&gt;
+        &lt;small&gt;ahora&lt;/small&gt;
+        &lt;button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class="toast-body" id="pnToastTexto"&gt;Los cambios están a salvo.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+&lt;/div&gt;
+
+  &lt;script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"&gt;&lt;/script&gt;
+  &lt;script type="module"&gt;
+    import { Tooltip, Popover, Toast, Drawer } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'
+
+    const $ = id =&gt; document.getElementById(id)
+    const esperar = ms =&gt; new Promise(listo =&gt; setTimeout(listo, ms))
+
+    // ---- 1. Tooltips y popovers: Bootstrap no los activa solo con el HTML ----
+    document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      .forEach(el =&gt; Tooltip.getOrCreateInstance(el))
+    document.querySelectorAll('[data-bs-toggle="popover"]')
+      .forEach(el =&gt; Popover.getOrCreateInstance(el))
+
+    // ---- 2. Menú lateral ----
+    // En móvil: al tocar un enlace, cerramos el drawer y después navegamos
+    const menu = $('pnMenu')
+    menu.querySelectorAll('.nav-link').forEach(enlace =&gt; {
+      enlace.addEventListener('click', async event =&gt; {
+        if (!menu.open) return                          // en escritorio: enlace normal
+        event.preventDefault()
+        await Drawer.getOrCreateInstance(menu).hide()   // espera al cierre
+        location.hash = enlace.hash                     // y ahora sí, navega
+      })
+    })
+    // Parche de la alpha.2: en escritorio el menú ya no es un "diálogo"
+    const escritorio = matchMedia('(width &gt;= 1024px)')  // el mismo corte que lg:
+    const ajustarMenu = () =&gt; {
+      if (escritorio.matches) menu.setAttribute('role', 'presentation')
+      else menu.removeAttribute('role')
+    }
+    escritorio.addEventListener('change', ajustarMenu)
+    ajustarMenu()
+
+    // ---- 3. Un único toast que reutilizamos para cualquier aviso ----
+    function avisar (titulo, texto) {
+      $('pnToastTitulo').textContent = titulo   // siempre como texto, nunca como HTML
+      $('pnToastTexto').textContent = texto
+      Toast.getOrCreateInstance('#pnToast').show()
+    }
+
+    // ---- 4. Filtros: velo con spinner mientras "cargamos" ----
+    $('pnFiltros').addEventListener('submit', async event =&gt; {
+      event.preventDefault()
+      const estado = new FormData(event.target).get('estado') || 'todos'
+      const zona = $('pnTablaZona')
+      const velo = $('pnVelo')
+
+      zona.inert = true                          // nada de clics ni foco debajo
+      zona.setAttribute('aria-busy', 'true')
+      velo.hidden = false
+      await esperar(1200)                        // aquí iría tu fetch al servidor
+
+      let visibles = 0
+      zona.querySelectorAll('tbody tr').forEach(fila =&gt; {
+        const encaja = estado === 'todos' || fila.dataset.estado === estado
+        fila.hidden = !encaja
+        if (encaja) visibles++
+      })
+
+      velo.hidden = true
+      zona.inert = false
+      zona.setAttribute('aria-busy', 'false')
+      $('pnContador').textContent = `Reservas visibles: ${visibles}`
+      avisar('Filtros aplicados', `Resultados con este filtro: ${visibles}.`)
+    })
+
+    // ---- 5. Guardar ajustes: alerta si hay error, spinner y toast si va bien ----
+    const formAjustes = $('pnFormAjustes')
+    const botonGuardar = $('pnGuardar')
+    formAjustes.addEventListener('submit', async event =&gt; {
+      event.preventDefault()
+      if (botonGuardar.getAttribute('aria-disabled') === 'true') return   // ya está en ello
+
+      const error = $('pnError')
+      if (!formAjustes.checkValidity()) {
+        error.hidden = false
+        formAjustes.querySelector(':invalid').focus()
+        return
+      }
+      error.hidden = true
+
+      const rueda = botonGuardar.querySelector('.spinner-border')
+      const texto = botonGuardar.querySelector('.texto')
+      botonGuardar.setAttribute('aria-disabled', 'true')
+      rueda.hidden = false
+      texto.textContent = 'Guardando…'
+      $('pnAvisoGuardar').textContent = 'Guardando los ajustes…'
+
+      try {
+        await esperar(1500)                      // aquí iría tu fetch
+        $('pnAvisoGuardar').textContent = ''
+        avisar('Guardado', 'Los ajustes del club están a salvo.')
+      } catch {
+        $('pnAvisoGuardar').textContent = '❌ No se pudo guardar. Inténtalo otra vez.'
+      } finally {
+        botonGuardar.removeAttribute('aria-disabled')   // el finally evita el spinner eterno
+        rueda.hidden = true
+        texto.textContent = 'Guardar cambios'
+      }
+    })
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+        </section>
+
+        <!-- ============ AMPLIACIONES ============ -->
+        <section id="ampliaciones">
+          <h2 class="fs-3xl fw-bold">🚀 Ampliaciones</h2>
+          <p>¿Te has quedado con ganas? Aquí tienes retos de menos a más:</p>
+          <ol class="vstack gap-3">
+            <li><span class="badge badge-subtle theme-success">Fácil</span> Al pulsar un enlace del menú lateral, mueve la clase <code>active</code> y el <code>aria-current="page"</code> a ese enlace y cambia el último paso de las migas de pan.</li>
+            <li><span class="badge badge-subtle theme-success">Fácil</span> Añade un popover de ayuda en “Cancelaciones” que explique qué cuenta como cancelación, y un tooltip en el avatar con el nombre del usuario.</li>
+            <li><span class="badge badge-subtle theme-warning">Media</span> Haz que el botón <i class="bi bi-x-circle" aria-hidden="true"></i> de cada fila cambie su badge a “Cancelada”, actualice el contador de la tarjeta de cancelaciones y lance un toast con un botón “Deshacer”.</li>
+            <li><span class="badge badge-subtle theme-warning">Media</span> Haz que la paginación funcione de verdad en el navegador: 18 reservas en un array, 6 por página, y los botones “Anterior/Siguiente” deshabilitados cuando toque.</li>
+            <li><span class="badge badge-subtle theme-danger">Difícil</span> Usa el rango del datepicker para filtrar: guarda la fecha de cada fila en <code>data-fecha="2026-12-10"</code> y compárala con <code>getSelectedDates()</code> (ojo, en un rango solo devuelve los dos extremos).</li>
+          </ol>
+        </section>
+
+        <!-- ============ AUTOEVALUACIÓN ============ -->
+        <section id="autoevaluacion">
+          <h2 class="fs-3xl fw-bold">✅ Autoevaluación</h2>
+          <p>Sé sincero contigo. Si algo sale “a medias”, vuelve a su paso.</p>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead><tr><th scope="col">Compruebo que…</th><th scope="col">Cómo lo pruebo</th></tr></thead>
+              <tbody>
+                <tr><td>El menú es columna en escritorio y drawer en móvil</td><td>Estrecho la ventana por debajo de 1024 px y abro y cierro el menú (también con <kbd>Esc</kbd>).</td></tr>
+                <tr><td>Solo hay clases de Bootstrap 6</td><td>No aparece ni <code>btn-primary</code>, ni <code>col-md-*</code>, ni <code>text-muted</code>, ni <code>offcanvas</code>.</td></tr>
+                <tr><td>Tooltips y popovers funcionan con teclado</td><td>Llego con <kbd>Tab</kbd> a los iconos de la tabla y al “?” y se abren.</td></tr>
+                <tr><td>Los filtros cargan y avisan</td><td>Elijo “Pendiente”, pulso Aplicar: veo el spinner, quedan 3 filas y sale el toast.</td></tr>
+                <tr><td>Guardar no se rompe</td><td>Con el nombre vacío sale la alerta roja y el foco va al campo; con nombre, spinner y toast.</td></tr>
+                <tr><td>El scrollspy sigue el scroll</td><td>Al bajar en la caja de ajustes se ilumina el apartado correcto.</td></tr>
+                <tr><td>Se ve bien en móvil y en oscuro</td><td>DevTools a 375 px sin scroll horizontal; cambio a modo oscuro y todo se lee.</td></tr>
+                <tr><td>La consola está limpia</td><td><kbd>F12</kbd> → Consola: ningún error en rojo.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between gap-3 mt-8">
+            <a href="leccion-datepicker.html" class="btn-outline theme-secondary">← Lección 42: Datepicker</a>
+            <a href="leccion-css-bootstrap.html" class="btn-solid theme-primary">Lección 43: El CSS de Bootstrap →</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/curso.js"></script>
+  <script type="module" src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script type="module">
+    import { Tooltip, Popover, Toast, Drawer } from './assets/bootstrap/js/bootstrap.bundle.min.js'
+
+    const $ = id => document.getElementById(id)
+    const esperar = ms => new Promise(listo => setTimeout(listo, ms))
+
+    // ---- 1. Tooltips y popovers: Bootstrap no los activa solo con el HTML ----
+    document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      .forEach(el => Tooltip.getOrCreateInstance(el))
+    document.querySelectorAll('[data-bs-toggle="popover"]')
+      .forEach(el => Popover.getOrCreateInstance(el))
+
+    // ---- 2. Menú lateral ----
+    // En móvil: al tocar un enlace, cerramos el drawer y después navegamos
+    const menu = $('pnMenu')
+    menu.querySelectorAll('.nav-link').forEach(enlace => {
+      enlace.addEventListener('click', async event => {
+        if (!menu.open) return                          // en escritorio: enlace normal
+        event.preventDefault()
+        await Drawer.getOrCreateInstance(menu).hide()   // espera al cierre
+        location.hash = enlace.hash                     // y ahora sí, navega
+      })
+    })
+    // Parche de la alpha.2: en escritorio el menú ya no es un "diálogo"
+    const escritorio = matchMedia('(width >= 1024px)')  // el mismo corte que lg:
+    const ajustarMenu = () => {
+      if (escritorio.matches) menu.setAttribute('role', 'presentation')
+      else menu.removeAttribute('role')
+    }
+    escritorio.addEventListener('change', ajustarMenu)
+    ajustarMenu()
+
+    // ---- 3. Un único toast que reutilizamos para cualquier aviso ----
+    function avisar (titulo, texto) {
+      $('pnToastTitulo').textContent = titulo   // siempre como texto, nunca como HTML
+      $('pnToastTexto').textContent = texto
+      Toast.getOrCreateInstance('#pnToast').show()
+    }
+
+    // ---- 4. Filtros: velo con spinner mientras "cargamos" ----
+    $('pnFiltros').addEventListener('submit', async event => {
+      event.preventDefault()
+      const estado = new FormData(event.target).get('estado') || 'todos'
+      const zona = $('pnTablaZona')
+      const velo = $('pnVelo')
+
+      zona.inert = true                          // nada de clics ni foco debajo
+      zona.setAttribute('aria-busy', 'true')
+      velo.hidden = false
+      await esperar(1200)                        // aquí iría tu fetch al servidor
+
+      let visibles = 0
+      zona.querySelectorAll('tbody tr').forEach(fila => {
+        const encaja = estado === 'todos' || fila.dataset.estado === estado
+        fila.hidden = !encaja
+        if (encaja) visibles++
+      })
+
+      velo.hidden = true
+      zona.inert = false
+      zona.setAttribute('aria-busy', 'false')
+      $('pnContador').textContent = `Reservas visibles: ${visibles}`
+      avisar('Filtros aplicados', `Resultados con este filtro: ${visibles}.`)
+    })
+
+    // ---- 5. Guardar ajustes: alerta si hay error, spinner y toast si va bien ----
+    const formAjustes = $('pnFormAjustes')
+    const botonGuardar = $('pnGuardar')
+    formAjustes.addEventListener('submit', async event => {
+      event.preventDefault()
+      if (botonGuardar.getAttribute('aria-disabled') === 'true') return   // ya está en ello
+
+      const error = $('pnError')
+      if (!formAjustes.checkValidity()) {
+        error.hidden = false
+        formAjustes.querySelector(':invalid').focus()
+        return
+      }
+      error.hidden = true
+
+      const rueda = botonGuardar.querySelector('.spinner-border')
+      const texto = botonGuardar.querySelector('.texto')
+      botonGuardar.setAttribute('aria-disabled', 'true')
+      rueda.hidden = false
+      texto.textContent = 'Guardando…'
+      $('pnAvisoGuardar').textContent = 'Guardando los ajustes…'
+
+      try {
+        await esperar(1500)                      // aquí iría tu fetch
+        $('pnAvisoGuardar').textContent = ''
+        avisar('Guardado', 'Los ajustes del club están a salvo.')
+      } catch {
+        $('pnAvisoGuardar').textContent = '❌ No se pudo guardar. Inténtalo otra vez.'
+      } finally {
+        botonGuardar.removeAttribute('aria-disabled')   // el finally evita el spinner eterno
+        rueda.hidden = true
+        texto.textContent = 'Guardar cambios'
+      }
+    })
+  </script>
+  <script type="module">
+    // ---- Solo para esta página del curso (los pasos y el botón de copiar) ----
+    import { Toast } from './assets/bootstrap/js/bootstrap.bundle.min.js'
+
+    const $ = id => document.getElementById(id)
+    const esperar = ms => new Promise(listo => setTimeout(listo, ms))
+
+    // Que la paginación de los ejemplos no nos saque de la página
+    document.querySelectorAll('main .pagination a').forEach(a =>
+      a.addEventListener('click', event => event.preventDefault()))
+
+    // Paso 5: velo de carga al pulsar "Recargar"
+    $('p5Recargar').addEventListener('click', async () => {
+      const zona = $('p5Zona')
+      zona.inert = true
+      zona.setAttribute('aria-busy', 'true')
+      $('p5Velo').hidden = false
+      $('p5Aviso').textContent = 'Cargando reservas…'
+      await esperar(1500)
+      $('p5Velo').hidden = true
+      zona.inert = false
+      zona.setAttribute('aria-busy', 'false')
+      $('p5Aviso').textContent = 'Reservas actualizadas'
+    })
+
+    // Paso 7: guardar con alerta, spinner y toast
+    const form = $('p7Form')
+    const boton = $('p7Guardar')
+    form.addEventListener('submit', async event => {
+      event.preventDefault()
+      if (boton.getAttribute('aria-disabled') === 'true') return
+      if (!form.checkValidity()) {
+        $('p7Error').hidden = false
+        $('p7Nombre').focus()
+        return
+      }
+      $('p7Error').hidden = true
+      const rueda = boton.querySelector('.spinner-border')
+      const texto = boton.querySelector('.texto')
+      boton.setAttribute('aria-disabled', 'true')
+      rueda.hidden = false
+      texto.textContent = 'Guardando…'
+      try {
+        await esperar(1500)
+        Toast.getOrCreateInstance('#p7Toast').show()
+      } finally {
+        boton.removeAttribute('aria-disabled')
+        rueda.hidden = true
+        texto.textContent = 'Guardar cambios'
+      }
+    })
+
+    // Copiar el código completo
+    $('copiarTodo').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('codigoCompleto').textContent)
+        $('copiarAviso').textContent = '✅ ¡Copiado!'
+      } catch {
+        $('copiarAviso').textContent = 'No se pudo copiar: selecciona el código y cópialo a mano.'
+      }
+      setTimeout(() => { $('copiarAviso').textContent = '' }, 2500)
+    })
+  </script>
+</body>
+</html>

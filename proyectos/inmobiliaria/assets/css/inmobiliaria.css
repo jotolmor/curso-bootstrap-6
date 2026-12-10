@@ -1,0 +1,77 @@
+/* =========================================================
+   Llave Azul: la marca propia encima de Bootstrap 6.
+   Va sin @layer, así que gana a Bootstrap cuando choca.
+   ========================================================= */
+
+/* 1. Color de marca: azul petróleo (pensado para texto blanco) */
+:root {
+  --bs-primary-base: oklch(52% 0.11 230);
+  --bs-primary-bg: oklch(45% 0.11 235);
+  --bs-primary-fg: light-dark(oklch(45% 0.11 235), oklch(80% 0.09 220));
+  --bs-primary-fg-emphasis: light-dark(oklch(32% 0.08 235), oklch(90% 0.05 220));
+  --bs-primary-bg-subtle: light-dark(oklch(95% 0.025 225), oklch(27% 0.05 235));
+  --bs-primary-border: light-dark(oklch(80% 0.07 225), oklch(50% 0.09 230));
+  --bs-primary-focus-ring: oklch(58% 0.12 230 / .6);
+}
+
+/* 2. Cabecera fija con el color del fondo */
+.cabecera-sitio { background: var(--bs-bg-body); }
+
+/* 3. Hero de la portada: degradado suave + foto de fondo difuminada */
+.hero-inmobiliaria {
+  background:
+    linear-gradient(160deg, var(--bs-primary-bg-subtle) 20%, transparent 80%),
+    var(--bs-bg-body);
+}
+
+/* 4. Tarjetas de inmueble: se elevan un poco al pasar por encima */
+.tarjeta-inmueble { transition: transform .2s ease, box-shadow .2s ease; }
+.tarjeta-inmueble:hover,
+.tarjeta-inmueble:focus-within {
+  transform: translateY(-4px);
+  box-shadow: var(--bs-box-shadow-lg, 0 1rem 2rem rgb(0 0 0 / .15));
+}
+
+/* 5. Los filtros se quedan quietos al bajar (solo en escritorio) */
+.filtros { top: 5.5rem; }
+
+/* 6. Letra del certificado energético con su color oficial */
+.energia {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  border-radius: .5rem;
+  color: #fff;
+}
+.energia-a { background: #00843d; }
+.energia-b { background: #4baf4f; }
+.energia-c { background: #a6c23b; color: #000; }
+.energia-d { background: #f1e31c; color: #000; }
+.energia-e { background: #f4b120; color: #000; }
+.energia-f { background: #e5661c; }
+.energia-g { background: #d8232a; }
+
+/* 7. Campo trampa del formulario: fuera de la pantalla */
+.campo-trampa {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* 8. Miniaturas en el panel */
+.miniatura-panel {
+  width: 4.5rem;
+  height: 3.25rem;
+  object-fit: cover;
+  border-radius: .5rem;
+}
+
+/* Que la cabecera fija no tape lo que hay al saltar a un #ancla */
+[id] { scroll-margin-top: 5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta-inmueble { transition: none; }
+  .tarjeta-inmueble:hover, .tarjeta-inmueble:focus-within { transform: none; }
+}

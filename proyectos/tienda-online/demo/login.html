@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · Hoja y Raíz</title>
+  <meta name="description" content="Tienda online de plantas de ejemplo del Curso Bootstrap 6 (PHP + MySQL).">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link href="../../../assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../assets/tienda.css" rel="stylesheet">
+  <!-- Sin «defer»: aplica el modo oscuro guardado antes de pintar -->
+  <script src="../assets/tienda.js"></script>
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <div class="demo-estatica theme-warning alert rounded-0 mb-0 justify-content-center" role="note"><i class="bi bi-eye" aria-hidden="true"></i><p class="mb-0"><strong>Vista previa estática.</strong> Así se ve la tienda; para comprar, entrar o usar el panel necesitas PHP y MySQL. <a href="https://github.com/jotolmor/curso-bootstrap-6/tree/main/proyectos/tienda-online">Cómo instalarla</a></p></div>
+  <a class="visually-hidden-focusable btn-solid theme-primary position-absolute m-2" href="#contenido">Saltar al contenido</a>
+
+  <nav class="navbar md:navbar-expand bg-1 border-bottom sticky-top" aria-label="Principal">
+    <div class="container gap-2">
+      <a class="navbar-brand fw-bold" href="index.html">
+        <i class="bi bi-flower2 fg-success" aria-hidden="true"></i> Hoja y Raíz              </a>
+
+      <dialog class="drawer drawer-start" id="menuPrincipal" aria-label="Menú">
+        <div class="drawer-header">
+          <p class="drawer-title fs-lg fw-bold mb-0">Menú</p>
+          <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+        </div>
+        <div class="drawer-body">
+          <ul class="nav navbar-nav">
+                          <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>              <li class="nav-item"><a class="nav-link" href="catalogo.html">Catálogo</a></li>              <li class="nav-item">
+                <button class="nav-link" type="button" data-bs-toggle="menu" aria-expanded="false">Categorías ▾</button>
+                <div class="menu">
+                                      <a class="menu-item" href="catalogo-catinterior.html">Plantas de interior</a>
+                                      <a class="menu-item" href="catalogo-catsuculentas.html">Suculentas y cactus</a>
+                                      <a class="menu-item" href="catalogo-catmacetas.html">Macetas</a>
+                                      <a class="menu-item" href="catalogo-catcuidados.html">Cuidados</a>
+                                  </div>
+              </li>
+                      </ul>
+
+          <!-- Buscador rápido (en el panel no hace falta) -->
+                      <form class="md:ms-auto mt-4 md:mt-0" method="get" action="catalogo.html" role="search">
+              <label class="visually-hidden" for="buscarCabecera">Buscar en la tienda</label>
+              <div class="input-group input-group-sm">
+                <input type="search" class="form-control" id="buscarCabecera" name="q" placeholder="Buscar plantas…">
+                <button type="submit" class="btn-subtle theme-secondary input-group-btn" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i></button>
+              </div>
+            </form>
+                  </div>
+      </dialog>
+
+      <div class="d-flex align-items-center gap-1 ms-auto">
+        <button type="button" class="btn-subtle theme-secondary btn-icon" data-tema aria-label="Cambiar modo claro u oscuro">
+          <i class="bi bi-circle-half" aria-hidden="true"></i>
+        </button>
+                  <a class="btn-subtle theme-secondary" href="login.html"><i class="bi bi-person" aria-hidden="true"></i> <span class="visually-hidden">Entrar</span><span class="d-none sm:d-inline" aria-hidden="true">Entrar</span></a>
+                          <a class="btn-outline theme-secondary" href="carrito.html">
+            <i class="bi bi-bag" aria-hidden="true"></i>
+            <span class="visually-hidden">Carrito:</span>
+            <span class="badge theme-primary">0</span>
+            <span class="visually-hidden">productos</span>
+          </a>
+                <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-label="Abrir menú">
+          <span class="navbar-toggler-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="contenido" class="flex-grow-1">
+        
+<div class="container py-12">
+  <div class="mx-auto caja-estrecha">
+    <h1 class="fs-3xl fw-bold mb-2">Entra en tu cuenta</h1>
+    <p class="fg-2 mb-6">¿Primera vez? <a href="registro.html">Crea una cuenta</a> en un minuto.</p>
+
+    
+    <form method="post" action="login.html" class="vstack gap-4" data-bs-validate novalidate>
+            <input type="hidden" name="volver" value="index.php">
+      <div class="form-field">
+        <label class="form-label" for="email">Email</label>
+        <input type="email" class="form-control" id="email" name="email" value="" autocomplete="email" required aria-describedby="emailError">
+        <div class="invalid-feedback" id="emailError">Escribe tu email.</div>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="clave">Contraseña</label>
+        <input type="password" class="form-control" id="clave" name="clave" autocomplete="current-password" required aria-describedby="claveError">
+        <div class="invalid-feedback" id="claveError">Escribe tu contraseña.</div>
+      </div>
+      <button type="submit" class="btn-solid theme-primary btn-lg w-100">Entrar</button>
+    </form>
+
+    <div class="nota-demo mt-6 p-4 rounded-7 bg-2 fs-sm">
+      <p class="fw-semibold mb-1"><i class="bi bi-info-circle" aria-hidden="true"></i> Cuentas de prueba</p>
+      <p class="mb-0 fg-2">Cliente: <code>lucia@ejemplo.test</code> / <code>cliente1234</code><br>
+      Admin: <code>admin@hojayraiz.test</code> / <code>admin1234</code></p>
+    </div>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="bg-1 border-top mt-12">
+    <div class="container py-8">
+      <div class="row g-6">
+        <div class="md:col-5">
+          <p class="fw-bold fs-lg mb-2"><i class="bi bi-flower2 fg-success" aria-hidden="true"></i> Hoja y Raíz</p>
+          <p class="fg-2 mb-0">Plantas cultivadas sin prisas y enviadas con maceta. Envío gratis desde 40,00 €.</p>
+        </div>
+        <div class="md:col-4">
+          <p class="fw-semibold mb-2">Ayuda</p>
+          <ul class="list-unstyled fg-2 vstack gap-1 mb-0">
+            <li><i class="bi bi-truck" aria-hidden="true"></i> Envío en 2-4 días laborables</li>
+            <li><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Si llega dañada, te mandamos otra</li>
+            <li><i class="bi bi-shield-check" aria-hidden="true"></i> Pago seguro (aquí, simulado)</li>
+          </ul>
+        </div>
+        <div class="md:col-3">
+          <p class="fw-semibold mb-2">El proyecto</p>
+          <p class="fs-sm fg-3 mb-0">Tienda de ejemplo del <strong>Curso Bootstrap 6</strong>: Bootstrap 6, PHP y MySQL. No vende nada de verdad.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../../../assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script>document.addEventListener("submit",e=>{e.preventDefault();const a=document.querySelector(".demo-estatica");a.scrollIntoView({behavior:"smooth"});a.animate([{transform:"scale(1)"},{transform:"scale(1.02)"},{transform:"scale(1)"}],{duration:400})},true)</script>
+</body>
+</html>

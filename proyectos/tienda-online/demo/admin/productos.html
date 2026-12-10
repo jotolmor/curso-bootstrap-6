@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Productos · Hoja y Raíz</title>
+  <meta name="description" content="Tienda online de plantas de ejemplo del Curso Bootstrap 6 (PHP + MySQL).">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link href="../../../../assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../../assets/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../../assets/tienda.css" rel="stylesheet">
+  <!-- Sin «defer»: aplica el modo oscuro guardado antes de pintar -->
+  <script src="../../assets/tienda.js"></script>
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <div class="demo-estatica theme-warning alert rounded-0 mb-0 justify-content-center" role="note"><i class="bi bi-eye" aria-hidden="true"></i><p class="mb-0"><strong>Vista previa estática.</strong> Así se ve la tienda; para comprar, entrar o usar el panel necesitas PHP y MySQL. <a href="https://github.com/jotolmor/curso-bootstrap-6/tree/main/proyectos/tienda-online">Cómo instalarla</a></p></div>
+  <a class="visually-hidden-focusable btn-solid theme-primary position-absolute m-2" href="#contenido">Saltar al contenido</a>
+
+  <nav class="navbar md:navbar-expand bg-1 border-bottom sticky-top" aria-label="Principal">
+    <div class="container gap-2">
+      <a class="navbar-brand fw-bold" href="../index.html">
+        <i class="bi bi-flower2 fg-success" aria-hidden="true"></i> Hoja y Raíz        <span class="badge badge-subtle theme-secondary ms-1">Panel</span>      </a>
+
+      <dialog class="drawer drawer-start" id="menuPrincipal" aria-label="Menú">
+        <div class="drawer-header">
+          <p class="drawer-title fs-lg fw-bold mb-0">Menú</p>
+          <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+        </div>
+        <div class="drawer-body">
+          <ul class="nav navbar-nav">
+                          <li class="nav-item"><a class="nav-link" href="index.html">Resumen</a></li>              <li class="nav-item"><a class="nav-link active" aria-current="page" href="productos.html">Productos</a></li>              <li class="nav-item"><a class="nav-link" href="pedidos.html">Pedidos</a></li>              <li class="nav-item"><a class="nav-link" href="../index.html">← Volver a la tienda</a></li>                      </ul>
+
+          <!-- Buscador rápido (en el panel no hace falta) -->
+                  </div>
+      </dialog>
+
+      <div class="d-flex align-items-center gap-1 ms-auto">
+        <button type="button" class="btn-subtle theme-secondary btn-icon" data-tema aria-label="Cambiar modo claro u oscuro">
+          <i class="bi bi-circle-half" aria-hidden="true"></i>
+        </button>
+                  <!-- Menú de la cuenta -->
+          <div>
+            <button class="btn-subtle theme-secondary" type="button" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <span class="d-none sm:d-inline">Administración</span>
+              <span class="visually-hidden">: tu cuenta</span>
+            </button>
+            <div class="menu">
+              <div class="menu-text">
+                <strong class="d-block">Administración</strong>
+                <small class="fg-3">admin@hojayraiz.test</small>
+              </div>
+              <hr class="menu-divider">
+              <a class="menu-item" href="../cuenta.html"><i class="bi bi-receipt" aria-hidden="true"></i> Mis pedidos</a>
+                              <a class="menu-item" href="index.html"><i class="bi bi-speedometer2" aria-hidden="true"></i> Panel de administración</a>
+                            <hr class="menu-divider">
+              <form method="post" action="#">
+                                <button type="submit" class="menu-item theme-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Salir</button>
+              </form>
+            </div>
+          </div>
+                        <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-label="Abrir menú">
+          <span class="navbar-toggler-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="contenido" class="flex-grow-1">
+        
+<div class="container pt-8">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-6">
+    <h1 class="fs-4xl fw-bold mb-0">Productos <span class="fs-lg fg-3 fw-normal">(16)</span></h1>
+    <a class="btn-solid theme-primary" href="producto.html"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo producto</a>
+  </div>
+
+  <div class="table-responsive" tabindex="0" role="region" aria-label="Productos">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col">Categoría</th>
+          <th scope="col" class="text-end">Precio</th>
+          <th scope="col" class="text-end">Stock</th>
+          <th scope="col">Estado</th>
+          <th scope="col" class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="font-tabular-nums">
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-calathea-1/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Calathea orbifolia</span>
+              </div>
+            </td>
+            <td>Plantas de interior</td>
+            <td class="text-end">29,00 €</td>
+            <td class="text-end fg-danger fw-bold">4</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id4.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Calathea orbifolia</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="4">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Calathea orbifolia">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Calathea orbifolia»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="4">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Calathea orbifolia"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-helecho-1/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Helecho de Boston</span>
+              </div>
+            </td>
+            <td>Plantas de interior</td>
+            <td class="text-end">14,00 €</td>
+            <td class="text-end">15</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id5.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Helecho de Boston</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="5">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Helecho de Boston">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Helecho de Boston»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="5">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Helecho de Boston"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-monstera-1/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Monstera deliciosa <i class="bi bi-star-fill fg-warning" aria-label="destacado"></i></span>
+              </div>
+            </td>
+            <td>Plantas de interior</td>
+            <td class="text-end">24,90 €</td>
+            <td class="text-end">12</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id1.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Monstera deliciosa</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="1">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Monstera deliciosa">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Monstera deliciosa»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="1">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Monstera deliciosa"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-pilea-1/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Pilea peperomioides</span>
+              </div>
+            </td>
+            <td>Plantas de interior</td>
+            <td class="text-end">12,50 €</td>
+            <td class="text-end">8</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id3.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Pilea peperomioides</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="3">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Pilea peperomioides">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Pilea peperomioides»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="3">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Pilea peperomioides"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-pothos-1/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Pothos dorado <i class="bi bi-star-fill fg-warning" aria-label="destacado"></i></span>
+              </div>
+            </td>
+            <td>Plantas de interior</td>
+            <td class="text-end">9,90 €</td>
+            <td class="text-end">30</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id2.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Pothos dorado</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="2">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Pothos dorado">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Pothos dorado»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="2">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Pothos dorado"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-sansevieria-1/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Sansevieria <i class="bi bi-star-fill fg-warning" aria-label="destacado"></i></span>
+              </div>
+            </td>
+            <td>Plantas de interior</td>
+            <td class="text-end">15,90 €</td>
+            <td class="text-end">20</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id6.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Sansevieria</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="6">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Sansevieria">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Sansevieria»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="6">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Sansevieria"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-aloe-1/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Aloe vera <i class="bi bi-star-fill fg-warning" aria-label="destacado"></i></span>
+              </div>
+            </td>
+            <td>Suculentas y cactus</td>
+            <td class="text-end">7,90 €</td>
+            <td class="text-end">25</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id8.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Aloe vera</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="8">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Aloe vera">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Aloe vera»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="8">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Aloe vera"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-schlumbergera-1/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Cactus de Navidad</span>
+              </div>
+            </td>
+            <td>Suculentas y cactus</td>
+            <td class="text-end">11,90 €</td>
+            <td class="text-end">6</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id9.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Cactus de Navidad</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="9">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Cactus de Navidad">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Cactus de Navidad»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="9">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Cactus de Navidad"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-echeveria-1/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Echeveria elegans</span>
+              </div>
+            </td>
+            <td>Suculentas y cactus</td>
+            <td class="text-end">4,50 €</td>
+            <td class="text-end">40</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id7.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Echeveria elegans</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="7">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Echeveria elegans">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Echeveria elegans»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="7">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Echeveria elegans"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-minicactus-1/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Trío de minicactus</span>
+              </div>
+            </td>
+            <td>Suculentas y cactus</td>
+            <td class="text-end">15,00 €</td>
+            <td class="text-end fg-danger fw-bold">0</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id10.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Trío de minicactus</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="10">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Trío de minicactus">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Trío de minicactus»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="10">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Trío de minicactus"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-cesta-yute/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Cesta de yute <i class="bi bi-star-fill fg-warning" aria-label="destacado"></i></span>
+              </div>
+            </td>
+            <td>Macetas</td>
+            <td class="text-end">12,90 €</td>
+            <td class="text-end">10</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id12.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Cesta de yute</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="12">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Cesta de yute">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Cesta de yute»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="12">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Cesta de yute"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-maceta-barro/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Maceta de barro Ø 12 cm</span>
+              </div>
+            </td>
+            <td>Macetas</td>
+            <td class="text-end">3,50 €</td>
+            <td class="text-end">60</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id13.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Maceta de barro Ø 12 cm</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="13">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Maceta de barro Ø 12 cm">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Maceta de barro Ø 12 cm»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="13">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Maceta de barro Ø 12 cm"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-maceta-blanca/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Maceta de cerámica blanca Ø 17 cm</span>
+              </div>
+            </td>
+            <td>Macetas</td>
+            <td class="text-end">18,90 €</td>
+            <td class="text-end">18</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id11.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Maceta de cerámica blanca Ø 17 cm</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="11">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Maceta de cerámica blanca Ø 17 cm">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Maceta de cerámica blanca Ø 17 cm»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="11">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Maceta de cerámica blanca Ø 17 cm"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-abono/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Abono líquido para plantas verdes</span>
+              </div>
+            </td>
+            <td>Cuidados</td>
+            <td class="text-end">8,50 €</td>
+            <td class="text-end">22</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id15.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Abono líquido para plantas verdes</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="15">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Abono líquido para plantas verdes">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Abono líquido para plantas verdes»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="15">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Abono líquido para plantas verdes"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-pulverizador/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Pulverizador de latón</span>
+              </div>
+            </td>
+            <td>Cuidados</td>
+            <td class="text-end">16,50 €</td>
+            <td class="text-end">7</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id16.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Pulverizador de latón</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="16">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Pulverizador de latón">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Pulverizador de latón»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="16">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Pulverizador de latón"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+                  <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="https://picsum.photos/seed/hr-sustrato/600/600" class="miniatura-panel rounded-3 object-fit-cover flex-shrink-0" width="48" height="48" alt="">
+                <span class="fw-semibold">Sustrato universal 10 L</span>
+              </div>
+            </td>
+            <td>Cuidados</td>
+            <td class="text-end">6,90 €</td>
+            <td class="text-end">35</td>
+            <td><span class="badge badge-subtle theme-success">Visible</span></td>
+            <td>
+              <div class="d-flex justify-content-end gap-1">
+                <a class="btn-subtle theme-secondary btn-sm" href="producto-id14.html"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> Sustrato universal 10 L</span></a>
+                <form method="post">
+                                    <input type="hidden" name="id" value="14">
+                  <input type="hidden" name="accion" value="alternar">
+                  <button type="submit" class="btn-subtle theme-secondary btn-sm btn-icon" aria-label="Ocultar Sustrato universal 10 L">
+                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                  </button>
+                </form>
+                <form method="post" data-confirmar="¿Borrar «Sustrato universal 10 L»? No se puede deshacer.">
+                                    <input type="hidden" name="id" value="14">
+                  <input type="hidden" name="accion" value="borrar">
+                  <button type="submit" class="btn-subtle theme-danger btn-sm btn-icon" aria-label="Borrar Sustrato universal 10 L"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+              </tbody>
+    </table>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="bg-1 border-top mt-12">
+    <div class="container py-8">
+      <div class="row g-6">
+        <div class="md:col-5">
+          <p class="fw-bold fs-lg mb-2"><i class="bi bi-flower2 fg-success" aria-hidden="true"></i> Hoja y Raíz</p>
+          <p class="fg-2 mb-0">Plantas cultivadas sin prisas y enviadas con maceta. Envío gratis desde 40,00 €.</p>
+        </div>
+        <div class="md:col-4">
+          <p class="fw-semibold mb-2">Ayuda</p>
+          <ul class="list-unstyled fg-2 vstack gap-1 mb-0">
+            <li><i class="bi bi-truck" aria-hidden="true"></i> Envío en 2-4 días laborables</li>
+            <li><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Si llega dañada, te mandamos otra</li>
+            <li><i class="bi bi-shield-check" aria-hidden="true"></i> Pago seguro (aquí, simulado)</li>
+          </ul>
+        </div>
+        <div class="md:col-3">
+          <p class="fw-semibold mb-2">El proyecto</p>
+          <p class="fs-sm fg-3 mb-0">Tienda de ejemplo del <strong>Curso Bootstrap 6</strong>: Bootstrap 6, PHP y MySQL. No vende nada de verdad.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../../../../assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script>document.addEventListener("submit",e=>{e.preventDefault();const a=document.querySelector(".demo-estatica");a.scrollIntoView({behavior:"smooth"});a.animate([{transform:"scale(1)"},{transform:"scale(1.02)"},{transform:"scale(1)"}],{duration:400})},true)</script>
+</body>
+</html>

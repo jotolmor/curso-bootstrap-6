@@ -1,0 +1,5 @@
+# Aquí solo hay fotos subidas desde el panel.
+# Por si acaso, Apache NUNCA ejecutará PHP en esta carpeta.
+<FilesMatch "\.(php|phtml|phar|php\d)$">
+  Require all denied
+</FilesMatch>

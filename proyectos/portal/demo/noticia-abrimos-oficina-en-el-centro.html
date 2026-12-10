@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es" data-demo>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abrimos oficina en el centro · Atalaya</title>
+  <meta name="description" content="Desde este mes nos encontrarás en la calle Mayor. Ven a tomar un café y cuéntanos tu proyecto.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗼</text></svg>">
+
+  <link href="../../../assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../assets/css/portal.css" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-dvh-100">
+
+  <a class="visually-hidden-focusable btn-solid theme-inverse m-2" href="#contenido">Saltar al contenido</a>
+
+  <p class="aviso-demo mb-0 py-2 text-center fs-sm">
+    <i class="bi bi-eye" aria-hidden="true"></i>
+    Vista estática de demostración: los formularios y el área privada solo funcionan instalando el portal con PHP y MySQL.
+  </p>
+
+  <!-- ==================== CABECERA (inicio) ==================== -->
+  <header class="sticky-top border-bottom cabecera-sitio">
+    <nav class="navbar lg:navbar-expand" aria-label="Principal">
+      <div class="container gap-2">
+        <a class="navbar-brand fw-bold fs-xl" href="index.html">
+          <i class="bi bi-broadcast-pin fg-primary" aria-hidden="true"></i> Atalaya        </a>
+
+        <dialog class="drawer drawer-end" id="menuPrincipal" aria-label="Menú">
+          <div class="drawer-header">
+            <h2 class="drawer-title fs-lg">Menú</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+          </div>
+          <div class="drawer-body lg:align-items-center gap-3">
+            <ul class="nav navbar-nav lg:ms-auto">
+              <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+              <li class="nav-item"><a class="nav-link" href="quienes-somos.html">Quiénes somos</a></li>
+              <li class="nav-item"><a class="nav-link" href="servicios.html">Servicios</a></li>
+              <li class="nav-item"><a class="nav-link active" aria-current="page" href="noticias.html">Noticias</a></li>
+              <li class="nav-item"><a class="nav-link" href="contacto.html">Contacto</a></li>
+            </ul>
+
+            <div class="d-flex flex-wrap gap-2 lg:ms-3">
+              <a class="btn-outline theme-secondary" href="entrar.html">Entrar</a>
+              <a class="btn-solid theme-primary" href="registro.html">Crear cuenta</a>
+            </div>
+          </div>
+        </dialog>
+
+        <button class="btn-icon navbar-toggler ms-auto" type="button" data-bs-toggle="drawer" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-label="Abrir menú">
+          <span class="navbar-toggler-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+  <!-- ==================== CABECERA (fin) ==================== -->
+
+  <main id="contenido" class="flex-grow-1">
+
+    <!-- Migas de pan: dónde estás dentro del portal -->
+    <div class="container pt-5">
+      <nav aria-label="Ruta de la página">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a class="breadcrumb-link" href="index.html">Inicio</a></li>
+          <li class="breadcrumb-divider" aria-hidden="true"></li>
+          <li class="breadcrumb-item"><a class="breadcrumb-link" href="noticias.html">Noticias</a></li>
+          <li class="breadcrumb-divider" aria-hidden="true"></li>
+          <li class="breadcrumb-item"><span class="breadcrumb-link active" aria-current="page">Abrimos oficina en el centro</span></li>
+        </ol>
+      </nav>
+    </div>
+
+
+    <section class="py-10">
+      <div class="container">
+        <div class="row g-8">
+          <article class="lg:col-8" aria-labelledby="titulo-pagina">
+            <p class="d-flex flex-wrap gap-2 align-items-center fg-3 mb-3">
+              <a class="badge badge-subtle theme-primary" href="noticias-categoria-empresa.html">Empresa</a>
+              <time datetime="2026-11-28">28 de noviembre de 2026</time>
+              · Lucía Martín            </p>
+            <h1 class="fs-4xl fw-bold mb-4" id="titulo-pagina">Abrimos oficina en el centro</h1>
+            <p class="fs-lg fg-2 mb-6">Desde este mes nos encontrarás en la calle Mayor. Ven a tomar un café y cuéntanos tu proyecto.</p>
+            <img class="img-fluid rounded-7 mb-6" src="https://picsum.photos/seed/oficina/960/540" width="960" height="540" alt="">
+            <div class="texto-largo">
+              <p>Después de tres años trabajando en remoto, por fin tenemos un sitio donde recibirte.</p>
+<p>La oficina está en la calle Mayor, 21, primera planta. Abrimos de lunes a viernes de 9:00 a 14:00, y por la tarde con cita previa.</p>
+<p>Si tienes un proyecto en mente, ven sin compromiso. El café corre de nuestra cuenta.</p>
+            </div>
+          </article>
+
+          <aside class="lg:col-4">
+            <div class="card">
+              <div class="card-body">
+                <h2 class="fs-lg fw-bold mb-3">Más de «Empresa»</h2>
+                <ul class="list-unstyled vstack gap-3 mb-0">
+                  <li>
+                    <a class="fw-semibold" href="noticia-cumplimos-tres-anos.html">Cumplimos tres años</a>
+                    <br><small class="fg-3">15 de octubre de 2026</small>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <a class="btn-outline theme-secondary w-100 mt-5" href="noticias.html"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a noticias</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== PIE (inicio) ==================== -->
+  <footer class="pie-sitio pt-10 pb-6 mt-12" data-bs-theme="dark">
+    <div class="container">
+      <div class="row g-8">
+        <div class="md:col-5">
+          <p class="fw-bold fs-xl mb-2"><i class="bi bi-broadcast-pin" aria-hidden="true"></i> Atalaya</p>
+          <p class="fg-2 mb-0">Consultoría digital para pymes. Webs claras, tiendas que venden y formación sin jerga.</p>
+        </div>
+        <nav class="col-6 md:col-3" aria-label="Portal">
+          <h2 class="fs-md fw-bold mb-3">Portal</h2>
+          <ul class="list-unstyled vstack gap-2 mb-0">
+            <li><a class="enlace-pie" href="quienes-somos.html">Quiénes somos</a></li>
+            <li><a class="enlace-pie" href="servicios.html">Servicios</a></li>
+            <li><a class="enlace-pie" href="noticias.html">Noticias</a></li>
+            <li><a class="enlace-pie" href="contacto.html">Contacto</a></li>
+          </ul>
+        </nav>
+        <div class="col-6 md:col-4">
+          <h2 class="fs-md fw-bold mb-3">Contacto</h2>
+          <address class="vstack gap-2 mb-0 fg-2">
+            <span><i class="bi bi-geo-alt" aria-hidden="true"></i> Calle Mayor, 21 · Villaejemplo</span>
+            <span><i class="bi bi-telephone" aria-hidden="true"></i> <a class="enlace-pie" href="tel:900000000">900 000 000</a></span>
+            <span><i class="bi bi-envelope" aria-hidden="true"></i> <a class="enlace-pie" href="mailto:hola@example.com">hola@example.com</a></span>
+          </address>
+        </div>
+      </div>
+      <hr class="my-6">
+      <p class="fs-sm fg-3 mb-0">© 2026 Atalaya. Empresa ficticia: proyecto de ejemplo del curso de Bootstrap 6.</p>
+    </div>
+  </footer>
+  <!-- ==================== PIE (fin) ==================== -->
+
+  <script type="module" src="../../../assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script defer src="../assets/js/portal.js"></script>
+</body>
+</html>

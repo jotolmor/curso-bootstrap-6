@@ -1,0 +1,61 @@
+/* =========================================================
+   Cuaderno de Código: estilos propios encima de Bootstrap 6.
+   Este archivo se carga DESPUÉS de Bootstrap, así que gana.
+   ========================================================= */
+
+/* 1. Color de marca: un verde azulado */
+:root {
+  --bs-primary-base: oklch(55% 0.11 190);
+  --bs-primary-bg: oklch(45% 0.09 195);
+  --bs-primary-fg: light-dark(oklch(43% 0.09 195), oklch(80% 0.1 185));
+  --bs-primary-fg-emphasis: light-dark(oklch(30% 0.07 195), oklch(90% 0.06 185));
+  --bs-primary-bg-subtle: light-dark(oklch(95% 0.03 190), oklch(28% 0.05 195));
+  --bs-primary-border: light-dark(oklch(80% 0.07 190), oklch(50% 0.09 195));
+  --bs-primary-focus-ring: oklch(60% 0.11 190 / .6);
+}
+
+/* 2. Títulos con letra de libro, texto largo cómodo de leer */
+h1, h2, h3, .navbar-brand {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.cabecera-blog { background: var(--bs-bg-body); }
+
+/* 3. Enlaces de título: sin subrayado, cambian de color al pasar */
+.enlace-titulo {
+  color: inherit;
+  text-decoration: none;
+}
+.enlace-titulo:hover,
+.enlace-titulo:focus-visible { color: var(--bs-primary-fg); }
+
+/* 4. Tarjetas de entrada: imagen con la misma proporción y un pequeño zoom */
+.tarjeta-post .card-img-top { aspect-ratio: 16 / 10; }
+.tarjeta-post img { transition: transform .3s ease; }
+@media (prefers-reduced-motion: no-preference) {
+  .tarjeta-post:hover img { transform: scale(1.04); }
+}
+.destacado img { min-height: 16rem; }
+
+/* 5. Cuerpo de la entrada: línea más corta y más aire */
+.contenido-post { max-width: 70ch; line-height: 1.75; }
+.contenido-post p, .contenido-post ul { margin-bottom: 1.25rem; }
+.contenido-post code {
+  padding: .1em .35em;
+  border-radius: .35rem;
+  background: var(--bs-bg-2, rgba(127, 127, 127, .12));
+  font-size: .9em;
+}
+.texto-comentario { overflow-wrap: anywhere; }
+
+/* 6. Campo trampa anti-spam: fuera de la vista y del lector de pantalla */
+.campo-trampa {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* 7. Panel: barra lateral fija en escritorio */
+.panel-lateral { min-height: calc(100vh - 3.5rem); }

@@ -53,7 +53,8 @@ y abre <http://localhost:5510>.
 └── proyectos/
     ├── web-base/         La web de ejemplo que se construye en el curso
     ├── wordpress-tema/   La misma web convertida en tema de WordPress (+ .zip)
-    └── joomla-plantilla/ La misma web convertida en plantilla de Joomla (+ .zip)
+    ├── joomla-plantilla/ La misma web convertida en plantilla de Joomla (+ .zip)
+    └── blog/             Blog completo con PHP + MySQL: comentarios y panel de administración
 ```
 
 ## Colaborar

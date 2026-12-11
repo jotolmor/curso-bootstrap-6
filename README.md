@@ -55,6 +55,7 @@ y abre <http://localhost:5510>.
     ├── wordpress-tema/   La misma web convertida en tema de WordPress (+ .zip)
     ├── joomla-plantilla/ La misma web convertida en plantilla de Joomla (+ .zip)
     ├── blog/             Blog completo con PHP + MySQL: comentarios y panel de administración
+    ├── inmobiliaria/     Web de inmobiliaria con PHP + MySQL y panel de gestión (y demo estática)
     ├── landing-page/     Landing page «Brújula» (HTML, CSS y JS)
     ├── portal/           Portal «Atalaya» de varias páginas (PHP y MySQL), con demo en portal/demo/
     └── tienda-online/    Tienda online «Hoja y Raíz» (PHP y MySQL): carrito, pedidos y panel, con demo en tienda-online/demo/

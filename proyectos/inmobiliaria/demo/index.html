@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Llave Azul · Demo estática del listado</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+  <link href="../../../assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../assets/css/inmobiliaria.css" rel="stylesheet">
+  <script src="../assets/js/tema.js"></script>
+</head>
+<body>
+
+  <a class="visually-hidden-focusable btn-solid theme-inverse m-2" href="#contenido">Saltar al contenido</a>
+
+  <!-- Demo estática: la misma web sin PHP ni MySQL (los datos están en datos.js) -->
+  <div class="bg-subtle-warning fs-sm text-center py-2 px-3">
+    🧪 <strong>Demo estática</strong>: los datos salen de <code>datos.js</code> y los formularios no envían nada.
+    La versión completa (PHP + MySQL + panel) se instala con el <a href="https://github.com/jotolmor/curso-bootstrap-6/tree/main/proyectos/inmobiliaria#readme">README</a>.
+  </div>
+
+  <header class="sticky-top border-bottom cabecera-sitio">
+    <nav class="navbar lg:navbar-expand" aria-label="Principal">
+      <div class="container gap-2">
+        <a class="navbar-brand fw-bold fs-xl" href="index.html"><i class="bi bi-key-fill fg-primary" aria-hidden="true"></i> Llave Azul</a>
+        <dialog class="drawer drawer-end" id="menuPrincipal" aria-label="Menú">
+          <div class="drawer-header">
+            <h2 class="drawer-title fs-lg">Menú</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+          </div>
+          <div class="drawer-body">
+            <ul class="nav navbar-nav lg:ms-auto">
+              <li class="nav-item"><a class="nav-link" href="index.html">Todos</a></li>
+              <li class="nav-item"><a class="nav-link" href="index.html?operacion=venta">Comprar</a></li>
+              <li class="nav-item"><a class="nav-link" href="index.html?operacion=alquiler">Alquilar</a></li>
+            </ul>
+          </div>
+        </dialog>
+        <button class="btn-icon btn-text theme-secondary ms-auto lg:ms-0" type="button" data-tema aria-label="Cambiar modo claro/oscuro">
+          <i class="bi bi-circle-half" aria-hidden="true"></i>
+        </button>
+        <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-label="Abrir menú">
+          <span class="navbar-toggler-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="contenido" class="container py-8">
+    <div class="row g-8">
+      <!-- ---------- Filtros (los mismos nombres que en la versión PHP) ---------- -->
+      <aside class="lg:col-3">
+        <form class="card lg:sticky-top filtros" id="filtros" aria-labelledby="tituloFiltros">
+          <div class="card-body vstack gap-4">
+            <h2 class="fs-lg fw-bold mb-0" id="tituloFiltros"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</h2>
+            <div class="form-field">
+              <label class="form-label" for="fQ">Buscar</label>
+              <input class="form-control" type="search" id="fQ" name="q" placeholder="Calle, referencia…" maxlength="60">
+            </div>
+            <fieldset>
+              <legend class="form-label">Operación</legend>
+              <div class="d-flex flex-wrap gap-2">
+                <label class="btn-outline theme-primary btn-sm btn-check"><input type="radio" name="operacion" value="" checked> Todas</label>
+                <label class="btn-outline theme-primary btn-sm btn-check"><input type="radio" name="operacion" value="venta"> Venta</label>
+                <label class="btn-outline theme-primary btn-sm btn-check"><input type="radio" name="operacion" value="alquiler"> Alquiler</label>
+              </div>
+            </fieldset>
+            <div class="form-field">
+              <label class="form-label" for="fTipo">Tipo de inmueble</label>
+              <select class="form-control" id="fTipo" name="tipo"><option value="">Todos</option></select>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="fZona">Zona</label>
+              <select class="form-control" id="fZona" name="zona"><option value="">Todas</option></select>
+            </div>
+            <fieldset class="row g-2">
+              <legend class="form-label">Precio (€)</legend>
+              <div class="col-6">
+                <label class="visually-hidden" for="fMin">Precio mínimo</label>
+                <input class="form-control" type="number" id="fMin" name="precio_min" min="0" step="50" inputmode="numeric" placeholder="Mín.">
+              </div>
+              <div class="col-6">
+                <label class="visually-hidden" for="fMax">Precio máximo</label>
+                <input class="form-control" type="number" id="fMax" name="precio_max" min="0" step="50" inputmode="numeric" placeholder="Máx.">
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend class="form-label">Habitaciones</legend>
+              <div class="d-flex flex-wrap gap-2">
+                <label class="btn-outline theme-secondary btn-sm btn-check"><input type="radio" name="habitaciones" value="" checked> Todas</label>
+                <label class="btn-outline theme-secondary btn-sm btn-check"><input type="radio" name="habitaciones" value="1"> 1+</label>
+                <label class="btn-outline theme-secondary btn-sm btn-check"><input type="radio" name="habitaciones" value="2"> 2+</label>
+                <label class="btn-outline theme-secondary btn-sm btn-check"><input type="radio" name="habitaciones" value="3"> 3+</label>
+                <label class="btn-outline theme-secondary btn-sm btn-check"><input type="radio" name="habitaciones" value="4"> 4+</label>
+              </div>
+            </fieldset>
+            <button class="btn-text theme-secondary w-100" type="reset">Quitar filtros</button>
+          </div>
+        </form>
+      </aside>
+
+      <!-- ---------- Resultados ---------- -->
+      <div class="lg:col-9">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+          <div>
+            <h1 class="fs-3xl fw-bold mb-1">Inmuebles en venta y alquiler</h1>
+            <p class="fg-2 mb-0" role="status" id="contador"></p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <label class="fs-sm fg-2 text-nowrap" for="orden">Ordenar por</label>
+            <select class="form-control form-control-sm" id="orden" name="orden" form="filtros">
+              <option value="recientes">Más recientes</option>
+              <option value="precio_asc">Precio: de menor a mayor</option>
+              <option value="precio_desc">Precio: de mayor a menor</option>
+              <option value="superficie">Más metros</option>
+            </select>
+          </div>
+        </div>
+        <div class="row row-cols-1 md:row-cols-2 xl:row-cols-3 g-5" id="resultados"></div>
+        <div class="text-center py-12 border rounded-5" id="sinResultados" hidden>
+          <i class="bi bi-house-x fs-5xl fg-3" aria-hidden="true"></i>
+          <p class="fs-xl fw-bold mt-3 mb-1">No hay inmuebles con esos filtros</p>
+          <p class="fg-2 mb-0">Prueba a quitar alguno o a subir el precio máximo.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-top bg-2 mt-12">
+    <div class="container py-8">
+      <p class="fw-bold fs-lg mb-2"><i class="bi bi-key-fill fg-primary" aria-hidden="true"></i> Llave Azul</p>
+      <p class="fg-2 mb-0">Web de ejemplo del curso de Bootstrap 6: los inmuebles son inventados.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="../../../assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/inmobiliaria.js" defer></script>
+  <script src="datos.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+/* =========================================================
+   Estilos propios de la tienda. Muy pocos: casi todo son
+   clases de Bootstrap 6. Van dentro de @layer custom para
+   que las utilidades de Bootstrap sigan mandando.
+   ========================================================= */
+@layer custom {
+  /* El título no queda escondido bajo la barra pegajosa */
+  [id] { scroll-margin-top: 5rem; }
+
+  /* Portada: fondo suave y foto que no se estira */
+  .portada { background: var(--bs-bg-2); }
+  .portada-foto { aspect-ratio: 9 / 6.5; }
+
+  /* Tarjetas de producto: zoom suave de la foto */
+  .foto-zoom img { transition: transform .4s ease; }
+  .tarjeta-producto:hover .foto-zoom img,
+  .tarjeta-producto:focus-within .foto-zoom img { transform: scale(1.05); }
+
+  /* Tarjetas de categoría: se levantan un poco */
+  .tarjeta-categoria { transition: translate .2s ease, box-shadow .2s ease; }
+  .tarjeta-categoria:hover,
+  .tarjeta-categoria:focus-visible { translate: 0 -3px; box-shadow: 0 .5rem 1.5rem oklch(0% 0 0 / .08); }
+
+  /* Campos de cantidad estrechos */
+  .cantidad { width: 5.5rem; }
+
+  /* Formularios de login y registro centrados y estrechos */
+  .caja-estrecha { max-width: 28rem; }
+
+  /* Miniaturas del panel */
+  .miniatura-panel { width: 48px; height: 48px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .foto-zoom img, .tarjeta-categoria { transition: none; }
+  }
+}

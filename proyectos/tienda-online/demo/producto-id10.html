@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trío de minicactus · Hoja y Raíz</title>
+  <meta name="description" content="Tienda online de plantas de ejemplo del Curso Bootstrap 6 (PHP + MySQL).">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link href="../../../assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../assets/tienda.css" rel="stylesheet">
+  <!-- Sin «defer»: aplica el modo oscuro guardado antes de pintar -->
+  <script src="../assets/tienda.js"></script>
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <div class="demo-estatica theme-warning alert rounded-0 mb-0 justify-content-center" role="note"><i class="bi bi-eye" aria-hidden="true"></i><p class="mb-0"><strong>Vista previa estática.</strong> Así se ve la tienda; para comprar, entrar o usar el panel necesitas PHP y MySQL. <a href="https://github.com/jotolmor/curso-bootstrap-6/tree/main/proyectos/tienda-online">Cómo instalarla</a></p></div>
+  <a class="visually-hidden-focusable btn-solid theme-primary position-absolute m-2" href="#contenido">Saltar al contenido</a>
+
+  <nav class="navbar md:navbar-expand bg-1 border-bottom sticky-top" aria-label="Principal">
+    <div class="container gap-2">
+      <a class="navbar-brand fw-bold" href="index.html">
+        <i class="bi bi-flower2 fg-success" aria-hidden="true"></i> Hoja y Raíz              </a>
+
+      <dialog class="drawer drawer-start" id="menuPrincipal" aria-label="Menú">
+        <div class="drawer-header">
+          <p class="drawer-title fs-lg fw-bold mb-0">Menú</p>
+          <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+        </div>
+        <div class="drawer-body">
+          <ul class="nav navbar-nav">
+                          <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>              <li class="nav-item"><a class="nav-link" href="catalogo.html">Catálogo</a></li>              <li class="nav-item">
+                <button class="nav-link active" type="button" data-bs-toggle="menu" aria-expanded="false">Categorías ▾</button>
+                <div class="menu">
+                                      <a class="menu-item" href="catalogo-catinterior.html">Plantas de interior</a>
+                                      <a class="menu-item" href="catalogo-catsuculentas.html" aria-current="page">Suculentas y cactus</a>
+                                      <a class="menu-item" href="catalogo-catmacetas.html">Macetas</a>
+                                      <a class="menu-item" href="catalogo-catcuidados.html">Cuidados</a>
+                                  </div>
+              </li>
+                      </ul>
+
+          <!-- Buscador rápido (en el panel no hace falta) -->
+                      <form class="md:ms-auto mt-4 md:mt-0" method="get" action="catalogo.html" role="search">
+              <label class="visually-hidden" for="buscarCabecera">Buscar en la tienda</label>
+              <div class="input-group input-group-sm">
+                <input type="search" class="form-control" id="buscarCabecera" name="q" placeholder="Buscar plantas…">
+                <button type="submit" class="btn-subtle theme-secondary input-group-btn" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i></button>
+              </div>
+            </form>
+                  </div>
+      </dialog>
+
+      <div class="d-flex align-items-center gap-1 ms-auto">
+        <button type="button" class="btn-subtle theme-secondary btn-icon" data-tema aria-label="Cambiar modo claro u oscuro">
+          <i class="bi bi-circle-half" aria-hidden="true"></i>
+        </button>
+                  <!-- Menú de la cuenta -->
+          <div>
+            <button class="btn-subtle theme-secondary" type="button" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <span class="d-none sm:d-inline">Lucía</span>
+              <span class="visually-hidden">: tu cuenta</span>
+            </button>
+            <div class="menu">
+              <div class="menu-text">
+                <strong class="d-block">Lucía Martín</strong>
+                <small class="fg-3">lucia@ejemplo.test</small>
+              </div>
+              <hr class="menu-divider">
+              <a class="menu-item" href="cuenta.html"><i class="bi bi-receipt" aria-hidden="true"></i> Mis pedidos</a>
+                            <hr class="menu-divider">
+              <form method="post" action="#">
+                                <button type="submit" class="menu-item theme-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Salir</button>
+              </form>
+            </div>
+          </div>
+                          <a class="btn-outline theme-secondary" href="carrito.html">
+            <i class="bi bi-bag" aria-hidden="true"></i>
+            <span class="visually-hidden">Carrito:</span>
+            <span class="badge theme-primary">3</span>
+            <span class="visually-hidden">productos</span>
+          </a>
+                <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-label="Abrir menú">
+          <span class="navbar-toggler-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="contenido" class="flex-grow-1">
+        
+<div class="container pt-8">
+  <nav aria-label="Estás en"><ol class="breadcrumb"><li class="breadcrumb-item"><a class="breadcrumb-link" href="index.html">Inicio</a></li><li class="breadcrumb-divider" aria-hidden="true"></li><li class="breadcrumb-item"><a class="breadcrumb-link" href="catalogo-catsuculentas.html">Suculentas y cactus</a></li><li class="breadcrumb-divider" aria-hidden="true"></li><li class="breadcrumb-item"><a class="breadcrumb-link active" href="producto-id10.html" aria-current="page">Trío de minicactus</a></li></ol></nav>
+  <div class="row g-8 mt-2">
+    <div class="md:col-6">
+      <img class="w-100 h-auto ratio-1x1 object-fit-cover rounded-7" src="https://picsum.photos/seed/hr-minicactus-1/600/600" width="600" height="600" alt="Trío de minicactus (foto de muestra)">
+    </div>
+
+    <div class="md:col-6 vstack gap-4">
+      <div>
+        <h1 class="fs-4xl fw-bold mb-2">Trío de minicactus</h1>
+        <a class="badge badge-subtle theme-success text-decoration-none" href="catalogo-catsuculentas.html">Suculentas y cactus</a>
+      </div>
+
+      <p class="d-flex align-items-baseline gap-3 mb-0">
+        <span class="fs-4xl fw-bold font-tabular-nums"><span class="visually-hidden">Precio: </span>15,00 €</span>
+              </p>
+
+      <p class="mb-0">
+                  <span class="fg-danger fw-semibold"><i class="bi bi-x-circle" aria-hidden="true"></i> Agotado</span>
+              </p>
+
+      <p class="fs-lg fg-2 mb-0">Tres cactus pequeños en macetas de barro. Un regalo que dura años.</p>
+
+              <button type="button" class="btn-solid theme-secondary btn-lg" disabled>No disponible</button>
+      
+      <ul class="list-unstyled fg-2 vstack gap-2 border-top pt-4 mb-0">
+        <li><i class="bi bi-truck" aria-hidden="true"></i> Envío 4,90 €, gratis desde 40,00 €</li>
+        <li><i class="bi bi-box-seam" aria-hidden="true"></i> Llega en 2-4 días laborables</li>
+      </ul>
+    </div>
+  </div>
+
+      <section class="mt-12" aria-labelledby="titRelacionados">
+      <h2 class="fs-2xl fw-bold mb-6" id="titRelacionados">También te puede gustar</h2>
+      <div class="row row-cols-2 lg:row-cols-4 g-5">
+        <div class="col">
+  <article class="card h-100 overflow-hidden tarjeta-producto">
+    <div class="position-relative overflow-hidden foto-zoom">
+      <img src="https://picsum.photos/seed/hr-aloe-1/600/600" width="600" height="600"
+           class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Aloe vera (foto de muestra)" loading="lazy">
+          </div>
+    <div class="card-body d-flex flex-column">
+      <h3 class="fs-lg fw-bold mb-2">
+        <!-- stretched-link: toda la tarjeta es clicable -->
+        <a class="stretched-link text-decoration-none fg-1" href="producto-id8.html">Aloe vera</a>
+      </h3>
+      <p class="d-flex align-items-baseline gap-2 mb-0 mt-auto">
+        <span class="fs-xl fw-bold"><span class="visually-hidden">Precio: </span>7,90 €</span>
+              </p>
+    </div>
+  </article>
+</div>
+<div class="col">
+  <article class="card h-100 overflow-hidden tarjeta-producto">
+    <div class="position-relative overflow-hidden foto-zoom">
+      <img src="https://picsum.photos/seed/hr-echeveria-1/600/600" width="600" height="600"
+           class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Echeveria elegans (foto de muestra)" loading="lazy">
+          </div>
+    <div class="card-body d-flex flex-column">
+      <h3 class="fs-lg fw-bold mb-2">
+        <!-- stretched-link: toda la tarjeta es clicable -->
+        <a class="stretched-link text-decoration-none fg-1" href="producto-id7.html">Echeveria elegans</a>
+      </h3>
+      <p class="d-flex align-items-baseline gap-2 mb-0 mt-auto">
+        <span class="fs-xl fw-bold"><span class="visually-hidden">Precio: </span>4,50 €</span>
+              </p>
+    </div>
+  </article>
+</div>
+<div class="col">
+  <article class="card h-100 overflow-hidden tarjeta-producto">
+    <div class="position-relative overflow-hidden foto-zoom">
+      <img src="https://picsum.photos/seed/hr-schlumbergera-1/600/600" width="600" height="600"
+           class="card-img-top h-auto ratio-1x1 object-fit-cover" alt="Cactus de Navidad (foto de muestra)" loading="lazy">
+              <span class="badge theme-danger position-absolute top-0 start-0 m-3">
+          -20&nbsp;%
+        </span>
+          </div>
+    <div class="card-body d-flex flex-column">
+      <h3 class="fs-lg fw-bold mb-2">
+        <!-- stretched-link: toda la tarjeta es clicable -->
+        <a class="stretched-link text-decoration-none fg-1" href="producto-id9.html">Cactus de Navidad</a>
+      </h3>
+      <p class="d-flex align-items-baseline gap-2 mb-0 mt-auto">
+        <span class="fs-xl fw-bold"><span class="visually-hidden">Precio: </span>11,90 €</span>
+                  <s class="fg-3"><span class="visually-hidden">Antes: </span>14,90 €</s>
+              </p>
+    </div>
+  </article>
+</div>
+      </div>
+    </section>
+  </div>
+
+  </main>
+
+  <footer class="bg-1 border-top mt-12">
+    <div class="container py-8">
+      <div class="row g-6">
+        <div class="md:col-5">
+          <p class="fw-bold fs-lg mb-2"><i class="bi bi-flower2 fg-success" aria-hidden="true"></i> Hoja y Raíz</p>
+          <p class="fg-2 mb-0">Plantas cultivadas sin prisas y enviadas con maceta. Envío gratis desde 40,00 €.</p>
+        </div>
+        <div class="md:col-4">
+          <p class="fw-semibold mb-2">Ayuda</p>
+          <ul class="list-unstyled fg-2 vstack gap-1 mb-0">
+            <li><i class="bi bi-truck" aria-hidden="true"></i> Envío en 2-4 días laborables</li>
+            <li><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Si llega dañada, te mandamos otra</li>
+            <li><i class="bi bi-shield-check" aria-hidden="true"></i> Pago seguro (aquí, simulado)</li>
+          </ul>
+        </div>
+        <div class="md:col-3">
+          <p class="fw-semibold mb-2">El proyecto</p>
+          <p class="fs-sm fg-3 mb-0">Tienda de ejemplo del <strong>Curso Bootstrap 6</strong>: Bootstrap 6, PHP y MySQL. No vende nada de verdad.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../../../assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script>document.addEventListener("submit",e=>{e.preventDefault();const a=document.querySelector(".demo-estatica");a.scrollIntoView({behavior:"smooth"});a.animate([{transform:"scale(1)"},{transform:"scale(1.02)"},{transform:"scale(1)"}],{duration:400})},true)</script>
+</body>
+</html>

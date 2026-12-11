@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brújula · La app que organiza tu estudio</title>
+  <meta name="description" content="Brújula reparte tus temas en sesiones cortas, te avisa de los repasos y te enseña cuánto has avanzado. Gratis para empezar.">
+
+  <!-- Cómo se ve al compartir el enlace en redes y mensajería -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Brújula · La app que organiza tu estudio">
+  <meta property="og:description" content="Planifica, repasa y llega al examen con calma.">
+
+  <!-- Favicon con un emoji: sin archivo de imagen -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+
+  <!-- Antes de pintar nada: aplicar el tema guardado (evita el parpadeo claro → oscuro) -->
+  <script>
+    try {
+      const tema = localStorage.getItem('brujula-tema')
+      if (tema) document.documentElement.dataset.bsTheme = tema
+    } catch {}
+  </script>
+
+  <!-- Bootstrap 6 y Bootstrap Icons servidos desde el propio curso (sin CDN).
+       Si te llevas esta carpeta suelta, cambia estas rutas por las del CDN (mira el README). -->
+  <link href="../../assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/estilos.css" rel="stylesheet">
+</head>
+<body>
+
+  <a class="visually-hidden-focusable btn-solid theme-inverse m-2" href="#contenido">Saltar al contenido</a>
+
+  <!-- ==================== 1. CABECERA ==================== -->
+  <header class="sticky-top cabecera">
+    <nav class="navbar lg:navbar-expand navbar-translucent" aria-label="Principal">
+      <div class="container gap-2">
+        <a class="navbar-brand fw-bold fs-xl" href="#inicio"><span aria-hidden="true">🧭</span> Brújula</a>
+
+        <!-- En pantallas grandes, el drawer se "aplana" y sus enlaces salen en fila -->
+        <dialog class="drawer drawer-end" id="menuPrincipal" aria-label="Menú">
+          <div class="drawer-header">
+            <h2 class="drawer-title fs-lg">Menú</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+          </div>
+          <div class="drawer-body">
+            <ul class="nav navbar-nav lg:mx-auto" id="enlacesMenu">
+              <li class="nav-item"><a class="nav-link" href="#funciones">Funciones</a></li>
+              <li class="nav-item"><a class="nav-link" href="#como-funciona">Cómo funciona</a></li>
+              <li class="nav-item"><a class="nav-link" href="#opiniones">Opiniones</a></li>
+              <li class="nav-item"><a class="nav-link" href="#precios">Precios</a></li>
+              <li class="nav-item"><a class="nav-link" href="#preguntas">Preguntas</a></li>
+            </ul>
+            <!-- En el móvil, la llamada a la acción también dentro del menú -->
+            <a class="btn-solid theme-primary w-100 mt-4 sm:d-none" href="#empezar">Pruébala gratis</a>
+          </div>
+        </dialog>
+
+        <!-- Lo que se ve SIEMPRE, también en el móvil -->
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <button class="btn-icon btn-text theme-secondary" type="button" id="botonTema" aria-label="Cambiar a modo oscuro">
+            <i class="bi bi-moon-stars" aria-hidden="true"></i>
+          </button>
+          <a class="btn-solid theme-primary btn-sm d-none sm:d-inline-flex" href="#empezar">Pruébala gratis</a>
+          <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-label="Abrir menú">
+            <span class="navbar-toggler-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ==================== 2. HERO ==================== -->
+    <section class="hero py-12" id="inicio" aria-labelledby="titulo-hero">
+      <div class="container py-8">
+        <div class="row g-12 align-items-center">
+
+          <div class="lg:col-6 aparecer">
+            <p class="badge badge-subtle theme-primary rounded-pill mb-4">✨ Nuevo: repasos inteligentes</p>
+            <h1 class="titulo-hero fs-5xl fw-bold lh-1 mb-5 text-balance" id="titulo-hero">Estudia menos horas.<br><span class="texto-marca">Aprende más.</span></h1>
+            <p class="fs-lg fg-2 mb-6">Brújula reparte tus temas en sesiones cortas, te avisa justo cuando toca repasar y te enseña cuánto has avanzado. Llega al examen con calma.</p>
+            <div class="d-flex flex-wrap gap-3 mb-6">
+              <a class="btn-solid theme-primary btn-lg" href="#empezar">Empieza gratis <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+              <a class="btn-outline theme-secondary btn-lg" href="#como-funciona">Ver cómo funciona</a>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+              <div class="avatar-stack">
+                <span class="avatar bg-subtle-primary" aria-hidden="true">L</span>
+                <span class="avatar bg-subtle-success" aria-hidden="true">A</span>
+                <span class="avatar bg-subtle-warning" aria-hidden="true">D</span>
+              </div>
+              <p class="mb-0 fs-sm fg-2"><span class="fg-warning" aria-hidden="true">★★★★★</span> <strong class="fg-1">4,8 de 5</strong> · más de 12.000 estudiantes</p>
+            </div>
+          </div>
+
+          <!-- Maqueta de la app hecha solo con HTML + Bootstrap (sin imágenes).
+               Es decorativa: aria-hidden la oculta a los lectores de pantalla e inert impide enfocarla. -->
+          <div class="lg:col-6 aparecer" aria-hidden="true" inert>
+            <div class="maqueta card shadow-lg">
+              <div class="card-header flex-row align-items-center gap-2">
+                <span class="punto bg-danger"></span><span class="punto bg-warning"></span><span class="punto bg-success"></span>
+                <span class="ms-2 fs-sm fg-3">Hoy · martes</span>
+              </div>
+              <div class="card-body vstack gap-4">
+                <div class="d-flex justify-content-between align-items-center">
+                  <strong class="fs-lg">Tu plan de hoy</strong>
+                  <span class="badge badge-subtle theme-success">3 de 4 hechas</span>
+                </div>
+                <ul class="list-unstyled vstack gap-2 mb-0">
+                  <li class="tarea hecha"><i class="bi bi-check-circle-fill fg-success"></i> Biología · Tema 4 <span class="ms-auto fs-sm fg-3">25 min</span></li>
+                  <li class="tarea hecha"><i class="bi bi-check-circle-fill fg-success"></i> Repaso: Historia · Tema 2 <span class="ms-auto fs-sm fg-3">10 min</span></li>
+                  <li class="tarea hecha"><i class="bi bi-check-circle-fill fg-success"></i> Inglés · Vocabulario <span class="ms-auto fs-sm fg-3">15 min</span></li>
+                  <li class="tarea"><i class="bi bi-circle fg-3"></i> Matemáticas · Derivadas <span class="ms-auto fs-sm fg-3">25 min</span></li>
+                </ul>
+                <div>
+                  <div class="d-flex justify-content-between fs-sm mb-1"><span>Examen de Biología</span><span class="fg-3">68 %</span></div>
+                  <div class="progress"><div class="progress-bar" style="width: 68%"></div></div>
+                </div>
+                <div class="d-flex gap-2">
+                  <span class="badge badge-subtle theme-info"><i class="bi bi-fire"></i> 12 días seguidos</span>
+                  <span class="badge badge-subtle theme-accent"><i class="bi bi-alarm"></i> Próximo repaso: 18:00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. FRANJA DE CONFIANZA ==================== -->
+    <section class="py-8 border-top border-bottom bg-1" aria-label="Centros que usan Brújula">
+      <div class="container">
+        <p class="text-center fs-sm fw-semibold fg-3 text-uppercase mb-4">Ya la usan en institutos y academias de todo el país</p>
+        <ul class="list-unstyled d-flex flex-wrap justify-content-center gap-8 mb-0 logos">
+          <li><i class="bi bi-mortarboard" aria-hidden="true"></i> IES Las Encinas</li>
+          <li><i class="bi bi-book" aria-hidden="true"></i> Academia Faro</li>
+          <li><i class="bi bi-buildings" aria-hidden="true"></i> Colegio Atenea</li>
+          <li><i class="bi bi-lightbulb" aria-hidden="true"></i> Aula Prisma</li>
+          <li><i class="bi bi-globe2" aria-hidden="true"></i> Idiomas Norte</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== 4. FUNCIONES ==================== -->
+    <section class="py-12" id="funciones" aria-labelledby="titulo-funciones">
+      <div class="container py-4">
+        <div class="text-center mx-auto mb-10 cabecera-seccion">
+          <p class="fw-semibold fg-primary mb-2">Funciones</p>
+          <h2 class="fs-4xl fw-bold mb-4" id="titulo-funciones">Todo lo que necesitas para estudiar con método</h2>
+          <p class="fs-lg fg-2 mb-0">Nada de hojas de cálculo ni pósits por todas partes. Un solo sitio para planificar, estudiar y repasar.</p>
+        </div>
+
+        <div class="row g-5 row-cols-1 md:row-cols-2 lg:row-cols-3">
+          <div class="col aparecer">
+            <article class="card h-100 funcion">
+              <div class="card-body">
+                <span class="icono-funcion bg-subtle-primary fg-primary"><i class="bi bi-calendar-week" aria-hidden="true"></i></span>
+                <h3 class="fs-xl fw-bold mt-4">Plan automático</h3>
+                <p class="fg-2 mb-0">Dile la fecha del examen y los temas. Brújula los reparte en sesiones que caben en tu semana.</p>
+              </div>
+            </article>
+          </div>
+          <div class="col aparecer">
+            <article class="card h-100 funcion">
+              <div class="card-body">
+                <span class="icono-funcion bg-subtle-success fg-success"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></span>
+                <h3 class="fs-xl fw-bold mt-4">Repasos en el momento justo</h3>
+                <p class="fg-2 mb-0">Te recuerda cada tema justo antes de que se te olvide, con repaso espaciado.</p>
+              </div>
+            </article>
+          </div>
+          <div class="col aparecer">
+            <article class="card h-100 funcion">
+              <div class="card-body">
+                <span class="icono-funcion bg-subtle-warning fg-warning"><i class="bi bi-stopwatch" aria-hidden="true"></i></span>
+                <h3 class="fs-xl fw-bold mt-4">Temporizador de foco</h3>
+                <p class="fg-2 mb-0">Bloques de 25 minutos con descansos cortos. Silencia el móvil mientras estudias.</p>
+              </div>
+            </article>
+          </div>
+          <div class="col aparecer">
+            <article class="card h-100 funcion">
+              <div class="card-body">
+                <span class="icono-funcion bg-subtle-info fg-info"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span>
+                <h3 class="fs-xl fw-bold mt-4">Progreso a la vista</h3>
+                <p class="fg-2 mb-0">Gráficas sencillas de lo que llevas hecho y de lo que te falta para cada examen.</p>
+              </div>
+            </article>
+          </div>
+          <div class="col aparecer">
+            <article class="card h-100 funcion">
+              <div class="card-body">
+                <span class="icono-funcion bg-subtle-accent fg-accent"><i class="bi bi-card-text" aria-hidden="true"></i></span>
+                <h3 class="fs-xl fw-bold mt-4">Fichas de memoria</h3>
+                <p class="fg-2 mb-0">Crea tarjetas de pregunta y respuesta y practica con ellas desde el móvil.</p>
+              </div>
+            </article>
+          </div>
+          <div class="col aparecer">
+            <article class="card h-100 funcion">
+              <div class="card-body">
+                <span class="icono-funcion bg-subtle-danger fg-danger"><i class="bi bi-people" aria-hidden="true"></i></span>
+                <h3 class="fs-xl fw-bold mt-4">Grupos de estudio</h3>
+                <p class="fg-2 mb-0">Comparte apuntes y fichas con tu clase y estudiad a la vez con una sala común.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. CÓMO FUNCIONA ==================== -->
+    <section class="py-12 bg-1" id="como-funciona" aria-labelledby="titulo-como">
+      <div class="container py-4">
+        <div class="text-center mx-auto mb-10 cabecera-seccion">
+          <p class="fw-semibold fg-primary mb-2">Cómo funciona</p>
+          <h2 class="fs-4xl fw-bold mb-0" id="titulo-como">Empieza en tres pasos</h2>
+        </div>
+        <ol class="row g-8 list-unstyled mb-0 pasos">
+          <li class="md:col-4 text-center aparecer">
+            <span class="paso-num">1</span>
+            <h3 class="fs-xl fw-bold mt-4">Añade tus exámenes</h3>
+            <p class="fg-2 mb-0">Asignatura, fecha y temas. Si tienes el temario en PDF, Brújula lo divide por ti.</p>
+          </li>
+          <li class="md:col-4 text-center aparecer">
+            <span class="paso-num">2</span>
+            <h3 class="fs-xl fw-bold mt-4">Recibe tu plan</h3>
+            <p class="fg-2 mb-0">En segundos tienes un calendario con sesiones cortas y repasos ya colocados.</p>
+          </li>
+          <li class="md:col-4 text-center aparecer">
+            <span class="paso-num">3</span>
+            <h3 class="fs-xl fw-bold mt-4">Estudia y marca</h3>
+            <p class="fg-2 mb-0">Cada sesión que terminas mueve tu barra de progreso. Si un día fallas, el plan se reajusta solo.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ==================== 6. CIFRAS ==================== -->
+    <section class="py-12 cifras" aria-label="Brújula en cifras">
+      <div class="container">
+        <dl class="row g-8 text-center mb-0">
+          <div class="col-6 lg:col-3 d-flex flex-column-reverse">
+            <dt class="fs-sm fw-normal fg-2">estudiantes activos</dt>
+            <dd class="fw-bold mb-1"><span data-contador="12000">12.000</span>+</dd>
+          </div>
+          <div class="col-6 lg:col-3 d-flex flex-column-reverse">
+            <dt class="fs-sm fw-normal fg-2">sesiones completadas</dt>
+            <dd class="fw-bold mb-1"><span data-contador="850000">850.000</span></dd>
+          </div>
+          <div class="col-6 lg:col-3 d-flex flex-column-reverse">
+            <dt class="fs-sm fw-normal fg-2">aprueban a la primera</dt>
+            <dd class="fw-bold mb-1"><span data-contador="92">92</span> %</dd>
+          </div>
+          <div class="col-6 lg:col-3 d-flex flex-column-reverse">
+            <dt class="fs-sm fw-normal fg-2">valoración media</dt>
+            <dd class="fw-bold mb-1">4,8 ★</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ==================== 7. OPINIONES ==================== -->
+    <section class="py-12 bg-1" id="opiniones" aria-labelledby="titulo-opiniones">
+      <div class="container py-4">
+        <div class="text-center mx-auto mb-10 cabecera-seccion">
+          <p class="fw-semibold fg-primary mb-2">Opiniones</p>
+          <h2 class="fs-4xl fw-bold mb-0" id="titulo-opiniones">Lo que dicen quienes ya la usan</h2>
+        </div>
+        <div class="row g-5">
+          <div class="md:col-4 aparecer">
+            <figure class="card h-100 mb-0">
+              <div class="card-body d-flex flex-column">
+                <p class="fg-warning mb-3" aria-label="5 de 5 estrellas">★★★★★</p>
+                <blockquote class="mb-5 flex-fill">
+                  <p class="mb-0">“Antes estudiaba todo la última semana. Ahora voy tema a tema y llego mucho más tranquila.”</p>
+                </blockquote>
+                <figcaption class="d-flex align-items-center gap-3">
+                  <span class="avatar bg-subtle-primary" aria-hidden="true">LM</span>
+                  <span><strong class="d-block">Lucía M.</strong><span class="fs-sm fg-3">2.º de Bachillerato</span></span>
+                </figcaption>
+              </div>
+            </figure>
+          </div>
+          <div class="md:col-4 aparecer">
+            <figure class="card h-100 mb-0">
+              <div class="card-body d-flex flex-column">
+                <p class="fg-warning mb-3" aria-label="5 de 5 estrellas">★★★★★</p>
+                <blockquote class="mb-5 flex-fill">
+                  <p class="mb-0">“Lo recomiendo a mis alumnos de oposiciones. Los repasos automáticos son oro.”</p>
+                </blockquote>
+                <figcaption class="d-flex align-items-center gap-3">
+                  <span class="avatar bg-subtle-success" aria-hidden="true">AR</span>
+                  <span><strong class="d-block">Andrés R.</strong><span class="fs-sm fg-3">Profesor de academia</span></span>
+                </figcaption>
+              </div>
+            </figure>
+          </div>
+          <div class="md:col-4 aparecer">
+            <figure class="card h-100 mb-0">
+              <div class="card-body d-flex flex-column">
+                <p class="fg-warning mb-3" aria-label="4 de 5 estrellas">★★★★<span class="opacity-25">★</span></p>
+                <blockquote class="mb-5 flex-fill">
+                  <p class="mb-0">“El temporizador de foco me ha cambiado la vida. Y en modo oscuro se lee genial por la noche.”</p>
+                </blockquote>
+                <figcaption class="d-flex align-items-center gap-3">
+                  <span class="avatar bg-subtle-warning" aria-hidden="true">DS</span>
+                  <span><strong class="d-block">Diego S.</strong><span class="fs-sm fg-3">Estudiante de Ingeniería</span></span>
+                </figcaption>
+              </div>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. PRECIOS ==================== -->
+    <section class="py-12" id="precios" aria-labelledby="titulo-precios">
+      <div class="container py-4">
+        <div class="text-center mx-auto mb-8 cabecera-seccion">
+          <p class="fw-semibold fg-primary mb-2">Precios</p>
+          <h2 class="fs-4xl fw-bold mb-4" id="titulo-precios">Un plan para cada momento</h2>
+          <p class="fs-lg fg-2 mb-0">Empieza gratis. Pásate a Pro cuando lo necesites y cancela cuando quieras.</p>
+        </div>
+
+        <!-- Mensual / Anual: son radios con aspecto de botón (btn-check). El JS cambia los precios. -->
+        <fieldset class="text-center mb-8" id="facturacion">
+          <legend class="visually-hidden">Forma de pago</legend>
+          <div class="btn-group">
+            <label class="btn-outline theme-primary btn-check"><input type="radio" name="facturacion" value="mensual" checked> Mensual</label>
+            <label class="btn-outline theme-primary btn-check"><input type="radio" name="facturacion" value="anual"> Anual <span class="badge theme-success ms-1">−20 %</span></label>
+          </div>
+        </fieldset>
+
+        <div class="row g-5 justify-content-center align-items-stretch">
+          <div class="md:col-6 lg:col-4 aparecer">
+            <article class="card h-100 precio" aria-labelledby="plan-gratis">
+              <div class="card-body d-flex flex-column">
+                <h3 class="fs-xl fw-bold" id="plan-gratis">Gratis</h3>
+                <p class="fg-2">Para probar y organizarte un examen.</p>
+                <p class="mb-1"><span class="fs-5xl fw-bold">0 €</span> <span class="fg-3">para siempre</span></p>
+                <p class="fs-sm fg-3 mb-5">Sin tarjeta</p>
+                <ul class="list-unstyled vstack gap-2 mb-6 flex-fill">
+                  <li><i class="bi bi-check2 fg-success" aria-hidden="true"></i> 1 examen a la vez</li>
+                  <li><i class="bi bi-check2 fg-success" aria-hidden="true"></i> Plan automático</li>
+                  <li><i class="bi bi-check2 fg-success" aria-hidden="true"></i> Temporizador de foco</li>
+                  <li class="fg-3"><i class="bi bi-x" aria-hidden="true"></i> <span class="visually-hidden">No incluye:</span> Repasos inteligentes</li>
+                </ul>
+                <a class="btn-outline theme-primary w-100" href="#empezar">Empezar gratis</a>
+              </div>
+            </article>
+          </div>
+          <div class="md:col-6 lg:col-4 aparecer">
+            <article class="card h-100 precio precio-destacado" aria-labelledby="plan-pro">
+              <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center">
+                  <h3 class="fs-xl fw-bold mb-0" id="plan-pro">Pro</h3>
+                  <span class="badge theme-primary rounded-pill">El más elegido</span>
+                </div>
+                <p class="fg-2 mt-2">Para todo el curso, sin límites.</p>
+                <p class="mb-1"><span class="fs-5xl fw-bold" data-precio-mensual="4,99" data-precio-anual="3,99">4,99</span><span class="fs-2xl fw-bold"> €</span> <span class="fg-3">/ mes</span></p>
+                <p class="fs-sm fg-3 mb-5" data-nota-mensual="Se cobra cada mes" data-nota-anual="47,88 € al año">Se cobra cada mes</p>
+                <ul class="list-unstyled vstack gap-2 mb-6 flex-fill">
+                  <li><i class="bi bi-check2 fg-success" aria-hidden="true"></i> Exámenes ilimitados</li>
+                  <li><i class="bi bi-check2 fg-success" aria-hidden="true"></i> Repasos inteligentes</li>
+                  <li><i class="bi bi-check2 fg-success" aria-hidden="true"></i> Fichas de memoria</li>
+                  <li><i class="bi bi-check2 fg-success" aria-hidden="true"></i> Estadísticas detalladas</li>
+                </ul>
+                <a class="btn-solid theme-primary w-100" href="#empezar">Probar 14 días gratis</a>
+              </div>
+            </article>
+          </div>
+          <div class="md:col-6 lg:col-4 aparecer">
+            <article class="card h-100 precio" aria-labelledby="plan-centros">
+              <div class="card-body d-flex flex-column">
+                <h3 class="fs-xl fw-bold" id="plan-centros">Centros</h3>
+                <p class="fg-2">Para institutos y academias.</p>
+                <p class="mb-1"><span class="fs-5xl fw-bold" data-precio-mensual="2,49" data-precio-anual="1,99">2,49</span><span class="fs-2xl fw-bold"> €</span> <span class="fg-3">/ alumno al mes</span></p>
+                <p class="fs-sm fg-3 mb-5" data-nota-mensual="Se cobra cada mes" data-nota-anual="23,88 € por alumno al año">Se cobra cada mes</p>
+                <ul class="list-unstyled vstack gap-2 mb-6 flex-fill">
+                  <li><i class="bi bi-check2 fg-success" aria-hidden="true"></i> Todo lo de Pro</li>
+                  <li><i class="bi bi-check2 fg-success" aria-hidden="true"></i> Panel para el profesorado</li>
+                  <li><i class="bi bi-check2 fg-success" aria-hidden="true"></i> Grupos de estudio</li>
+                  <li><i class="bi bi-check2 fg-success" aria-hidden="true"></i> Soporte prioritario</li>
+                </ul>
+                <a class="btn-outline theme-primary w-100" href="#empezar">Hablar con nosotros</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. PREGUNTAS FRECUENTES ==================== -->
+    <section class="py-12 bg-1" id="preguntas" aria-labelledby="titulo-preguntas">
+      <div class="container py-4">
+        <div class="row justify-content-center">
+          <div class="lg:col-8">
+            <h2 class="fs-4xl fw-bold text-center mb-8" id="titulo-preguntas">Preguntas frecuentes</h2>
+            <!-- Acordeón de Bootstrap 6: <details> nativos. Con el mismo name solo se abre uno a la vez. -->
+            <div class="accordion">
+              <details class="accordion-item" name="faq" open>
+                <summary class="accordion-header">¿De verdad es gratis?</summary>
+                <div class="accordion-body">Sí. El plan Gratis no caduca y no pedimos tarjeta. Solo pagas si quieres las funciones de Pro.</div>
+              </details>
+              <details class="accordion-item" name="faq">
+                <summary class="accordion-header">¿Funciona en el móvil?</summary>
+                <div class="accordion-body">Funciona en el navegador del móvil, la tableta y el ordenador. Tus planes se sincronizan entre todos.</div>
+              </details>
+              <details class="accordion-item" name="faq">
+                <summary class="accordion-header">¿Puedo cancelar Pro cuando quiera?</summary>
+                <div class="accordion-body">Cuando quieras, desde tu perfil, con dos clics. Sigues con Pro hasta el final del periodo pagado y luego pasas a Gratis sin perder nada.</div>
+              </details>
+              <details class="accordion-item" name="faq">
+                <summary class="accordion-header">¿Qué es el repaso espaciado?</summary>
+                <div class="accordion-body">Una técnica que repasa cada tema a intervalos cada vez más largos (1 día, 3 días, 1 semana…). Así lo fijas en la memoria con menos tiempo total.</div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 10. LLAMADA FINAL (CTA) ==================== -->
+    <section class="py-12" id="empezar" aria-labelledby="titulo-empezar">
+      <div class="container">
+        <div class="cta rounded-7 p-8 md:p-12 text-center">
+          <h2 class="fs-4xl fw-bold mb-4" id="titulo-empezar">Tu próximo examen, sin agobios</h2>
+          <p class="fs-lg mb-6 mx-auto cta-texto">Déjanos tu correo y te enviamos el enlace para crear tu cuenta. Gratis y sin tarjeta.</p>
+          <!-- Demostración: este formulario NO envía nada. Mira js/main.js -->
+          <form class="mx-auto cta-form" id="formAlta" novalidate>
+            <div class="d-flex flex-column sm:flex-row gap-3">
+              <div class="form-field flex-fill text-start">
+                <label class="visually-hidden" for="correo">Tu correo electrónico</label>
+                <input class="form-control form-control-lg" type="email" id="correo" name="correo" placeholder="tu@correo.com" autocomplete="email" required aria-describedby="errorCorreo">
+                <div class="invalid-feedback" id="errorCorreo">Escribe un correo válido, por ejemplo ana@ejemplo.com.</div>
+              </div>
+              <div><button class="btn-solid theme-inverse btn-lg w-100" type="submit">Quiero probarla</button></div>
+            </div>
+            <p class="mb-0 mt-4 fw-semibold" id="avisoAlta" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 11. PIE ==================== -->
+  <footer class="pt-12 pb-8 border-top bg-1">
+    <div class="container">
+      <div class="row g-8 mb-8">
+        <div class="lg:col-4">
+          <a class="fw-bold fs-xl d-inline-block mb-3 fg-1" href="#inicio"><span aria-hidden="true">🧭</span> Brújula</a>
+          <p class="fg-2 mb-4">La app que organiza tu estudio. Proyecto de ejemplo del curso de Bootstrap 6: la empresa y las opiniones son ficticias.</p>
+          <ul class="list-unstyled d-flex gap-2 mb-0">
+            <li><a class="btn-icon btn-text theme-secondary" href="#" aria-label="Instagram (ejemplo)"><i class="bi bi-instagram" aria-hidden="true"></i></a></li>
+            <li><a class="btn-icon btn-text theme-secondary" href="#" aria-label="YouTube (ejemplo)"><i class="bi bi-youtube" aria-hidden="true"></i></a></li>
+            <li><a class="btn-icon btn-text theme-secondary" href="#" aria-label="TikTok (ejemplo)"><i class="bi bi-tiktok" aria-hidden="true"></i></a></li>
+          </ul>
+        </div>
+        <nav class="col-6 lg:col-2" aria-labelledby="pie-producto">
+          <h2 class="fs-sm fw-bold text-uppercase fg-3 mb-3" id="pie-producto">Producto</h2>
+          <ul class="list-unstyled vstack gap-2 mb-0">
+            <li><a href="#funciones">Funciones</a></li>
+            <li><a href="#precios">Precios</a></li>
+            <li><a href="#preguntas">Preguntas</a></li>
+          </ul>
+        </nav>
+        <nav class="col-6 lg:col-2" aria-labelledby="pie-empresa">
+          <h2 class="fs-sm fw-bold text-uppercase fg-3 mb-3" id="pie-empresa">Empresa</h2>
+          <ul class="list-unstyled vstack gap-2 mb-0">
+            <li><a href="#">Quiénes somos</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Contacto</a></li>
+          </ul>
+        </nav>
+        <nav class="col-6 lg:col-2" aria-labelledby="pie-legal">
+          <h2 class="fs-sm fw-bold text-uppercase fg-3 mb-3" id="pie-legal">Legal</h2>
+          <ul class="list-unstyled vstack gap-2 mb-0">
+            <li><a href="#">Privacidad</a></li>
+            <li><a href="#">Cookies</a></li>
+            <li><a href="#">Condiciones</a></li>
+          </ul>
+        </nav>
+        <div class="col-6 lg:col-2">
+          <h2 class="fs-sm fw-bold text-uppercase fg-3 mb-3">Curso</h2>
+          <ul class="list-unstyled vstack gap-2 mb-0">
+            <li><a href="../../index.html">← Volver al campus</a></li>
+            <li><a href="https://github.com/jotolmor/curso-bootstrap-6/tree/main/proyectos/landing-page">Ver el código</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="mb-0 fs-sm fg-3 text-center">© <span id="anio">2026</span> Brújula · Negocio ficticio de ejemplo.</p>
+    </div>
+  </footer>
+
+  <!-- Botón "volver arriba": aparece al bajar (lo controla js/main.js) -->
+  <a class="btn-icon btn-solid theme-primary rounded-circle shadow-lg volver-arriba" href="#inicio" id="volverArriba" aria-label="Volver arriba" hidden>
+    <i class="bi bi-arrow-up" aria-hidden="true"></i>
+  </a>
+
+  <script type="module" src="../../assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

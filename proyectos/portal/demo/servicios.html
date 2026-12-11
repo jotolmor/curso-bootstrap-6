@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es" data-demo>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Servicios · Atalaya</title>
+  <meta name="description" content="Diseño web, tiendas online, SEO, mantenimiento, formación y ciberseguridad para pymes.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗼</text></svg>">
+
+  <link href="../../../assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../assets/css/portal.css" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-dvh-100">
+
+  <a class="visually-hidden-focusable btn-solid theme-inverse m-2" href="#contenido">Saltar al contenido</a>
+
+  <p class="aviso-demo mb-0 py-2 text-center fs-sm">
+    <i class="bi bi-eye" aria-hidden="true"></i>
+    Vista estática de demostración: los formularios y el área privada solo funcionan instalando el portal con PHP y MySQL.
+  </p>
+
+  <!-- ==================== CABECERA (inicio) ==================== -->
+  <header class="sticky-top border-bottom cabecera-sitio">
+    <nav class="navbar lg:navbar-expand" aria-label="Principal">
+      <div class="container gap-2">
+        <a class="navbar-brand fw-bold fs-xl" href="index.html">
+          <i class="bi bi-broadcast-pin fg-primary" aria-hidden="true"></i> Atalaya        </a>
+
+        <dialog class="drawer drawer-end" id="menuPrincipal" aria-label="Menú">
+          <div class="drawer-header">
+            <h2 class="drawer-title fs-lg">Menú</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+          </div>
+          <div class="drawer-body lg:align-items-center gap-3">
+            <ul class="nav navbar-nav lg:ms-auto">
+              <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+              <li class="nav-item"><a class="nav-link" href="quienes-somos.html">Quiénes somos</a></li>
+              <li class="nav-item"><a class="nav-link active" aria-current="page" href="servicios.html">Servicios</a></li>
+              <li class="nav-item"><a class="nav-link" href="noticias.html">Noticias</a></li>
+              <li class="nav-item"><a class="nav-link" href="contacto.html">Contacto</a></li>
+            </ul>
+
+            <div class="d-flex flex-wrap gap-2 lg:ms-3">
+              <a class="btn-outline theme-secondary" href="entrar.html">Entrar</a>
+              <a class="btn-solid theme-primary" href="registro.html">Crear cuenta</a>
+            </div>
+          </div>
+        </dialog>
+
+        <button class="btn-icon navbar-toggler ms-auto" type="button" data-bs-toggle="drawer" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-label="Abrir menú">
+          <span class="navbar-toggler-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+  <!-- ==================== CABECERA (fin) ==================== -->
+
+  <main id="contenido" class="flex-grow-1">
+
+    <!-- Migas de pan: dónde estás dentro del portal -->
+    <div class="container pt-5">
+      <nav aria-label="Ruta de la página">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a class="breadcrumb-link" href="index.html">Inicio</a></li>
+          <li class="breadcrumb-divider" aria-hidden="true"></li>
+          <li class="breadcrumb-item"><span class="breadcrumb-link active" aria-current="page">Servicios</span></li>
+        </ol>
+      </nav>
+    </div>
+
+
+    <section class="py-10" aria-labelledby="titulo-pagina">
+      <div class="container">
+        <header class="mb-8" style="max-width: 46rem">
+          <h1 class="fs-4xl fw-bold mb-3" id="titulo-pagina">Servicios</h1>
+          <p class="fs-lg fg-2 mb-0">Todo lo que una pyme necesita para estar en internet, por separado o en paquete. Precios orientativos sin IVA.</p>
+        </header>
+
+        <div class="row g-5">
+          <div class="md:col-6 lg:col-4">
+            <article class="card h-100 tarjeta-elevable">
+              <div class="card-body d-flex flex-column">
+                <p class="icono-servicio mb-4" aria-hidden="true"><i class="bi bi-window-sidebar"></i></p>
+                <h2 class="fs-xl fw-bold">
+                  <a class="stretched-link enlace-tarjeta" href="servicio-diseno-web.html">Diseño web</a>
+                </h2>
+                <p class="fg-2">Webs rápidas, claras y que se ven bien en el móvil. Hechas con Bootstrap y sin plantillas de relleno.</p>
+                <p class="mt-auto mb-0 fw-semibold">
+                  Desde 650 €
+                </p>
+              </div>
+            </article>
+          </div>
+          <div class="md:col-6 lg:col-4">
+            <article class="card h-100 tarjeta-elevable">
+              <div class="card-body d-flex flex-column">
+                <p class="icono-servicio mb-4" aria-hidden="true"><i class="bi bi-bag-check"></i></p>
+                <h2 class="fs-xl fw-bold">
+                  <a class="stretched-link enlace-tarjeta" href="servicio-tienda-online.html">Tienda online</a>
+                </h2>
+                <p class="fg-2">Catálogo, carrito y pago con tarjeta. Pensada para que vender por internet no sea un segundo trabajo.</p>
+                <p class="mt-auto mb-0 fw-semibold">
+                  Desde 1.200 €
+                </p>
+              </div>
+            </article>
+          </div>
+          <div class="md:col-6 lg:col-4">
+            <article class="card h-100 tarjeta-elevable">
+              <div class="card-body d-flex flex-column">
+                <p class="icono-servicio mb-4" aria-hidden="true"><i class="bi bi-graph-up-arrow"></i></p>
+                <h2 class="fs-xl fw-bold">
+                  <a class="stretched-link enlace-tarjeta" href="servicio-seo-analitica.html">SEO y analítica</a>
+                </h2>
+                <p class="fg-2">Que te encuentren en Google y saber qué funciona. Informes que se entienden, sin jerga.</p>
+                <p class="mt-auto mb-0 fw-semibold">
+                  Desde 180 €
+                </p>
+              </div>
+            </article>
+          </div>
+          <div class="md:col-6 lg:col-4">
+            <article class="card h-100 tarjeta-elevable">
+              <div class="card-body d-flex flex-column">
+                <p class="icono-servicio mb-4" aria-hidden="true"><i class="bi bi-tools"></i></p>
+                <h2 class="fs-xl fw-bold">
+                  <a class="stretched-link enlace-tarjeta" href="servicio-mantenimiento.html">Mantenimiento</a>
+                </h2>
+                <p class="fg-2">Copias de seguridad, actualizaciones y alguien al otro lado cuando algo falla.</p>
+                <p class="mt-auto mb-0 fw-semibold">
+                  Desde 45 €
+                </p>
+              </div>
+            </article>
+          </div>
+          <div class="md:col-6 lg:col-4">
+            <article class="card h-100 tarjeta-elevable">
+              <div class="card-body d-flex flex-column">
+                <p class="icono-servicio mb-4" aria-hidden="true"><i class="bi bi-mortarboard"></i></p>
+                <h2 class="fs-xl fw-bold">
+                  <a class="stretched-link enlace-tarjeta" href="servicio-formacion.html">Formación</a>
+                </h2>
+                <p class="fg-2">Talleres prácticos para que tu equipo pierda el miedo a la web: Bootstrap, WordPress y redes.</p>
+                <p class="mt-auto mb-0 fw-semibold">
+                  Precio a consultar
+                </p>
+              </div>
+            </article>
+          </div>
+          <div class="md:col-6 lg:col-4">
+            <article class="card h-100 tarjeta-elevable">
+              <div class="card-body d-flex flex-column">
+                <p class="icono-servicio mb-4" aria-hidden="true"><i class="bi bi-shield-lock"></i></p>
+                <h2 class="fs-xl fw-bold">
+                  <a class="stretched-link enlace-tarjeta" href="servicio-ciberseguridad.html">Ciberseguridad básica</a>
+                </h2>
+                <p class="fg-2">Contraseñas, copias y correos trampa: lo básico para que un descuido no te cueste un disgusto.</p>
+                <p class="mt-auto mb-0 fw-semibold">
+                  Desde 300 €
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== PIE (inicio) ==================== -->
+  <footer class="pie-sitio pt-10 pb-6 mt-12" data-bs-theme="dark">
+    <div class="container">
+      <div class="row g-8">
+        <div class="md:col-5">
+          <p class="fw-bold fs-xl mb-2"><i class="bi bi-broadcast-pin" aria-hidden="true"></i> Atalaya</p>
+          <p class="fg-2 mb-0">Consultoría digital para pymes. Webs claras, tiendas que venden y formación sin jerga.</p>
+        </div>
+        <nav class="col-6 md:col-3" aria-label="Portal">
+          <h2 class="fs-md fw-bold mb-3">Portal</h2>
+          <ul class="list-unstyled vstack gap-2 mb-0">
+            <li><a class="enlace-pie" href="quienes-somos.html">Quiénes somos</a></li>
+            <li><a class="enlace-pie" href="servicios.html">Servicios</a></li>
+            <li><a class="enlace-pie" href="noticias.html">Noticias</a></li>
+            <li><a class="enlace-pie" href="contacto.html">Contacto</a></li>
+          </ul>
+        </nav>
+        <div class="col-6 md:col-4">
+          <h2 class="fs-md fw-bold mb-3">Contacto</h2>
+          <address class="vstack gap-2 mb-0 fg-2">
+            <span><i class="bi bi-geo-alt" aria-hidden="true"></i> Calle Mayor, 21 · Villaejemplo</span>
+            <span><i class="bi bi-telephone" aria-hidden="true"></i> <a class="enlace-pie" href="tel:900000000">900 000 000</a></span>
+            <span><i class="bi bi-envelope" aria-hidden="true"></i> <a class="enlace-pie" href="mailto:hola@example.com">hola@example.com</a></span>
+          </address>
+        </div>
+      </div>
+      <hr class="my-6">
+      <p class="fs-sm fg-3 mb-0">© 2026 Atalaya. Empresa ficticia: proyecto de ejemplo del curso de Bootstrap 6.</p>
+    </div>
+  </footer>
+  <!-- ==================== PIE (fin) ==================== -->
+
+  <script type="module" src="../../../assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script defer src="../assets/js/portal.js"></script>
+</body>
+</html>

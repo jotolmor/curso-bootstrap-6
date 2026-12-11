@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diseñar tablas: claves, relaciones y borrados en cascada · Cuaderno de Código</title>
+  <meta name="description" content="Cómo se relacionan entradas, categorías y comentarios en este blog, y qué pasa cuando borras algo.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📓</text></svg>">
+
+  <!-- Tema claro/oscuro guardado: se aplica antes de pintar para que no parpadee -->
+  <script>
+    document.documentElement.dataset.bsTheme = localStorage.getItem('blog-tema') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  </script>
+
+  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../assets/css/blog.css" rel="stylesheet">
+</head>
+<body>
+
+  <a class="visually-hidden-focusable btn-solid theme-inverse m-2" href="#contenido">Saltar al contenido</a>
+
+  <!-- ==================== CABECERA ==================== -->
+  <header class="sticky-top border-bottom cabecera-blog">
+    <nav class="navbar lg:navbar-expand" aria-label="Principal">
+      <div class="container gap-2">
+        <a class="navbar-brand fw-bold fs-xl" href="index.html">📓 Cuaderno de Código</a>
+
+        <dialog class="drawer drawer-end" id="menuBlog" aria-labelledby="menuBlogTitulo">
+          <div class="drawer-header">
+            <h2 class="drawer-title fs-lg" id="menuBlogTitulo">Menú</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+          </div>
+          <div class="drawer-body">
+            <ul class="nav navbar-nav ms-auto">
+              <li class="nav-item">
+                <a class="nav-link" href="index.html">Inicio</a>
+              </li>
+                              <li class="nav-item">
+                  <a class="nav-link active" href="categoria-bases-de-datos.html" aria-current="page">Bases de datos</a>
+                </li>
+                              <li class="nav-item">
+                  <a class="nav-link" href="categoria-bootstrap.html">Bootstrap</a>
+                </li>
+                              <li class="nav-item">
+                  <a class="nav-link" href="categoria-diseno-web.html">Diseño web</a>
+                </li>
+                              <li class="nav-item">
+                  <a class="nav-link" href="categoria-php.html">PHP</a>
+                </li>
+                          </ul>
+          </div>
+        </dialog>
+
+        <button type="button" class="btn-icon btn-text theme-secondary ms-auto" id="botonTema" aria-label="Cambiar entre tema claro y oscuro">
+          <i class="bi bi-circle-half" aria-hidden="true"></i>
+        </button>
+        <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#menuBlog" aria-controls="menuBlog" aria-label="Abrir menú">
+          <span class="navbar-toggler-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="contenido" class="container py-8 lg:py-12">
+          <div class="alert theme-warning align-items-center mb-6">
+        <i class="bi bi-cone-striped" aria-hidden="true"></i>
+        <p><strong>Demo estática.</strong> Así se ve el blog, pero aquí no hay PHP ni MySQL: el buscador, los comentarios y el panel de administración solo funcionan cuando lo instalas. <a class="alert-link" href="https://github.com/jotolmor/curso-bootstrap-6/tree/main/proyectos/blog">Código e instrucciones</a> · <a class="alert-link" href="../../../index.html">Volver al curso</a></p>
+      </div>
+        
+<div class="row g-8">
+  <article class="lg:col-8 min-w-0">
+
+    <nav aria-label="Ruta de la página">
+      <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a class="breadcrumb-link" href="index.html"><i class="bi bi-house-door" aria-hidden="true"></i> Inicio</a></li>
+                  <li class="breadcrumb-divider" aria-hidden="true"></li>
+          <li class="breadcrumb-item"><a class="breadcrumb-link" href="categoria-bases-de-datos.html">Bases de datos</a></li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+        <li class="breadcrumb-item"><span class="breadcrumb-link active text-truncate" aria-current="page">Diseñar tablas: claves, relaciones y borrados en cascada</span></li>
+      </ol>
+    </nav>
+
+    <header class="mb-6">
+      <h1 class="fs-5xl fw-bold lh-1 mb-4">Diseñar tablas: claves, relaciones y borrados en cascada</h1>
+      <p class="fs-lg fg-2">Cómo se relacionan entradas, categorías y comentarios en este blog, y qué pasa cuando borras algo.</p>
+      <div class="d-flex align-items-center gap-3">
+        <span class="avatar avatar-subtle theme-primary" aria-hidden="true">LM</span>
+        <div class="fs-sm">
+          <strong>Laura Méndez</strong>
+          <div class="fg-3">
+            <time datetime="2026-11-15">15 de noviembre de 2026</time>
+            · 1 min de lectura
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <img src="https://picsum.photos/seed/blog-tablas/800/500" width="800" height="500" class="w-100 h-auto rounded-5 mb-8 object-fit-cover" alt="">
+
+    <div class="contenido-post fs-lg">
+      <p>Abre <code>sql/blog.sql</code> y verás cuatro tablas: usuarios, categorías, entradas y comentarios. Se unen con <strong>claves foráneas</strong>.</p>
+<h2 class="fs-2xl fw-bold mt-8 mb-3">Qué pasa al borrar</h2>
+<ul>
+  <li>Si borras una entrada, sus comentarios se van con ella (<code>ON DELETE CASCADE</code>).</li>
+  <li>Si borras una categoría, sus entradas se quedan sin categoría (<code>ON DELETE SET NULL</code>).</li>
+  <li>No puedes borrar a un usuario que haya escrito entradas (<code>ON DELETE RESTRICT</code>).</li>
+</ul>
+<h2 class="fs-2xl fw-bold mt-8 mb-3">El slug</h2>
+<p>Cada entrada tiene un <code>slug</code> único, como <code>disenar-tablas-relaciones</code>. Es lo que aparece en la dirección y se crea solo a partir del título.</p>
+    </div>
+
+          <!-- ---------- Sigue leyendo ---------- -->
+      <section class="mt-12" aria-labelledby="sigueTitulo">
+        <h2 class="fs-2xl fw-bold mb-4" id="sigueTitulo">Sigue leyendo</h2>
+        <div class="row row-cols-1 sm:row-cols-2 g-4">
+                      <div class="col">
+              <a class="card h-100 overflow-hidden tarjeta-post enlace-titulo" href="post-consultas-preparadas-pdo.html">
+                <img src="https://picsum.photos/seed/blog-pdo/800/500" width="800" height="500" class="card-img-top h-auto object-fit-cover" alt="" loading="lazy">
+                <span class="card-body fw-bold">Consultas preparadas con PDO: adiós a la inyección SQL</span>
+              </a>
+            </div>
+                  </div>
+      </section>
+    
+    <!-- ---------- Comentarios ---------- -->
+    <section class="mt-12" id="comentarios" aria-labelledby="comTitulo">
+      <h2 class="fs-2xl fw-bold mb-4" id="comTitulo">
+        Comentarios <span class="badge badge-subtle theme-secondary rounded-pill align-middle">0</span>
+      </h2>
+
+              <p class="fg-2">Todavía no hay comentarios. ¡Estrena tú la conversación!</p>
+      
+      <div class="card bg-1">
+        <div class="card-body p-6">
+          <h3 class="fs-xl fw-bold mb-1">Deja tu comentario</h3>
+          <p class="fg-2 fs-sm">Tu email no se publica. Los comentarios se revisan antes de aparecer.</p>
+
+                      <div class="alert theme-info align-items-center mb-0">
+              <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+              <p>En la demo estática no se pueden enviar comentarios. Instala el blog con XAMPP para probarlo.</p>
+            </div>
+                  </div>
+      </div>
+    </section>
+  </article>
+
+  <aside class="lg:col-4 vstack gap-6" aria-label="Barra lateral">
+
+  <!-- Buscador (GET: la búsqueda queda en la dirección y se puede compartir) -->
+  <section class="card">
+    <div class="card-body">
+      <h2 class="fs-lg fw-bold mb-3" id="buscarTitulo">Buscar</h2>
+      <form action="index.php" method="get" role="search" aria-labelledby="buscarTitulo">
+        <div class="d-flex gap-2">
+          <label class="visually-hidden" for="q">Texto a buscar</label>
+          <input class="form-control" type="search" id="q" name="q" value="" placeholder="Ej.: formularios" maxlength="80" disabled>
+          <button class="btn-solid theme-primary btn-icon flex-shrink-0" type="submit" aria-label="Buscar" disabled><i class="bi bi-search" aria-hidden="true"></i></button>
+        </div>
+        <small class="form-text">El buscador necesita PHP: pruébalo al instalarlo.</small>      </form>
+    </div>
+  </section>
+
+  <!-- Categorías con su número de entradas -->
+  <section class="card">
+    <div class="card-header"><h2 class="fs-lg fw-bold mb-0">Categorías</h2></div>
+    <div class="list-group list-group-flush">
+              <a class="list-group-item list-group-item-action d-flex align-items-center active" href="categoria-bases-de-datos.html" aria-current="page">
+          Bases de datos          <span class="badge badge-subtle theme-secondary rounded-pill ms-auto">2<span class="visually-hidden"> entradas</span></span>
+        </a>
+              <a class="list-group-item list-group-item-action d-flex align-items-center" href="categoria-bootstrap.html">
+          Bootstrap          <span class="badge badge-subtle theme-secondary rounded-pill ms-auto">2<span class="visually-hidden"> entradas</span></span>
+        </a>
+              <a class="list-group-item list-group-item-action d-flex align-items-center" href="categoria-diseno-web.html">
+          Diseño web          <span class="badge badge-subtle theme-secondary rounded-pill ms-auto">2<span class="visually-hidden"> entradas</span></span>
+        </a>
+              <a class="list-group-item list-group-item-action d-flex align-items-center" href="categoria-php.html">
+          PHP          <span class="badge badge-subtle theme-secondary rounded-pill ms-auto">2<span class="visually-hidden"> entradas</span></span>
+        </a>
+          </div>
+  </section>
+
+  <!-- Entradas recientes -->
+  <section class="card">
+    <div class="card-header"><h2 class="fs-lg fw-bold mb-0">Recientes</h2></div>
+    <ul class="list-group list-group-flush">
+              <li class="list-group-item">
+          <a class="enlace-titulo fw-semibold" href="post-bootstrap-6-lo-que-cambia.html">Bootstrap 6: lo que cambia y por qué te va a gustar</a>
+          <div class="fs-sm fg-3">8 de diciembre de 2026</div>
+        </li>
+              <li class="list-group-item">
+          <a class="enlace-titulo fw-semibold" href="post-php-desde-cero-primera-pagina.html">PHP desde cero: tu primera página dinámica</a>
+          <div class="fs-sm fg-3">5 de diciembre de 2026</div>
+        </li>
+              <li class="list-group-item">
+          <a class="enlace-titulo fw-semibold" href="post-consultas-preparadas-pdo.html">Consultas preparadas con PDO: adiós a la inyección SQL</a>
+          <div class="fs-sm fg-3">2 de diciembre de 2026</div>
+        </li>
+              <li class="list-group-item">
+          <a class="enlace-titulo fw-semibold" href="post-contraste-de-color.html">Contraste de color: que todo el mundo pueda leerte</a>
+          <div class="fs-sm fg-3">28 de noviembre de 2026</div>
+        </li>
+          </ul>
+  </section>
+
+  <!-- Sobre el blog -->
+  <section class="card bg-1">
+    <div class="card-body">
+      <h2 class="fs-lg fw-bold">Sobre este blog</h2>
+      <p class="fg-2 mb-0">Es el proyecto de ejemplo del curso: un blog completo con Bootstrap 6 por delante y PHP + MySQL por detrás. Úsalo como base para el tuyo.</p>
+    </div>
+  </section>
+</aside>
+</div>
+
+  </main>
+
+  <!-- ==================== PIE ==================== -->
+  <footer class="border-top bg-1 py-8 mt-8">
+    <div class="container d-flex flex-wrap gap-4 align-items-center justify-content-between">
+      <p class="mb-0 fg-2">
+        <strong>Cuaderno de Código</strong> · Proyecto de ejemplo del curso de Bootstrap 6
+        <span class="d-block fs-sm fg-3">Hecho con Bootstrap 6, PHP y MySQL</span>
+      </p>
+          </div>
+  </footer>
+
+  <script type="module" src="../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="../assets/js/blog.js"></script>
+</body>
+</html>

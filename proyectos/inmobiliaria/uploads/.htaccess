@@ -1,0 +1,5 @@
+# En esta carpeta solo hay fotos: nunca se ejecuta código
+Options -Indexes
+<FilesMatch "\.(php\d?|phtml|phar|cgi|pl|py)$">
+  Require all denied
+</FilesMatch>

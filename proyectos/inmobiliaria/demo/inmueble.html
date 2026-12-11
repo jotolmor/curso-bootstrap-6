@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Llave Azul · Demo estática de la ficha</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+  <link href="../../../assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../../assets/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../assets/css/inmobiliaria.css" rel="stylesheet">
+  <script src="../assets/js/tema.js"></script>
+</head>
+<body>
+
+  <a class="visually-hidden-focusable btn-solid theme-inverse m-2" href="#contenido">Saltar al contenido</a>
+
+  <!-- Demo estática: la misma web sin PHP ni MySQL (los datos están en datos.js) -->
+  <div class="bg-subtle-warning fs-sm text-center py-2 px-3">
+    🧪 <strong>Demo estática</strong>: los datos salen de <code>datos.js</code> y los formularios no envían nada.
+    La versión completa (PHP + MySQL + panel) se instala con el <a href="https://github.com/jotolmor/curso-bootstrap-6/tree/main/proyectos/inmobiliaria#readme">README</a>.
+  </div>
+
+  <header class="sticky-top border-bottom cabecera-sitio">
+    <nav class="navbar lg:navbar-expand" aria-label="Principal">
+      <div class="container gap-2">
+        <a class="navbar-brand fw-bold fs-xl" href="index.html"><i class="bi bi-key-fill fg-primary" aria-hidden="true"></i> Llave Azul</a>
+        <dialog class="drawer drawer-end" id="menuPrincipal" aria-label="Menú">
+          <div class="drawer-header">
+            <h2 class="drawer-title fs-lg">Menú</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+          </div>
+          <div class="drawer-body">
+            <ul class="nav navbar-nav lg:ms-auto">
+              <li class="nav-item"><a class="nav-link" href="index.html">Todos</a></li>
+              <li class="nav-item"><a class="nav-link" href="index.html?operacion=venta">Comprar</a></li>
+              <li class="nav-item"><a class="nav-link" href="index.html?operacion=alquiler">Alquilar</a></li>
+            </ul>
+          </div>
+        </dialog>
+        <button class="btn-icon btn-text theme-secondary ms-auto lg:ms-0" type="button" data-tema aria-label="Cambiar modo claro/oscuro">
+          <i class="bi bi-circle-half" aria-hidden="true"></i>
+        </button>
+        <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-label="Abrir menú">
+          <span class="navbar-toggler-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="contenido" class="container py-8">
+    <nav aria-label="Ruta de la página" class="mb-4">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a class="breadcrumb-link" href="index.html">Inmuebles</a></li>
+        <li class="breadcrumb-divider" aria-hidden="true"></li>
+        <li class="breadcrumb-item"><a class="breadcrumb-link active" href="#" aria-current="page" id="migaRef">…</a></li>
+      </ol>
+    </nav>
+
+    <div class="row g-8" id="ficha">
+      <div class="lg:col-8 vstack gap-6">
+        <!-- Galería: las diapositivas e indicadores los pone demo.js -->
+        <div id="galeria" class="carousel" role="region" aria-roledescription="carrusel" aria-label="Fotos del inmueble">
+          <div class="carousel-inner rounded-5 bg-2" id="galeriaFotos"></div>
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <button class="btn-icon btn-sm" type="button" data-bs-target="#galeria" data-bs-slide="prev">
+              <span class="carousel-icon-prev" aria-hidden="true"></span>
+              <span class="visually-hidden">Foto anterior</span>
+            </button>
+            <div class="carousel-indicators" id="galeriaPuntos"></div>
+            <button class="btn-icon btn-sm" type="button" data-bs-target="#galeria" data-bs-slide="next">
+              <span class="carousel-icon-next" aria-hidden="true"></span>
+              <span class="visually-hidden">Foto siguiente</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="d-flex flex-wrap gap-2 mb-3" id="fichaEtiquetas"></div>
+          <h1 class="fs-4xl fw-bold mb-2" id="fichaTitulo"></h1>
+          <p class="fg-2 fs-lg mb-0"><i class="bi bi-geo-alt" aria-hidden="true"></i> <span id="fichaDireccion"></span></p>
+        </div>
+
+        <dl class="row row-cols-2 md:row-cols-4 g-4 text-center mb-0" id="fichaDatos"></dl>
+
+        <section aria-labelledby="tituloDescripcion">
+          <h2 class="fs-2xl fw-bold" id="tituloDescripcion">Descripción</h2>
+          <div id="fichaDescripcion"></div>
+        </section>
+
+        <section aria-labelledby="tituloExtras">
+          <h2 class="fs-2xl fw-bold" id="tituloExtras">Equipamiento</h2>
+          <ul class="list-unstyled row row-cols-2 md:row-cols-4 g-3 mb-0" id="fichaExtras"></ul>
+        </section>
+      </div>
+
+      <aside class="lg:col-4">
+        <div class="card lg:sticky-top shadow" id="contactar">
+          <div class="card-body vstack gap-4">
+            <p class="fs-3xl fw-bold mb-0 font-tabular-nums" id="fichaPrecio"></p>
+            <h2 class="fs-lg fw-bold mb-0 border-top pt-4">¿Te interesa? Pregúntanos</h2>
+            <form class="vstack gap-4" id="formContacto" data-bs-validate novalidate>
+              <div class="form-field">
+                <label class="form-label" for="cNombre">Nombre *</label>
+                <input class="form-control" id="cNombre" name="nombre" autocomplete="name" minlength="2" required>
+                <div class="invalid-feedback">Escribe tu nombre (al menos 2 letras).</div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="cEmail">Email *</label>
+                <input class="form-control" type="email" id="cEmail" name="email" autocomplete="email" required>
+                <div class="invalid-feedback">Escribe un email como nombre@dominio.es.</div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="cMensaje">Mensaje *</label>
+                <textarea class="form-control" id="cMensaje" name="mensaje" rows="4" minlength="10" required></textarea>
+                <div class="invalid-feedback">Cuéntanos algo más (al menos 10 caracteres).</div>
+              </div>
+              <div class="form-field">
+                <input type="checkbox" class="check" id="cPrivacidad" name="privacidad" required>
+                <div class="form-field-content">
+                  <label for="cPrivacidad">Acepto que guardéis mis datos para responderme *</label>
+                  <div class="invalid-feedback">Tienes que aceptarlo para que podamos contestarte.</div>
+                </div>
+              </div>
+              <button class="btn-solid theme-primary btn-lg" type="submit"><i class="bi bi-send" aria-hidden="true"></i> Enviar mensaje</button>
+              <div id="contactoEstado" role="status"></div>
+            </form>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="text-center py-12" id="noEncontrado" hidden>
+      <i class="bi bi-house-x fs-6xl fg-3" aria-hidden="true"></i>
+      <h1 class="fs-3xl fw-bold mt-4">Este inmueble ya no está disponible</h1>
+      <a class="btn-solid theme-primary" href="index.html">Ver inmuebles</a>
+    </div>
+  </main>
+
+  <footer class="border-top bg-2 mt-12">
+    <div class="container py-8">
+      <p class="fw-bold fs-lg mb-2"><i class="bi bi-key-fill fg-primary" aria-hidden="true"></i> Llave Azul</p>
+      <p class="fg-2 mb-0">Web de ejemplo del curso de Bootstrap 6: los inmuebles son inventados.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="../../../assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/inmobiliaria.js" defer></script>
+  <script src="datos.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

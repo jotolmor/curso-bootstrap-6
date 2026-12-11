@@ -1,0 +1,6 @@
+# Datos de conexión de tu servidor
+config.local.php
+# Fotos subidas desde el panel
+uploads/*
+!uploads/.htaccess
+!uploads/LEEME.txt
